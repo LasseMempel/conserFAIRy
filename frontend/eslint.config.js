@@ -19,4 +19,15 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // shadcn/ui scaffold files (components + hooks) legitimately export
+    // non-component helpers and query the browser inside effects; these are
+    // generated, library-style files where fast-refresh and the
+    // set-state-in-effect rules do not apply.
+    files: ['src/components/ui/**/*.{ts,tsx}', 'src/hooks/**/*.{ts,ts}'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+      'react-hooks/set-state-in-effect': 'off',
+    },
+  },
 ])

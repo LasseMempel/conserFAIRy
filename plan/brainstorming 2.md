@@ -1,0 +1,13 @@
+Mögliche Features:
+    - Ontologie-Datenhaltung
+        - Archivdaten extrahieren
+            - Überarbeitung des report annotator
+                - Annotationsprojekt als Goldstandard
+                - Tagging/Entity Recognition/Relationship Extraction-Feature
+                    - Auf basis von lokal/remote Vokabular
+                    - Empfehlungen durch 
+                        - String-Similarity (legacy)
+                        - Embeddings (neuer {für GLAMS}) 
+                        - NER/REL Transformer Modell (Finetuning Gliner z.B.)
+	- SKOS Feature
+        - Skohub-vocabs Generierung aus Vokabular-RDF?

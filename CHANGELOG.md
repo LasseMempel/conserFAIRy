@@ -1,0 +1,103 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Backend
+
+#### Security
+- **Env-driven configuration**: `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`,
+  `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS`, and `FRONTEND_BASE_URL` are now
+  read from `.env` instead of being hardcoded in `settings.py`.
+- **Production hardening block**: setting `ENVIRONMENT=production` now enables
+  HTTPS-only cookies (`SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE`),
+  `SESSION_COOKIE_HTTPONLY`, `SECURE_SSL_REDIRECT`, HSTS, and
+  `SECURE_REFERRER_POLICY`. See `backend/djangoproject/settings.py`.
+- **Tightened ORCID scope** from `["/authenticate", "/read-limited"]` to
+  `["/authenticate"]`. The login flow only needs `/authenticate`; data-access
+  scopes should only be added when profile data is actually required.
+- **ORCID provider config made env-driven**: `ORCID_CLIENT_ID`,
+  `ORCID_CLIENT_SECRET`, `ORCID_BASE_DOMAIN` (sandbox vs. production), and
+  `ORCID_MEMBER_API` are configured via `.env`.
+- **Removed debug adapter** (`djangoproject/adapters.py`) and the commented-out
+  temporary `LOGGING` block that printed auth/social-login internals.
+
+#### Structure
+- **Renamed `djangoapp` → `core`**: the starter app was an unused scaffold
+  (its empty `models.py`/`views.py`/`admin.py` were never registered in
+  `INSTALLED_APPS`). Replaced with a real `core` app that is registered and
+  hosts the API.
+- **Added Django Ninja API** in `core/api.py` with a `GET /api/health`
+  endpoint, wired at `/api/` in `djangoproject/urls.py`.
+
+#### Testing
+- Added `[tool.pytest.ini_options]` (`DJANGO_SETTINGS_MODULE`) and `[tool.ruff]`
+  config to `pyproject.toml`.
+- Added `core/tests.py` covering the health endpoint and the headless allauth
+  session/provider mechanics the SPA relies on.
+- **Added a mocked ORCID end-to-end test** (`core/tests_e2e_orcid.py`) that
+  drives the real allauth flow — login redirect, callback, token exchange and
+  profile fetch — while mocking the external ORCID HTTP endpoints via the
+  `responses` library. Deterministic and CI-safe (no sandbox credentials or
+  network needed). Covers the happy path (user created + authenticated) and
+  rejection of a forged/invalid OAuth state.
+- Added `responses` to dev dependencies and updated `uv.lock`.
+
+#### Scripts & tooling
+- Added `backend/scripts/`:
+  - `setup.sh` — installs deps via `uv` and applies migrations.
+  - `test.sh` — runs pytest + ruff, then removes `__pycache__`/`.pytest_cache`
+    so the working tree stays clean.
+  - `dev.sh` — starts the Django dev server on `127.0.0.1:8000`.
+
+#### Docs
+- Rewrote `backend/README.md` (setup, env variable reference, commands).
+- Expanded `backend/.env.example` to document every environment variable.
+
+### Frontend
+
+#### Auth client
+- **Hardened `src/lib/auth-client.ts`**: removed dead/unused exports
+  (`getProviders`, `settings`, `Client`) and debug logging; added a centralized
+  `AUTH_CALLBACK_URL` constant built from `window.location.origin`.
+- **Fixed a hardcoded callback URL**: `nav-user.tsx` used a literal
+  `http://127.0.0.1:5173/auth/callback`; both `nav-user.tsx` and `auth-error.tsx`
+  now use the shared `AUTH_CALLBACK_URL`.
+- Removed a debug `console.log` from the OAuth callback page.
+
+#### Lint
+- Fixed the pre-existing `react-hooks/set-state-in-effect` in
+  `auth-error.tsx` by deriving the error object from URL params instead of
+  setting state in an effect.
+- Configured ESLint (`eslint.config.js`) to skip `react-refresh` /
+  `set-state-in-effect` rules for shadcn/ui scaffold files
+  (`src/components/ui/**`, `src/hooks/**`), which intentionally export
+  helpers and query the browser inside effects. ESLint now passes with zero
+  errors.
+
+#### Scripts & tooling
+- Added `frontend/scripts/`:
+  - `setup.sh` — installs npm dependencies.
+  - `test.sh` — runs typecheck + lint + build, then removes `dist/` so the
+    working tree stays clean.
+  - `dev.sh` — starts the Vite dev server on `127.0.0.1:5173`.
+
+### Repository / tooling
+
+- **Removed committed build artifacts from git tracking**:
+  `backend/db.sqlite3` and `__pycache__/*.pyc` files were accidentally tracked
+  despite being in `.gitignore`. They are now untracked.
+- Added a root `.gitignore` covering Python, Node, Django, and editor artifacts.
+- Added a root `Makefile` orchestrating the subproject scripts:
+  `make setup`, `make test`, `make dev`, `make clean`.
+- Added a root `dev.sh` that starts the backend (background) and frontend
+  (foreground) together, cleaning up the backend process on exit.
+
+### Notes
+
+- The official `@allauth/allauth` JS client is not published on the public npm
+  registry (404 on both npm and GitHub Packages), so the existing hand-rolled
+  client was hardened rather than replaced. A maintained third-party wrapper
+  (`@knowsuchagency/django-allauth`, `react-allauth`) remains an option.

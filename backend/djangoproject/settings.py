@@ -16,6 +16,12 @@ from pathlib import Path
 # Initialize environment variables
 env = environ.Env(
     DEBUG=(bool, False),
+    ENVIRONMENT=(str, "development"),
+    SECRET_KEY=(str, "django-insecure-dev-only-change-me"),
+    ALLOWED_HOSTS=(list, []),
+    CORS_ALLOWED_ORIGINS=(list, []),
+    CSRF_TRUSTED_ORIGINS=(list, []),
+    ORCID_MEMBER_API=(bool, False),
 )
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -24,17 +30,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Load .env file
 environ.Env.read_env(BASE_DIR / '.env')
 
-
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
+ENVIRONMENT = env("ENVIRONMENT")
+IS_PRODUCTION = ENVIRONMENT == "production"
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-srx81xf$^3hkgamhpfh2xw-&s6zks6kan=4i#e^o43-uehfoos'
+SECRET_KEY = env("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env("DEBUG")
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 
 # Application definition
 
@@ -57,6 +62,9 @@ INSTALLED_APPS = [
     'allauth.socialaccount.providers.orcid',
     'allauth.headless',
     'allauth.usersessions',
+
+    # apps
+    'core',
 ]
 
 SITE_ID = 1
@@ -142,9 +150,7 @@ STATIC_URL = 'static/'
 
 # CORS Configuration
 CORS_ALLOW_CREDENTIALS = True
-CORS_ALLOWED_ORIGINS = [
-    "http://127.0.0.1:5173",
-]
+CORS_ALLOWED_ORIGINS = env("CORS_ALLOWED_ORIGINS")
 CORS_ALLOW_HEADERS = [
     "accept",
     "accept-encoding",
@@ -155,16 +161,26 @@ CORS_ALLOW_HEADERS = [
 ]
 
 # CSRF Configuration
-CSRF_TRUSTED_ORIGINS = [
-    "http://127.0.0.1:5173",
-]
+CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS")
 
-# CSRF Cookie Settings for development with Vite proxy
-# The proxy makes requests appear same-origin, but cookies need proper settings
-CSRF_COOKIE_SAMESITE = 'Lax'
+# Cookie security
+# The Vite dev proxy makes requests appear same-origin, so relaxed cookie
+# settings are only safe in development. Production enforces HTTPS-only cookies.
+CSRF_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_HTTPONLY = False
-SESSION_COOKIE_SAMESITE = 'Lax'
-SESSION_COOKIE_SECURE = False  # Set to True in production with HTTPS
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_SECURE = IS_PRODUCTION
+CSRF_COOKIE_SECURE = IS_PRODUCTION
+
+if IS_PRODUCTION:
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_HTTPONLY = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = "same-origin"
 
 # allauth Configuration
 AUTHENTICATION_BACKENDS = [
@@ -179,22 +195,25 @@ ACCOUNT_SIGNUP_FIELDS = ["email*"]
 
 # Headless mode configuration
 HEADLESS_ONLY = True
+FRONTEND_BASE_URL = env("FRONTEND_BASE_URL", default="http://127.0.0.1:5173")
 HEADLESS_FRONTEND_URLS = {
-    "account_confirm_email": "http://127.0.0.1:5173/auth/verify-email/{key}",
-    "account_reset_password": "http://127.0.0.1:5173/auth/password/reset",
-    "account_reset_password_from_key": "http://127.0.0.1:5173/auth/password/reset/key/{key}",
-    "account_signup": "http://127.0.0.1:5173/auth/signup",
-    "socialaccount_login_error": "http://127.0.0.1:5173/auth/error",
-    "socialaccount_login_callback": "http://127.0.0.1:5173/auth/callback",
+    "account_confirm_email": f"{FRONTEND_BASE_URL}/auth/verify-email/{{key}}",
+    "account_reset_password": f"{FRONTEND_BASE_URL}/auth/password/reset",
+    "account_reset_password_from_key": f"{FRONTEND_BASE_URL}/auth/password/reset/key/{{key}}",
+    "account_signup": f"{FRONTEND_BASE_URL}/auth/signup",
+    "socialaccount_login_error": f"{FRONTEND_BASE_URL}/auth/error",
+    "socialaccount_login_callback": f"{FRONTEND_BASE_URL}/auth/callback",
 }
 HEADLESS_SERVE_SPECIFICATION = True
 
 # ORCID Social Account Provider Configuration
+# Scope is kept minimal: /authenticate is sufficient for login. Only add
+# /read-public (or /read-limited) once you actually need ORCID profile data.
 SOCIALACCOUNT_PROVIDERS = {
     "orcid": {
-        "BASE_DOMAIN": "sandbox.orcid.org",
-        "MEMBER_API": True,  # set True if you registered for the sandbox Member API, not Public API
-        "SCOPE": ["/authenticate", "/read-limited"],
+        "BASE_DOMAIN": env("ORCID_BASE_DOMAIN", default="sandbox.orcid.org"),
+        "MEMBER_API": env("ORCID_MEMBER_API"),
+        "SCOPE": ["/authenticate"],
         "APPS": [
             {
                 "client_id": env("ORCID_CLIENT_ID", default=""),
@@ -203,20 +222,3 @@ SOCIALACCOUNT_PROVIDERS = {
         ],
     }
 }
-
-"""
-# temporary logging to check user authentification flow and social login
-LOGGING = {
-    "version": 1,
-    "disable_existing_loggers": False,
-    "handlers": {"console": {"class": "logging.StreamHandler"}},
-    "root": {"handlers": ["console"], "level": "WARNING"},
-    "loggers": {
-        "django": {"handlers": ["console"], "level": "DEBUG", "propagate": False},
-        "allauth": {"handlers": ["console"], "level": "DEBUG", "propagate": False},
-    },
-}
-
-# temporary debug adapter for social login
-SOCIALACCOUNT_ADAPTER = "djangoproject.adapters.DebugSocialAccountAdapter"
-"""

@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/sidebar"
 import { ChevronsUpDownIcon, BadgeCheckIcon, LogOutIcon } from "lucide-react"
 import { useSession, useLogout } from "@/hooks/use-session"
-import { redirectToProvider } from "@/lib/auth-client"
+import { redirectToProvider, AUTH_CALLBACK_URL } from "@/lib/auth-client"
 
 export function NavUser() {
   const { isMobile } = useSidebar()
@@ -33,7 +33,7 @@ export function NavUser() {
 
   const handleLogin = () => {
     // Redirect to ORCID OAuth login via headless API
-    redirectToProvider('orcid', 'http://127.0.0.1:5173/auth/callback')
+    redirectToProvider('orcid', AUTH_CALLBACK_URL)
   }
 
   if (isLoading) {

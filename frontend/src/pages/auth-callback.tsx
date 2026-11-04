@@ -24,7 +24,6 @@ export function AuthCallbackPage() {
         queryClient.invalidateQueries({ queryKey: authQueryKeys.session() })
 
         let session = await getSession()
-        console.log('Session after OAuth callback:', session)
 
         if (!session.isAuthenticated) {
           const signupResponse = await completeProviderSignup()
