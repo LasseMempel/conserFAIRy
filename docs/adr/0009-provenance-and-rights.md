@@ -17,7 +17,7 @@ Status: accepted (2026-11-05); the list of open licenses is open question Q14
 - **Publish gate instead.** Setting a project public or creating a release requires a license. If any provenance entry has license `unknown`
   or is not on the open list, the owner must confirm once that they may publish ("rights confirmed"); the confirmation is stored with user and date.
   Share-alike sources trigger a visible warning if the project license differs. The app does not interpret license law beyond that.
-- **Mappings as support** (backlog, WP-045): SSSOM TSV export and match suggestions. Until then `exactMatch` is created automatically when deriving.
+- **Mappings as support** (backlog, WP-066): SSSOM TSV export and match suggestions. Until then `exactMatch` is created automatically when deriving.
 
 ## Why
 Per-concept rights metadata is too heavy for the target users. Labels and structure are the useful, low-risk part; definitions are copied only

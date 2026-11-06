@@ -8,10 +8,10 @@ Tier: strong + review (authorization)   ·   Depends on: WP-002   ·   Size: M
 Authenticated users can create and manage projects (`vocabulary`, `ontology`, `documentation`) with roles and visibility as defined in `docs/domain-model.md` and ADR-0005.
 
 ## Read first
-`docs/domain-model.md` (Roles and permissions, `Project`, `Membership`), `docs/adr/0005-*.md`, `backend/core/api.py`, `backend/djangoproject/settings.py`.
+`docs/domain-model.md` § Users and projects, § Roles and permissions, § Field type conventions; `docs/adr/0005-*.md`, `docs/adr/0018-*.md` (input rules); `backend/core/api.py`, `backend/djangoproject/settings.py`.
 
 ## Tasks
-1. Models `Project` and `Membership` in `core/models.py` with the fields and constraints from the domain model (unique slug; unique (project, user); `kind`, `visibility`, `status`; `title`/`description` as JSON language maps). Migration.
+1. Models `Project` and `Membership` in `core/models/` (package, one module per area) with all fields of § Users and projects (unique slug; unique (project, user); `kind` (incl. `profile`), `origin`, `visibility`, `status` incl. `staging`, `languages`, `revision`, `metadata`, `imports`; `title`/`description` as JSON language maps). `pinned_profile_release` is added in WP-016 (the `Profile` model does not exist yet). Migration.
 2. `core/permissions.py`: one `ProjectPermissions` class with methods per action (`can_view`, `can_comment`, `can_edit`, `can_release`, `can_manage`, `can_delete`) implementing the matrix. Public projects: logged-in users act as contributors, anonymous users view only. Superusers act as owners.
 3. Slug validation: lowercase letters, digits and hyphens, 3–40 characters, not in the reserved list (`api`, `admin`, `comments`, `terms`, `accounts`, `static`, `new`, …). Put the list in one constant.
 4. Ninja API under `/api/projects`: create (creator becomes owner), list (only visible projects, filter by `kind`), detail, update (owner), delete (owner; refused with 409 if `status=released`), member list, add member by ORCID, change role, remove member. Invariant: a project always keeps at least one owner (409 otherwise).

@@ -3,9 +3,8 @@
 Status: accepted (2026-11-04, revised 2026-11-05)
 
 ## Decision
-- Base namespace: `https://www.w3id.org/conserFAIRy/` (`BASE_URI`, one env setting). Project namespace = `BASE_URI + slug + "/"`;
-  resource URI = namespace + `local_id`. w3id path matching is case-sensitive; decide the exact casing at registration
-  (lowercase `conserfairy` is recommended) and set `BASE_URI` accordingly before the first public export.
+- Base namespace: `https://www.w3id.org/conserfairy/` (lowercase; `BASE_URI`, one env setting). Project namespace = `BASE_URI + slug + "/"`;
+  resource URI = namespace + `local_id`. The namespace is maintained by LEIZA Scientific IT.
 - The database stores slug and local id, never full URIs, except for uploaded vocabularies (below).
 - Two project origins:
   - `native`: developed in the app, editable, URIs minted in the platform namespace, resolved by the app.
@@ -23,7 +22,7 @@ Status: accepted (2026-11-04, revised 2026-11-05)
 - **Table import (CSV, own tables) keeps given notations**, also for round trips of exported CSVs. The import creates the vocabulary in state
   `staging`: notations stay editable (including a "re-mint all" action) until the first save/commit, then they are frozen.
   MVP: only valid files are imported (duplicates and invalid values fail with a list of errors). After the first commit nothing invalid can be saved (ADR-0012).
-  Later (WP-047): invalid rows also land in the table view, which is the default view of a vocabulary (sunburst and indented tree are
+  Later (WP-043): invalid rows also land in the table view, which is the default view of a vocabulary (sunburst and indented tree are
   alternative views); errors such as "notation already used" or "hierarchy cycle" are shown at the affected cells and block the first commit.
   Technically `Resource.local_id` is null while staging (unique per project ignores nulls); the staged notation sits in the data.
 - `local_id` of concepts is the `skos:notation`: 6 characters from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`, server-generated, unique per
@@ -47,4 +46,4 @@ app reads them via adapters or as uploaded dumps.
 - Changing `BASE_URI` only affects URIs generated afterwards; already exported data keeps old URIs, so old redirects must stay.
 - Namespace continuity must not depend on one person: register w3id with several maintainers (institutional contact), document the
   redirect, and offer a full data export. Do not automate w3id repository changes.
-- Fast growth of derived vocabularies is expected; mapping support (SSSOM export, match suggestions) is part of the roadmap (WP-045).
+- Fast growth of derived vocabularies is expected; mapping support (SSSOM export, match suggestions) is part of the roadmap (WP-066).

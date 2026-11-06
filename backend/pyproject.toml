@@ -10,9 +10,9 @@ dependencies = [
     "django-cors-headers>=4.9.0",
     "django-environ>=0.12.0",
     "django-ninja>=1.6.2",
-    "linkml>=1.11.1",
     "psycopg[binary]>=3.3.4",
     "pyoxigraph>=0.5.8",
+    "rdflib>=7.6.0",
 ]
 
 [dependency-groups]

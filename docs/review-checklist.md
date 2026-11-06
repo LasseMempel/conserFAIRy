@@ -1,0 +1,25 @@
+# Review checklist
+
+For every package whose tier contains `review` (and optionally any other). The reviewer is a stronger model or a human, in a **fresh session**.
+
+## Context for the reviewer (keep it small)
+Read only: this file, the work package, `docs/adr/README.md`, ADRs the package lists, and the diff:
+`git diff <base>..HEAD -- . ':!frontend/src/api' ':!*/migrations/*' ':!package-lock.json' ':!uv.lock'`.
+Do not read the whole codebase; open a file only to check a specific finding.
+
+## Checks
+1. **Scope:** every task done; nothing outside the package (extra features, refactors of unrelated files, new dependencies not named in the summary).
+2. **Acceptance criteria:** each one has a test or a reproducible command; run `make test`.
+3. **Domain model:** no entity or field outside `docs/domain-model.md`; field types follow § Field type conventions.
+4. **Permissions:** every new endpoint has allowed and denied tests for the relevant roles; private projects answer 404 to non-members;
+   all checks go through `core/permissions.py`.
+5. **Input/output (ADR-0018):** length limits and URI checks on input; no `dangerouslySetInnerHTML`, no raw SQL outside `GraphService`,
+   no string-built Turtle/SPARQL/JSON; CSV cells escaped.
+6. **Parsers/uploads:** size limit, no network access (`owl:imports`, JSON-LD contexts, XML entities), errors do not leak stack traces.
+7. **Settings/security:** production security block unchanged; no secrets, hosts or tokens in code, tests or fixtures.
+8. **Code rules:** no duplicates/`_v2`, services in classes, size limits, no dead code, i18n for UI strings.
+9. **Docs:** `docs/STATUS.md` updated (still ≤ 1 page), `CHANGELOG.md` entry, open questions added where the agent guessed.
+
+## Result
+Write findings into the package file under `## Review` (date, reviewer, findings with file:line, verdict).
+Verdict `pass` → set `Status: done`. Verdict `changes` → keep `Status: review`; the implementer fixes and the review is repeated on the new diff only.

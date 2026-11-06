@@ -13,7 +13,7 @@ Status: accepted (2026-11-05)
   The same applies to records (project membership, profile reference). The UI shows them read-only where useful.
 - **DCAT export.** An exported documentation project is described as `dcat:Dataset` (title, description, `dct:creator`/`contributor`, `dct:license`, `dct:issued`/`modified`,
   `dcat:keyword`, `dct:conformsTo` = profile/ontology release URIs, `dcat:distribution` per exported file, `dct:identifier`) to be harvestable in NFDI. It is generated
-  from project metadata at export and is not part of the ontology or stored as a resource. This is backlog (WP-054) until Q15 (which DCAT profile NFDI4Objects expects) is clarified.
-- Consequence for the drafts in `plan/pydantic schemes/`: `inScheme`, `hasTopConcept` and `narrower` fields are dropped from the stored model.
+  from project metadata at export and is not part of the ontology or stored as a resource. This is backlog (WP-068) until Q15 (which DCAT profile NFDI4Objects expects) is clarified.
+- Consequence for the drafts in `docs/reference/pydantic-drafts/`: `inScheme`, `hasTopConcept` and `narrower` fields are dropped from the stored model.
 - Immutable once set: `local_id`/notation, creation date, creator. Everything else is editable until the first release; afterwards changes are
   new content in the next release (ADR-0004).

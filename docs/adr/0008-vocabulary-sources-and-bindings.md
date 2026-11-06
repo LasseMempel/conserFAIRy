@@ -15,7 +15,7 @@ Status: accepted (2026-11-04, revised 2026-11-05); adapters beyond `internal` ar
   response lists the references); values in records stay valid because they carry URI and label.
 - **Bindings.** The ontology only says that a property takes a concept (`crm:P2_has_type`, `crm:P45_consists_of`, ...); which sources, schemes
   and branches apply is application-level and never part of the ontology.
-  - The **profile** (structure, frozen per release) carries *default* bindings per field; the shipped KuR profile gets them from the KuR CSV.
+  - The **profile** (structure, frozen per release) carries *default* bindings per field; the shipped KuR profile gets them from `cfy:binding` in its SHACL file (ADR-0019).
   - A **documentation project** may override the bindings of any field at any time (`Project.binding_overrides`) without a new profile release.
     Effective binding = override if present, else profile default. Changing bindings never invalidates existing values: values outside the
     current binding are reported as warnings by validation, not rejected.
@@ -43,9 +43,9 @@ Status: accepted (2026-11-04, revised 2026-11-05); adapters beyond `internal` ar
 ## Phasing
 1. `internal` adapter (native and uploaded projects) + manual URI entry (MVP).
 2. `jskos` adapter (DANTE), shared with Frankenvok; then `sparql` adapter for Getty with a latency spike.
-3. Uploaded dumps via the RDF importer (WP-024).
+3. Uploaded dumps via the RDF importer (WP-014).
 
 ## Consequences
 - Frankenvok and the picker share adapters; build them once.
-- The project settings need a bindings editor and the vocabulary overview (WP-046).
+- The project settings need a bindings editor and the vocabulary overview (WP-064).
 - Pinned reproducibility of records does not depend on live sources, because values carry URI and label.

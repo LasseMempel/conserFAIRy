@@ -2,41 +2,47 @@
 
 Web app for creating, validating and sharing SKOS vocabularies and ontologies, and for documenting
 conservation work with schema-driven forms (FAIR data, LOD export). Monorepo: `backend/` (Django),
-`frontend/` (React SPA), `docs/` (specs), `plan/` (legacy planning notes, read-only reference).
+`frontend/` (React SPA), `docs/` (specs), `fixtures/seeds/` (real seed data, never edit).
 
-## Read first, in this order
-1. `docs/domain-model.md` — the data model. Do not invent entities or fields outside it.
-2. `docs/adr/` — accepted decisions. Do not re-open them; if one is wrong, stop and say so.
-3. The work package you were given (`docs/work-packages/WP-xxx.md`). Do only that package.
-4. `docs/STATUS.md` — what exists today. Update it when you finish.
+## Read first — and only this
+1. Your work package `docs/work-packages/WP-xxx.md`. Do only that package.
+2. The files and **sections** it lists under "Read first". Do not read whole documents when a section is named.
+3. `docs/adr/README.md` (one line per decision). Open a full ADR only if the package lists it or the index line is not enough.
+4. `docs/STATUS.md` (one page, what exists today).
+
+Do not read `CHANGELOG.md` (only prepend your entry), `docs/reference/` (unless listed) or the whole domain model.
+`docs/domain-model.md` is the only place where entities and fields are defined: never invent one; if you need one, stop and add it to `docs/open-questions.md`.
+Accepted ADRs are not re-opened; if one blocks you, stop and say so.
 
 ## Which work package may I start?
-- Run `python3 scripts/wp_status.py` (or `make next`). Work only on a package listed under "Delegable now": its file has `Status: ready` and all its
-  dependencies are `done`. Never start a roadmap entry that has no file in `docs/work-packages/` or has `Status: draft`.
-- If the next package in the roadmap is not delegable, **stop** and tell the user which package needs to be written or approved. Do not improvise it.
-- When you finish a package: set its `Status: done`, update `docs/STATUS.md` and `CHANGELOG.md`, then report; do not continue with the next package unasked.
-- Only a human sets `Status: ready`.
+- Run `make next`. Work only on a package listed under "Delegable now" (`Status: ready`, all dependencies `done`).
+  Never start a roadmap row without a file or with `Status: draft`. Only a human sets `ready`.
+- If nothing is delegable, **stop** and say which package needs to be written or approved.
+- When you finish: `make test` passes → set `Status: review` if the tier contains `review`, otherwise `done`; update `docs/STATUS.md`
+  and prepend a `CHANGELOG.md` entry; report. Do not continue with the next package unasked.
 
 ## Commands
-- `make setup` / `make test` / `make dev` (root). Backend: `backend/scripts/test.sh` (pytest + ruff).
-  Frontend: `frontend/scripts/test.sh` (typecheck, lint, vitest, build).
+- `make setup` / `make test` / `make dev` / `make next` (root). Backend: `backend/scripts/test.sh` (pytest + ruff).
+  Frontend: `frontend/scripts/test.sh` (typecheck, lint, vitest, build). CI runs `make test` on every push and pull request.
 - Python is managed with `uv`; never use `pip install`. JS packages with `npm`.
-- A work package is done only when `make test` passes.
 
 ## Engineering rules
 - **Read before write.** Search the codebase for an existing helper/component before creating one.
 - **Extend, don't copy.** Never create `foo_v2`; refactor the original (parameters, composition).
-- **Size limits.** A file over ~300 lines or a function over ~50 lines must be split before you add to it.
+- **Size limits (soft) for hand-written code:** ~300 lines per file, ~50 lines per function. Before adding to a file above the limit,
+  split it in a separate commit. Exempt: `frontend/src/components/ui/` (shadcn), `frontend/src/api/` (generated), migrations, test files (≤ 600), fixtures.
 - **State in classes.** Shared state, domain services and DB access live in classes/services, not loose functions.
-- **No dead code.** Delete instead of commenting out. Fix small mess you touch (types, duplicates).
+- **No dead code.** Delete instead of commenting out.
+- **Stay in scope.** Clean up only code you are changing anyway (types, duplicates in the same function). Anything else → note it in the summary.
 - **Tests are part of the change.** Backend: `pytest` + `pytest-django`. Frontend: `vitest` + React Testing Library.
   Every new endpoint gets a permission test (allowed and denied).
-- **No new dependency** without naming it and the reason in the work package summary.
+- **No new dependency** without naming it and the reason in the summary.
+- **User input** follows ADR-0018: validate on input, encode on output, no raw HTML, no string-built SQL/RDF/SPARQL.
 - Specs, code, commits and comments are English. UI strings go through i18n (de + en), never hardcoded.
 
 ## Backend conventions
-- Django 6, django-ninja at `/api/`, one `api` module per app; schemas are Pydantic/Ninja schemas.
-- Business logic in `services/`, not in views or schemas. Permission checks in one place (`core/permissions.py`).
+- Django 6, django-ninja at `/api/`, one `api` module per app; request/response schemas are Ninja/Pydantic schemas.
+- Business logic in `services/` classes, not in views or schemas. Permission checks only in `core/permissions.py`. Graph traversal only in `GraphService`.
 - Settings come from `.env` via django-environ. Never hardcode secrets or hosts.
 - Do not weaken anything in the production security block of `settings.py` (cookies, HSTS, CSRF).
 
@@ -44,13 +50,13 @@ conservation work with schema-driven forms (FAIR data, LOD export). Monorepo: `b
 - Check `src/components/` and `src/components/ui/` before creating a component; add shadcn parts with `npx shadcn@latest add <name>`.
 - Colors only via CSS variables from `src/index.css`; no hex values.
 - Routes in `src/App.tsx`, layouts in `src/layouts/`, pages in `src/pages/` (compose, no inline logic), app components in `src/components/`.
-- Server state with TanStack Query; API calls only through the generated client (`src/api/`), never ad-hoc `fetch`.
-- Forms are generated from JSON Schema; never hardcode form fields.
+- Server state with TanStack Query. API calls go through the generated clients in `src/api/` (app API: WP-003, allauth: WP-004); until those
+  packages are done, the existing `src/lib/auth-client.ts` is the only exception. Never add other ad-hoc `fetch` calls.
+- **Record forms** are generated from the profile's JSON Schema; never hardcode record fields. App dialogs (login, project settings) are normal components.
 
-## Security-sensitive areas (flag in the PR/summary, a human or a stronger model reviews)
-Auth, permissions/roles, anything that touches `settings.py` security, file upload/import parsers,
-anything that renders user-supplied HTML/markdown.
+## Security-sensitive areas (tier `review`; run `docs/review-checklist.md`)
+Auth, permissions/roles, `settings.py` security, file upload/import parsers, rendering of user-supplied text, outbound requests to external sources.
 
 ## Workflow
-One work package = one commit series. Update `CHANGELOG.md` and `docs/STATUS.md`. If the spec is
-ambiguous or contradicts the code, stop and ask; do not guess. Add open points to `docs/open-questions.md`.
+One work package = one commit series (or one pull request). If the spec is ambiguous or contradicts the code, stop and ask; do not guess.
+Add open points to `docs/open-questions.md`.

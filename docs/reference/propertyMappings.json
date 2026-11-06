@@ -68,7 +68,6 @@
     "https://schema.org/identifier" : "identifier",
     "https://schema.org/status" : "status",
 
-    "https://www.w3id.org/archlink/conserFAIRy/authentification" : "authentification",
     "http://www.w3.org/ns/oa#Annotation" : "Annotation",
     "http://www.w3.org/ns/oa#hasTarget" : "hasTarget",
     "http://www.w3.org/ns/oa#hasBody" : "hasBody",

@@ -1,0 +1,1733 @@
+@prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix crmsci: <http://www.cidoc-crm.org/extensions/crmsci/> .
+@prefix kur: <https://www.w3id.org/conservation/terms/ontology/> .
+@prefix kurshape: <https://www.w3id.org/conservation/terms/shapes/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+kurshape:ArbeitsaufwandShape a sh:NodeShape ;
+    sh:name "Zeitaufwand"@de ;
+    sh:property [ sh:message "Angabe unvollständig oder fehlerhaft: Zeitaufwand"@de ;
+            sh:name "Zeitaufwand"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:decimal ] [ sh:datatype xsd:integer ] [ sh:datatype xsd:double ] ) ;
+            sh:path crm:P90_has_value ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Zeitaufwand"@de ;
+            sh:path crm:P90_has_value ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Einheit (Zeitaufwand)"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P91_has_unit ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Einheit (Zeitaufwand)"@de ;
+            sh:name "Einheit (Zeitaufwand)"@de ;
+            sh:nodeKind sh:IRI ;
+            sh:path crm:P91_has_unit ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Einheit (Zeitaufwand)"@de ;
+            sh:path crm:P91_has_unit ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Arbeitsaufwand .
+
+kurshape:BreiteShape a sh:NodeShape ;
+    sh:name "Breite"@de ;
+    sh:property [ sh:message "Angabe unvollständig oder fehlerhaft: Breite"@de ;
+            sh:name "Breite"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:decimal ] [ sh:datatype xsd:integer ] [ sh:datatype xsd:double ] ) ;
+            sh:path crm:P90_has_value ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Einheit (Breite)"@de ;
+            sh:path crm:P91_has_unit ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Breite"@de ;
+            sh:path crm:P90_has_value ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Einheit (Breite)"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P91_has_unit ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Einheit (Breite)"@de ;
+            sh:name "Einheit (Breite)"@de ;
+            sh:nodeKind sh:IRI ;
+            sh:path crm:P91_has_unit ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Breite .
+
+kurshape:DatensatzaenderungShape a sh:NodeShape ;
+    sh:name "Version"@de ;
+    sh:property [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Bearbeiter:in der Änderung"@de ;
+            sh:path crm:P14_carried_out_by ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Änderungsdatum (Datensatz)"@de ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:class crm:E52_Time-Span ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Änderungsdatum (Datensatz)"@de ;
+            sh:name "Änderungsdatum (Datensatz)"@de ;
+            sh:node [ sh:property [ sh:maxCount 1 ;
+                            sh:message "Darf höchstens einmal vorkommen: Änderungsdatum (Datensatz)"@de ;
+                            sh:path crm:P82_at_some_time_within ;
+                            sh:severity sh:Warning ],
+                        [ sh:message "Angabe unvollständig oder fehlerhaft: Änderungsdatum (Datensatz)"@de ;
+                            sh:name "Änderungsdatum (Datensatz)"@de ;
+                            sh:nodeKind sh:Literal ;
+                            sh:path crm:P82_at_some_time_within ;
+                            sh:severity sh:Warning ] ] ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Bearbeiter:in der Änderung"@de ;
+            sh:name "Bearbeiter:in der Änderung"@de ;
+            sh:node kurshape:NamedEntityShape ;
+            sh:path crm:P14_carried_out_by ;
+            sh:severity sh:Warning ],
+        [ sh:class crm:E42_Identifier ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Version"@de ;
+            sh:name "Version"@de ;
+            sh:node [ sh:property [ sh:maxCount 1 ;
+                            sh:message "Darf höchstens einmal vorkommen: Version"@de ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Warning ],
+                        [ sh:message "Angabe unvollständig oder fehlerhaft: Version"@de ;
+                            sh:name "Version"@de ;
+                            sh:nodeKind sh:Literal ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Warning ] ] ;
+            sh:path crm:P1_is_identified_by ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Datensatzaenderung .
+
+kurshape:DatensatzerstellungShape a sh:NodeShape ;
+    sh:name "Datensatzerstellung"@de ;
+    sh:property [ sh:message "Pflichtangabe fehlt: Erstellungsdatum des Datensatzes"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:class crm:E52_Time-Span ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Erstellungsdatum des Datensatzes"@de ;
+            sh:name "Erstellungsdatum des Datensatzes"@de ;
+            sh:node [ sh:property [ sh:message "Angabe unvollständig oder fehlerhaft: Erstellungsdatum des Datensatzes"@de ;
+                            sh:name "Erstellungsdatum des Datensatzes"@de ;
+                            sh:nodeKind sh:Literal ;
+                            sh:path crm:P82_at_some_time_within ;
+                            sh:severity sh:Warning ],
+                        [ sh:message "Pflichtangabe fehlt: Erstellungsdatum des Datensatzes"@de ;
+                            sh:minCount 1 ;
+                            sh:path crm:P82_at_some_time_within ;
+                            sh:severity sh:Warning ],
+                        [ sh:maxCount 1 ;
+                            sh:message "Darf höchstens einmal vorkommen: Erstellungsdatum des Datensatzes"@de ;
+                            sh:path crm:P82_at_some_time_within ;
+                            sh:severity sh:Warning ] ] ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Bearbeiter:in (Datensatz)"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P14_carried_out_by ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Erstellungsdatum des Datensatzes"@de ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Bearbeiter:in (Datensatz)"@de ;
+            sh:name "Bearbeiter:in (Datensatz)"@de ;
+            sh:node kurshape:NamedEntityShape ;
+            sh:path crm:P14_carried_out_by ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Bearbeiter:in (Datensatz)"@de ;
+            sh:path crm:P14_carried_out_by ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Datensatzerstellung .
+
+kurshape:DokumentationShape a sh:NodeShape ;
+    sh:name "Dokumentation"@de ;
+    sh:property [ sh:message "Darf höchstens einmal vorkommen: Allgemeine Umgangsempfehlungen"@de ;
+            sh:path crm:P70_documents ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:class kur:Umgangsempfehlungen ] ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Datensatzkennung"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P1_is_identified_by ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Zugangsrecht"@de ;
+            sh:name "Zugangsrecht"@de ;
+            sh:node kurshape:NamedEntityShape ;
+            sh:path crm:P104_is_subject_to ;
+            sh:severity sh:Warning ],
+        [ sh:message "Darf höchstens einmal vorkommen: Gefährdungsbewertung"@de ;
+            sh:path crm:P70_documents ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:class kur:Gefaehrdungsbewertung ] ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Zustandserfassung"@de ;
+            sh:path crm:P70_documents ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class kur:Zustandserfassung ] ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Datenhaltende Einrichtung"@de ;
+            sh:path crm:P105_right_held_by ;
+            sh:severity sh:Warning ],
+        [ sh:class kur:Datensatzerstellung ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Datensatzerstellung"@de ;
+            sh:name "Datensatzerstellung"@de ;
+            sh:path [ sh:inversePath crm:P94_has_created ] ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Sprache"@de ;
+            sh:name "Sprache"@de ;
+            sh:node kurshape:NamedEntityShape ;
+            sh:path crm:P72_has_language ;
+            sh:severity sh:Warning ],
+        [ sh:message "Darf höchstens einmal vorkommen: Objektkennzeichnung"@de ;
+            sh:path crm:P70_documents ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:class kur:Objekt ] ;
+            sh:severity sh:Warning ],
+        [ sh:message "Darf höchstens einmal vorkommen: Konservatorische Bedingungen"@de ;
+            sh:path crm:P70_documents ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:class kur:KonservatorischeBedingungen ] ;
+            sh:severity sh:Warning ],
+        [ sh:class kur:Datensatzaenderung ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Version"@de ;
+            sh:name "Version"@de ;
+            sh:path [ sh:inversePath crm:P16_used_specific_object ] ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Datenhaltende Einrichtung"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P105_right_held_by ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Erhaltungskonzept"@de ;
+            sh:path crm:P70_documents ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class kur:Erhaltungskonzept ] ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Verwendete Literatur"@de ;
+            sh:name "Verwendete Literatur"@de ;
+            sh:node kurshape:NamedEntityShape ;
+            sh:path crm:P67_refers_to ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Datensatzkennung"@de ;
+            sh:path crm:P1_is_identified_by ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Datenhaltende Einrichtung"@de ;
+            sh:name "Datenhaltende Einrichtung"@de ;
+            sh:node kurshape:NamedEntityShape ;
+            sh:path crm:P105_right_held_by ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Datensatzerstellung"@de ;
+            sh:path [ sh:inversePath crm:P94_has_created ] ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Zugangsrecht"@de ;
+            sh:path crm:P104_is_subject_to ;
+            sh:severity sh:Warning ],
+        [ sh:class crm:E42_Identifier ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Datensatzkennung"@de ;
+            sh:name "Datensatzkennung"@de ;
+            sh:node [ sh:property [ sh:message "Angabe unvollständig oder fehlerhaft: Datensatzkennung"@de ;
+                            sh:name "Datensatzkennung"@de ;
+                            sh:nodeKind sh:Literal ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Warning ],
+                        [ sh:maxCount 1 ;
+                            sh:message "Darf höchstens einmal vorkommen: Datensatzkennung"@de ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Warning ],
+                        [ sh:message "Pflichtangabe fehlt: Datensatzkennung"@de ;
+                            sh:minCount 1 ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Warning ] ] ;
+            sh:path crm:P1_is_identified_by ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Objektkennzeichnung"@de ;
+            sh:path crm:P70_documents ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class kur:Objekt ] ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Datensatzerstellung"@de ;
+            sh:minCount 1 ;
+            sh:path [ sh:inversePath crm:P94_has_created ] ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Dokumentation .
+
+kurshape:DurchmesserShape a sh:NodeShape ;
+    sh:name "Durchmesser"@de ;
+    sh:property [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Einheit (Durchmesser)"@de ;
+            sh:path crm:P91_has_unit ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Einheit (Durchmesser)"@de ;
+            sh:name "Einheit (Durchmesser)"@de ;
+            sh:nodeKind sh:IRI ;
+            sh:path crm:P91_has_unit ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Einheit (Durchmesser)"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P91_has_unit ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Durchmesser"@de ;
+            sh:path crm:P90_has_value ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Durchmesser"@de ;
+            sh:name "Durchmesser"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:decimal ] [ sh:datatype xsd:integer ] [ sh:datatype xsd:double ] ) ;
+            sh:path crm:P90_has_value ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Durchmesser .
+
+kurshape:EingriffShape a sh:NodeShape ;
+    sh:name "Eingriff"@de ;
+    sh:property [ sh:message "Pflichtangabe fehlt: Eingriff"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P32_used_general_technique ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Eingriff"@de ;
+            sh:name "Eingriff"@de ;
+            sh:node kurshape:NamedEntityShape ;
+            sh:path crm:P32_used_general_technique ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Verwendetes Material (Eingriff)"@de ;
+            sh:path crm:P16_used_specific_object ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class kur:Materialeinsatz ] ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Eingriff .
+
+kurshape:ErhaltungskonzeptShape a sh:NodeShape ;
+    sh:name "Erhaltungskonzept"@de ;
+    sh:property [ sh:message "Angabe unvollständig oder fehlerhaft: Anlass der Erhaltungsmaßnahme"@de ;
+            sh:name "Anlass der Erhaltungsmaßnahme"@de ;
+            sh:node kurshape:NamedEntityShape ;
+            sh:path kur:anlass ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: konservatorische Zielsetzung"@de ;
+            sh:name "konservatorische Zielsetzung"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:zielsetzung ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Anlass der Erhaltungsmaßnahme"@de ;
+            sh:path kur:anlass ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Objektbezug"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P129_is_about ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: konservatorische Zielsetzung"@de ;
+            sh:minCount 1 ;
+            sh:path kur:zielsetzung ;
+            sh:severity sh:Warning ],
+        [ sh:class kur:Objekt ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Objektbezug"@de ;
+            sh:name "Objektbezug"@de ;
+            sh:path crm:P129_is_about ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: konservatorische Zielsetzung"@de ;
+            sh:path kur:zielsetzung ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Objektbezug"@de ;
+            sh:path crm:P129_is_about ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Erhaltungskonzept .
+
+kurshape:ErhaltungsmassnahmeShape a sh:NodeShape ;
+    sh:name "Erhaltungsmaßnahme"@de ;
+    sh:property [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Beginn der Maßnahme"@de ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:message "Darf höchstens einmal vorkommen: Durchführende Restaurierungseinrichtung"@de ;
+            sh:path crm:P14_carried_out_by ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:class crm:E74_Group ;
+                    sh:node kurshape:NamedEntityShape ] ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Objektbezug"@de ;
+            sh:path crm:P31_has_modified ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Zeitaufwand"@de ;
+            sh:path kur:hatArbeitsaufwand ;
+            sh:severity sh:Warning ],
+        [ sh:class kur:Arbeitsaufwand ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Zeitaufwand"@de ;
+            sh:name "Zeitaufwand"@de ;
+            sh:path kur:hatArbeitsaufwand ;
+            sh:severity sh:Warning ],
+        [ sh:class crm:E42_Identifier ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Maßnahmenkennnung"@de ;
+            sh:name "Maßnahmenkennnung"@de ;
+            sh:node [ sh:property [ sh:message "Pflichtangabe fehlt: Maßnahmenkennnung"@de ;
+                            sh:minCount 1 ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Warning ],
+                        [ sh:message "Angabe unvollständig oder fehlerhaft: Maßnahmenkennnung"@de ;
+                            sh:name "Maßnahmenkennnung"@de ;
+                            sh:nodeKind sh:Literal ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Warning ],
+                        [ sh:maxCount 1 ;
+                            sh:message "Darf höchstens einmal vorkommen: Maßnahmenkennnung"@de ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Warning ] ] ;
+            sh:path crm:P1_is_identified_by ;
+            sh:severity sh:Warning ],
+        [ sh:class kur:Erhaltungskonzept ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Bezug zum Erhaltungskonzept"@de ;
+            sh:name "Bezug zum Erhaltungskonzept"@de ;
+            sh:path crm:P33_used_specific_technique ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Eingriff"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P9_consists_of ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Maßnahmenkennnung"@de ;
+            sh:path crm:P1_is_identified_by ;
+            sh:severity sh:Warning ],
+        [ sh:message "Darf höchstens einmal vorkommen: Zuständige Person (Erhaltungsmaßnahme)"@de ;
+            sh:path crm:P14_carried_out_by ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:class crm:E21_Person ;
+                    sh:node kurshape:NamedEntityShape ] ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Objektbezug"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P31_has_modified ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Maßnahmenkennnung"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P1_is_identified_by ;
+            sh:severity sh:Warning ],
+        [ sh:class kur:Eingriff ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Eingriff"@de ;
+            sh:name "Eingriff"@de ;
+            sh:path crm:P9_consists_of ;
+            sh:severity sh:Warning ],
+        [ sh:class crm:E52_Time-Span ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Beginn der Maßnahme"@de ;
+            sh:name "Beginn der Maßnahme"@de ;
+            sh:node [ sh:property [ sh:message "Angabe unvollständig oder fehlerhaft: Beginn der Maßnahme"@de ;
+                            sh:name "Beginn der Maßnahme"@de ;
+                            sh:nodeKind sh:Literal ;
+                            sh:path crm:P82a_begin_of_the_begin ;
+                            sh:severity sh:Warning ],
+                        [ sh:message "Angabe unvollständig oder fehlerhaft: Ende der Maßnahme"@de ;
+                            sh:name "Ende der Maßnahme"@de ;
+                            sh:nodeKind sh:Literal ;
+                            sh:path crm:P82b_end_of_the_end ;
+                            sh:severity sh:Warning ],
+                        [ sh:maxCount 1 ;
+                            sh:message "Darf höchstens einmal vorkommen: Ende der Maßnahme"@de ;
+                            sh:path crm:P82b_end_of_the_end ;
+                            sh:severity sh:Warning ],
+                        [ sh:maxCount 1 ;
+                            sh:message "Darf höchstens einmal vorkommen: Beginn der Maßnahme"@de ;
+                            sh:path crm:P82a_begin_of_the_begin ;
+                            sh:severity sh:Warning ],
+                        [ sh:message "Pflichtangabe fehlt: Beginn der Maßnahme"@de ;
+                            sh:minCount 1 ;
+                            sh:path crm:P82a_begin_of_the_begin ;
+                            sh:severity sh:Warning ],
+                        [ sh:message "Pflichtangabe fehlt: Ende der Maßnahme"@de ;
+                            sh:minCount 1 ;
+                            sh:path crm:P82b_end_of_the_end ;
+                            sh:severity sh:Warning ] ] ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Beginn der Maßnahme"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Bezug zum Erhaltungskonzept"@de ;
+            sh:path crm:P33_used_specific_technique ;
+            sh:severity sh:Warning ],
+        [ sh:class kur:Objekt ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Objektbezug"@de ;
+            sh:name "Objektbezug"@de ;
+            sh:path crm:P31_has_modified ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Erhaltungsmassnahme .
+
+kurshape:GefaehrdungsbewertungShape a sh:NodeShape ;
+    sh:name "Gefährdungsbewertung"@de ;
+    sh:property [ sh:message "Angabe unvollständig oder fehlerhaft: Gefährdungshinweise"@de ;
+            sh:name "Gefährdungshinweise"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:gefaehrdungshinweis ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Getroffene Schutzmaßnahmen"@de ;
+            sh:name "Getroffene Schutzmaßnahmen"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:schutzmassnahme ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Objektbezug"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P140_assigned_attribute_to ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Gefährdungshinweise"@de ;
+            sh:minCount 1 ;
+            sh:path kur:gefaehrdungshinweis ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Datum der Gefährdungsbewertung"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Zuständige Person (Gefährdungsbewertung)"@de ;
+            sh:path crm:P14_carried_out_by ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Zuständige Person (Gefährdungsbewertung)"@de ;
+            sh:name "Zuständige Person (Gefährdungsbewertung)"@de ;
+            sh:node kurshape:NamedEntityShape ;
+            sh:path crm:P14_carried_out_by ;
+            sh:severity sh:Warning ],
+        [ sh:class kur:Objekt ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Objektbezug"@de ;
+            sh:name "Objektbezug"@de ;
+            sh:path crm:P140_assigned_attribute_to ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Zuständige Person (Gefährdungsbewertung)"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P14_carried_out_by ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Datum der Gefährdungsbewertung"@de ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Art der Gefährdung"@de ;
+            sh:name "Art der Gefährdung"@de ;
+            sh:node kurshape:NamedEntityShape ;
+            sh:path crm:P141_assigned ;
+            sh:severity sh:Warning ],
+        [ sh:class crm:E52_Time-Span ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Datum der Gefährdungsbewertung"@de ;
+            sh:name "Datum der Gefährdungsbewertung"@de ;
+            sh:node [ sh:property [ sh:maxCount 1 ;
+                            sh:message "Darf höchstens einmal vorkommen: Datum der Gefährdungsbewertung"@de ;
+                            sh:path crm:P82_at_some_time_within ;
+                            sh:severity sh:Warning ],
+                        [ sh:message "Angabe unvollständig oder fehlerhaft: Datum der Gefährdungsbewertung"@de ;
+                            sh:name "Datum der Gefährdungsbewertung"@de ;
+                            sh:nodeKind sh:Literal ;
+                            sh:path crm:P82_at_some_time_within ;
+                            sh:severity sh:Warning ],
+                        [ sh:message "Pflichtangabe fehlt: Datum der Gefährdungsbewertung"@de ;
+                            sh:minCount 1 ;
+                            sh:path crm:P82_at_some_time_within ;
+                            sh:severity sh:Warning ] ] ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Objektbezug"@de ;
+            sh:path crm:P140_assigned_attribute_to ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Gefaehrdungsbewertung .
+
+kurshape:HoeheShape a sh:NodeShape ;
+    sh:name "Höhe"@de ;
+    sh:property [ sh:message "Pflichtangabe fehlt: Einheit (Höhe)"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P91_has_unit ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Höhe"@de ;
+            sh:name "Höhe"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:decimal ] [ sh:datatype xsd:integer ] [ sh:datatype xsd:double ] ) ;
+            sh:path crm:P90_has_value ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Einheit (Höhe)"@de ;
+            sh:name "Einheit (Höhe)"@de ;
+            sh:nodeKind sh:IRI ;
+            sh:path crm:P91_has_unit ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Einheit (Höhe)"@de ;
+            sh:path crm:P91_has_unit ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Höhe"@de ;
+            sh:path crm:P90_has_value ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Hoehe .
+
+kurshape:KennzeichnungsnummerShape a sh:NodeShape ;
+    sh:name "Kennzeichnungsnummer"@de ;
+    sh:property [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Art der Kennzeichnungsnummer"@de ;
+            sh:path crm:P2_has_type ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Art der Kennzeichnungsnummer"@de ;
+            sh:name "Art der Kennzeichnungsnummer"@de ;
+            sh:node kurshape:NamedEntityShape ;
+            sh:path crm:P2_has_type ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Kennzeichnungsnummer"@de ;
+            sh:name "Kennzeichnungsnummer"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path crm:P190_has_symbolic_content ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Kennzeichnungsnummer"@de ;
+            sh:path crm:P190_has_symbolic_content ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Kennzeichnungsnummer"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P190_has_symbolic_content ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Art der Kennzeichnungsnummer"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P2_has_type ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Kennzeichnungsnummer .
+
+kurshape:KonservatorischeBedingungenShape a sh:NodeShape ;
+    sh:name "Konservatorische Bedingungen"@de ;
+    sh:property [ sh:message "Angabe unvollständig oder fehlerhaft: Temperatur (konservatorische Bedingungen)"@de ;
+            sh:name "Temperatur (konservatorische Bedingungen)"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:temperatur ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: UV-Schutz (konservatorische Bedingungen)"@de ;
+            sh:name "UV-Schutz (konservatorische Bedingungen)"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:uvSchutz ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: UV-Schutz (konservatorische Bedingungen)"@de ;
+            sh:path kur:uvSchutz ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Temperatur (konservatorische Bedingungen)"@de ;
+            sh:path kur:temperatur ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Beleuchtungsstärke (konservatorische Bedingungen)"@de ;
+            sh:path kur:beleuchtungsstaerke ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Objektbezug"@de ;
+            sh:path crm:P129_is_about ;
+            sh:severity sh:Warning ],
+        [ sh:class kur:Objekt ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Objektbezug"@de ;
+            sh:name "Objektbezug"@de ;
+            sh:path crm:P129_is_about ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Objektbezug"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P129_is_about ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Beleuchtungsstärke (konservatorische Bedingungen)"@de ;
+            sh:name "Beleuchtungsstärke (konservatorische Bedingungen)"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:beleuchtungsstaerke ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Luftfeuchtigkeit (konservatorische Bedingung)"@de ;
+            sh:path kur:luftfeuchtigkeit ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Luftfeuchtigkeit (konservatorische Bedingung)"@de ;
+            sh:name "Luftfeuchtigkeit (konservatorische Bedingung)"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:luftfeuchtigkeit ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:KonservatorischeBedingungen .
+
+kurshape:LagerungsphaseShape a sh:NodeShape ;
+    sh:name "bisherige Umgebungsbedingungen"@de ;
+    sh:property [ sh:class kur:Zustandserfassung ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Endet vor Zustandserfassung"@de ;
+            sh:name "Endet vor Zustandserfassung"@de ;
+            sh:path crm:P183_ends_before_the_start_of ;
+            sh:severity sh:Warning ],
+        [ sh:class crm:E52_Time-Span ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Zeitraum (Freitext, optional)"@de ;
+            sh:name "Zeitraum (Freitext, optional)"@de ;
+            sh:node [ sh:property [ sh:class crm:E41_Appellation ;
+                            sh:message "Angabe unvollständig oder fehlerhaft: Zeitraum (Freitext, optional)"@de ;
+                            sh:name "Zeitraum (Freitext, optional)"@de ;
+                            sh:node [ sh:property [ sh:message "Angabe unvollständig oder fehlerhaft: Zeitraum (Freitext, optional)"@de ;
+                                            sh:name "Zeitraum (Freitext, optional)"@de ;
+                                            sh:nodeKind sh:Literal ;
+                                            sh:path crm:P190_has_symbolic_content ;
+                                            sh:severity sh:Warning ],
+                                        [ sh:maxCount 1 ;
+                                            sh:message "Darf höchstens einmal vorkommen: Zeitraum (Freitext, optional)"@de ;
+                                            sh:path crm:P190_has_symbolic_content ;
+                                            sh:severity sh:Warning ] ] ;
+                            sh:path crm:P1_is_identified_by ;
+                            sh:severity sh:Warning ],
+                        [ sh:maxCount 1 ;
+                            sh:message "Darf höchstens einmal vorkommen: Zeitraum (Freitext, optional)"@de ;
+                            sh:path crm:P1_is_identified_by ;
+                            sh:severity sh:Warning ] ] ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: bisherige Umgebungsbedingungen"@de ;
+            sh:name "bisherige Umgebungsbedingungen"@de ;
+            sh:node kurshape:NamedEntityShape ;
+            sh:path crm:P2_has_type ;
+            sh:severity sh:Warning ],
+        [ sh:class kur:Objekt ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Objektbezug"@de ;
+            sh:name "Objektbezug"@de ;
+            sh:path crm:P12_occurred_in_the_presence_of ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Objektbezug"@de ;
+            sh:path crm:P12_occurred_in_the_presence_of ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Zeitraum (Freitext, optional)"@de ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Objektbezug"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P12_occurred_in_the_presence_of ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Lagerungsphase .
+
+kurshape:MasseShape a sh:NodeShape ;
+    sh:name "aktuelles Gewicht"@de ;
+    sh:property [ sh:message "Angabe unvollständig oder fehlerhaft: aktuelles Gewicht"@de ;
+            sh:name "aktuelles Gewicht"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:decimal ] [ sh:datatype xsd:integer ] [ sh:datatype xsd:double ] ) ;
+            sh:path crm:P90_has_value ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: aktuelles Gewicht"@de ;
+            sh:path crm:P90_has_value ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Einheit (Masse)"@de ;
+            sh:name "Einheit (Masse)"@de ;
+            sh:nodeKind sh:IRI ;
+            sh:path crm:P91_has_unit ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Einheit (Masse)"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P91_has_unit ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Einheit (Masse)"@de ;
+            sh:path crm:P91_has_unit ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Masse .
+
+kurshape:MaterialeinsatzShape a sh:NodeShape ;
+    sh:name "Verwendetes Material (Eingriff)"@de ;
+    sh:property [ sh:message "Angabe unvollständig oder fehlerhaft: Bezugsquelle"@de ;
+            sh:name "Bezugsquelle"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:bezugsquelle ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Verwendetes Material (Eingriff)"@de ;
+            sh:name "Verwendetes Material (Eingriff)"@de ;
+            sh:node kurshape:NamedEntityShape ;
+            sh:path crm:P45_consists_of ;
+            sh:severity sh:Warning ],
+        [ sh:class crm:E63_Beginning_of_Existence ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Herstellungsdatum"@de ;
+            sh:name "Herstellungsdatum"@de ;
+            sh:node [ sh:property [ sh:maxCount 1 ;
+                            sh:message "Darf höchstens einmal vorkommen: Herstellungsdatum"@de ;
+                            sh:path crm:P4_has_time-span ;
+                            sh:severity sh:Warning ],
+                        [ sh:class crm:E52_Time-Span ;
+                            sh:message "Angabe unvollständig oder fehlerhaft: Herstellungsdatum"@de ;
+                            sh:name "Herstellungsdatum"@de ;
+                            sh:node [ sh:property [ sh:message "Angabe unvollständig oder fehlerhaft: Herstellungsdatum"@de ;
+                                            sh:name "Herstellungsdatum"@de ;
+                                            sh:nodeKind sh:Literal ;
+                                            sh:path crm:P82_at_some_time_within ;
+                                            sh:severity sh:Warning ],
+                                        [ sh:maxCount 1 ;
+                                            sh:message "Darf höchstens einmal vorkommen: Herstellungsdatum"@de ;
+                                            sh:path crm:P82_at_some_time_within ;
+                                            sh:severity sh:Warning ] ] ;
+                            sh:path crm:P4_has_time-span ;
+                            sh:severity sh:Warning ] ] ;
+            sh:path [ sh:inversePath crm:P92_brought_into_existence ] ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Konzentration"@de ;
+            sh:name "Konzentration"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:konzentration ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Herstellungsdatum"@de ;
+            sh:path [ sh:inversePath crm:P92_brought_into_existence ] ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Bezugsquelle"@de ;
+            sh:path kur:bezugsquelle ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Konzentration"@de ;
+            sh:path kur:konzentration ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Verwendetes Material (Eingriff)"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P45_consists_of ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Materialeinsatz .
+
+kurshape:MessungShape a sh:NodeShape ;
+    sh:name "Messung"@de ;
+    sh:property [ sh:class kur:Objekt ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Objektbezug"@de ;
+            sh:name "Objektbezug"@de ;
+            sh:path crm:P39_measured ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Objektbezug"@de ;
+            sh:path crm:P39_measured ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Objektbezug"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P39_measured ;
+            sh:severity sh:Warning ],
+        [ sh:message "Darf höchstens einmal vorkommen: Tiefe"@de ;
+            sh:path crm:P40_observed_dimension ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:class kur:Tiefe ] ;
+            sh:severity sh:Warning ],
+        [ sh:message "Darf höchstens einmal vorkommen: Breite"@de ;
+            sh:path crm:P40_observed_dimension ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:class kur:Breite ] ;
+            sh:severity sh:Warning ],
+        [ sh:message "Darf höchstens einmal vorkommen: aktuelles Gewicht"@de ;
+            sh:path crm:P40_observed_dimension ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:class kur:Masse ] ;
+            sh:severity sh:Warning ],
+        [ sh:message "Darf höchstens einmal vorkommen: Höhe"@de ;
+            sh:path crm:P40_observed_dimension ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:class kur:Hoehe ] ;
+            sh:severity sh:Warning ],
+        [ sh:message "Darf höchstens einmal vorkommen: Durchmesser"@de ;
+            sh:path crm:P40_observed_dimension ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:class kur:Durchmesser ] ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Messung .
+
+kurshape:MonitoringShape a sh:NodeShape ;
+    sh:name "Monitoring"@de ;
+    sh:property [ sh:message "Angabe unvollständig oder fehlerhaft: Lichtexposition"@de ;
+            sh:name "Lichtexposition"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:lichtexposition ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Zuständige Person (Monitoring)"@de ;
+            sh:name "Zuständige Person (Monitoring)"@de ;
+            sh:node kurshape:NamedEntityShape ;
+            sh:path crm:P14_carried_out_by ;
+            sh:severity sh:Warning ],
+        [ sh:class crm:E52_Time-Span ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Datum des Monitoring"@de ;
+            sh:name "Datum des Monitoring"@de ;
+            sh:node [ sh:property [ sh:maxCount 1 ;
+                            sh:message "Darf höchstens einmal vorkommen: Datum des Monitoring"@de ;
+                            sh:path crm:P82_at_some_time_within ;
+                            sh:severity sh:Warning ],
+                        [ sh:message "Angabe unvollständig oder fehlerhaft: Datum des Monitoring"@de ;
+                            sh:name "Datum des Monitoring"@de ;
+                            sh:nodeKind sh:Literal ;
+                            sh:path crm:P82_at_some_time_within ;
+                            sh:severity sh:Warning ] ] ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Überprüfte Bedingungen"@de ;
+            sh:name "Überprüfte Bedingungen"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:ueberpruefteBedingung ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Objektbezug"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P12_occurred_in_the_presence_of ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Ergebnis des Monitorings"@de ;
+            sh:name "Ergebnis des Monitorings"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:monitoringergebnis ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: biologischer Befall"@de ;
+            sh:path kur:biologischerBefall ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Zuständige Person (Monitoring)"@de ;
+            sh:path crm:P14_carried_out_by ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Klimawerte"@de ;
+            sh:path kur:klimawerte ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Schadstoffe"@de ;
+            sh:path kur:schadstoffe ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Schadstoffe"@de ;
+            sh:name "Schadstoffe"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:schadstoffe ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Objektbezug"@de ;
+            sh:path crm:P12_occurred_in_the_presence_of ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Lichtexposition"@de ;
+            sh:path kur:lichtexposition ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Datum des Monitoring"@de ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:class kur:Objekt ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Objektbezug"@de ;
+            sh:name "Objektbezug"@de ;
+            sh:path crm:P12_occurred_in_the_presence_of ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: biologischer Befall"@de ;
+            sh:name "biologischer Befall"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:biologischerBefall ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Klimawerte"@de ;
+            sh:name "Klimawerte"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:klimawerte ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Monitoring .
+
+kurshape:ObjektShape a sh:NodeShape ;
+    sh:name "Objektkennzeichnung"@de ;
+    sh:property [ sh:message "Angabe unvollständig oder fehlerhaft: Weitere Objekteigenschaften"@de ;
+            sh:name "Weitere Objekteigenschaften"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:weitereObjekteigenschaften ;
+            sh:severity sh:Warning ],
+        [ sh:class crm:E35_Title ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Objektbenennung"@de ;
+            sh:name "Objektbenennung"@de ;
+            sh:node [ sh:property [ sh:message "Pflichtangabe fehlt: Objektbenennung"@de ;
+                            sh:minCount 1 ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Warning ],
+                        [ sh:message "Angabe unvollständig oder fehlerhaft: Objektbenennung"@de ;
+                            sh:name "Objektbenennung"@de ;
+                            sh:nodeKind sh:Literal ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Warning ],
+                        [ sh:maxCount 1 ;
+                            sh:message "Darf höchstens einmal vorkommen: Objektbenennung"@de ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Warning ] ] ;
+            sh:path crm:P102_has_title ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Objektbeziehung"@de ;
+            sh:name "Objektbeziehung"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:objektbeziehung ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Objektmaterial"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P45_consists_of ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Ansprechpartner:in"@de ;
+            sh:name "Ansprechpartner:in"@de ;
+            sh:node kurshape:NamedEntityShape ;
+            sh:path kur:ansprechperson ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Objektmaterial"@de ;
+            sh:name "Objektmaterial"@de ;
+            sh:nodeKind sh:IRI ;
+            sh:path crm:P45_consists_of ;
+            sh:severity sh:Warning ],
+        [ sh:class crm:E8_Acquisition ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Eingangsdatum"@de ;
+            sh:name "Eingangsdatum"@de ;
+            sh:node [ sh:property [ sh:maxCount 1 ;
+                            sh:message "Darf höchstens einmal vorkommen: Eingangsdatum"@de ;
+                            sh:path crm:P4_has_time-span ;
+                            sh:severity sh:Warning ],
+                        [ sh:class crm:E52_Time-Span ;
+                            sh:message "Angabe unvollständig oder fehlerhaft: Eingangsdatum"@de ;
+                            sh:name "Eingangsdatum"@de ;
+                            sh:node [ sh:property [ sh:maxCount 1 ;
+                                            sh:message "Darf höchstens einmal vorkommen: Eingangsdatum"@de ;
+                                            sh:path crm:P82_at_some_time_within ;
+                                            sh:severity sh:Warning ],
+                                        [ sh:message "Angabe unvollständig oder fehlerhaft: Eingangsdatum"@de ;
+                                            sh:name "Eingangsdatum"@de ;
+                                            sh:nodeKind sh:Literal ;
+                                            sh:path crm:P82_at_some_time_within ;
+                                            sh:severity sh:Warning ] ] ;
+                            sh:path crm:P4_has_time-span ;
+                            sh:severity sh:Warning ] ] ;
+            sh:path [ sh:inversePath crm:P24_transferred_title_of ] ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Objekttyp"@de ;
+            sh:name "Objekttyp"@de ;
+            sh:nodeKind sh:IRI ;
+            sh:path crm:P2_has_type ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Objekttyp"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P2_has_type ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Weitere Objekteigenschaften"@de ;
+            sh:path kur:weitereObjekteigenschaften ;
+            sh:severity sh:Warning ],
+        [ sh:class crm:E12_Production ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Herkunft"@de ;
+            sh:name "Herkunft"@de ;
+            sh:node [ sh:property [ sh:message "Angabe unvollständig oder fehlerhaft: Herkunft"@de ;
+                            sh:name "Herkunft"@de ;
+                            sh:node kurshape:NamedEntityShape ;
+                            sh:path crm:P7_took_place_at ;
+                            sh:severity sh:Warning ],
+                        [ sh:maxCount 1 ;
+                            sh:message "Darf höchstens einmal vorkommen: Datierung"@de ;
+                            sh:path crm:P4_has_time-span ;
+                            sh:severity sh:Warning ],
+                        [ sh:message "Angabe unvollständig oder fehlerhaft: Herstellungstechnik"@de ;
+                            sh:name "Herstellungstechnik"@de ;
+                            sh:node kurshape:NamedEntityShape ;
+                            sh:path crm:P32_used_general_technique ;
+                            sh:severity sh:Warning ],
+                        [ sh:message "Angabe unvollständig oder fehlerhaft: Schöpfer:in"@de ;
+                            sh:name "Schöpfer:in"@de ;
+                            sh:node kurshape:NamedEntityShape ;
+                            sh:path crm:P14_carried_out_by ;
+                            sh:severity sh:Warning ],
+                        [ sh:class crm:E52_Time-Span ;
+                            sh:message "Angabe unvollständig oder fehlerhaft: Datierung"@de ;
+                            sh:name "Datierung"@de ;
+                            sh:node [ sh:property [ sh:class crm:E41_Appellation ;
+                                            sh:message "Angabe unvollständig oder fehlerhaft: Datierung"@de ;
+                                            sh:name "Datierung"@de ;
+                                            sh:node [ sh:property [ sh:message "Angabe unvollständig oder fehlerhaft: Datierung"@de ;
+                                                            sh:name "Datierung"@de ;
+                                                            sh:nodeKind sh:Literal ;
+                                                            sh:path crm:P190_has_symbolic_content ;
+                                                            sh:severity sh:Warning ],
+                                                        [ sh:maxCount 1 ;
+                                                            sh:message "Darf höchstens einmal vorkommen: Datierung"@de ;
+                                                            sh:path crm:P190_has_symbolic_content ;
+                                                            sh:severity sh:Warning ] ] ;
+                                            sh:path crm:P1_is_identified_by ;
+                                            sh:severity sh:Warning ] ] ;
+                            sh:path crm:P4_has_time-span ;
+                            sh:severity sh:Warning ] ] ;
+            sh:path [ sh:inversePath crm:P108_has_produced ] ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Objekttyp"@de ;
+            sh:path crm:P2_has_type ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Objektbenennung"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P102_has_title ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Kennzeichnungsnummer"@de ;
+            sh:path crm:P1_is_identified_by ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class kur:Kennzeichnungsnummer ] ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Herkunft"@de ;
+            sh:path [ sh:inversePath crm:P108_has_produced ] ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Ansprechpartner:in"@de ;
+            sh:path kur:ansprechperson ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Standort"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P55_has_current_location ;
+            sh:severity sh:Warning ],
+        [ sh:message "Darf höchstens einmal vorkommen: Kennzeichnungsnummer"@de ;
+            sh:path crm:P1_is_identified_by ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:class kur:Kennzeichnungsnummer ] ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Eingangsdatum"@de ;
+            sh:path [ sh:inversePath crm:P24_transferred_title_of ] ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Standort"@de ;
+            sh:name "Standort"@de ;
+            sh:node kurshape:NamedEntityShape ;
+            sh:path crm:P55_has_current_location ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Objekt .
+
+kurshape:PhysischerZustandShape a sh:NodeShape ;
+    sh:name "Physischer Objektzustand"@de ;
+    sh:property [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Vollständigkeit"@de ;
+            sh:path kur:vollstaendigkeit ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Physischer Objektzustand"@de ;
+            sh:minCount 1 ;
+            sh:path kur:physischerObjektzustand ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Physischer Objektzustand"@de ;
+            sh:name "Physischer Objektzustand"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:physischerObjektzustand ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Vollständigkeit"@de ;
+            sh:name "Vollständigkeit"@de ;
+            sh:node kurshape:NamedEntityShape ;
+            sh:path kur:vollstaendigkeit ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Stabilität"@de ;
+            sh:name "Stabilität"@de ;
+            sh:node kurshape:NamedEntityShape ;
+            sh:path kur:stabilitaet ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:PhysischerZustand .
+
+kurshape:ProbeShape a sh:NodeShape ;
+    sh:name "Probe"@de ;
+    sh:property [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Probenbeschreibung"@de ;
+            sh:path kur:probenbeschreibung ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Probenbeschreibung"@de ;
+            sh:name "Probenbeschreibung"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:probenbeschreibung ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Probenkennung"@de ;
+            sh:path crm:P1_is_identified_by ;
+            sh:severity sh:Warning ],
+        [ sh:class crm:E42_Identifier ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Probenkennung"@de ;
+            sh:name "Probenkennung"@de ;
+            sh:node [ sh:property [ sh:message "Pflichtangabe fehlt: Probenkennung"@de ;
+                            sh:minCount 1 ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Warning ],
+                        [ sh:maxCount 1 ;
+                            sh:message "Darf höchstens einmal vorkommen: Probenkennung"@de ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Warning ],
+                        [ sh:message "Angabe unvollständig oder fehlerhaft: Probenkennung"@de ;
+                            sh:name "Probenkennung"@de ;
+                            sh:nodeKind sh:Literal ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Warning ] ] ;
+            sh:path crm:P1_is_identified_by ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Probenkennung"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P1_is_identified_by ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Probe .
+
+kurshape:ProbennahmeShape a sh:NodeShape ;
+    sh:name "Probennahme"@de ;
+    sh:property [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Entnahmemethode"@de ;
+            sh:path crm:P33_used_specific_technique ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Entnahmemethode"@de ;
+            sh:name "Entnahmemethode"@de ;
+            sh:node kurshape:NamedEntityShape ;
+            sh:path crm:P33_used_specific_technique ;
+            sh:severity sh:Warning ],
+        [ sh:class kur:Probe ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Probe"@de ;
+            sh:name "Probe"@de ;
+            sh:path crmsci:O5_removed ;
+            sh:severity sh:Warning ],
+        [ sh:message "Darf höchstens einmal vorkommen: Zuständige Person (Probennahme)"@de ;
+            sh:path crm:P14_carried_out_by ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:class crm:E21_Person ;
+                    sh:node kurshape:NamedEntityShape ] ;
+            sh:severity sh:Warning ],
+        [ sh:message "Darf höchstens einmal vorkommen: Durchführende Einrichtung (Probennahme)"@de ;
+            sh:path crm:P14_carried_out_by ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:class crm:E74_Group ;
+                    sh:node kurshape:NamedEntityShape ] ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Objektbezug"@de ;
+            sh:minCount 1 ;
+            sh:path crmsci:O3_sampled_from ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Probe"@de ;
+            sh:minCount 1 ;
+            sh:path crmsci:O5_removed ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Stelle der Probennahme"@de ;
+            sh:minCount 1 ;
+            sh:path kur:probennahmestelle ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Anlass der Probennahme"@de ;
+            sh:name "Anlass der Probennahme"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:probennahmeanlass ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Entnahmemethode"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P33_used_specific_technique ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Datum der Probennahme"@de ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Probe"@de ;
+            sh:path crmsci:O5_removed ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Datum der Probennahme"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:class crm:E52_Time-Span ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Datum der Probennahme"@de ;
+            sh:name "Datum der Probennahme"@de ;
+            sh:node [ sh:property [ sh:message "Angabe unvollständig oder fehlerhaft: Datum der Probennahme"@de ;
+                            sh:name "Datum der Probennahme"@de ;
+                            sh:nodeKind sh:Literal ;
+                            sh:path crm:P82_at_some_time_within ;
+                            sh:severity sh:Warning ],
+                        [ sh:message "Pflichtangabe fehlt: Datum der Probennahme"@de ;
+                            sh:minCount 1 ;
+                            sh:path crm:P82_at_some_time_within ;
+                            sh:severity sh:Warning ],
+                        [ sh:maxCount 1 ;
+                            sh:message "Darf höchstens einmal vorkommen: Datum der Probennahme"@de ;
+                            sh:path crm:P82_at_some_time_within ;
+                            sh:severity sh:Warning ] ] ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Stelle der Probennahme"@de ;
+            sh:name "Stelle der Probennahme"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:probennahmestelle ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Objektbezug"@de ;
+            sh:path crmsci:O3_sampled_from ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Anlass der Probennahme"@de ;
+            sh:path kur:probennahmeanlass ;
+            sh:severity sh:Warning ],
+        [ sh:class kur:Objekt ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Objektbezug"@de ;
+            sh:name "Objektbezug"@de ;
+            sh:path crmsci:O3_sampled_from ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Probennahme .
+
+kurshape:SchadenShape a sh:NodeShape ;
+    sh:name "Schadensphänomen"@de ;
+    sh:property [ sh:message "Angabe unvollständig oder fehlerhaft: Schadensgrad"@de ;
+            sh:name "Schadensgrad"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:schadensgrad ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Schadensphänomen"@de ;
+            sh:name "Schadensphänomen"@de ;
+            sh:node kurshape:NamedEntityShape ;
+            sh:path crm:P2_has_type ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Schadensfaktor"@de ;
+            sh:name "Schadensfaktor"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:schadensfaktor ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Schadensfaktor"@de ;
+            sh:path kur:schadensfaktor ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Schadensphänomen"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P2_has_type ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Schadensgrad"@de ;
+            sh:path kur:schadensgrad ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Schaden .
+
+kurshape:TiefeShape a sh:NodeShape ;
+    sh:name "Tiefe"@de ;
+    sh:property [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Einheit (Tiefe)"@de ;
+            sh:path crm:P91_has_unit ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Tiefe"@de ;
+            sh:path crm:P90_has_value ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Tiefe"@de ;
+            sh:name "Tiefe"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:or ( [ sh:datatype xsd:decimal ] [ sh:datatype xsd:integer ] [ sh:datatype xsd:double ] ) ;
+            sh:path crm:P90_has_value ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Einheit (Tiefe)"@de ;
+            sh:name "Einheit (Tiefe)"@de ;
+            sh:nodeKind sh:IRI ;
+            sh:path crm:P91_has_unit ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Einheit (Tiefe)"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P91_has_unit ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Tiefe .
+
+kurshape:UmgangsempfehlungenShape a sh:NodeShape ;
+    sh:name "Allgemeine Umgangsempfehlungen"@de ;
+    sh:property [ sh:message "Angabe unvollständig oder fehlerhaft: Empfehlungen zur Handhabung"@de ;
+            sh:name "Empfehlungen zur Handhabung"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:handhabungsempfehlung ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Präsentationsvorgaben"@de ;
+            sh:name "Präsentationsvorgaben"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:praesentationsvorgabe ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Objektbezug"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P129_is_about ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Verpackungs- und Transportempfehlungen"@de ;
+            sh:name "Verpackungs- und Transportempfehlungen"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:verpackungsTransportempfehlung ;
+            sh:severity sh:Warning ],
+        [ sh:class kur:Objekt ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Objektbezug"@de ;
+            sh:name "Objektbezug"@de ;
+            sh:path crm:P129_is_about ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Objektbezug"@de ;
+            sh:path crm:P129_is_about ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Umgangsempfehlungen .
+
+kurshape:UntersuchungShape a sh:NodeShape ;
+    sh:name "Untersuchung"@de ;
+    sh:property [ sh:message "Pflichtangabe fehlt: Untersuchungsanlass"@de ;
+            sh:minCount 1 ;
+            sh:path kur:untersuchungsanlass ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Untersuchtes Objekt oder Probe"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P12_occurred_in_the_presence_of ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Untersuchtes Objekt oder Probe"@de ;
+            sh:path crm:P12_occurred_in_the_presence_of ;
+            sh:severity sh:Warning ],
+        [ sh:message "Darf höchstens einmal vorkommen: Zuständige Person (Untersuchung)"@de ;
+            sh:path crm:P14_carried_out_by ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:class crm:E21_Person ;
+                    sh:node kurshape:NamedEntityShape ] ;
+            sh:severity sh:Warning ],
+        [ sh:class crm:E42_Identifier ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Untersuchungskennung"@de ;
+            sh:name "Untersuchungskennung"@de ;
+            sh:node [ sh:property [ sh:message "Pflichtangabe fehlt: Untersuchungskennung"@de ;
+                            sh:minCount 1 ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Warning ],
+                        [ sh:maxCount 1 ;
+                            sh:message "Darf höchstens einmal vorkommen: Untersuchungskennung"@de ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Warning ],
+                        [ sh:message "Angabe unvollständig oder fehlerhaft: Untersuchungskennung"@de ;
+                            sh:name "Untersuchungskennung"@de ;
+                            sh:nodeKind sh:Literal ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Warning ] ] ;
+            sh:path crm:P1_is_identified_by ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Untersuchungsverfahren"@de ;
+            sh:name "Untersuchungsverfahren"@de ;
+            sh:node kurshape:NamedEntityShape ;
+            sh:path crm:P33_used_specific_technique ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Untersuchungsdatum"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Untersuchungsart"@de ;
+            sh:path kur:untersuchungsart ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Untersuchungsdatum"@de ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Untersuchungskennung"@de ;
+            sh:path crm:P1_is_identified_by ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Untersuchungskennung"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P1_is_identified_by ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Untersuchungsverfahren"@de ;
+            sh:path crm:P33_used_specific_technique ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Untersuchungsergebnis"@de ;
+            sh:minCount 1 ;
+            sh:path kur:untersuchungsergebnis ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Untersuchungsanlass"@de ;
+            sh:name "Untersuchungsanlass"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:untersuchungsanlass ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Untersuchtes Objekt oder Probe"@de ;
+            sh:name "Untersuchtes Objekt oder Probe"@de ;
+            sh:or ( [ sh:class kur:Objekt ] [ sh:class kur:Probe ] ) ;
+            sh:path crm:P12_occurred_in_the_presence_of ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: verwendetes Material (Untersuchung)"@de ;
+            sh:name "verwendetes Material (Untersuchung)"@de ;
+            sh:node kurshape:NamedEntityShape ;
+            sh:path crm:P125_used_object_of_type ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Untersuchungsart"@de ;
+            sh:name "Untersuchungsart"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:untersuchungsart ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Untersuchungsanlass"@de ;
+            sh:path kur:untersuchungsanlass ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Lokalisation"@de ;
+            sh:name "Lokalisation"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:untersuchungsstelle ;
+            sh:severity sh:Warning ],
+        [ sh:class crm:E52_Time-Span ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Untersuchungsdatum"@de ;
+            sh:name "Untersuchungsdatum"@de ;
+            sh:node [ sh:property [ sh:message "Pflichtangabe fehlt: Untersuchungsdatum"@de ;
+                            sh:minCount 1 ;
+                            sh:path crm:P82_at_some_time_within ;
+                            sh:severity sh:Warning ],
+                        [ sh:maxCount 1 ;
+                            sh:message "Darf höchstens einmal vorkommen: Untersuchungsdatum"@de ;
+                            sh:path crm:P82_at_some_time_within ;
+                            sh:severity sh:Warning ],
+                        [ sh:message "Angabe unvollständig oder fehlerhaft: Untersuchungsdatum"@de ;
+                            sh:name "Untersuchungsdatum"@de ;
+                            sh:nodeKind sh:Literal ;
+                            sh:path crm:P82_at_some_time_within ;
+                            sh:severity sh:Warning ] ] ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:class kur:Untersuchungsgeraet ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Untersuchungsgerät"@de ;
+            sh:name "Untersuchungsgerät"@de ;
+            sh:path crm:P16_used_specific_object ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Untersuchungsergebnis"@de ;
+            sh:path kur:untersuchungsergebnis ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Untersuchungsverfahren"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P33_used_specific_technique ;
+            sh:severity sh:Warning ],
+        [ sh:message "Darf höchstens einmal vorkommen: Durchführende Einrichtung (Untersuchung)"@de ;
+            sh:path crm:P14_carried_out_by ;
+            sh:qualifiedMaxCount 1 ;
+            sh:qualifiedValueShape [ sh:class crm:E74_Group ;
+                    sh:node kurshape:NamedEntityShape ] ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Untersuchungsergebnis"@de ;
+            sh:name "Untersuchungsergebnis"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:untersuchungsergebnis ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Untersuchung .
+
+kurshape:UntersuchungsgeraetShape a sh:NodeShape ;
+    sh:name "Untersuchungsgerät"@de ;
+    sh:node kurshape:NamedEntityShape ;
+    sh:property [ sh:message "Angabe unvollständig oder fehlerhaft: Geräteeinstellungen (Untersuchungsgerät)"@de ;
+            sh:name "Geräteeinstellungen (Untersuchungsgerät)"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:geraeteeinstellungen ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Geräteeinstellungen (Untersuchungsgerät)"@de ;
+            sh:path kur:geraeteeinstellungen ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Untersuchungsgeraet .
+
+kurshape:WeitereObjektnummerShape a sh:NodeShape ;
+    sh:name "Weitere Objektnummer"@de ;
+    sh:property [ sh:message "Angabe unvollständig oder fehlerhaft: Weitere Objektnummer"@de ;
+            sh:name "Weitere Objektnummer"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path crm:P190_has_symbolic_content ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Art der weiteren Objektnummer"@de ;
+            sh:name "Art der weiteren Objektnummer"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:artDerObjektnummer ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Art der weiteren Objektnummer"@de ;
+            sh:path kur:artDerObjektnummer ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:WeitereObjektnummer .
+
+kurshape:ZustandShape a sh:NodeShape ;
+    sh:name "Zustandsbeschreibung"@de ;
+    sh:property [ sh:class kur:Objekt ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Objektbezug (Zustand)"@de ;
+            sh:name "Objektbezug (Zustand)"@de ;
+            sh:path [ sh:inversePath crm:P44_has_condition ] ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Schadensphänomen"@de ;
+            sh:path crm:P5_consists_of ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class kur:Schaden ] ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Objektbezug (Zustand)"@de ;
+            sh:path [ sh:inversePath crm:P44_has_condition ] ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Physischer Objektzustand"@de ;
+            sh:path crm:P5_consists_of ;
+            sh:qualifiedMinCount 1 ;
+            sh:qualifiedValueShape [ sh:class kur:PhysischerZustand ] ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Zustand .
+
+kurshape:ZustandserfassungShape a sh:NodeShape ;
+    sh:name "Zustandserfassung"@de ;
+    sh:property [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Verweis"@de ;
+            sh:path kur:dokumentationsverweis ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Anlass der Zustandserfassung"@de ;
+            sh:name "Anlass der Zustandserfassung"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:erfassungsanlass ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Kennung der Zustandserfassung"@de ;
+            sh:path crm:P1_is_identified_by ;
+            sh:severity sh:Warning ],
+        [ sh:class crm:E52_Time-Span ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Erfassungsdatum (Zustandserfassung)"@de ;
+            sh:name "Erfassungsdatum (Zustandserfassung)"@de ;
+            sh:node [ sh:property [ sh:message "Angabe unvollständig oder fehlerhaft: Erfassungsdatum (Zustandserfassung)"@de ;
+                            sh:name "Erfassungsdatum (Zustandserfassung)"@de ;
+                            sh:nodeKind sh:Literal ;
+                            sh:path crm:P82_at_some_time_within ;
+                            sh:severity sh:Warning ],
+                        [ sh:maxCount 1 ;
+                            sh:message "Darf höchstens einmal vorkommen: Erfassungsdatum (Zustandserfassung)"@de ;
+                            sh:path crm:P82_at_some_time_within ;
+                            sh:severity sh:Warning ],
+                        [ sh:message "Pflichtangabe fehlt: Erfassungsdatum (Zustandserfassung)"@de ;
+                            sh:minCount 1 ;
+                            sh:path crm:P82_at_some_time_within ;
+                            sh:severity sh:Warning ] ] ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:class kur:Zustand ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Zustandsbeschreibung"@de ;
+            sh:name "Zustandsbeschreibung"@de ;
+            sh:path crm:P35_has_identified ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Zustandsbeschreibung"@de ;
+            sh:path crm:P35_has_identified ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Verweis"@de ;
+            sh:name "Verweis"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:dokumentationsverweis ;
+            sh:severity sh:Warning ],
+        [ sh:class kur:Messung ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Messung"@de ;
+            sh:name "Messung"@de ;
+            sh:path crm:P9_consists_of ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Objektbezug"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P34_concerned ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Kennung der Zustandserfassung"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P1_is_identified_by ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Zustandsbeschreibung"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P35_has_identified ;
+            sh:severity sh:Warning ],
+        [ sh:class crm:E42_Identifier ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Kennung der Zustandserfassung"@de ;
+            sh:name "Kennung der Zustandserfassung"@de ;
+            sh:node [ sh:property [ sh:message "Pflichtangabe fehlt: Kennung der Zustandserfassung"@de ;
+                            sh:minCount 1 ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Warning ],
+                        [ sh:maxCount 1 ;
+                            sh:message "Darf höchstens einmal vorkommen: Kennung der Zustandserfassung"@de ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Warning ],
+                        [ sh:message "Angabe unvollständig oder fehlerhaft: Kennung der Zustandserfassung"@de ;
+                            sh:name "Kennung der Zustandserfassung"@de ;
+                            sh:nodeKind sh:Literal ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Warning ] ] ;
+            sh:path crm:P1_is_identified_by ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Objektbezug"@de ;
+            sh:path crm:P34_concerned ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Dokumentationsform"@de ;
+            sh:name "Dokumentationsform"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:dokumentationsform ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Erfassungsdatum (Zustandserfassung)"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Zuständige Person (Zustandserfassung)"@de ;
+            sh:minCount 1 ;
+            sh:path crm:P14_carried_out_by ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Anlass der Zustandserfassung"@de ;
+            sh:path kur:erfassungsanlass ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Erfassungsdatum (Zustandserfassung)"@de ;
+            sh:path crm:P4_has_time-span ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: konservatorische Vorgeschichte"@de ;
+            sh:name "konservatorische Vorgeschichte"@de ;
+            sh:nodeKind sh:Literal ;
+            sh:path kur:konservatorischeVorgeschichte ;
+            sh:severity sh:Warning ],
+        [ sh:class kur:Objekt ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Objektbezug"@de ;
+            sh:name "Objektbezug"@de ;
+            sh:path crm:P34_concerned ;
+            sh:severity sh:Warning ],
+        [ sh:class kur:Erhaltungsmassnahme ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Erfassungszeitpunkt (Zustandserfassung)"@de ;
+            sh:name "Erfassungszeitpunkt (Zustandserfassung)"@de ;
+            sh:path crm:P183_ends_before_the_start_of ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Messung"@de ;
+            sh:path crm:P9_consists_of ;
+            sh:severity sh:Warning ],
+        [ sh:message "Pflichtangabe fehlt: Anlass der Zustandserfassung"@de ;
+            sh:minCount 1 ;
+            sh:path kur:erfassungsanlass ;
+            sh:severity sh:Warning ],
+        [ sh:class kur:Erhaltungsmassnahme ;
+            sh:message "Angabe unvollständig oder fehlerhaft: Erfassungszeitpunkt (Zustandserfassung)"@de ;
+            sh:name "Erfassungszeitpunkt (Zustandserfassung)"@de ;
+            sh:path crm:P10_falls_within ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Erfassungszeitpunkt (Zustandserfassung)"@de ;
+            sh:name "Erfassungszeitpunkt (Zustandserfassung)"@de ;
+            sh:or ( [ sh:class kur:Erhaltungsmassnahme ] [ sh:class kur:Lagerungsphase ] ) ;
+            sh:path [ sh:inversePath crm:P183_ends_before_the_start_of ] ;
+            sh:severity sh:Warning ],
+        [ sh:message "Angabe unvollständig oder fehlerhaft: Zuständige Person (Zustandserfassung)"@de ;
+            sh:name "Zuständige Person (Zustandserfassung)"@de ;
+            sh:node kurshape:NamedEntityShape ;
+            sh:path crm:P14_carried_out_by ;
+            sh:severity sh:Warning ],
+        [ sh:maxCount 1 ;
+            sh:message "Darf höchstens einmal vorkommen: Zuständige Person (Zustandserfassung)"@de ;
+            sh:path crm:P14_carried_out_by ;
+            sh:severity sh:Warning ] ;
+    sh:severity sh:Warning ;
+    sh:targetClass kur:Zustandserfassung .
+
+kurshape:NamedEntityShape a sh:NodeShape ;
+    sh:message "Weder IRI noch Name angegeben (erwartet: IRI oder P1 is identified by → E41 Appellation → P190 has symbolic content)."@de ;
+    sh:or ( [ sh:nodeKind sh:IRI ] [ sh:property [ sh:minCount 1 ;
+                        sh:node [ sh:property [ sh:minCount 1 ;
+                                        sh:path crm:P190_has_symbolic_content ] ] ;
+                        sh:path crm:P1_is_identified_by ] ] ) ;
+    sh:severity sh:Warning .
+

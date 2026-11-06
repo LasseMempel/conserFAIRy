@@ -6,7 +6,7 @@ Status: accepted (2026-11-05)
 - The app is domain-agnostic. The conservation ontology (`kur-core`) is a **shipped seed**: a public ontology project installed from a fixture, offered by default
   when creating a documentation project. It is not hard-wired and nothing has to be deleted to use another ontology.
 - Creating an ontology project: empty, from a local RDF file (Turtle, RDF/XML, JSON-LD; MVP), as an extension of an existing ontology project, or later (backlog,
-  WP-053) from a remote source (TS4NFDI terminology service / OLS API) via an adapter like the vocabulary adapters.
+  WP-067) from a remote source (TS4NFDI terminology service / OLS API) via an adapter like the vocabulary adapters.
 - An imported or shipped ontology is a **base release**: immutable. Users extend it (own subclasses/properties, hide/relabel in the profile) and may move relations
   (source/target) only on their own extension elements (ADR-0003/0004).
 - Import reads classes, object/datatype properties, domain/range, `subClassOf`/`subPropertyOf`, labels and definitions. Other axioms (restrictions, unions, ...) are

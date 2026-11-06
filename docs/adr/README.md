@@ -1,0 +1,28 @@
+# Architecture Decision Records (index)
+
+An ADR records one accepted decision and why. Agents read **this index** and only the ADRs their work package lists.
+Accepted ADRs are not re-opened by agents; if one blocks you, stop and say so.
+
+| ADR | Rule in one line |
+|---|---|
+| [0001](0001-postgres-jsonb-resource-store.md) | PostgreSQL + JSONB `Resource` rows are the primary store; RDF is always derived; Oxigraph only as optional read model. |
+| [0002](0002-uri-policy.md) | Platform URIs = `BASE_URI + slug/ + local_id`; 6-char notations; uploaded/imported data keeps original URIs; staging before first commit. |
+| [0003](0003-ontology-profile-record.md) | Ontology → Profile → Record; forms come from profile-generated JSON Schema; inline vs reference nesting, max depth 3. |
+| [0004](0004-releases-and-deprecation.md) | No version control: immutable release snapshots, deprecation instead of deletion, change log from suggestions. |
+| [0005](0005-roles-without-guardian.md) | Project-level roles owner/editor/contributor/viewer; all checks in `core/permissions.py`; no django-guardian. |
+| [0006](0006-docker-same-origin-deployment.md) | Docker Compose stack (db, backend, web); same origin in dev and prod. |
+| [0007](0007-vocabulary-csv-format.md) | Vocabulary CSV headers are SKOS local names with `@lang`; `|` separates values; `broader` = parent notation. |
+| [0008](0008-vocabulary-sources-and-bindings.md) | Concept values are `{uri, label}`; sources via backend adapters; bindings live in the profile, overridable per project. |
+| [0009](0009-provenance-and-rights.md) | License and provenance per project, not per concept; publish gate instead of export blocks. |
+| [0010](0010-profile-shacl-validation.md) | Cardinality/obligation live in the profile, not in OWL; SHACL generated from it; a Violation never blocks. |
+| [0011](0011-project-metadata-and-derived-properties.md) | Project metadata on `Project`; derived properties (`narrower`, `inScheme`, `notation`, URI) are never stored. |
+| [0012](0012-concept-property-registry-and-vocabulary-ui.md) | One property registry drives table, forms, CSV, RDF; only `broader` stored; table is the default vocabulary view. |
+| [0013](0013-discussions-open-closed.md) | Annotation roots are open/closed with an outcome; soft deletion; project-wide discussion view. |
+| [0014](0014-ontology-sources-and-base-releases.md) | App is domain-agnostic; imported ontologies are immutable base releases with canonical URIs; extend, never edit. |
+| [0015](0015-graph-queries.md) | Graph traversal only in `GraphService`: `ResourceLink` adjacency list + recursive CTEs; ETag via `Project.revision`. |
+| [0016](0016-pydantic-models-as-property-registry.md) | Pydantic models of built-in types are the single source; the registry is introspected from them; Pydantic is backend-only. |
+| [0017](0017-record-validation-warn-not-block.md) | Records: structure errors block saving, conformance (mandatory, bindings) only produces stored warnings. |
+| [0018](0018-user-input-and-output-encoding.md) | Validate input, encode on output; no raw HTML; ORM/rdflib only; parsers never fetch from the network. |
+| [0019](0019-profile-projects-and-shacl-exchange.md) | Profiles are projects (many per ontology, reusable, derivable); SHACL + `cfy:` annotations is their import/export format. |
+
+New ADR: copy the shape of an existing one (Status, Decision, Why/Options, Consequences), add a row here.

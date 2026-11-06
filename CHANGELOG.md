@@ -5,6 +5,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Planning (2026-11-06)
+- Roadmap replanned MVP-first (import vocabulary + ontology → profile → records → export); WP ids renumbered by phase.
+- New ADRs 0015 (graph queries), 0016 (Pydantic models as property registry), 0017 (records: structure blocks, conformance warns),
+  0018 (input validation and output encoding); amendments to 0001, 0003, 0010, 0012; ADR index `docs/adr/README.md`.
+- Domain model updated to all ADRs (staging, languages, metadata, revision, imports, issues, profile seed, TextField conventions).
+- Draft packages WP-003, WP-013…019; ready packages WP-001/002/010/011/012 updated (CI, seeds, section pointers).
+- Agent setup: shorter AGENTS.md with a section-based reading protocol, `docs/review-checklist.md`, `review` status in `make next`,
+  roadmap consistency check; GitHub Actions CI; `plan/` removed, drafts kept in `docs/reference/`; seed data in `fixtures/seeds/`.
+- ADR-0019: profiles are their own projects; SHACL (+ `sh:order`/`sh:group`, DASH editors, `cfy:` annotations) is the profile import/export format.
+  `docs/import-formats.md` specifies SKOS/OWL/SHACL input and lists the changes the seeds need. ADR-0010 rewritten; namespace lowercase (`conserfairy`).
+- Backend dependencies: removed `linkml`, added `rdflib`. New draft WP-004 (allauth client from its OpenAPI spec, optional ORCID email).
+
 ### Backend
 
 #### Security
