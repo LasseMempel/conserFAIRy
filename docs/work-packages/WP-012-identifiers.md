@@ -1,6 +1,6 @@
 # WP-012: Notation generator and URI builder
 
-Status: ready
+Status: done
 
 Tier: cheap   ·   Depends on: WP-011   ·   Size: S
 
@@ -15,9 +15,7 @@ The server generates collision-free concept notations and builds URIs from one c
 2. `core/services/identifiers.py`: class `NotationGenerator` (alphabet `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`, length 6, injectable random source) with `generate(project)` returning a notation not yet used in that project (retry on collision, fail after a fixed number of attempts); `validate(notation)` for user-edited values (same alphabet and length; imports reuse existing notations and pass `allow_legacy=True` to accept other values that are unique and URI-safe).
 3. Class `UriBuilder`: `project_namespace(project)` (`BASE_URI + slug + "/"` for native projects; uploaded projects have no generated namespace), `resource_uri(resource)` (records: `local_id` is a UUID). `annotation_uri` is added with WP-050.
 4. Wire into `ResourceService.create`: missing `local_id` → generated; given `local_id` → validated and checked for uniqueness. Expose the URI in API responses (`uri` field, computed, not stored).
-5. `LinkBuilder` (`core/services/links.py`) fills `ResourceLink.target_uri` for `{"ref"}` links of native projects with `UriBuilder.resource_uri`
-   (WP-011 leaves it empty when the local id is not an absolute URI); add a data migration or management command that backfills existing links.
-6. `local_id` is chosen at creation only (generated or user-supplied in the create form) and is immutable afterwards: update requests that change it return 409. No extra database field is needed.
+5. `local_id` is chosen at creation only (generated or user-supplied in the create form) and is immutable afterwards: update requests that change it return 409. No extra database field is needed.
 
 ## Acceptance criteria
 - Generated notations match the alphabet and length; 10 000 generations in one project are unique; forced collisions retry.

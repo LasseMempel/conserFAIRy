@@ -18,6 +18,7 @@ from core.schemas.resources import (
 from core.schemas.skos import BROADER, CONCEPT
 from core.services.errors import NotFound
 from core.services.graph import GraphService
+from core.services.identifiers import UriBuilder
 from core.services.projects import ProjectService
 from core.services.resources import ResourceService
 
@@ -36,7 +37,8 @@ def _project(request: HttpRequest, slug: str, write: bool = False):
 
 def _out(resource: Resource) -> dict:
     return {
-        "local_id": resource.local_id, "type": compact(resource.type), "status": resource.status,
+        "local_id": resource.local_id, "uri": UriBuilder().resource_uri(resource),
+        "type": compact(resource.type), "status": resource.status,
         "data": resource.data, "replaced_by": resource.replaced_by.local_id if resource.replaced_by else None,
         "created_at": resource.created_at, "updated_at": resource.updated_at,
     }
@@ -87,7 +89,7 @@ def create_resource(request: HttpRequest, slug: str, payload: ResourceCreate):
 @router.put("/{slug}/resources/item", response=ResourceOut, auth=session)
 def update_resource(request: HttpRequest, slug: str, local_id: LocalId, payload: ResourceUpdate):
     service = ResourceService(_project(request, slug, write=True), request.user)
-    return _out(service.update(local_id, payload.data))
+    return _out(service.update(local_id, payload.data, payload.local_id))
 
 
 @router.post("/{slug}/resources/item/deprecate", response=ResourceOut, auth=session)

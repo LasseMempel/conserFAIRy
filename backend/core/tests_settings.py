@@ -22,7 +22,7 @@ def test_database_is_postgresql():
 
 def test_production_cookies_are_secure():
     result = read_settings(
-        {"ENVIRONMENT": "production", "SECRET_KEY": "x" * 50, "DEBUG": "False"},
+        {"ENVIRONMENT": "production", "SECRET_KEY": "x" * 50, "DEBUG": "False", "BASE_URI": "https://example.org/id"},
         "s.SESSION_COOKIE_SECURE, s.CSRF_COOKIE_SECURE",
     )
     assert result.returncode == 0, result.stderr
@@ -48,3 +48,10 @@ def test_system_checks_pass():
     from django.core.management import call_command
 
     call_command("check", fail_level="ERROR")
+
+
+def test_production_requires_base_uri_and_it_is_normalized():
+    missing = read_settings({"ENVIRONMENT": "production", "SECRET_KEY": "x" * 50, "BASE_URI": ""}, "s.BASE_URI")
+    assert missing.returncode != 0 and "BASE_URI must be set in production" in missing.stderr
+    ok = read_settings({"ENVIRONMENT": "production", "SECRET_KEY": "x" * 50, "BASE_URI": "https://example.org/id"}, "s.BASE_URI")
+    assert ok.stdout.strip() == "https://example.org/id/"

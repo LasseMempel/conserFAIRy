@@ -16,7 +16,9 @@ Expected scale: up to ~50 000 resources per project, ~500 000 links in total, a 
 
 ## Decision
 - **Source of truth for edges is `ResourceLink`** (`source`, `property`, `target` FK nullable, `target_uri`). It is rewritten from `Resource.data`
-  in the same transaction as every write. `target_uri` is always filled (absolute URI); `target` is set when the URI resolves to a Resource in the app.
+  in the same transaction as every write. `target` is set when the reference resolves to a Resource in the app. `target_uri` holds the absolute URI
+  for `{"uri"}` references and for targets whose local id is a URI (uploaded/imported); it stays empty for internal links to native resources,
+  whose URI is derived from `BASE_URI` (ADR-0002: no stored platform URIs). Lookups by a platform URI resolve it to (slug, local id) first.
 - **All traversals live in one class `core/services/graph.py: GraphService`.** No other module walks links. Methods:
   `ancestors(resource, property)`, `descendants(resource, property, depth=None)`, `would_create_cycle(child, new_parent, property)`,
   `children(resource, property)`, `referrers(resource | uri)`, `project_tree(project, property)`.

@@ -11,6 +11,7 @@ from core.schemas.registry import expand, registry
 from core.schemas.skos import BROADER
 from core.services.errors import Conflict, Invalid, NotFound
 from core.services.graph import GraphService
+from core.services.identifiers import NotationGenerator
 from core.services.links import LinkBuilder
 
 
@@ -66,10 +67,23 @@ class ResourceService:
         Project.objects.filter(pk=self.project.pk).update(revision=F("revision") + 1)
 
     # --- writes ------------------------------------------------------------
+    def _local_id(self, local_id: str | None, clean: dict) -> str:
+        """Native: generated or validated notation (= local id, not stored in data). Uploaded: the original URI."""
+        if self.project.origin == Project.Origin.UPLOADED:
+            if not local_id:
+                raise Invalid("Uploaded projects need the original URI as local_id.")
+            return local_id
+        notation = clean.pop("notation", None)
+        if local_id and notation and notation != local_id:
+            raise Invalid("Invalid notation.", ["notation: must equal local_id (it is derived from it)"])
+        chosen = local_id or notation
+        return NotationGenerator.validate(chosen) if chosen else NotationGenerator().generate(self.project)
+
     @transaction.atomic
-    def create(self, type_iri: str, local_id: str, data: dict) -> Resource:
+    def create(self, type_iri: str, local_id: str | None, data: dict) -> Resource:
         type_iri = expand(type_iri)
         clean = self.validate(type_iri, data)
+        local_id = self._local_id(local_id, clean)
         if Resource.objects.filter(project=self.project, local_id=local_id).exists():
             raise Conflict(f"A resource {local_id!r} already exists in this project.")
         resource = Resource.objects.create(project=self.project, type=type_iri, local_id=local_id, data=clean,
@@ -79,9 +93,14 @@ class ResourceService:
         return resource
 
     @transaction.atomic
-    def update(self, local_id: str, data: dict) -> Resource:
+    def update(self, local_id: str, data: dict, new_local_id: str | None = None) -> Resource:
         resource = self.get(local_id)
+        if new_local_id is not None and new_local_id != local_id:
+            raise Conflict("local_id is fixed once the resource exists.")
         clean = self.validate(resource.type, data)
+        if self.project.origin != Project.Origin.UPLOADED:
+            if clean.pop("notation", local_id) != local_id:
+                raise Conflict("The notation is fixed once the resource exists.")
         self._write_links(resource, clean)
         resource.data = clean
         resource.save(update_fields=["data", "updated_at"])
@@ -115,6 +134,13 @@ class ResourceService:
                 cleaned.append((expand(type_iri), local_id, self.validate(type_iri, data)))
             except Invalid as exc:
                 errors += [f"{local_id}: {e}" for e in exc.errors or [exc.message]]
+        if self.project.origin != Project.Origin.UPLOADED:
+            for _, lid, data in cleaned:
+                data.pop("notation", None)
+                try:
+                    NotationGenerator.validate(lid, allow_legacy=True)
+                except Invalid as exc:
+                    errors += exc.errors
         ids = [lid for _, lid, _ in cleaned]
         if len(set(ids)) != len(ids) or Resource.objects.filter(project=self.project, local_id__in=ids).exists():
             errors.append("duplicate local ids in the batch or in the project")

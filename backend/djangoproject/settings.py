@@ -46,6 +46,12 @@ DEBUG = env("DEBUG")
 
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 
+# Base of all generated URIs (ADR-0002). Production: https://www.w3id.org/conserfairy/
+BASE_URI = env("BASE_URI", default="" if IS_PRODUCTION else "http://127.0.0.1:8000/id/")
+if not BASE_URI:
+    raise ImproperlyConfigured("BASE_URI must be set in production.")
+BASE_URI = BASE_URI.rstrip("/") + "/"
+
 # Application definition
 
 INSTALLED_APPS = [

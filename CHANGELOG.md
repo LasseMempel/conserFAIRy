@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-012 Notations and URIs (2026-11-06)
+- `BASE_URI` setting (required in production, normalized); `NotationGenerator` (6 chars, retries, legacy mode for imports); `UriBuilder`.
+- Native concepts: generated or validated notation = `local_id`, `notation` not stored; uploaded projects need the original URI.
+- API: computed `uri` on resources; changing `local_id` or notation returns 409.
+- Docs: internal native links keep `target_uri` empty (derived from `BASE_URI`, ADR-0002/0015).
+
 ### WP-011 Resources, links, registry, graph (2026-11-06)
 - `Resource`/`ResourceLink` models (text ids, RESTRICT on link targets, ADR-0015 indexes).
 - `Concept` Pydantic model with `rdf_field` metadata; `PropertyRegistry` introspected from it (ADR-0016); shared field types (`HttpUri`, `LangListMap`, `Ref`).

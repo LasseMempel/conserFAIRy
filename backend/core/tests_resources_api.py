@@ -16,17 +16,17 @@ def seeded(world):
     users, projects = world
     for project in projects.values():
         service = ResourceService(project)
-        service.create("skos:Concept", "a", {"prefLabel": {"de": "A"}})
-        service.create("skos:Concept", "b", {"prefLabel": {"de": "B"}, "broader": {"ref": "a"}})
+        service.create("skos:Concept", "AAAAAA", {"prefLabel": {"de": "A"}})
+        service.create("skos:Concept", "BBBBBB", {"prefLabel": {"de": "B"}, "broader": {"ref": "AAAAAA"}})
     return users, projects
 
 
-READS = [BASE, BASE + "/tree", BASE + "/item?local_id=a", BASE + "?parent=a", BASE + "?q=A"]
+READS = [BASE, BASE + "/tree", BASE + "/item?local_id=AAAAAA", BASE + "?parent=AAAAAA", BASE + "?q=A"]
 WRITES = [
-    ("post", BASE, {"type": "skos:Concept", "local_id": "c", "data": {"prefLabel": {"de": "C"}}}, 201),
-    ("put", BASE + "/item?local_id=b", {"data": {"prefLabel": {"de": "B2"}}}, 200),
-    ("post", BASE + "/item/deprecate?local_id=b", {}, 200),
-    ("delete", BASE + "/item?local_id=b", None, 204),
+    ("post", BASE, {"type": "skos:Concept", "local_id": "CCCCCC", "data": {"prefLabel": {"de": "C"}}}, 201),
+    ("put", BASE + "/item?local_id=BBBBBB", {"data": {"prefLabel": {"de": "B2"}}}, 200),
+    ("post", BASE + "/item/deprecate?local_id=BBBBBB", {}, 200),
+    ("delete", BASE + "/item?local_id=BBBBBB", None, 204),
 ]
 
 
@@ -51,6 +51,8 @@ def test_write_matrix(seeded, actor, visibility, method, url, body, success):
 def test_round_trip_from_turtle_via_api(world):
     users, projects = world
     items = concepts_from_graph(Graph().parse("core/fixtures_test/mini.ttl"), [])
+    projects["public"].origin = "uploaded"
+    projects["public"].save()
     ResourceService(projects["public"]).bulk_create(items)
     client = client_for("anonymous", users)
     for _, local_id, data in items:
@@ -66,7 +68,7 @@ def test_round_trip_from_turtle_via_api(world):
 def test_validation_errors_are_listed(seeded):
     users, _ = seeded
     response = call(client_for("owner", users), "post", "/api/projects/private-vocab/resources",
-                    {"type": "skos:Concept", "local_id": "x", "data": {"prefLabel": {"de": "X"}, "broader": {"ref": "zz"}}})
+                    {"type": "skos:Concept", "local_id": "XXXXXX", "data": {"prefLabel": {"de": "X"}, "broader": {"ref": "zz"}}})
     assert response.status_code == 422
     assert response.json()["errors"] == ["broader: no resource 'zz' in this project"]
 
@@ -75,10 +77,10 @@ def test_tree_etag_changes_after_write(seeded):
     users, _ = seeded
     owner = client_for("owner", users)
     first = owner.get("/api/projects/private-vocab/resources/tree")
-    assert first.json() == [{"local_id": "a", "label": "A", "parent": None}, {"local_id": "b", "label": "B", "parent": "a"}]
+    assert first.json() == [{"local_id": "AAAAAA", "label": "A", "parent": None}, {"local_id": "BBBBBB", "label": "B", "parent": "AAAAAA"}]
     etag = first.headers["ETag"]
     assert owner.get("/api/projects/private-vocab/resources/tree", HTTP_IF_NONE_MATCH=etag).status_code == 304
-    call(owner, "put", "/api/projects/private-vocab/resources/item?local_id=b", {"data": {"prefLabel": {"de": "B2"}}})
+    call(owner, "put", "/api/projects/private-vocab/resources/item?local_id=BBBBBB", {"data": {"prefLabel": {"de": "B2"}}})
     assert owner.get("/api/projects/private-vocab/resources/tree", HTTP_IF_NONE_MATCH=etag).status_code == 200
 
 
@@ -89,17 +91,17 @@ def test_list_filters(seeded):
     def ids(query: str) -> list[str]:
         return [r["local_id"] for r in client.get(f"/api/projects/private-vocab/resources{query}").json()["items"]]
 
-    assert ids("?parent=a") == ["b"]
-    assert ids("?q=b") == ["b"]
-    assert ids("?type=skos:Concept&limit=1") == ["a"]
+    assert ids("?parent=AAAAAA") == ["BBBBBB"]
+    assert ids("?q=b") == ["BBBBBB"]
+    assert ids("?type=skos:Concept&limit=1") == ["AAAAAA"]
 
 
 def test_delete_referenced_resource_returns_409(seeded):
     users, _ = seeded
-    response = call(client_for("owner", users), "delete", "/api/projects/private-vocab/resources/item?local_id=a")
+    response = call(client_for("owner", users), "delete", "/api/projects/private-vocab/resources/item?local_id=AAAAAA")
     assert response.status_code == 409
-    assert response.json()["errors"] == ["b"]
-    assert Resource.objects.filter(project__slug="private-vocab", local_id="a").exists()
+    assert response.json()["errors"] == ["BBBBBB"]
+    assert Resource.objects.filter(project__slug="private-vocab", local_id="AAAAAA").exists()
 
 
 def test_registry_endpoint(db):

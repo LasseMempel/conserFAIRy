@@ -39,7 +39,7 @@ External sources ────┘     (classes,          └─ external sources 
 | Entity | Fields | Notes |
 |---|---|---|
 | `Resource` | project, type (IRI), local_id (text, nullable only while the project is `staging`), data (JSONB), status (`active`\|`deprecated`), replaced_by (FK, nullable), issues (JSONB list, records only; ADR-0017), created_by | unique (project, local_id), nulls ignored; native URI = namespace + local_id; uploaded/imported: local_id = full original URI |
-| `ResourceLink` | source (FK), property (IRI), target (FK, nullable), target_uri (text, always set) | rewritten from `data` on every Resource write in the same transaction; `target` set when the URI resolves to an app Resource; read only through `GraphService` (ADR-0015) |
+| `ResourceLink` | source (FK), property (IRI), target (FK, nullable), target_uri (text; absolute URI for external/URI-identified targets, empty for native internal targets) | rewritten from `data` on every Resource write in the same transaction; `target` set when the URI resolves to an app Resource; read only through `GraphService` (ADR-0015) |
 | `Release` | project, version (string), snapshot (JSONB), created_by | immutable (ADR-0004); imports of uploaded vocabularies and ontologies create release `1` automatically (base release) |
 
 `Resource.type` examples: `skos:Concept`, `skos:ConceptScheme`, `owl:Class`, `owl:ObjectProperty`, `owl:DatatypeProperty`,

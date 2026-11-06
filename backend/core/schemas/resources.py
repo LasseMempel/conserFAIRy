@@ -9,11 +9,12 @@ from core.schemas.fields import LocalId
 
 class ResourceCreate(Schema):
     type: str = Field(max_length=500, examples=["skos:Concept"])
-    local_id: LocalId
+    local_id: LocalId | None = Field(None, description="Native projects: proposed notation (generated if empty)")
     data: dict
 
 
 class ResourceUpdate(Schema):
+    local_id: LocalId | None = Field(None, description="Must equal the current local_id; changing it returns 409")
     data: dict
 
 
@@ -23,6 +24,7 @@ class DeprecateIn(Schema):
 
 class ResourceOut(Schema):
     local_id: str | None
+    uri: str | None
     type: str
     status: str
     data: dict
