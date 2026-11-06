@@ -43,3 +43,8 @@ clean:
 	@find backend -type d -name '__pycache__' -exec rm -rf {} + 2>/dev/null || true
 	@rm -rf frontend/dist
 	@echo "==> Cleaned generated artifacts."
+
+next:
+	@python3 scripts/wp_status.py
+
+.PHONY: next

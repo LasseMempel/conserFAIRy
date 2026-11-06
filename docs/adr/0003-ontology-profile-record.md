@@ -1,0 +1,26 @@
+# ADR-0003: Ontology → Profile → Record; forms generated from JSON Schema
+
+Status: accepted; renderer choice open (spike WP-033)
+
+## Decision
+- Forms are never derived from OWL directly. Layers: ontology (semantics) → **profile** (obligation, repeatable,
+  order, grouping, widget, vocabulary binding, `inline`|`reference`, unit) → record.
+- From one profile the backend generates: JSON Schema, UI schema, SHACL shapes, CSV template. One model, derived artifacts;
+  no hand-maintained second model per layer.
+- Nesting rule per property (set in the profile): `inline` = own part of the parent, stored inside the parent's JSON,
+  deleted with it (identifier, dimension, material use); `reference` = separate Resource chosen from existing ones with
+  "create new" in a dialog (person, institution, tool, material).
+- Maximum inline depth in the UI: 3. Deeper structures must be `reference`.
+- Concept-valued properties use the `VocabularyPicker`; which sources, schemes and branches apply is a profile binding, not ontology
+  content (ADR-0008). Values are URIs plus a label snapshot and may come from external sources.
+- Validation: ajv in the frontend and the same JSON Schema in the backend; SHACL on RDF export.
+- Users "rebuild" an ontology by **extending** a released base (own subclasses/properties, hide/relabel in the profile),
+  never by editing the base. This keeps data interoperable and avoids schema migrations on existing records.
+
+## Why
+OWL is open-world and has no notion of form fields. Omeka S solves this with resource templates, SHACL with shapes.
+
+## Open
+- RJSF (`@rjsf/core` + shadcn theme) vs own renderer: decided by spike WP-033 with a nested object, repeatable array,
+  reference-with-create and vocabulary tree picker. Check whether LinkML generators cover JSON Schema/SHACL derivation
+  before writing own generators (`linkml` is already a dependency).
