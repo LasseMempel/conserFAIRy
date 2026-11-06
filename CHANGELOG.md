@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-001 Baseline (2026-11-06)
+- Frontend: vitest + jsdom + React Testing Library (`npm test`, part of `scripts/test.sh`), smoke test for the dashboard route,
+  `renderWithProviders` test helper; Vite proxies `/api`; removed scaffold exports from `App.tsx`.
+- Backend: removed the obsolete uv workspace entry; lock file regenerated.
+- `fixtures/csv/sample-vocabulary.csv`; README documents `docs/` and CI; `.clineignore` removed.
+
 ### Planning (2026-11-06)
 - Roadmap replanned MVP-first (import vocabulary + ontology → profile → records → export); WP ids renumbered by phase.
 - New ADRs 0015 (graph queries), 0016 (Pydantic models as property registry), 0017 (records: structure blocks, conformance warns),

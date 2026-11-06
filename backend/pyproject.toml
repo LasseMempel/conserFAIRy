@@ -23,11 +23,6 @@ dev = [
     "ruff>=0.15.16",
 ]
 
-[tool.uv.workspace]
-members = [
-    "schemas",
-]
-
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "djangoproject.settings"
 python_files = ["tests.py", "tests_*.py", "test_*.py", "*_tests.py"]

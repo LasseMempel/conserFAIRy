@@ -1,0 +1,16 @@
+notation,prefLabel@de,prefLabel@en,altLabel@de,definition@de,definition@en,broader
+MAT2KP,Material,material,,"Stoff, aus dem ein Objekt besteht.",Substance an object is made of.,
+MET3QR,Metall,metal,,Metallischer Werkstoff.,Metallic material.,MAT2KP
+EHS4ZT,Eisen,iron,,Eisen und Eisenlegierungen.,Iron and iron alloys.,MET3QR
+KUP5WX,Kupferlegierung,copper alloy,Buntmetall,Legierung mit Kupfer als Hauptbestandteil.,Alloy with copper as main component.,MET3QR
+ZRG6HN,Organisches Material,organic material,,Material biologischen Ursprungs.,Material of biological origin.,MAT2KP
+HLZ7JM,Holz,wood,,Pflanzliches Gewebe aus Stamm oder Ästen.,Plant tissue from stem or branches.,ZRG6HN
+LED8BC,Leder,leather,,Gegerbte Tierhaut.,Tanned animal skin.,ZRG6HN
+SCH9DF,Schaden,damage,,Veränderung mit negativem Einfluss auf das Objekt.,Change with a negative effect on the object.,
+KRR2GA,Korrosion,corrosion,,Chemische Reaktion eines Metalls mit seiner Umgebung.,Chemical reaction of a metal with its environment.,SCH9DF
+RST3EV,Rost,rust,Eisenkorrosion,Korrosionsprodukt von Eisen.,Corrosion product of iron.,KRR2GA
+RSS4LY,Riss,crack,,Trennung des Materials ohne Verlust.,Separation of material without loss.,SCH9DF
+MAS5NU,Maßnahme,treatment,,Konservatorischer oder restauratorischer Eingriff.,Conservation or restoration intervention.,
+REN6PS,Reinigung,cleaning,,Entfernen von Auflagen und Verschmutzungen.,Removal of deposits and dirt.,MAS5NU
+FES7TH,Festigung,consolidation,,Wiederherstellen des Materialzusammenhalts.,Restoring the cohesion of a material.,MAS5NU
+KLE8RB,Klebung,bonding,Verklebung|Fügen,Verbinden von Fragmenten mit Klebstoff.,Joining fragments with adhesive.,MAS5NU

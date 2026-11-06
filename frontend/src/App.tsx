@@ -6,10 +6,6 @@ import { AuthErrorPage } from "@/pages/auth-error"
 import { AuthCallbackPage } from "@/pages/auth-callback"
 import { DashboardPage } from "@/pages/DashboardPage"
 
-export const iframeHeight = "800px"
-
-export const description = "A sidebar with a header and a search form."
-
 export function App() {
   return (
     <TooltipProvider>

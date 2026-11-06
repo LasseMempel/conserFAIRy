@@ -14,6 +14,12 @@ export default defineConfig({
   server: {
     host: "127.0.0.1",
     proxy: {
+      // Proxy the app API (django-ninja) to the Django backend
+      "/api": {
+        target: "http://127.0.0.1:8000",
+        changeOrigin: true,
+        secure: false,
+      },
       // Proxy all /_allauth requests to Django backend
       "/_allauth": {
         target: "http://127.0.0.1:8000",

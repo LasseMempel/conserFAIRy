@@ -2,7 +2,7 @@
 # ---------------------------------------------------------------------------
 # conserFAIRy frontend test runner
 #
-# Runs typecheck, lint and a production build, then removes the generated
+# Runs typecheck, lint, unit tests (vitest) and a production build, then removes the generated
 # dist/ output so the working tree stays clean.
 #
 # Note: lint has pre-existing warnings in shadcn/ui scaffold files that are
@@ -24,6 +24,9 @@ npm run typecheck
 
 echo "==> Lint (eslint)..."
 npm run lint
+
+echo "==> Unit tests (vitest)..."
+npm test
 
 echo "==> Production build..."
 npm run build

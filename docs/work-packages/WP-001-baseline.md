@@ -1,6 +1,6 @@
 # WP-001: Baseline and repo hygiene
 
-Status: ready
+Status: done
 
 Tier: cheap   ·   Depends on: –   ·   Size: S
 
@@ -37,4 +37,4 @@ Any feature code, models, Docker (WP-002), dependency upgrades.
 ## Human steps
 - Commit `docs/`, `AGENTS.md`, `fixtures/seeds/` and `.github/` before running agents, so every agent starts from them.
 - GitHub → Settings → Branches: protect `master`, require the `ci` check and pull requests (CI cannot stop a direct push otherwise).
-- Q7: log in once with the ORCID sandbox and report whether the missing email breaks signup.
+- Q7 is handled in WP-004.
