@@ -26,3 +26,6 @@ logs/
 
 # OS / editor
 .DS_Store
+
+# Database dumps (make backup)
+backups/

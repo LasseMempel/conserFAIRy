@@ -1,0 +1,5 @@
+# Local development: expose PostgreSQL on localhost for `make dev` / `make test` (used by `make db`).
+services:
+  db:
+    ports:
+      - "127.0.0.1:5432:5432"

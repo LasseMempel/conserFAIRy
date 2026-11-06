@@ -14,12 +14,25 @@ authentication.
 From the repository root, use the `Makefile` to orchestrate both subprojects
 (requires `make`, standard on Linux/macOS):
 
+Requirements: `uv`, `npm`, Docker (PostgreSQL runs in Docker Compose; `make db` starts only the database).
+
 ```bash
-make setup     # install backend + frontend dependencies
+make setup     # start PostgreSQL, install backend + frontend dependencies, git hooks
 make dev       # start backend + frontend dev servers together
 make test      # run the full backend + frontend test suites
 make clean     # remove generated artifacts
 ```
+
+### Full stack with Docker
+
+```bash
+cp .env.example .env
+docker compose up --build      # or: make up / make down / make logs
+```
+
+The app runs on http://localhost:8080 (nginx serves the SPA and proxies `/api`, `/_allauth`, `/accounts`,
+`/admin`, `/static` to Django). `make backup` writes a `pg_dump` to `backups/`; `make restore FILE=…` loads it.
+With `ENVIRONMENT=production` the stack expects a TLS-terminating reverse proxy in front (Secure cookies, HSTS, SSL redirect).
 
 The same operations are available as per-subproject scripts:
 
@@ -34,7 +47,8 @@ Or start both servers directly with `./dev.sh`.
 ## Testing
 
 - **Backend**: unit tests + a mocked ORCID end-to-end flow (see
-  `backend/core/tests_e2e_orcid.py`). Run via `backend/scripts/test.sh`.
+  `backend/core/tests_e2e_orcid.py`), always against PostgreSQL (local Compose db, or
+  `DATABASE_URL` if set). Run via `backend/scripts/test.sh`.
 - **Frontend**: typecheck, ESLint, unit tests (vitest + React Testing Library)
   and a production build. Run via `frontend/scripts/test.sh`.
 - **CI**: GitHub Actions runs `make setup && make test` on every push and pull request.

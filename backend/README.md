@@ -59,3 +59,8 @@ needed, so it runs in CI.
 
 `core/tests.py` covers the health endpoint and the session/provider mechanics
 the SPA depends on.
+
+## Database
+
+PostgreSQL only (ADR-0001). Set `DATABASE_URL` in `.env` (see `.env.example`); `make db` at the repo root
+starts a local PostgreSQL in Docker on `127.0.0.1:5432`. Tests use the same server (pytest-django creates a test database).

@@ -1,0 +1,29 @@
+# conserFAIRy backend: Django + Gunicorn, static files via WhiteNoise.
+FROM python:3.13-slim
+
+COPY --from=ghcr.io/astral-sh/uv:0.11.26 /uv /bin/uv
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PROJECT_ENVIRONMENT=/opt/venv \
+    DJANGO_SETTINGS_MODULE=djangoproject.settings \
+    PATH="/opt/venv/bin:$PATH"
+
+WORKDIR /app
+
+# Dependencies first (cached layer), then the code.
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
+
+COPY . .
+RUN useradd --system --uid 10001 --home-dir /app app \
+    && mkdir -p /app/staticfiles \
+    && chown -R app:app /app/staticfiles \
+    && chmod +x /app/docker-entrypoint.sh
+
+USER app
+EXPOSE 8000
+ENTRYPOINT ["/app/docker-entrypoint.sh"]
+CMD ["gunicorn", "djangoproject.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]

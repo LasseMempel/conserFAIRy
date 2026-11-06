@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-002 PostgreSQL and Docker (2026-11-06)
+- PostgreSQL only (`DATABASE_URL`, no SQLite); WhiteNoise for static files; `STATIC_ROOT`.
+- Production refuses the default `SECRET_KEY` (new guard; security block itself unchanged).
+- `backend/Dockerfile` (uv, non-root, Gunicorn, entrypoint: wait for db, migrate, collectstatic), `frontend/Dockerfile` (unprivileged nginx,
+  SPA fallback, proxy with forwarded proto, 50 MB upload limit), `docker-compose.yml` + `docker-compose.dev.yml`, root `.env.example`.
+- Make targets `db`, `up`, `down`, `logs`, `backup`, `restore`; `make setup/test/dev` start the db unless `DATABASE_URL` is set; CI uses a Postgres service.
+- Fixed: `HEADLESS_SERVE_SPECIFICATION` needs `django-allauth[headless-spec]` (the container's system check failed); a test now runs `manage.py check`.
+- New dependencies: `gunicorn` (WSGI server), `whitenoise` (static files), allauth extra `headless-spec`.
+
 ### Workflow (2026-11-06)
 - Trunk-based development: pre-push hook runs `make test` (`make hooks`, part of `make setup`); local review before push for `review`-tier packages.
 - E2E: Playwright starts in WP-020 (first flow), completed in WP-026.

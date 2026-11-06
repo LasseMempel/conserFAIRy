@@ -11,23 +11,30 @@
 #   make clean     # remove generated artifacts
 # ---------------------------------------------------------------------------
 
-.PHONY: setup test dev backend frontend clean hooks
+.PHONY: setup test dev backend frontend clean hooks db up down logs backup restore
 
-setup: hooks
+COMPOSE_DEV = docker compose -f docker-compose.yml -f docker-compose.dev.yml
+
+# Start the local PostgreSQL unless DATABASE_URL points elsewhere (CI sets it).
+ensure-db:
+	@if [ -z "$$DATABASE_URL" ]; then $(MAKE) --no-print-directory db; fi
+
+setup: hooks ensure-db
 	@echo "==> Setting up backend..."
 	@backend/scripts/setup.sh
 	@echo "==> Setting up frontend..."
 	@frontend/scripts/setup.sh
 	@echo "==> Setup complete."
 
-test:
+# Backend tests run against PostgreSQL: the local Compose db (make db) or $$DATABASE_URL.
+test: ensure-db
 	@echo "==> Testing backend..."
 	@backend/scripts/test.sh
 	@echo "==> Testing frontend..."
 	@frontend/scripts/test.sh
 	@echo "==> All tests passed."
 
-dev:
+dev: ensure-db
 	@echo "==> Starting backend + frontend dev servers (Ctrl-C to stop)..."
 	@./dev.sh
 
@@ -43,6 +50,31 @@ clean:
 	@find backend -type d -name '__pycache__' -exec rm -rf {} + 2>/dev/null || true
 	@rm -rf frontend/dist
 	@echo "==> Cleaned generated artifacts."
+
+# --- Docker Compose ---------------------------------------------------------
+db:
+	@$(COMPOSE_DEV) up -d --wait db
+	@echo "==> PostgreSQL is up on 127.0.0.1:5432."
+
+up:
+	@docker compose up -d --build --wait
+	@echo "==> Stack is up on http://localhost:8080"
+
+down:
+	@docker compose down
+
+logs:
+	@docker compose logs -f --tail=100
+
+backup:
+	@mkdir -p backups
+	@f=backups/conserfairy-$$(date +%Y%m%d-%H%M%S).dump; \
+	 docker compose exec -T db sh -c 'pg_dump -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -Fc' > $$f && echo "==> Wrote $$f"
+
+restore:
+	@test -n "$(FILE)" || (echo "Usage: make restore FILE=backups/<file>.dump" >&2; exit 1)
+	@docker compose exec -T db sh -c 'pg_restore -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" --clean --if-exists --no-owner' < $(FILE)
+	@echo "==> Restored $(FILE)"
 
 hooks:
 	@git config core.hooksPath scripts/hooks

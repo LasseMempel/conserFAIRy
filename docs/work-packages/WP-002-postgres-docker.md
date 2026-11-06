@@ -1,6 +1,6 @@
 # WP-002: PostgreSQL and Docker Compose
 
-Status: ready
+Status: review
 
 Tier: strong + review (settings and cookies)   ·   Depends on: WP-001   ·   Size: M
 

@@ -1,0 +1,50 @@
+"""Settings guards for WP-002: PostgreSQL only, production cookie flags, no default secret in production."""
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from django.db import connection
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+
+
+def read_settings(extra_env: dict[str, str], expression: str) -> subprocess.CompletedProcess:
+    """Import settings in a fresh interpreter with the given environment and print one expression."""
+    env = {**os.environ, "DJANGO_SETTINGS_MODULE": "djangoproject.settings", **extra_env}
+    code = f"import django; django.setup(); from django.conf import settings as s; print({expression})"
+    return subprocess.run([sys.executable, "-c", code], cwd=BACKEND_DIR, env=env, capture_output=True, text=True)
+
+
+def test_database_is_postgresql():
+    assert connection.vendor == "postgresql"
+
+
+def test_production_cookies_are_secure():
+    result = read_settings(
+        {"ENVIRONMENT": "production", "SECRET_KEY": "x" * 50, "DEBUG": "False"},
+        "s.SESSION_COOKIE_SECURE, s.CSRF_COOKIE_SECURE",
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "True True"
+
+
+def test_development_cookies_are_not_secure():
+    result = read_settings({"ENVIRONMENT": "development"}, "s.SESSION_COOKIE_SECURE, s.CSRF_COOKIE_SECURE")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "False False"
+
+
+def test_production_refuses_default_secret_key():
+    result = read_settings(
+        {"ENVIRONMENT": "production", "SECRET_KEY": "django-insecure-dev-only-change-me"}, "s.SECRET_KEY"
+    )
+    assert result.returncode != 0
+    assert "SECRET_KEY must be set in production" in result.stderr
+
+
+def test_system_checks_pass():
+    """manage.py check runs in the container entrypoint; pytest does not run it by itself."""
+    from django.core.management import call_command
+
+    call_command("check", fail_level="ERROR")

@@ -1,0 +1,50 @@
+# conserFAIRy stack (ADR-0006): db + backend + web on http://localhost:8080.
+# Usage: cp .env.example .env && docker compose up --build
+
+x-db-env: &db-env
+  POSTGRES_DB: ${POSTGRES_DB:-conserfairy}
+  POSTGRES_USER: ${POSTGRES_USER:-conserfairy}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-conserfairy}
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment: *db-env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-conserfairy}:${POSTGRES_PASSWORD:-conserfairy}@db:5432/${POSTGRES_DB:-conserfairy}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "scripts/healthcheck.py"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    ports:
+      - "8080:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
