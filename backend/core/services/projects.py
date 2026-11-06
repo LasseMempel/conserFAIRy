@@ -1,0 +1,124 @@
+"""Project and membership use cases (WP-010). Authorization via ProjectPermissions only."""
+from django.db import IntegrityError, transaction
+
+from core.models import Membership, Project
+from core.permissions import ProjectPermissions
+from core.services.errors import Conflict, Forbidden, NotFound
+from core.services.users import UserDirectory
+
+Role = Membership.Role
+
+
+class ProjectService:
+    def __init__(self, user):
+        self.user = user
+
+    def permissions(self, project: Project) -> ProjectPermissions:
+        return ProjectPermissions(self.user, project)
+
+    def get(self, slug: str) -> tuple[Project, ProjectPermissions]:
+        """A project the user may view; private projects of others are reported as missing (no existence leak)."""
+        project = Project.objects.filter(slug=slug).first()
+        perms = self.permissions(project) if project else None
+        if perms is None or not perms.can_view():
+            raise NotFound("Project not found.")
+        return project, perms
+
+    def require(self, allowed: bool) -> None:
+        if not allowed:
+            raise Forbidden("You do not have permission for this action.")
+
+    def list(self, kind: str | None = None):
+        projects = ProjectPermissions.visible_projects(self.user)
+        return projects.filter(kind=kind) if kind else projects
+
+    @transaction.atomic
+    def create(self, data: dict) -> Project:
+        try:
+            with transaction.atomic():
+                project = Project.objects.create(**data)
+        except IntegrityError as exc:
+            raise Conflict(f"Slug {data['slug']!r} is already taken.") from exc
+        Membership.objects.create(project=project, user=self.user, role=Role.OWNER)
+        return project
+
+    @transaction.atomic
+    def update(self, slug: str, changes: dict) -> Project:
+        project, perms = self.get(slug)
+        self.require(perms.can_manage())
+        new_slug = changes.get("slug")
+        if new_slug and new_slug != project.slug:
+            if project.status == Project.Status.RELEASED:
+                raise Conflict("The slug cannot change after the first release.")
+            if Project.objects.filter(slug=new_slug).exists():
+                raise Conflict(f"Slug {new_slug!r} is already taken.")
+        for field, value in changes.items():
+            setattr(project, field, value)
+        project.save()
+        return project
+
+    @transaction.atomic
+    def delete(self, slug: str) -> None:
+        project, perms = self.get(slug)
+        self.require(perms.can_delete())
+        if project.status == Project.Status.RELEASED:
+            raise Conflict("A released project cannot be deleted; deprecate its resources instead.")
+        project.delete()
+
+
+class MembershipService:
+    def __init__(self, user):
+        self.projects = ProjectService(user)
+        self.directory = UserDirectory()
+
+    def list(self, slug: str) -> list[dict]:
+        project, _ = self.projects.get(slug)
+        memberships = list(project.memberships.select_related("user").order_by("user__username"))
+        orcids = self.directory.orcids([m.user for m in memberships])
+        return [
+            {"orcid": orcids.get(m.user_id), "display_name": self.directory.display_name(m.user), "role": m.role}
+            for m in memberships
+        ]
+
+    def _managed_project(self, slug: str) -> Project:
+        project, perms = self.projects.get(slug)
+        self.projects.require(perms.can_manage())
+        return project
+
+    def _membership(self, project: Project, orcid: str) -> Membership:
+        user = self.directory.by_orcid(orcid)
+        membership = Membership.objects.select_for_update().filter(project=project, user=user).first()
+        if membership is None:
+            raise NotFound("This person is not a member of the project.")
+        return membership
+
+    def _ensure_other_owner(self, project: Project, membership: Membership) -> None:
+        owners = Membership.objects.select_for_update().filter(project=project, role=Role.OWNER)
+        if membership.role == Role.OWNER and owners.exclude(pk=membership.pk).count() == 0:
+            raise Conflict("A project must keep at least one owner.")
+
+    @transaction.atomic
+    def add(self, slug: str, orcid: str, role: str) -> Membership:
+        project = self._managed_project(slug)
+        user = self.directory.by_orcid(orcid)
+        membership, created = Membership.objects.get_or_create(project=project, user=user, defaults={"role": role})
+        if not created:
+            raise Conflict("This person is already a member.")
+        return membership
+
+    @transaction.atomic
+    def change_role(self, slug: str, orcid: str, role: str) -> Membership:
+        project = self._managed_project(slug)
+        membership = self._membership(project, orcid)
+        if role != Role.OWNER:
+            self._ensure_other_owner(project, membership)
+        membership.role = role
+        membership.save(update_fields=["role", "updated_at"])
+        return membership
+
+    @transaction.atomic
+    def remove(self, slug: str, orcid: str) -> None:
+        project = self._managed_project(slug)
+        membership = self._membership(project, orcid)
+        self._ensure_other_owner(project, membership)
+        membership.delete()

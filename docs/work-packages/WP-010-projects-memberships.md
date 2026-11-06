@@ -1,6 +1,6 @@
 # WP-010: Projects, memberships, permissions
 
-Status: ready
+Status: review
 
 Tier: strong + review (authorization)   ·   Depends on: WP-002   ·   Size: M
 

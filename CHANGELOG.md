@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-010 Projects, memberships, permissions (2026-11-06)
+- Models `Project` (all fields of the domain model except `pinned_profile_release`, added in WP-016) and `Membership`; admin.
+- `core/permissions.py: ProjectPermissions` (matrix incl. public = contributor for logged-in users, superuser = owner).
+- `ProjectService`/`MembershipService`: create (creator = owner), update, delete (409 when released), members by ORCID, last-owner invariant (409).
+- API `/api/projects` and members; session auth + CSRF on writes; 404 for private projects of others; slug rules with reserved list.
+- 130 tests: endpoint × actor × visibility matrix, last owner, slugs, CSRF. `core` split into `models/`, `schemas/`, `services/`, `api/`.
+
 ### WP-002 PostgreSQL and Docker (2026-11-06)
 - PostgreSQL only (`DATABASE_URL`, no SQLite); WhiteNoise for static files; `STATIC_ROOT`.
 - Production refuses the default `SECRET_KEY` (new guard; security block itself unchanged).

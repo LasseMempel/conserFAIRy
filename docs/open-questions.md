@@ -25,3 +25,4 @@ Status: `open` = needs a human decision; `spike` = answered by a work package; `
 | Q21 | Editing the thesaurus with its existing URIs in the app? Decided: no — it is maintained in the VZG DANTE vocabulary server; the app reads it (uploaded dump in the MVP, `jskos` adapter later, WP-060). | decided | WP-060 |
 | Q19 | Profile ownership. Decided: profiles are their own projects, reusable and derivable (ADR-0019). | decided | WP-016 |
 | Q20 | Licenses of the seeds: thesaurus and ontology state CC BY 4.0 in the files; the shapes file has none yet (add it to the profile header). | verify | WP-016 |
+| Q22 | The domain model lists `User.orcid`/`display_name`; WP-010 reads the ORCID iD from allauth's `SocialAccount` instead of a custom user model. Switch to a custom `AUTH_USER_MODEL` before production data exists (needs a DB reset), or keep the social account as the source? | open | before WP-004 |

@@ -1,0 +1,61 @@
+"""All authorization decisions (ADR-0005, docs/domain-model.md § Roles and permissions)."""
+from django.contrib.auth.models import AnonymousUser
+
+from core.models import Membership, Project
+
+Role = Membership.Role
+RANK = {Role.VIEWER: 1, Role.CONTRIBUTOR: 2, Role.EDITOR: 3, Role.OWNER: 4}
+
+
+class ProjectPermissions:
+    """Effective role of one user in one project, and the actions it allows."""
+
+    def __init__(self, user, project: Project):
+        self.user = user or AnonymousUser()
+        self.project = project
+        self.role = self._effective_role()
+
+    def _effective_role(self) -> str | None:
+        if self.user.is_authenticated and self.user.is_superuser:
+            return Role.OWNER
+        candidates = []
+        if self.user.is_authenticated:
+            member_role = (
+                Membership.objects.filter(project=self.project, user=self.user).values_list("role", flat=True).first()
+            )
+            if member_role:
+                candidates.append(member_role)
+        if self.project.visibility == Project.Visibility.PUBLIC:
+            candidates.append(Role.CONTRIBUTOR if self.user.is_authenticated else Role.VIEWER)
+        return max(candidates, key=RANK.__getitem__, default=None)
+
+    def _at_least(self, role: str) -> bool:
+        return self.role is not None and RANK[self.role] >= RANK[role]
+
+    def can_view(self) -> bool:
+        return self.role is not None
+
+    def can_comment(self) -> bool:
+        return self._at_least(Role.CONTRIBUTOR)
+
+    def can_edit(self) -> bool:
+        return self._at_least(Role.EDITOR)
+
+    def can_release(self) -> bool:
+        return self._at_least(Role.EDITOR)
+
+    def can_manage(self) -> bool:
+        return self._at_least(Role.OWNER)
+
+    def can_delete(self) -> bool:
+        return self._at_least(Role.OWNER)
+
+    @staticmethod
+    def visible_projects(user):
+        """Queryset of projects the user may see in lists."""
+        if user.is_authenticated and user.is_superuser:
+            return Project.objects.all()
+        public = Project.objects.filter(visibility=Project.Visibility.PUBLIC)
+        if not user.is_authenticated:
+            return public
+        return (public | Project.objects.filter(memberships__user=user)).distinct()
