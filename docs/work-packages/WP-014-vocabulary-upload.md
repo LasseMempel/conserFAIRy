@@ -40,4 +40,4 @@ Native import with re-minting (WP-039), CSV (WP-030), license dialog UI (WP-062)
 Parser configuration (no network, entity resolution off), size limits, error messages do not echo raw file content unescaped.
 
 ## Human steps
-Apply the seed fix in `docs/import-formats.md § Changes needed in the current seeds` (seeAlso IRIs). The seed project is public (Q18).
+Apply the seed fix in `docs/import-formats.md § Changes needed in the current seeds` (citations in `rdfs:seeAlso` → `dcterms:source`). The seed project is public (Q18).

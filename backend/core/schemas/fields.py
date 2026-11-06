@@ -33,3 +33,23 @@ ShortText = Annotated[str, StringConstraints(max_length=500), AfterValidator(_cl
 LangTag = Annotated[str, AfterValidator(_check_lang)]
 LangMap = Annotated[dict[str, ShortText], AfterValidator(_check_lang_map)]
 LongLangMap = Annotated[dict[str, SafeText], AfterValidator(_check_lang_map)]
+
+
+def _check_lang_list_map(value: dict[str, list[str]]) -> dict[str, list[str]]:
+    for tag in value:
+        _check_lang(tag)
+    return value
+
+
+def _check_http_uri(value: str) -> str:
+    from urllib.parse import urlsplit
+
+    parts = urlsplit(value)
+    if parts.scheme not in ("http", "https") or not parts.netloc or any(ch.isspace() for ch in value):
+        raise ValueError(f"not an absolute http(s) URI: {value!r}")
+    return value
+
+
+HttpUri = Annotated[str, StringConstraints(max_length=2000), AfterValidator(_check_http_uri)]
+LangListMap = Annotated[dict[str, list[SafeText]], AfterValidator(_check_lang_list_map)]
+LocalId = Annotated[str, StringConstraints(min_length=1, max_length=2000, pattern=r"^\S+$")]

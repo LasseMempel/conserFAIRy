@@ -1,0 +1,11 @@
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix ex: <https://example.org/voc/> .
+
+ex:scheme a skos:ConceptScheme .
+ex:root a skos:Concept ; skos:prefLabel "Material"@de, "material"@en ; skos:notation "R1" ; skos:inScheme ex:scheme ;
+    dcterms:creator "Jane Doe" ; skos:definition "Stoff."@de .
+ex:metal a skos:Concept ; skos:prefLabel "Metall"@de ; skos:altLabel "Werkmetall"@de, "Metallwerkstoff"@de ;
+    skos:broader ex:root ; skos:notation "M1" ; dcterms:source "Buch, S. 1" ; skos:narrower ex:iron ;
+    skos:closeMatch <http://vocab.getty.edu/aat/300010900> .
+ex:iron a skos:Concept ; skos:prefLabel "Eisen"@de ; skos:broader ex:metal ; skos:related ex:root .

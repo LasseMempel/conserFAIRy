@@ -56,7 +56,8 @@ entity is exported in CRM style (`P1_is_identified_by [ a crm:E41_Appellation ; 
 Delete this section once the seeds are regenerated.
 
 **`conservationthesaurus.ttl`** — fits already, one fix:
-1. `rdfs:seeAlso` has 19 string literals; make them IRIs (`<https://…>`).
+1. `rdfs:seeAlso` has 19 string literals that are literature citations, not links; move them to `dcterms:source`
+   (where the other citations already are). Keep `rdfs:seeAlso` only for real IRIs.
 
 **`kur-ontologie.ttl`**
 1. Add `rdfs:range` to all properties (only 5 of 41 have one) and keep one `rdfs:domain` each.

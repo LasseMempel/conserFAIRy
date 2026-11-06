@@ -6,7 +6,11 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
 - Django 6, django-ninja (`/api/`), allauth headless with ORCID (`/_allauth/`, `/accounts/`).
 - `core` layout: `models/` (`Project`, `Membership`), `schemas/` (`fields.py` shared input types, `projects.py`), `services/` (`ProjectService`,
   `MembershipService`, `UserDirectory`, `errors.py` → HTTP status in `api/__init__.py`), `permissions.py` (`ProjectPermissions`), `api/` (routers).
-- API: `GET /api/health`; `/api/projects` (list `?kind=`, create, detail, update, delete) and `/api/projects/{slug}/members[/{orcid}]`.
+- Resources: `Resource`/`ResourceLink` models; `schemas/skos.py` (`Concept`), `schemas/registry.py` (`PropertyRegistry`, CURIE helpers),
+  `services/resources.py` (`ResourceService` incl. `bulk_create`), `services/links.py` (`LinkBuilder`), `services/graph.py` (`GraphService`).
+  Native `{"ref"}` links have an empty `target_uri` until WP-012. Throwaway spike command `import_ttl_spike` (replaced in WP-014). Spike: `docs/spikes/wp-011.md`.
+- API: `GET /api/health`; `/api/registry/{type}`; `/api/projects/{slug}/resources` (list `?type&parent&q`, paginated; `/tree` with ETag;
+  `/item?local_id=` get/put/delete; `/item/deprecate`); `/api/projects` (list `?kind=`, create, detail, update, delete) and `/api/projects/{slug}/members[/{orcid}]`.
   Writes need a session + CSRF; private projects answer 404 to non-members. ORCID iDs come from allauth `SocialAccount` (no custom user model, Q22).
 - Database: PostgreSQL 17 only (`DATABASE_URL`; local via `make db`). Static files via WhiteNoise. Tests: `core/tests.py`, `core/tests_e2e_orcid.py`; `ruff` configured; `uv lock --check` clean.
 - Installed, unused: `rdflib` (for importers), `pyoxigraph`.

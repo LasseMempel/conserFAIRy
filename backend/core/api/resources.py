@@ -1,0 +1,111 @@
+"""Resource endpoints under /api/projects/{slug}/resources (WP-011). local_id is a query parameter (it may be a URI)."""
+from django.http import HttpRequest, JsonResponse
+from ninja import Query, Router, Status
+from ninja.pagination import LimitOffsetPagination, paginate
+from ninja.security import SessionAuth
+
+from core.models import Resource
+from core.schemas.fields import LocalId
+from core.schemas.registry import compact, expand, registry
+from core.schemas.resources import (
+    DeprecateIn,
+    PropertyOut,
+    ResourceCreate,
+    ResourceOut,
+    ResourceUpdate,
+    TreeNode,
+)
+from core.schemas.skos import BROADER, CONCEPT
+from core.services.errors import NotFound
+from core.services.graph import GraphService
+from core.services.projects import ProjectService
+from core.services.resources import ResourceService
+
+session = SessionAuth()
+router = Router(tags=["resources"])
+registry_router = Router(tags=["registry"])
+
+
+def _project(request: HttpRequest, slug: str, write: bool = False):
+    projects = ProjectService(request.user)
+    project, perms = projects.get(slug)
+    if write:
+        projects.require(perms.can_edit())
+    return project
+
+
+def _out(resource: Resource) -> dict:
+    return {
+        "local_id": resource.local_id, "type": compact(resource.type), "status": resource.status,
+        "data": resource.data, "replaced_by": resource.replaced_by.local_id if resource.replaced_by else None,
+        "created_at": resource.created_at, "updated_at": resource.updated_at,
+    }
+
+
+def _label(labels: dict, lang: str) -> str | None:
+    return labels.get(lang) or next(iter(labels.values()), None)
+
+
+@router.get("/{slug}/resources", response=list[ResourceOut], auth=None)
+@paginate(LimitOffsetPagination)
+def list_resources(request: HttpRequest, slug: str, type: str | None = None, parent: str | None = None,
+                   q: str | None = Query(None, max_length=200)):
+    project = _project(request, slug)
+    resources = Resource.objects.filter(project=project).select_related("replaced_by").order_by("local_id")
+    if type:
+        resources = resources.filter(type=expand(type))
+    if parent:
+        resources = GraphService(BROADER).children(ResourceService(project).get(parent)).filter(project=project)
+    if q:
+        resources = resources.filter(data__prefLabel__icontains=q)
+    return [_out(r) for r in resources]
+
+
+@router.get("/{slug}/resources/tree", response={200: list[TreeNode], 304: None}, auth=None)
+def resource_tree(request: HttpRequest, slug: str, lang: str = "de"):
+    project = _project(request, slug)
+    etag = f'"{project.slug}-{project.revision}-{lang}"'
+    if request.headers.get("If-None-Match") == etag:
+        return Status(304, None)
+    nodes = GraphService(BROADER).project_tree(project, CONCEPT)
+    body = [{"local_id": n["local_id"], "label": _label(n["labels"], lang), "parent": n["parent"]} for n in nodes]
+    # Serialized directly: validating 50 000 rows against TreeNode would double the response time (spike WP-011).
+    return JsonResponse(body, safe=False, headers={"ETag": etag})
+
+
+@router.get("/{slug}/resources/item", response=ResourceOut, auth=None)
+def get_resource(request: HttpRequest, slug: str, local_id: LocalId):
+    return _out(ResourceService(_project(request, slug)).get(local_id))
+
+
+@router.post("/{slug}/resources", response={201: ResourceOut}, auth=session)
+def create_resource(request: HttpRequest, slug: str, payload: ResourceCreate):
+    service = ResourceService(_project(request, slug, write=True), request.user)
+    return Status(201, _out(service.create(payload.type, payload.local_id, payload.data)))
+
+
+@router.put("/{slug}/resources/item", response=ResourceOut, auth=session)
+def update_resource(request: HttpRequest, slug: str, local_id: LocalId, payload: ResourceUpdate):
+    service = ResourceService(_project(request, slug, write=True), request.user)
+    return _out(service.update(local_id, payload.data))
+
+
+@router.post("/{slug}/resources/item/deprecate", response=ResourceOut, auth=session)
+def deprecate_resource(request: HttpRequest, slug: str, local_id: LocalId, payload: DeprecateIn):
+    service = ResourceService(_project(request, slug, write=True), request.user)
+    return _out(service.deprecate(local_id, payload.replaced_by))
+
+
+@router.delete("/{slug}/resources/item", response={204: None}, auth=session)
+def delete_resource(request: HttpRequest, slug: str, local_id: LocalId):
+    ResourceService(_project(request, slug, write=True), request.user).delete(local_id)
+    return Status(204, None)
+
+
+@registry_router.get("/{type}", response=list[PropertyOut], auth=None)
+def registry_properties(request: HttpRequest, type: str):
+    try:
+        properties = registry.properties(type)
+    except KeyError:
+        raise NotFound(f"Unknown type {type!r}.") from None
+    return [{**p.__dict__, "csv_header": p.csv_header} for p in properties]

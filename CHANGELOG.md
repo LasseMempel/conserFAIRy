@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-011 Resources, links, registry, graph (2026-11-06)
+- `Resource`/`ResourceLink` models (text ids, RESTRICT on link targets, ADR-0015 indexes).
+- `Concept` Pydantic model with `rdf_field` metadata; `PropertyRegistry` introspected from it (ADR-0016); shared field types (`HttpUri`, `LangListMap`, `Ref`).
+- `GraphService` (recursive CTEs, single-query tree), `ResourceService` (validation, links, cycle check, revision, delete guard, bulk import).
+- Resource API with pagination, search, parent filter, tree with ETag; registry API.
+- Spike with the real thesaurus and 50 000 synthetic concepts: all targets met after two fixes (`docs/spikes/wp-011.md`).
+- Shared test helpers (`core/testing.py`, `core/conftest.py`); 302 backend tests.
+- Seed finding: 19 `rdfs:seeAlso` citations → `docs/import-formats.md` corrected (move to `dcterms:source`).
+
 ### WP-010 Projects, memberships, permissions (2026-11-06)
 - Models `Project` (all fields of the domain model except `pinned_profile_release`, added in WP-016) and `Membership`; admin.
 - `core/permissions.py: ProjectPermissions` (matrix incl. public = contributor for logged-in users, superuser = owner).

@@ -1,0 +1,110 @@
+"""WP-011: resource API — permission matrix, API round trip from Turtle, tree ETag, registry."""
+import pytest
+from rdflib import Graph
+
+from core.management.commands.import_ttl_spike import concepts_from_graph
+from core.models import Resource
+from core.services.resources import ResourceService
+from core.testing import ACTORS, call, client_for, expected_view, expected_write
+
+EDITORS = ("editor", "owner")
+BASE = "/api/projects/{slug}/resources"
+
+
+@pytest.fixture
+def seeded(world):
+    users, projects = world
+    for project in projects.values():
+        service = ResourceService(project)
+        service.create("skos:Concept", "a", {"prefLabel": {"de": "A"}})
+        service.create("skos:Concept", "b", {"prefLabel": {"de": "B"}, "broader": {"ref": "a"}})
+    return users, projects
+
+
+READS = [BASE, BASE + "/tree", BASE + "/item?local_id=a", BASE + "?parent=a", BASE + "?q=A"]
+WRITES = [
+    ("post", BASE, {"type": "skos:Concept", "local_id": "c", "data": {"prefLabel": {"de": "C"}}}, 201),
+    ("put", BASE + "/item?local_id=b", {"data": {"prefLabel": {"de": "B2"}}}, 200),
+    ("post", BASE + "/item/deprecate?local_id=b", {}, 200),
+    ("delete", BASE + "/item?local_id=b", None, 204),
+]
+
+
+@pytest.mark.parametrize("visibility", ["private", "public"])
+@pytest.mark.parametrize("actor", ACTORS)
+@pytest.mark.parametrize("url", READS)
+def test_read_matrix(seeded, actor, visibility, url):
+    users, projects = seeded
+    response = call(client_for(actor, users), "get", url.format(slug=projects[visibility].slug))
+    assert response.status_code == expected_view(actor, visibility), response.content
+
+
+@pytest.mark.parametrize("visibility", ["private", "public"])
+@pytest.mark.parametrize("actor", ACTORS)
+@pytest.mark.parametrize("method,url,body,success", WRITES)
+def test_write_matrix(seeded, actor, visibility, method, url, body, success):
+    users, projects = seeded
+    response = call(client_for(actor, users), method, url.format(slug=projects[visibility].slug), body)
+    assert response.status_code == expected_write(actor, visibility, success, EDITORS), response.content
+
+
+def test_round_trip_from_turtle_via_api(world):
+    users, projects = world
+    items = concepts_from_graph(Graph().parse("core/fixtures_test/mini.ttl"), [])
+    ResourceService(projects["public"]).bulk_create(items)
+    client = client_for("anonymous", users)
+    for _, local_id, data in items:
+        body = call(client, "get", f"/api/projects/public-vocab/resources/item?local_id={local_id}").json()
+        assert {k: v for k, v in body["data"].items()} == ResourceService.validate("skos:Concept", data)
+    metal = call(client, "get", "/api/projects/public-vocab/resources/item?local_id=https://example.org/voc/metal").json()
+    assert metal["data"]["broader"] == {"ref": "https://example.org/voc/root"}
+    assert sorted(metal["data"]["altLabel"]["de"]) == ["Metallwerkstoff", "Werkmetall"]
+    assert metal["data"]["source"] == ["Buch, S. 1"]
+    assert "narrower" not in metal["data"]
+
+
+def test_validation_errors_are_listed(seeded):
+    users, _ = seeded
+    response = call(client_for("owner", users), "post", "/api/projects/private-vocab/resources",
+                    {"type": "skos:Concept", "local_id": "x", "data": {"prefLabel": {"de": "X"}, "broader": {"ref": "zz"}}})
+    assert response.status_code == 422
+    assert response.json()["errors"] == ["broader: no resource 'zz' in this project"]
+
+
+def test_tree_etag_changes_after_write(seeded):
+    users, _ = seeded
+    owner = client_for("owner", users)
+    first = owner.get("/api/projects/private-vocab/resources/tree")
+    assert first.json() == [{"local_id": "a", "label": "A", "parent": None}, {"local_id": "b", "label": "B", "parent": "a"}]
+    etag = first.headers["ETag"]
+    assert owner.get("/api/projects/private-vocab/resources/tree", HTTP_IF_NONE_MATCH=etag).status_code == 304
+    call(owner, "put", "/api/projects/private-vocab/resources/item?local_id=b", {"data": {"prefLabel": {"de": "B2"}}})
+    assert owner.get("/api/projects/private-vocab/resources/tree", HTTP_IF_NONE_MATCH=etag).status_code == 200
+
+
+def test_list_filters(seeded):
+    users, _ = seeded
+    client = client_for("owner", users)
+
+    def ids(query: str) -> list[str]:
+        return [r["local_id"] for r in client.get(f"/api/projects/private-vocab/resources{query}").json()["items"]]
+
+    assert ids("?parent=a") == ["b"]
+    assert ids("?q=b") == ["b"]
+    assert ids("?type=skos:Concept&limit=1") == ["a"]
+
+
+def test_delete_referenced_resource_returns_409(seeded):
+    users, _ = seeded
+    response = call(client_for("owner", users), "delete", "/api/projects/private-vocab/resources/item?local_id=a")
+    assert response.status_code == 409
+    assert response.json()["errors"] == ["b"]
+    assert Resource.objects.filter(project__slug="private-vocab", local_id="a").exists()
+
+
+def test_registry_endpoint(db):
+    from django.test import Client
+
+    props = Client().get("/api/registry/skos:Concept").json()
+    assert {"name": "prefLabel", "csv_header": "prefLabel@{lang}"}.items() <= next(p for p in props if p["name"] == "prefLabel").items()
+    assert Client().get("/api/registry/ex:Nope").status_code == 404

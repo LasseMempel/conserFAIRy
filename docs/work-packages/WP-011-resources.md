@@ -1,6 +1,6 @@
 # WP-011: Resources, links and validation (with real-data spike)
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-010   ·   Size: L (split if needed: models/validation, then API)
 

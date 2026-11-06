@@ -1,0 +1,153 @@
+"""Resource writes (WP-011): validation, link maintenance, hierarchy rules, revision counter.
+
+Authorization is done by the caller through ProjectPermissions (see core/api/resources.py).
+"""
+from django.db import transaction
+from django.db.models import F
+from pydantic import ValidationError
+
+from core.models import Project, Resource, ResourceLink
+from core.schemas.registry import expand, registry
+from core.schemas.skos import BROADER
+from core.services.errors import Conflict, Invalid, NotFound
+from core.services.graph import GraphService
+from core.services.links import LinkBuilder
+
+
+def _format(error: dict) -> str:
+    location = ".".join(str(part) for part in error["loc"]) or "data"
+    return f"{location}: {error['msg']}"
+
+
+class ResourceService:
+    def __init__(self, project: Project, user=None):
+        self.project = project
+        self.user = user if getattr(user, "is_authenticated", False) else None
+        self.graph = GraphService(BROADER)
+
+    # --- reads -------------------------------------------------------------
+    def get(self, local_id: str) -> Resource:
+        resource = Resource.objects.filter(project=self.project, local_id=local_id).first()
+        if resource is None:
+            raise NotFound("Resource not found.")
+        return resource
+
+    # --- validation --------------------------------------------------------
+    @staticmethod
+    def validate(type_iri: str, data: dict) -> dict:
+        try:
+            model = registry.model_for(type_iri)
+        except KeyError as exc:
+            raise Invalid(str(exc.args[0])) from None
+        try:
+            return model.model_validate(data).model_dump(mode="json", exclude_none=True)
+        except ValidationError as exc:
+            raise Invalid("Invalid resource data.", [_format(e) for e in exc.errors()]) from None
+
+    def _local_resolver(self, batch: dict[str, Resource] | None = None):
+        def resolve(local_id: str) -> Resource | None:
+            if batch and local_id in batch:
+                return batch[local_id]
+            return Resource.objects.filter(project=self.project, local_id=local_id).first()
+
+        return resolve
+
+    def _write_links(self, resource: Resource, data: dict, batch: dict[str, Resource] | None = None) -> None:
+        links, errors = LinkBuilder(self.project, self._local_resolver(batch)).build(resource, data)
+        if errors:
+            raise Invalid("Invalid references.", errors)
+        parent = next((link.target for link in links if link.property == BROADER), None)
+        if parent is not None and self.graph.would_create_cycle(resource, parent):
+            raise Invalid("Invalid hierarchy.", [f"broader: {parent.local_id!r} would create a cycle"])
+        ResourceLink.objects.filter(source=resource).delete()
+        ResourceLink.objects.bulk_create(links)
+
+    def _bump_revision(self) -> None:
+        Project.objects.filter(pk=self.project.pk).update(revision=F("revision") + 1)
+
+    # --- writes ------------------------------------------------------------
+    @transaction.atomic
+    def create(self, type_iri: str, local_id: str, data: dict) -> Resource:
+        type_iri = expand(type_iri)
+        clean = self.validate(type_iri, data)
+        if Resource.objects.filter(project=self.project, local_id=local_id).exists():
+            raise Conflict(f"A resource {local_id!r} already exists in this project.")
+        resource = Resource.objects.create(project=self.project, type=type_iri, local_id=local_id, data=clean,
+                                           created_by=self.user)
+        self._write_links(resource, clean)
+        self._bump_revision()
+        return resource
+
+    @transaction.atomic
+    def update(self, local_id: str, data: dict) -> Resource:
+        resource = self.get(local_id)
+        clean = self.validate(resource.type, data)
+        self._write_links(resource, clean)
+        resource.data = clean
+        resource.save(update_fields=["data", "updated_at"])
+        self._bump_revision()
+        return resource
+
+    @transaction.atomic
+    def deprecate(self, local_id: str, replaced_by: str | None = None) -> Resource:
+        resource = self.get(local_id)
+        resource.status = Resource.Status.DEPRECATED
+        resource.replaced_by = self.get(replaced_by) if replaced_by else None
+        resource.save(update_fields=["status", "replaced_by", "updated_at"])
+        self._bump_revision()
+        return resource
+
+    @transaction.atomic
+    def delete(self, local_id: str) -> None:
+        resource = self.get(local_id)
+        referrers = list(GraphService.referrers(resource).values_list("local_id", flat=True)[:50])
+        if referrers:
+            raise Conflict("Other resources still reference this one; deprecate it instead.", referrers)
+        resource.delete()
+        self._bump_revision()
+
+    @transaction.atomic
+    def bulk_create(self, items: list[tuple[str, str, dict]]) -> int:
+        """Create many resources at once (importers). Parents may appear in any order within the batch."""
+        cleaned, errors = [], []
+        for type_iri, local_id, data in items:
+            try:
+                cleaned.append((expand(type_iri), local_id, self.validate(type_iri, data)))
+            except Invalid as exc:
+                errors += [f"{local_id}: {e}" for e in exc.errors or [exc.message]]
+        ids = [lid for _, lid, _ in cleaned]
+        if len(set(ids)) != len(ids) or Resource.objects.filter(project=self.project, local_id__in=ids).exists():
+            errors.append("duplicate local ids in the batch or in the project")
+        errors += self._batch_cycles({lid: d.get("broader", {}).get("ref") for _, lid, d in cleaned})
+        if errors:
+            raise Invalid("Import rejected.", errors[:200])
+        resources = Resource.objects.bulk_create(
+            [Resource(project=self.project, type=t, local_id=lid, data=d, created_by=self.user) for t, lid, d in cleaned],
+            batch_size=2000,
+        )
+        batch = {r.local_id: r for r in resources}
+        builder = LinkBuilder(self.project, self._local_resolver(batch))
+        links = []
+        for resource in resources:
+            built, link_errors = builder.build(resource, resource.data)
+            links += built
+            errors += [f"{resource.local_id}: {e}" for e in link_errors]
+        if errors:
+            raise Invalid("Import rejected.", errors[:200])
+        ResourceLink.objects.bulk_create(links, batch_size=5000)
+        self._bump_revision()
+        return len(resources)
+
+    @staticmethod
+    def _batch_cycles(parents: dict[str, str | None]) -> list[str]:
+        errors, done = [], set()
+        for start in parents:
+            seen, node = [], start
+            while node is not None and node not in done:
+                if node in seen:
+                    errors.append(f"{start}: hierarchy cycle via {node!r}")
+                    break
+                seen.append(node)
+                node = parents.get(node)
+            done.update(seen)
+        return errors
