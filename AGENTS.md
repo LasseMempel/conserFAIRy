@@ -15,7 +15,7 @@ Do not read `CHANGELOG.md` (only prepend your entry), `docs/reference/` (unless 
 Accepted ADRs are not re-opened; if one blocks you, stop and say so.
 
 ## Which work package may I start?
-- Run `make next`. Work only on a package listed under "Delegable now" (`Status: ready`, all dependencies `done`).
+- Run `make next`. Work only on a package listed under "Delegable now" (`Status: ready`, all dependencies `review` or `done`).
   Never start a roadmap row without a file or with `Status: draft`. Only a human sets `ready`.
 - If nothing is delegable, **stop** and say which package needs to be written or approved.
 - When you finish: `make test` passes → set `Status: review` if the tier contains `review`, otherwise `done`; update `docs/STATUS.md`
@@ -60,6 +60,6 @@ Auth, permissions/roles, `settings.py` security, file upload/import parsers, ren
 ## Workflow
 - Trunk-based: commit to `master`. One work package = one commit series. Use a branch only for spikes or risky experiments.
 - `make setup` installs a pre-push hook that runs `make test`; never bypass it (`--no-verify`) unless the human says so. CI runs the same on GitHub.
-- `review`-tier packages: the review (`docs/review-checklist.md`) happens locally on the diff **before** pushing; no pull request needed.
+- `review`-tier packages are reviewed in **batches** (`docs/review-checklist.md`) on the diff since the git tag `reviewed`; push after `make test` as usual.
 - If the spec is ambiguous or contradicts the code, stop and ask; do not guess. Add open points to `docs/open-questions.md`.
 - If the tests still fail after two fix rounds, stop and report instead of trying further.

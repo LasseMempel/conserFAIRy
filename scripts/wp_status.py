@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """List work packages, show which ones an agent may start, and check roadmap consistency.
 
-A package is delegable when its file has `Status: ready` and every dependency has `Status: done`.
-Packages in `Status: review` wait for `docs/review-checklist.md`. Roadmap rows without a file are outlines.
+A package is delegable when its file has `Status: ready` and every dependency is `review` or `done`
+(reviews are done in batches, see docs/review-checklist.md). Roadmap rows without a file are outlines.
 Exits 1 if the roadmap and the package files disagree (unknown ids, different dependencies, cycles, bad status).
 """
 import re
@@ -11,6 +11,7 @@ from pathlib import Path
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 STATUSES = {"draft", "ready", "review", "done"}
+SATISFIED = {"review", "done"}
 ROW = re.compile(r"^\| (\d{3}) \|[^|]*\|[^|]*\| ([^|]*) \|", re.M)
 
 
@@ -66,7 +67,7 @@ class Roadmap:
 
         delegable, in_review = [], []
         for wid, (st, deps) in self.packages.items():
-            waiting = [d for d in deps if status(d) != "done"]
+            waiting = [d for d in deps if status(d) not in SATISFIED]
             if st == "ready" and not waiting:
                 delegable.append(wid)
             if st == "review":
@@ -74,7 +75,7 @@ class Roadmap:
             print(f"{wid}  {st:6}  waits for: {', '.join(waiting) or '-'}")
         outlines = sorted(set(self.rows) - set(self.packages))
         print(f"\nOutline only (no file, NOT delegable): {', '.join(outlines) or '-'}")
-        print(f"Awaiting review (run docs/review-checklist.md): {', '.join(in_review) or '-'}")
+        print(f"Awaiting batch review (docs/review-checklist.md): {', '.join(in_review) or '-'}")
         print(f"\nDelegable now: {', '.join(delegable) or 'none - a work package must be written/approved first'}")
 
 

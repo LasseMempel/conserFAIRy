@@ -1,11 +1,11 @@
 # Review checklist
 
-For every package whose tier contains `review`. The reviewer is a stronger model or a human, in a **fresh session**, locally, **before the push**
-(the package's commits are on `master` but not pushed yet). No pull request.
+Batch review of all packages in `Status: review` (`make next` lists them). The reviewer is a stronger model or a human, in a **fresh session**.
+Do a batch at least before any deployment and before starting a package that changes reviewed security code. No pull request.
 
 ## Context for the reviewer (keep it small)
 Read only: this file, the work package, `docs/adr/README.md`, ADRs the package lists, and the diff:
-`git diff origin/master..HEAD -- . ':!frontend/src/api' ':!*/migrations/*' ':!package-lock.json' ':!uv.lock'`.
+`git diff reviewed..HEAD -- . ':!frontend/src/api' ':!*/migrations/*' ':!package-lock.json' ':!uv.lock'`.
 Do not read the whole codebase; open a file only to check a specific finding.
 
 ## Checks
@@ -24,3 +24,4 @@ Do not read the whole codebase; open a file only to check a specific finding.
 ## Result
 Write findings into the package file under `## Review` (date, reviewer, findings with file:line, verdict).
 Verdict `pass` → set `Status: done`. Verdict `changes` → keep `Status: review`; the implementer fixes and the review is repeated on the new diff only.
+When every package of the batch passed: `git tag -f reviewed HEAD` (the next batch starts there).
