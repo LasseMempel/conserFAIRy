@@ -1,10 +1,11 @@
 # Review checklist
 
-For every package whose tier contains `review` (and optionally any other). The reviewer is a stronger model or a human, in a **fresh session**.
+For every package whose tier contains `review`. The reviewer is a stronger model or a human, in a **fresh session**, locally, **before the push**
+(the package's commits are on `master` but not pushed yet). No pull request.
 
 ## Context for the reviewer (keep it small)
 Read only: this file, the work package, `docs/adr/README.md`, ADRs the package lists, and the diff:
-`git diff <base>..HEAD -- . ':!frontend/src/api' ':!*/migrations/*' ':!package-lock.json' ':!uv.lock'`.
+`git diff origin/master..HEAD -- . ':!frontend/src/api' ':!*/migrations/*' ':!package-lock.json' ':!uv.lock'`.
 Do not read the whole codebase; open a file only to check a specific finding.
 
 ## Checks

@@ -58,5 +58,8 @@ Accepted ADRs are not re-opened; if one blocks you, stop and say so.
 Auth, permissions/roles, `settings.py` security, file upload/import parsers, rendering of user-supplied text, outbound requests to external sources.
 
 ## Workflow
-One work package = one commit series (or one pull request). If the spec is ambiguous or contradicts the code, stop and ask; do not guess.
-Add open points to `docs/open-questions.md`.
+- Trunk-based: commit to `master`. One work package = one commit series. Use a branch only for spikes or risky experiments.
+- `make setup` installs a pre-push hook that runs `make test`; never bypass it (`--no-verify`) unless the human says so. CI runs the same on GitHub.
+- `review`-tier packages: the review (`docs/review-checklist.md`) happens locally on the diff **before** pushing; no pull request needed.
+- If the spec is ambiguous or contradicts the code, stop and ask; do not guess. Add open points to `docs/open-questions.md`.
+- If the tests still fail after two fix rounds, stop and report instead of trying further.

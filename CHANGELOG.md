@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Workflow (2026-11-06)
+- Trunk-based development: pre-push hook runs `make test` (`make hooks`, part of `make setup`); local review before push for `review`-tier packages.
+- E2E: Playwright starts in WP-020 (first flow), completed in WP-026.
+
 ### WP-001 Baseline (2026-11-06)
 - Frontend: vitest + jsdom + React Testing Library (`npm test`, part of `scripts/test.sh`), smoke test for the dashboard route,
   `renderWithProviders` test helper; Vite proxies `/api`; removed scaffold exports from `App.tsx`.

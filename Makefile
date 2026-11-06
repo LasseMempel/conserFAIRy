@@ -11,9 +11,9 @@
 #   make clean     # remove generated artifacts
 # ---------------------------------------------------------------------------
 
-.PHONY: setup test dev backend frontend clean
+.PHONY: setup test dev backend frontend clean hooks
 
-setup:
+setup: hooks
 	@echo "==> Setting up backend..."
 	@backend/scripts/setup.sh
 	@echo "==> Setting up frontend..."
@@ -43,6 +43,10 @@ clean:
 	@find backend -type d -name '__pycache__' -exec rm -rf {} + 2>/dev/null || true
 	@rm -rf frontend/dist
 	@echo "==> Cleaned generated artifacts."
+
+hooks:
+	@git config core.hooksPath scripts/hooks
+	@echo "==> Git hooks installed (pre-push runs make test)."
 
 next:
 	@python3 scripts/wp_status.py

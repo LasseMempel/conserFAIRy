@@ -38,13 +38,13 @@ Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with nat
 ## MVP · Phase 2 — Frontend and end-to-end
 | WP | Title | Tier | Depends |
 |---|---|---|---|
-| 020 | App shell: project list/create, project page with tabs, upload dialogs and three-file setup (SKOS + OWL + SHACL) with import reports | cheap | 004, 010, 014, 015, 016 |
+| 020 | App shell: project list/create, project page with tabs, upload dialogs and three-file setup (SKOS + OWL + SHACL) with import reports; Playwright set up with the first e2e flow (upload) | cheap | 004, 010, 014, 015, 016 |
 | 021 | Read-only browsers: vocabulary table + lazy tree, ontology class tree + property list, element detail panel | cheap | 020, 018 |
 | 022 | Profile editor (field table: obligation, repeatable, order, group, widget, binding), release profile | strong | 017, 018, 020 |
 | 023 | `VocabularyPicker`: search, lazy tree, path, branch restriction, manual URI entry | strong | 018, 019 |
 | 024 | Documentation project: pin profile, record list (with issue badges) and generated form; save with warnings (ADR-0017) | strong | 012, 017, 019, 023 |
 | 025 | Record export (Turtle/JSON-LD, CRM appellation rule), pyshacl report against the profile's shapes; download of releases | strong | 017, 024 |
-| 026 | MVP demo: scripted end-to-end run with the three seeds (`make demo`), install docs, Playwright smoke test | cheap | 021, 022, 025 |
+| 026 | MVP demo: scripted end-to-end run with the three seeds (`make demo`), install docs, e2e suite completed (3–5 flows, CI only) | cheap | 021, 022, 025 |
 
 ## Post-MVP · Phase 3 — Native vocabularies (to ~May 2027)
 | WP | Title | Tier | Depends |
