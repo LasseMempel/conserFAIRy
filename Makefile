@@ -11,7 +11,7 @@
 #   make clean     # remove generated artifacts
 # ---------------------------------------------------------------------------
 
-.PHONY: setup test dev backend frontend clean hooks db up down logs backup restore
+.PHONY: setup test dev backend frontend clean hooks ensure-db db up down logs backup restore
 
 COMPOSE_DEV = docker compose -f docker-compose.yml -f docker-compose.dev.yml
 

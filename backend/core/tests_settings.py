@@ -4,6 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 from django.db import connection
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -35,9 +36,10 @@ def test_development_cookies_are_not_secure():
     assert result.stdout.strip() == "False False"
 
 
-def test_production_refuses_default_secret_key():
+@pytest.mark.parametrize("secret_key", ["django-insecure-dev-only-change-me", "change-me", "x" * 49])
+def test_production_refuses_default_or_weak_secret_key(secret_key):
     result = read_settings(
-        {"ENVIRONMENT": "production", "SECRET_KEY": "django-insecure-dev-only-change-me"}, "s.SECRET_KEY"
+        {"ENVIRONMENT": "production", "SECRET_KEY": secret_key, "BASE_URI": "https://example.org/id"}, "s.SECRET_KEY"
     )
     assert result.returncode != 0
     assert "SECRET_KEY must be set in production" in result.stderr

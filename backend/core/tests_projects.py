@@ -1,9 +1,15 @@
 """WP-010: permission matrix, last-owner invariant, slug rules, CSRF for project and membership endpoints."""
+import threading
+from unittest import mock
+
 import pytest
+from django.db import IntegrityError, connection, transaction
 from django.test import Client
 
 from core.models import Membership, Project
-from core.testing import ACTORS, ORCID, call, client_for, expected_view, expected_write
+from core.services.errors import Conflict
+from core.services.projects import MembershipService
+from core.testing import ACTORS, ORCID, build_world, call, client_for, expected_view, expected_write
 
 
 VIEW_ENDPOINTS = [("get", "/api/projects/{slug}", None), ("get", "/api/projects/{slug}/members", None)]
@@ -83,6 +89,48 @@ class TestLastOwner:
         assert response.status_code == 200
 
 
+@pytest.mark.django_db(transaction=True)
+def test_two_owners_stepping_down_concurrently_keep_one_owner():
+    """Each request runs in its own transaction; the second waits for the project lock and then sees the first's change."""
+    users, _ = build_world()
+    Membership.objects.filter(project__slug="private-vocab", user=users["editor"]).update(role="owner")
+    first_holds_lock, release_first = threading.Event(), threading.Event()
+    results = {}
+
+    def first():
+        try:
+            with transaction.atomic():
+                MembershipService(users["owner"]).change_role("private-vocab", ORCID["owner"], "viewer")
+                first_holds_lock.set()
+                release_first.wait(5)
+            results["first"] = "ok"
+        finally:
+            first_holds_lock.set()
+            connection.close()
+
+    def second():
+        try:
+            MembershipService(users["editor"]).change_role("private-vocab", ORCID["editor"], "viewer")
+            results["second"] = "ok"
+        except Exception as exc:  # noqa: BLE001 - the outcome is asserted below
+            results["second"] = exc
+        finally:
+            connection.close()
+
+    t1 = threading.Thread(target=first)
+    t1.start()
+    first_holds_lock.wait(5)
+    t2 = threading.Thread(target=second)
+    t2.start()
+    t2.join(0.5)  # blocked on the project lock while the first transaction is open
+    release_first.set()
+    t1.join(5)
+    t2.join(5)
+    assert results["first"] == "ok"
+    assert isinstance(results["second"], Conflict), results["second"]
+    assert Membership.objects.filter(project__slug="private-vocab", role="owner").count() == 1
+
+
 class TestSlugs:
     @pytest.mark.parametrize("slug", ["api", "admin", "comments", "ab", "Upper", "with_underscore", "-dash", "a" * 41])
     def test_invalid_or_reserved_slug_is_rejected(self, world, slug):
@@ -102,6 +150,30 @@ class TestSlugs:
         Project.objects.filter(pk=projects["private"].pk).update(status="released")
         response = call(client_for("owner", users), "patch", "/api/projects/private-vocab", {"slug": "renamed-vocab"})
         assert response.status_code == 409
+
+
+    def test_slug_taken_concurrently_returns_409(self, world):
+        users, _ = world
+        with mock.patch("django.db.models.query.QuerySet.exists", return_value=False), \
+                mock.patch.object(Project, "save", side_effect=IntegrityError("duplicate key")):
+            response = call(client_for("owner", users), "patch", "/api/projects/private-vocab", {"slug": "public-vocab"})
+        assert response.status_code == 409
+
+
+class TestLicense:
+    @pytest.mark.parametrize("license_uri", ["https://creativecommons.org/licenses/by/4.0/", ""])
+    def test_http_uri_or_empty_is_accepted(self, world, license_uri):
+        users, _ = world
+        response = call(client_for("owner", users), "patch", "/api/projects/private-vocab", {"license": license_uri})
+        assert response.status_code == 200, response.content
+        assert response.json()["license"] == license_uri
+
+    @pytest.mark.parametrize("license_uri", ["CC BY 4.0", "javascript:alert(1)", "ftp://example.org/x", "https://"])
+    def test_non_uri_is_rejected(self, world, license_uri):
+        users, _ = world
+        response = call(client_for("other", users), "post", "/api/projects",
+                        {"slug": "lic-test", "kind": "vocabulary", "title": {"en": "x"}, "license": license_uri})
+        assert response.status_code == 422
 
 
 def test_released_project_cannot_be_deleted(world):

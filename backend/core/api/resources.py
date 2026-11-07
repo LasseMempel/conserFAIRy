@@ -5,7 +5,7 @@ from ninja.pagination import LimitOffsetPagination, paginate
 from ninja.security import SessionAuth
 
 from core.models import Resource
-from core.schemas.fields import LocalId
+from core.schemas.fields import LANG_TAG, LocalId
 from core.schemas.registry import compact, expand, registry
 from core.schemas.resources import (
     DeprecateIn,
@@ -57,14 +57,15 @@ def list_resources(request: HttpRequest, slug: str, type: str | None = None, par
     if type:
         resources = resources.filter(type=expand(type))
     if parent:
-        resources = GraphService(BROADER).children(ResourceService(project).get(parent)).filter(project=project)
+        children = GraphService(BROADER).children(ResourceService(project).get(parent))
+        resources = resources.filter(pk__in=children.values("pk"))
     if q:
         resources = resources.filter(data__prefLabel__icontains=q)
     return [_out(r) for r in resources]
 
 
 @router.get("/{slug}/resources/tree", response={200: list[TreeNode], 304: None}, auth=None)
-def resource_tree(request: HttpRequest, slug: str, lang: str = "de"):
+def resource_tree(request: HttpRequest, slug: str, lang: str = Query("de", pattern=LANG_TAG.pattern)):
     project = _project(request, slug)
     etag = f'"{project.slug}-{project.revision}-{lang}"'
     if request.headers.get("If-None-Match") == etag:

@@ -96,6 +96,28 @@ def test_list_filters(seeded):
     assert ids("?type=skos:Concept&limit=1") == ["AAAAAA"]
 
 
+def test_parent_filter_keeps_other_filters_and_order(seeded):
+    users, projects = seeded
+    service = ResourceService(projects["private"])
+    service.create("skos:Concept", "DDDDDD", {"prefLabel": {"de": "D"}, "broader": {"ref": "AAAAAA"}})
+    service.create("skos:Concept", "CCCCCC", {"prefLabel": {"de": "C"}, "broader": {"ref": "AAAAAA"}})
+    client = client_for("owner", users)
+
+    def ids(query: str) -> list[str]:
+        return [r["local_id"] for r in client.get(f"/api/projects/private-vocab/resources{query}").json()["items"]]
+
+    assert ids("?parent=AAAAAA") == ["BBBBBB", "CCCCCC", "DDDDDD"]
+    assert ids("?parent=AAAAAA&q=c") == ["CCCCCC"]
+    assert ids("?parent=AAAAAA&type=http://www.w3.org/2002/07/owl%23Class") == []
+
+
+@pytest.mark.parametrize("lang", ["de%0D%0AX-Injected:%201", "not a tag", "D"])
+def test_tree_rejects_invalid_language_tag(seeded, lang):
+    users, _ = seeded
+    response = client_for("owner", users).get(f"/api/projects/private-vocab/resources/tree?lang={lang}")
+    assert response.status_code == 422
+
+
 def test_delete_referenced_resource_returns_409(seeded):
     users, _ = seeded
     response = call(client_for("owner", users), "delete", "/api/projects/private-vocab/resources/item?local_id=AAAAAA")

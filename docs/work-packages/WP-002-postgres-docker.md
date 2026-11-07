@@ -35,3 +35,29 @@ Oxigraph, CI pipelines, TLS certificates, domain/reverse-proxy configuration of 
 
 ## Human steps
 Review the production settings and nginx config (security-sensitive); provide the Q3 hosting details later.
+
+## Review
+2026-11-06 · Claude Opus 5.5 (batch review, diff `reviewed..HEAD`)
+
+Verified: `make test` green (PostgreSQL); `docker compose up -d --build --wait` → SPA 200, deep link 200, `/api/health` ok,
+admin CSS 200 via WhiteNoise; backend runs as uid 10001; no `.env` in the image, no secrets in `docker history`;
+`make backup` dump restores into an empty database (`pg_restore` into a fresh db, 38 migrations rows). Cookie flags per environment are tested.
+Production security block unchanged. New dependencies named.
+
+Findings:
+1. **(must)** `djangoproject/settings.py:41` — the production guard only rejects keys starting with `django-insecure`, but the root
+   `.env.example:18` ships `SECRET_KEY=change-me`. `cp .env.example .env` + `ENVIRONMENT=production` starts with a known secret.
+   Reject the placeholder too (e.g. minimum length ≥ 50 and not in a small known-placeholder set) and add a test case.
+2. **(should)** `frontend/nginx.conf:34-37` — `add_header` inside `location /assets/` drops the server-level headers (nginx inheritance):
+   JS/CSS responses have no `X-Content-Type-Options`/`X-Frame-Options`/`Referrer-Policy` (checked with `curl -I`). Repeat them in that
+   location (or use an `include` snippet).
+3. **(note, Q3)** `frontend/nginx.conf:4-7` passes a client-supplied `X-Forwarded-Proto` through, and `docker-compose.yml:43` publishes 8080
+   on all interfaces. In production, a client that reaches nginx directly (bypassing the TLS proxy) can claim `https` and skip
+   `SECURE_SSL_REDIRECT`. Acceptable for now; when Q3 is answered, bind 8080 to the proxy's interface only or let nginx set the header.
+4. (nit) `Makefile`: `ensure-db` is missing from `.PHONY`.
+
+Verdict: **changes** (finding 1, 2).
+
+Fixes (2026-11-06, Claude Opus 5.5): 1 — production refuses `django-insecure…`, known placeholders and keys < 50 characters
+(`settings.py`, parametrized test); 2 — security headers repeated in `location /assets/` (checked with `curl -I`); 4 — `ensure-db` in `.PHONY`.
+3 stays open with Q3. Needs a re-review of the fix diff (fresh session or human) before `pass`.

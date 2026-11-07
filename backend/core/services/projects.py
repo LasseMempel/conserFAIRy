@@ -54,7 +54,11 @@ class ProjectService:
                 raise Conflict(f"Slug {new_slug!r} is already taken.")
         for field, value in changes.items():
             setattr(project, field, value)
-        project.save()
+        try:
+            with transaction.atomic():
+                project.save()
+        except IntegrityError as exc:
+            raise Conflict(f"Slug {new_slug!r} is already taken.") from exc
         return project
 
     @transaction.atomic
@@ -81,20 +85,24 @@ class MembershipService:
         ]
 
     def _managed_project(self, slug: str) -> Project:
-        project, perms = self.projects.get(slug)
-        self.projects.require(perms.can_manage())
+        """The project, locked: membership changes of one project run one after another (last-owner invariant)."""
+        project, _ = self.projects.get(slug)
+        project = Project.objects.select_for_update().get(pk=project.pk)
+        # Checked after the lock: a concurrent request may just have demoted the actor.
+        self.projects.require(self.projects.permissions(project).can_manage())
         return project
 
     def _membership(self, project: Project, orcid: str) -> Membership:
         user = self.directory.by_orcid(orcid)
-        membership = Membership.objects.select_for_update().filter(project=project, user=user).first()
+        membership = Membership.objects.filter(project=project, user=user).first()
         if membership is None:
             raise NotFound("This person is not a member of the project.")
         return membership
 
     def _ensure_other_owner(self, project: Project, membership: Membership) -> None:
-        owners = Membership.objects.select_for_update().filter(project=project, role=Role.OWNER)
-        if membership.role == Role.OWNER and owners.exclude(pk=membership.pk).count() == 0:
+        """Callers hold the project lock from _managed_project, so the count cannot change underneath."""
+        owners = Membership.objects.filter(project=project, role=Role.OWNER)
+        if membership.role == Role.OWNER and not owners.exclude(pk=membership.pk).exists():
             raise Conflict("A project must keep at least one owner.")
 
     @transaction.atomic

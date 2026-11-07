@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Review fixes WP-002, WP-010, WP-011 (2026-11-07)
+- Production refuses placeholder or short `SECRET_KEY`s (not only `django-insecure…`).
+- nginx: security headers also on `/assets/` responses.
+- Resource list: `parent` no longer drops the `type`/`q` filters and the order; tree `lang` must be a language tag (422 otherwise; it ended up in the ETag header).
+- Last-owner invariant is concurrency-safe (project row lock; permission re-checked after the lock); `license` must be an http(s) URI or empty;
+  concurrent slug rename returns 409 instead of 500.
+
 ### WP-012 Notations and URIs (2026-11-06)
 - `BASE_URI` setting (required in production, normalized); `NotationGenerator` (6 chars, retries, legacy mode for imports); `UriBuilder`.
 - Native concepts: generated or validated notation = `local_id`, `notation` not stored; uploaded projects need the original URI.

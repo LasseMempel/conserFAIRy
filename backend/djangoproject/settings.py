@@ -38,8 +38,12 @@ IS_PRODUCTION = ENVIRONMENT == "production"
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = env("SECRET_KEY")
-if IS_PRODUCTION and SECRET_KEY.startswith("django-insecure"):
-    raise ImproperlyConfigured("SECRET_KEY must be set in production.")
+# Placeholders shipped in .env.example files; production needs a generated key of at least 50 characters.
+PLACEHOLDER_SECRET_KEYS = {"change-me", "changeme", "secret"}
+if IS_PRODUCTION and (
+    SECRET_KEY.startswith("django-insecure") or SECRET_KEY.lower() in PLACEHOLDER_SECRET_KEYS or len(SECRET_KEY) < 50
+):
+    raise ImproperlyConfigured("SECRET_KEY must be set in production (generated, at least 50 characters).")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env("DEBUG")

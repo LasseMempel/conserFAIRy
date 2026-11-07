@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, Field
 from ninja import Schema
 
-from core.schemas.fields import LangMap, LangTag, LongLangMap
+from core.schemas.fields import HttpUri, LangMap, LangTag, LongLangMap
 
 SLUG_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 # Path segments the app or the URI scheme already uses (ADR-0002); never valid as a project slug.
@@ -40,7 +40,7 @@ class ProjectCreate(Schema):
     description: LongLangMap = {}
     visibility: Visibility = "private"
     languages: list[LangTag] = Field(default=["de", "en"], min_length=1, max_length=20)
-    license: str = Field(default="", max_length=500)
+    license: HttpUri | Literal[""] = ""
 
 
 class ProjectUpdate(Schema):
@@ -49,7 +49,7 @@ class ProjectUpdate(Schema):
     description: LongLangMap | None = None
     visibility: Visibility | None = None
     languages: list[LangTag] | None = Field(default=None, min_length=1, max_length=20)
-    license: str | None = Field(default=None, max_length=500)
+    license: HttpUri | Literal[""] | None = None
 
 
 class ProjectOut(Schema):

@@ -32,3 +32,32 @@ Resources, annotations, releases (the `released` check only reads `status`), fro
 
 ## Human steps
 Review `core/permissions.py` and the API tests (or ask a stronger model to review them) before merging.
+
+## Review
+2026-11-06 · Claude Opus 5.5 (batch review, diff `reviewed..HEAD`)
+
+Verified: `make test` green; permission matrix (endpoint × 7 actors × visibility) matches § Roles and permissions; 404 for private projects of
+non-members in list and detail; last-owner, slug, duplicate-slug (409), CSRF tests present; all checks go through `core/permissions.py`;
+services are classes; no fields outside the domain model (User fields deferred as Q22, good).
+
+Findings:
+1. **(must)** `core/services/projects.py:95-98` — the last-owner invariant is not concurrency-safe. `select_for_update().count()` emits a
+   plain `SELECT COUNT(*)` without `FOR UPDATE` (checked with `CaptureQueriesContext`), and `_membership` locks only the target row.
+   Two owners demoting/removing each other at the same time both see "one other owner" and both commit → project without owner.
+   Fix: lock the project row first (`Project.objects.select_for_update().get(pk=project.pk)`) in `change_role`/`remove`, or materialize the
+   locked owner rows (`list(owners)`) before counting. A test with two transactions is optional; at least the lock must be real.
+2. **(should)** `core/schemas/projects.py:43,52` — `license` is a URI in the domain model, but the schema accepts any string (no URI check,
+   no control-character check via `ShortText`). ADR-0018 requires URI checks on input. Add a shared `HttpUri` type to `core/schemas/fields.py`
+   (http/https only) and use it; empty string stays allowed for "not set".
+3. (minor) `core/services/projects.py:53` — slug change checks `exists()` and then saves; a concurrent create with the same slug ends in an
+   unhandled `IntegrityError` (500) instead of 409. Wrap the save like `create` does.
+4. (note) `list_projects` builds `ProjectPermissions` per project → one membership query per row (N+1). Fine at current scale; revisit when
+   the list grows (annotate the role in `visible_projects`).
+5. (question, answered) Anonymous users can read the member list (ORCID iDs and names) of public projects. Confirmed as intended by the
+   human (2026-11-06).
+
+Verdict: **changes** (finding 1, 2).
+
+Fixes (2026-11-06, Claude Opus 5.5): 1 — membership changes lock the project row (`_managed_project`) and re-check the actor's permission after
+the lock; test with two concurrent transactions (fails on the old code); 2 — `license` is `HttpUri` or empty; 3 — slug rename maps
+`IntegrityError` to 409. 4 left as a note. Needs a re-review of the fix diff (fresh session or human) before `pass`.
