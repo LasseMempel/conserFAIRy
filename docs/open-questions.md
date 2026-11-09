@@ -7,7 +7,7 @@ Status: `open` = needs a human decision; `spike` = answered by a work package; `
 | Q1 | Base namespace. Decided: `https://www.w3id.org/conserfairy/{slug}/`, lowercase (ADR-0002). | decided | WP-012 |
 | Q2 | w3id registration and maintenance. Decided: LEIZA Scientific IT maintains the namespace. | decided | before first public export |
 | Q3 | Hosting: Debian host, domain, reverse proxy, PostgreSQL inside Compose or external, backup policy. | open | WP-002 production profile |
-| Q4 | Site admin concept: who is superuser; fallback owner for abandoned projects. | open | WP-010 |
+| Q4 | Site admins. Decided (2026-11-09): site admins are Django superusers, created per instance with `createsuperuser` (recommended 2–3, no limit in code); they can see and manage every project. One owner per project is enough; the last owner cannot leave (enforced); no automatic promotion. Abandoned projects: admins transfer ownership (WP-055). | decided | WP-026, WP-055 |
 | Q5 | Public contributions: rate limiting/abuse handling for logged-in contributors on public projects. | open | WP-050 |
 | Q6 | Legal pages: imprint and privacy notice (ORCID login, stored email). | open | before public launch |
 | Q7 | Email from ORCID: allauth reads it from the public ORCID record, so it exists only if the user made it public; otherwise signup stops (`email*`) and the SPA shows a workaround page. Plan: make email optional (WP-004). | decided | WP-004 |
