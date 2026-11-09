@@ -14,12 +14,18 @@ Do not read `CHANGELOG.md` (only prepend your entry), `docs/reference/` (unless 
 `docs/domain-model.md` is the only place where entities and fields are defined: never invent one; if you need one, stop and add it to `docs/open-questions.md`.
 Accepted ADRs are not re-opened; if one blocks you, stop and say so.
 
-## Which work package may I start?
-- Run `make next`. Work only on a package listed under "Delegable now" (`Status: ready`, all dependencies `review` or `done`).
-  Never start a roadmap row without a file or with `Status: draft`. Only a human sets `ready`.
-- If nothing is delegable, **stop** and say which package needs to be written or approved.
-- When you finish: `make test` passes → set `Status: review` if the tier contains `review`, otherwise `done`; update `docs/STATUS.md`
-  and prepend a `CHANGELOG.md` entry; report. Do not continue with the next package unasked.
+## Batch cycle
+Work runs in batches the human starts. One batch = a handful of packages that fit together.
+1. **Prepare** (human asks for the next batch): pick the next packages from the roadmap, write or update their files (draft), and give the
+   human **one list** of every decision and input they need, each with a recommendation. Do not implement yet.
+2. **Approve:** write the human's answers into the packages, `docs/open-questions.md` (and ADRs if a decision is architectural). Set
+   `Status: ready` only when the human told you to or agreed when you asked explicitly. Never set `ready` on your own judgment.
+3. **Implement:** run `make next`; work only on packages under "Delegable now" (`Status: ready`, all dependencies `review` or `done`), one
+   after another in dependency order, one commit series each. Never start a roadmap row without a file or with `Status: draft`.
+   Per package: `make test` passes → `Status: review` if the tier contains `review`, otherwise `done`; update `docs/STATUS.md`; prepend a
+   `CHANGELOG.md` entry; then continue with the next ready package of the batch. Report when the batch is finished or you are blocked.
+4. **Review:** the `review`-tier packages of the batch are reviewed together (`docs/review-checklist.md`) in a fresh session.
+If nothing is delegable, **stop** and say which packages need to be written or approved (that is step 1).
 
 ## Commands
 - `make setup` / `make test` / `make dev` / `make next` (root). Backend: `backend/scripts/test.sh` (pytest + ruff).
@@ -61,5 +67,6 @@ Auth, permissions/roles, `settings.py` security, file upload/import parsers, ren
 - Trunk-based: commit to `master`. One work package = one commit series. Use a branch only for spikes or risky experiments.
 - `make setup` installs a pre-push hook that runs `make test`; never bypass it (`--no-verify`) unless the human says so. CI runs the same on GitHub.
 - `review`-tier packages are reviewed in **batches** (`docs/review-checklist.md`) on the diff since the git tag `reviewed`; push after `make test` as usual.
-- If the spec is ambiguous or contradicts the code, stop and ask; do not guess. Add open points to `docs/open-questions.md`.
+- If the spec is ambiguous or contradicts the code, do not guess: add the point to `docs/open-questions.md`. If it blocks the package, stop and
+  ask; otherwise continue with the rest of the batch and list the question in the report.
 - If the tests still fail after two fix rounds, stop and report instead of trying further.

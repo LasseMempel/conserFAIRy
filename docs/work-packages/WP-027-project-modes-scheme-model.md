@@ -1,6 +1,6 @@
 # WP-027: Project modes, namespaces, concept scheme model, replacement references
 
-Status: draft
+Status: ready
 
 Tier: strong   ·   Depends on: WP-012   ·   Size: M
 
@@ -18,8 +18,10 @@ the concept scheme of a vocabulary project is validated by a Pydantic `ConceptSc
 ## Tasks
 1. `Project.origin` choices `new`|`frozen`|`continued`|`reused` (default `new`); data migration `native` → `new`, `uploaded` → `frozen`. Replace every
    use of `Origin.NATIVE`/`Origin.UPLOADED` in the code. Origin is not writable through the project API.
-2. `Project.namespace` and `Project.uri` (`TextField`, nullable). Input: `HttpUri`; `namespace` must end with `/` or `#`. Writable on create (`new`)
-   only by the owner and only while the project has no release; exposed read-only in `ProjectOut` together with the effective values.
+2. `Project.namespace` and `Project.uri` (`TextField`, nullable). Input: `HttpUri`; `namespace` must end with `/` or `#`. Writable on project create
+   and on project update, update by the owner only (`can_delete`), and only until the first release (`status=released`) → 409 afterwards.
+   Changing `namespace` is also refused (409) once the project has resources with minted (non-URI) local ids, because their URIs would change.
+   `ProjectOut` returns the stored values and the effective ones (decided 2026-11-09).
 3. `UriBuilder`: `project_namespace(project)` = stored namespace or `BASE_URI + slug + "/"`; `project_uri(project)` = stored uri or the namespace without
    its trailing `/`/`#`; `resource_uri(resource)` = `local_id` if it is an absolute URI, else namespace + `local_id` (no branching on the mode).
    `ResourceService` mints notations for API creates in every editable mode; absolute-URI local ids come only from importers (`bulk_create`).

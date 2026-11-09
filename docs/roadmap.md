@@ -7,7 +7,7 @@ Vocabulary editing, collaboration and external sources follow after the MVP.
 Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with native vocabulary editing by May 2027; final delivery end of 2027.
 
 **Delegation.** A package is delegable only if its file in `docs/work-packages/` has `Status: ready` and its dependencies are `done`
-(`make next`). Rows without a file are outlines. Only the human sets `ready`. Dependencies are listed here **and** in the package file;
+(`make next`). Rows without a file are outlines. `ready` is set by the human, or by an agent the human told to (AGENTS.md § Batch cycle). Dependencies are listed here **and** in the package file;
 `make next` fails if they differ.
 
 **Tier** = model class. `cheap` = clear spec, local change. `strong` = multi-file design or tricky logic.
@@ -27,7 +27,7 @@ Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with nat
 | 010 | `Project`, `Membership`, permission module, project API, role tests | strong+review | 002 |
 | 011 | `Resource`, `ResourceLink`, Pydantic models + `PropertyRegistry`, `GraphService`, `ResourceService`; spike with the conservation thesaurus | strong | 010 |
 | 012 | Notation generator, URI builder (`BASE_URI`) | cheap | 011 |
-| 013 | `Release`: snapshot service, automatic base release, pin API | strong | 011 |
+| 013 | `Release`: snapshot service, automatic base release, pin API | strong | 011, 027 |
 | 027 | Project modes (`new`/`frozen`/`continued`/`reused`), stored namespace and project URI, per-resource URIs, `ConceptScheme` model + scheme API, `replaced_by` as reference (ADR-0020; numbered 027 because 010–019 are taken) | strong | 012 |
 | 014 | RDF vocabulary import in modes `frozen`/`continued` (safe parser, one scheme per file, deprecations, import report, license warning), seed command for the thesaurus | strong+review | 012, 013, 027 |
 | 015 | Ontology import from local RDF in modes `frozen`/`continued`/`reused` (classes, properties, domain/range, hierarchy, import report, base release), seed command for `kur-ontologie` | strong+review | 014 |

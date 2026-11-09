@@ -23,5 +23,9 @@ Do not read the whole codebase; open a file only to check a specific finding.
 
 ## Result
 Write findings into the package file under `## Review` (date, reviewer, findings with file:line, verdict).
-Verdict `pass` → set `Status: done`. Verdict `changes` → keep `Status: review`; the implementer fixes and the review is repeated on the new diff only.
+Verdict `pass` → set `Status: done`. Verdict `changes`:
+- **Small findings** (local fix, a few lines per finding): the reviewer fixes them in the same session, each with a test that fails on the
+  old code, notes the fix under the finding, and sets `pass`. No separate re-review.
+- **Larger findings** (design change, new behaviour, many files): keep `Status: review`; the implementer fixes and the review is repeated on the
+  fix diff only.
 When every package of the batch passed: `git tag -f reviewed HEAD` (the next batch starts there).

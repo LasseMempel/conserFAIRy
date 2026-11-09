@@ -1,6 +1,6 @@
 # WP-xxx: Title
 
-Status: draft   <!-- draft | ready | review | done. Only a human sets ready. Agent sets review (review tier) or done. -->
+Status: draft   <!-- draft | ready | review | done. ready only on the human's instruction (AGENTS.md § Batch cycle). Agent sets review (review tier) or done. -->
 
 Tier: cheap | strong | strong+review   ·   Depends on: WP-…   ·   Size: S/M/L (one commit series)
 

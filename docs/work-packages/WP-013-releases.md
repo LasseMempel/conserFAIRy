@@ -1,8 +1,8 @@
 # WP-013: Releases and base releases
 
-Status: draft
+Status: ready
 
-Tier: strong   ·   Depends on: WP-011   ·   Size: M
+Tier: strong   ·   Depends on: WP-011, WP-027   ·   Size: M
 
 ## Goal
 A project can be frozen into an immutable release snapshot; importers can create a base release automatically; other projects can pin releases.
@@ -12,7 +12,8 @@ A project can be frozen into an immutable release snapshot; importers can create
 `backend/core/services/resources.py`, `backend/core/permissions.py`.
 
 ## Tasks
-1. Model `Release` (unique (project, version)); snapshot = all resources (local_id, type, status, replaced_by, data) + project metadata, sorted by local_id.
+1. Model `Release` (unique (project, version)). `version` is free text, 1–50 characters from letters, digits, `.` and `-`, starting with a letter or
+   digit (decided 2026-11-09; imported `owl:versionInfo` values that do not fit are rejected by the importer with a clear message, WP-014); snapshot = all resources (local_id, type, status, replaced_by, data) + project metadata, sorted by local_id.
 2. `core/services/releases.py: ReleaseService`: `create(project, version, user)`, `create_base(project, user, version="1")` (used by `frozen`/`continued` importers; version from `owl:versionInfo` if present, ADR-0020), `get_snapshot`.
    A project with a release gets `status=released`; slug becomes immutable (enforce in the project update path).
 3. `ResourceService.delete` is refused (409, "deprecate instead") when any release of the project contains the resource ("published", ADR-0020); unpublished resources
