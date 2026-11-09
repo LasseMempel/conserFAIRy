@@ -865,6 +865,132 @@
         ]
       }
     },
+    "/api/projects/{slug}/releases": {
+      "get": {
+        "operationId": "list_releases",
+        "summary": "List Releases",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReleaseOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "releases"
+        ]
+      },
+      "post": {
+        "operationId": "create_release",
+        "summary": "Create Release",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "releases"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReleaseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
+    "/api/projects/{slug}/releases/{version}": {
+      "get": {
+        "operationId": "get_release",
+        "summary": "Get Release",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,49}$",
+              "title": "Version",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "description": "The snapshot as a JSON download; sorted keys, so the bytes depend only on the released state.",
+        "tags": [
+          "releases"
+        ]
+      }
+    },
     "/api/registry/{type}": {
       "get": {
         "operationId": "registry_properties",
@@ -1863,6 +1989,57 @@
           "title"
         ],
         "title": "ConceptScheme",
+        "type": "object"
+      },
+      "ReleaseOut": {
+        "properties": {
+          "version": {
+            "title": "Version",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Display name of the creator",
+            "title": "Created By"
+          }
+        },
+        "required": [
+          "version",
+          "created_at",
+          "created_by"
+        ],
+        "title": "ReleaseOut",
+        "type": "object"
+      },
+      "ReleaseIn": {
+        "properties": {
+          "version": {
+            "examples": [
+              "1",
+              "2.1",
+              "2026-11"
+            ],
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,49}$",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "ReleaseIn",
         "type": "object"
       },
       "PropertyOut": {

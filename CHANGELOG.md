@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-013: releases and base releases (2026-11-09)
+- `Release` (project, version, snapshot, created_by; unique per project; `save` refuses changes). Snapshot = project metadata + all resources
+  (local_id, type, status, replaced_by, data) sorted by `local_id`; download with sorted keys is byte-identical for the same state.
+- `ReleaseService.create` (editor/owner; not for `frozen` or `staging` projects), `create_base` (importers, default version `"1"`); version format Q25.
+- `ResourceService.delete` refuses resources contained in a release ("deprecate instead"); `frozen` projects refuse resource writes (409).
+- API: `GET/POST /api/projects/{slug}/releases`, `GET …/releases/{version}`; permission matrix tests; seed thesaurus (1024 concepts) released in < 2 s.
+
 ### WP-027: project modes, namespaces, concept scheme model, replacement references (2026-11-09)
 - `Project.origin` = `new`/`frozen`/`continued`/`reused` (migration `native`→`new`, `uploaded`→`frozen`); `Project.namespace`/`uri`
   (`HttpUri`, namespace ends with `/` or `#`, never under `BASE_URI`); writable on create and by the owner on update until the first release,

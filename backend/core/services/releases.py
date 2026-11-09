@@ -1,0 +1,74 @@
+"""Releases (WP-013, ADR-0004, ADR-0020): immutable, deterministic project snapshots.
+
+Authorization is done by the caller through ProjectPermissions (see core/api/releases.py).
+"""
+from django.db import IntegrityError, transaction
+
+from core.models import Project, Release, Resource
+from core.schemas.releases import VERSION_PATTERN
+from core.services.errors import Conflict, Invalid, NotFound
+
+# Project fields that describe the released state (metadata of the scheme/ontology, identity, rights).
+PROJECT_FIELDS = ("slug", "kind", "origin", "namespace", "uri", "title", "description", "languages", "license",
+                  "provenance", "metadata")
+
+
+class ReleaseService:
+    def __init__(self, user=None):
+        self.user = user if getattr(user, "is_authenticated", False) else None
+
+    @staticmethod
+    def snapshot(project: Project) -> dict:
+        """All active and deprecated resources plus project metadata, sorted by local_id (byte-stable)."""
+        rows = Resource.objects.filter(project=project).values("local_id", "type", "status", "replaced_by", "data")
+        return {
+            "project": {field: getattr(project, field) for field in PROJECT_FIELDS},
+            "resources": sorted(rows, key=lambda row: row["local_id"]),
+        }
+
+    @staticmethod
+    def _check_version(version: str) -> None:
+        if not VERSION_PATTERN.fullmatch(version):
+            raise Invalid("Invalid version.", ["version: 1-50 letters, digits, '.' or '-', starting with a letter or digit"])
+
+    @transaction.atomic
+    def _create(self, project: Project, version: str) -> Release:
+        self._check_version(version)
+        locked = Project.objects.select_for_update().get(pk=project.pk)  # one release at a time per project
+        if locked.status == Project.Status.STAGING:
+            raise Conflict("A staging project needs its first commit before a release.")
+        try:
+            with transaction.atomic():
+                release = Release.objects.create(project=locked, version=version, snapshot=self.snapshot(locked),
+                                                 created_by=self.user)
+        except IntegrityError as exc:
+            raise Conflict(f"Version {version!r} already exists.") from exc
+        Project.objects.filter(pk=project.pk).update(status=Project.Status.RELEASED)
+        project.status = Project.Status.RELEASED
+        return release
+
+    def create(self, project: Project, version: str) -> Release:
+        """A release made by an editor/owner. Frozen projects only have their base release (read-only, ADR-0020)."""
+        if project.origin == Project.Origin.FROZEN:
+            raise Conflict("Frozen projects are read-only; their base release is created on import.")
+        return self._create(project, version)
+
+    def create_base(self, project: Project, version: str = "1") -> Release:
+        """The base release of a frozen or continued import (version from owl:versionInfo, else "1")."""
+        return self._create(project, version)
+
+    @staticmethod
+    def get(project: Project, version: str) -> Release:
+        release = Release.objects.filter(project=project, version=version).first()
+        if release is None:
+            raise NotFound("Release not found.")
+        return release
+
+    @staticmethod
+    def list(project: Project):
+        return Release.objects.filter(project=project).select_related("created_by")
+
+    @staticmethod
+    def contains(project: Project, local_id: str) -> bool:
+        """Whether any release of the project contains the resource ("published", ADR-0020)."""
+        return Release.objects.filter(project=project, snapshot__contains={"resources": [{"local_id": local_id}]}).exists()

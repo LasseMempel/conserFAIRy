@@ -13,16 +13,19 @@ import {
   addMember,
   changeMemberRole,
   createProject,
+  createRelease,
   createResource,
   deleteProject,
   deleteResource,
   deprecateResource,
   getProject,
+  getRelease,
   getResource,
   getScheme,
   health,
   listMembers,
   listProjects,
+  listReleases,
   listResources,
   type Options,
   registryProperties,
@@ -39,6 +42,8 @@ import type {
   ChangeMemberRoleResponse,
   CreateProjectData,
   CreateProjectResponse,
+  CreateReleaseData,
+  CreateReleaseResponse,
   CreateResourceData,
   CreateResourceResponse,
   DeleteProjectData,
@@ -49,6 +54,8 @@ import type {
   DeprecateResourceResponse,
   GetProjectData,
   GetProjectResponse,
+  GetReleaseData,
+  GetReleaseResponse,
   GetResourceData,
   GetResourceResponse,
   GetSchemeData,
@@ -59,6 +66,8 @@ import type {
   ListMembersResponse,
   ListProjectsData,
   ListProjectsResponse,
+  ListReleasesData,
+  ListReleasesResponse,
   ListResourcesData,
   ListResourcesResponse,
   RegistryPropertiesData,
@@ -697,6 +706,85 @@ export const updateSchemeMutation = (
   }
   return mutationOptions
 }
+
+export const listReleasesQueryKey = (options: Options<ListReleasesData>) =>
+  createQueryKey("listReleases", options)
+
+/**
+ * List Releases
+ */
+export const listReleasesOptions = (options: Options<ListReleasesData>) =>
+  queryOptions<
+    ListReleasesResponse,
+    DefaultError,
+    ListReleasesResponse,
+    ReturnType<typeof listReleasesQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await listReleases({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: listReleasesQueryKey(options),
+  })
+
+/**
+ * Create Release
+ */
+export const createReleaseMutation = (
+  options?: Partial<Options<CreateReleaseData>>
+): UseMutationOptions<
+  CreateReleaseResponse,
+  DefaultError,
+  Options<CreateReleaseData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    CreateReleaseResponse,
+    DefaultError,
+    Options<CreateReleaseData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await createRelease({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
+
+export const getReleaseQueryKey = (options: Options<GetReleaseData>) =>
+  createQueryKey("getRelease", options)
+
+/**
+ * Get Release
+ *
+ * The snapshot as a JSON download; sorted keys, so the bytes depend only on the released state.
+ */
+export const getReleaseOptions = (options: Options<GetReleaseData>) =>
+  queryOptions<
+    GetReleaseResponse,
+    DefaultError,
+    GetReleaseResponse,
+    ReturnType<typeof getReleaseQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await getRelease({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: getReleaseQueryKey(options),
+  })
 
 export const registryPropertiesQueryKey = (
   options: Options<RegistryPropertiesData>

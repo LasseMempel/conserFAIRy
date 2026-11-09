@@ -1,6 +1,6 @@
 # WP-013: Releases and base releases
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-011, WP-027   ·   Size: M
 

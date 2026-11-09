@@ -13,6 +13,7 @@ from core.services.errors import Conflict, Invalid, NotFound
 from core.services.graph import GraphService
 from core.services.identifiers import NotationGenerator, is_absolute_uri
 from core.services.links import LinkBuilder
+from core.services.releases import ReleaseService
 
 
 def _format(error: dict) -> str:
@@ -67,6 +68,11 @@ class ResourceService:
         Project.objects.filter(pk=self.project.pk).update(revision=F("revision") + 1)
 
     # --- writes ------------------------------------------------------------
+    def _require_writable(self) -> None:
+        """Frozen projects are read-only for everyone (ADR-0020); importers fill them through bulk_create."""
+        if self.project.origin == Project.Origin.FROZEN:
+            raise Conflict("Frozen projects are read-only.")
+
     def _local_id(self, local_id: str | None, clean: dict) -> str:
         """API creates mint a notation (= local id, not stored in data) in every mode (ADR-0020).
         Kept original URIs as local ids come only from importers (bulk_create)."""
@@ -78,6 +84,7 @@ class ResourceService:
 
     @transaction.atomic
     def create(self, type_iri: str, local_id: str | None, data: dict) -> Resource:
+        self._require_writable()
         type_iri = expand(type_iri)
         clean = self.validate(type_iri, data)
         local_id = self._local_id(local_id, clean)
@@ -91,6 +98,7 @@ class ResourceService:
 
     @transaction.atomic
     def update(self, local_id: str, data: dict, new_local_id: str | None = None) -> Resource:
+        self._require_writable()
         resource = self.get(local_id)
         if new_local_id is not None and new_local_id != local_id:
             raise Conflict("local_id is fixed once the resource exists.")
@@ -106,6 +114,7 @@ class ResourceService:
     @transaction.atomic
     def deprecate(self, local_id: str, replaced_by: dict | None = None) -> Resource:
         """replaced_by: `{"ref": local_id}` (this project) or `{"uri": …}`; mirrored as dcterms:isReplacedBy (ADR-0020)."""
+        self._require_writable()
         resource = self.get(local_id)
         if replaced_by and replaced_by.get("ref") == local_id:
             raise Invalid("Invalid replacement.", ["replaced_by: a resource cannot replace itself"])
@@ -118,7 +127,11 @@ class ResourceService:
 
     @transaction.atomic
     def delete(self, local_id: str) -> None:
+        """Only unpublished resources can be deleted; published ones are deprecated (ADR-0020)."""
+        self._require_writable()
         resource = self.get(local_id)
+        if ReleaseService.contains(self.project, local_id):
+            raise Conflict("This resource is part of a release; deprecate it instead.")
         referrers = list(GraphService.referrers(resource).values_list("local_id", flat=True)[:50])
         if referrers:
             raise Conflict("Other resources still reference this one; deprecate it instead.", referrers)

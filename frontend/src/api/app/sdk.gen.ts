@@ -15,6 +15,8 @@ import type {
   ChangeMemberRoleResponses,
   CreateProjectData,
   CreateProjectResponses,
+  CreateReleaseData,
+  CreateReleaseResponses,
   CreateResourceData,
   CreateResourceResponses,
   DeleteProjectData,
@@ -25,6 +27,8 @@ import type {
   DeprecateResourceResponses,
   GetProjectData,
   GetProjectResponses,
+  GetReleaseData,
+  GetReleaseResponses,
   GetResourceData,
   GetResourceResponses,
   GetSchemeData,
@@ -35,6 +39,8 @@ import type {
   ListMembersResponses,
   ListProjectsData,
   ListProjectsResponses,
+  ListReleasesData,
+  ListReleasesResponses,
   ListResourcesData,
   ListResourcesResponses,
   RegistryPropertiesData,
@@ -419,6 +425,56 @@ export const updateScheme = <ThrowOnError extends boolean = false>(
       "Content-Type": "application/json",
       ...options.headers,
     },
+  })
+
+/**
+ * List Releases
+ */
+export const listReleases = <ThrowOnError extends boolean = false>(
+  options: Options<ListReleasesData, ThrowOnError>
+): RequestResult<ListReleasesResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<ListReleasesResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/releases",
+    ...options,
+  })
+
+/**
+ * Create Release
+ */
+export const createRelease = <ThrowOnError extends boolean = false>(
+  options: Options<CreateReleaseData, ThrowOnError>
+): RequestResult<CreateReleaseResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).post<
+    CreateReleaseResponses,
+    unknown,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: "cookie",
+        name: "sessionid",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/projects/{slug}/releases",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  })
+
+/**
+ * Get Release
+ *
+ * The snapshot as a JSON download; sorted keys, so the bytes depend only on the released state.
+ */
+export const getRelease = <ThrowOnError extends boolean = false>(
+  options: Options<GetReleaseData, ThrowOnError>
+): RequestResult<GetReleaseResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<GetReleaseResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/releases/{version}",
+    ...options,
   })
 
 /**

@@ -442,6 +442,36 @@ export type ConceptScheme = {
 }
 
 /**
+ * ReleaseOut
+ */
+export type ReleaseOut = {
+  /**
+   * Version
+   */
+  version: string
+  /**
+   * Created At
+   */
+  created_at: string
+  /**
+   * Created By
+   *
+   * Display name of the creator
+   */
+  created_by: string | null
+}
+
+/**
+ * ReleaseIn
+ */
+export type ReleaseIn = {
+  /**
+   * Version
+   */
+  version: string
+}
+
+/**
  * PropertyOut
  */
 export type PropertyOut = {
@@ -946,6 +976,81 @@ export type UpdateSchemeResponses = {
 
 export type UpdateSchemeResponse =
   UpdateSchemeResponses[keyof UpdateSchemeResponses]
+
+export type ListReleasesData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/releases"
+}
+
+export type ListReleasesResponses = {
+  /**
+   * Response
+   *
+   * OK
+   */
+  200: Array<ReleaseOut>
+}
+
+export type ListReleasesResponse =
+  ListReleasesResponses[keyof ListReleasesResponses]
+
+export type CreateReleaseData = {
+  body: ReleaseIn
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/releases"
+}
+
+export type CreateReleaseResponses = {
+  /**
+   * Created
+   */
+  201: ReleaseOut
+}
+
+export type CreateReleaseResponse =
+  CreateReleaseResponses[keyof CreateReleaseResponses]
+
+export type GetReleaseData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+    /**
+     * Version
+     */
+    version: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/releases/{version}"
+}
+
+export type GetReleaseResponses = {
+  /**
+   * Response
+   *
+   * OK
+   */
+  200: {
+    [key: string]: unknown
+  }
+}
+
+export type GetReleaseResponse = GetReleaseResponses[keyof GetReleaseResponses]
 
 export type RegistryPropertiesData = {
   body?: never
