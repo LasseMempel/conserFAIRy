@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { authQueryKeys } from '@/hooks/use-session'
 import { getSession, completeProviderSignup } from '@/lib/auth-client'
@@ -15,6 +16,7 @@ import { Spinner } from "@/components/ui/spinner"
  * 3. Redirects to the main app or error page based on auth state
  */
 export function AuthCallbackPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
@@ -66,7 +68,7 @@ export function AuthCallbackPage() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
-        <CardTitle>Completing authentication...</CardTitle>
+        <CardTitle>{t('auth.completing')}</CardTitle>
       </CardHeader>
       <CardContent className="flex justify-center">
         <Spinner className="size-8" />

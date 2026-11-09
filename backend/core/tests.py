@@ -1,12 +1,23 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
+from core.api import api
+
 
 class HealthEndpointTests(TestCase):
     def test_health_returns_ok(self):
         response = self.client.get("/api/health")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"status": "ok"})
+
+
+class OpenApiSchemaTests(TestCase):
+    def test_operation_ids_are_unique_function_names(self):
+        """The generated frontend client names its functions after these ids (WP-003)."""
+        schema = api.get_openapi_schema()
+        ids = [op["operationId"] for path in schema["paths"].values() for op in path.values()]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertIn("health", ids)
 
 
 class AuthenticationFlowTests(TestCase):

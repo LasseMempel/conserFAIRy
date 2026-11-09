@@ -1,6 +1,6 @@
 # WP-003: Generated API client, i18n skeleton, frontend conventions
 
-Status: ready
+Status: done
 
 Tier: cheap   ·   Depends on: WP-001   ·   Size: S
 

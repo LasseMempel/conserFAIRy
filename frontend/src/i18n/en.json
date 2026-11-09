@@ -1,0 +1,90 @@
+{
+  "app": {
+    "name": "conserFAIRy",
+    "tagline": "FAIRification Tool",
+    "logoAlt": "conserFAIRy logo"
+  },
+  "health": {
+    "checking": "Checking backend…",
+    "online": "Backend online",
+    "offline": "Backend unreachable"
+  },
+  "language": {
+    "label": "Language",
+    "de": "Deutsch",
+    "en": "English"
+  },
+  "user": {
+    "loading": "Loading…",
+    "signIn": "Sign in",
+    "withOrcid": "with ORCID",
+    "account": "Account",
+    "logOut": "Log out",
+    "orcidInitials": "OR",
+    "signInWithOrcid": "Sign in with ORCID"
+  },
+  "nav": {
+    "services": "Services",
+    "toggle": "Toggle",
+    "projects": "Projects",
+    "more": "More",
+    "viewProject": "View project",
+    "shareProject": "Share project",
+    "deleteProject": "Delete project",
+    "terminologies": "Terminologies",
+    "documentation": "Documentation",
+    "query": "Query",
+    "settings": "Settings",
+    "history": "History",
+    "starred": "Starred",
+    "genesis": "Genesis",
+    "explorer": "Explorer",
+    "quantum": "Quantum",
+    "introduction": "Introduction",
+    "getStarted": "Get started",
+    "tutorials": "Tutorials",
+    "changelog": "Changelog",
+    "general": "General",
+    "team": "Team",
+    "billing": "Billing",
+    "limits": "Limits",
+    "support": "Support",
+    "feedback": "Feedback",
+    "demoDesign": "Design Engineering",
+    "demoSales": "Sales & Marketing",
+    "demoTravel": "Travel",
+    "toggleSidebar": "Toggle sidebar"
+  },
+  "header": {
+    "breadcrumbRoot": "Build your application",
+    "breadcrumbPage": "Data fetching"
+  },
+  "search": {
+    "label": "Search",
+    "placeholder": "Type to search…"
+  },
+  "dashboard": {
+    "card1Title": "Card 1",
+    "card1Description": "First card content",
+    "card2Title": "Card 2",
+    "card2Description": "Second card content",
+    "card3Title": "Card 3",
+    "card3Description": "Third card content",
+    "cardContent": "Card content goes here.",
+    "mainTitle": "Main content",
+    "mainDescription": "Primary content area",
+    "mainContent": "Main content goes here."
+  },
+  "auth": {
+    "completing": "Completing authentication…",
+    "errorTitle": "Authentication error",
+    "tryAgain": "Try again",
+    "returnToApp": "Return to application",
+    "errors": {
+      "orcidEmailMissing": "Your ORCID account doesn't have a public email address, which conserFAIRy needs to create your account. Go to orcid.org, sign in, open Account Settings → Emails, and set your email's visibility to \"Everyone\" or \"Trusted parties\". Then try signing in again.",
+      "network": "A network error occurred while signing in. Please check your connection and try again.",
+      "signupFailed": "Something went wrong creating your account. Please try signing in again, or contact support if this persists.",
+      "unknown": "An unknown error occurred during authentication."
+    }
+  }
+}

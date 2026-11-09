@@ -10,7 +10,8 @@
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "api:generate": "openapi-ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.2.9",
@@ -18,10 +19,12 @@
     "@tanstack/react-query": "^5.101.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "i18next": "^27.0.1",
     "lucide-react": "^1.20.0",
     "radix-ui": "^1.6.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
+    "react-i18next": "^18.0.1",
     "react-router-dom": "^7.18.1",
     "tailwind-merge": "^3.6.0",
     "tailwindcss": "^4",
@@ -29,6 +32,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10",
+    "@hey-api/openapi-ts": "0.99.0",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.8",

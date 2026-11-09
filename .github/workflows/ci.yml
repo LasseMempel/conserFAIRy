@@ -50,3 +50,6 @@ jobs:
 
       - name: Test (backend + frontend)
         run: make test
+
+      - name: Generated API client is up to date
+        run: make api-check

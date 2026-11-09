@@ -9,9 +9,10 @@
 #   make test      # run backend + frontend test suites
 #   make dev       # start backend + frontend dev servers together
 #   make clean     # remove generated artifacts
+#   make api       # export the OpenAPI spec and regenerate the TypeScript client
 # ---------------------------------------------------------------------------
 
-.PHONY: setup test dev backend frontend clean hooks ensure-db db up down logs backup restore
+.PHONY: setup test dev backend frontend clean hooks ensure-db db up down logs backup restore api api-check
 
 COMPOSE_DEV = docker compose -f docker-compose.yml -f docker-compose.dev.yml
 
@@ -50,6 +51,20 @@ clean:
 	@find backend -type d -name '__pycache__' -exec rm -rf {} + 2>/dev/null || true
 	@rm -rf frontend/dist
 	@echo "==> Cleaned generated artifacts."
+
+# --- Generated API client (WP-003) -----------------------------------------
+# No running server needed: the spec is exported with manage.py and committed.
+api:
+	@cd backend && uv run python manage.py export_openapi_schema --api core.api.api --indent 2 --output ../frontend/openapi/app.json
+	@cd frontend && npm run --silent api:generate
+	@echo "==> API client regenerated (frontend/src/api/)."
+
+# CI: fails when the committed spec or client is stale.
+api-check: api
+	@if [ -n "$$(git status --porcelain -- frontend/openapi frontend/src/api)" ]; then \
+	  git status --short -- frontend/openapi frontend/src/api; \
+	  echo "ERROR: generated API client is stale; run 'make api' and commit." >&2; exit 1; fi
+	@echo "==> API client is up to date."
 
 # --- Docker Compose ---------------------------------------------------------
 db:

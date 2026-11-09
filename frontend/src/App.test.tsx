@@ -11,6 +11,6 @@ vi.mock("@/hooks/use-session", () => ({
 describe("App", () => {
   it("renders the dashboard route", () => {
     renderWithProviders(<App />, { route: "/" })
-    expect(screen.getByText("Main Content")).toBeInTheDocument()
+    expect(screen.getByText("Main content")).toBeInTheDocument()
   })
 })

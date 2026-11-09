@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 
 import { NavMain } from "@/components/nav-main"
 import { NavProjects } from "@/components/nav-projects"
@@ -13,13 +14,21 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import { Settings2Icon, LifeBuoyIcon, SendIcon, FrameIcon, PieChartIcon, MapIcon, BookType, NotepadText, TextSearch} from "lucide-react" // TerminalIcon
+import { Settings2Icon, LifeBuoyIcon, SendIcon, FrameIcon, PieChartIcon, MapIcon, BookType, NotepadText, TextSearch} from "lucide-react"
 import logo from "@/assets/FAIRification_Tool.png"
+import type en from "@/i18n/en.json"
 
-const data = {
+/** Navigation entries hold keys of the `nav` i18n section; AppSidebar translates them. */
+type NavKey = keyof typeof en.nav
+
+const data: {
+  navMain: { title: NavKey; url: string; icon: React.ReactNode; items: { title: NavKey; url: string }[] }[]
+  navSecondary: { title: NavKey; url: string; icon: React.ReactNode }[]
+  projects: { name: NavKey; url: string; icon: React.ReactNode }[]
+} = {
   navMain: [
     {
-      title: "Terminologien",
+      title: "terminologies",
       url: "#",
       icon: (
         <BookType
@@ -28,21 +37,21 @@ const data = {
       // isActive: true,
       items: [
         {
-          title: "History",
+          title: "history",
           url: "#",
         },
         {
-          title: "Starred",
+          title: "starred",
           url: "#",
         },
         {
-          title: "Settings",
+          title: "settings",
           url: "#",
         },
       ],
     },
     {
-      title: "Dokumentation",
+      title: "documentation",
       url: "#",
       icon: (
         <NotepadText
@@ -50,21 +59,21 @@ const data = {
       ),
       items: [
         {
-          title: "Genesis",
+          title: "genesis",
           url: "#",
         },
         {
-          title: "Explorer",
+          title: "explorer",
           url: "#",
         },
         {
-          title: "Quantum",
+          title: "quantum",
           url: "#",
         },
       ],
     },
     {
-      title: "Abfrage",
+      title: "query",
       url: "#",
       icon: (
         <TextSearch
@@ -72,25 +81,25 @@ const data = {
       ),
       items: [
         {
-          title: "Introduction",
+          title: "introduction",
           url: "#",
         },
         {
-          title: "Get Started",
+          title: "getStarted",
           url: "#",
         },
         {
-          title: "Tutorials",
+          title: "tutorials",
           url: "#",
         },
         {
-          title: "Changelog",
+          title: "changelog",
           url: "#",
         },
       ],
     },
     {
-      title: "Einstellungen",
+      title: "settings",
       url: "#",
       icon: (
         <Settings2Icon
@@ -98,19 +107,19 @@ const data = {
       ),
       items: [
         {
-          title: "General",
+          title: "general",
           url: "#",
         },
         {
-          title: "Team",
+          title: "team",
           url: "#",
         },
         {
-          title: "Billing",
+          title: "billing",
           url: "#",
         },
         {
-          title: "Limits",
+          title: "limits",
           url: "#",
         },
       ],
@@ -118,7 +127,7 @@ const data = {
   ],
   navSecondary: [
     {
-      title: "Support",
+      title: "support",
       url: "#",
       icon: (
         <LifeBuoyIcon
@@ -126,7 +135,7 @@ const data = {
       ),
     },
     {
-      title: "Feedback",
+      title: "feedback",
       url: "#",
       icon: (
         <SendIcon
@@ -136,7 +145,7 @@ const data = {
   ],
   projects: [
     {
-      name: "Design Engineering",
+      name: "demoDesign",
       url: "#",
       icon: (
         <FrameIcon
@@ -144,7 +153,7 @@ const data = {
       ),
     },
     {
-      name: "Sales & Marketing",
+      name: "demoSales",
       url: "#",
       icon: (
         <PieChartIcon
@@ -152,7 +161,7 @@ const data = {
       ),
     },
     {
-      name: "Travel",
+      name: "demoTravel",
       url: "#",
       icon: (
         <MapIcon
@@ -163,6 +172,14 @@ const data = {
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const { t } = useTranslation()
+  const navMain = data.navMain.map((item) => ({
+    ...item,
+    title: t(`nav.${item.title}`),
+    items: item.items.map((sub) => ({ ...sub, title: t(`nav.${sub.title}`) })),
+  }))
+  const navSecondary = data.navSecondary.map((item) => ({ ...item, title: t(`nav.${item.title}`) }))
+  const projects = data.projects.map((item) => ({ ...item, name: t(`nav.${item.name}`) }))
   return (
     <Sidebar
       className="top-(--header-height) h-[calc(100svh-var(--header-height))]!"
@@ -174,11 +191,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             <SidebarMenuButton size="lg" asChild>
               <a href="#">
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg text-sidebar-primary-foreground">
-                  <img src={logo} alt="conserFAIRy Logo" className="size-8" />
+                  <img src={logo} alt={t("app.logoAlt")} className="size-8" />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">conserFAIRy</span>
-                  <span className="truncate text-xs">FAIRification Tool</span>
+                  <span className="truncate font-medium">{t("app.name")}</span>
+                  <span className="truncate text-xs">{t("app.tagline")}</span>
                 </div>
               </a>
             </SidebarMenuButton>
@@ -186,9 +203,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
-        <NavProjects projects={data.projects} />
-        <NavSecondary items={data.navSecondary} className="mt-auto" />
+        <NavMain items={navMain} />
+        <NavProjects projects={projects} />
+        <NavSecondary items={navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
         <NavUser />

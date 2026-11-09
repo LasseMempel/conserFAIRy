@@ -13,7 +13,7 @@ export const AUTH_CALLBACK_URL = `${window.location.origin}/auth/callback`;
 /**
  * Extract the CSRF token from the csrftoken cookie.
  */
-function getCsrfToken(): string {
+export function getCsrfToken(): string {
   for (const cookie of document.cookie.split(';')) {
     const [name, value] = cookie.trim().split('=');
     if (name === 'csrftoken') return value;

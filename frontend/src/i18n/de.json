@@ -1,0 +1,90 @@
+{
+  "app": {
+    "name": "conserFAIRy",
+    "tagline": "FAIRification Tool",
+    "logoAlt": "conserFAIRy-Logo"
+  },
+  "health": {
+    "checking": "Backend wird geprüft…",
+    "online": "Backend erreichbar",
+    "offline": "Backend nicht erreichbar"
+  },
+  "language": {
+    "label": "Sprache",
+    "de": "Deutsch",
+    "en": "English"
+  },
+  "user": {
+    "loading": "Wird geladen…",
+    "signIn": "Anmelden",
+    "withOrcid": "mit ORCID",
+    "account": "Konto",
+    "logOut": "Abmelden",
+    "orcidInitials": "OR",
+    "signInWithOrcid": "Mit ORCID anmelden"
+  },
+  "nav": {
+    "services": "Dienste",
+    "toggle": "Auf- und zuklappen",
+    "projects": "Projekte",
+    "more": "Mehr",
+    "viewProject": "Projekt ansehen",
+    "shareProject": "Projekt teilen",
+    "deleteProject": "Projekt löschen",
+    "terminologies": "Terminologien",
+    "documentation": "Dokumentation",
+    "query": "Abfrage",
+    "settings": "Einstellungen",
+    "history": "Verlauf",
+    "starred": "Favoriten",
+    "genesis": "Genesis",
+    "explorer": "Explorer",
+    "quantum": "Quantum",
+    "introduction": "Einführung",
+    "getStarted": "Erste Schritte",
+    "tutorials": "Anleitungen",
+    "changelog": "Änderungen",
+    "general": "Allgemein",
+    "team": "Team",
+    "billing": "Abrechnung",
+    "limits": "Limits",
+    "support": "Hilfe",
+    "feedback": "Feedback",
+    "demoDesign": "Design Engineering",
+    "demoSales": "Vertrieb & Marketing",
+    "demoTravel": "Reisen",
+    "toggleSidebar": "Seitenleiste ein- und ausblenden"
+  },
+  "header": {
+    "breadcrumbRoot": "Anwendung aufbauen",
+    "breadcrumbPage": "Daten abrufen"
+  },
+  "search": {
+    "label": "Suche",
+    "placeholder": "Suchbegriff eingeben…"
+  },
+  "dashboard": {
+    "card1Title": "Karte 1",
+    "card1Description": "Inhalt der ersten Karte",
+    "card2Title": "Karte 2",
+    "card2Description": "Inhalt der zweiten Karte",
+    "card3Title": "Karte 3",
+    "card3Description": "Inhalt der dritten Karte",
+    "cardContent": "Hier steht der Karteninhalt.",
+    "mainTitle": "Hauptinhalt",
+    "mainDescription": "Primärer Inhaltsbereich",
+    "mainContent": "Hier steht der Hauptinhalt."
+  },
+  "auth": {
+    "completing": "Anmeldung wird abgeschlossen…",
+    "errorTitle": "Anmeldefehler",
+    "tryAgain": "Erneut versuchen",
+    "returnToApp": "Zurück zur Anwendung",
+    "errors": {
+      "orcidEmailMissing": "Ihr ORCID-Konto hat keine öffentliche E-Mail-Adresse, die conserFAIRy zum Anlegen Ihres Kontos benötigt. Melden Sie sich auf orcid.org an, öffnen Sie Kontoeinstellungen → E-Mails und setzen Sie die Sichtbarkeit Ihrer E-Mail auf „Alle“ oder „Vertrauenswürdige Parteien“. Versuchen Sie dann erneut, sich anzumelden.",
+      "network": "Bei der Anmeldung ist ein Netzwerkfehler aufgetreten. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+      "signupFailed": "Beim Anlegen Ihres Kontos ist etwas schiefgelaufen. Bitte melden Sie sich erneut an oder wenden Sie sich an den Support, falls das Problem bleibt.",
+      "unknown": "Bei der Anmeldung ist ein unbekannter Fehler aufgetreten."
+    }
+  }
+}

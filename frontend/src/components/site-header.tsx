@@ -11,9 +11,12 @@ import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { useSidebar } from "@/components/ui/sidebar"
 import { PanelLeftIcon } from "lucide-react"
+import { useTranslation } from "react-i18next"
+import { BackendStatus } from "@/components/backend-status"
 
 export function SiteHeader() {
   const { toggleSidebar } = useSidebar()
+  const { t } = useTranslation()
 
   return (
     <header className="sticky top-0 z-50 flex w-full items-center border-b bg-background">
@@ -23,6 +26,7 @@ export function SiteHeader() {
           variant="ghost"
           size="icon"
           onClick={toggleSidebar}
+          aria-label={t("nav.toggleSidebar")}
         >
           <PanelLeftIcon
           />
@@ -34,15 +38,16 @@ export function SiteHeader() {
         <Breadcrumb className="hidden sm:block">
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink href="#">Build Your Application</BreadcrumbLink>
+              <BreadcrumbLink href="#">{t("header.breadcrumbRoot")}</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbPage>Data Fetching</BreadcrumbPage>
+              <BreadcrumbPage>{t("header.breadcrumbPage")}</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
         <SearchForm className="w-full sm:ml-auto sm:w-auto" />
+        <BackendStatus />
       </div>
     </header>
   )

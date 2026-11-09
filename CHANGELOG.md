@@ -5,6 +5,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-003: generated API client, i18n, frontend conventions (2026-11-09)
+- Generated TypeScript client for the app API (`@hey-api/openapi-ts` 0.99.0, dev dependency, pinned exactly: 0.x has breaking minors) with
+  fetch client, SDK and TanStack Query options in `frontend/src/api/app/`, from the committed spec `frontend/openapi/app.json`
+  (folder instead of a single `openapi.json`, so WP-004 adds `openapi/allauth.json` next to it). `make api` exports and regenerates without a
+  running server; CI step `make api-check` fails on a stale client. Backend: `ninja` in `INSTALLED_APPS` (export command), operation ids are
+  the view function names (uniqueness test), `HealthOut` response schema.
+- `src/lib/api-client.ts`: same-origin cookies, `X-CSRFToken` on unsafe methods (tested). `useHealth` + header status indicator use the client.
+- i18n: `i18next` + `react-i18next` (dependencies), all existing UI strings in `src/i18n/{de,en}.json`, typed keys, language switch
+  (stored in `localStorage`, else browser language) in the user menu; the logged-out user button is now a menu (sign in + language).
+- ESLint: `dangerouslySetInnerHTML` rejected everywhere (via `no-restricted-syntax`, no `eslint-plugin-react` needed); hardcoded UI text
+  rejected in app components. `scripts/test.sh` rejects `fetch(` outside the generated client and `auth-client.ts`. Test conventions in `frontend/README.md`.
+
 ### Review close WP-002, WP-010 (2026-11-09)
 - Slug, language-tag and notation validators use `fullmatch`: a trailing newline (`"abc\n"`, `"de\n"`, `"ABC234\n"`) is rejected (422).
 - WP-002 and WP-010 reviewed → `done`; tag `reviewed` moved.

@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django.contrib.sites',
+    'ninja',  # management command export_openapi_schema (make api)
 
     # CORS
     'corsheaders',

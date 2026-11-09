@@ -5,8 +5,22 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
+// ADR-0018: React escapes text; raw HTML is never rendered.
+const NO_RAW_HTML = {
+  selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+  message: 'Raw HTML is not allowed (ADR-0018). Render text, or sanitize in a reviewed component.',
+}
+// AGENTS.md: UI strings go through i18n. Catches literal text and literal user-visible attributes in app code.
+const NO_HARDCODED_TEXT = [
+  { selector: 'JSXText[value=/\\p{L}/u]', message: 'UI text must use t() from react-i18next.' },
+  {
+    selector: "JSXAttribute[name.name=/^(alt|title|placeholder|aria-label)$/] > Literal[value=/\\p{L}/u]",
+    message: 'UI text must use t() from react-i18next.',
+  },
+]
+
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'src/api']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -17,6 +31,16 @@ export default defineConfig([
     ],
     languageOptions: {
       globals: globals.browser,
+    },
+    rules: {
+      'no-restricted-syntax': ['error', NO_RAW_HTML],
+    },
+  },
+  {
+    files: ['src/components/*.tsx', 'src/pages/**/*.tsx', 'src/layouts/**/*.tsx', 'src/App.tsx'],
+    ignores: ['**/*.test.tsx'],
+    rules: {
+      'no-restricted-syntax': ['error', NO_RAW_HTML, ...NO_HARDCODED_TEXT],
     },
   },
   {

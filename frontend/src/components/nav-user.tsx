@@ -1,8 +1,7 @@
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/components/ui/avatar"
+import type { ReactNode } from "react"
+import { useTranslation } from "react-i18next"
+import { ChevronsUpDownIcon, BadgeCheckIcon, LogInIcon, LogOutIcon } from "lucide-react"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,91 +11,37 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from "@/components/ui/sidebar"
-import { ChevronsUpDownIcon, BadgeCheckIcon, LogOutIcon } from "lucide-react"
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
+import { LanguageMenu } from "@/components/language-menu"
 import { useSession, useLogout } from "@/hooks/use-session"
 import { redirectToProvider, AUTH_CALLBACK_URL } from "@/lib/auth-client"
 
-export function NavUser() {
+const BUTTON_CLASS = "data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+
+function UserLine({ avatar, fallback, title, subtitle }: { avatar?: string; fallback: string; title: string; subtitle?: string }) {
+  return (
+    <>
+      <Avatar className="h-8 w-8 rounded-lg">
+        {avatar !== undefined && <AvatarImage src={avatar} alt={title} />}
+        <AvatarFallback className="rounded-lg">{fallback}</AvatarFallback>
+      </Avatar>
+      <div className="grid flex-1 text-left text-sm leading-tight">
+        <span className="truncate font-medium">{title}</span>
+        {subtitle && <span className="truncate text-xs">{subtitle}</span>}
+      </div>
+    </>
+  )
+}
+
+function UserMenu({ trigger, children }: { trigger: ReactNode; children: ReactNode }) {
   const { isMobile } = useSidebar()
-  const { user, isAuthenticated, isLoading } = useSession()
-  const { logout } = useLogout()
-
-  const handleLogout = async () => {
-    await logout()
-  }
-
-  const handleLogin = () => {
-    // Redirect to ORCID OAuth login via headless API
-    redirectToProvider('orcid', AUTH_CALLBACK_URL)
-  }
-
-  if (isLoading) {
-    return (
-      <SidebarMenu>
-        <SidebarMenuItem>
-          <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
-            <Avatar className="h-8 w-8 rounded-lg">
-              <AvatarFallback className="rounded-lg animate-pulse">...</AvatarFallback>
-            </Avatar>
-            <div className="grid flex-1 text-left text-sm leading-tight">
-              <span className="truncate font-medium">Loading...</span>
-            </div>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      </SidebarMenu>
-    )
-  }
-
-  if (!isAuthenticated || !user) {
-    // Not authenticated - show login option
-    return (
-      <SidebarMenu>
-        <SidebarMenuItem>
-          <SidebarMenuButton
-            size="lg"
-            className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-            onClick={handleLogin}
-          >
-            <Avatar className="h-8 w-8 rounded-lg">
-              <AvatarFallback className="rounded-lg">OR</AvatarFallback>
-            </Avatar>
-            <div className="grid flex-1 text-left text-sm leading-tight">
-              <span className="truncate font-medium">Sign in</span>
-              <span className="truncate text-xs">with ORCID</span>
-            </div>
-            <ChevronsUpDownIcon className="ml-auto size-4" />
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      </SidebarMenu>
-    )
-  }
-
-  // Authenticated - show user menu
   return (
     <SidebarMenu>
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <SidebarMenuButton
-              size="lg"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-            >
-              <Avatar className="h-8 w-8 rounded-lg">
-                <AvatarImage src={user.avatar || ''} alt={user.name || user.email} />
-                <AvatarFallback className="rounded-lg">
-                  {user.name?.charAt(0).toUpperCase() || user.email.charAt(0).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{user.name || user.email}</span>
-                <span className="truncate text-xs">{user.email}</span>
-              </div>
+            <SidebarMenuButton size="lg" className={BUTTON_CLASS}>
+              {trigger}
               <ChevronsUpDownIcon className="ml-auto size-4" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
@@ -106,35 +51,64 @@ export function NavUser() {
             align="end"
             sideOffset={4}
           >
-            <DropdownMenuLabel className="p-0 font-normal">
-              <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                <Avatar className="h-8 w-8 rounded-lg">
-                  <AvatarImage src={user.avatar || ''} alt={user.name || user.email} />
-                  <AvatarFallback className="rounded-lg">
-                    {user.name?.charAt(0).toUpperCase() || user.email.charAt(0).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">{user.name || user.email}</span>
-                  <span className="truncate text-xs">{user.email}</span>
-                </div>
-              </div>
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <BadgeCheckIcon />
-                Account
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleLogout}>
-              <LogOutIcon />
-              Log out
-            </DropdownMenuItem>
+            {children}
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>
     </SidebarMenu>
+  )
+}
+
+export function NavUser() {
+  const { t } = useTranslation()
+  const { user, isAuthenticated, isLoading } = useSession()
+  const { logout } = useLogout()
+
+  if (isLoading) {
+    return (
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton size="lg" className={BUTTON_CLASS}>
+            <UserLine fallback="…" title={t("user.loading")} />
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    )
+  }
+
+  if (!isAuthenticated || !user) {
+    return (
+      <UserMenu trigger={<UserLine fallback={t("user.orcidInitials")} title={t("user.signIn")} subtitle={t("user.withOrcid")} />}>
+        <DropdownMenuItem onClick={() => redirectToProvider("orcid", AUTH_CALLBACK_URL)}>
+          <LogInIcon />
+          {t("user.signInWithOrcid")}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <LanguageMenu />
+      </UserMenu>
+    )
+  }
+
+  const name = user.name || user.email
+  const line = <UserLine avatar={user.avatar ?? ""} fallback={name.charAt(0).toUpperCase()} title={name} subtitle={user.email} />
+  return (
+    <UserMenu trigger={line}>
+      <DropdownMenuLabel className="p-0 font-normal">
+        <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">{line}</div>
+      </DropdownMenuLabel>
+      <DropdownMenuSeparator />
+      <DropdownMenuGroup>
+        <DropdownMenuItem>
+          <BadgeCheckIcon />
+          {t("user.account")}
+        </DropdownMenuItem>
+        <LanguageMenu />
+      </DropdownMenuGroup>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem onClick={() => void logout()}>
+        <LogOutIcon />
+        {t("user.logOut")}
+      </DropdownMenuItem>
+    </UserMenu>
   )
 }

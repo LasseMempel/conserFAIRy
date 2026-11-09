@@ -1,12 +1,20 @@
 from django.http import HttpRequest
 from ninja import NinjaAPI
+from ninja.operation import Operation
 
 from core.api.projects import router as projects_router
 from core.api.resources import registry_router
 from core.api.resources import router as resources_router
+from core.schemas.system import HealthOut
 from core.services.errors import ServiceError
 
-api = NinjaAPI(title="conserFAIRy API")
+class ConserFairyAPI(NinjaAPI):
+    def get_openapi_operation_id(self, operation: Operation) -> str:
+        """The view function name: short, stable names in the generated TypeScript client (unique, see tests)."""
+        return operation.view_func.__name__
+
+
+api = ConserFairyAPI(title="conserFAIRy API")
 api.add_router("/projects", projects_router)
 api.add_router("/projects", resources_router)
 api.add_router("/registry", registry_router)
@@ -18,6 +26,6 @@ def service_error(request: HttpRequest, exc: ServiceError):
     return api.create_response(request, body, status=exc.status)
 
 
-@api.get("/health", auth=None)
+@api.get("/health", response=HealthOut, auth=None)
 def health(request: HttpRequest):
     return {"status": "ok"}
