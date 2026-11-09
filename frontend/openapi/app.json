@@ -67,6 +67,21 @@
                     "title": "Slug",
                     "type": "string"
                   },
+                  "visibility": {
+                    "default": "private",
+                    "enum": [
+                      "private",
+                      "public"
+                    ],
+                    "title": "Visibility",
+                    "type": "string"
+                  },
+                  "dry_run": {
+                    "default": false,
+                    "description": "Only return the import report; nothing is stored",
+                    "title": "Dry Run",
+                    "type": "boolean"
+                  },
                   "mode": {
                     "description": "frozen: read-only as is; continued: own work, keep URIs, keep editing",
                     "enum": [
@@ -89,6 +104,71 @@
                     "description": "continued: namespace for new concepts (default: detected)",
                     "title": "Namespace"
                   },
+                  "file": {
+                    "format": "binary",
+                    "title": "File",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "slug",
+                  "mode",
+                  "file"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
+    "/api/projects/import/ontology": {
+      "post": {
+        "operationId": "import_ontology",
+        "summary": "Import Ontology",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportOut"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "Any logged-in user may import; the creator becomes owner. `dry_run` returns the report only (200).",
+        "tags": [
+          "imports"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "title": "MultiPartBodyParams",
+                "type": "object",
+                "properties": {
+                  "slug": {
+                    "title": "Slug",
+                    "type": "string"
+                  },
                   "visibility": {
                     "default": "private",
                     "enum": [
@@ -103,6 +183,29 @@
                     "description": "Only return the import report; nothing is stored",
                     "title": "Dry Run",
                     "type": "boolean"
+                  },
+                  "mode": {
+                    "description": "frozen: read-only as is; continued: own work, keep URIs; reused: new ontology, elements keep their URIs",
+                    "enum": [
+                      "frozen",
+                      "continued",
+                      "reused"
+                    ],
+                    "title": "Mode",
+                    "type": "string"
+                  },
+                  "namespace": {
+                    "anyOf": [
+                      {
+                        "maxLength": 2000,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "continued: namespace for new elements (default: detected); reused: own namespace (default: conserFAIRy)",
+                    "title": "Namespace"
                   },
                   "file": {
                     "format": "binary",
@@ -1305,6 +1408,21 @@
             "title": "Slug",
             "type": "string"
           },
+          "visibility": {
+            "default": "private",
+            "enum": [
+              "private",
+              "public"
+            ],
+            "title": "Visibility",
+            "type": "string"
+          },
+          "dry_run": {
+            "default": false,
+            "description": "Only return the import report; nothing is stored",
+            "title": "Dry Run",
+            "type": "boolean"
+          },
           "mode": {
             "description": "frozen: read-only as is; continued: own work, keep URIs, keep editing",
             "enum": [
@@ -1326,6 +1444,20 @@
             ],
             "description": "continued: namespace for new concepts (default: detected)",
             "title": "Namespace"
+          }
+        },
+        "required": [
+          "slug",
+          "mode"
+        ],
+        "title": "VocabularyImportIn",
+        "type": "object"
+      },
+      "OntologyImportIn": {
+        "properties": {
+          "slug": {
+            "title": "Slug",
+            "type": "string"
           },
           "visibility": {
             "default": "private",
@@ -1341,13 +1473,36 @@
             "description": "Only return the import report; nothing is stored",
             "title": "Dry Run",
             "type": "boolean"
+          },
+          "mode": {
+            "description": "frozen: read-only as is; continued: own work, keep URIs; reused: new ontology, elements keep their URIs",
+            "enum": [
+              "frozen",
+              "continued",
+              "reused"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "namespace": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "continued: namespace for new elements (default: detected); reused: own namespace (default: conserFAIRy)",
+            "title": "Namespace"
           }
         },
         "required": [
           "slug",
           "mode"
         ],
-        "title": "VocabularyImportIn",
+        "title": "OntologyImportIn",
         "type": "object"
       },
       "ProjectCreate": {

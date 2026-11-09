@@ -1,0 +1,94 @@
+"""Shared import use case (WP-014, WP-015, ADR-0020): mapped file → project + resources + import report (+ base release)."""
+from datetime import UTC, datetime
+
+from django.db import transaction
+from pydantic import TypeAdapter, ValidationError
+from rdflib import Graph
+
+from core.models import Project
+from core.schemas.projects import Namespace
+from core.services.errors import Conflict, Invalid
+from core.services.importers.mapping import MappedImport
+from core.services.importers.rdf import RdfReader
+from core.services.projects import ProjectService
+from core.services.releases import ReleaseService
+from core.services.resources import ResourceService
+from core.services.schemes import ConceptSchemeService
+
+MAX_LANGUAGES = 20
+
+
+class _DryRun(Exception):
+    """Rolls back a complete import so a dry run reports exactly what a real import would do."""
+
+
+class ProjectImportService:
+    """Subclasses set `kind` and `label_field` and implement `map`; hooks: `prepare`, `after_create`."""
+
+    kind: str
+    label_field: str
+
+    def __init__(self, user=None):
+        self.user = user
+
+    # --- hooks -------------------------------------------------------------------
+    def map(self, graph: Graph, mode: str) -> MappedImport:
+        raise NotImplementedError
+
+    def prepare(self, result: MappedImport) -> None:
+        """Called before anything is stored (e.g. resolve owl:imports into the report)."""
+
+    def after_create(self, project: Project, result: MappedImport) -> None:
+        """Called inside the transaction after the resources are stored."""
+
+    # --- use case ----------------------------------------------------------------
+    def run(self, content: bytes, filename: str, slug: str, mode: str, namespace: str | None = None,
+            visibility: str = "private", dry_run: bool = False) -> tuple[Project | None, dict]:
+        result = self.map(RdfReader().read(content, filename), mode)
+        result.report["mode"] = mode
+        if Project.objects.filter(slug=slug).exists():
+            raise Conflict(f"Slug {slug!r} is already taken.")
+        self.prepare(result)
+        data = self._project_data(result, slug, mode, self._namespace(result, mode, namespace), visibility)
+        try:
+            with transaction.atomic():
+                project = ProjectService(self.user).create(data)
+                ResourceService(project, self.user).bulk_create(result.items, result.deprecations)
+                self.after_create(project, result)
+                if mode != Project.Origin.REUSED:  # reused work is a draft of a new work (ADR-0020)
+                    ReleaseService(self.user).create_base(project, result.version)
+                if dry_run:
+                    raise _DryRun
+        except _DryRun:
+            return None, result.report
+        return project, result.report
+
+    @staticmethod
+    def _namespace(result: MappedImport, mode: str, given: str | None) -> str | None:
+        """frozen: none (mints nothing); continued: confirmed or detected original namespace; reused: own or conserFAIRy (None)."""
+        if mode == Project.Origin.FROZEN:
+            return None
+        namespace = given or (result.detected_namespace if mode == Project.Origin.CONTINUED else None)
+        if namespace is None and mode == Project.Origin.CONTINUED:
+            raise Invalid("No namespace found.", ["Give the namespace for new elements (ends with '/' or '#')."])
+        if namespace is None:
+            return None
+        try:
+            return TypeAdapter(Namespace).validate_python(namespace)
+        except ValidationError as exc:
+            raise Invalid("Invalid namespace.", [e["msg"] for e in exc.errors()]) from None
+
+    def _project_data(self, result: MappedImport, slug: str, mode: str, namespace: str | None, visibility: str) -> dict:
+        fields = ConceptSchemeService.project_fields(result.header)
+        languages = sorted({lang for _, _, d in result.items for lang in d.get(self.label_field, {}) if lang != "und"})
+        title = next(iter(fields["title"].values()), slug)
+        publisher = "; ".join(agent["name"] for agent in result.header.get("publisher", []))
+        provenance = {"source_uri": result.source_uri, "title": title, "license": result.report["license"]["found"],
+                      "attribution": publisher, "retrieved_at": datetime.now(UTC).isoformat()}
+        return {
+            "slug": slug, "kind": self.kind, "origin": mode, "namespace": namespace, "visibility": visibility,
+            # reused: the project gets a new URI (derived from the namespace); otherwise the file's IRI is kept
+            "uri": None if mode == Project.Origin.REUSED else result.source_uri,
+            "languages": languages[:MAX_LANGUAGES] or ["de", "en"], "provenance": [provenance],
+            "import_report": result.report, **fields,
+        }

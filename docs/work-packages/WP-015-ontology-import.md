@@ -1,6 +1,6 @@
 # WP-015: Ontology import from a local RDF file
 
-Status: ready
+Status: review
 
 Tier: strong+review (file parser)   ·   Depends on: WP-014   ·   Size: M
 

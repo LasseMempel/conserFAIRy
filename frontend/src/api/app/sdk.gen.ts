@@ -36,6 +36,8 @@ import type {
   GetSchemeResponses,
   HealthData,
   HealthResponses,
+  ImportOntologyData,
+  ImportOntologyResponses,
   ImportVocabularyData,
   ImportVocabularyResponses,
   ListMembersData,
@@ -111,6 +113,35 @@ export const importVocabulary = <ThrowOnError extends boolean = false>(
       },
     ],
     url: "/api/projects/import/vocabulary",
+    ...options,
+    headers: {
+      "Content-Type": null,
+      ...options.headers,
+    },
+  })
+
+/**
+ * Import Ontology
+ *
+ * Any logged-in user may import; the creator becomes owner. `dry_run` returns the report only (200).
+ */
+export const importOntology = <ThrowOnError extends boolean = false>(
+  options: Options<ImportOntologyData, ThrowOnError>
+): RequestResult<ImportOntologyResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).post<
+    ImportOntologyResponses,
+    unknown,
+    ThrowOnError
+  >({
+    ...formDataBodySerializer,
+    security: [
+      {
+        in: "cookie",
+        name: "sessionid",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/projects/import/ontology",
     ...options,
     headers: {
       "Content-Type": null,

@@ -6,15 +6,15 @@ from core.models import Project, Resource, ResourceLink
 
 MAX_DEPTH = 50
 
+# Rows (resource id or NULL, target URI): external targets (NULL id) end their branch.
 _ANCESTORS_SQL = """
-WITH RECURSIVE up(id, depth) AS (
-    SELECT target_id, 1 FROM core_resourcelink
-    WHERE source_id = %s AND property = %s AND target_id IS NOT NULL
+WITH RECURSIVE up(id, uri, depth) AS (
+    SELECT target_id, target_uri, 1 FROM core_resourcelink WHERE source_id = %s AND property = %s
   UNION ALL
-    SELECT l.target_id, up.depth + 1 FROM core_resourcelink l JOIN up ON l.source_id = up.id
-    WHERE l.property = %s AND l.target_id IS NOT NULL AND up.depth < %s
+    SELECT l.target_id, l.target_uri, up.depth + 1 FROM core_resourcelink l JOIN up ON l.source_id = up.id
+    WHERE l.property = %s AND up.depth < %s
 )
-SELECT id FROM up ORDER BY depth
+SELECT id, uri FROM up ORDER BY depth, id
 """
 
 _DESCENDANTS_SQL = """
@@ -32,19 +32,40 @@ class GraphService:
     def __init__(self, property_iri: str):
         self.property = property_iri
 
-    def _ids(self, sql: str, start_id: int, depth: int) -> list[int]:
+    def _rows(self, sql: str, start_id: int, depth: int) -> list[tuple]:
         with connection.cursor() as cursor:
             cursor.execute(sql, [start_id, self.property, self.property, depth])
-            return [row[0] for row in cursor.fetchall()]
+            return cursor.fetchall()
+
+    def _ids(self, sql: str, start_id: int, depth: int) -> list[int]:
+        return [row[0] for row in self._rows(sql, start_id, depth)]
+
+    def _ancestor_rows(self, resource: Resource, depth: int) -> list[tuple[int | None, str]]:
+        """Nearest first, each ancestor once (several parents are allowed, e.g. subClassOf)."""
+        rows, seen = [], set()
+        for pk, uri in self._rows(_ANCESTORS_SQL, resource.pk, depth):
+            key = pk if pk is not None else uri
+            if key not in seen:
+                seen.add(key)
+                rows.append((pk, uri))
+        return rows
 
     def ancestor_ids(self, resource: Resource, depth: int = MAX_DEPTH) -> list[int]:
         """Nearest first; the depth limit also stops traversal of corrupt (cyclic) data."""
-        return self._ids(_ANCESTORS_SQL, resource.pk, depth)
+        return [pk for pk, _ in self._ancestor_rows(resource, depth) if pk is not None]
 
-    def ancestors(self, resource: Resource) -> list[Resource]:
-        ids = self.ancestor_ids(resource)
-        by_id = Resource.objects.in_bulk(ids)
-        return [by_id[i] for i in ids if i in by_id]
+    def ancestors(self, resource: Resource, external: bool = False) -> list:
+        """Ancestor resources, nearest first; with `external`, targets outside the app are included as URIs
+        (e.g. `crm:E54_Dimension` above an imported class)."""
+        rows = self._ancestor_rows(resource, MAX_DEPTH)
+        by_id = Resource.objects.in_bulk([pk for pk, _ in rows if pk is not None])
+        result = []
+        for pk, uri in rows:
+            if pk is not None and pk in by_id:
+                result.append(by_id[pk])
+            elif pk is None and external and uri:
+                result.append(uri)
+        return result
 
     def descendant_ids(self, resource: Resource, depth: int | None = None) -> list[int]:
         return self._ids(_DESCENDANTS_SQL, resource.pk, depth or MAX_DEPTH)

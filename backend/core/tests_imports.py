@@ -1,6 +1,5 @@
 """WP-014: SKOS vocabulary import — mapping, strictness (Q27), parser security, modes, API."""
 import json
-import socket
 import time
 
 import pytest
@@ -45,18 +44,8 @@ def errors_of(body: str) -> list[str]:
 
 
 @pytest.fixture(autouse=True)
-def no_network(monkeypatch):
-    """Every test in this module runs with the network blocked; any attempt is recorded and fails."""
-    attempts = []
-
-    def blocked(*args, **kwargs):
-        attempts.append(args)
-        raise OSError("network access is blocked in tests")
-
-    monkeypatch.setattr(socket.socket, "connect", blocked)
-    monkeypatch.setattr(socket, "getaddrinfo", blocked)
-    yield attempts
-    assert attempts == [], f"network access attempted: {attempts}"
+def _offline(no_network):
+    """Every test in this module runs with the network blocked."""
 
 
 # --- mapping --------------------------------------------------------------------------
@@ -64,7 +53,7 @@ class TestMapping:
     def test_scheme_concepts_hierarchy_and_report(self):
         result = mapped(GOOD)
         data = {lid.removeprefix(EX): d for _, lid, d in result.items}
-        assert result.scheme == {"title": {"en": "Test"}, "license": "https://creativecommons.org/licenses/by/4.0/"}
+        assert result.header == {"title": {"en": "Test"}, "license": "https://creativecommons.org/licenses/by/4.0/"}
         assert data["b"]["broader"] == {"ref": EX + "a"}  # narrower-only hierarchy → broader
         assert data["a"] == {"prefLabel": {"de": "A"}, "notation": "A-1", "creator": ["Jane"]}
         assert data["b"]["seeAlso"] == ["https://example.org/doc"]

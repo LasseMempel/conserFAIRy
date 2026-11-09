@@ -117,6 +117,16 @@ export type VocabularyImportIn = {
    */
   slug: string
   /**
+   * Visibility
+   */
+  visibility?: "private" | "public"
+  /**
+   * Dry Run
+   *
+   * Only return the import report; nothing is stored
+   */
+  dry_run?: boolean
+  /**
    * Mode
    *
    * frozen: read-only as is; continued: own work, keep URIs, keep editing
@@ -128,6 +138,16 @@ export type VocabularyImportIn = {
    * continued: namespace for new concepts (default: detected)
    */
   namespace?: string | null
+}
+
+/**
+ * OntologyImportIn
+ */
+export type OntologyImportIn = {
+  /**
+   * Slug
+   */
+  slug: string
   /**
    * Visibility
    */
@@ -138,6 +158,18 @@ export type VocabularyImportIn = {
    * Only return the import report; nothing is stored
    */
   dry_run?: boolean
+  /**
+   * Mode
+   *
+   * frozen: read-only as is; continued: own work, keep URIs; reused: new ontology, elements keep their URIs
+   */
+  mode: "frozen" | "continued" | "reused"
+  /**
+   * Namespace
+   *
+   * continued: namespace for new elements (default: detected); reused: own namespace (default: conserFAIRy)
+   */
+  namespace?: string | null
 }
 
 /**
@@ -589,6 +621,16 @@ export type ImportVocabularyData = {
      */
     slug: string
     /**
+     * Visibility
+     */
+    visibility?: "private" | "public"
+    /**
+     * Dry Run
+     *
+     * Only return the import report; nothing is stored
+     */
+    dry_run?: boolean
+    /**
      * Mode
      *
      * frozen: read-only as is; continued: own work, keep URIs, keep editing
@@ -600,16 +642,6 @@ export type ImportVocabularyData = {
      * continued: namespace for new concepts (default: detected)
      */
     namespace?: string | null
-    /**
-     * Visibility
-     */
-    visibility?: "private" | "public"
-    /**
-     * Dry Run
-     *
-     * Only return the import report; nothing is stored
-     */
-    dry_run?: boolean
     /**
      * File
      */
@@ -633,6 +665,61 @@ export type ImportVocabularyResponses = {
 
 export type ImportVocabularyResponse =
   ImportVocabularyResponses[keyof ImportVocabularyResponses]
+
+export type ImportOntologyData = {
+  /**
+   * MultiPartBodyParams
+   */
+  body: {
+    /**
+     * Slug
+     */
+    slug: string
+    /**
+     * Visibility
+     */
+    visibility?: "private" | "public"
+    /**
+     * Dry Run
+     *
+     * Only return the import report; nothing is stored
+     */
+    dry_run?: boolean
+    /**
+     * Mode
+     *
+     * frozen: read-only as is; continued: own work, keep URIs; reused: new ontology, elements keep their URIs
+     */
+    mode: "frozen" | "continued" | "reused"
+    /**
+     * Namespace
+     *
+     * continued: namespace for new elements (default: detected); reused: own namespace (default: conserFAIRy)
+     */
+    namespace?: string | null
+    /**
+     * File
+     */
+    file: Blob | File
+  }
+  path?: never
+  query?: never
+  url: "/api/projects/import/ontology"
+}
+
+export type ImportOntologyResponses = {
+  /**
+   * OK
+   */
+  200: ImportOut
+  /**
+   * Created
+   */
+  201: ImportOut
+}
+
+export type ImportOntologyResponse =
+  ImportOntologyResponses[keyof ImportOntologyResponses]
 
 export type ListProjectsData = {
   body?: never

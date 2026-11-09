@@ -9,7 +9,6 @@ from pydantic import ValidationError
 from core.models import Project, Resource, ResourceLink
 from core.schemas.refs import Ref
 from core.schemas.registry import expand, registry
-from core.schemas.skos import BROADER
 from core.services.errors import Conflict, Invalid, NotFound
 from core.services.graph import GraphService
 from core.services.identifiers import NotationGenerator, is_absolute_uri
@@ -26,7 +25,6 @@ class ResourceService:
     def __init__(self, project: Project, user=None):
         self.project = project
         self.user = user if getattr(user, "is_authenticated", False) else None
-        self.graph = GraphService(BROADER)
 
     # --- reads -------------------------------------------------------------
     def get(self, local_id: str) -> Resource:
@@ -59,9 +57,12 @@ class ResourceService:
         links, errors = LinkBuilder(self.project, self._local_resolver(batch)).build(resource, data)
         if errors:
             raise Invalid("Invalid references.", errors)
-        parent = next((link.target for link in links if link.property == BROADER), None)
-        if parent is not None and self.graph.would_create_cycle(resource, parent):
-            raise Invalid("Invalid hierarchy.", [f"broader: {parent.local_id!r} would create a cycle"])
+        hierarchy = registry.hierarchy_property(resource.type)
+        if hierarchy is not None:
+            graph = GraphService(hierarchy.iri)
+            for link in links:
+                if link.property == hierarchy.iri and link.target is not None and graph.would_create_cycle(resource, link.target):
+                    raise Invalid("Invalid hierarchy.", [f"{hierarchy.name}: {link.target.local_id!r} would create a cycle"])
         ResourceLink.objects.filter(source=resource).delete()
         ResourceLink.objects.bulk_create(links)
 
@@ -73,6 +74,10 @@ class ResourceService:
         """Frozen projects are read-only for everyone (ADR-0020); importers fill them through bulk_create."""
         if self.project.origin == Project.Origin.FROZEN:
             raise Conflict("Frozen projects are read-only.")
+
+    def _foreign(self, local_id: str) -> bool:
+        """Imported elements of a reused project keep their canonical URIs and are not owned by it (ADR-0020)."""
+        return self.project.origin == Project.Origin.REUSED and is_absolute_uri(local_id)
 
     def _local_id(self, local_id: str | None, clean: dict) -> str:
         """API creates mint a notation (= local id, not stored in data) in every mode (ADR-0020).
@@ -100,6 +105,8 @@ class ResourceService:
     @transaction.atomic
     def update(self, local_id: str, data: dict, new_local_id: str | None = None) -> Resource:
         self._require_writable()
+        if self._foreign(local_id):
+            raise Conflict("Reused elements are read-only; extend them with own subclasses or properties (ADR-0014).")
         resource = self.get(local_id)
         if new_local_id is not None and new_local_id != local_id:
             raise Conflict("local_id is fixed once the resource exists.")
@@ -116,6 +123,8 @@ class ResourceService:
     def deprecate(self, local_id: str, replaced_by: dict | None = None) -> Resource:
         """replaced_by: `{"ref": local_id}` (this project) or `{"uri": …}`; mirrored as dcterms:isReplacedBy (ADR-0020)."""
         self._require_writable()
+        if self._foreign(local_id):
+            raise Conflict("Reused elements are never deprecated; remove them instead (ADR-0020).")
         resource = self.get(local_id)
         if replaced_by and replaced_by.get("ref") == local_id:
             raise Invalid("Invalid replacement.", ["replaced_by: a resource cannot replace itself"])
@@ -128,10 +137,11 @@ class ResourceService:
 
     @transaction.atomic
     def delete(self, local_id: str) -> None:
-        """Only unpublished resources can be deleted; published ones are deprecated (ADR-0020)."""
+        """Only unpublished resources can be deleted; published ones are deprecated. Reused elements can always be
+        removed: the next release does not contain them, older ones keep them (ADR-0020)."""
         self._require_writable()
         resource = self.get(local_id)
-        if ReleaseService.contains(self.project, local_id):
+        if not self._foreign(local_id) and ReleaseService.contains(self.project, local_id):
             raise Conflict("This resource is part of a release; deprecate it instead.")
         referrers = list(GraphService.referrers(resource).values_list("local_id", flat=True)[:50])
         if referrers:
@@ -168,7 +178,7 @@ class ResourceService:
         ids = [lid for _, lid, _ in cleaned]
         if len(set(ids)) != len(ids) or Resource.objects.filter(project=self.project, local_id__in=ids).exists():
             errors.append("duplicate local ids in the batch or in the project")
-        errors += self._batch_cycles({lid: d.get("broader", {}).get("ref") for _, lid, d in cleaned})
+        errors += self._batch_cycles(cleaned)
         if errors:
             raise Invalid("Import rejected.", errors[:200])
         resources = Resource.objects.bulk_create(
@@ -191,15 +201,28 @@ class ResourceService:
         return len(resources)
 
     @staticmethod
-    def _batch_cycles(parents: dict[str, str | None]) -> list[str]:
-        errors, done = [], set()
+    def _batch_cycles(cleaned: list[tuple[str, str, dict]]) -> list[str]:
+        """Cycles over the hierarchy property of each type (broader, subClassOf, subPropertyOf) within one batch."""
+        parents: dict[str, list[str]] = {}
+        for type_iri, lid, data in cleaned:
+            prop = registry.hierarchy_property(type_iri)
+            values = data.get(prop.name) if prop else None
+            values = values if isinstance(values, list) else [values] if values else []
+            parents[lid] = [v["ref"] for v in values if "ref" in v]
+        errors, state = [], {}  # state: 1 = on the current path, 2 = done
         for start in parents:
-            seen, node = [], start
-            while node is not None and node not in done:
-                if node in seen:
-                    errors.append(f"{start}: hierarchy cycle via {node!r}")
-                    break
-                seen.append(node)
-                node = parents.get(node)
-            done.update(seen)
+            if start in state:
+                continue
+            state[start], stack = 1, [(start, iter(parents[start]))]
+            while stack:
+                node, pending = stack[-1]
+                parent = next(pending, None)
+                if parent is None:
+                    state[node] = 2
+                    stack.pop()
+                elif state.get(parent) == 1:
+                    errors.append(f"{start}: hierarchy cycle via {parent!r}")
+                elif parent not in state and parent in parents:
+                    state[parent] = 1
+                    stack.append((parent, iter(parents[parent])))
         return errors

@@ -9,7 +9,7 @@ from core.schemas.refs import Ref
 from core.schemas.registry import PropertyInfo, expand, rdf_field, registry
 
 
-def _one_language_at_least(value: dict[str, str], name: str) -> dict[str, str]:
+def one_language_at_least(value: dict[str, str], name: str) -> dict[str, str]:
     if not any(v.strip() for v in value.values()):
         raise ValueError(f"{name} needs a value in at least one language")
     return value
@@ -44,7 +44,7 @@ class Concept(BaseModel):
     @field_validator("prefLabel")
     @classmethod
     def label_in_one_language_at_least(cls, value: dict[str, str]) -> dict[str, str]:
-        return _one_language_at_least(value, "prefLabel")
+        return one_language_at_least(value, "prefLabel")
 
 
 def _derived(name: str, curie: str, kind: str = "ref", multi: bool = True) -> PropertyInfo:
@@ -80,14 +80,14 @@ class ConceptScheme(BaseModel):
     @field_validator("title")
     @classmethod
     def title_in_one_language_at_least(cls, value: dict[str, str]) -> dict[str, str]:
-        return _one_language_at_least(value, "title")
+        return one_language_at_least(value, "title")
 
 
 CONCEPT = expand("skos:Concept")
 CONCEPT_SCHEME = expand("skos:ConceptScheme")
 BROADER = expand("skos:broader")
 
-registry.register("skos:Concept", Concept, derived=[
+registry.register("skos:Concept", Concept, hierarchy="broader", derived=[
     _derived("narrower", "skos:narrower"),
     _derived("inScheme", "skos:inScheme", multi=False),
     _derived("topConceptOf", "skos:topConceptOf", multi=False),

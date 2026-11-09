@@ -21,9 +21,16 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
   A release sets `status=released` (slug fixed, project not deletable); published resources can only be deprecated; `frozen` projects refuse
   resource writes and further releases (409; importers use `bulk_create` + `create_base`).
 - Imports: `services/importers/` — `RdfReader` (Turtle/JSON-LD/RDF-XML from bytes, `UPLOAD_MAX_BYTES` → 413, remote JSON-LD contexts
-  rejected, expat pre-pass against entity bombs, no network), `SkosMapper` (one scheme, registry-driven mapping, narrower → broader,
-  deprecations, strict per Q27, report), `VocabularyImportService` (frozen/continued project + base release; dry run rolls back).
-  `POST /api/projects/import/vocabulary` (multipart, logged-in users); `manage.py seed_vocabulary` (seed thesaurus: 1024 concepts, ~1 s). Spike: `docs/spikes/wp-011.md`.
+  rejected, expat pre-pass against entity bombs, no network), `RdfMapper` base (`mapping.py`: registry-driven values, deprecations, header,
+  version, namespace, license; `MappedImport`) with `SkosMapper` (one scheme, narrower → broader) and `OwlMapper` (one `owl:Ontology`;
+  OWL + RDFS classes/properties; domain/range optional; ignored axioms counted by kind; `owl:imports` listed, never fetched), all strict per Q27.
+  `ProjectImportService` base (`base.py`: project + resources + base release except `reused`; dry run rolls back) with `VocabularyImportService`
+  (frozen/continued) and `OntologyImportService` (frozen/continued/reused; `owl:imports` resolved to visible ontology projects → `Project.imports`).
+  `POST /api/projects/import/vocabulary|ontology` (multipart, logged-in users); `manage.py seed_vocabulary` (seed thesaurus: 1024 concepts, ~1 s)
+  and `seed_ontology` (KuR: 30 classes, 41 properties), shared `core/management/seed.py`. Spike: `docs/spikes/wp-011.md`.
+- Ontology: `schemas/owl.py` (`OwlClass`, `OwlProperty` for object/datatype properties, `OntologyHeader` stored on the project). Registry types
+  declare their hierarchy field (`broader`, `subClassOf`, `subPropertyOf`); `ResourceService` keeps each acyclic. `reused` projects: imported
+  elements (full-URI local ids) are read-only, never deprecated, always removable. `GraphService.ancestors(…, external=True)` includes external URIs.
 - API (`core/api/__init__.py`, operation ids = view function names for the generated client): `GET /api/health`; `/api/registry/{type}`; `/api/projects/{slug}/resources` (list `?type&parent&q`, paginated; `/tree` with ETag;
   `/item?local_id=` get/put/delete; `/item/deprecate` with `replaced_by` reference); `/{slug}/scheme`; `/api/projects` (list `?kind=`, create, detail, update, delete) and `/api/projects/{slug}/members[/{orcid}]`.
   Writes need a session + CSRF; private projects answer 404 to non-members.

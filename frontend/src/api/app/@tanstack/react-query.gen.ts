@@ -23,6 +23,7 @@ import {
   getResource,
   getScheme,
   health,
+  importOntology,
   importVocabulary,
   listMembers,
   listProjects,
@@ -63,6 +64,8 @@ import type {
   GetSchemeResponse,
   HealthData,
   HealthResponse,
+  ImportOntologyData,
+  ImportOntologyResponse,
   ImportVocabularyData,
   ImportVocabularyResponse,
   ListMembersData,
@@ -171,6 +174,35 @@ export const importVocabularyMutation = (
   > = {
     mutationFn: async (fnOptions) => {
       const { data } = await importVocabulary({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
+
+/**
+ * Import Ontology
+ *
+ * Any logged-in user may import; the creator becomes owner. `dry_run` returns the report only (200).
+ */
+export const importOntologyMutation = (
+  options?: Partial<Options<ImportOntologyData>>
+): UseMutationOptions<
+  ImportOntologyResponse,
+  DefaultError,
+  Options<ImportOntologyData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    ImportOntologyResponse,
+    DefaultError,
+    Options<ImportOntologyData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await importOntology({
         ...options,
         ...fnOptions,
         throwOnError: true,

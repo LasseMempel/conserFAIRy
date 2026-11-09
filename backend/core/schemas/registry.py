@@ -57,14 +57,18 @@ class PropertyRegistry:
         self._models: dict[str, type[BaseModel]] = {}
         self._derived: dict[str, list[PropertyInfo]] = {}
         self._project_level: set[str] = set()
+        self._hierarchy: dict[str, str] = {}
 
     def register(self, type_curie: str, model: type[BaseModel], derived: list[PropertyInfo] = (),
-                 project_level: bool = False) -> None:
-        """project_level: the data is stored on the Project row (ConceptScheme, ADR-0011), never as a Resource."""
+                 project_level: bool = False, hierarchy: str | None = None) -> None:
+        """project_level: the data is stored on the Project row (ConceptScheme, ADR-0011), never as a Resource.
+        hierarchy: the field that links to parents (`broader`, `subClassOf`); kept acyclic by ResourceService."""
         self._models[expand(type_curie)] = model
         self._derived[expand(type_curie)] = list(derived)
         if project_level:
             self._project_level.add(expand(type_curie))
+        if hierarchy:
+            self._hierarchy[expand(type_curie)] = hierarchy
 
     def resource_model_for(self, type_iri: str) -> type[BaseModel]:
         """Like model_for, but only for types stored as Resource rows."""
@@ -88,6 +92,10 @@ class PropertyRegistry:
             for name, field in model.model_fields.items()
         ]
         return stored + self._derived[expand(type_iri)]
+
+    def hierarchy_property(self, type_iri: str) -> PropertyInfo | None:
+        name = self._hierarchy.get(expand(type_iri))
+        return next((p for p in self.properties(type_iri) if p.name == name), None) if name else None
 
     def ref_properties(self, type_iri: str) -> list[PropertyInfo]:
         return [p for p in self.properties(type_iri) if p.kind == "ref" and not p.derived]

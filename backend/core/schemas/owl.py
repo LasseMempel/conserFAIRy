@@ -1,0 +1,64 @@
+"""OWL models (WP-015, ADR-0014, ADR-0016): classes and properties (Resources) and the ontology header (stored on the Project).
+
+Stored fields only. References to elements outside the file (e.g. `crm:E54_Dimension`) are `{"uri": …}`.
+"""
+from pydantic import BaseModel, ConfigDict, field_validator
+
+from core.schemas.fields import HttpUri, LangListMap, LangMap, LongLangMap
+from core.schemas.refs import Ref
+from core.schemas.registry import expand, rdf_field, registry
+from core.schemas.skos import Agent, one_language_at_least
+
+
+class _Element(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    label: LangMap | None = rdf_field("rdfs:label", group="rdfs", lang=True, visible=True)
+    comment: LangListMap | None = rdf_field("rdfs:comment", group="rdfs", lang=True, multi=True)
+    definition: LongLangMap | None = rdf_field("skos:definition", group="skos", lang=True, visible=True)
+    seeAlso: list[HttpUri] | None = rdf_field("rdfs:seeAlso", group="rdfs", kind="uri", multi=True)
+
+
+class OwlClass(_Element):
+    subClassOf: list[Ref] | None = rdf_field("rdfs:subClassOf", group="rdfs", kind="ref", multi=True, visible=True)
+
+
+class OwlProperty(_Element):
+    """Object and datatype properties share one model; the type tells them apart."""
+
+    subPropertyOf: list[Ref] | None = rdf_field("rdfs:subPropertyOf", group="rdfs", kind="ref", multi=True, visible=True)
+    domain: Ref | None = rdf_field("rdfs:domain", group="rdfs", kind="ref", visible=True)
+    range: Ref | None = rdf_field("rdfs:range", group="rdfs", kind="ref", visible=True)
+
+
+class OntologyHeader(BaseModel):
+    """The `owl:Ontology` of an ontology project. title/description/license are Project columns, the rest Project.metadata."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    title: LangMap = rdf_field("dcterms:title", group="dcterms", lang=True, visible=True, default=...)
+    description: LongLangMap | None = rdf_field("dcterms:description", group="dcterms", lang=True, visible=True)
+    license: HttpUri | None = rdf_field("dcterms:license", group="dcterms", kind="uri", visible=True)
+    creator: list[Agent] | None = rdf_field("dcterms:creator", group="dcterms", kind="agent", multi=True)
+    contributor: list[Agent] | None = rdf_field("dcterms:contributor", group="dcterms", kind="agent", multi=True)
+    publisher: list[Agent] | None = rdf_field("dcterms:publisher", group="dcterms", kind="agent", multi=True)
+    seeAlso: list[HttpUri] | None = rdf_field("rdfs:seeAlso", group="rdfs", kind="uri", multi=True)
+    comment: LangListMap | None = rdf_field("rdfs:comment", group="rdfs", lang=True, multi=True)
+
+    @field_validator("title")
+    @classmethod
+    def title_in_one_language_at_least(cls, value: dict[str, str]) -> dict[str, str]:
+        return one_language_at_least(value, "title")
+
+
+OWL_CLASS = expand("owl:Class")
+OBJECT_PROPERTY = expand("owl:ObjectProperty")
+DATATYPE_PROPERTY = expand("owl:DatatypeProperty")
+ONTOLOGY = expand("owl:Ontology")
+SUB_CLASS_OF = expand("rdfs:subClassOf")
+SUB_PROPERTY_OF = expand("rdfs:subPropertyOf")
+
+registry.register("owl:Class", OwlClass, hierarchy="subClassOf")
+registry.register("owl:ObjectProperty", OwlProperty, hierarchy="subPropertyOf")
+registry.register("owl:DatatypeProperty", OwlProperty, hierarchy="subPropertyOf")
+registry.register("owl:Ontology", OntologyHeader, project_level=True)
