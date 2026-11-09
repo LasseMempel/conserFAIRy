@@ -61,3 +61,20 @@ Verdict: **changes** (finding 1, 2).
 Fixes (2026-11-06, Claude Opus 5.5): 1 — membership changes lock the project row (`_managed_project`) and re-check the actor's permission after
 the lock; test with two concurrent transactions (fails on the old code); 2 — `license` is `HttpUri` or empty; 3 — slug rename maps
 `IntegrityError` to 409. 4 left as a note. Needs a re-review of the fix diff (fresh session or human) before `pass`.
+
+Re-review of the fix diff (2026-11-09 · Claude Opus 5.5, fresh session, commit `5041d88` only):
+`make test` green on PostgreSQL. 1 — fixed: `_managed_project` locks the project row (`SELECT … FOR UPDATE`) before the permission re-check,
+and `add`/`change_role`/`remove` all go through it inside `transaction.atomic`; the two-transaction test would fail on the old code (the second
+demotion only touched its own, unlocked row). 2 — fixed: `license` is `HttpUri | ""` (http/https, netloc, no whitespace, ≤ 2000; the column is
+`TextField`). 3 — fixed: rename maps `IntegrityError` to 409.
+
+New finding (outside the fix diff, found while checking finding 2):
+6. **(must)** `core/schemas/projects.py:25` and `core/schemas/fields.py:20` — `SLUG_PATTERN.match` / `LANG_TAG.match` use Python `$`, which
+   also matches before a trailing newline. `ProjectCreate(slug="abc\n", …)` and `languages=["de\n"]` are accepted (checked). The slug goes
+   into platform URIs (ADR-0002) and into the tree `ETag` header (`api/resources.py:70`), the language tag into RDF literals. Fix: `fullmatch`
+   (or `\Z`) in both validators, with test cases `"abc\n"` / `"de\n"`. The `lang` query parameter of the tree endpoint is not affected
+   (pydantic's `pattern` uses the Rust regex engine; checked).
+   (nit) `services/projects.py:61` — the `IntegrityError` message says `Slug None …` if a non-slug change ever hits a constraint; only `slug`
+   is unique today, so harmless.
+
+Verdict: **changes** (finding 6). Re-review only the fix for 6.

@@ -1,6 +1,6 @@
 # WP-002: PostgreSQL and Docker Compose
 
-Status: review
+Status: done
 
 Tier: strong + review (settings and cookies)   ·   Depends on: WP-001   ·   Size: M
 
@@ -61,3 +61,11 @@ Verdict: **changes** (finding 1, 2).
 Fixes (2026-11-06, Claude Opus 5.5): 1 — production refuses `django-insecure…`, known placeholders and keys < 50 characters
 (`settings.py`, parametrized test); 2 — security headers repeated in `location /assets/` (checked with `curl -I`); 4 — `ensure-db` in `.PHONY`.
 3 stays open with Q3. Needs a re-review of the fix diff (fresh session or human) before `pass`.
+
+Re-review of the fix diff (2026-11-09 · Claude Opus 5.5, fresh session, commit `5041d88` only):
+`make test` green on PostgreSQL. 1 — `settings.py:41-46` rejects `django-insecure…`, the placeholder set and keys < 50 characters; both
+shipped placeholders (`.env.example` `change-me`, `backend/.env.example` `change-me-in-production`) are refused; the production security
+block is otherwise unchanged. 2 — `curl -I /assets/index-*.js` on the running stack returns `X-Content-Type-Options`, `Referrer-Policy`,
+`X-Frame-Options`. 4 — `ensure-db` in `.PHONY`. 3 stays open with Q3. No new findings.
+
+Verdict: **pass**.
