@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django.contrib.sites',
+    'django.contrib.postgres',  # pg_trgm lookups for the vocabulary search (WP-018, Q29)
     'ninja',  # management command export_openapi_schema (make api)
     'users',
 

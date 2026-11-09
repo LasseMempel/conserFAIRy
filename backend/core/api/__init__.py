@@ -8,6 +8,7 @@ from core.api.releases import router as releases_router
 from core.api.resources import registry_router
 from core.api.resources import router as resources_router
 from core.api.schemes import router as schemes_router
+from core.api.sources import router as sources_router
 from core.schemas.system import HealthOut
 from core.services.errors import ServiceError
 
@@ -24,6 +25,7 @@ api.add_router("/projects", resources_router)
 api.add_router("/projects", schemes_router)
 api.add_router("/projects", releases_router)
 api.add_router("/registry", registry_router)
+api.add_router("/sources", sources_router)
 
 
 @api.exception_handler(ServiceError)

@@ -595,6 +595,76 @@ export type PropertyOut = {
   csv_header: string
 }
 
+/**
+ * SourceOut
+ */
+export type SourceOut = {
+  /**
+   * Id
+   */
+  id: number
+  /**
+   * Kind
+   */
+  kind: string
+  /**
+   * Title
+   */
+  title: {
+    [key: string]: string
+  }
+  /**
+   * Scheme Uri
+   */
+  scheme_uri: string | null
+  /**
+   * Project
+   *
+   * Slug of the vocabulary project (internal sources)
+   */
+  project: string | null
+  /**
+   * License
+   */
+  license: string | null
+  /**
+   * Capabilities
+   */
+  capabilities: Array<string>
+}
+
+/**
+ * ConceptRefOut
+ */
+export type ConceptRefOut = {
+  /**
+   * Uri
+   */
+  uri: string
+  /**
+   * Labels
+   */
+  labels: {
+    [key: string]: string
+  }
+  /**
+   * Notation
+   */
+  notation: string | null
+  /**
+   * Scheme
+   */
+  scheme: string
+  /**
+   * Has Children
+   */
+  has_children: boolean
+  /**
+   * License
+   */
+  license?: string | null
+}
+
 export type HealthData = {
   body?: never
   path?: never
@@ -1267,3 +1337,184 @@ export type RegistryPropertiesResponses = {
 
 export type RegistryPropertiesResponse =
   RegistryPropertiesResponses[keyof RegistryPropertiesResponses]
+
+export type ListSourcesData = {
+  body?: never
+  path?: never
+  query?: never
+  url: "/api/sources"
+}
+
+export type ListSourcesResponses = {
+  /**
+   * Response
+   *
+   * OK
+   */
+  200: Array<SourceOut>
+}
+
+export type ListSourcesResponse =
+  ListSourcesResponses[keyof ListSourcesResponses]
+
+export type SearchConceptsData = {
+  body?: never
+  path: {
+    /**
+     * Source Id
+     */
+    source_id: number
+  }
+  query: {
+    /**
+     * Q
+     */
+    q: string
+    /**
+     * Scheme
+     */
+    scheme?: string | null
+    /**
+     * Roots
+     */
+    roots?: Array<string>
+    /**
+     * Lang
+     */
+    lang?: string
+    /**
+     * Limit
+     */
+    limit?: number
+  }
+  url: "/api/sources/{source_id}/search"
+}
+
+export type SearchConceptsResponses = {
+  /**
+   * Response
+   *
+   * OK
+   */
+  200: Array<ConceptRefOut>
+}
+
+export type SearchConceptsResponse =
+  SearchConceptsResponses[keyof SearchConceptsResponses]
+
+export type SourceRootsData = {
+  body?: never
+  path: {
+    /**
+     * Source Id
+     */
+    source_id: number
+  }
+  query?: {
+    /**
+     * Lang
+     */
+    lang?: string
+  }
+  url: "/api/sources/{source_id}/roots"
+}
+
+export type SourceRootsResponses = {
+  /**
+   * Response
+   *
+   * OK
+   */
+  200: Array<ConceptRefOut>
+}
+
+export type SourceRootsResponse =
+  SourceRootsResponses[keyof SourceRootsResponses]
+
+export type ConceptChildrenData = {
+  body?: never
+  path: {
+    /**
+     * Source Id
+     */
+    source_id: number
+  }
+  query: {
+    /**
+     * Uri
+     */
+    uri: string
+    /**
+     * Lang
+     */
+    lang?: string
+  }
+  url: "/api/sources/{source_id}/children"
+}
+
+export type ConceptChildrenResponses = {
+  /**
+   * Response
+   *
+   * OK
+   */
+  200: Array<ConceptRefOut>
+}
+
+export type ConceptChildrenResponse =
+  ConceptChildrenResponses[keyof ConceptChildrenResponses]
+
+export type ConceptAncestorsData = {
+  body?: never
+  path: {
+    /**
+     * Source Id
+     */
+    source_id: number
+  }
+  query: {
+    /**
+     * Uri
+     */
+    uri: string
+  }
+  url: "/api/sources/{source_id}/ancestors"
+}
+
+export type ConceptAncestorsResponses = {
+  /**
+   * Response
+   *
+   * OK
+   */
+  200: Array<ConceptRefOut>
+}
+
+export type ConceptAncestorsResponse =
+  ConceptAncestorsResponses[keyof ConceptAncestorsResponses]
+
+export type GetConceptData = {
+  body?: never
+  path: {
+    /**
+     * Source Id
+     */
+    source_id: number
+  }
+  query: {
+    /**
+     * Uri
+     */
+    uri: string
+  }
+  url: "/api/sources/{source_id}/concept"
+}
+
+export type GetConceptResponses = {
+  /**
+   * OK
+   */
+  200: ConceptRefOut
+}
+
+export type GetConceptResponse = GetConceptResponses[keyof GetConceptResponses]

@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-018: vocabulary sources, internal adapter, picker API (2026-11-09)
+- `VocabularySource` (migration `0005`: `pg_trgm` extension, GIN trigram indexes on lowercase `prefLabel`/`altLabel`, internal sources for existing
+  vocabulary projects). `ProjectService.create` adds the internal source of every vocabulary project (explicit call, no signal; Q29).
+- `services/sources/`: `VocabularyAdapter` interface and `ConceptRef`, `InternalAdapter` (search by substring or fuzzy word similarity ranked by
+  similarity, branch restriction via descendants, roots/children/ancestors path/get; deprecated concepts are not offered), `VocabularySourceService`,
+  `BindingChecker` for WP-017 (Q30).
+- API `GET /api/sources` and `/api/sources/{id}/search|roots|children|ancestors|concept`; `SourcePermissions`: internal sources exactly when the
+  project is readable (others 404), remote sources for logged-in users, disabled ones for site admins only. `django.contrib.postgres` enabled
+  (part of Django, no new dependency). Seed search measured < 100 ms in the test.
+
 ### WP-015: ontology import, modes frozen/continued/reused (2026-11-09)
 - Shared importer base instead of a copy: `RdfMapper`/`MappedImport` (`importers/mapping.py`) and `ProjectImportService` (`importers/base.py`);
   `SkosMapper` and `VocabularyImportService` now build on them (behaviour unchanged).

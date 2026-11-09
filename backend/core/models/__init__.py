@@ -1,5 +1,6 @@
 from core.models.projects import Membership, Project
 from core.models.releases import ImmutableRelease, Release
 from core.models.resources import Resource, ResourceLink
+from core.models.sources import VocabularySource
 
-__all__ = ["ImmutableRelease", "Membership", "Project", "Release", "Resource", "ResourceLink"]
+__all__ = ["ImmutableRelease", "Membership", "Project", "Release", "Resource", "ResourceLink", "VocabularySource"]

@@ -5,6 +5,7 @@ from django.db.models import Q
 from core.models import Membership, Project, Resource
 from core.permissions import ProjectPermissions
 from core.services.errors import Conflict, Forbidden, NotFound
+from core.services.sources.service import VocabularySourceService
 from core.services.users import UserDirectory
 
 Role = Membership.Role
@@ -61,6 +62,7 @@ class ProjectService:
             raise Conflict(f"Slug {data['slug']!r} is already taken.") from exc
         if getattr(self.user, "is_authenticated", False):  # seed commands create projects without an owner (Q4)
             Membership.objects.create(project=project, user=self.user, role=Role.OWNER)
+        VocabularySourceService.ensure_internal(project)
         return project
 
     @transaction.atomic

@@ -1,7 +1,9 @@
 """All authorization decisions (ADR-0005, docs/domain-model.md § Roles and permissions)."""
 from django.contrib.auth.models import AnonymousUser
 
-from core.models import Membership, Project
+from django.db.models import Q
+
+from core.models import Membership, Project, VocabularySource
 
 Role = Membership.Role
 RANK = {Role.VIEWER: 1, Role.CONTRIBUTOR: 2, Role.EDITOR: 3, Role.OWNER: 4}
@@ -59,3 +61,19 @@ class ProjectPermissions:
         if not user.is_authenticated:
             return public
         return (public | Project.objects.filter(memberships__user=user)).distinct()
+
+
+class SourcePermissions:
+    """Who may use a vocabulary source (Q29). `internal`: exactly when its project is readable — a binding never grants
+    access. Remote sources: logged-in users only (each use is an outbound request). Disabled sources: site admins only."""
+
+    @staticmethod
+    def visible_sources(user):
+        user = user or AnonymousUser()
+        sources = VocabularySource.objects.all()
+        if not (user.is_authenticated and user.is_superuser):
+            sources = sources.filter(enabled=True)
+        internal = Q(kind=VocabularySource.Kind.INTERNAL, project__in=ProjectPermissions.visible_projects(user))
+        remote = ~Q(kind=VocabularySource.Kind.INTERNAL) if user.is_authenticated else Q(pk__in=[])
+        return sources.filter(internal | remote).select_related("project")
+

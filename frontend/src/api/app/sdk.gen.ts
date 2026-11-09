@@ -14,6 +14,10 @@ import type {
   AddMemberResponses,
   ChangeMemberRoleData,
   ChangeMemberRoleResponses,
+  ConceptAncestorsData,
+  ConceptAncestorsResponses,
+  ConceptChildrenData,
+  ConceptChildrenResponses,
   CreateProjectData,
   CreateProjectResponses,
   CreateReleaseData,
@@ -26,6 +30,8 @@ import type {
   DeleteResourceResponses,
   DeprecateResourceData,
   DeprecateResourceResponses,
+  GetConceptData,
+  GetConceptResponses,
   GetProjectData,
   GetProjectResponses,
   GetReleaseData,
@@ -48,12 +54,18 @@ import type {
   ListReleasesResponses,
   ListResourcesData,
   ListResourcesResponses,
+  ListSourcesData,
+  ListSourcesResponses,
   RegistryPropertiesData,
   RegistryPropertiesResponses,
   RemoveMemberData,
   RemoveMemberResponses,
   ResourceTreeData,
   ResourceTreeResponses,
+  SearchConceptsData,
+  SearchConceptsResponses,
+  SourceRootsData,
+  SourceRootsResponses,
   UpdateProjectData,
   UpdateProjectResponses,
   UpdateResourceData,
@@ -551,3 +563,76 @@ export const registryProperties = <ThrowOnError extends boolean = false>(
     unknown,
     ThrowOnError
   >({ url: "/api/registry/{type}", ...options })
+
+/**
+ * List Sources
+ */
+export const listSources = <ThrowOnError extends boolean = false>(
+  options?: Options<ListSourcesData, ThrowOnError>
+): RequestResult<ListSourcesResponses, unknown, ThrowOnError> =>
+  (options?.client ?? client).get<ListSourcesResponses, unknown, ThrowOnError>({
+    url: "/api/sources",
+    ...options,
+  })
+
+/**
+ * Search Concepts
+ *
+ * Labels (prefLabel, altLabel) matching `q` by substring or fuzzy similarity, best first; `roots` restricts to branches.
+ */
+export const searchConcepts = <ThrowOnError extends boolean = false>(
+  options: Options<SearchConceptsData, ThrowOnError>
+): RequestResult<SearchConceptsResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<
+    SearchConceptsResponses,
+    unknown,
+    ThrowOnError
+  >({ url: "/api/sources/{source_id}/search", ...options })
+
+/**
+ * Source Roots
+ */
+export const sourceRoots = <ThrowOnError extends boolean = false>(
+  options: Options<SourceRootsData, ThrowOnError>
+): RequestResult<SourceRootsResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<SourceRootsResponses, unknown, ThrowOnError>({
+    url: "/api/sources/{source_id}/roots",
+    ...options,
+  })
+
+/**
+ * Concept Children
+ */
+export const conceptChildren = <ThrowOnError extends boolean = false>(
+  options: Options<ConceptChildrenData, ThrowOnError>
+): RequestResult<ConceptChildrenResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<
+    ConceptChildrenResponses,
+    unknown,
+    ThrowOnError
+  >({ url: "/api/sources/{source_id}/children", ...options })
+
+/**
+ * Concept Ancestors
+ *
+ * From the top concept down to the parent of `uri`.
+ */
+export const conceptAncestors = <ThrowOnError extends boolean = false>(
+  options: Options<ConceptAncestorsData, ThrowOnError>
+): RequestResult<ConceptAncestorsResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<
+    ConceptAncestorsResponses,
+    unknown,
+    ThrowOnError
+  >({ url: "/api/sources/{source_id}/ancestors", ...options })
+
+/**
+ * Get Concept
+ */
+export const getConcept = <ThrowOnError extends boolean = false>(
+  options: Options<GetConceptData, ThrowOnError>
+): RequestResult<GetConceptResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<GetConceptResponses, unknown, ThrowOnError>({
+    url: "/api/sources/{source_id}/concept",
+    ...options,
+  })

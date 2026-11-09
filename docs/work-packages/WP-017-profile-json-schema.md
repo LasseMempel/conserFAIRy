@@ -16,7 +16,7 @@ exported SHACL gives the same profile (round trip).
 1. `core/services/profile_schema.py: ProfileSchemaBuilder` → `structure()`, `conformance()`, `ui()` (JSON Schema 2020-12). Value shapes from `value_kind`
    (concept values per domain model); inline → nested objects; `reference` → `{"ref"|"uri"}`; repeatable → arrays; `options` → `enum`.
 2. `core/services/record_validation.py: RecordValidator` (`jsonschema` dependency, name it): `check(profile, data)` raises on structure errors and
-   returns `issues` (levels per ADR-0017). Binding checks are a hook that WP-018 fills in.
+   returns `issues` (levels per ADR-0017). Binding checks: call `core/services/sources/bindings.py: BindingChecker.check(path, value, effective_bindings)` (built in WP-018, Q30).
 3. `core/services/exporters/shacl.py: ShaclProfileWriter` (rdflib) writing the format of `docs/import-formats.md § SHACL profile`, incl. the ADR-0010
    severity mapping and `cfy:` annotations.
 4. API `GET /api/projects/{slug}/profile/schema?kind=structure|conformance|ui` and `GET …/profile/shapes.ttl`, cached by project `revision`.

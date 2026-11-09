@@ -1,6 +1,6 @@
 # WP-018: Vocabulary sources, internal adapter, picker API
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-014   ·   Size: M
 

@@ -1,0 +1,51 @@
+"""Vocabulary source use cases (WP-018): internal sources of vocabulary projects, lookup with permissions, adapters."""
+from core.models import Project, VocabularySource
+from core.permissions import SourcePermissions
+from core.services.errors import NotFound
+from core.services.identifiers import UriBuilder
+from core.services.sources.base import VocabularyAdapter
+from core.services.sources.internal import InternalAdapter
+
+ADAPTERS: dict[str, type[VocabularyAdapter]] = {VocabularySource.Kind.INTERNAL: InternalAdapter}  # jskos/sparql: WP-060/061
+
+
+class VocabularySourceService:
+    def __init__(self, user=None):
+        self.user = user
+
+    @staticmethod
+    def ensure_internal(project: Project) -> VocabularySource | None:
+        """Called for every new project (explicit, no signal; Q29); only vocabulary projects get a source."""
+        if project.kind != Project.Kind.VOCABULARY:
+            return None
+        source, _ = VocabularySource.objects.get_or_create(project=project, defaults={"kind": VocabularySource.Kind.INTERNAL})
+        return source
+
+    def list(self):
+        return SourcePermissions.visible_sources(self.user)
+
+    def get(self, source_id: int) -> VocabularySource:
+        """A source the user may use; anything else is reported as missing (no existence leak)."""
+        source = self.list().filter(pk=source_id).first()
+        if source is None:
+            raise NotFound("Source not found.")
+        return source
+
+    def adapter(self, source_id: int) -> VocabularyAdapter:
+        source = self.get(source_id)
+        adapter = ADAPTERS.get(source.kind)
+        if adapter is None:
+            raise NotFound(f"No adapter for {source.kind!r} sources yet.")
+        return adapter(source)
+
+    @staticmethod
+    def describe(source: VocabularySource) -> dict:
+        """Title, scheme and license; read from the project for internal sources, never copied."""
+        if source.project is not None:
+            project = source.project
+            return {"id": source.pk, "kind": source.kind, "title": project.title, "scheme_uri": UriBuilder().project_uri(project),
+                    "project": project.slug, "license": project.license or None,
+                    "capabilities": sorted(ADAPTERS[source.kind].capabilities)}
+        adapter = ADAPTERS.get(source.kind)
+        return {"id": source.pk, "kind": source.kind, "title": source.title, "scheme_uri": source.scheme_uri, "project": None,
+                "license": source.license_info.get("license"), "capabilities": sorted(adapter.capabilities) if adapter else []}

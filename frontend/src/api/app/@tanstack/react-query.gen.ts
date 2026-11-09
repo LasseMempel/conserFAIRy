@@ -12,12 +12,15 @@ import { client } from "../client.gen"
 import {
   addMember,
   changeMemberRole,
+  conceptAncestors,
+  conceptChildren,
   createProject,
   createRelease,
   createResource,
   deleteProject,
   deleteResource,
   deprecateResource,
+  getConcept,
   getProject,
   getRelease,
   getResource,
@@ -29,10 +32,13 @@ import {
   listProjects,
   listReleases,
   listResources,
+  listSources,
   type Options,
   registryProperties,
   removeMember,
   resourceTree,
+  searchConcepts,
+  sourceRoots,
   updateProject,
   updateResource,
   updateScheme,
@@ -42,6 +48,10 @@ import type {
   AddMemberResponse,
   ChangeMemberRoleData,
   ChangeMemberRoleResponse,
+  ConceptAncestorsData,
+  ConceptAncestorsResponse,
+  ConceptChildrenData,
+  ConceptChildrenResponse,
   CreateProjectData,
   CreateProjectResponse,
   CreateReleaseData,
@@ -54,6 +64,8 @@ import type {
   DeleteResourceResponse,
   DeprecateResourceData,
   DeprecateResourceResponse,
+  GetConceptData,
+  GetConceptResponse,
   GetProjectData,
   GetProjectResponse,
   GetReleaseData,
@@ -76,12 +88,18 @@ import type {
   ListReleasesResponse,
   ListResourcesData,
   ListResourcesResponse,
+  ListSourcesData,
+  ListSourcesResponse,
   RegistryPropertiesData,
   RegistryPropertiesResponse,
   RemoveMemberData,
   RemoveMemberResponse,
   ResourceTreeData,
   ResourceTreeResponse,
+  SearchConceptsData,
+  SearchConceptsResponse,
+  SourceRootsData,
+  SourceRootsResponse,
   UpdateProjectData,
   UpdateProjectResponse,
   UpdateResourceData,
@@ -876,4 +894,162 @@ export const registryPropertiesOptions = (
       return data
     },
     queryKey: registryPropertiesQueryKey(options),
+  })
+
+export const listSourcesQueryKey = (options?: Options<ListSourcesData>) =>
+  createQueryKey("listSources", options)
+
+/**
+ * List Sources
+ */
+export const listSourcesOptions = (options?: Options<ListSourcesData>) =>
+  queryOptions<
+    ListSourcesResponse,
+    DefaultError,
+    ListSourcesResponse,
+    ReturnType<typeof listSourcesQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await listSources({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: listSourcesQueryKey(options),
+  })
+
+export const searchConceptsQueryKey = (options: Options<SearchConceptsData>) =>
+  createQueryKey("searchConcepts", options)
+
+/**
+ * Search Concepts
+ *
+ * Labels (prefLabel, altLabel) matching `q` by substring or fuzzy similarity, best first; `roots` restricts to branches.
+ */
+export const searchConceptsOptions = (options: Options<SearchConceptsData>) =>
+  queryOptions<
+    SearchConceptsResponse,
+    DefaultError,
+    SearchConceptsResponse,
+    ReturnType<typeof searchConceptsQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await searchConcepts({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: searchConceptsQueryKey(options),
+  })
+
+export const sourceRootsQueryKey = (options: Options<SourceRootsData>) =>
+  createQueryKey("sourceRoots", options)
+
+/**
+ * Source Roots
+ */
+export const sourceRootsOptions = (options: Options<SourceRootsData>) =>
+  queryOptions<
+    SourceRootsResponse,
+    DefaultError,
+    SourceRootsResponse,
+    ReturnType<typeof sourceRootsQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await sourceRoots({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: sourceRootsQueryKey(options),
+  })
+
+export const conceptChildrenQueryKey = (
+  options: Options<ConceptChildrenData>
+) => createQueryKey("conceptChildren", options)
+
+/**
+ * Concept Children
+ */
+export const conceptChildrenOptions = (options: Options<ConceptChildrenData>) =>
+  queryOptions<
+    ConceptChildrenResponse,
+    DefaultError,
+    ConceptChildrenResponse,
+    ReturnType<typeof conceptChildrenQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await conceptChildren({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: conceptChildrenQueryKey(options),
+  })
+
+export const conceptAncestorsQueryKey = (
+  options: Options<ConceptAncestorsData>
+) => createQueryKey("conceptAncestors", options)
+
+/**
+ * Concept Ancestors
+ *
+ * From the top concept down to the parent of `uri`.
+ */
+export const conceptAncestorsOptions = (
+  options: Options<ConceptAncestorsData>
+) =>
+  queryOptions<
+    ConceptAncestorsResponse,
+    DefaultError,
+    ConceptAncestorsResponse,
+    ReturnType<typeof conceptAncestorsQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await conceptAncestors({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: conceptAncestorsQueryKey(options),
+  })
+
+export const getConceptQueryKey = (options: Options<GetConceptData>) =>
+  createQueryKey("getConcept", options)
+
+/**
+ * Get Concept
+ */
+export const getConceptOptions = (options: Options<GetConceptData>) =>
+  queryOptions<
+    GetConceptResponse,
+    DefaultError,
+    GetConceptResponse,
+    ReturnType<typeof getConceptQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await getConcept({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: getConceptQueryKey(options),
   })

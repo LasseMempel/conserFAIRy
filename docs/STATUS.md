@@ -34,6 +34,11 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
 - API (`core/api/__init__.py`, operation ids = view function names for the generated client): `GET /api/health`; `/api/registry/{type}`; `/api/projects/{slug}/resources` (list `?type&parent&q`, paginated; `/tree` with ETag;
   `/item?local_id=` get/put/delete; `/item/deprecate` with `replaced_by` reference); `/{slug}/scheme`; `/api/projects` (list `?kind=`, create, detail, update, delete) and `/api/projects/{slug}/members[/{orcid}]`.
   Writes need a session + CSRF; private projects answer 404 to non-members.
+- Vocabulary sources: `VocabularySource` model (`internal` row per vocabulary project, created by `ProjectService.create`; data migration for
+  existing ones), `services/sources/` — `VocabularyAdapter` + `ConceptRef` (`base.py`), `InternalAdapter` (GraphService tree/path, search by
+  substring or pg_trgm word similarity on lowercase `prefLabel`/`altLabel`, GIN indexes; deprecated concepts not offered), `VocabularySourceService`,
+  `BindingChecker` (value outside the binding → warning; wired into the record validator by WP-017). Visibility in `SourcePermissions` (Q29).
+  `GET /api/sources`, `/api/sources/{id}/search|roots|children|ancestors|concept`. `django.contrib.postgres` installed.
 - Users: `users.User` (`AUTH_USER_MODEL`) with `orcid` (unique, checked format) and `display_name`, kept in sync at every ORCID login by
   `users.adapters.OrcidSocialAccountAdapter`; `UserDirectory` reads them. ORCID is the only login route (Q22).
 - Database: PostgreSQL 17 only (`DATABASE_URL`; local via `make db`). Static files via WhiteNoise. Tests: `core/tests.py`, `core/tests_e2e_orcid.py`; `ruff` configured; `uv lock --check` clean.
