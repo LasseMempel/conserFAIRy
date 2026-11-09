@@ -8,6 +8,7 @@ python3 build.py kur-mapping.csv ../seeds/kur-ontologie.ttl ../seeds/kur-shapes.
 ```
 
 - `kur-mapping.csv`: one row per group, node or field of the KuR metadata scheme, with CIDOC CRM paths (syntax in the docstring of `build.py`).
+- `kur-bindings.csv`: vocabulary bindings per field notation (scheme, branch roots, `any`/`leaf`, manual entry) → `cfy:binding`.
 - `beispiel-datensatz.ttl`: an invented example record for testing ontology, mapping and shapes (record export, WP-025).
 
 Only `rdflib` is needed. The script is fixture tooling, not part of the app (not linted, not tested).

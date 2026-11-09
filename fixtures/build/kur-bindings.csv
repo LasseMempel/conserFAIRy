@@ -1,0 +1,5 @@
+notation,label_de,scheme,roots,select,allow_manual,comment
+AA6941,Schadensphänomen,https://www.w3id.org/archlink/terms/conservationthesaurus,https://www.w3id.org/archlink/terms/conservationthesaurus/DAC996,any,true,Branch Schadensphänomen (DAC996)
+A13CD1,Eingriff,https://www.w3id.org/archlink/terms/conservationthesaurus,https://www.w3id.org/archlink/terms/conservationthesaurus/F37GBB,any,true,Branch [Behandlungsmethode] (F37GBB)
+CGC619,Verwendetes Material (Eingriff),https://www.w3id.org/archlink/terms/conservationthesaurus,https://www.w3id.org/archlink/terms/conservationthesaurus/C364G1,any,true,Branch Konservierungs- und Restaurierungsmaterialien (C364G1); AAT later as a remote source
+G79CA9,bisherige Umgebungsbedingungen,https://www.w3id.org/archlink/terms/conservationthesaurus,https://www.w3id.org/archlink/terms/conservationthesaurus/DBC278,any,true,Branch Bisherige Lagerung (DBC278)

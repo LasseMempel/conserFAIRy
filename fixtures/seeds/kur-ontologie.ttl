@@ -227,7 +227,8 @@ kur:handhabungsempfehlung a owl:DatatypeProperty ;
     skos:definition "Angaben zu Besonderheiten, die im Zuge der Handhabung des Objektes berücksichtigt werden müssen. Beispiel: \"Nicht an den Henkeln anfassen\""@de .
 
 kur:hatArbeitsaufwand a owl:ObjectProperty ;
-    rdfs:label "hat Zeitaufwand"@de ;
+    rdfs:label "hat Zeitaufwand"@de,
+        "has time required"@en ;
     rdfs:domain kur:Erhaltungsmassnahme ;
     rdfs:range kur:Arbeitsaufwand .
 

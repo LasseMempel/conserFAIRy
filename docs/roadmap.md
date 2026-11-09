@@ -66,6 +66,7 @@ Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with nat
 | 041 | Record CSV export and CSV template from profile | cheap | 025 |
 | 042 | Graph view of a record project (React Flow) | cheap | 024 |
 | 043 | Staged table import: invalid rows with cell errors, re-mint all | strong | 030, 032 |
+| 044 | Structural (guide) concepts: stored flag, import option for `[label]` concepts, shown in the tree, never pickable (Q31) | strong | 018, 021 |
 
 ## Post-MVP · Phase 4 — Collaboration and ontology extension (to ~Aug 2027)
 | WP | Title | Tier | Depends |

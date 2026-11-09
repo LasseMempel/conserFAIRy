@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""build.py  kur-mapping.csv  ->  kur-ontologie.ttl + kur-shapes.ttl
+"""build.py  kur-mapping.csv (+ kur-bindings.csv)  ->  kur-ontologie.ttl + kur-shapes.ttl
 
-Aufruf:  python3 build.py kur-mapping.csv kur-ontologie.ttl kur-shapes.ttl
+Aufruf:  python3 build.py kur-mapping.csv ../seeds/kur-ontologie.ttl ../seeds/kur-shapes.ttl
+Die Shapes folgen docs/import-formats.md § SHACL profile (Profil-Header, ein Property-Shape je Pfadschritt, cfy:-Annotationen).
+kur-bindings.csv (gleiches Verzeichnis) ordnet Begriffsfeldern Vokabular-Zweige zu (cfy:binding).
 Die CSV ist die Quelle. Aenderungen am Mapping (Pfade, Pflicht, Wiederholbarkeit) macht man dort
 und erzeugt beide Dateien neu.
 
@@ -114,6 +116,7 @@ for name, r in cdef.items():
             o.add((p, RDF.type, OWL.ObjectProperty))
             o.add((p, RDFS.domain, KUR[r['eltern_klasse'][4:]])); o.add((p, RDFS.range, KUR[name]))
             o.add((p, RDFS.label, Literal('hat ' + r['label_de'], lang='de')))
+            if r['label_en']: o.add((p, RDFS.label, Literal('has ' + r['label_en'], lang='en')))
 # kur-Properties (Felder mit eigenem Property)
 for r in rows:
     if r['kur_property'] and r['zeilentyp'] in ('Feld', 'Knoten+Feld'):
@@ -135,26 +138,61 @@ for r in rows:
 o.serialize(OUT_ONT, format='turtle')
 
 # =====================================================================
-# 2. SHACL
+# 2. SHACL-Profil (docs/import-formats.md § SHACL profile)
 # =====================================================================
-s = Graph()
-for pfx, ns in (('kur', KUR), ('crm', CRM), ('crmsci', SCI), ('sh', SH), ('rdfs', RDFS), ('xsd', XSD)):
-    s.bind(pfx, ns)
+import os
+from rdflib.namespace import DCTERMS as DCT
+
+CFY = Namespace('https://www.w3id.org/conserfairy/ns/profile#')
+DASH = Namespace('http://datashapes.org/dash#')
+QUDT = Namespace('http://qudt.org/vocab/unit/')
 SHP = Namespace('https://www.w3id.org/conservation/terms/shapes/')
-s.bind('kurshape', SHP)
+s = Graph()
+for pfx, ns in (('kur', KUR), ('crm', CRM), ('crmsci', SCI), ('sh', SH), ('rdfs', RDFS), ('xsd', XSD), ('cfy', CFY), ('dash', DASH),
+                ('dcterms', DCT), ('owl', OWL), ('unit', QUDT), ('kurshape', SHP)):
+    s.bind(pfx, ns)
 
-# gemeinsame Shape: Entitaet braucht IRI oder Namen
-NE = SHP['NamedEntityShape']
-s.add((NE, RDF.type, SH.NodeShape))
-s.add((NE, SH.severity, SH.Warning))
-s.add((NE, SH.message, Literal('Weder IRI noch Name angegeben (erwartet: IRI oder P1 is identified by → E41 Appellation → P190 has symbolic content).', lang='de')))
-a = BNode(); b = BNode(); pn = BNode(); inner = BNode(); pp = BNode()
-s.add((a, SH.nodeKind, SH.IRI))
-s.add((b, SH.property, pn)); s.add((pn, SH.path, CRM['P1_is_identified_by'])); s.add((pn, SH.minCount, Literal(1)))
-s.add((pn, SH.node, inner)); s.add((inner, SH.property, pp)); s.add((pp, SH.path, CRM['P190_has_symbolic_content'])); s.add((pp, SH.minCount, Literal(1)))
-lst = BNode(); Collection(s, lst, [a, b]); s.add((NE, SH['or'], lst))
+# Profil-Header
+PROFILE = URIRef(str(SHP).rstrip('/'))
+s.add((PROFILE, RDF.type, CFY.Profile))
+s.add((PROFILE, DCT.title, Literal('KuR-Standardprofil', lang='de')))
+s.add((PROFILE, DCT.title, Literal('KuR standard profile', lang='en')))
+s.add((PROFILE, DCT.license, URIRef('https://creativecommons.org/licenses/by/4.0/')))
+s.add((PROFILE, OWL.versionInfo, Literal('0.1')))
+s.add((PROFILE, CFY.ontology, ONT))
+s.add((PROFILE, CFY.rootShape, SHP['DokumentationShape']))
 
-# Knoten-Hops und Felder je Knotenklasse einsammeln
+# Einheiten je Maß-Knoten (sh:in, Auswahlfeld)
+LENGTH = [QUDT.MilliM, QUDT.CentiM, QUDT.M]
+UNITS = {'Hoehe': LENGTH, 'Breite': LENGTH, 'Tiefe': LENGTH, 'Durchmesser': LENGTH,
+         'Masse': [QUDT.GM, QUDT.KiloGM], 'Arbeitsaufwand': [QUDT.MIN, QUDT.HR, QUDT.DAY]}
+DATATYPES = {'Zahl': XSD.decimal, 'Datum': XSD.date}
+
+bindings_file = os.path.join(os.path.dirname(os.path.abspath(SRC)), 'kur-bindings.csv')
+BINDINGS = {b['notation']: b for b in csv.DictReader(open(bindings_file, encoding='utf-8'))} if os.path.exists(bindings_file) else {}
+
+order = {r['notation']: (i + 1) * 10 for i, r in enumerate(rows)}
+by_notation = {r['notation']: r for r in rows}
+
+# Gruppen: sh:PropertyGroup je Zeile 'Gruppe'; ein Feld gehoert zur naechsten Gruppe ueber eltern_notation
+groups = {}
+for r in rows:
+    if r['zeilentyp'] == 'Gruppe':
+        g_ = SHP['Group' + r['notation']]
+        groups[r['notation']] = g_
+        s.add((g_, RDF.type, SH.PropertyGroup)); s.add((g_, SH.order, Literal(order[r['notation']])))
+        s.add((g_, RDFS.label, Literal(r['label_de'], lang='de')))
+        if r['label_en']: s.add((g_, RDFS.label, Literal(r['label_en'], lang='en')))
+
+def group_of(r):
+    seen = set()
+    n = r['eltern_notation']
+    while n and n not in seen:
+        seen.add(n)
+        if n in groups: return groups[n]
+        n = by_notation.get(n, {}).get('eltern_notation', '')
+    return None
+
 node_rows = {n: r for n, r in cdef.items()}
 children = defaultdict(list)   # Elternklasse -> [Knotenzeile]
 fields = defaultdict(list)     # Knotenklasse -> [Feldzeile]
@@ -164,35 +202,37 @@ for r in rows:
     if r['zeilentyp'] in ('Feld', 'Knoten+Feld') and r['pfad_im_knoten']:
         fields[r['feld_klasse'][4:]].append(r)
 
-def msg(text): return Literal(text, lang='de')
-
 class Hop:
+    """Ein Pfadschritt (Property, Klasse, Richtung); `row` ist gesetzt, wenn hier ein Feld endet."""
     def __init__(self, prop, cls, inv):
         self.prop, self.cls, self.inv = prop, cls, inv
-        self.min = 0; self.max = 1; self.kids = {}; self.label = ''; self.kind = ''
-    def key(self): return (self.prop, self.cls, self.inv)
+        self.min = 0; self.max = 1; self.kids = {}; self.row = None; self.kind = ''; self.node = None
 
 def add_field(trie, r):
-    if '||' in r['pfad_im_knoten']:      # Alternativen: nie verpflichtend, mehrfach erlaubt
+    if '||' in r['pfad_im_knoten']:      # alternative Pfade: je ein optionales, wiederholbares Feld
         for alt in r['pfad_im_knoten'].split('||'):
             add_field(trie, dict(r, pfad_im_knoten=alt, verpflichtend='nein', wiederholbar='ja'))
         return
     hops = parse_hops(r['pfad_im_knoten'])
+    if '/' in hops[-1]['cls']:           # Klassen-Alternativen: je ein qualifiziertes, optionales Feld
+        for c in hops[-1]['cls'].split('/'):
+            last = dict(hops[-1], cls=c)
+            spec = '|'.join(('^' if h['inv'] else '') + h['prop'] + '>' + h['cls'] + ('*' if h['star'] else '')
+                            for h in hops[:-1] + [last])
+            add_field(trie, dict(r, pfad_im_knoten=spec, verpflichtend='nein', label_de=f"{r['label_de']} ({c[4:]})",
+                                 label_en=f"{r['label_en']} ({c[4:]})" if r['label_en'] else ''))
+        return
     req = yes(r['verpflichtend']); rep = yes(r['wiederholbar'])
     star = next((i for i, h in enumerate(hops) if h['star']), 0)
     level = trie
     for i, h in enumerate(hops):
         k = (h['prop'], h['cls'], h['inv'])
-        node = level.get(k)
-        if node is None:
-            node = Hop(*k); level[k] = node
+        node = level.get(k) or level.setdefault(k, Hop(*k))
         node.min = max(node.min, 1 if req else 0)
         mx = None if (i == star and rep) else 1
         node.max = None if (node.max is None or mx is None) else max(node.max, mx)
         if i == len(hops) - 1:
-            node.label = r['label_de']; node.kind = r['wertart']
-        elif not node.label:
-            node.label = r['label_de']
+            node.row = r; node.kind = r['wertart']
         level = node.kids
 
 def path_node(h):
@@ -201,85 +241,91 @@ def path_node(h):
         bn = BNode(); s.add((bn, SH.inversePath, pi)); return bn
     return pi
 
-def emit_hops(parent, trie, shared):
-    """schreibt sh:property-Shapes fuer alle Hops eines Level an 'parent' (Node- oder Blank-Shape)."""
+def annotate(ps, r, required):
+    """Feld-Annotationen: Name, Beschreibung, Verpflichtung, Reihenfolge, Gruppe."""
+    s.add((ps, SH.name, Literal(r['label_de'], lang='de')))
+    if r['label_en']: s.add((ps, SH.name, Literal(r['label_en'], lang='en')))
+    text = '\n\n'.join(t for t in (r['definition_de'], r['verwendungshinweis']) if t)
+    if text: s.add((ps, SH.description, Literal(text, lang='de')))
+    s.add((ps, CFY.obligation, CFY.mandatory if required else CFY.optional))
+    if required: s.add((ps, SH.severity, SH.Violation))
+    s.add((ps, SH.order, Literal(order[r['notation']])))
+    g_ = group_of(r)
+    if g_ is not None: s.add((ps, SH.group, g_))
+
+def describe_leaf(v, ps, h):
+    """Wertart am Feldende: Literal-Datentyp, URI, Begriff (Bindung), Text-oder-URI, Verweis."""
+    r = h.row; binding = BINDINGS.get(r['notation'])
+    if h.cls == 'L':
+        s.add((v, SH.datatype, DATATYPES.get(h.kind, XSD.string)))
+        if h.kind == 'Datum': s.add((ps, DASH.editor, DASH.DatePickerEditor))
+    elif binding:
+        s.add((v, SH.nodeKind, SH.IRI))
+        b = BNode(); s.add((ps, CFY.binding, b)); s.add((b, CFY.scheme, URIRef(binding['scheme'])))
+        for root in binding['roots'].split():
+            s.add((b, CFY.root, URIRef(root)))
+        s.add((b, CFY.select, CFY.leaf if binding['select'] == 'leaf' else CFY.any))
+        s.add((b, CFY.allowManual, Literal(binding['allow_manual'] == 'true')))
+        s.add((ps, DASH.editor, DASH.AutoCompleteEditor))
+    elif h.kind in ('Verweis', 'Relation'):
+        s.add((v, SH['class'], cls_iri(h.cls)))      # Verweis auf einen eigenen Datensatz
+    elif h.kind == 'IRI':
+        s.add((v, SH.nodeKind, SH.IRI))
+        units = UNITS.get(r['feld_klasse'][4:]) if h.prop == 'P91' else None
+        if units:
+            lst = BNode(); Collection(s, lst, list(units)); s.add((v, SH['in'], lst))
+            s.add((ps, DASH.editor, DASH.EnumSelectEditor))
+    else:                                            # Entitaet: IRI oder Name (Export CRM-artig als Knoten P1 -> E41 -> P190)
+        s.add((v, SH.nodeKind, SH.BlankNodeOrIRI))
+
+def emit(parent, trie):
+    """Ein sh:property je Pfadschritt; gleiche Property mit verschiedenen Klassen -> sh:qualifiedValueShape."""
     byprop = defaultdict(list)
     for h in trie.values(): byprop[(h.prop, h.inv)].append(h)
-    for (prop, inv), hs in byprop.items():
+    for (prop, inv), hs in sorted(byprop.items()):
         qualified = len(hs) > 1
-        for h in hs:
-            leaf = h.cls == 'L'
-            # Haupt-Shape: Typ / Verschachtelung
-            if not qualified:
-                ps = BNode(); s.add((parent, SH.property, ps)); s.add((ps, SH.path, path_node(h)))
-                s.add((ps, SH.severity, SH.Warning))
-                s.add((ps, SH.name, Literal(h.label, lang='de')))
-                s.add((ps, SH.message, msg(f'Angabe unvollständig oder fehlerhaft: {h.label}')))
-                describe_value(ps, h)
-                if h.min or h.max is not None:
-                    pass
-                if h.min:
-                    c = BNode(); s.add((parent, SH.property, c)); s.add((c, SH.path, path_node(h))); s.add((c, SH.severity, SH.Warning))
-                    s.add((c, SH.minCount, Literal(1))); s.add((c, SH.message, msg(f'Pflichtangabe fehlt: {h.label}')))
-                if h.max == 1:
-                    c = BNode(); s.add((parent, SH.property, c)); s.add((c, SH.path, path_node(h))); s.add((c, SH.severity, SH.Warning))
-                    s.add((c, SH.maxCount, Literal(1))); s.add((c, SH.message, msg(f'Darf höchstens einmal vorkommen: {h.label}')))
+        for h in sorted(hs, key=lambda x: x.cls):
+            ps = BNode(); s.add((parent, SH.property, ps)); s.add((ps, SH.path, path_node(h)))
+            v = ps
+            if qualified:
+                v = BNode(); s.add((ps, SH.qualifiedValueShape, v))
+                # SHACL needs at least one qualified count; 0 = optional and repeatable
+                if h.min or h.max != 1: s.add((ps, SH.qualifiedMinCount, Literal(h.min)))
+                if h.max == 1: s.add((ps, SH.qualifiedMaxCount, Literal(1)))
             else:
-                # qualifizierte Zaehlung: gleiche Property, verschiedene Klassen
-                def q(count_prop, n, text):
-                    c = BNode(); s.add((parent, SH.property, c)); s.add((c, SH.path, path_node(h))); s.add((c, SH.severity, SH.Warning))
-                    v = BNode(); s.add((c, SH.qualifiedValueShape, v)); s.add((v, SH['class'], cls_iri(h.cls)))
-                    describe_value(v, h, nested_only=True)
-                    s.add((c, count_prop, Literal(n))); s.add((c, SH.message, msg(text)))
-                if h.min: q(SH.qualifiedMinCount, 1, f'Pflichtangabe fehlt: {h.label}')
-                if h.max == 1: q(SH.qualifiedMaxCount, 1, f'Darf höchstens einmal vorkommen: {h.label}')
-
-def describe_value(shape, h, nested_only=False):
-    """Beschreibt den Wert am Ende eines Hops (Klasse, Literal, IRI, NamedEntity, verschachtelte Hops)."""
-    if h.cls == 'L':
-        s.add((shape, SH.nodeKind, SH.Literal))
-        if h.kind == 'Zahl':
-            alts = [BNode() for _ in range(3)]
-            for b_, dt in zip(alts, (XSD.decimal, XSD.integer, XSD.double)): s.add((b_, SH.datatype, dt))
-            l_ = BNode(); Collection(s, l_, alts); s.add((shape, SH['or'], l_))
-        return
-    if '/' in h.cls:      # Alternativen: eine der Klassen
-        alts = [BNode() for _ in h.cls.split('/')]
-        for b_, c_ in zip(alts, h.cls.split('/')): s.add((b_, SH['class'], cls_iri(c_)))
-        l_ = BNode(); Collection(s, l_, alts); s.add((shape, SH['or'], l_))
-        return
-    # Externe Vokabular-IRIs (AAT, GND, ORCID ...) sind im Datensatz oft untypisiert: bei nicht-qualifizierten
-    # Entitaets-/IRI-Feldern wird daher keine Klasse erzwungen (NamedEntityShape bzw. nodeKind IRI genuegt).
-    if not nested_only and (h.kids or h.kind not in ('Entität', 'IRI')):
-        s.add((shape, SH['class'], cls_iri(h.cls)))
-    if h.kids:
-        inner = BNode(); s.add((shape, SH.node, inner)); emit_hops(inner, h.kids, False)
-    else:
-        if h.kind == 'IRI': s.add((shape, SH.nodeKind, SH.IRI))
-        elif h.kind == 'Entität': s.add((shape, SH.node, NE))
+                if h.min: s.add((ps, SH.minCount, Literal(1)))
+                if h.max == 1: s.add((ps, SH.maxCount, Literal(1)))
+            if h.node is not None:                   # Abschnitt: eigener Node-Shape, inline
+                annotate(ps, h.node, bool(h.min))
+                s.add((v, SH['class'], KUR[h.node['kur_klasse'][4:]])); s.add((v, SH.node, SHP[h.node['kur_klasse'][4:] + 'Shape']))
+            elif h.kids:                             # Zwischenschritt (z. B. E52 Time-Span): Klasse + innerer Shape
+                s.add((v, SH['class'], cls_iri(h.cls)))
+                inner = BNode(); s.add((v, SH.node, inner)); emit(inner, h.kids)
+                if h.row is not None: annotate(ps, h.row, bool(h.min))
+            else:
+                if qualified and h.cls != 'L': s.add((v, SH['class'], cls_iri(h.cls)))
+                annotate(ps, h.row, bool(h.min))
+                describe_leaf(v, ps, h)
 
 # Knoten-Shapes
 for name, r in node_rows.items():
-    sh = SHP[name + 'Shape']
-    s.add((sh, RDF.type, SH.NodeShape)); s.add((sh, SH.targetClass, KUR[name]))
-    s.add((sh, SH.severity, SH.Warning)); s.add((sh, SH.name, Literal(r['label_de'], lang='de')))
-    if r['wertart'] == 'Entität(Knoten)': s.add((sh, SH.node, NE))
-    # Kind-Knoten (ggf. qualifiziert) + Felder in einen gemeinsamen Trie je Property
+    sh_ = SHP[name + 'Shape']
+    s.add((sh_, RDF.type, SH.NodeShape)); s.add((sh_, SH.targetClass, KUR[name]))
+    s.add((sh_, SH.name, Literal(r['label_de'], lang='de')))
+    if r['label_en']: s.add((sh_, SH.name, Literal(r['label_en'], lang='en')))
     trie = {}
     for ch in children[name]:
-        hops = parse_hops(ch['pfad_zum_knoten'])
-        assert len(hops) == 1
-        h = hops[0]; k = (h['prop'], ch['kur_klasse'], h['inv'])
-        n = Hop(*k); n.label = ch['label_de']; n.kind = 'Knoten'
+        h = parse_hops(ch['pfad_zum_knoten'])[0]
+        n = Hop(h['prop'], ch['kur_klasse'], h['inv']); n.node = ch
         n.min = 1 if yes(ch['verpflichtend']) else 0
         n.max = None if yes(ch['wiederholbar']) else 1
-        trie[k] = n
+        trie[n.prop, n.cls, n.inv] = n
     for f in fields[name]:
         add_field(trie, f)
-    # Hops, die nur als Knoten-Hops existieren, haben keine verschachtelten Kinder (eigene Shapes)
-    emit_hops(sh, trie, False)
+    emit(sh_, trie)
 
 s.serialize(OUT_SH, format='turtle')
 print('Klassen:', sum(1 for _ in o.subjects(RDF.type, OWL.Class)), 'Properties:',
       sum(1 for _ in o.subjects(RDF.type, OWL.DatatypeProperty)) + sum(1 for _ in o.subjects(RDF.type, OWL.ObjectProperty)),
-      'Shapes:', sum(1 for _ in s.subjects(RDF.type, SH.NodeShape)))
+      'Shapes:', sum(1 for _ in s.subjects(RDF.type, SH.NodeShape)), 'Felder:', sum(1 for _ in s.subjects(CFY.obligation, None)),
+      'Bindungen:', sum(1 for _ in s.subjects(CFY.binding, None)))
