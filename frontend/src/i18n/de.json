@@ -85,5 +85,19 @@
       "signupFailed": "Beim Anlegen Ihres Kontos ist etwas schiefgelaufen. Bitte melden Sie sich erneut an oder wenden Sie sich an den Support, falls das Problem bleibt.",
       "unknown": "Bei der Anmeldung ist ein unbekannter Fehler aufgetreten."
     }
+  },
+  "form": {
+    "pickConcept": "Begriff wählen…",
+    "pickEntity": "Auswählen…",
+    "createNew": "Neu anlegen",
+    "name": "Name",
+    "create": "Anlegen",
+    "save": "Speichern",
+    "add": "Hinzufügen",
+    "remove": "Entfernen",
+    "hints": "Hinweise (blockieren das Speichern nicht)",
+    "missing": "Empfohlen oder Pflicht: bitte ausfüllen.",
+    "invalid": "Ungültiger Wert: vor dem Speichern korrigieren.",
+    "none": "—"
   }
 }

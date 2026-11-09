@@ -85,5 +85,19 @@
       "signupFailed": "Something went wrong creating your account. Please try signing in again, or contact support if this persists.",
       "unknown": "An unknown error occurred during authentication."
     }
+  },
+  "form": {
+    "pickConcept": "Choose a concept…",
+    "pickEntity": "Choose…",
+    "createNew": "Create new",
+    "name": "Name",
+    "create": "Create",
+    "save": "Save",
+    "add": "Add",
+    "remove": "Remove",
+    "hints": "Hints (do not block saving)",
+    "missing": "Recommended or mandatory: please fill in.",
+    "invalid": "Invalid value: fix before saving.",
+    "none": "—"
   }
 }
