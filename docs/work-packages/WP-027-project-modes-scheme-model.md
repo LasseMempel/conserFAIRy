@@ -1,6 +1,6 @@
 # WP-027: Project modes, namespaces, concept scheme model, replacement references
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-012   ·   Size: M
 

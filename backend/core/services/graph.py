@@ -54,6 +54,10 @@ class GraphService:
             return False
         return new_parent.pk == child.pk or child.pk in self.ancestor_ids(new_parent)
 
+    def roots(self, project: Project, type_iri: str):
+        """Resources of one type without an outgoing link of this property (e.g. top concepts: no broader)."""
+        return Resource.objects.filter(project=project, type=type_iri).exclude(links_out__property=self.property)
+
     def children(self, resource: Resource):
         return Resource.objects.filter(links_out__property=self.property, links_out__target=resource)
 

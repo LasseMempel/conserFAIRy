@@ -3,8 +3,9 @@ import re
 import unicodedata
 from typing import Annotated
 
-from pydantic import AfterValidator, StringConstraints
+from pydantic import AfterValidator, Field, StringConstraints
 
+ORCID_PATTERN = r"^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$"
 LANG_TAG = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
 _FORBIDDEN_CONTROL = {chr(c) for c in range(32)} - {"\n", "\t"} | {"\x7f"}
 
@@ -53,3 +54,4 @@ def _check_http_uri(value: str) -> str:
 HttpUri = Annotated[str, StringConstraints(max_length=2000), AfterValidator(_check_http_uri)]
 LangListMap = Annotated[dict[str, list[SafeText]], AfterValidator(_check_lang_list_map)]
 LocalId = Annotated[str, StringConstraints(min_length=1, max_length=2000, pattern=r"^\S+$")]
+Orcid = Annotated[str, Field(pattern=ORCID_PATTERN)]

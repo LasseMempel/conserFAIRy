@@ -5,6 +5,7 @@ from ninja import Schema
 from pydantic import Field
 
 from core.schemas.fields import LocalId
+from core.schemas.refs import Ref
 
 
 class ResourceCreate(Schema):
@@ -19,7 +20,7 @@ class ResourceUpdate(Schema):
 
 
 class DeprecateIn(Schema):
-    replaced_by: LocalId | None = None
+    replaced_by: Ref | None = Field(None, description='{"ref": local_id} in this project, or {"uri": …} anywhere else')
 
 
 class ResourceOut(Schema):
@@ -28,7 +29,7 @@ class ResourceOut(Schema):
     type: str
     status: str
     data: dict
-    replaced_by: str | None = None
+    replaced_by: Ref | None = None
     created_at: datetime
     updated_at: datetime
 

@@ -1,9 +1,18 @@
-"""SKOS concept model (stored fields only; derived properties per ADR-0011 are declared, not stored)."""
-from pydantic import BaseModel, ConfigDict, field_validator
+"""SKOS models: Concept (a Resource) and ConceptScheme (stored on the Project, ADR-0011).
 
-from core.schemas.fields import HttpUri, LangListMap, LangMap, LongLangMap, SafeText
+Stored fields only; derived properties are declared in the registry, not stored.
+"""
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from core.schemas.fields import HttpUri, LangListMap, LangMap, LongLangMap, Orcid, SafeText, ShortText
 from core.schemas.refs import Ref
 from core.schemas.registry import PropertyInfo, expand, rdf_field, registry
+
+
+def _one_language_at_least(value: dict[str, str], name: str) -> dict[str, str]:
+    if not any(v.strip() for v in value.values()):
+        raise ValueError(f"{name} needs a value in at least one language")
+    return value
 
 
 class Concept(BaseModel):
@@ -35,9 +44,7 @@ class Concept(BaseModel):
     @field_validator("prefLabel")
     @classmethod
     def label_in_one_language_at_least(cls, value: dict[str, str]) -> dict[str, str]:
-        if not any(v.strip() for v in value.values()):
-            raise ValueError("prefLabel needs a value in at least one language")
-        return value
+        return _one_language_at_least(value, "prefLabel")
 
 
 def _derived(name: str, curie: str, kind: str = "ref", multi: bool = True) -> PropertyInfo:
@@ -45,11 +52,45 @@ def _derived(name: str, curie: str, kind: str = "ref", multi: bool = True) -> Pr
                         visible=False, derived=True)
 
 
+class Agent(BaseModel):
+    """A creator, contributor or publisher: ORCID iD if known, always a display name (domain model § Project.metadata)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    orcid: Orcid | None = None
+    name: ShortText = Field(min_length=1)
+
+
+class ConceptScheme(BaseModel):
+    """The concept scheme of a vocabulary project. title/description/license are Project columns, the rest Project.metadata."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    title: LangMap = rdf_field("dcterms:title", group="dcterms", lang=True, visible=True, default=...)
+    description: LongLangMap | None = rdf_field("dcterms:description", group="dcterms", lang=True, visible=True)
+    license: HttpUri | None = rdf_field("dcterms:license", group="dcterms", kind="uri", visible=True)
+    creator: list[Agent] | None = rdf_field("dcterms:creator", group="dcterms", kind="agent", multi=True)
+    contributor: list[Agent] | None = rdf_field("dcterms:contributor", group="dcterms", kind="agent", multi=True)
+    publisher: list[Agent] | None = rdf_field("dcterms:publisher", group="dcterms", kind="agent", multi=True)
+    subject: list[HttpUri] | None = rdf_field("dcterms:subject", group="dcterms", kind="uri", multi=True)
+    seeAlso: list[HttpUri] | None = rdf_field("rdfs:seeAlso", group="rdfs", kind="uri", multi=True)
+    comment: LangListMap | None = rdf_field("rdfs:comment", group="rdfs", lang=True, multi=True)
+
+    @field_validator("title")
+    @classmethod
+    def title_in_one_language_at_least(cls, value: dict[str, str]) -> dict[str, str]:
+        return _one_language_at_least(value, "title")
+
+
 CONCEPT = expand("skos:Concept")
+CONCEPT_SCHEME = expand("skos:ConceptScheme")
 BROADER = expand("skos:broader")
 
 registry.register("skos:Concept", Concept, derived=[
     _derived("narrower", "skos:narrower"),
     _derived("inScheme", "skos:inScheme", multi=False),
     _derived("topConceptOf", "skos:topConceptOf", multi=False),
+])
+registry.register("skos:ConceptScheme", ConceptScheme, project_level=True, derived=[
+    _derived("hasTopConcept", "skos:hasTopConcept"),
 ])

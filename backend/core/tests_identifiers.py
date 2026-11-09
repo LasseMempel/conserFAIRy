@@ -70,11 +70,32 @@ class TestUriBuilder:
             assert UriBuilder().resource_uri(resource) == "https://b.org/voc/ABC234"
         assert Resource.objects.get(pk=resource.pk).local_id == "ABC234"
 
-    def test_uploaded_resources_keep_their_uri(self, db):
-        uploaded = Project.objects.create(slug="up", kind="vocabulary", origin="uploaded", title={"en": "u"})
-        resource = ResourceService(uploaded).create("skos:Concept", "https://x.org/c/1", {"prefLabel": {"de": "x"}})
-        assert UriBuilder("https://other.org/").project_namespace(uploaded) is None
-        assert UriBuilder("https://other.org/").resource_uri(resource) == "https://x.org/c/1"
+    def test_kept_uris_and_minted_ids_in_one_project(self, db):
+        """A continued vocabulary: imported concepts keep their URI, new ones use the stored namespace (ADR-0020)."""
+        own = Project.objects.create(slug="own", kind="vocabulary", origin="continued", title={"en": "o"},
+                                     namespace="https://x.org/c/")
+        service = ResourceService(own)
+        service.bulk_create([("skos:Concept", "https://x.org/c/1", {"prefLabel": {"de": "x"}})])
+        minted = service.create("skos:Concept", None, {"prefLabel": {"de": "y"}})
+        kept = Resource.objects.get(project=own, local_id="https://x.org/c/1")
+        uris = UriBuilder("https://other.org/")
+        assert uris.resource_uri(kept) == "https://x.org/c/1"
+        assert uris.resource_uri(minted) == "https://x.org/c/" + minted.local_id
+
+    def test_base_uri_change_affects_only_derived_namespaces(self, project):
+        stored = Project.objects.create(slug="ns", kind="vocabulary", title={"en": "n"}, namespace="https://own.org/v#")
+        assert UriBuilder("https://a.org/").project_namespace(stored) == "https://own.org/v#"
+        assert UriBuilder("https://a.org/").project_namespace(project) == "https://a.org/voc/"
+        assert UriBuilder("https://b.org/").project_namespace(project) == "https://b.org/voc/"
+
+    @pytest.mark.parametrize("namespace,uri,expected", [
+        (None, None, "https://a.org/voc"),
+        ("https://own.org/v#", None, "https://own.org/v"),
+        ("https://own.org/v/", "https://own.org/scheme", "https://own.org/scheme"),
+    ])
+    def test_project_uri(self, project, namespace, uri, expected):
+        project.namespace, project.uri = namespace, uri
+        assert UriBuilder("https://a.org/").project_uri(project) == expected
 
 
 class TestServiceRules:
@@ -94,10 +115,12 @@ class TestServiceRules:
         with pytest.raises(Conflict):
             service.create("skos:Concept", "ABC234", {"prefLabel": {"de": "y"}})
 
-    def test_uploaded_project_requires_local_id(self, db):
-        uploaded = Project.objects.create(slug="up", kind="vocabulary", origin="uploaded", title={"en": "u"})
-        with pytest.raises(Invalid, match="original URI"):
-            ResourceService(uploaded).create("skos:Concept", None, {"prefLabel": {"de": "x"}})
+    @pytest.mark.parametrize("origin", ["new", "continued", "reused"])
+    def test_api_create_mints_a_notation_in_every_editable_mode(self, db, origin):
+        project = Project.objects.create(slug=f"m-{origin}", kind="vocabulary", origin=origin, title={"en": "m"})
+        assert set(ResourceService(project).create("skos:Concept", None, {"prefLabel": {"de": "x"}}).local_id) <= STRICT
+        with pytest.raises(Invalid):
+            ResourceService(project).create("skos:Concept", "https://x.org/c/2", {"prefLabel": {"de": "x"}})
 
 
 class TestApi:

@@ -40,18 +40,34 @@ class NotationGenerator:
         raise Invalid("Invalid notation.", [f"notation: {notation!r} must be {rule}"])
 
 
+def is_absolute_uri(value: str) -> bool:
+    """Kept original URIs are stored as the full URI in `local_id` (ADR-0020); minted ids are notations."""
+    return value.startswith(("http://", "https://", "urn:"))
+
+
 class UriBuilder:
+    """URIs per resource, never per project mode (ADR-0020)."""
+
     def __init__(self, base_uri: str | None = None):
         self.base_uri = base_uri or settings.BASE_URI
 
-    def project_namespace(self, project: Project) -> str | None:
-        if project.origin == Project.Origin.UPLOADED:
-            return None
+    def conserfairy_namespace(self, project: Project) -> str:
         return f"{self.base_uri}{project.slug}/"
 
+    def project_namespace(self, project: Project) -> str:
+        """The stored own/original namespace, else the conserFAIRy namespace."""
+        return project.namespace or self.conserfairy_namespace(project)
+
+    def project_uri(self, project: Project) -> str:
+        """The kept scheme/ontology URI, else the namespace without its trailing `/` or `#`."""
+        if project.uri:
+            return project.uri
+        namespace = self.project_namespace(project)
+        return namespace[:-1] if namespace.endswith(("/", "#")) else namespace
+
     def resource_uri(self, resource: Resource) -> str | None:
-        """Uploaded/imported resources keep their original URI; native ones live in the project namespace."""
         if resource.local_id is None:
             return None
-        namespace = self.project_namespace(resource.project)
-        return resource.local_id if namespace is None else namespace + resource.local_id
+        if is_absolute_uri(resource.local_id):
+            return resource.local_id
+        return self.project_namespace(resource.project) + resource.local_id

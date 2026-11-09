@@ -1,12 +1,16 @@
 """Project and membership use cases (WP-010). Authorization via ProjectPermissions only."""
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 
-from core.models import Membership, Project
+from core.models import Membership, Project, Resource
 from core.permissions import ProjectPermissions
 from core.services.errors import Conflict, Forbidden, NotFound
 from core.services.users import UserDirectory
 
 Role = Membership.Role
+URI_FIELDS = ("namespace", "uri")
+# Minted local ids are notations; kept original URIs start with a scheme (identifiers.is_absolute_uri).
+KEPT_URI = Q(local_id__startswith="http://") | Q(local_id__startswith="https://") | Q(local_id__startswith="urn:")
 
 
 class ProjectService:
@@ -32,8 +36,24 @@ class ProjectService:
         projects = ProjectPermissions.visible_projects(self.user)
         return projects.filter(kind=kind) if kind else projects
 
+    @staticmethod
+    def _clear_empty_uris(data: dict) -> dict:
+        """"" in namespace/uri means "not stored" (the derived conserFAIRy value applies)."""
+        return {**data, **{f: None for f in URI_FIELDS if f in data and not data[f]}}
+
+    @staticmethod
+    def _check_uri_change(project: Project, changes: dict) -> None:
+        """Q24: namespace and uri change only until the first release; the namespace also not once minted URIs exist."""
+        changed = [f for f in URI_FIELDS if f in changes and changes[f] != getattr(project, f)]
+        if changed and project.status == Project.Status.RELEASED:
+            raise Conflict("The namespace and project URI cannot change after the first release.")
+        minted = Resource.objects.filter(project=project, local_id__isnull=False).exclude(KEPT_URI)
+        if "namespace" in changed and minted.exists():
+            raise Conflict("The namespace cannot change once the project has resources with minted URIs.")
+
     @transaction.atomic
     def create(self, data: dict) -> Project:
+        data = self._clear_empty_uris(data)
         try:
             with transaction.atomic():
                 project = Project.objects.create(**data)
@@ -46,6 +66,8 @@ class ProjectService:
     def update(self, slug: str, changes: dict) -> Project:
         project, perms = self.get(slug)
         self.require(perms.can_manage())
+        changes = self._clear_empty_uris(changes)
+        self._check_uri_change(project, changes)
         new_slug = changes.get("slug")
         if new_slug and new_slug != project.slug:
             if project.status == Project.Status.RELEASED:

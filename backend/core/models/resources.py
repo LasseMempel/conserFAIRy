@@ -15,7 +15,8 @@ class Resource(models.Model):
     local_id = models.TextField(null=True, blank=True)
     data = models.JSONField(default=dict)
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.ACTIVE)
-    replaced_by = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    # {"ref": local_id} | {"uri": absolute URI}; mirrored as a dcterms:isReplacedBy ResourceLink (ADR-0020).
+    replaced_by = models.JSONField(null=True, blank=True)
     issues = models.JSONField(default=list, blank=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"

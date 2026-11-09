@@ -27,6 +27,8 @@ import type {
   GetProjectResponses,
   GetResourceData,
   GetResourceResponses,
+  GetSchemeData,
+  GetSchemeResponses,
   HealthData,
   HealthResponses,
   ListMembersData,
@@ -45,6 +47,8 @@ import type {
   UpdateProjectResponses,
   UpdateResourceData,
   UpdateResourceResponses,
+  UpdateSchemeData,
+  UpdateSchemeResponses,
 } from "./types.gen"
 
 export type Options<
@@ -377,6 +381,39 @@ export const deprecateResource = <ThrowOnError extends boolean = false>(
       },
     ],
     url: "/api/projects/{slug}/resources/item/deprecate",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  })
+
+/**
+ * Get Scheme
+ */
+export const getScheme = <ThrowOnError extends boolean = false>(
+  options: Options<GetSchemeData, ThrowOnError>
+): RequestResult<GetSchemeResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<GetSchemeResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/scheme",
+    ...options,
+  })
+
+/**
+ * Update Scheme
+ */
+export const updateScheme = <ThrowOnError extends boolean = false>(
+  options: Options<UpdateSchemeData, ThrowOnError>
+): RequestResult<UpdateSchemeResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).put<UpdateSchemeResponses, unknown, ThrowOnError>({
+    security: [
+      {
+        in: "cookie",
+        name: "sessionid",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/projects/{slug}/scheme",
     ...options,
     headers: {
       "Content-Type": "application/json",

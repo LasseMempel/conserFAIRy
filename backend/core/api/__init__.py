@@ -5,6 +5,7 @@ from ninja.operation import Operation
 from core.api.projects import router as projects_router
 from core.api.resources import registry_router
 from core.api.resources import router as resources_router
+from core.api.schemes import router as schemes_router
 from core.schemas.system import HealthOut
 from core.services.errors import ServiceError
 
@@ -17,6 +18,7 @@ class ConserFairyAPI(NinjaAPI):
 api = ConserFairyAPI(title="conserFAIRy API")
 api.add_router("/projects", projects_router)
 api.add_router("/projects", resources_router)
+api.add_router("/projects", schemes_router)
 api.add_router("/registry", registry_router)
 
 

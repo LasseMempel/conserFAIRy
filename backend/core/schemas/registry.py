@@ -28,7 +28,8 @@ def rdf_field(curie: str, *, group: str, kind: str = "literal", lang: bool = Fal
               visible: bool = False, default: Any = None) -> Any:
     """Declare a model field together with its RDF/registry metadata.
 
-    kind: "literal" | "uri" (web link) | "ref" (link to another resource, tracked in ResourceLink).
+    kind: "literal" | "uri" (web link) | "ref" (link to another resource, tracked in ResourceLink)
+          | "agent" (`{orcid?, name}`, ADR-0011).
     """
     meta = {"iri": expand(curie), "group": group, "kind": kind, "lang": lang, "multi": multi, "visible": visible}
     return Field(default=default, json_schema_extra={"rdf": meta})
@@ -55,10 +56,21 @@ class PropertyRegistry:
     def __init__(self) -> None:
         self._models: dict[str, type[BaseModel]] = {}
         self._derived: dict[str, list[PropertyInfo]] = {}
+        self._project_level: set[str] = set()
 
-    def register(self, type_curie: str, model: type[BaseModel], derived: list[PropertyInfo] = ()) -> None:
+    def register(self, type_curie: str, model: type[BaseModel], derived: list[PropertyInfo] = (),
+                 project_level: bool = False) -> None:
+        """project_level: the data is stored on the Project row (ConceptScheme, ADR-0011), never as a Resource."""
         self._models[expand(type_curie)] = model
         self._derived[expand(type_curie)] = list(derived)
+        if project_level:
+            self._project_level.add(expand(type_curie))
+
+    def resource_model_for(self, type_iri: str) -> type[BaseModel]:
+        """Like model_for, but only for types stored as Resource rows."""
+        if expand(type_iri) in self._project_level:
+            raise KeyError(f"{type_iri!r} is stored on the project, not as a resource")
+        return self.model_for(type_iri)
 
     def model_for(self, type_iri: str) -> type[BaseModel]:
         try:

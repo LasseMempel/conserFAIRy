@@ -59,6 +59,26 @@ export type ProjectOut = {
    */
   license: string
   /**
+   * Namespace
+   *
+   * Stored own/original namespace; null = conserFAIRy namespace
+   */
+  namespace: string | null
+  /**
+   * Uri
+   *
+   * Stored project URI; null = derived
+   */
+  uri: string | null
+  /**
+   * Effective Namespace
+   */
+  effective_namespace: string
+  /**
+   * Effective Uri
+   */
+  effective_uri: string
+  /**
    * Role
    */
   role?: "owner" | "editor" | "contributor" | "viewer" | null
@@ -108,6 +128,14 @@ export type ProjectCreate = {
    * License
    */
   license?: string | ""
+  /**
+   * Namespace
+   */
+  namespace?: string | "" | null
+  /**
+   * Uri
+   */
+  uri?: string | "" | null
 }
 
 /**
@@ -142,6 +170,18 @@ export type ProjectUpdate = {
    * License
    */
   license?: string | "" | null
+  /**
+   * Namespace
+   *
+   * Owner only, until the first release
+   */
+  namespace?: string | "" | null
+  /**
+   * Uri
+   *
+   * Owner only, until the first release
+   */
+  uri?: string | "" | null
 }
 
 /**
@@ -215,6 +255,22 @@ export type PagedResourceOut = {
 }
 
 /**
+ * Ref
+ *
+ * `{"ref": local_id}` (same project) or `{"uri": absolute URI}` (anything else).
+ */
+export type Ref = {
+  /**
+   * Ref
+   */
+  ref?: string | null
+  /**
+   * Uri
+   */
+  uri?: string | null
+}
+
+/**
  * ResourceOut
  */
 export type ResourceOut = {
@@ -240,10 +296,7 @@ export type ResourceOut = {
   data: {
     [key: string]: unknown
   }
-  /**
-   * Replaced By
-   */
-  replaced_by?: string | null
+  replaced_by?: Ref | null
   /**
    * Created At
    */
@@ -317,9 +370,75 @@ export type ResourceUpdate = {
  */
 export type DeprecateIn = {
   /**
-   * Replaced By
+   * {"ref": local_id} in this project, or {"uri": …} anywhere else
    */
-  replaced_by?: string | null
+  replaced_by?: Ref | null
+}
+
+/**
+ * Agent
+ *
+ * A creator, contributor or publisher: ORCID iD if known, always a display name (domain model § Project.metadata).
+ */
+export type Agent = {
+  /**
+   * Orcid
+   */
+  orcid?: string | null
+  /**
+   * Name
+   */
+  name: string
+}
+
+/**
+ * ConceptScheme
+ *
+ * The concept scheme of a vocabulary project. title/description/license are Project columns, the rest Project.metadata.
+ */
+export type ConceptScheme = {
+  /**
+   * Title
+   */
+  title: {
+    [key: string]: string
+  }
+  /**
+   * Description
+   */
+  description?: {
+    [key: string]: string
+  } | null
+  /**
+   * License
+   */
+  license?: string | null
+  /**
+   * Creator
+   */
+  creator?: Array<Agent> | null
+  /**
+   * Contributor
+   */
+  contributor?: Array<Agent> | null
+  /**
+   * Publisher
+   */
+  publisher?: Array<Agent> | null
+  /**
+   * Subject
+   */
+  subject?: Array<string> | null
+  /**
+   * Seealso
+   */
+  seeAlso?: Array<string> | null
+  /**
+   * Comment
+   */
+  comment?: {
+    [key: string]: Array<string>
+  } | null
 }
 
 /**
@@ -784,6 +903,49 @@ export type DeprecateResourceResponses = {
 
 export type DeprecateResourceResponse =
   DeprecateResourceResponses[keyof DeprecateResourceResponses]
+
+export type GetSchemeData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/scheme"
+}
+
+export type GetSchemeResponses = {
+  /**
+   * OK
+   */
+  200: ConceptScheme
+}
+
+export type GetSchemeResponse = GetSchemeResponses[keyof GetSchemeResponses]
+
+export type UpdateSchemeData = {
+  body: ConceptScheme
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/scheme"
+}
+
+export type UpdateSchemeResponses = {
+  /**
+   * OK
+   */
+  200: ConceptScheme
+}
+
+export type UpdateSchemeResponse =
+  UpdateSchemeResponses[keyof UpdateSchemeResponses]
 
 export type RegistryPropertiesData = {
   body?: never

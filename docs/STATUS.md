@@ -9,9 +9,15 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
 - Resources: `Resource`/`ResourceLink` models; `schemas/skos.py` (`Concept`), `schemas/registry.py` (`PropertyRegistry`, CURIE helpers),
   `services/resources.py` (`ResourceService` incl. `bulk_create`), `services/links.py` (`LinkBuilder`), `services/graph.py` (`GraphService`).
   Native internal links keep `target_uri` empty (URI derived, ADR-0015). Identifiers: `services/identifiers.py` (`NotationGenerator`,
-  `UriBuilder`, setting `BASE_URI`); native concepts get generated or validated notations as `local_id`; API responses carry a computed `uri`. Throwaway spike command `import_ttl_spike` (replaced in WP-014). Spike: `docs/spikes/wp-011.md`.
+  `UriBuilder`, setting `BASE_URI`): API creates mint notations in every mode; importers may keep full-URI local ids. URIs per resource
+  (absolute `local_id` as is, else `Project.namespace` or `BASE_URI + slug + "/"`); responses carry a computed `uri`.
+- Projects: `origin` = mode `new`/`frozen`/`continued`/`reused` (ADR-0020), optional stored `namespace`/`uri` (owner, until the first
+  release; namespace locked once minted resources exist), `effective_namespace`/`effective_uri` in `ProjectOut`.
+- Concept scheme: `ConceptScheme` model in `schemas/skos.py` (registry type, project-level, never a `Resource`), `services/schemes.py`
+  (`ConceptSchemeService`: get/update, `in_scheme`, `top_concepts`), `GET/PUT /api/projects/{slug}/scheme` (vocabularies; PUT owner, not frozen).
+- Deprecation: `Resource.replaced_by` = `{"ref"}`|`{"uri"}`, mirrored as `dcterms:isReplacedBy` link (delete of a replacement → 409). Throwaway spike command `import_ttl_spike` (replaced in WP-014). Spike: `docs/spikes/wp-011.md`.
 - API (`core/api/__init__.py`, operation ids = view function names for the generated client): `GET /api/health`; `/api/registry/{type}`; `/api/projects/{slug}/resources` (list `?type&parent&q`, paginated; `/tree` with ETag;
-  `/item?local_id=` get/put/delete; `/item/deprecate`); `/api/projects` (list `?kind=`, create, detail, update, delete) and `/api/projects/{slug}/members[/{orcid}]`.
+  `/item?local_id=` get/put/delete; `/item/deprecate` with `replaced_by` reference); `/{slug}/scheme`; `/api/projects` (list `?kind=`, create, detail, update, delete) and `/api/projects/{slug}/members[/{orcid}]`.
   Writes need a session + CSRF; private projects answer 404 to non-members. ORCID iDs come from allauth `SocialAccount` (no custom user model, Q22).
 - Database: PostgreSQL 17 only (`DATABASE_URL`; local via `make db`). Static files via WhiteNoise. Tests: `core/tests.py`, `core/tests_e2e_orcid.py`; `ruff` configured; `uv lock --check` clean.
 - Installed, unused: `rdflib` (for importers), `pyoxigraph`.

@@ -51,7 +51,7 @@ def test_write_matrix(seeded, actor, visibility, method, url, body, success):
 def test_round_trip_from_turtle_via_api(world):
     users, projects = world
     items = concepts_from_graph(Graph().parse("core/fixtures_test/mini.ttl"), [])
-    projects["public"].origin = "uploaded"
+    projects["public"].origin = "frozen"
     projects["public"].save()
     ResourceService(projects["public"]).bulk_create(items)
     client = client_for("anonymous", users)

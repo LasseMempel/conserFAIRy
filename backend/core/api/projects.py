@@ -14,6 +14,7 @@ from core.schemas.projects import (
     ProjectUpdate,
     RoleIn,
 )
+from core.services.identifiers import UriBuilder
 from core.services.projects import MembershipService, ProjectService
 
 # Unsafe methods require a session and a valid CSRF token; reads are open (permissions decide).
@@ -21,9 +22,14 @@ session = SessionAuth()
 router = Router(tags=["projects"])
 
 
+COMPUTED = {"role", "effective_namespace", "effective_uri"}
+
+
 def _out(project: Project, role: str | None) -> dict:
-    data = {field: getattr(project, field) for field in ProjectOut.model_fields if field != "role"}
-    return {**data, "role": role}
+    data = {field: getattr(project, field) for field in ProjectOut.model_fields if field not in COMPUTED}
+    uris = UriBuilder()
+    return {**data, "role": role, "effective_namespace": uris.project_namespace(project),
+            "effective_uri": uris.project_uri(project)}
 
 
 def _member_out(service: MembershipService, slug: str, orcid: str) -> dict:

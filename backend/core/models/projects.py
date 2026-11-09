@@ -15,8 +15,11 @@ class Project(models.Model):
         DOCUMENTATION = "documentation"
 
     class Origin(models.TextChoices):
-        NATIVE = "native"
-        UPLOADED = "uploaded"
+        """Mode of the project, fixed at creation (ADR-0020)."""
+        NEW = "new"
+        FROZEN = "frozen"
+        CONTINUED = "continued"
+        REUSED = "reused"
 
     class Visibility(models.TextChoices):
         PRIVATE = "private"
@@ -29,7 +32,11 @@ class Project(models.Model):
 
     slug = models.CharField(max_length=40, unique=True)
     kind = models.CharField(max_length=20, choices=Kind.choices)
-    origin = models.CharField(max_length=20, choices=Origin.choices, default=Origin.NATIVE)
+    origin = models.CharField(max_length=20, choices=Origin.choices, default=Origin.NEW)
+    # Own or original base URI; None = conserFAIRy namespace (derived, UriBuilder).
+    namespace = models.TextField(null=True, blank=True)
+    # Kept concept scheme / ontology URI; None = derived from the namespace.
+    uri = models.TextField(null=True, blank=True)
     title = models.JSONField(default=dict)
     description = models.JSONField(default=dict, blank=True)
     visibility = models.CharField(max_length=10, choices=Visibility.choices, default=Visibility.PRIVATE)

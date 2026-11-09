@@ -2,14 +2,12 @@
 from collections.abc import Callable
 
 from core.models import Project, Resource, ResourceLink
-from core.schemas.registry import registry
+from core.schemas.registry import expand, registry
 from core.schemas.skos import BROADER
+from core.services.identifiers import is_absolute_uri
 
 Resolver = Callable[[str], Resource | None]
-
-
-def is_absolute_uri(value: str) -> bool:
-    return value.startswith(("http://", "https://", "urn:"))
+IS_REPLACED_BY = expand("dcterms:isReplacedBy")
 
 
 class LinkBuilder:
@@ -26,18 +24,24 @@ class LinkBuilder:
         matches = list(Resource.objects.filter(local_id=uri).exclude(project=self.project)[:2])
         return matches[0] if len(matches) == 1 else None
 
-    def build(self, source: Resource, data: dict) -> tuple[list[ResourceLink], list[str]]:
-        links, errors = [], []
+    @staticmethod
+    def _values(source: Resource, data: dict):
+        """(name, property IRI, reference) for every reference of the resource, incl. its replacement."""
+        if source.replaced_by:
+            yield "replaced_by", IS_REPLACED_BY, source.replaced_by
         for prop in registry.ref_properties(source.type):
             values = data.get(prop.name)
-            if values is None:
-                continue
-            for value in values if isinstance(values, list) else [values]:
-                link, error = self._link(source, prop.name, prop.iri, value)
-                if error:
-                    errors.append(error)
-                else:
-                    links.append(link)
+            for value in values if isinstance(values, list) else [values] if values is not None else []:
+                yield prop.name, prop.iri, value
+
+    def build(self, source: Resource, data: dict) -> tuple[list[ResourceLink], list[str]]:
+        links, errors = [], []
+        for name, iri, value in self._values(source, data):
+            link, error = self._link(source, name, iri, value)
+            if error:
+                errors.append(error)
+            else:
+                links.append(link)
         return links, errors
 
     def _link(self, source: Resource, name: str, iri: str, value: dict) -> tuple[ResourceLink | None, str | None]:

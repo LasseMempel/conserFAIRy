@@ -11,7 +11,7 @@ from core.schemas.registry import expand, registry
 from core.schemas.skos import BROADER
 from core.services.errors import Conflict, Invalid, NotFound
 from core.services.graph import GraphService
-from core.services.identifiers import NotationGenerator
+from core.services.identifiers import NotationGenerator, is_absolute_uri
 from core.services.links import LinkBuilder
 
 
@@ -37,7 +37,7 @@ class ResourceService:
     @staticmethod
     def validate(type_iri: str, data: dict) -> dict:
         try:
-            model = registry.model_for(type_iri)
+            model = registry.resource_model_for(type_iri)
         except KeyError as exc:
             raise Invalid(str(exc.args[0])) from None
         try:
@@ -68,11 +68,8 @@ class ResourceService:
 
     # --- writes ------------------------------------------------------------
     def _local_id(self, local_id: str | None, clean: dict) -> str:
-        """Native: generated or validated notation (= local id, not stored in data). Uploaded: the original URI."""
-        if self.project.origin == Project.Origin.UPLOADED:
-            if not local_id:
-                raise Invalid("Uploaded projects need the original URI as local_id.")
-            return local_id
+        """API creates mint a notation (= local id, not stored in data) in every mode (ADR-0020).
+        Kept original URIs as local ids come only from importers (bulk_create)."""
         notation = clean.pop("notation", None)
         if local_id and notation and notation != local_id:
             raise Invalid("Invalid notation.", ["notation: must equal local_id (it is derived from it)"])
@@ -98,9 +95,8 @@ class ResourceService:
         if new_local_id is not None and new_local_id != local_id:
             raise Conflict("local_id is fixed once the resource exists.")
         clean = self.validate(resource.type, data)
-        if self.project.origin != Project.Origin.UPLOADED:
-            if clean.pop("notation", local_id) != local_id:
-                raise Conflict("The notation is fixed once the resource exists.")
+        if not is_absolute_uri(local_id) and clean.pop("notation", local_id) != local_id:
+            raise Conflict("The notation is fixed once the resource exists.")
         self._write_links(resource, clean)
         resource.data = clean
         resource.save(update_fields=["data", "updated_at"])
@@ -108,10 +104,14 @@ class ResourceService:
         return resource
 
     @transaction.atomic
-    def deprecate(self, local_id: str, replaced_by: str | None = None) -> Resource:
+    def deprecate(self, local_id: str, replaced_by: dict | None = None) -> Resource:
+        """replaced_by: `{"ref": local_id}` (this project) or `{"uri": …}`; mirrored as dcterms:isReplacedBy (ADR-0020)."""
         resource = self.get(local_id)
+        if replaced_by and replaced_by.get("ref") == local_id:
+            raise Invalid("Invalid replacement.", ["replaced_by: a resource cannot replace itself"])
         resource.status = Resource.Status.DEPRECATED
-        resource.replaced_by = self.get(replaced_by) if replaced_by else None
+        resource.replaced_by = replaced_by or None
+        self._write_links(resource, resource.data)
         resource.save(update_fields=["status", "replaced_by", "updated_at"])
         self._bump_revision()
         return resource
@@ -134,13 +134,14 @@ class ResourceService:
                 cleaned.append((expand(type_iri), local_id, self.validate(type_iri, data)))
             except Invalid as exc:
                 errors += [f"{local_id}: {e}" for e in exc.errors or [exc.message]]
-        if self.project.origin != Project.Origin.UPLOADED:
-            for _, lid, data in cleaned:
-                data.pop("notation", None)
-                try:
-                    NotationGenerator.validate(lid, allow_legacy=True)
-                except Invalid as exc:
-                    errors += exc.errors
+        for _, lid, data in cleaned:
+            if is_absolute_uri(lid):  # kept original URI (frozen/continued imports)
+                continue
+            data.pop("notation", None)
+            try:
+                NotationGenerator.validate(lid, allow_legacy=True)
+            except Invalid as exc:
+                errors += exc.errors
         ids = [lid for _, lid, _ in cleaned]
         if len(set(ids)) != len(ids) or Resource.objects.filter(project=self.project, local_id__in=ids).exists():
             errors.append("duplicate local ids in the batch or in the project")

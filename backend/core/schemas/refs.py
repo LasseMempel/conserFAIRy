@@ -1,5 +1,5 @@
 """References between resources (docs/domain-model.md § Resource data format)."""
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, model_serializer, model_validator
 
 from core.schemas.fields import HttpUri, LocalId
 
@@ -17,3 +17,8 @@ class Ref(BaseModel):
         if (self.ref is None) == (self.uri is None):
             raise ValueError('a reference needs exactly one of "ref" or "uri"')
         return self
+
+    @model_serializer(mode="wrap")
+    def only_the_set_key(self, handler):
+        """Serialized as stored: `{"ref": …}` or `{"uri": …}`, never with a null partner."""
+        return {k: v for k, v in handler(self).items() if v is not None}

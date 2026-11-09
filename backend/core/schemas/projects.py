@@ -3,10 +3,11 @@ import re
 from datetime import datetime
 from typing import Annotated, Literal
 
+from django.conf import settings
 from pydantic import AfterValidator, Field
 from ninja import Schema
 
-from core.schemas.fields import HttpUri, LangMap, LangTag, LongLangMap
+from core.schemas.fields import HttpUri, LangMap, LangTag, LongLangMap, Orcid
 
 SLUG_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 # Path segments the app or the URI scheme already uses (ADR-0002); never valid as a project slug.
@@ -14,7 +15,6 @@ RESERVED_SLUGS = frozenset({
     "accounts", "admin", "api", "assets", "auth", "comments", "id", "new", "p", "projects",
     "settings", "static", "terms", "_allauth",
 })
-ORCID_PATTERN = r"^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$"
 
 Kind = Literal["vocabulary", "ontology", "profile", "documentation"]
 Visibility = Literal["private", "public"]
@@ -30,7 +30,24 @@ def _check_slug(value: str) -> str:
 
 
 Slug = Annotated[str, AfterValidator(_check_slug)]
-Orcid = Annotated[str, Field(pattern=ORCID_PATTERN)]
+
+
+def _not_platform_uri(value: str) -> str:
+    """The conserFAIRy namespace is derived from the slug, never stored; storing it would let a project claim another one's URIs."""
+    if value.startswith(settings.BASE_URI):
+        raise ValueError("URIs under the conserFAIRy base URI are derived from the slug; leave the field empty")
+    return value
+
+
+def _check_namespace(value: str) -> str:
+    if not value.endswith(("/", "#")):
+        raise ValueError("a namespace must end with '/' or '#'")
+    return value
+
+
+# Own or original URIs (ADR-0020). "" clears the stored value (back to the derived conserFAIRy URI).
+ProjectUri = Annotated[HttpUri, AfterValidator(_not_platform_uri)]
+Namespace = Annotated[ProjectUri, AfterValidator(_check_namespace)]
 
 
 class ProjectCreate(Schema):
@@ -41,6 +58,8 @@ class ProjectCreate(Schema):
     visibility: Visibility = "private"
     languages: list[LangTag] = Field(default=["de", "en"], min_length=1, max_length=20)
     license: HttpUri | Literal[""] = ""
+    namespace: Namespace | Literal[""] | None = None
+    uri: ProjectUri | Literal[""] | None = None
 
 
 class ProjectUpdate(Schema):
@@ -50,6 +69,8 @@ class ProjectUpdate(Schema):
     visibility: Visibility | None = None
     languages: list[LangTag] | None = Field(default=None, min_length=1, max_length=20)
     license: HttpUri | Literal[""] | None = None
+    namespace: Namespace | Literal[""] | None = Field(None, description="Owner only, until the first release")
+    uri: ProjectUri | Literal[""] | None = Field(None, description="Owner only, until the first release")
 
 
 class ProjectOut(Schema):
@@ -62,6 +83,10 @@ class ProjectOut(Schema):
     status: str
     languages: list[str]
     license: str
+    namespace: str | None = Field(description="Stored own/original namespace; null = conserFAIRy namespace")
+    uri: str | None = Field(description="Stored project URI; null = derived")
+    effective_namespace: str
+    effective_uri: str
     role: Role | None = None
     created_at: datetime
     updated_at: datetime

@@ -5,6 +5,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-027: project modes, namespaces, concept scheme model, replacement references (2026-11-09)
+- `Project.origin` = `new`/`frozen`/`continued`/`reused` (migration `native`→`new`, `uploaded`→`frozen`); `Project.namespace`/`uri`
+  (`HttpUri`, namespace ends with `/` or `#`, never under `BASE_URI`); writable on create and by the owner on update until the first release,
+  namespace refused once minted resources exist (Q24). `ProjectOut` adds stored and effective namespace/URI.
+- `UriBuilder` builds per resource (absolute `local_id` as is, else namespace + `local_id`) and gives `project_uri`; `ResourceService`
+  mints notations for API creates in every mode, `bulk_create` accepts full-URI local ids in any mode.
+- `ConceptScheme` Pydantic model (title, description, license, creator/contributor/publisher as `{orcid?, name}`, subject, seeAlso, comment;
+  `hasTopConcept` derived), registered as project-level type (not creatable as a resource); `ConceptSchemeService`; `GET/PUT …/scheme`.
+- `Resource.replaced_by` is a `{"ref"}`|`{"uri"}` reference mirrored as `dcterms:isReplacedBy` link (migration converts FKs and adds links);
+  deprecate API takes the reference. `GraphService.roots` for top concepts. `Orcid` type moved to `schemas/fields.py`. Q26 (subject type) to verify.
+
 ### WP-003: generated API client, i18n, frontend conventions (2026-11-09)
 - Generated TypeScript client for the app API (`@hey-api/openapi-ts` 0.99.0, dev dependency, pinned exactly: 0.x has breaking minors) with
   fetch client, SDK and TanStack Query options in `frontend/src/api/app/`, from the committed spec `frontend/openapi/app.json`

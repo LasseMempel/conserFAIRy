@@ -788,6 +788,83 @@
         ]
       }
     },
+    "/api/projects/{slug}/scheme": {
+      "get": {
+        "operationId": "get_scheme",
+        "summary": "Get Scheme",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConceptScheme"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "schemes"
+        ]
+      },
+      "put": {
+        "operationId": "update_scheme",
+        "summary": "Update Scheme",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConceptScheme"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "schemes"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConceptScheme"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
     "/api/registry/{type}": {
       "get": {
         "operationId": "registry_properties",
@@ -888,6 +965,38 @@
             "title": "License",
             "type": "string"
           },
+          "namespace": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Stored own/original namespace; null = conserFAIRy namespace",
+            "title": "Namespace"
+          },
+          "uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Stored project URI; null = derived",
+            "title": "Uri"
+          },
+          "effective_namespace": {
+            "title": "Effective Namespace",
+            "type": "string"
+          },
+          "effective_uri": {
+            "title": "Effective Uri",
+            "type": "string"
+          },
           "role": {
             "anyOf": [
               {
@@ -926,6 +1035,10 @@
           "status",
           "languages",
           "license",
+          "namespace",
+          "uri",
+          "effective_namespace",
+          "effective_uri",
           "created_at",
           "updated_at"
         ],
@@ -1001,6 +1114,38 @@
             ],
             "default": "",
             "title": "License"
+          },
+          "namespace": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "const": "",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Namespace"
+          },
+          "uri": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "const": "",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uri"
           }
         },
         "required": [
@@ -1100,6 +1245,40 @@
               }
             ],
             "title": "License"
+          },
+          "namespace": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "const": "",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Owner only, until the first release",
+            "title": "Namespace"
+          },
+          "uri": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "const": "",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Owner only, until the first release",
+            "title": "Uri"
           }
         },
         "title": "ProjectUpdate",
@@ -1224,6 +1403,40 @@
         "title": "PagedResourceOut",
         "type": "object"
       },
+      "Ref": {
+        "additionalProperties": false,
+        "description": "`{\"ref\": local_id}` (same project) or `{\"uri\": absolute URI}` (anything else).",
+        "properties": {
+          "ref": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "^\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref"
+          },
+          "uri": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uri"
+          }
+        },
+        "title": "Ref",
+        "type": "object"
+      },
       "ResourceOut": {
         "properties": {
           "local_id": {
@@ -1264,13 +1477,12 @@
           "replaced_by": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/Ref"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Replaced By"
+            ]
           },
           "created_at": {
             "format": "date-time",
@@ -1404,19 +1616,253 @@
           "replaced_by": {
             "anyOf": [
               {
-                "maxLength": 2000,
-                "minLength": 1,
-                "pattern": "^\\S+$",
+                "$ref": "#/components/schemas/Ref"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "{\"ref\": local_id} in this project, or {\"uri\": …} anywhere else"
+          }
+        },
+        "title": "DeprecateIn",
+        "type": "object"
+      },
+      "Agent": {
+        "additionalProperties": false,
+        "description": "A creator, contributor or publisher: ORCID iD if known, always a display name (domain model § Project.metadata).",
+        "properties": {
+          "orcid": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$",
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Replaced By"
+            "title": "Orcid"
+          },
+          "name": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
           }
         },
-        "title": "DeprecateIn",
+        "required": [
+          "name"
+        ],
+        "title": "Agent",
+        "type": "object"
+      },
+      "ConceptScheme": {
+        "additionalProperties": false,
+        "description": "The concept scheme of a vocabulary project. title/description/license are Project columns, the rest Project.metadata.",
+        "properties": {
+          "title": {
+            "additionalProperties": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "rdf": {
+              "group": "dcterms",
+              "iri": "http://purl.org/dc/terms/title",
+              "kind": "literal",
+              "lang": true,
+              "multi": false,
+              "visible": true
+            },
+            "title": "Title",
+            "type": "object"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "maxLength": 10000,
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "rdf": {
+              "group": "dcterms",
+              "iri": "http://purl.org/dc/terms/description",
+              "kind": "literal",
+              "lang": true,
+              "multi": false,
+              "visible": true
+            },
+            "title": "Description"
+          },
+          "license": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "rdf": {
+              "group": "dcterms",
+              "iri": "http://purl.org/dc/terms/license",
+              "kind": "uri",
+              "lang": false,
+              "multi": false,
+              "visible": true
+            },
+            "title": "License"
+          },
+          "creator": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Agent"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "rdf": {
+              "group": "dcterms",
+              "iri": "http://purl.org/dc/terms/creator",
+              "kind": "agent",
+              "lang": false,
+              "multi": true,
+              "visible": false
+            },
+            "title": "Creator"
+          },
+          "contributor": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Agent"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "rdf": {
+              "group": "dcterms",
+              "iri": "http://purl.org/dc/terms/contributor",
+              "kind": "agent",
+              "lang": false,
+              "multi": true,
+              "visible": false
+            },
+            "title": "Contributor"
+          },
+          "publisher": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Agent"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "rdf": {
+              "group": "dcterms",
+              "iri": "http://purl.org/dc/terms/publisher",
+              "kind": "agent",
+              "lang": false,
+              "multi": true,
+              "visible": false
+            },
+            "title": "Publisher"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 2000,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "rdf": {
+              "group": "dcterms",
+              "iri": "http://purl.org/dc/terms/subject",
+              "kind": "uri",
+              "lang": false,
+              "multi": true,
+              "visible": false
+            },
+            "title": "Subject"
+          },
+          "seeAlso": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 2000,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "rdf": {
+              "group": "rdfs",
+              "iri": "http://www.w3.org/2000/01/rdf-schema#seeAlso",
+              "kind": "uri",
+              "lang": false,
+              "multi": true,
+              "visible": false
+            },
+            "title": "Seealso"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "maxLength": 10000,
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "rdf": {
+              "group": "rdfs",
+              "iri": "http://www.w3.org/2000/01/rdf-schema#comment",
+              "kind": "literal",
+              "lang": true,
+              "multi": true,
+              "visible": false
+            },
+            "title": "Comment"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "ConceptScheme",
         "type": "object"
       },
       "PropertyOut": {

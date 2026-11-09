@@ -69,7 +69,7 @@ class Command(BaseCommand):
     def handle(self, slug, file=None, **options):
         synthetic_count = options["synthetic"]
         project, _ = Project.objects.get_or_create(
-            slug=slug, defaults={"kind": "vocabulary", "origin": "uploaded", "title": {"en": slug}, "visibility": "public"}
+            slug=slug, defaults={"kind": "vocabulary", "origin": "frozen", "title": {"en": slug}, "visibility": "public"}
         )
         project.resources.all().delete()
         start = time.perf_counter()

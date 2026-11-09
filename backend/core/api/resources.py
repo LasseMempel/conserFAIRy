@@ -39,7 +39,7 @@ def _out(resource: Resource) -> dict:
     return {
         "local_id": resource.local_id, "uri": UriBuilder().resource_uri(resource),
         "type": compact(resource.type), "status": resource.status,
-        "data": resource.data, "replaced_by": resource.replaced_by.local_id if resource.replaced_by else None,
+        "data": resource.data, "replaced_by": resource.replaced_by,
         "created_at": resource.created_at, "updated_at": resource.updated_at,
     }
 
@@ -53,7 +53,7 @@ def _label(labels: dict, lang: str) -> str | None:
 def list_resources(request: HttpRequest, slug: str, type: str | None = None, parent: str | None = None,
                    q: str | None = Query(None, max_length=200)):
     project = _project(request, slug)
-    resources = Resource.objects.filter(project=project).select_related("replaced_by").order_by("local_id")
+    resources = Resource.objects.filter(project=project).select_related("project").order_by("local_id")
     if type:
         resources = resources.filter(type=expand(type))
     if parent:
@@ -96,7 +96,8 @@ def update_resource(request: HttpRequest, slug: str, local_id: LocalId, payload:
 @router.post("/{slug}/resources/item/deprecate", response=ResourceOut, auth=session)
 def deprecate_resource(request: HttpRequest, slug: str, local_id: LocalId, payload: DeprecateIn):
     service = ResourceService(_project(request, slug, write=True), request.user)
-    return _out(service.deprecate(local_id, payload.replaced_by))
+    replaced_by = payload.replaced_by.model_dump(exclude_none=True) if payload.replaced_by else None
+    return _out(service.deprecate(local_id, replaced_by))
 
 
 @router.delete("/{slug}/resources/item", response={204: None}, auth=session)

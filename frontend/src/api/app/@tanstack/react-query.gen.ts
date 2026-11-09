@@ -19,6 +19,7 @@ import {
   deprecateResource,
   getProject,
   getResource,
+  getScheme,
   health,
   listMembers,
   listProjects,
@@ -29,6 +30,7 @@ import {
   resourceTree,
   updateProject,
   updateResource,
+  updateScheme,
 } from "../sdk.gen"
 import type {
   AddMemberData,
@@ -49,6 +51,8 @@ import type {
   GetProjectResponse,
   GetResourceData,
   GetResourceResponse,
+  GetSchemeData,
+  GetSchemeResponse,
   HealthData,
   HealthResponse,
   ListMembersData,
@@ -67,6 +71,8 @@ import type {
   UpdateProjectResponse,
   UpdateResourceData,
   UpdateResourceResponse,
+  UpdateSchemeData,
+  UpdateSchemeResponse,
 } from "../types.gen"
 
 export type QueryKey<TOptions extends Options> = [
@@ -630,6 +636,58 @@ export const deprecateResourceMutation = (
   > = {
     mutationFn: async (fnOptions) => {
       const { data } = await deprecateResource({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
+
+export const getSchemeQueryKey = (options: Options<GetSchemeData>) =>
+  createQueryKey("getScheme", options)
+
+/**
+ * Get Scheme
+ */
+export const getSchemeOptions = (options: Options<GetSchemeData>) =>
+  queryOptions<
+    GetSchemeResponse,
+    DefaultError,
+    GetSchemeResponse,
+    ReturnType<typeof getSchemeQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await getScheme({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: getSchemeQueryKey(options),
+  })
+
+/**
+ * Update Scheme
+ */
+export const updateSchemeMutation = (
+  options?: Partial<Options<UpdateSchemeData>>
+): UseMutationOptions<
+  UpdateSchemeResponse,
+  DefaultError,
+  Options<UpdateSchemeData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    UpdateSchemeResponse,
+    DefaultError,
+    Options<UpdateSchemeData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await updateScheme({
         ...options,
         ...fnOptions,
         throwOnError: true,
