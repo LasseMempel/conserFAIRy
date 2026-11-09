@@ -10,7 +10,7 @@ Status: accepted; renderer choice open (spike WP-019); validation amended by ADR
 - Nesting rule per property (set in the profile): `inline` = own part of the parent, stored inside the parent's JSON,
   deleted with it (identifier, dimension, material use); `reference` = separate Resource chosen from existing ones with
   "create new" in a dialog (person, institution, tool, material).
-- Maximum inline depth in the UI: 3. Deeper structures must be `reference`.
+- Maximum inline depth in the UI: 3. Deeper structures must be `reference`. (Amended by ADR-0022: no fixed depth, safety cap 10, drill-down beyond level 3.)
 - Concept-valued properties use the `VocabularyPicker`; which sources, schemes and branches apply is a profile binding, not ontology
   content (ADR-0008). Values are URIs plus a label snapshot and may come from external sources.
 - Validation: ajv in the frontend and the same JSON Schemas in the backend; structure errors block, conformance issues only warn (ADR-0017); SHACL on RDF export.

@@ -1,6 +1,6 @@
 # ADR-0022: No fixed inline depth for profile sections
 
-Status: proposed (2026-11-09, human question on D7); amends ADR-0003 § "Maximum inline depth in the UI: 3"
+Status: accepted (2026-11-09, confirmed by the human); amends ADR-0003 § "Maximum inline depth in the UI: 3"
 
 ## Context
 ADR-0003 limited inline nesting to 3 levels and required deeper structures to be references. Real documentation profiles will nest deeper

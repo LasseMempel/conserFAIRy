@@ -61,7 +61,7 @@ in a node shape, containing all constraints for that step.
 | `dash:editor` | optional | widget when the default for the value kind is not enough: `dash:TextAreaEditor`, `dash:DatePickerEditor`, `dash:EnumSelectEditor`, `dash:AutoCompleteEditor`, `dash:DetailsEditor` |
 
 Not used (reported and ignored): `sh:or`/`sh:and`/`sh:xone`, sequence paths, SPARQL constraints. `sh:message` is ignored;
-the app produces its own i18n messages. Sections (named node shapes) may nest up to a safety cap of 10 levels (ADR-0022, proposed); intermediate steps do not count; cycles must use a reference.
+the app produces its own i18n messages. Sections (named node shapes) may nest up to a safety cap of 10 levels (ADR-0022); intermediate steps do not count; cycles must use a reference.
 Alternatives in the mapping CSV become separate optional fields (alternative paths; class alternatives as qualified steps). Text given for a text_or_uri field whose range is an
 entity is exported in CRM style (`P1_is_identified_by [ a crm:E41_Appellation ; crm:P190_has_symbolic_content "…" ]`, WP-025).
 
