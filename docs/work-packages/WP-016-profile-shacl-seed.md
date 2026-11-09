@@ -1,6 +1,6 @@
 # WP-016: Profile projects and SHACL profile import
 
-Status: review
+Status: done
 
 Tier: strong+review (file parser)   ·   Depends on: WP-015   ·   Size: L (two commit series: model + service + API, then importer + seed)
 
@@ -48,3 +48,26 @@ Recursion limits and cycle handling in the shape walk; parser network isolation;
 
 ## Human steps
 None (seeds regenerated 2026-11-09).
+
+## Review
+2026-11-09 · Claude Opus 5.5 (batch WP-015, WP-016; diff since `reviewed`, incl. WP-017/018 and the WP-017 importer fixes; `docs/review-checklist.md`) · `make test` green.
+
+1. **Fixed** — `backend/core/services/importers/shacl.py:72`: the cycle guard and the depth cap only covered named sections. Inner shapes that
+   are blank nodes (`_:a sh:path … ; sh:node _:n . _:n sh:property _:a`) recursed without limit: the upload ended in an uncaught
+   `RecursionError` (500). `_walk` now rejects paths longer than `MAX_STEPS` (30, the limit `ProfileContent` already applies on store),
+   which also ends blank-node cycles. Test: `test_blank_node_cycle_is_rejected` (fails on the old code).
+2. **Fixed** — `backend/core/services/importers/shacl.py:84`: without a cycle, shared named sections are copied once per field that uses them,
+   so a small file grows as fan-out^depth (3 fields × 8 levels: 1.5 s; 4 × 10: over 2 min and about 1 M fields in memory). Any logged-in
+   user could start this, and `MAX_FIELDS` was only checked after the walk. The walk now has a budget of `MAX_VISITS = 5 × MAX_FIELDS`
+   property shapes (the KuR seed needs 177) and rejects the file when the budget is used up. Test: `test_shared_sections_have_a_work_budget`
+   (fails on the old code). The limit value is a reviewer choice; see Q36.
+3. Note (no change) — network isolation: the profile importer uses the shared `RdfReader`; the profile tests run with sockets blocked
+   (`no_network`, autouse) and cover remote JSON-LD contexts and an RDF/XML entity bomb.
+4. Note (no change) — pin/derive: `derive` needs a logged-in user who can see the source (private profiles of others: 404), the user becomes
+   owner, the copy is private and `new`; `pin` loads the profile through `ProjectService.get` (404 for private profiles of others) and needs
+   `can_manage` on the documentation project. The spec does not say which documentation role may pin; owner-only is the stricter
+   reading → Q36. A profile derived from a public profile keeps referencing that profile's ontology release even if the ontology project is
+   private to its owners (only slug and version are shown, which the source release already shows).
+5. Note (no change) — ontology rule (Q33-D5): an invisible ontology and a missing one give the same message; tested.
+
+Verdict: **pass** (findings 1 and 2 fixed in this review).

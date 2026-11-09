@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Review WP-015, WP-016 (2026-11-09)
+- SHACL profile import: paths longer than 30 steps are rejected (ends blank-node shape cycles, which crashed the import with a
+  `RecursionError`), and the walk has a budget of 10 000 property shapes (shared sections no longer expand exponentially). Q36 added.
+
 ### WP-017: profile → JSON Schemas, UI schema and SHACL export (2026-11-09)
 - `ProfileTree` (record keys: property local name, `^` for inverse, `@Class` for qualified steps; arrays at `repeat_at`), shared by
   `ProfileSchemaBuilder` (structure/conformance 2020-12, UI schema), `RecordValidator` (structure blocks; conformance issues incl.

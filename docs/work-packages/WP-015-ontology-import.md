@@ -1,6 +1,6 @@
 # WP-015: Ontology import from a local RDF file
 
-Status: review
+Status: done
 
 Tier: strong+review (file parser)   ·   Depends on: WP-014   ·   Size: M
 
@@ -48,3 +48,17 @@ Q16: no CRM/CRMsci files in the MVP (local names shown, imports unresolved). Q28
 
 ## Human steps
 None.
+
+## Review
+2026-11-09 · Claude Opus 5.5 (batch WP-015, WP-016; diff since `reviewed`, incl. WP-017/018 and the WP-017 importer fixes; `docs/review-checklist.md`) · `make test` green.
+
+1. Note (no change) — shared base: `ProjectImportService` (`importers/base.py`) and `RdfMapper` (`importers/mapping.py`) carry the use case,
+   value mapping, header, deprecations, license and namespace detection; `skos.py`/`vocabulary.py` shrank by ~200 lines and keep only
+   their own mapping. No copy of WP-014 code.
+2. Note (no change) — network isolation: `RdfReader` is unchanged and shared by all three importers (remote JSON-LD contexts rejected before
+   parsing, RDF/XML pre-checked by plain expat, size limit before reading). `owl:imports` are only listed and resolved against visible
+   ontology projects (`OntologyImportService.prepare`), never fetched; covered by `test_owl_imports_are_never_fetched` with sockets blocked.
+3. Note (no change) — reused ontologies: foreign elements (absolute-URI local ids) answer 409 on update/deprecate and can be deleted after a
+   release (`ResourceService._foreign`); hierarchy cycle checks now follow the hierarchy property of each type (`subClassOf`, `subPropertyOf`).
+
+Verdict: **pass**.

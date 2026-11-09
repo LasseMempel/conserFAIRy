@@ -10,7 +10,7 @@ from rdflib import RDF, RDFS, BNode, Literal, Namespace, URIRef
 from rdflib.collection import Collection
 from rdflib.namespace import OWL, SH, XSD
 
-from core.schemas.profiles import DEFAULT_WIDGET, PROFILE, ProfileHeader
+from core.schemas.profiles import DEFAULT_WIDGET, MAX_FIELDS, MAX_STEPS, PROFILE, ProfileHeader
 from core.schemas.registry import compact
 from core.services.errors import Invalid
 from core.services.importers.mapping import MAX_LISTED, MappedImport, RdfMapper
@@ -19,6 +19,8 @@ CFY = Namespace("https://www.w3id.org/conserfairy/ns/profile#")
 DASH = Namespace("http://datashapes.org/dash#")
 RDF_LANG = RDF.langString
 MAX_SECTION_DEPTH = 10  # ADR-0022
+# Work budget of the walk: shared sections are copied per use, so a small file could otherwise expand exponentially.
+MAX_VISITS = 5 * MAX_FIELDS
 HANDLED_HEADER = {RDF.type, OWL.versionInfo, CFY.ontology, CFY.rootShape}
 UNSUPPORTED = (SH["or"], SH["and"], SH.xone, SH["not"], SH.sparql)
 DATATYPE_KIND = {XSD.string: "text", RDF_LANG: "text", XSD.boolean: "text", XSD.decimal: "number", XSD.integer: "number",
@@ -36,6 +38,7 @@ class ShaclProfileMapper(RdfMapper):
         self.unsupported: list[dict] = []
         self.notes: Counter[str] = Counter()
         self.current_shape = None  # named node shape being walked, for report locations
+        self.visits = 0
 
     # --- entry point -------------------------------------------------------------
     def map(self) -> MappedImport:
@@ -67,6 +70,8 @@ class ShaclProfileMapper(RdfMapper):
 
     # --- walk ----------------------------------------------------------------------
     def _walk(self, shape, prefix: list[dict], counts: list, depth: int, stack: set) -> None:
+        if len(prefix) >= MAX_STEPS:  # also ends cycles through blank-node shapes, which the section guard does not see
+            raise Invalid("Import rejected.", [f"{self._location(shape, prefix)}: a path is longer than {MAX_STEPS} steps"])
         if isinstance(shape, URIRef):
             self.current_shape = shape
         for construct in UNSUPPORTED:
@@ -77,6 +82,10 @@ class ShaclProfileMapper(RdfMapper):
             self._property_shape(ps, prefix, counts, depth, stack)
 
     def _property_shape(self, ps, prefix: list[dict], counts: list, depth: int, stack: set) -> None:
+        self.visits += 1
+        if self.visits > MAX_VISITS:
+            raise Invalid("Import rejected.", [f"The shapes expand to more than {MAX_VISITS} property shapes "
+                                               "(a section is copied for every field that uses it)."])
         step = self._step(ps, prefix)
         if step is None:
             return
@@ -207,9 +216,11 @@ class ShaclProfileMapper(RdfMapper):
             return default
 
     def _unsupported(self, shape, construct: str, path: list[dict]) -> None:
+        self.unsupported.append({"construct": construct, "location": self._location(shape, path)})
+
+    def _location(self, shape, path: list[dict]) -> str:
         steps = " / ".join(("^" if s.get("inverse") else "") + compact(s["property"]) for s in path)
-        location = steps or compact(str(self.current_shape if isinstance(shape, BNode) else shape))
-        self.unsupported.append({"construct": construct, "location": location})
+        return steps or compact(str(self.current_shape if isinstance(shape, BNode) else shape))
 
     def _report(self, profile, ontology, root_class, groups) -> dict:
         bindings = [b for f in self.fields for b in f.get("bindings", [])]

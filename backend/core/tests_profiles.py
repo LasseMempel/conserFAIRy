@@ -159,6 +159,23 @@ class TestMapping:
         fields = by_label(mapped(body))
         assert fields["L10"]["nesting"] == "inline" and fields["L11"]["nesting"] == "reference"
 
+    def test_blank_node_cycle_is_rejected(self):
+        """Inner shapes are blank nodes, which the section guard does not see; the path cap ends the walk (no RecursionError)."""
+        body = GOOD + "s:DocShape sh:property _:loop . _:loop sh:path ex:down ; sh:node _:inner . _:inner sh:property _:loop ."
+        with pytest.raises(Invalid) as exc:
+            mapped(body)
+        assert "longer than 30 steps" in " ".join(exc.value.errors)
+
+    def test_shared_sections_have_a_work_budget(self, monkeypatch):
+        """No cycle, but every shape uses the next one three times: the walk would grow as 3^depth."""
+        monkeypatch.setattr("core.services.importers.shacl.MAX_VISITS", 500)
+        chain = "".join(f"s:L{i}Shape a sh:NodeShape ; sh:targetClass ex:L{i} ; " + " ; ".join(
+            f'sh:property [ sh:path ex:p{j} ; sh:name "L{i}-{j}"@en ; sh:class ex:L{i + 1} ; sh:node s:L{i + 1}Shape ]'
+            for j in range(3)) + " .\n" for i in range(10))
+        with pytest.raises(Invalid) as exc:
+            mapped(HEADER.replace("s:DocShape", "s:L0Shape") + chain)
+        assert "more than 500 property shapes" in " ".join(exc.value.errors)
+
     def test_obligation_is_derived_when_missing(self):
         result = mapped(GOOD.replace("cfy:obligation cfy:mandatory ; sh:order 10", "sh:order 10"))
         assert by_label(result)["Name"]["obligation"] == "mandatory"
