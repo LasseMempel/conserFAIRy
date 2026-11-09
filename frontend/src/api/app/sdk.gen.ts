@@ -30,8 +30,12 @@ import type {
   DeleteResourceResponses,
   DeprecateResourceData,
   DeprecateResourceResponses,
+  DeriveProfileData,
+  DeriveProfileResponses,
   GetConceptData,
   GetConceptResponses,
+  GetProfileData,
+  GetProfileResponses,
   GetProjectData,
   GetProjectResponses,
   GetReleaseData,
@@ -44,6 +48,8 @@ import type {
   HealthResponses,
   ImportOntologyData,
   ImportOntologyResponses,
+  ImportProfileData,
+  ImportProfileResponses,
   ImportVocabularyData,
   ImportVocabularyResponses,
   ListMembersData,
@@ -56,6 +62,8 @@ import type {
   ListResourcesResponses,
   ListSourcesData,
   ListSourcesResponses,
+  PinProfileData,
+  PinProfileResponses,
   RegistryPropertiesData,
   RegistryPropertiesResponses,
   RemoveMemberData,
@@ -66,6 +74,8 @@ import type {
   SearchConceptsResponses,
   SourceRootsData,
   SourceRootsResponses,
+  UpdateProfileData,
+  UpdateProfileResponses,
   UpdateProjectData,
   UpdateProjectResponses,
   UpdateResourceData,
@@ -154,6 +164,35 @@ export const importOntology = <ThrowOnError extends boolean = false>(
       },
     ],
     url: "/api/projects/import/ontology",
+    ...options,
+    headers: {
+      "Content-Type": null,
+      ...options.headers,
+    },
+  })
+
+/**
+ * Import Profile
+ *
+ * A SHACL profile file; its ontology must be in the app and visible to the user (Q33). The creator becomes owner.
+ */
+export const importProfile = <ThrowOnError extends boolean = false>(
+  options: Options<ImportProfileData, ThrowOnError>
+): RequestResult<ImportProfileResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).post<
+    ImportProfileResponses,
+    unknown,
+    ThrowOnError
+  >({
+    ...formDataBodySerializer,
+    security: [
+      {
+        in: "cookie",
+        name: "sessionid",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/projects/import/profile",
     ...options,
     headers: {
       "Content-Type": null,
@@ -550,6 +589,95 @@ export const getRelease = <ThrowOnError extends boolean = false>(
   (options.client ?? client).get<GetReleaseResponses, unknown, ThrowOnError>({
     url: "/api/projects/{slug}/releases/{version}",
     ...options,
+  })
+
+/**
+ * Get Profile
+ */
+export const getProfile = <ThrowOnError extends boolean = false>(
+  options: Options<GetProfileData, ThrowOnError>
+): RequestResult<GetProfileResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<GetProfileResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/profile",
+    ...options,
+  })
+
+/**
+ * Update Profile
+ *
+ * Editors replace fields and groups of the working copy; frozen profiles answer 409.
+ */
+export const updateProfile = <ThrowOnError extends boolean = false>(
+  options: Options<UpdateProfileData, ThrowOnError>
+): RequestResult<UpdateProfileResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).put<UpdateProfileResponses, unknown, ThrowOnError>(
+    {
+      security: [
+        {
+          in: "cookie",
+          name: "sessionid",
+          type: "apiKey",
+        },
+      ],
+      url: "/api/projects/{slug}/profile",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...options.headers,
+      },
+    }
+  )
+
+/**
+ * Derive Profile
+ *
+ * Any logged-in user who can see the profile derives an editable copy of one of its releases and owns it.
+ */
+export const deriveProfile = <ThrowOnError extends boolean = false>(
+  options: Options<DeriveProfileData, ThrowOnError>
+): RequestResult<DeriveProfileResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).post<
+    DeriveProfileResponses,
+    unknown,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: "cookie",
+        name: "sessionid",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/projects/{slug}/profile/derive",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  })
+
+/**
+ * Pin Profile
+ *
+ * Owners of a documentation project pin a release of a profile they can see (private profiles of others: 404).
+ */
+export const pinProfile = <ThrowOnError extends boolean = false>(
+  options: Options<PinProfileData, ThrowOnError>
+): RequestResult<PinProfileResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).put<PinProfileResponses, unknown, ThrowOnError>({
+    security: [
+      {
+        in: "cookie",
+        name: "sessionid",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/projects/{slug}/profile/pin",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
   })
 
 /**

@@ -6,17 +6,12 @@ from rdflib import Graph
 
 from core.models import Project
 from core.permissions import ProjectPermissions
-from core.services.identifiers import UriBuilder
+from core.services.identifiers import UriBuilder, same_iri
 from core.services.importers.base import ProjectImportService
 from core.services.importers.mapping import MappedImport
 from core.services.importers.owl import OwlMapper
 
 Mode = Literal["frozen", "continued", "reused"]
-
-
-def _same_iri(a: str, b: str) -> bool:
-    """Ontology IRIs are written with and without a trailing '/' or '#' (e.g. `http://www.cidoc-crm.org/cidoc-crm/`)."""
-    return a.rstrip("/#") == b.rstrip("/#")
 
 
 class OntologyImportService(ProjectImportService):
@@ -36,7 +31,7 @@ class OntologyImportService(ProjectImportService):
         uris = UriBuilder()
         candidates = [(uris.project_uri(p), p) for p in visible]
         for entry in result.report["imports"]:
-            match = next((p for uri, p in candidates if _same_iri(uri, entry["iri"])), None)
+            match = next((p for uri, p in candidates if same_iri(uri, entry["iri"])), None)
             if match is not None:
                 entry.update(status="resolved", project=match.slug)
                 self.resolved.append(match)

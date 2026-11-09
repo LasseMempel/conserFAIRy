@@ -4,7 +4,7 @@ Authorization is done by the caller through ProjectPermissions (see core/api/rel
 """
 from django.db import IntegrityError, transaction
 
-from core.models import Project, Release, Resource
+from core.models import Profile, Project, Release, Resource
 from core.schemas.releases import VERSION_PATTERN
 from core.services.errors import Conflict, Invalid, NotFound
 
@@ -21,10 +21,16 @@ class ReleaseService:
     def snapshot(project: Project) -> dict:
         """All active and deprecated resources plus project metadata, sorted by local_id (byte-stable)."""
         rows = Resource.objects.filter(project=project).values("local_id", "type", "status", "replaced_by", "data")
-        return {
+        snapshot = {
             "project": {field: getattr(project, field) for field in PROJECT_FIELDS},
             "resources": sorted(rows, key=lambda row: row["local_id"]),
         }
+        profile = Profile.objects.filter(project=project).select_related("ontology_release__project").first()
+        if profile is not None:  # profile projects: fields and groups (ADR-0019)
+            ontology = profile.ontology_release
+            snapshot["profile"] = {"root_class": profile.root_class, "fields": profile.fields, "groups": profile.groups,
+                                   "ontology": {"project": ontology.project.slug, "version": ontology.version}}
+        return snapshot
 
     @staticmethod
     def _check_version(version: str) -> None:

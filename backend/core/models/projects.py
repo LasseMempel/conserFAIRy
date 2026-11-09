@@ -53,6 +53,10 @@ class Project(models.Model):
     imports = models.ManyToManyField("self", symmetrical=False, blank=True, related_name="imported_by")
     import_report = models.JSONField(null=True, blank=True)
     binding_overrides = models.JSONField(default=dict, blank=True)
+    # Documentation projects: the profile release their records follow (ADR-0019).
+    pinned_profile_release = models.ForeignKey(
+        "core.Release", null=True, blank=True, on_delete=models.PROTECT, related_name="pinned_by"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

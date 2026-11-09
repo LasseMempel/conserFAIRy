@@ -173,6 +173,32 @@ export type OntologyImportIn = {
 }
 
 /**
+ * ProfileImportIn
+ */
+export type ProfileImportIn = {
+  /**
+   * Slug
+   */
+  slug: string
+  /**
+   * Visibility
+   */
+  visibility?: "private" | "public"
+  /**
+   * Dry Run
+   *
+   * Only return the import report; nothing is stored
+   */
+  dry_run?: boolean
+  /**
+   * Mode
+   *
+   * frozen: read-only as is (adapt by deriving); continued: own work, keep editing
+   */
+  mode: "frozen" | "continued"
+}
+
+/**
  * ProjectCreate
  */
 export type ProjectCreate = {
@@ -554,6 +580,100 @@ export type ReleaseIn = {
 }
 
 /**
+ * ProfileOut
+ */
+export type ProfileOut = {
+  ontology: ReleaseRef
+  /**
+   * Root Class
+   */
+  root_class: string
+  /**
+   * Fields
+   */
+  fields: Array<{
+    [key: string]: unknown
+  }>
+  /**
+   * Groups
+   */
+  groups: Array<{
+    [key: string]: unknown
+  }>
+  derived_from?: ReleaseRef | null
+}
+
+/**
+ * ReleaseRef
+ */
+export type ReleaseRef = {
+  /**
+   * Project
+   */
+  project: string
+  /**
+   * Version
+   */
+  version: string
+}
+
+/**
+ * ProfileUpdate
+ */
+export type ProfileUpdate = {
+  /**
+   * Fields
+   */
+  fields: Array<{
+    [key: string]: unknown
+  }>
+  /**
+   * Groups
+   */
+  groups?: Array<{
+    [key: string]: unknown
+  }>
+}
+
+/**
+ * DeriveIn
+ */
+export type DeriveIn = {
+  /**
+   * Version
+   *
+   * Release of this profile project to derive from
+   */
+  version: string
+  /**
+   * Slug
+   */
+  slug: string
+  /**
+   * Title
+   */
+  title?: {
+    [key: string]: string
+  } | null
+}
+
+/**
+ * PinIn
+ */
+export type PinIn = {
+  /**
+   * Profile
+   *
+   * Slug of the profile project
+   */
+  profile: string
+  /**
+   * Version
+   */
+  version: string
+}
+
+/**
  * PropertyOut
  */
 export type PropertyOut = {
@@ -790,6 +910,55 @@ export type ImportOntologyResponses = {
 
 export type ImportOntologyResponse =
   ImportOntologyResponses[keyof ImportOntologyResponses]
+
+export type ImportProfileData = {
+  /**
+   * MultiPartBodyParams
+   */
+  body: {
+    /**
+     * Slug
+     */
+    slug: string
+    /**
+     * Visibility
+     */
+    visibility?: "private" | "public"
+    /**
+     * Dry Run
+     *
+     * Only return the import report; nothing is stored
+     */
+    dry_run?: boolean
+    /**
+     * Mode
+     *
+     * frozen: read-only as is (adapt by deriving); continued: own work, keep editing
+     */
+    mode: "frozen" | "continued"
+    /**
+     * File
+     */
+    file: Blob | File
+  }
+  path?: never
+  query?: never
+  url: "/api/projects/import/profile"
+}
+
+export type ImportProfileResponses = {
+  /**
+   * OK
+   */
+  200: ImportOut
+  /**
+   * Created
+   */
+  201: ImportOut
+}
+
+export type ImportProfileResponse =
+  ImportProfileResponses[keyof ImportProfileResponses]
 
 export type ListProjectsData = {
   body?: never
@@ -1313,6 +1482,92 @@ export type GetReleaseResponses = {
 }
 
 export type GetReleaseResponse = GetReleaseResponses[keyof GetReleaseResponses]
+
+export type GetProfileData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/profile"
+}
+
+export type GetProfileResponses = {
+  /**
+   * OK
+   */
+  200: ProfileOut
+}
+
+export type GetProfileResponse = GetProfileResponses[keyof GetProfileResponses]
+
+export type UpdateProfileData = {
+  body: ProfileUpdate
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/profile"
+}
+
+export type UpdateProfileResponses = {
+  /**
+   * OK
+   */
+  200: ProfileOut
+}
+
+export type UpdateProfileResponse =
+  UpdateProfileResponses[keyof UpdateProfileResponses]
+
+export type DeriveProfileData = {
+  body: DeriveIn
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/profile/derive"
+}
+
+export type DeriveProfileResponses = {
+  /**
+   * Created
+   */
+  201: ProjectOut
+}
+
+export type DeriveProfileResponse =
+  DeriveProfileResponses[keyof DeriveProfileResponses]
+
+export type PinProfileData = {
+  body: PinIn
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/profile/pin"
+}
+
+export type PinProfileResponses = {
+  /**
+   * OK
+   */
+  200: ReleaseRef
+}
+
+export type PinProfileResponse = PinProfileResponses[keyof PinProfileResponses]
 
 export type RegistryPropertiesData = {
   body?: never

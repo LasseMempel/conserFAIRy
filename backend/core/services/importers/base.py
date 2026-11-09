@@ -63,8 +63,7 @@ class ProjectImportService:
             return None, result.report
         return project, result.report
 
-    @staticmethod
-    def _namespace(result: MappedImport, mode: str, given: str | None) -> str | None:
+    def _namespace(self, result: MappedImport, mode: str, given: str | None) -> str | None:
         """frozen: none (mints nothing); continued: confirmed or detected original namespace; reused: own or conserFAIRy (None)."""
         if mode == Project.Origin.FROZEN:
             return None

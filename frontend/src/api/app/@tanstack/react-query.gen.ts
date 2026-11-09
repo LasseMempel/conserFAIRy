@@ -20,13 +20,16 @@ import {
   deleteProject,
   deleteResource,
   deprecateResource,
+  deriveProfile,
   getConcept,
+  getProfile,
   getProject,
   getRelease,
   getResource,
   getScheme,
   health,
   importOntology,
+  importProfile,
   importVocabulary,
   listMembers,
   listProjects,
@@ -34,11 +37,13 @@ import {
   listResources,
   listSources,
   type Options,
+  pinProfile,
   registryProperties,
   removeMember,
   resourceTree,
   searchConcepts,
   sourceRoots,
+  updateProfile,
   updateProject,
   updateResource,
   updateScheme,
@@ -64,8 +69,12 @@ import type {
   DeleteResourceResponse,
   DeprecateResourceData,
   DeprecateResourceResponse,
+  DeriveProfileData,
+  DeriveProfileResponse,
   GetConceptData,
   GetConceptResponse,
+  GetProfileData,
+  GetProfileResponse,
   GetProjectData,
   GetProjectResponse,
   GetReleaseData,
@@ -78,6 +87,8 @@ import type {
   HealthResponse,
   ImportOntologyData,
   ImportOntologyResponse,
+  ImportProfileData,
+  ImportProfileResponse,
   ImportVocabularyData,
   ImportVocabularyResponse,
   ListMembersData,
@@ -90,6 +101,8 @@ import type {
   ListResourcesResponse,
   ListSourcesData,
   ListSourcesResponse,
+  PinProfileData,
+  PinProfileResponse,
   RegistryPropertiesData,
   RegistryPropertiesResponse,
   RemoveMemberData,
@@ -100,6 +113,8 @@ import type {
   SearchConceptsResponse,
   SourceRootsData,
   SourceRootsResponse,
+  UpdateProfileData,
+  UpdateProfileResponse,
   UpdateProjectData,
   UpdateProjectResponse,
   UpdateResourceData,
@@ -221,6 +236,35 @@ export const importOntologyMutation = (
   > = {
     mutationFn: async (fnOptions) => {
       const { data } = await importOntology({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
+
+/**
+ * Import Profile
+ *
+ * A SHACL profile file; its ontology must be in the app and visible to the user (Q33). The creator becomes owner.
+ */
+export const importProfileMutation = (
+  options?: Partial<Options<ImportProfileData>>
+): UseMutationOptions<
+  ImportProfileResponse,
+  DefaultError,
+  Options<ImportProfileData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    ImportProfileResponse,
+    DefaultError,
+    Options<ImportProfileData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await importProfile({
         ...options,
         ...fnOptions,
         throwOnError: true,
@@ -867,6 +911,118 @@ export const getReleaseOptions = (options: Options<GetReleaseData>) =>
     },
     queryKey: getReleaseQueryKey(options),
   })
+
+export const getProfileQueryKey = (options: Options<GetProfileData>) =>
+  createQueryKey("getProfile", options)
+
+/**
+ * Get Profile
+ */
+export const getProfileOptions = (options: Options<GetProfileData>) =>
+  queryOptions<
+    GetProfileResponse,
+    DefaultError,
+    GetProfileResponse,
+    ReturnType<typeof getProfileQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await getProfile({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: getProfileQueryKey(options),
+  })
+
+/**
+ * Update Profile
+ *
+ * Editors replace fields and groups of the working copy; frozen profiles answer 409.
+ */
+export const updateProfileMutation = (
+  options?: Partial<Options<UpdateProfileData>>
+): UseMutationOptions<
+  UpdateProfileResponse,
+  DefaultError,
+  Options<UpdateProfileData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    UpdateProfileResponse,
+    DefaultError,
+    Options<UpdateProfileData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await updateProfile({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
+
+/**
+ * Derive Profile
+ *
+ * Any logged-in user who can see the profile derives an editable copy of one of its releases and owns it.
+ */
+export const deriveProfileMutation = (
+  options?: Partial<Options<DeriveProfileData>>
+): UseMutationOptions<
+  DeriveProfileResponse,
+  DefaultError,
+  Options<DeriveProfileData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    DeriveProfileResponse,
+    DefaultError,
+    Options<DeriveProfileData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await deriveProfile({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
+
+/**
+ * Pin Profile
+ *
+ * Owners of a documentation project pin a release of a profile they can see (private profiles of others: 404).
+ */
+export const pinProfileMutation = (
+  options?: Partial<Options<PinProfileData>>
+): UseMutationOptions<
+  PinProfileResponse,
+  DefaultError,
+  Options<PinProfileData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    PinProfileResponse,
+    DefaultError,
+    Options<PinProfileData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await pinProfile({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
 
 export const registryPropertiesQueryKey = (
   options: Options<RegistryPropertiesData>

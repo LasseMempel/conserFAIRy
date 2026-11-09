@@ -25,6 +25,10 @@ class OntologyImportIn(_ImportIn):
         None, description="continued: namespace for new elements (default: detected); reused: own namespace (default: conserFAIRy)")
 
 
+class ProfileImportIn(_ImportIn):
+    mode: Literal["frozen", "continued"] = Field(description="frozen: read-only as is (adapt by deriving); continued: own work, keep editing")
+
+
 class ImportOut(Schema):
     project: ProjectOut | None = Field(description="null for a dry run")
     report: dict

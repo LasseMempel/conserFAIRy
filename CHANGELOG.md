@@ -5,6 +5,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-016: profile projects and SHACL profile import (2026-11-09)
+- `Profile` model + `Project.pinned_profile_release` (migration `0006`); profile schemas with the relaxed path model (Q28/Q33-D6) and
+  `repeat_at`; `ProfileService` (create, update of the working copy, derive from a release, pin); profile data in release snapshots.
+- `ShaclProfileMapper` on the importer base: header, groups, sections (named node shapes, cap 10 per ADR-0022, cycles → reference),
+  intermediate, qualified and inverse steps, value kinds, widgets (`dash:editor` only when not the default), `sh:in`, `cfy:binding`; strict per
+  Q27, unsupported constructs (`sh:or`, sequence paths, …) reported with location. `ProfileImportService`: the ontology must be in the app and
+  visible (Q33-D5), frozen/continued with base release.
+- API: `GET/PUT /api/projects/{slug}/profile`, `POST …/profile/derive`, `PUT …/profile/pin` (owner of the documentation project),
+  `POST /api/projects/import/profile`; `manage.py seed_profile`. Bindings without `source` are resolved by scheme URI at use time
+  (`VocabularySourceService.by_scheme`, also in `BindingChecker`). Registry prefixes `cfy:`, `sh:`, `xsd:`; `same_iri` moved to `identifiers`.
+- Tests: `core/tests_profiles.py` (each construct, strictness, ontology rule, parser security, update/derive/pin, API permissions,
+  KuR summary snapshot).
+
 ### WP-018: vocabulary sources, internal adapter, picker API (2026-11-09)
 - `VocabularySource` (migration `0005`: `pg_trgm` extension, GIN trigram indexes on lowercase `prefLabel`/`altLabel`, internal sources for existing
   vocabulary projects). `ProjectService.create` adds the internal source of every vocabulary project (explicit call, no signal; Q29).

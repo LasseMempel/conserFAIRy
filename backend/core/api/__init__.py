@@ -3,6 +3,7 @@ from ninja import NinjaAPI
 from ninja.operation import Operation
 
 from core.api.imports import router as imports_router
+from core.api.profiles import router as profiles_router
 from core.api.projects import router as projects_router
 from core.api.releases import router as releases_router
 from core.api.resources import registry_router
@@ -24,6 +25,7 @@ api.add_router("/projects", projects_router)
 api.add_router("/projects", resources_router)
 api.add_router("/projects", schemes_router)
 api.add_router("/projects", releases_router)
+api.add_router("/projects", profiles_router)
 api.add_router("/registry", registry_router)
 api.add_router("/sources", sources_router)
 

@@ -230,6 +230,95 @@
         ]
       }
     },
+    "/api/projects/import/profile": {
+      "post": {
+        "operationId": "import_profile",
+        "summary": "Import Profile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportOut"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "A SHACL profile file; its ontology must be in the app and visible to the user (Q33). The creator becomes owner.",
+        "tags": [
+          "imports"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "title": "MultiPartBodyParams",
+                "type": "object",
+                "properties": {
+                  "slug": {
+                    "title": "Slug",
+                    "type": "string"
+                  },
+                  "visibility": {
+                    "default": "private",
+                    "enum": [
+                      "private",
+                      "public"
+                    ],
+                    "title": "Visibility",
+                    "type": "string"
+                  },
+                  "dry_run": {
+                    "default": false,
+                    "description": "Only return the import report; nothing is stored",
+                    "title": "Dry Run",
+                    "type": "boolean"
+                  },
+                  "mode": {
+                    "description": "frozen: read-only as is (adapt by deriving); continued: own work, keep editing",
+                    "enum": [
+                      "frozen",
+                      "continued"
+                    ],
+                    "title": "Mode",
+                    "type": "string"
+                  },
+                  "file": {
+                    "format": "binary",
+                    "title": "File",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "slug",
+                  "mode",
+                  "file"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
     "/api/projects": {
       "get": {
         "operationId": "list_projects",
@@ -1196,6 +1285,180 @@
         ]
       }
     },
+    "/api/projects/{slug}/profile": {
+      "get": {
+        "operationId": "get_profile",
+        "summary": "Get Profile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "profiles"
+        ]
+      },
+      "put": {
+        "operationId": "update_profile",
+        "summary": "Update Profile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "Editors replace fields and groups of the working copy; frozen profiles answer 409.",
+        "tags": [
+          "profiles"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
+    "/api/projects/{slug}/profile/derive": {
+      "post": {
+        "operationId": "derive_profile",
+        "summary": "Derive Profile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "Any logged-in user who can see the profile derives an editable copy of one of its releases and owns it.",
+        "tags": [
+          "profiles"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeriveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
+    "/api/projects/{slug}/profile/pin": {
+      "put": {
+        "operationId": "pin_profile",
+        "summary": "Pin Profile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseRef"
+                }
+              }
+            }
+          }
+        },
+        "description": "Owners of a documentation project pin a release of a profile they can see (private profiles of others: 404).",
+        "tags": [
+          "profiles"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PinIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
     "/api/registry/{type}": {
       "get": {
         "operationId": "registry_properties",
@@ -1825,6 +2088,44 @@
           "mode"
         ],
         "title": "OntologyImportIn",
+        "type": "object"
+      },
+      "ProfileImportIn": {
+        "properties": {
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "visibility": {
+            "default": "private",
+            "enum": [
+              "private",
+              "public"
+            ],
+            "title": "Visibility",
+            "type": "string"
+          },
+          "dry_run": {
+            "default": false,
+            "description": "Only return the import report; nothing is stored",
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "mode": {
+            "description": "frozen: read-only as is (adapt by deriving); continued: own work, keep editing",
+            "enum": [
+              "frozen",
+              "continued"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "mode"
+        ],
+        "title": "ProfileImportIn",
         "type": "object"
       },
       "ProjectCreate": {
@@ -2699,6 +3000,151 @@
           "version"
         ],
         "title": "ReleaseIn",
+        "type": "object"
+      },
+      "ProfileOut": {
+        "properties": {
+          "ontology": {
+            "$ref": "#/components/schemas/ReleaseRef"
+          },
+          "root_class": {
+            "title": "Root Class",
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "groups": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "derived_from": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReleaseRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ontology",
+          "root_class",
+          "fields",
+          "groups"
+        ],
+        "title": "ProfileOut",
+        "type": "object"
+      },
+      "ReleaseRef": {
+        "properties": {
+          "project": {
+            "title": "Project",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "version"
+        ],
+        "title": "ReleaseRef",
+        "type": "object"
+      },
+      "ProfileUpdate": {
+        "properties": {
+          "fields": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "groups": {
+            "default": [],
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Groups",
+            "type": "array"
+          }
+        },
+        "required": [
+          "fields"
+        ],
+        "title": "ProfileUpdate",
+        "type": "object"
+      },
+      "DeriveIn": {
+        "properties": {
+          "version": {
+            "description": "Release of this profile project to derive from",
+            "maxLength": 50,
+            "title": "Version",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "maxLength": 500,
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "version",
+          "slug"
+        ],
+        "title": "DeriveIn",
+        "type": "object"
+      },
+      "PinIn": {
+        "properties": {
+          "profile": {
+            "description": "Slug of the profile project",
+            "maxLength": 40,
+            "title": "Profile",
+            "type": "string"
+          },
+          "version": {
+            "maxLength": 50,
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "profile",
+          "version"
+        ],
+        "title": "PinIn",
         "type": "object"
       },
       "PropertyOut": {

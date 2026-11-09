@@ -1,6 +1,6 @@
 # WP-016: Profile projects and SHACL profile import
 
-Status: ready
+Status: review
 
 Tier: strong+review (file parser)   ·   Depends on: WP-015   ·   Size: L (two commit series: model + service + API, then importer + seed)
 

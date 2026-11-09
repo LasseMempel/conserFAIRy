@@ -1,0 +1,99 @@
+"""Profile use cases (WP-016, ADR-0019): create, update, derive, pin. Authorization by the caller through ProjectPermissions."""
+from django.db import transaction
+from django.db.models import F
+from pydantic import ValidationError
+
+from core.models import Profile, Project, Release
+from core.schemas.profiles import ProfileContent
+from core.services.errors import Conflict, Invalid, NotFound
+from core.services.projects import ProjectService
+from core.services.releases import ReleaseService
+
+
+def _format(error: dict) -> str:
+    return f"{'.'.join(map(str, error['loc'])) or 'profile'}: {error['msg']}"
+
+
+class ProfileService:
+    def __init__(self, user=None):
+        self.user = user
+
+    @staticmethod
+    def validate(fields: list, groups: list) -> dict:
+        try:
+            return ProfileContent.model_validate({"fields": fields, "groups": groups}).dump()
+        except ValidationError as exc:
+            raise Invalid("Invalid profile.", [_format(e) for e in exc.errors()][:200]) from None
+
+    @staticmethod
+    def get(project: Project) -> Profile:
+        profile = Profile.objects.filter(project=project).select_related("ontology_release__project", "derived_from__project").first()
+        if project.kind != Project.Kind.PROFILE or profile is None:
+            raise NotFound("Only profile projects have a profile.")
+        return profile
+
+    @staticmethod
+    def describe(profile: Profile) -> dict:
+        def ref(release: Release | None):
+            return {"project": release.project.slug, "version": release.version} if release else None
+
+        return {"ontology": ref(profile.ontology_release), "root_class": profile.root_class, "fields": profile.fields,
+                "groups": profile.groups, "derived_from": ref(profile.derived_from)}
+
+    @transaction.atomic
+    def create(self, project: Project, ontology_release: Release, root_class: str, fields: list, groups: list,
+               derived_from: Release | None = None) -> Profile:
+        if project.kind != Project.Kind.PROFILE:
+            raise Invalid("Only profile projects have a profile.")
+        if ontology_release.project.kind != Project.Kind.ONTOLOGY:
+            raise Invalid("A profile references a release of an ontology project.")
+        content = self.validate(fields, groups)
+        return Profile.objects.create(project=project, ontology_release=ontology_release, root_class=root_class,
+                                      derived_from=derived_from, **content)
+
+    @transaction.atomic
+    def update(self, project: Project, fields: list, groups: list) -> Profile:
+        """Full replacement of the working copy; releases keep their snapshot. Frozen profiles are read-only (ADR-0020)."""
+        profile = self.get(project)
+        if project.origin == Project.Origin.FROZEN:
+            raise Conflict("Frozen projects are read-only; derive a copy to adapt the profile.")
+        content = self.validate(fields, groups)
+        profile.fields, profile.groups = content["fields"], content["groups"]
+        profile.save(update_fields=["fields", "groups", "updated_at"])
+        Project.objects.filter(pk=project.pk).update(revision=F("revision") + 1)
+        return profile
+
+    @transaction.atomic
+    def derive(self, source: Project, version: str, slug: str, title: dict | None = None) -> Project:
+        """A new, private, editable profile project from a release of `source` (visible to the user); the user becomes owner."""
+        self.get(source)
+        release = ReleaseService.get(source, version)
+        content = release.snapshot.get("profile")
+        if content is None:
+            raise Conflict("This release has no profile.")
+        ontology = content["ontology"]
+        ontology_release = Release.objects.filter(project__slug=ontology["project"], version=ontology["version"]).first()
+        if ontology_release is None:
+            raise Conflict("The ontology release of this profile no longer exists.")
+        project = ProjectService(self.user).create({
+            "slug": slug, "kind": Project.Kind.PROFILE, "origin": Project.Origin.NEW, "title": title or source.title,
+            "description": source.description, "languages": source.languages, "license": source.license,
+            "provenance": [{"source_uri": f"{source.slug}@{version}", "title": next(iter(source.title.values()), source.slug),
+                            "license": source.license, "attribution": "", "retrieved_at": release.created_at.isoformat()}],
+        })
+        self.create(project, ontology_release, content["root_class"], content["fields"], content["groups"], derived_from=release)
+        return project
+
+    @transaction.atomic
+    def pin(self, documentation: Project, profile_slug: str, version: str) -> Release:
+        """Pin a profile release the user can see (public profiles: any logged-in user; private ones: members only)."""
+        if documentation.kind != Project.Kind.DOCUMENTATION:
+            raise Invalid("Only documentation projects pin a profile.")
+        profile_project, _ = ProjectService(self.user).get(profile_slug)  # 404 for private profiles of others
+        self.get(profile_project)
+        release = ReleaseService.get(profile_project, version)
+        documentation.pinned_profile_release = release
+        documentation.revision = F("revision") + 1
+        documentation.save(update_fields=["pinned_profile_release", "revision", "updated_at"])
+        documentation.refresh_from_db()
+        return release

@@ -34,6 +34,14 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
 - API (`core/api/__init__.py`, operation ids = view function names for the generated client): `GET /api/health`; `/api/registry/{type}`; `/api/projects/{slug}/resources` (list `?type&parent&q`, paginated; `/tree` with ETag;
   `/item?local_id=` get/put/delete; `/item/deprecate` with `replaced_by` reference); `/{slug}/scheme`; `/api/projects` (list `?kind=`, create, detail, update, delete) and `/api/projects/{slug}/members[/{orcid}]`.
   Writes need a session + CSRF; private projects answer 404 to non-members.
+- Profiles: `Profile` model (one-to-one with a `profile` project: ontology release, root class, `fields`, `groups`, `derived_from`) and
+  `Project.pinned_profile_release`; `schemas/profiles.py` (`PathStep {property, inverse, class}`, `ProfileField` with `repeat_at`, `Binding`
+  with optional `source`, `ProfileContent` checks); `services/profiles.py` (`ProfileService`: create, update (not frozen), derive, pin);
+  release snapshots of profile projects carry `profile`. `importers/shacl.py` (`ShaclProfileMapper`: walk from `cfy:rootShape`, sections,
+  intermediate/qualified/inverse steps, section cap 10 and cycle guard, unsupported constructs with location) + `importers/profile.py`
+  (ontology must be visible, else 422; reports properties outside the ontology and bindings without a source). API `GET/PUT
+  /api/projects/{slug}/profile`, `POST …/profile/derive`, `PUT …/profile/pin`, `POST /api/projects/import/profile`; `manage.py seed_profile`
+  (KuR: 153 fields, 29 sections, 4 groups, 4 bindings). Bindings without `source` resolve by scheme URI (`VocabularySourceService.by_scheme`).
 - Vocabulary sources: `VocabularySource` model (`internal` row per vocabulary project, created by `ProjectService.create`; data migration for
   existing ones), `services/sources/` — `VocabularyAdapter` + `ConceptRef` (`base.py`), `InternalAdapter` (GraphService tree/path, search by
   substring or pg_trgm word similarity on lowercase `prefLabel`/`altLabel`, GIN indexes; deprecated concepts not offered), `VocabularySourceService`,

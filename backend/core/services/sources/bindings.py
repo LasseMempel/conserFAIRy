@@ -21,7 +21,13 @@ class BindingChecker:
 
     def _accepts(self, binding: dict, uri: str) -> bool:
         try:
-            adapter = self.sources.adapter(binding["source"])
+            source_id = binding.get("source")
+            if source_id is None:  # looked up by scheme URI at use time (Q33)
+                found = self.sources.by_scheme(binding.get("scheme", ""))
+                if found is None:
+                    return False
+                source_id = found.pk
+            adapter = self.sources.adapter(source_id)
             concept = adapter.get(uri)
             path = {ref.uri for ref in adapter.ancestors(uri)}
         except NotFound:  # not in this source, or the source is not usable for the user

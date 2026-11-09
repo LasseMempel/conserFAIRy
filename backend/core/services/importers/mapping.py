@@ -35,6 +35,7 @@ class MappedImport:
     detected_namespace: str | None
     report: dict
     imports: list[str] = field(default_factory=list)  # owl:imports IRIs (never fetched)
+    extra: dict = field(default_factory=dict)  # importer-specific content (e.g. profile fields)
 
 
 class RdfMapper:

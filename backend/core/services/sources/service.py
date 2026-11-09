@@ -38,6 +38,12 @@ class VocabularySourceService:
             raise NotFound(f"No adapter for {source.kind!r} sources yet.")
         return adapter(source)
 
+    def by_scheme(self, scheme: str) -> VocabularySource | None:
+        """The source a binding without `source` uses (Q33): a usable source whose scheme URI matches, internal ones first."""
+        uris = UriBuilder()
+        candidates = sorted(self.list(), key=lambda s: (s.kind != VocabularySource.Kind.INTERNAL, s.pk))
+        return next((s for s in candidates if (uris.project_uri(s.project) if s.project else s.scheme_uri) == scheme), None)
+
     @staticmethod
     def describe(source: VocabularySource) -> dict:
         """Title, scheme and license; read from the project for internal sources, never copied."""

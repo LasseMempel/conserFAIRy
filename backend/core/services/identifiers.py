@@ -45,6 +45,11 @@ def is_absolute_uri(value: str) -> bool:
     return value.startswith(("http://", "https://", "urn:"))
 
 
+def same_iri(a: str, b: str) -> bool:
+    """Ontology/scheme IRIs are written with and without a trailing '/' or '#' (e.g. `http://www.cidoc-crm.org/cidoc-crm/`)."""
+    return a.rstrip("/#") == b.rstrip("/#")
+
+
 class UriBuilder:
     """URIs per resource, never per project mode (ADR-0020)."""
 

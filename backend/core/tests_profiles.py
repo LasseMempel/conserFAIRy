@@ -1,0 +1,321 @@
+"""WP-016: SHACL profile import (constructs, strictness, ontology rule), ProfileService (update, derive, pin), API permissions, KuR seed."""
+import json
+
+import pytest
+from django.core.files.uploadedfile import SimpleUploadedFile
+from rdflib import Graph
+
+from core.models import Membership, Profile, Project
+from core.services.errors import Conflict, Invalid, NotFound
+from core.services.importers.ontology import OntologyImportService
+from core.services.importers.profile import ProfileImportService
+from core.services.importers.shacl import ShaclProfileMapper
+from core.services.profiles import ProfileService
+from core.testing import call, client_for
+
+EX = "https://example.org/onto/"
+CRM = "http://www.cidoc-crm.org/cidoc-crm/"
+XSD = "http://www.w3.org/2001/XMLSchema#"
+ONTOLOGY = """@prefix owl: <http://www.w3.org/2002/07/owl#> . @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> . @prefix ex: <https://example.org/onto/> .
+<https://example.org/onto> a owl:Ontology ; dcterms:title "Onto"@en ; owl:versionInfo "1.0" .
+ex:Doc a owl:Class . ex:Part a owl:Class . ex:Obj a owl:Class . ex:name a owl:DatatypeProperty .
+"""
+PREFIXES = """@prefix sh: <http://www.w3.org/ns/shacl#> . @prefix cfy: <https://www.w3id.org/conserfairy/ns/profile#> .
+@prefix dash: <http://datashapes.org/dash#> . @prefix dcterms: <http://purl.org/dc/terms/> . @prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> . @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> . @prefix ex: <https://example.org/onto/> . @prefix s: <https://example.org/shapes/> .
+"""
+HEADER = """<https://example.org/shapes> a cfy:Profile ; dcterms:title "Test profile"@en ; owl:versionInfo "0.1" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ; cfy:ontology <https://example.org/onto> ; cfy:rootShape s:DocShape .
+s:Admin a sh:PropertyGroup ; rdfs:label "Admin"@en ; sh:order 1 .
+"""
+GOOD = HEADER + """
+s:DocShape a sh:NodeShape ; sh:targetClass ex:Doc ;
+    sh:property [ sh:path ex:name ; sh:name "Name"@en, "Name"@de ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:severity sh:Violation ; cfy:obligation cfy:mandatory ; sh:order 10 ; sh:group s:Admin ; sh:description "Help"@en ] ;
+    sh:property [ sh:path crm:P4_has_time-span ; sh:class crm:E52_Time-Span ; sh:maxCount 1 ; sh:node [
+                  sh:property [ sh:path crm:P82_at_some_time_within ; sh:name "Date"@en ; sh:datatype xsd:date ; sh:maxCount 1 ;
+                                cfy:obligation cfy:optional ; sh:order 20 ] ] ] ;
+    sh:property [ sh:path [ sh:inversePath crm:P94_has_created ] ; sh:name "Creator"@en ; sh:nodeKind sh:BlankNodeOrIRI ;
+                  cfy:obligation cfy:optional ; sh:order 30 ] ;
+    sh:property [ sh:path crm:P70_documents ; sh:qualifiedValueShape [ sh:class ex:Part ; sh:node s:PartShape ] ;
+                  sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ; sh:name "Part"@en ; cfy:obligation cfy:mandatory ; sh:order 40 ] ;
+    sh:property [ sh:path crm:P70_documents ; sh:qualifiedValueShape [ sh:class ex:Obj ] ; sh:qualifiedMinCount 0 ;
+                  sh:name "Objects"@en ; cfy:obligation cfy:optional ; sh:order 50 ] .
+s:PartShape a sh:NodeShape ; sh:targetClass ex:Part ;
+    sh:property [ sh:path crm:P2_has_type ; sh:name "Type"@en ; sh:nodeKind sh:IRI ; cfy:obligation cfy:optional ; sh:order 60 ;
+                  dash:editor dash:AutoCompleteEditor ;
+                  cfy:binding [ cfy:scheme <https://example.org/voc/scheme> ; cfy:root <https://example.org/voc/a> ; cfy:select cfy:leaf ] ] ;
+    sh:property [ sh:path crm:P91_has_unit ; sh:name "Unit"@en ; sh:nodeKind sh:IRI ; sh:in ( <http://qudt.org/vocab/unit/M> ) ;
+                  dash:editor dash:EnumSelectEditor ; cfy:obligation cfy:optional ; sh:order 70 ] ;
+    sh:property [ sh:path crm:P3_has_note ; sh:name "Note"@en ; sh:datatype xsd:string ; dash:editor dash:TextAreaEditor ;
+                  cfy:obligation cfy:optional ; sh:order 80 ] .
+"""
+
+
+def ttl(body: str) -> bytes:
+    return (PREFIXES + body).encode()
+
+
+def mapped(body: str):
+    return ShaclProfileMapper(Graph().parse(data=ttl(body), format="turtle")).map()
+
+
+def by_label(result) -> dict:
+    return {f["label"]["en"]: f for f in result.extra["fields"]}
+
+
+@pytest.fixture(autouse=True)
+def _offline(no_network):
+    """Parsers never fetch (ADR-0018)."""
+
+
+@pytest.fixture
+def ontology(world):
+    users, _ = world
+    project, _ = OntologyImportService(users["owner"]).run(ONTOLOGY.encode(), "o.ttl", "onto", "frozen", visibility="public")
+    return project
+
+
+def import_profile(user, body: str = GOOD, slug: str = "prof", mode: str = "frozen", **kwargs):
+    return ProfileImportService(user).run(ttl(body), "p.ttl", slug, mode, **kwargs)
+
+
+# --- mapping per construct ----------------------------------------------------------------------
+class TestMapping:
+    def test_header_groups_and_plain_field(self):
+        result = mapped(GOOD)
+        assert result.header["title"] == {"en": "Test profile"} and result.version == "0.1"
+        assert result.extra["root_class"] == EX + "Doc" and result.extra["ontology"] == "https://example.org/onto"
+        assert result.extra["groups"] == [{"id": "https://example.org/shapes/Admin", "label": {"en": "Admin"}, "order": 1}]
+        name = by_label(result)["Name"]
+        assert name == {"path": [{"property": EX + "name"}], "label": {"en": "Name", "de": "Name"}, "order": 10,
+                        "description": {"en": "Help"}, "obligation": "mandatory", "group": "https://example.org/shapes/Admin",
+                        "value_kind": "text", "datatype": XSD + "string", "widget": "text"}
+        assert result.report["unsupported"] == [] and result.report["fields"] == 8
+
+    def test_intermediate_and_inverse_steps(self):
+        fields = by_label(mapped(GOOD))
+        assert fields["Date"]["path"] == [{"property": CRM + "P4_has_time-span", "class": CRM + "E52_Time-Span"},
+                                          {"property": CRM + "P82_at_some_time_within"}]
+        assert fields["Date"]["value_kind"] == "date" and "repeat_at" not in fields["Date"]
+        assert fields["Creator"]["path"] == [{"property": CRM + "P94_has_created", "inverse": True}]
+        assert fields["Creator"]["value_kind"] == "text_or_uri" and fields["Creator"]["repeat_at"] == 0
+
+    def test_qualified_steps_sections_and_references(self):
+        result = mapped(GOOD)
+        fields = by_label(result)
+        part, objects = fields["Part"], fields["Objects"]
+        assert part["path"] == [{"property": CRM + "P70_documents", "class": EX + "Part"}]
+        assert (part["value_kind"], part["nesting"], part["target_class"], part["obligation"]) == ("entity", "inline", EX + "Part", "mandatory")
+        assert "repeat_at" not in part and objects["repeat_at"] == 0 and objects["nesting"] == "reference"
+        labels = [f["label"]["en"] for f in result.extra["fields"]]
+        assert labels.index("Part") < labels.index("Type")  # a section precedes its parts
+        assert fields["Type"]["path"][0] == part["path"][0]
+
+    def test_concepts_options_and_widgets(self):
+        fields = by_label(mapped(GOOD))
+        assert fields["Type"]["value_kind"] == "concept" and fields["Type"]["widget"] == "picker"
+        assert fields["Type"]["bindings"] == [{"scheme": "https://example.org/voc/scheme", "roots": ["https://example.org/voc/a"],
+                                               "select": "leaf", "allow_manual": True}]
+        assert (fields["Unit"]["value_kind"], fields["Unit"]["options"], fields["Unit"]["widget"]) == (
+            "uri", ["http://qudt.org/vocab/unit/M"], "select")
+        assert fields["Note"]["widget"] == "textarea"
+
+    def test_repeat_at_an_intermediate_step(self):
+        body = GOOD.replace("sh:path crm:P4_has_time-span ; sh:class crm:E52_Time-Span ; sh:maxCount 1 ;",
+                            "sh:path crm:P4_has_time-span ; sh:class crm:E52_Time-Span ;")
+        assert by_label(mapped(body))["Date"]["repeat_at"] == 0
+
+    def test_unsupported_constructs_are_reported_with_location(self):
+        body = GOOD + """s:DocShape sh:property [ sh:path ( crm:P1_is_identified_by crm:P190_has_symbolic_content ) ; sh:name "Seq"@en ] ;
+            sh:property [ sh:path crm:P2_has_type ; sh:name "Either"@en ; sh:or ( [ sh:datatype xsd:string ] [ sh:nodeKind sh:IRI ] ) ] ."""
+        unsupported = mapped(body).report["unsupported"]
+        assert {"construct": "sh:or", "location": CRM + "P2_has_type"} in unsupported
+        assert {"construct": "sequence or complex path", "location": "https://example.org/shapes/DocShape"} in unsupported
+
+    def test_cycles_become_references(self):
+        body = GOOD + "s:PartShape sh:property [ sh:path ex:back ; sh:name \"Back\"@en ; sh:class ex:Doc ; sh:node s:DocShape ] ."
+        result = mapped(body)
+        assert by_label(result)["Back"]["nesting"] == "reference"
+        assert any("cycle" in u["construct"] for u in result.report["unsupported"])
+
+    def test_depth_cap(self):
+        chain = "".join(f"""s:L{i}Shape a sh:NodeShape ; sh:targetClass ex:L{i} ; sh:property [ sh:path ex:down ; sh:name "L{i + 1}"@en ;
+            sh:class ex:L{i + 1} ; sh:node s:L{i + 1}Shape ] .\n""" for i in range(12))
+        body = HEADER.replace("s:DocShape", "s:L0Shape") + chain
+        fields = by_label(mapped(body))
+        assert fields["L10"]["nesting"] == "inline" and fields["L11"]["nesting"] == "reference"
+
+    def test_obligation_is_derived_when_missing(self):
+        result = mapped(GOOD.replace("cfy:obligation cfy:mandatory ; sh:order 10", "sh:order 10"))
+        assert by_label(result)["Name"]["obligation"] == "mandatory"
+        assert result.report["notes"] == {"obligation derived from sh:minCount": 1}
+
+    @pytest.mark.parametrize("body,needle", [
+        ("s:x a sh:NodeShape .", "no cfy:Profile"),
+        (HEADER.replace(" ; cfy:rootShape s:DocShape", "") + "s:DocShape a sh:NodeShape .", "cfy:rootShape"),
+        (GOOD + 's:DocShape sh:property [ sh:path ex:x ; sh:name "a"@en, "b"@en ] .', "more than one value"),
+        (GOOD + 's:DocShape sh:property [ sh:path ex:y ; sh:name "y"@en ; sh:order "first" ] .', "not an integer"),
+    ])
+    def test_invalid_files_are_rejected(self, body, needle):
+        with pytest.raises(Invalid) as exc:
+            mapped(body)
+        assert needle in exc.value.message + " ".join(exc.value.errors)
+
+
+# --- import service --------------------------------------------------------------------------------
+class TestImport:
+    def test_ontology_must_be_available(self, world):
+        users, _ = world
+        with pytest.raises(Invalid, match="Import the ontology first"):
+            import_profile(users["other"])
+        hidden = Project.objects.create(slug="hidden", kind="ontology", origin="frozen", uri="https://example.org/onto", title={"en": "h"})
+        Membership.objects.create(project=hidden, user=users["owner"], role="owner")
+        with pytest.raises(Invalid, match="Import the ontology first"):  # a private ontology of others is not revealed
+            import_profile(users["other"])
+
+    def test_frozen_import_with_base_release(self, world, ontology):
+        users, _ = world
+        project, report = import_profile(users["other"])
+        profile = Profile.objects.get(project=project)
+        assert (project.kind, project.origin, project.uri, project.license) == (
+            "profile", "frozen", "https://example.org/shapes", "https://creativecommons.org/licenses/by/4.0/")
+        assert profile.ontology_release == ontology.releases.get() and profile.root_class == EX + "Doc"
+        snapshot = project.releases.get(version="0.1").snapshot["profile"]
+        assert snapshot["fields"] == profile.fields and snapshot["ontology"] == {"project": "onto", "version": "1.0"}
+        assert report["ontology_project"] == "onto" and report["bindings_without_source"] == ["https://example.org/voc/scheme"]
+        assert CRM + "P70_documents" in report["properties_outside_ontology"] and EX + "name" not in report["properties_outside_ontology"]
+
+    def test_bindings_resolve_to_a_vocabulary_by_scheme(self, world, ontology):
+        users, _ = world
+        Project.objects.filter(slug="public-vocab").update(uri="https://example.org/voc/scheme")
+        from core.services.sources.service import VocabularySourceService
+        VocabularySourceService.ensure_internal(Project.objects.get(slug="public-vocab"))
+        _, report = import_profile(users["other"], dry_run=True)
+        assert report["bindings_without_source"] == []
+
+
+    @pytest.mark.parametrize("content,name,needle", [
+        (b'{"@context": "https://example.org/ctx.jsonld", "@id": "https://example.org/shapes"}', "p.jsonld", "Remote JSON-LD contexts"),
+        (b'<?xml version="1.0"?><!DOCTYPE r [<!ENTITY a "x"><!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">'
+         + b"".join(f'<!ENTITY c{i} "{"&b;" * 10 if i == 0 else f"&c{i - 1};" * 10}">'.encode() for i in range(7))
+         + b']><r>&c6;</r>', "p.rdf", "could not be read"),
+    ])
+    def test_parser_security(self, db, content, name, needle):
+        with pytest.raises(Invalid, match=needle):
+            ProfileImportService().run(content, name, "prof", "frozen")
+
+
+# --- profile service ---------------------------------------------------------------------------------
+class TestProfileService:
+    def test_update_rules(self, world, ontology):
+        users, _ = world
+        frozen, _ = import_profile(users["other"])
+        content = ProfileService.describe(Profile.objects.get(project=frozen))
+        with pytest.raises(Conflict, match="read-only"):
+            ProfileService().update(frozen, content["fields"], content["groups"])
+        continued, _ = import_profile(users["other"], slug="prof-c", mode="continued")
+        continued.refresh_from_db()
+        revision = continued.revision
+        ProfileService().update(continued, content["fields"][:2], content["groups"])
+        continued.refresh_from_db()
+        assert len(Profile.objects.get(project=continued).fields) == 2 and continued.revision == revision + 1
+        with pytest.raises(Invalid, match="Invalid profile"):
+            ProfileService().update(continued, [content["fields"][0]] * 2, [])  # duplicate path, unknown group
+
+    def test_derive_and_pin(self, world, ontology):
+        users, _ = world
+        source, _ = import_profile(users["other"])
+        copy = ProfileService(users["viewer"]).derive(source, "0.1", "my-prof")
+        derived = Profile.objects.get(project=copy)
+        assert (copy.origin, copy.visibility, copy.memberships.get().user) == ("new", "private", users["viewer"])
+        assert derived.derived_from == source.releases.get() and derived.fields == Profile.objects.get(project=source).fields
+        documentation = Project.objects.create(slug="doc", kind="documentation", title={"en": "d"})
+        assert ProfileService(users["other"]).pin(documentation, "prof", "0.1").version == "0.1"
+        with pytest.raises(NotFound):  # the derived copy is private to its owner
+            ProfileService(users["other"]).pin(documentation, "my-prof", "0.1")
+        with pytest.raises(Invalid, match="documentation"):
+            ProfileService(users["other"]).pin(source, "prof", "0.1")
+
+
+# --- API -----------------------------------------------------------------------------------------------
+class TestApi:
+    @pytest.fixture
+    def profiles(self, world, ontology):
+        users, _ = world
+        public, _ = import_profile(users["owner"], slug="pub-prof", mode="continued", visibility="public")
+        private, _ = import_profile(users["owner"], slug="priv-prof", mode="continued")
+        for project in (public, private):
+            for name in ("viewer", "contributor", "editor"):
+                Membership.objects.create(project=project, user=users[name], role=name)
+        return users
+
+    @pytest.mark.parametrize("actor,slug,expected", [
+        ("anonymous", "pub-prof", 200), ("anonymous", "priv-prof", 404), ("other", "priv-prof", 404), ("viewer", "priv-prof", 200)])
+    def test_get(self, profiles, actor, slug, expected):
+        assert client_for(actor, profiles).get(f"/api/projects/{slug}/profile").status_code == expected
+
+    @pytest.mark.parametrize("actor,expected", [("anonymous", 401), ("other", 403), ("contributor", 403), ("editor", 200), ("owner", 200)])
+    def test_update(self, profiles, actor, expected):
+        client = client_for(actor, profiles)
+        body = client_for("owner", profiles).get("/api/projects/pub-prof/profile").json()
+        response = call(client, "put", "/api/projects/pub-prof/profile", {"fields": body["fields"], "groups": body["groups"]})
+        assert response.status_code == expected
+
+    @pytest.mark.parametrize("actor,slug,expected", [
+        ("anonymous", "pub-prof", 401), ("other", "pub-prof", 201), ("other", "priv-prof", 404), ("viewer", "priv-prof", 201)])
+    def test_derive(self, profiles, actor, slug, expected):
+        call(client_for("owner", profiles), "post", f"/api/projects/{slug}/releases", {"version": "2"})
+        response = call(client_for(actor, profiles), "post", f"/api/projects/{slug}/profile/derive", {"version": "2", "slug": "copy"})
+        assert response.status_code == expected
+        if expected == 201:
+            assert response.json()["role"] == "owner" and response.json()["kind"] == "profile"
+
+    @pytest.mark.parametrize("actor,expected", [("anonymous", 401), ("editor", 403), ("owner", 200)])
+    def test_pin(self, profiles, actor, expected):
+        documentation = Project.objects.create(slug="doc", kind="documentation", title={"en": "d"})
+        for name in ("editor", "owner"):
+            Membership.objects.create(project=documentation, user=profiles[name], role=name)
+        response = call(client_for(actor, profiles), "put", "/api/projects/doc/profile/pin", {"profile": "pub-prof", "version": "0.1"})
+        assert response.status_code == expected
+
+    def test_import_endpoint(self, profiles):
+        def upload(actor):
+            data = {"slug": "api-prof", "mode": "frozen", "file": SimpleUploadedFile("p.ttl", ttl(GOOD))}
+            return client_for(actor, profiles).post("/api/projects/import/profile", data)
+
+        assert upload("anonymous").status_code == 401
+        response = upload("other")
+        assert response.status_code == 201 and response.json()["report"]["fields"] == 8
+
+
+def test_seed_profile_installs_the_kur_standard_profile(db):
+    """Acceptance: KuR profile on the KuR ontology, bindings resolving to the thesaurus, nothing unsupported (summary snapshot)."""
+    from django.core.management import call_command
+
+    call_command("seed_ontology", "../fixtures/seeds/kur-ontologie.ttl", slug="kur")
+    call_command("seed_vocabulary", "../fixtures/seeds/conservationthesaurus.ttl", slug="conservationthesaurus")
+    call_command("seed_profile", "../fixtures/seeds/kur-shapes.ttl", slug="kur-standard")
+    call_command("seed_profile", "../fixtures/seeds/kur-shapes.ttl", slug="kur-standard")  # idempotent
+    project = Project.objects.get(slug="kur-standard")
+    profile = Profile.objects.get(project=project)
+    report = project.import_report
+    assert (project.origin, project.visibility, project.releases.get().version) == ("frozen", "public", "0.1")
+    assert profile.root_class == "https://www.w3id.org/conservation/terms/ontology/Dokumentation"
+    assert report["unsupported"] == [] and report["bindings_without_source"] == [] and report["notes"] == {}
+    kinds = {}
+    for field in profile.fields:
+        kinds[field["value_kind"]] = kinds.get(field["value_kind"], 0) + 1
+    summary = {"fields": len(profile.fields), "groups": [g["label"]["de"] for g in profile.groups], "kinds": kinds,
+               "sections": sum(1 for f in profile.fields if f.get("nesting") == "inline"),
+               "mandatory": sum(1 for f in profile.fields if f["obligation"] == "mandatory"),
+               "bound": sorted(f["label"]["de"] for f in profile.fields if f.get("bindings"))}
+    assert summary == json.loads(SNAPSHOT), json.dumps(summary, ensure_ascii=False)
+
+
+# Summary of the KuR profile (2026-11-09); check its plausibility when the seeds change (WP-016 human step).
+SNAPSHOT = """{"fields": 153, "groups": ["Administrative Metadaten", "Präventive Konservierung", "Objektbeschreibung", "aktuelle Maße"],
+ "kinds": {"text": 47, "entity": 55, "date": 11, "text_or_uri": 22, "uri": 8, "concept": 4, "number": 6}, "sections": 29, "mandatory": 61,
+ "bound": ["Eingriff", "Schadensphänomen", "Verwendetes Material (Eingriff)", "bisherige Umgebungsbedingungen"]}"""
