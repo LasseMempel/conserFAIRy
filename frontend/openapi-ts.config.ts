@@ -5,12 +5,14 @@ import { defineConfig, type UserConfig } from "@hey-api/openapi-ts"
  * Input: the committed spec written by `make api`, or a running backend via OPENAPI_APP_URL
  * (e.g. http://127.0.0.1:8000/api/openapi.json).
  */
-function client(name: string, input: string): UserConfig {
-  return {
-    input,
-    output: { path: `src/api/${name}`, postProcess: ["prettier"] },
-    plugins: ["@hey-api/client-fetch", "@hey-api/sdk", "@tanstack/react-query"],
-  }
+function client(name: string, input: string, plugins: UserConfig["plugins"] = DEFAULT_PLUGINS): UserConfig {
+  return { input, output: { path: `src/api/${name}`, postProcess: ["prettier"] }, plugins }
 }
 
-export default defineConfig([client("app", process.env.OPENAPI_APP_URL ?? "./openapi/app.json")])
+const DEFAULT_PLUGINS: UserConfig["plugins"] = ["@hey-api/client-fetch", "@hey-api/sdk", "@tanstack/react-query"]
+
+export default defineConfig([
+  client("app", process.env.OPENAPI_APP_URL ?? "./openapi/app.json"),
+  // allauth headless (WP-004); wrapped by src/lib/auth-client.ts, which owns the session query.
+  client("allauth", "./openapi/allauth.json", ["@hey-api/client-fetch", "@hey-api/sdk"]),
+])

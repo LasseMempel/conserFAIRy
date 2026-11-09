@@ -93,7 +93,7 @@ class OrcidOAuthFlowTests(TestCase):
 
         # 4. The user should now be created and linked to the ORCID account.
         user = get_user_model().objects.get()
-        self.assertEqual(user.email, "jane.researcher@example.org")
+        self.assertEqual(user.email, "jane.researcher@example.org")  # stored when public
         self.assertEqual(user.first_name, "Jane")
         self.assertEqual(user.last_name, "Researcher")
         self.assertEqual((user.orcid, user.display_name), (ORCID, "Jane Researcher"))
@@ -106,6 +106,21 @@ class OrcidOAuthFlowTests(TestCase):
         session = self.client.get("/_allauth/browser/v1/auth/session")
         self.assertEqual(session.status_code, 200)
         self.assertTrue(session.json()["meta"]["is_authenticated"])
+
+    @responses.activate
+    def test_login_without_public_email_creates_user(self):
+        """Q7: the ORCID iD is the identity; a private email does not block signup."""
+        private = copy.deepcopy(RECORD_RESPONSE)
+        del private["person"]["emails"]
+        self._mock_orcid(record=private)
+        self.assertEqual(self._login().status_code, 302)
+        user = get_user_model().objects.get()
+        self.assertEqual((user.orcid, user.email), (ORCID, ""))
+        session = self.client.get("/_allauth/browser/v1/auth/session").json()
+        self.assertTrue(session["meta"]["is_authenticated"])
+        self.assertEqual(session["data"]["user"]["orcid"], ORCID)
+        self.assertEqual(session["data"]["user"]["display"], "Jane Researcher")
+        self.assertNotIn("email", session["data"]["user"])
 
     @responses.activate
     def test_second_login_updates_the_name_and_keeps_one_user(self):

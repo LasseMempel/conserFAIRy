@@ -81,7 +81,6 @@
     "tryAgain": "Try again",
     "returnToApp": "Return to application",
     "errors": {
-      "orcidEmailMissing": "Your ORCID account doesn't have a public email address, which conserFAIRy needs to create your account. Go to orcid.org, sign in, open Account Settings → Emails, and set your email's visibility to \"Everyone\" or \"Trusted parties\". Then try signing in again.",
       "network": "A network error occurred while signing in. Please check your connection and try again.",
       "signupFailed": "Something went wrong creating your account. Please try signing in again, or contact support if this persists.",
       "unknown": "An unknown error occurred during authentication."

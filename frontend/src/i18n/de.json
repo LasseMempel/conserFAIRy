@@ -81,7 +81,6 @@
     "tryAgain": "Erneut versuchen",
     "returnToApp": "Zurück zur Anwendung",
     "errors": {
-      "orcidEmailMissing": "Ihr ORCID-Konto hat keine öffentliche E-Mail-Adresse, die conserFAIRy zum Anlegen Ihres Kontos benötigt. Melden Sie sich auf orcid.org an, öffnen Sie Kontoeinstellungen → E-Mails und setzen Sie die Sichtbarkeit Ihrer E-Mail auf „Alle“ oder „Vertrauenswürdige Parteien“. Versuchen Sie dann erneut, sich anzumelden.",
       "network": "Bei der Anmeldung ist ein Netzwerkfehler aufgetreten. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       "signupFailed": "Beim Anlegen Ihres Kontos ist etwas schiefgelaufen. Bitte melden Sie sich erneut an oder wenden Sie sich an den Support, falls das Problem bleibt.",
       "unknown": "Bei der Anmeldung ist ein unbekannter Fehler aufgetreten."

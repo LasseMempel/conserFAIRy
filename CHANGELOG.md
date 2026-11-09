@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-004: auth client from the allauth spec; ORCID email optional (2026-11-09)
+- `make api` also exports allauth's headless spec (`manage.py export_allauth_spec` → `frontend/openapi/allauth.json`) and generates
+  `frontend/src/api/allauth/`; `src/lib/auth-client.ts` is a thin wrapper (no hand-written requests left); CSRF setup shared in `api-client.ts`.
+- `ACCOUNT_SIGNUP_FIELDS = ["email"]`: ORCID accounts with a private email can sign up (Q7); the `orcid_email_missing` page/branch is removed.
+- `HeadlessAdapter` adds `orcid` to allauth's user payload (and spec); `ACCOUNT_USER_DISPLAY` = the ORCID name. User menu shows the ORCID iD
+  when there is no email. `scripts/test.sh` allows `fetch(` only in `src/api/`.
+
 ### WP-005: custom user model (2026-11-09)
 - New app `users`: `User(AbstractUser)` with `orcid` (unique, nullable for `createsuperuser` accounts, format check constraint) and
   `display_name`; `AUTH_USER_MODEL = "users.User"`; admin with ORCID search.

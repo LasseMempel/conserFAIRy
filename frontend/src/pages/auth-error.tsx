@@ -5,10 +5,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { redirectToProvider, AUTH_CALLBACK_URL } from '@/lib/auth-client'
 
-type ErrorKey = 'orcidEmailMissing' | 'network' | 'signupFailed' | 'unknown'
+type ErrorKey = 'network' | 'signupFailed' | 'unknown'
 
 const KNOWN_ERRORS: Record<string, ErrorKey> = {
-  orcid_email_missing: 'orcidEmailMissing',
   network_error: 'network',
   signup_failed: 'signupFailed',
 }

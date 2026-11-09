@@ -30,14 +30,16 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
 
 ## Frontend (`frontend/`)
 - React 19, Vite 8, TypeScript 6, shadcn/ui, Tailwind v4, React Router 7, TanStack Query 5.
-- Pages: dashboard shell (backend status in the header), auth callback/error. Hand-written allauth client `src/lib/auth-client.ts` (until WP-004).
+- Pages: dashboard shell (backend status in the header), auth callback/error. allauth client generated from allauth's spec
+  (`src/api/allauth/`), wrapped by `src/lib/auth-client.ts`; the session user carries `orcid` (`users.adapters.HeadlessAdapter`);
+  email is optional at ORCID signup (Q7), the user menu then shows the ORCID iD.
 - App API: generated client `src/api/app/` (`@hey-api/openapi-ts`, TanStack Query options) from the committed spec `openapi/app.json`;
   `make api` regenerates, CI `make api-check` fails when stale; `src/lib/api-client.ts` adds CSRF. First use: `hooks/use-health.ts`.
 - i18n: `i18next` + `react-i18next`, `src/i18n/{de,en}.json` (typed keys), language switch in the user menu. ESLint rejects raw HTML and
-  hardcoded UI text in app components; `scripts/test.sh` rejects `fetch(` outside `src/api/` and `auth-client.ts`.
+  hardcoded UI text in app components; `scripts/test.sh` rejects `fetch(` outside `src/api/`.
 - Vite proxy covers `/api`, `/_allauth`, `/accounts`. `scripts/test.sh` runs typecheck, lint, vitest, build.
 - Tests: vitest + React Testing Library, conventions in `frontend/README.md`.
-- Not installed: allauth client (WP-004), RJSF/ajv (WP-019).
+- Not installed: RJSF/ajv (WP-019).
 
 ## Repo
 - Docker: `docker-compose.yml` (db, backend = Gunicorn non-root, web = unprivileged nginx on :8080), `docker-compose.dev.yml` (db port for local dev).

@@ -17,8 +17,8 @@ Convenience scripts:
 The app API is called only through the client generated from the Ninja OpenAPI spec (`@hey-api/openapi-ts`, config in
 `openapi-ts.config.ts`). `make api` (repo root) exports the spec to `openapi/app.json` and regenerates `src/api/app/`; both are committed
 and never edited by hand. CI runs `make api-check` and fails when they are stale. Use the generated TanStack Query options
-(`src/api/app/@tanstack/react-query.gen.ts`) in hooks, e.g. `src/hooks/use-health.ts`. `src/lib/api-client.ts` configures the client
-(same-origin cookies, CSRF header on unsafe methods). No `fetch(` outside `src/api/` and `src/lib/auth-client.ts` (checked by `scripts/test.sh`).
+(`src/api/app/@tanstack/react-query.gen.ts`) in hooks, e.g. `src/hooks/use-health.ts`. `src/lib/api-client.ts` configures both generated
+clients (same-origin cookies, CSRF header on unsafe methods). No `fetch(` outside `src/api/` (checked by `scripts/test.sh`).
 
 ## i18n
 
@@ -39,7 +39,8 @@ missing key fails the typecheck). Use `const { t } = useTranslation()`. ESLint r
 
 Session-based ORCID login via django-allauth's headless API. The Vite dev server
 proxies `/_allauth` and `/accounts` to the Django backend (see `vite.config.ts`).
-The client lives in `src/lib/auth-client.ts`; the auth flow is:
+The client is generated from allauth's own spec (`openapi/allauth.json` → `src/api/allauth/`, `make api`); `src/lib/auth-client.ts`
+is a thin wrapper (session mapping, ORCID redirect form). The flow is:
 `nav-user.tsx` → `redirectToProvider('orcid', AUTH_CALLBACK_URL)` → ORCID →
 `/auth/callback` (`AuthCallbackPage`).
 

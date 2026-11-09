@@ -12,7 +12,7 @@ import { Spinner } from "@/components/ui/spinner"
  * 
  * This page:
  * 1. Invalidates the session cache to trigger a fresh auth check
- * 2. If a provider_signup flow is pending, completes the signup
+ * 2. If a provider_signup flow is pending, completes it (no email needed, Q7)
  * 3. Redirects to the main app or error page based on auth state
  */
 export function AuthCallbackPage() {
@@ -28,26 +28,10 @@ export function AuthCallbackPage() {
         let session = await getSession()
 
         if (!session.isAuthenticated) {
-          const signupResponse = await completeProviderSignup()
-
-          if (!signupResponse.ok) {
-            const body = await signupResponse.json().catch(() => null)
-            const missingEmail = body?.errors?.some(
-              (e: { param?: string }) => e.param === 'email'
-            )
-
-            if (signupResponse.status === 400 && missingEmail) {
-              navigate('/auth/error?error=orcid_email_missing')
-              return
-            }
-
-            if (signupResponse.status !== 409) {
-              // 409 = already signed up, harmless (React StrictMode double-invoke)
-              navigate('/auth/error?error=signup_failed')
-              return
-            }
+          if (!(await completeProviderSignup())) {
+            navigate('/auth/error?error=signup_failed')
+            return
           }
-
           session = await getSession()
         }
 

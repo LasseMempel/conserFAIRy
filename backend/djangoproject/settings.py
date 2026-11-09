@@ -210,6 +210,8 @@ if IS_PRODUCTION:
 # Users (WP-005): ORCID iD and display name are columns, kept in sync by the social account adapter.
 AUTH_USER_MODEL = "users.User"
 SOCIALACCOUNT_ADAPTER = "users.adapters.OrcidSocialAccountAdapter"
+HEADLESS_ADAPTER = "users.adapters.HeadlessAdapter"
+ACCOUNT_USER_DISPLAY = "users.adapters.user_display"
 
 # allauth Configuration
 AUTHENTICATION_BACKENDS = [
@@ -220,7 +222,8 @@ ACCOUNT_EMAIL_VERIFICATION = "none"
 ACCOUNT_LOGIN_METHODS = {"email"}
 ACCOUNT_LOGOUT_ON_PASSWORD_CHANGE = False
 SOCIALACCOUNT_ONLY = True
-ACCOUNT_SIGNUP_FIELDS = ["email*"]
+# The ORCID iD is the identity; ORCID may keep the email private (Q7, WP-004).
+ACCOUNT_SIGNUP_FIELDS = ["email"]
 
 # Headless mode configuration
 HEADLESS_ONLY = True

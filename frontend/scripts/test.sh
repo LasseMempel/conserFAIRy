@@ -25,9 +25,9 @@ npm run typecheck
 echo "==> Lint (eslint)..."
 npm run lint
 
-# API calls go through the generated clients (AGENTS.md). WP-004 removes the auth-client exception.
-echo "==> No ad-hoc fetch outside src/api/ and src/lib/auth-client.ts..."
-if grep -rnE '\bfetch\(' src --include='*.ts' --include='*.tsx' | grep -vE '^src/(api/|lib/auth-client\.ts:)'; then
+# API calls go through the generated clients (AGENTS.md).
+echo "==> No ad-hoc fetch outside src/api/..."
+if grep -rnE '\bfetch\(' src --include='*.ts' --include='*.tsx' | grep -vE '^src/api/'; then
     echo "ERROR: use the generated API client instead of fetch()." >&2
     exit 1
 fi

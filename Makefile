@@ -56,6 +56,7 @@ clean:
 # No running server needed: the spec is exported with manage.py and committed.
 api:
 	@cd backend && uv run python manage.py export_openapi_schema --api core.api.api --indent 2 --output ../frontend/openapi/app.json
+	@cd backend && uv run python manage.py export_allauth_spec --output ../frontend/openapi/allauth.json
 	@cd frontend && npm run --silent api:generate
 	@echo "==> API client regenerated (frontend/src/api/)."
 

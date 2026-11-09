@@ -1,6 +1,6 @@
 # WP-004: Auth client from the allauth OpenAPI spec; optional ORCID email
 
-Status: ready
+Status: review
 
 Tier: strong+review (auth)   ·   Depends on: WP-003, WP-005   ·   Size: S
 

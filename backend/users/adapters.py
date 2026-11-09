@@ -1,7 +1,10 @@
-"""Keeps User.orcid and User.display_name in sync with the ORCID login (WP-005)."""
+"""Keeps User.orcid and User.display_name in sync with the ORCID login (WP-005) and exposes them to the SPA (WP-004)."""
+import dataclasses
 import re
+from typing import Optional
 
 from allauth.core.exceptions import ImmediateHttpResponse
+from allauth.headless.adapter import DefaultHeadlessAdapter
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
 from django.http import HttpResponseForbidden
 
@@ -54,3 +57,21 @@ class OrcidSocialAccountAdapter(DefaultSocialAccountAdapter):
             changed = self._sync(user, sociallogin)
             if changed:
                 user.save(update_fields=changed)
+
+
+def user_display(user) -> str:
+    """ACCOUNT_USER_DISPLAY: the ORCID name, else the username."""
+    return str(user)
+
+
+class HeadlessAdapter(DefaultHeadlessAdapter):
+    """Adds the ORCID iD to allauth's user payload; the dataclass keeps the OpenAPI spec (and the generated client) in sync."""
+
+    def get_user_dataclass(self):
+        orcid = dataclasses.field(default=None, metadata={"description": "The ORCID iD.", "example": "0000-0002-1825-0097"})
+        # typing.Optional (not `str | None`): allauth's spec builder recognizes it as an optional field.
+        return dataclasses.make_dataclass("User", [("orcid", Optional[str], orcid)],  # noqa: UP045
+                                          bases=(super().get_user_dataclass(),))
+
+    def user_as_dataclass(self, user):
+        return dataclasses.replace(super().user_as_dataclass(user), orcid=getattr(user, "orcid", None))

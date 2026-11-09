@@ -89,8 +89,10 @@ export function NavUser() {
     )
   }
 
-  const name = user.name || user.email
-  const line = <UserLine avatar={user.avatar ?? ""} fallback={name.charAt(0).toUpperCase()} title={name} subtitle={user.email} />
+  // Without a public ORCID email the ORCID iD identifies the user in the menu (Q7).
+  const name = user.name || user.orcid || ""
+  const subtitle = user.email ?? user.orcid ?? undefined
+  const line = <UserLine avatar={user.avatar ?? ""} fallback={name.charAt(0).toUpperCase()} title={name} subtitle={subtitle} />
   return (
     <UserMenu trigger={line}>
       <DropdownMenuLabel className="p-0 font-normal">
