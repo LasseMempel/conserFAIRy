@@ -1,6 +1,6 @@
 # WP-016: Profile projects and SHACL profile import
 
-Status: draft
+Status: ready
 
 Tier: strong+review (file parser)   ·   Depends on: WP-015   ·   Size: L (two commit series: model + service + API, then importer + seed)
 
@@ -9,7 +9,7 @@ Profiles are projects of kind `profile` that reference an ontology release, can 
 A SHACL profile file is imported into a profile project; the KuR profile is installed from `fixtures/seeds/kur-shapes.ttl`.
 
 ## Read first
-`docs/adr/0019-*.md`, `docs/adr/0010-*.md`, `docs/adr/0021-*.md`; `docs/domain-model.md` § Profiles and records, § Roles and permissions;
+`docs/adr/0019-*.md`, `docs/adr/0010-*.md`, `docs/adr/0021-*.md`, `docs/adr/0022-*.md`; `docs/open-questions.md` Q33; `docs/domain-model.md` § Profiles and records, § Roles and permissions;
 `docs/import-formats.md` § SHACL profile; `backend/core/services/importers/` (`mapping.py`, `base.py`, `ontology.py`), `backend/core/services/releases.py`,
 `backend/core/services/sources/service.py`.
 
@@ -22,7 +22,7 @@ A SHACL profile file is imported into a profile project; the KuR profile is inst
    contain `fields` and `groups`. Bindings resolve their source by scheme URI at use time (`VocabularySourceService`), see decision D3.
 3. `core/services/importers/shacl.py: ShaclProfileImporter` on the importer base (`RdfMapper`/`ProjectImportService`): header (`cfy:Profile`,
    `cfy:ontology` → visible ontology project with that IRI + its latest release, `cfy:rootShape`), walk from the root shape: named node shape via
-   `sh:node` = inline section (depth ≤ 3, deeper or cyclic → error in the report and treated as reference), intermediate steps (no `sh:name`),
+   `sh:node` = inline section (safety cap 10 levels, ADR-0022; deeper or cyclic → listed in the report and treated as reference), intermediate steps (no `sh:name`),
    qualified steps, inverse steps; map each field per `docs/import-formats.md` (value kind, obligation, cardinality, order, group, widget, `sh:in`,
    `cfy:binding`). `import_report`: counts, unsupported constructs with location, paths whose property is not in the ontology (allowed for
    imported/CRM terms), bindings whose scheme has no source visible to the importer.

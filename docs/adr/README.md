@@ -25,6 +25,7 @@ Accepted ADRs are not re-opened by agents; if one blocks you, stop and say so.
 | [0018](0018-user-input-and-output-encoding.md) | Validate input, encode on output; no raw HTML; ORM/rdflib only; parsers never fetch from the network. |
 | [0019](0019-profile-projects-and-shacl-exchange.md) | Profiles are projects (many per ontology, reusable, derivable); SHACL + `cfy:` annotations is their import/export format. |
 | [0020](0020-import-modes-and-namespaces.md) | Import asks frozen/editable → continue own work or reuse as new → namespace; reused concepts get new URIs, reused ontology elements keep theirs; published = in a release. |
-| [0021](0021-free-text-concept-values.md) | (proposed) Concept fields accept a picked concept, a manual URI or free text; free text and off-binding values only warn; no dummy URIs. |
+| [0021](0021-free-text-concept-values.md) | Concept fields accept a picked concept, a manual URI or free text; free text and off-binding values only warn; no dummy URIs. |
+| [0022](0022-inline-depth.md) | (proposed) No fixed inline depth: safety cap 10, cycles as references; the form drills down beyond level 3. |
 
 New ADR: copy the shape of an existing one (Status, Decision, Why/Options, Consequences), add a row here.

@@ -47,6 +47,7 @@ Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with nat
 | 024 | Documentation project: pin profile, record list (with issue badges) and generated form; save with warnings (ADR-0017) | strong | 012, 017, 019, 023 |
 | 025 | Record export (Turtle/JSON-LD, CRM appellation rule), pyshacl report against the profile's shapes; download of releases | strong | 017, 024 |
 | 026 | MVP demo: scripted end-to-end run with the three seeds (`make demo`), install docs (incl. site admins via `createsuperuser`, Q4), e2e suite completed (3–5 flows, CI only) | cheap | 021, 022, 025 |
+| 029 | Documentation package: one upload (zip or TriG) with vocabularies, ontology and profile in one transaction; the seeds as quick-start package `seed_package` (Q35) | strong+review | 016 |
 | 028 | Instance theme: corporate design as a CSS-variable theme (colors, fonts, radius, logo) on top of the shadcn tokens in `src/index.css`; configurable per instance, neutral default for other installations (open source); tokens for this instance in `docs/design/README.md` | cheap | 020 |
 
 ## Post-MVP · Phase 3 — Native vocabularies (to ~May 2027)
@@ -71,6 +72,7 @@ Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with nat
 ## Post-MVP · Phase 4 — Collaboration and ontology extension (to ~Aug 2027)
 | WP | Title | Tier | Depends |
 |---|---|---|---|
+| 056 | Moderation: site-admin block of a project (hidden, source disabled, no new pins/derives/imports), dependents list and banner (Q34) | strong+review | 016, 018 |
 | 055 | Site admin: transfer project ownership (admin action + API, audit entry), hint "add a second owner" in project settings (Q4) | strong+review | 010 |
 | 050 | `Annotation`: comment threads, API and UI (ADR-0013, ADR-0018) | strong+review | 010, 011 |
 | 051 | Change suggestions (patch, accept/reject closes thread) | strong+review | 050 |

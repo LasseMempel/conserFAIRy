@@ -1,6 +1,6 @@
 # WP-017: Profile → JSON Schemas, UI schema and SHACL export
 
-Status: draft
+Status: ready
 
 Tier: strong   ·   Depends on: WP-016   ·   Size: M
 

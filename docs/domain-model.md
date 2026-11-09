@@ -52,7 +52,7 @@ and for records the class IRI of the profile's root or reference class (for exam
 - Keys are property local names without namespace (`prefLabel`, `broader`, `definition`, ...), as declared in the property registry (ADR-0016).
 - Language maps: `{"de": "…", "en": "…"}`; multi-valued: `{"de": ["…"]}`.
 - References: `{"ref": "<local_id>"}` (same project) or `{"uri": "<absolute URI>"}` (any other project or external).
-- Concept values in records: `{"uri": "…", "label": {"de": "…"}, "unverified": false}` for any source (ADR-0008).
+- Concept values in records: `{"uri": "…", "label": {"de": "…"}, "unverified": false}` for any source (ADR-0008), or free text `{"text": "…", "lang": "de"}` (ADR-0021).
 - Inline nested parts of a record: nested JSON objects inside the parent's `data`; they are not Resources.
 - Derived properties are never stored: `narrower`, `inScheme` (every concept), `topConceptOf`/`hasTopConcept` (concepts without `broader`), `notation` (= local_id), URI, `rdf:type` (ADR-0011).
 - **Validation:** built-in types (SKOS, OWL) and the concept scheme data of a vocabulary project by their Pydantic model in `core/schemas/` (ADR-0016); records by the two JSON Schemas generated from the
@@ -65,11 +65,12 @@ and for records the class IRI of the profile's root or reference class (for exam
 |---|---|---|
 | `Profile` | project (one-to-one, kind `profile`), ontology_release (FK Release of an ontology project), root_class (IRI), fields (JSONB, below), groups (JSONB list of {id, label (lang map), order}), derived_from (FK Release of another profile project, nullable) | title, license, status and releases come from its project; a profile release snapshots `fields`/`groups`. The KuR profile is imported from `fixtures/seeds/kur-shapes.ttl` |
 
-**Field config** (one entry per property path): `path` (list of property IRIs from the root class; one field per path), `label` (lang map, optional override),
+**Field config** (one entry per property path): `path` (list of steps `{property, inverse, class}` from the root class, Q28; one field per path), `repeat_at` (index of the step that repeats, null = not repeatable), `label` (lang map, optional override),
 `obligation` (`mandatory`\|`conditional`\|`recommended`\|`optional`), `repeatable` (bool), `value_kind` (`text`\|`number`\|`date`\|`uri`\|`text_or_uri`\|`concept`\|`entity`),
 `widget` (`text`, `textarea`, `number`, `date`, `checkbox`, `select`, `picker`, `details`), `options` (list of IRIs for `select`, from `sh:in`), `nesting` (`inline`\|`reference`),
 `target_class` (IRI, for `entity`/inline), `order`, `group` (group id), `description` (lang map), and for `concept` fields `bindings`:
-list of `{source (FK VocabularySource), scheme (URI), roots (list of URIs), select ("leaf"|"any"), allow_manual (bool)}`.
+list of `{source (FK VocabularySource, optional), scheme (URI), roots (list of URIs), select ("leaf"|"any"), allow_manual (bool)}`; without `source`
+the source is looked up by scheme URI at use time among the sources the user may use (Q33-D3).
 
 ## § Vocabulary sources (ADR-0008)
 
