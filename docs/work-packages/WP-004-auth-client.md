@@ -43,6 +43,10 @@ Log in once with the ORCID sandbox with a private email and confirm.
    `HeadlessAdapter`, so it is in the spec and in the generated types.
 3. Note (scope) — `SILENCED_SYSTEM_CHECKS = ["account.W001"]` (a consequence of the optional email) was committed with WP-014; the commit
    message says so. The system check only warned, so nothing failed.
-4. Open — human step: log in once with the ORCID sandbox using a private email and confirm.
+4. Human step done 2026-11-09: sandbox logins with a public email (menu shows the email) and without one (menu shows the ORCID iD) both work.
+   Logging in again requires logging out at sandbox.orcid.org too, because ORCID keeps its own session.
+5. **Fixed** (found during the human step) — `frontend/src/pages/auth-callback.tsx`: allauth reports a failed provider login by redirecting
+   to the callback URL with `?error=…`; the page ignored it and showed "unknown error". It now forwards the code to the error page. Test:
+   `src/pages/auth-callback.test.tsx` (fails on the old code).
 
 Verdict: **pass**.

@@ -7,7 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Review: batch WP-004, WP-005, WP-014 (2026-11-09)
 - All three pass. Fixes: imported `replaced_by` references are validated with `Ref` (rejects non-http(s) URIs); only a true
-  `owl:deprecated` marks a concept deprecated; the ORCID uid check accepts ASCII digits only.
+  `owl:deprecated` marks a concept deprecated; the ORCID uid check accepts ASCII digits only.; the auth callback page forwards allauth's
+  provider error code to the error page instead of "unknown error".
 
 ### WP-019: spike form renderer, RJSF vs own (2026-11-09)
 - Fixture structure/conformance/UI schema, concept picker and reference ("create new" dialog) stubs, shared ajv `RecordValidator`.

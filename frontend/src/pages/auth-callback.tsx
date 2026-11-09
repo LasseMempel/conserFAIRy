@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { authQueryKeys } from '@/hooks/use-session'
@@ -12,16 +12,23 @@ import { Spinner } from "@/components/ui/spinner"
  * 
  * This page:
  * 1. Invalidates the session cache to trigger a fresh auth check
- * 2. If a provider_signup flow is pending, completes it (no email needed, Q7)
- * 3. Redirects to the main app or error page based on auth state
+ * 2. Forwards a provider error (allauth redirects here with `?error=…`) to the error page
+ * 3. If a provider_signup flow is pending, completes it (no email needed, Q7)
+ * 4. Redirects to the main app or error page based on auth state
  */
 export function AuthCallbackPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const [searchParams] = useSearchParams()
+  const providerError = searchParams.get('error')
 
   useEffect(() => {
     async function handleCallback() {
+      if (providerError) {
+        navigate(`/auth/error?${new URLSearchParams({ error: providerError })}`, { replace: true })
+        return
+      }
       try {
         queryClient.invalidateQueries({ queryKey: authQueryKeys.session() })
 
@@ -47,7 +54,7 @@ export function AuthCallbackPage() {
     }
 
     handleCallback()
-  }, [navigate, queryClient])
+  }, [navigate, queryClient, providerError])
 
   return (
     <Card className="w-full max-w-md">
