@@ -10,7 +10,8 @@ The ORCID endpoints mocked (see allauth's OrcidOAuth2Adapter):
   - record: GET  {api_domain}/v3.0/{orcid}/record
 """
 
-from urllib.parse import urlencode
+import copy
+from urllib.parse import parse_qs, urlencode, urlparse
 
 import responses
 
@@ -50,7 +51,7 @@ class OrcidOAuthFlowTests(TestCase):
     settings-backed app (creating one would raise MultipleObjectsReturned).
     """
 
-    def _mock_orcid(self, access_token="mock-access-token"):
+    def _mock_orcid(self, access_token="mock-access-token", record=RECORD_RESPONSE):
         responses.add(
             responses.POST,
             TOKEN_URL,
@@ -65,38 +66,29 @@ class OrcidOAuthFlowTests(TestCase):
         responses.add(
             responses.GET,
             RECORD_URL,
-            json=RECORD_RESPONSE,
+            json=record,
             status=200,
         )
 
-    @responses.activate
-    def test_complete_orcid_login_creates_user(self):
-        self._mock_orcid()
-
-        # 1. Initiate the login flow via the headless redirect endpoint.
-        #    This stores the flow state in the session and 302s to ORCID.
+    def _login(self):
+        """Run the headless redirect and the provider callback; returns the callback response."""
         redirect = self.client.post(
             "/_allauth/browser/v1/auth/provider/redirect",
-            {
-                "provider": "orcid",
-                "callback_url": "http://127.0.0.1:5173/auth/callback",
-                "process": "login",
-            },
+            {"provider": "orcid", "callback_url": "http://127.0.0.1:5173/auth/callback", "process": "login"},
         )
         self.assertEqual(redirect.status_code, 302)
         location = redirect.headers["Location"]
         self.assertIn("sandbox.orcid.org/oauth/authorize", location)
-
-        # Extract the state param from the authorize URL.
-        from urllib.parse import parse_qs, urlparse
-
         state = parse_qs(urlparse(location).query)["state"][0]
-
-        # 2. Simulate ORCID redirecting the browser back to our callback.
         callback = reverse("orcid_callback")
-        response = self.client.get(f"{callback}?{urlencode({'code': 'mock-code', 'state': state})}")
+        return self.client.get(f"{callback}?{urlencode({'code': 'mock-code', 'state': state})}")
 
-        # 3. The flow should complete with a redirect into the app.
+    @responses.activate
+    def test_complete_orcid_login_creates_user(self):
+        self._mock_orcid()
+        response = self._login()
+
+        # The flow should complete with a redirect into the app.
         self.assertEqual(response.status_code, 302)
 
         # 4. The user should now be created and linked to the ORCID account.
@@ -104,6 +96,7 @@ class OrcidOAuthFlowTests(TestCase):
         self.assertEqual(user.email, "jane.researcher@example.org")
         self.assertEqual(user.first_name, "Jane")
         self.assertEqual(user.last_name, "Researcher")
+        self.assertEqual((user.orcid, user.display_name), (ORCID, "Jane Researcher"))
 
         account = SocialAccount.objects.get(user=user)
         self.assertEqual(account.provider, "orcid")
@@ -113,6 +106,19 @@ class OrcidOAuthFlowTests(TestCase):
         session = self.client.get("/_allauth/browser/v1/auth/session")
         self.assertEqual(session.status_code, 200)
         self.assertTrue(session.json()["meta"]["is_authenticated"])
+
+    @responses.activate
+    def test_second_login_updates_the_name_and_keeps_one_user(self):
+        self._mock_orcid()
+        self._login()
+        self.client.logout()
+        renamed = copy.deepcopy(RECORD_RESPONSE)
+        renamed["person"]["name"]["family-name"]["value"] = "Married-Name"
+        responses.reset()
+        self._mock_orcid(record=renamed)
+        self.assertEqual(self._login().status_code, 302)
+        user = get_user_model().objects.get()
+        self.assertEqual((user.orcid, user.display_name), (ORCID, "Jane Married-Name"))
 
     @responses.activate
     def test_callback_with_invalid_state_rejected(self):

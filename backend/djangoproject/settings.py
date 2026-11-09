@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django.contrib.sites',
     'ninja',  # management command export_openapi_schema (make api)
+    'users',
 
     # CORS
     'corsheaders',
@@ -205,6 +206,10 @@ if IS_PRODUCTION:
     SESSION_COOKIE_HTTPONLY = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_REFERRER_POLICY = "same-origin"
+
+# Users (WP-005): ORCID iD and display name are columns, kept in sync by the social account adapter.
+AUTH_USER_MODEL = "users.User"
+SOCIALACCOUNT_ADAPTER = "users.adapters.OrcidSocialAccountAdapter"
 
 # allauth Configuration
 AUTHENTICATION_BACKENDS = [

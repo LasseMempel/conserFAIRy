@@ -1,7 +1,6 @@
 """Shared test helpers: actors with ORCID iDs, a private and a public project with every role, HTTP helpers."""
 import json
 
-from allauth.socialaccount.models import SocialAccount
 from django.contrib.auth import get_user_model
 from django.test import Client
 
@@ -13,9 +12,7 @@ ORCID = {name: f"0000-0000-0000-{i:04d}" for i, name in enumerate(ACTORS + ["tar
 
 
 def make_user(name: str, superuser: bool = False):
-    user = get_user_model().objects.create_user(username=name, is_superuser=superuser, is_staff=superuser)
-    SocialAccount.objects.create(user=user, provider="orcid", uid=ORCID[name])
-    return user
+    return get_user_model().objects.create_user(username=name, orcid=ORCID[name], is_superuser=superuser, is_staff=superuser)
 
 
 def build_world():

@@ -1,23 +1,20 @@
-"""Look up users by ORCID iD (stored by allauth as the ORCID social account uid)."""
-from allauth.socialaccount.models import SocialAccount
+"""Look up users by ORCID iD (User.orcid, kept in sync by users.adapters at every ORCID login)."""
+from django.contrib.auth import get_user_model
 
 from core.services.errors import NotFound
 
 
 class UserDirectory:
-    PROVIDER = "orcid"
-
     def by_orcid(self, orcid: str):
-        account = SocialAccount.objects.select_related("user").filter(provider=self.PROVIDER, uid=orcid).first()
-        if account is None:
+        user = get_user_model().objects.filter(orcid=orcid).first()
+        if user is None:
             raise NotFound("No user with this ORCID iD. The person must log in to conserFAIRy once.")
-        return account.user
+        return user
 
-    def orcids(self, users) -> dict[int, str]:
-        rows = SocialAccount.objects.filter(provider=self.PROVIDER, user__in=users).values_list("user_id", "uid")
-        return dict(rows)
+    @staticmethod
+    def orcids(users) -> dict[int, str]:
+        return {user.pk: user.orcid for user in users if user.orcid}
 
     @staticmethod
     def display_name(user) -> str:
-        return user.get_full_name() or user.get_username()
-
+        return user.display_name or user.get_full_name() or user.get_username()

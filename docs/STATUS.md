@@ -22,7 +22,9 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
   resource writes and further releases (409; importers use `bulk_create` + `create_base`). Throwaway spike command `import_ttl_spike` (replaced in WP-014). Spike: `docs/spikes/wp-011.md`.
 - API (`core/api/__init__.py`, operation ids = view function names for the generated client): `GET /api/health`; `/api/registry/{type}`; `/api/projects/{slug}/resources` (list `?type&parent&q`, paginated; `/tree` with ETag;
   `/item?local_id=` get/put/delete; `/item/deprecate` with `replaced_by` reference); `/{slug}/scheme`; `/api/projects` (list `?kind=`, create, detail, update, delete) and `/api/projects/{slug}/members[/{orcid}]`.
-  Writes need a session + CSRF; private projects answer 404 to non-members. ORCID iDs come from allauth `SocialAccount` (no custom user model, Q22).
+  Writes need a session + CSRF; private projects answer 404 to non-members.
+- Users: `users.User` (`AUTH_USER_MODEL`) with `orcid` (unique, checked format) and `display_name`, kept in sync at every ORCID login by
+  `users.adapters.OrcidSocialAccountAdapter`; `UserDirectory` reads them. ORCID is the only login route (Q22).
 - Database: PostgreSQL 17 only (`DATABASE_URL`; local via `make db`). Static files via WhiteNoise. Tests: `core/tests.py`, `core/tests_e2e_orcid.py`; `ruff` configured; `uv lock --check` clean.
 - Installed, unused: `rdflib` (for importers), `pyoxigraph`.
 
@@ -39,7 +41,7 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
 
 ## Repo
 - Docker: `docker-compose.yml` (db, backend = Gunicorn non-root, web = unprivileged nginx on :8080), `docker-compose.dev.yml` (db port for local dev).
-  Make targets: `db`, `up`, `down`, `logs`, `backup`, `restore FILE=…`.
+  Make targets: `db`, `db-reset` (recreate + migrate, dev and stack share the db), `up`, `down`, `logs`, `backup`, `restore FILE=…`, `api`, `api-check`.
 - CI: `.github/workflows/ci.yml` runs the roadmap check, `make setup` and `make test` on push/PR with a PostgreSQL service.
 - Fixtures: `fixtures/csv/sample-vocabulary.csv` (15 concepts, 3 levels, ADR-0007 header). Seeds: `fixtures/seeds/` (conservation thesaurus, KuR ontology, KuR shapes); they must follow `docs/import-formats.md` (pending changes listed there).
 - Reference only: `docs/reference/` (Pydantic drafts, legacy property mappings).

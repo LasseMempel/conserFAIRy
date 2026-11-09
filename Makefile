@@ -12,7 +12,7 @@
 #   make api       # export the OpenAPI spec and regenerate the TypeScript client
 # ---------------------------------------------------------------------------
 
-.PHONY: setup test dev backend frontend clean hooks ensure-db db up down logs backup restore api api-check
+.PHONY: setup test dev backend frontend clean hooks ensure-db db up down logs backup restore db-reset api api-check
 
 COMPOSE_DEV = docker compose -f docker-compose.yml -f docker-compose.dev.yml
 
@@ -70,6 +70,12 @@ api-check: api
 db:
 	@$(COMPOSE_DEV) up -d --wait db
 	@echo "==> PostgreSQL is up on 127.0.0.1:5432."
+
+# Drops and recreates the Compose database (dev and stack share it), then migrates. All local data is lost.
+db-reset: db
+	@$(COMPOSE_DEV) exec -T db sh -c 'dropdb -U "$$POSTGRES_USER" --force --if-exists "$$POSTGRES_DB" && createdb -U "$$POSTGRES_USER" "$$POSTGRES_DB"'
+	@cd backend && uv run python manage.py migrate --noinput
+	@echo "==> Database recreated and migrated."
 
 up:
 	@docker compose up -d --build --wait

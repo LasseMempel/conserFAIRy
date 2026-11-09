@@ -1,6 +1,6 @@
 # WP-005: Custom user model with ORCID iD (Q22)
 
-Status: ready
+Status: review
 
 Tier: strong+review (auth)   ·   Depends on: WP-010   ·   Size: S
 

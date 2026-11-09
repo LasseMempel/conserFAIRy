@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-005: custom user model (2026-11-09)
+- New app `users`: `User(AbstractUser)` with `orcid` (unique, nullable for `createsuperuser` accounts, format check constraint) and
+  `display_name`; `AUTH_USER_MODEL = "users.User"`; admin with ORCID search.
+- `OrcidSocialAccountAdapter` sets `orcid` from the verified ORCID uid and `display_name` from the ORCID record on signup and every login;
+  refuses logins without a valid ORCID iD. `UserDirectory` no longer queries `SocialAccount`.
+- `make db-reset` (needed once: the user model swap requires a fresh database; local dev/stack database was reset).
+
 ### WP-013: releases and base releases (2026-11-09)
 - `Release` (project, version, snapshot, created_by; unique per project; `save` refuses changes). Snapshot = project metadata + all resources
   (local_id, type, status, replaced_by, data) sorted by `local_id`; download with sorted keys is byte-identical for the same state.
