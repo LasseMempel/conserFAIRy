@@ -31,7 +31,7 @@ class OrcidSocialAccountAdapter(DefaultSocialAccountAdapter):
     @staticmethod
     def _sync(user, sociallogin) -> list[str]:
         uid = sociallogin.account.uid
-        if sociallogin.account.provider != "orcid" or not re.fullmatch(ORCID_REGEX, uid or ""):
+        if sociallogin.account.provider != "orcid" or not re.fullmatch(ORCID_REGEX, uid or "", re.ASCII):
             raise ImmediateHttpResponse(HttpResponseForbidden("Login is only possible with a valid ORCID iD."))
         changed = []
         if user.orcid != uid:

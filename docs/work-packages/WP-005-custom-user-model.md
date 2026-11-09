@@ -1,6 +1,6 @@
 # WP-005: Custom user model with ORCID iD (Q22)
 
-Status: review
+Status: done
 
 Tier: strong+review (auth)   ·   Depends on: WP-010   ·   Size: S
 
@@ -36,3 +36,16 @@ Adapter: the ORCID iD comes only from the verified social login, never from requ
 
 ## Human steps
 None (the agent resets the local and Docker databases, approved 2026-11-09).
+
+## Review
+2026-11-09 · Claude Opus 5.5 (batch WP-004, WP-005, WP-014; `docs/review-checklist.md`) · `make test` green.
+
+1. **Fixed** — `backend/users/adapters.py:34`: the uid check used Python's `\d`, which also matches non-ASCII digits (e.g. Arabic-Indic),
+   so a malformed uid could pass the adapter guard. Now `re.ASCII`; test case added in `users/tests.py` (fails on the old code).
+2. Note (no change) — the ORCID iD comes only from `sociallogin.account.uid`, never from request data; `orcid` is unique with a format
+   check constraint; the production security block is unchanged.
+3. Note (no change) — headless `process=connect` could link a second ORCID account to a user; a login with it would then switch `User.orcid`.
+   The SPA never starts `connect`, so this is not reachable from the UI. Also: an `orcid` typed into the admin for a user without a social
+   account makes that person's first ORCID login fail with an IntegrityError (admin-only). Both are candidates for the backlog.
+
+Verdict: **pass**.

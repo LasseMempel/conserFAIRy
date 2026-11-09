@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Review: batch WP-004, WP-005, WP-014 (2026-11-09)
+- All three pass. Fixes: imported `replaced_by` references are validated with `Ref` (rejects non-http(s) URIs); only a true
+  `owl:deprecated` marks a concept deprecated; the ORCID uid check accepts ASCII digits only.
+
 ### WP-019: spike form renderer, RJSF vs own (2026-11-09)
 - Fixture structure/conformance/UI schema, concept picker and reference ("create new" dialog) stubs, shared ajv `RecordValidator`.
 - Prototype A (RJSF 6 + `@rjsf/shadcn`) and B (own renderer + react-hook-form), one RTL test each; comparison in `docs/spikes/wp-019.md`

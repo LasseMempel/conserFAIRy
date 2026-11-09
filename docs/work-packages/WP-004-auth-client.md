@@ -1,6 +1,6 @@
 # WP-004: Auth client from the allauth OpenAPI spec; optional ORCID email
 
-Status: review
+Status: done
 
 Tier: strong+review (auth)   ·   Depends on: WP-003, WP-005   ·   Size: S
 
@@ -33,3 +33,16 @@ CSRF handling in the wrapper, session cookie flags, no change to production sett
 
 ## Human steps
 Log in once with the ORCID sandbox with a private email and confirm.
+
+## Review
+2026-11-09 · Claude Opus 5.5 (batch WP-004, WP-005, WP-014; `docs/review-checklist.md`) · `make test` green.
+
+1. Note (no change) — CSRF: `src/lib/api-client.ts` sends `X-CSRFToken` on every unsafe method for both generated clients; the ORCID redirect
+   is a real form POST with `csrfmiddlewaretoken`. Cookies are `same-origin`. Session cookie flags and the production block are unchanged.
+2. Note (no change) — no `fetch(` outside `src/api/` (`scripts/test.sh` enforces this); the session payload adds `orcid` through
+   `HeadlessAdapter`, so it is in the spec and in the generated types.
+3. Note (scope) — `SILENCED_SYSTEM_CHECKS = ["account.W001"]` (a consequence of the optional email) was committed with WP-014; the commit
+   message says so. The system check only warned, so nothing failed.
+4. Open — human step: log in once with the ORCID sandbox using a private email and confirm.
+
+Verdict: **pass**.

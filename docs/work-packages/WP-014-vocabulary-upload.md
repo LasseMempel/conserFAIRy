@@ -1,6 +1,6 @@
 # WP-014: RDF vocabulary import (modes frozen and continued)
 
-Status: review
+Status: done
 
 Tier: strong+review (file parser)   ·   Depends on: WP-012, WP-013, WP-027   ·   Size: M
 
@@ -51,3 +51,20 @@ Parser configuration (no network, entity resolution off), size limits, error mes
 ## Human steps
 None. The seed's 15 literal `rdfs:seeAlso` values are dropped on import (Q27); the owners may still apply the fix in
 `docs/import-formats.md § Changes needed in the current seeds` in a later export. The seed project is public (Q18).
+
+## Review
+2026-11-09 · Claude Opus 5.5 (batch WP-004, WP-005, WP-014; `docs/review-checklist.md`) · `make test` green.
+
+1. **Fixed** — `backend/core/services/resources.py` `bulk_create`: the `replaced_by` references from an import were stored without
+   validation, so `dcterms:isReplacedBy <javascript:alert(1)>` was accepted as `{"uri": "javascript:…"}` (ADR-0018: URI check on input;
+   it becomes an XSS risk once the UI renders it as a link). Each one now goes through the same `Ref` model as the deprecate endpoint. Test:
+   `TestStrictness::test_replacement_must_be_an_http_uri`.
+2. **Fixed** — `backend/core/services/importers/skos.py` `_deprecations`: `bool(value.toPython())` treated `owl:deprecated "false"`,
+   `"0"` and IRIs as deprecated. Now only a literal `true`/`1` counts. Test: `TestStrictness::test_deprecated_needs_a_true_value`.
+3. Note (no change) — parsers: Turtle never dereferences `owl:imports`; JSON-LD documents with remote/`@import` contexts (also nested ones)
+   are rejected before parsing; RDF/XML gets a plain expat pass first (stops entity bombs), and external entities are not resolved.
+   All of this is tested with sockets blocked. Size limit checked before reading (413); parser errors are one line capped at 300 chars,
+   with no stack trace. Error values echo at most 60 chars of file content, as JSON strings (encoded on output).
+4. Note (no change) — `dcterms:isReplacedBy` on a concept that is not deprecated is ignored silently (not in the report). Small report gap; backlog.
+
+Verdict: **pass**.

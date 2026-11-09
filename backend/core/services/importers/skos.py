@@ -174,7 +174,8 @@ class SkosMapper:
     def _deprecations(self) -> dict[str, dict | None]:
         result = {}
         for concept in self.concepts:
-            if self.graph.value(concept, OWL.deprecated) is None or not bool(self.graph.value(concept, OWL.deprecated).toPython()):
+            flag = self.graph.value(concept, OWL.deprecated)
+            if not (isinstance(flag, Literal) and str(flag).strip().lower() in ("true", "1")):  # "false", 0 or an IRI: not deprecated
                 continue
             replacement = self.graph.value(concept, DCTERMS.isReplacedBy)
             if replacement == concept:

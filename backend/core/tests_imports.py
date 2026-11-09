@@ -115,6 +115,15 @@ class TestStrictness:
         errors = errors_of(GOOD + body)
         assert any(needle in e for e in errors), errors
 
+    def test_replacement_must_be_an_http_uri(self):
+        errors = errors_of(GOOD + 'ex:x a skos:Concept ; skos:prefLabel "X"@de ; owl:deprecated true ; '
+                                  'dcterms:isReplacedBy <javascript:alert(1)> .')
+        assert any("replaced_by" in e and "http" in e for e in errors), errors
+
+    @pytest.mark.parametrize("flag", ['"false"', "false", '"0"', "ex:a"])
+    def test_deprecated_needs_a_true_value(self, flag):
+        assert EX + "x" not in mapped(GOOD + f'ex:x a skos:Concept ; skos:prefLabel "X"@de ; owl:deprecated {flag} .').deprecations
+
     def test_all_errors_are_listed(self):
         assert len(errors_of(GOOD + 'ex:x a skos:Concept . ex:y a skos:Concept .')) == 2
 

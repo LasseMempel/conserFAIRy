@@ -7,6 +7,7 @@ from django.db.models import F
 from pydantic import ValidationError
 
 from core.models import Project, Resource, ResourceLink
+from core.schemas.refs import Ref
 from core.schemas.registry import expand, registry
 from core.schemas.skos import BROADER
 from core.services.errors import Conflict, Invalid, NotFound
@@ -144,13 +145,18 @@ class ResourceService:
 
         deprecations: local_id → replaced_by reference (or None) for resources imported as deprecated (ADR-0020).
         """
-        deprecations = deprecations or {}
+        deprecations = dict(deprecations or {})
         cleaned, errors = [], []
         for type_iri, local_id, data in items:
             try:
                 cleaned.append((expand(type_iri), local_id, self.validate(type_iri, data)))
             except Invalid as exc:
                 errors += [f"{local_id}: {e}" for e in exc.errors or [exc.message]]
+        for local_id, ref in deprecations.items():  # same Ref check as the deprecate endpoint (ADR-0018)
+            try:
+                deprecations[local_id] = Ref.model_validate(ref).model_dump(exclude_none=True) if ref else None
+            except ValidationError as exc:
+                errors += [f"{local_id}: replaced_by: {e['msg']}" for e in exc.errors()]
         for _, lid, data in cleaned:
             if is_absolute_uri(lid):  # kept original URI (frozen/continued imports)
                 continue

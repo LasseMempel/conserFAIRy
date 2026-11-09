@@ -43,7 +43,8 @@ def test_orcid_name(record, name):
     assert orcid_name(record) == name
 
 
-@pytest.mark.parametrize("sociallogin", [login("not-an-orcid"), login(ORCID, provider="github"), login(ORCID + "\n")])
+@pytest.mark.parametrize("sociallogin", [login("not-an-orcid"), login(ORCID, provider="github"), login(ORCID + "\n"),
+                                         login("٠٠٠٠-0002-1825-0097")])  # Arabic-Indic digits
 def test_adapter_refuses_logins_without_a_valid_orcid(sociallogin):
     with pytest.raises(ImmediateHttpResponse):
         OrcidSocialAccountAdapter._sync(User(username="x"), sociallogin)
