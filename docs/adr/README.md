@@ -7,7 +7,7 @@ Accepted ADRs are not re-opened by agents; if one blocks you, stop and say so.
 |---|---|
 | [0001](0001-postgres-jsonb-resource-store.md) | PostgreSQL + JSONB `Resource` rows are the primary store; RDF is always derived; Oxigraph only as optional read model. |
 | [0002](0002-uri-policy.md) | Platform URIs = `BASE_URI + slug/ + local_id`; 6-char notations; kept original URIs are the `local_id` (modes: ADR-0020); staging before first commit. |
-| [0003](0003-ontology-profile-record.md) | Ontology → Profile → Record; forms come from profile-generated JSON Schema; inline vs reference nesting, max depth 3. |
+| [0003](0003-ontology-profile-record.md) | Ontology → Profile → Record; forms come from profile-generated JSON Schema; inline vs reference nesting, max depth 3; own form renderer (Q8). |
 | [0004](0004-releases-and-deprecation.md) | No version control: immutable release snapshots, deprecation (`owl:deprecated`, `dct:isReplacedBy` internal or external) instead of deletion, change log from suggestions. |
 | [0005](0005-roles-without-guardian.md) | Project-level roles owner/editor/contributor/viewer; all checks in `core/permissions.py`; no django-guardian. |
 | [0006](0006-docker-same-origin-deployment.md) | Docker Compose stack (db, backend, web); same origin in dev and prod. |

@@ -11,7 +11,7 @@ Status: `open` = needs a human decision; `spike` = answered by a work package; `
 | Q5 | Public contributions: rate limiting/abuse handling for logged-in contributors on public projects. | open | WP-050 |
 | Q6 | Legal pages: imprint and privacy notice (ORCID login, stored email). | open | before public launch |
 | Q7 | Email from ORCID: allauth reads it from the public ORCID record, so it exists only if the user made it public; otherwise signup stops (`email*`) and the SPA shows a workaround page. Plan: make email optional (WP-004). | decided | WP-004 |
-| Q8 | RJSF with shadcn theme vs own renderer for nested forms. Spike done (`docs/spikes/wp-019.md`): recommends the own renderer (react-hook-form + ajv). Human decision pending; then update ADR-0003 § Open. | open | WP-020 forms |
+| Q8 | Form renderer. Decided (2026-11-09): own renderer over the generated schemas (react-hook-form, ajv, shadcn components); spike `docs/spikes/wp-019.md`, ADR-0003. | decided | WP-024 |
 | Q9 | SHACL/JSON Schema generation. Decided: own generators with rdflib, validation with pyshacl (ADR-0019). | decided | WP-017 |
 | Q10 | Getty SPARQL adapter: latency, rate limits, mapping of Getty's SKOS-XL/GVP model to `ConceptRef`, lazy tree loading, branch search. | spike | WP-061 |
 | Q11 | Where do the KuR columns (Verpflichtungsgrad, Wiederholbar, Vokabularempfehlung, `tree`, `type`, `unit`) live? Decided: in the profile, not in the ontology (ADR-0008). | decided | WP-016 |
@@ -29,5 +29,5 @@ Status: `open` = needs a human decision; `spike` = answered by a work package; `
 | Q23 | Upload intents. Decided (ADR-0020): three questions in order — frozen or editable; continue own work or reuse as new work; namespace (conserFAIRy or own) for reused work. Modes `new`/`frozen`/`continued`/`reused`; reused concepts get new URIs + `exactMatch`, reused ontology elements keep theirs; published = contained in a release. | decided | WP-027, WP-014 |
 | Q24 | May `Project.namespace`/`uri` change after creation? Decided: on create and update, owner only, until the first release; `namespace` also locked once minted resources exist (WP-027). | decided | WP-027 |
 | Q25 | Release version format. Decided: free text, 1–50 characters, letters/digits/`.`/`-`, starting with a letter or digit (WP-013). | decided | WP-013 |
-| Q26 | `ConceptScheme.subject` holds keywords per language (lang lists), changed in WP-014 because the seed thesaurus uses `dcterms:subject "Konservierung"@de`; subject URIs are not supported. creator/contributor/publisher are `{orcid?, name}` (registry kind `agent`). Confirm. | verify | WP-040 |
+| Q26 | `ConceptScheme.subject` = keywords as language strings (lang lists); creator/contributor/publisher = `{orcid?, name}` (registry kind `agent`). Decided (2026-11-09). | decided | WP-027, WP-014 |
 | Q27 | Import strictness. Decided (2026-11-09): invalid content rejects the whole file with all errors; only literals in web-link properties (e.g. `rdfs:seeAlso` text instead of an IRI) are dropped and reported (WP-014). | decided | WP-014 |

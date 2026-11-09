@@ -20,6 +20,7 @@ Status: accepted; renderer choice open (spike WP-019); validation amended by ADR
 ## Why
 OWL is open-world and has no notion of form fields. Omeka S solves this with resource templates, SHACL with shapes.
 
-## Open
-- RJSF (`@rjsf/core` + shadcn theme) vs own renderer: decided by spike WP-019 with a nested object, repeatable array,
-  reference-with-create and vocabulary tree picker. JSON Schema and SHACL generators are our own (rdflib; ADR-0019).
+## Decided after acceptance
+- Form renderer (Q8, 2026-11-09, spike WP-019 `docs/spikes/wp-019.md`): **own renderer** over the generated structure/conformance/UI schemas,
+  built on react-hook-form, ajv (+ ajv-formats) and the shadcn components; not RJSF. The JSON Schema generator (WP-017) emits only the
+  constructs the renderer supports (a shared, tested list). JSON Schema and SHACL generators are our own (rdflib; ADR-0019).
