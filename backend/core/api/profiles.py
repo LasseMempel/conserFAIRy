@@ -1,11 +1,15 @@
 """Profile endpoints under /api/projects/{slug}/profile (WP-016). Logic lives in core.services.profiles."""
-from django.http import HttpRequest
+from typing import Literal
+
+from django.http import HttpRequest, HttpResponse, JsonResponse
 from ninja import Router, Status
 from ninja.security import SessionAuth
 
 from core.api.projects import project_out
 from core.schemas.profiles import DeriveIn, PinIn, ProfileOut, ProfileUpdate, ReleaseRef
 from core.schemas.projects import ProjectOut
+from core.services.exporters.shacl import ShaclProfileWriter
+from core.services.profile_schema import ProfileSchemaBuilder
 from core.services.profiles import ProfileService
 from core.services.projects import ProjectService
 
@@ -17,6 +21,34 @@ router = Router(tags=["profiles"])
 def get_profile(request: HttpRequest, slug: str):
     project, _ = ProjectService(request.user).get(slug)
     return ProfileService.describe(ProfileService.get(project))
+
+
+def _etag(request: HttpRequest, slug: str, part: str):
+    """The profile, readable for the user, and its ETag (the project revision changes with every profile write, ADR-0015)."""
+    project, _ = ProjectService(request.user).get(slug)
+    profile = ProfileService.get(project)
+    etag = f'"{project.slug}-{project.revision}-{part}"'
+    return profile, etag, request.headers.get("If-None-Match") == etag
+
+
+@router.get("/{slug}/profile/schema", response={200: dict, 304: None}, auth=None)
+def profile_schema(request: HttpRequest, slug: str, kind: Literal["structure", "conformance", "ui"] = "structure"):
+    """JSON Schema 2020-12 (structure: blocks writes; conformance: adds the warnings) or the UI schema of the form (ADR-0017)."""
+    profile, etag, fresh = _etag(request, slug, kind)
+    if fresh:
+        return Status(304, None)
+    schema = getattr(ProfileSchemaBuilder(profile.fields, profile.groups), kind)()
+    return JsonResponse(schema, headers={"ETag": etag})
+
+
+@router.get("/{slug}/profile/shapes.ttl", response={200: None, 304: None}, auth=None)
+def profile_shapes(request: HttpRequest, slug: str):
+    """The profile as a SHACL file (docs/import-formats.md § SHACL profile); importing it gives the same profile."""
+    profile, etag, fresh = _etag(request, slug, "shapes")
+    if fresh:
+        return Status(304, None)
+    return HttpResponse(ShaclProfileWriter(profile).write(), content_type="text/turtle; charset=utf-8",
+                        headers={"ETag": etag, "Content-Disposition": f'attachment; filename="{slug}-shapes.ttl"'})
 
 
 @router.put("/{slug}/profile", response=ProfileOut, auth=session)

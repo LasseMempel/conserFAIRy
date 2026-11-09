@@ -38,6 +38,8 @@ import {
   listSources,
   type Options,
   pinProfile,
+  profileSchema,
+  profileShapes,
   registryProperties,
   removeMember,
   resourceTree,
@@ -103,6 +105,9 @@ import type {
   ListSourcesResponse,
   PinProfileData,
   PinProfileResponse,
+  ProfileSchemaData,
+  ProfileSchemaResponse,
+  ProfileShapesData,
   RegistryPropertiesData,
   RegistryPropertiesResponse,
   RemoveMemberData,
@@ -965,6 +970,60 @@ export const updateProfileMutation = (
   }
   return mutationOptions
 }
+
+export const profileSchemaQueryKey = (options: Options<ProfileSchemaData>) =>
+  createQueryKey("profileSchema", options)
+
+/**
+ * Profile Schema
+ *
+ * JSON Schema 2020-12 (structure: blocks writes; conformance: adds the warnings) or the UI schema of the form (ADR-0017).
+ */
+export const profileSchemaOptions = (options: Options<ProfileSchemaData>) =>
+  queryOptions<
+    ProfileSchemaResponse,
+    DefaultError,
+    ProfileSchemaResponse,
+    ReturnType<typeof profileSchemaQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await profileSchema({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: profileSchemaQueryKey(options),
+  })
+
+export const profileShapesQueryKey = (options: Options<ProfileShapesData>) =>
+  createQueryKey("profileShapes", options)
+
+/**
+ * Profile Shapes
+ *
+ * The profile as a SHACL file (docs/import-formats.md § SHACL profile); importing it gives the same profile.
+ */
+export const profileShapesOptions = (options: Options<ProfileShapesData>) =>
+  queryOptions<
+    unknown,
+    DefaultError,
+    unknown,
+    ReturnType<typeof profileShapesQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await profileShapes({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: profileShapesQueryKey(options),
+  })
 
 /**
  * Derive Profile

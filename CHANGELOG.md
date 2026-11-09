@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-017: profile → JSON Schemas, UI schema and SHACL export (2026-11-09)
+- `ProfileTree` (record keys: property local name, `^` for inverse, `@Class` for qualified steps; arrays at `repeat_at`), shared by
+  `ProfileSchemaBuilder` (structure/conformance 2020-12, UI schema), `RecordValidator` (structure blocks; conformance issues incl.
+  `concept.free_text`, `concept.unverified`, `binding.outside` via `BindingChecker`, `value.format`, `value.option`) and `ShaclProfileWriter`.
+- API `GET /api/projects/{slug}/profile/schema?kind=structure|conformance|ui`, `GET …/profile/shapes.ttl` (ETag by project revision).
+- Profiles are stored in a canonical field order and with default datatypes for number/date fields (lossless round trip).
+- WP-016 fixes found here: `repeat_at` of fields inside sections now indexes the full path; qualified fields with a class keep their value kind.
+- New dependencies: `jsonschema` (record validation, approved), `pyshacl` dev only (SHACL-SHACL check of exported shapes, approved).
+- Tests: `core/tests_profile_schema.py` (builder per kind, validator block vs warn, KuR + fixture round trip, pyshacl meta check, API).
+
 ### WP-016: profile projects and SHACL profile import (2026-11-09)
 - `Profile` model + `Project.pinned_profile_release` (migration `0006`); profile schemas with the relaxed path model (Q28/Q33-D6) and
   `repeat_at`; `ProfileService` (create, update of the working copy, derive from a release, pin); profile data in release snapshots.

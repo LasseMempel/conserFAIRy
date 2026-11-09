@@ -123,6 +123,17 @@ class TestMapping:
             "uri", ["http://qudt.org/vocab/unit/M"], "select")
         assert fields["Note"]["widget"] == "textarea"
 
+    def test_repeat_inside_a_section_indexes_the_full_path(self):
+        body = GOOD.replace('sh:path crm:P3_has_note ; sh:name "Note"@en ;', 'sh:path crm:P3_has_note ; sh:name "Note"@en ; sh:minCount 0 ;')
+        note = by_label(mapped(body))["Note"]
+        assert len(note["path"]) == 2 and note["repeat_at"] == 1
+
+    def test_qualified_leaf_with_a_class_keeps_its_value_kind(self):
+        body = GOOD + """s:PartShape sh:property [ sh:path crm:P2_has_type ; sh:qualifiedValueShape [ sh:class ex:Obj ; sh:nodeKind sh:IRI ] ;
+            sh:qualifiedMinCount 0 ; sh:name "Kind"@en ; cfy:obligation cfy:optional ] ."""
+        kind = by_label(mapped(body))["Kind"]
+        assert kind["value_kind"] == "uri" and kind["path"][-1]["class"] == EX + "Obj"
+
     def test_repeat_at_an_intermediate_step(self):
         body = GOOD.replace("sh:path crm:P4_has_time-span ; sh:class crm:E52_Time-Span ; sh:maxCount 1 ;",
                             "sh:path crm:P4_has_time-span ; sh:class crm:E52_Time-Span ;")
@@ -317,5 +328,5 @@ def test_seed_profile_installs_the_kur_standard_profile(db):
 
 # Summary of the KuR profile (2026-11-09); check its plausibility when the seeds change (WP-016 human step).
 SNAPSHOT = """{"fields": 153, "groups": ["Administrative Metadaten", "Präventive Konservierung", "Objektbeschreibung", "aktuelle Maße"],
- "kinds": {"text": 47, "entity": 55, "date": 11, "text_or_uri": 22, "uri": 8, "concept": 4, "number": 6}, "sections": 29, "mandatory": 61,
+ "kinds": {"text": 47, "entity": 48, "date": 11, "text_or_uri": 29, "uri": 8, "concept": 4, "number": 6}, "sections": 29, "mandatory": 61,
  "bound": ["Eingriff", "Schadensphänomen", "Verwendetes Material (Eingriff)", "bisherige Umgebungsbedingungen"]}"""

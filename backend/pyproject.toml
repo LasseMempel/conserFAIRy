@@ -11,6 +11,7 @@ dependencies = [
     "django-environ>=0.12.0",
     "django-ninja>=1.6.2",
     "gunicorn>=26.2.0",
+    "jsonschema>=4.26.0",
     "psycopg[binary]>=3.3.4",
     "pyoxigraph>=0.5.8",
     "rdflib>=7.6.0",
@@ -19,6 +20,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "pyshacl>=0.40.2",
     "pytest>=9.0.3",
     "pytest-django>=4.12.0",
     "responses>=0.25.0",

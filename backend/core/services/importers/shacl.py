@@ -148,15 +148,15 @@ class ShaclProfileMapper(RdfMapper):
             return {"value_kind": DATATYPE_KIND.get(datatype, "text"), "datatype": str(datatype)}
         if isinstance(node, URIRef) and isinstance(cls, URIRef):  # a section: named node shape, inline
             return self._section(ps, node, cls, path, depth, stack)
-        if isinstance(cls, URIRef) and node is None:
-            return {"value_kind": "entity", "nesting": "reference", "target_class": str(cls)}
         bindings = [self._binding(b) for b in self.graph.objects(ps, CFY.binding)]
         if bindings:
             return {"value_kind": "concept", "bindings": [b for b in bindings if b], **({"options": options} if options else {})}
         if kind in (SH.BlankNodeOrIRI, SH.IRIOrLiteral):
             return {"value_kind": "text_or_uri"}
-        if kind == SH.IRI or options:
+        if kind == SH.IRI or options:  # a class here only qualifies the step
             return {"value_kind": "uri", **({"options": options} if options else {})}
+        if isinstance(cls, URIRef) and node is None:
+            return {"value_kind": "entity", "nesting": "reference", "target_class": str(cls)}
         if isinstance(cls, URIRef):  # class + blank inner shape: a structured part
             return {"value_kind": "entity", "nesting": "inline", "target_class": str(cls)}
         self.notes["no value kind given; text assumed"] += 1
@@ -168,7 +168,8 @@ class ShaclProfileMapper(RdfMapper):
             self._unsupported(ps, f"section {compact(str(node))}: {reason}; imported as a reference", path)
             return {"value_kind": "entity", "nesting": "reference", "target_class": str(cls)}
         outer = self.current_shape
-        self._walk(node, path, [], depth + 1, stack | {node})
+        # the section's own steps never repeat for its parts; their repeat_at indexes the full path
+        self._walk(node, path, [1] * len(path), depth + 1, stack | {node})
         self.current_shape = outer
         return {"value_kind": "entity", "nesting": "inline", "target_class": str(cls)}
 

@@ -1526,6 +1526,56 @@ export type UpdateProfileResponses = {
 export type UpdateProfileResponse =
   UpdateProfileResponses[keyof UpdateProfileResponses]
 
+export type ProfileSchemaData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query?: {
+    /**
+     * Kind
+     */
+    kind?: "structure" | "conformance" | "ui"
+  }
+  url: "/api/projects/{slug}/profile/schema"
+}
+
+export type ProfileSchemaResponses = {
+  /**
+   * Response
+   *
+   * OK
+   */
+  200: {
+    [key: string]: unknown
+  }
+}
+
+export type ProfileSchemaResponse =
+  ProfileSchemaResponses[keyof ProfileSchemaResponses]
+
+export type ProfileShapesData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/profile/shapes.ttl"
+}
+
+export type ProfileShapesResponses = {
+  /**
+   * OK
+   */
+  200: unknown
+}
+
 export type DeriveProfileData = {
   body: DeriveIn
   path: {

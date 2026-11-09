@@ -1,0 +1,98 @@
+"""Profile → JSON Schemas (2020-12) and UI schema for the form renderer (WP-017, ADR-0003, ADR-0017, ADR-0021).
+
+- structure: types, arrays for repeating steps, nested objects, value shapes, no unknown keys. Violations block a write.
+  Formats (`date`, `uri`) are annotations only here; a malformed date is a conformance warning (dirty data is accepted, Q32).
+- conformance: the structure schema plus `required`/`minItems` for steps owned by mandatory or recommended fields.
+- ui: rjsf-style (`ui:order`, `ui:title`, `ui:widget`, `items`), as in the WP-019 spike, plus profile details (`ui:obligation`, `ui:group`,
+  `ui:bindings`, `ui:options`, `ui:targetClass`, `ui:nesting`); intermediate steps without an own field have `ui:step: true`.
+"""
+from core.services.profile_tree import ProfileTree, TreeNode
+
+DIALECT = "https://json-schema.org/draft/2020-12/schema"
+XSD = "http://www.w3.org/2001/XMLSchema#"
+LANG_MAP = {"type": "object", "propertyNames": {"pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"},
+            "additionalProperties": {"type": "string", "maxLength": 500}}
+DEFS = {
+    # ADR-0021: a picked concept, a manually entered URI (unverified) or free text
+    "concept": {"oneOf": [
+        {"type": "object", "required": ["uri"], "additionalProperties": False,
+         "properties": {"uri": {"type": "string", "format": "uri", "maxLength": 2000}, "label": LANG_MAP, "unverified": {"type": "boolean"}}},
+        {"type": "object", "required": ["text"], "additionalProperties": False,
+         "properties": {"text": {"type": "string", "minLength": 1, "maxLength": 2000}, "lang": {"type": "string", "maxLength": 20}}},
+    ]},
+    # ADR-0003: a separate record of this project, or any URI
+    "reference": {"oneOf": [
+        {"type": "object", "required": ["ref"], "additionalProperties": False, "properties": {"ref": {"type": "string", "minLength": 1}}},
+        {"type": "object", "required": ["uri"], "additionalProperties": False,
+         "properties": {"uri": {"type": "string", "format": "uri", "maxLength": 2000}}},
+    ]},
+}
+
+
+def scalar_schema(f: dict) -> dict:
+    kind, datatype = f["value_kind"], f.get("datatype")
+    if kind == "number":
+        return {"type": "integer" if datatype == XSD + "integer" else "number"}
+    if kind == "date":
+        return {"type": "string", "maxLength": 100, **({"format": "date"} if datatype == XSD + "date" else {})}
+    if kind == "text" and datatype == XSD + "boolean":
+        return {"type": "boolean"}
+    if kind == "uri":
+        return {"type": "string", "format": "uri", "maxLength": 2000}
+    if kind == "concept":
+        return {"$ref": "#/$defs/concept"}
+    if kind == "entity":  # only references reach here; inline sections are objects
+        return {"$ref": "#/$defs/reference"}
+    return {"type": "string", "maxLength": 10_000}
+
+
+class ProfileSchemaBuilder:
+    def __init__(self, fields: list[dict], groups: list[dict] | None = None):
+        self.tree = ProfileTree(fields)
+        self.groups = groups or []
+
+    def structure(self) -> dict:
+        return self._document(conformance=False)
+
+    def conformance(self) -> dict:
+        return self._document(conformance=True)
+
+    def _document(self, conformance: bool) -> dict:
+        return {"$schema": DIALECT, **self._object(self.tree.root, conformance), "$defs": DEFS}
+
+    def _object(self, node: TreeNode, conformance: bool) -> dict:
+        schema = {"type": "object", "additionalProperties": False,
+                  "properties": {child.key: self._schema(child, conformance) for child in node.ordered()}}
+        if node.field and not node.section:  # a field that also has inner steps keeps its own value under "@value"
+            schema["properties"]["@value"] = scalar_schema(node.field)
+        required = [child.key for child in node.ordered() if conformance and child.requirement]
+        if required:
+            schema["required"] = required
+        return schema
+
+    def _schema(self, node: TreeNode, conformance: bool) -> dict:
+        value = self._object(node, conformance) if node.children or node.section else scalar_schema(node.field)
+        if not node.repeat:
+            return value
+        return {"type": "array", "items": value, **({"minItems": 1} if conformance and node.requirement else {})}
+
+    # --- UI schema -----------------------------------------------------------------------------
+    def ui(self) -> dict:
+        return {"ui:groups": self.groups, **self._ui_object(self.tree.root)}
+
+    def _ui_object(self, node: TreeNode) -> dict:
+        return {"ui:order": [child.key for child in node.ordered()], **{child.key: self._ui(child) for child in node.ordered()}}
+
+    def _ui(self, node: TreeNode) -> dict:
+        f = node.field
+        entry: dict = {"ui:step": True} if f is None else {
+            key: value for key, value in {
+                "ui:title": f.get("label"), "ui:description": f.get("description"), "ui:widget": f["widget"],
+                "ui:obligation": f["obligation"], "ui:group": f.get("group"), "ui:options": f.get("options"),
+                "ui:bindings": f.get("bindings"), "ui:targetClass": f.get("target_class"), "ui:nesting": f.get("nesting"),
+            }.items() if value
+        }
+        if node.children:
+            inner = self._ui_object(node)
+            entry.update({"items": inner} if node.repeat else inner)
+        return entry

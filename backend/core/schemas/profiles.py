@@ -1,4 +1,5 @@
 """Profile field configuration (docs/domain-model.md § Profiles and records, ADR-0010, ADR-0019, Q28, Q33)."""
+import json
 from typing import Literal
 
 from ninja import Schema
@@ -18,6 +19,10 @@ MAX_STEPS = 30
 # Default widget per value kind; `dash:editor` is only written/read when the widget differs (lossless round trip).
 DEFAULT_WIDGET = {"text": "text", "number": "number", "date": "date", "uri": "text", "text_or_uri": "text",
                   "concept": "picker", "entity": "details"}
+
+
+XSD = "http://www.w3.org/2001/XMLSchema#"
+DEFAULT_DATATYPE = {"number": XSD + "decimal", "date": XSD + "date"}
 
 
 class PathStep(BaseModel):
@@ -66,6 +71,8 @@ class ProfileField(BaseModel):
 
     @model_validator(mode="after")
     def consistent(self):
+        if self.datatype is None and self.value_kind in DEFAULT_DATATYPE:  # canonical form: lossless SHACL round trip
+            self.datatype = DEFAULT_DATATYPE[self.value_kind]
         if self.repeat_at is not None and self.repeat_at >= len(self.path):
             raise ValueError("repeat_at must point to a step of the path")
         if self.value_kind == "entity" and (self.nesting is None or self.target_class is None):
@@ -111,7 +118,10 @@ class ProfileContent(BaseModel):
         return self
 
     def dump(self) -> dict:
-        return self.model_dump(mode="json", by_alias=True, exclude_none=True)
+        """Canonical form: fields by order, then path (stable across SHACL round trips)."""
+        data = self.model_dump(mode="json", by_alias=True, exclude_none=True)
+        data["fields"].sort(key=lambda f: (f["order"], len(f["path"]), json.dumps(f["path"], sort_keys=True)))
+        return data
 
 
 class ProfileHeader(OntologyHeader):

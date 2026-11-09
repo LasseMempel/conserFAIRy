@@ -42,6 +42,11 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
   (ontology must be visible, else 422; reports properties outside the ontology and bindings without a source). API `GET/PUT
   /api/projects/{slug}/profile`, `POST …/profile/derive`, `PUT …/profile/pin`, `POST /api/projects/import/profile`; `manage.py seed_profile`
   (KuR: 153 fields, 29 sections, 4 groups, 4 bindings). Bindings without `source` resolve by scheme URI (`VocabularySourceService.by_scheme`).
+- Profile artifacts: `services/profile_tree.py` (`ProfileTree`: paths → record keys and nesting, shared by all three), `profile_schema.py`
+  (`ProfileSchemaBuilder`: structure/conformance JSON Schema 2020-12 with the ADR-0021 concept variants, rjsf-style UI schema),
+  `record_validation.py` (`RecordValidator`: structure errors → 422, issues for missing fields, free text, unverified URIs, bindings,
+  date format, options), `exporters/shacl.py` (`ShaclProfileWriter`, exact round trip with the importer). API `GET …/profile/schema?kind=`
+  and `GET …/profile/shapes.ttl` (ETag by revision). Dependencies: `jsonschema`; dev `pyshacl`.
 - Vocabulary sources: `VocabularySource` model (`internal` row per vocabulary project, created by `ProjectService.create`; data migration for
   existing ones), `services/sources/` — `VocabularyAdapter` + `ConceptRef` (`base.py`), `InternalAdapter` (GraphService tree/path, search by
   substring or pg_trgm word similarity on lowercase `prefLabel`/`altLabel`, GIN indexes; deprecated concepts not offered), `VocabularySourceService`,

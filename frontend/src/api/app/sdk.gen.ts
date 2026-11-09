@@ -64,6 +64,10 @@ import type {
   ListSourcesResponses,
   PinProfileData,
   PinProfileResponses,
+  ProfileSchemaData,
+  ProfileSchemaResponses,
+  ProfileShapesData,
+  ProfileShapesResponses,
   RegistryPropertiesData,
   RegistryPropertiesResponses,
   RemoveMemberData,
@@ -626,6 +630,30 @@ export const updateProfile = <ThrowOnError extends boolean = false>(
         ...options.headers,
       },
     }
+  )
+
+/**
+ * Profile Schema
+ *
+ * JSON Schema 2020-12 (structure: blocks writes; conformance: adds the warnings) or the UI schema of the form (ADR-0017).
+ */
+export const profileSchema = <ThrowOnError extends boolean = false>(
+  options: Options<ProfileSchemaData, ThrowOnError>
+): RequestResult<ProfileSchemaResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<ProfileSchemaResponses, unknown, ThrowOnError>(
+    { url: "/api/projects/{slug}/profile/schema", ...options }
+  )
+
+/**
+ * Profile Shapes
+ *
+ * The profile as a SHACL file (docs/import-formats.md § SHACL profile); importing it gives the same profile.
+ */
+export const profileShapes = <ThrowOnError extends boolean = false>(
+  options: Options<ProfileShapesData, ThrowOnError>
+): RequestResult<ProfileShapesResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<ProfileShapesResponses, unknown, ThrowOnError>(
+    { url: "/api/projects/{slug}/profile/shapes.ttl", ...options }
   )
 
 /**

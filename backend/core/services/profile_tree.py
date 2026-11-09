@@ -1,0 +1,78 @@
+"""The fields of a profile as a tree of path steps (WP-017): the one place that turns paths into record keys and nesting.
+
+Used by the schema builder, the record validator and the SHACL writer, so form, validation and export cannot drift.
+Record keys (domain model § Resource data format): the local name of the step property, `^` before it for an inverse step, and
+`@` + the local name of the class when several sibling steps share the property (qualified steps).
+"""
+from collections import Counter
+from dataclasses import dataclass, field
+
+REQUIRING = ("mandatory", "recommended")  # obligations with sh:minCount 1 (ADR-0010)
+
+
+def local_name(iri: str) -> str:
+    return iri.rstrip("/#").rsplit("#", 1)[-1].rsplit("/", 1)[-1]
+
+
+def step_id(step: dict) -> tuple:
+    return step["property"], bool(step.get("inverse")), step.get("class")
+
+
+@dataclass(eq=False)
+class TreeNode:
+    step: dict | None
+    key: str = ""
+    children: dict[tuple, "TreeNode"] = field(default_factory=dict)
+    field: dict | None = None  # the field that ends at this step, if any
+    repeat: bool = False
+    requirement: str | None = None  # "mandatory" | "recommended": owned by a field with that obligation
+    qualified: bool = False  # siblings share the property
+
+    @property
+    def section(self) -> bool:
+        return bool(self.field and self.field.get("nesting") == "inline")
+
+    def ordered(self) -> list["TreeNode"]:
+        return list(self.children.values())
+
+
+class ProfileTree:
+    def __init__(self, fields: list[dict]):
+        self.root = TreeNode(None)
+        sections = {tuple(map(step_id, f["path"])) for f in fields if f.get("nesting") == "inline"}
+        for f in sorted(fields, key=lambda f: (f.get("order", 0), len(f["path"]))):
+            self._insert(f, sections)
+        self._assign_keys(self.root)
+
+    def _insert(self, f: dict, sections: set) -> None:
+        path, node = f["path"], self.root
+        ids = tuple(map(step_id, path))
+        owned_from = max((i for i in range(1, len(path)) if ids[:i] in sections), default=0)  # steps after the enclosing section
+        for i, step in enumerate(path):
+            node = node.children.setdefault(ids[i], TreeNode(step))
+            if f.get("repeat_at") == i:
+                node.repeat = True
+            if i >= owned_from and f.get("obligation") in REQUIRING and node.requirement != "mandatory":
+                node.requirement = f["obligation"]
+        node.field = f
+
+    def _assign_keys(self, node: TreeNode) -> None:
+        shared = Counter((s.step["property"], bool(s.step.get("inverse"))) for s in node.children.values())
+        used: set[str] = set()
+        for child in node.children.values():
+            step = child.step
+            child.qualified = shared[(step["property"], bool(step.get("inverse")))] > 1
+            key = ("^" if step.get("inverse") else "") + local_name(step["property"])
+            if child.qualified:
+                key += "@" + local_name(step.get("class") or "value")
+            if key in used:  # same local name from different namespaces: fall back to the full IRI
+                key = ("^" if step.get("inverse") else "") + step["property"] + ("@" + step["class"] if step.get("class") else "")
+            used.add(key)
+            child.key = key
+            self._assign_keys(child)
+
+    def nodes(self, node: TreeNode | None = None):
+        """Depth first, in field order."""
+        for child in (node or self.root).ordered():
+            yield child
+            yield from self.nodes(child)
