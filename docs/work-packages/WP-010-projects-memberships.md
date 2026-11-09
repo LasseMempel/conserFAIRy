@@ -1,6 +1,6 @@
 # WP-010: Projects, memberships, permissions
 
-Status: review
+Status: done
 
 Tier: strong + review (authorization)   ·   Depends on: WP-002   ·   Size: M
 
@@ -78,3 +78,7 @@ New finding (outside the fix diff, found while checking finding 2):
    is unique today, so harmless.
 
 Verdict: **changes** (finding 6). Re-review only the fix for 6.
+
+Fix for 6 (2026-11-09 · Claude Opus 5.5, applied by the reviewer at the human's request, no separate re-review): `fullmatch` in
+`_check_slug`, `_check_lang` and — same bug class — `NotationGenerator.validate` (WP-012); tests for `"abc\n"`, `"de\n"`, `"ABC234\n"` fail on
+the old code. Nit fixed (message uses `project.slug`). Verdict: **pass**.

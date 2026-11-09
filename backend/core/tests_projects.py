@@ -132,7 +132,7 @@ def test_two_owners_stepping_down_concurrently_keep_one_owner():
 
 
 class TestSlugs:
-    @pytest.mark.parametrize("slug", ["api", "admin", "comments", "ab", "Upper", "with_underscore", "-dash", "a" * 41])
+    @pytest.mark.parametrize("slug", ["api", "admin", "comments", "ab", "Upper", "with_underscore", "-dash", "a" * 41, "abc\n"])
     def test_invalid_or_reserved_slug_is_rejected(self, world, slug):
         users, _ = world
         response = call(client_for("other", users), "post", "/api/projects",
@@ -158,6 +158,14 @@ class TestSlugs:
                 mock.patch.object(Project, "save", side_effect=IntegrityError("duplicate key")):
             response = call(client_for("owner", users), "patch", "/api/projects/private-vocab", {"slug": "public-vocab"})
         assert response.status_code == 409
+
+
+    @pytest.mark.parametrize("languages", [["de\n"], ["en", "german"]])
+    def test_invalid_language_tag_is_rejected(self, world, languages):
+        users, _ = world
+        response = call(client_for("other", users), "post", "/api/projects",
+                        {"slug": "lang-test", "kind": "vocabulary", "title": {"en": "x"}, "languages": languages})
+        assert response.status_code == 422
 
 
 class TestLicense:

@@ -22,7 +22,7 @@ Role = Literal["owner", "editor", "contributor", "viewer"]
 
 
 def _check_slug(value: str) -> str:
-    if not 3 <= len(value) <= 40 or not SLUG_PATTERN.match(value):
+    if not 3 <= len(value) <= 40 or not SLUG_PATTERN.fullmatch(value):
         raise ValueError("slug: 3-40 characters, lowercase letters, digits and single hyphens")
     if value in RESERVED_SLUGS:
         raise ValueError(f"slug {value!r} is reserved")

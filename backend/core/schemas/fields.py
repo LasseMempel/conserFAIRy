@@ -17,7 +17,7 @@ def _clean_text(value: str) -> str:
 
 
 def _check_lang(value: str) -> str:
-    if not LANG_TAG.match(value):
+    if not LANG_TAG.fullmatch(value):
         raise ValueError(f"invalid language tag: {value!r}")
     return value
 

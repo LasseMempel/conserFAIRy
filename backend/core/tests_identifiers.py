@@ -51,7 +51,7 @@ class TestNotationGenerator:
     @pytest.mark.parametrize("value,legacy,ok", [
         ("ABC234", False, True), ("abc234", False, False), ("ABC23", False, False), ("ABCD10", False, False),
         ("A14228", False, False), ("A14228", True, True), ("my-id_1.2~", True, True), ("has space", True, False),
-        ("https://x.org/a", True, False),
+        ("https://x.org/a", True, False), ("ABC234\n", False, False), ("my-id\n", True, False),
     ])
     def test_validate(self, value, legacy, ok):
         if ok:

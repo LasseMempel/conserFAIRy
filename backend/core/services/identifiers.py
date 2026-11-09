@@ -34,7 +34,7 @@ class NotationGenerator:
 
     @staticmethod
     def validate(notation: str, allow_legacy: bool = False) -> str:
-        if STRICT.match(notation) or (allow_legacy and LEGACY.match(notation)):
+        if STRICT.fullmatch(notation) or (allow_legacy and LEGACY.fullmatch(notation)):
             return notation
         rule = f"{LENGTH} characters from {ALPHABET}"
         raise Invalid("Invalid notation.", [f"notation: {notation!r} must be {rule}"])

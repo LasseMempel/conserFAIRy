@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Review close WP-002, WP-010 (2026-11-09)
+- Slug, language-tag and notation validators use `fullmatch`: a trailing newline (`"abc\n"`, `"de\n"`, `"ABC234\n"`) is rejected (422).
+- WP-002 and WP-010 reviewed → `done`; tag `reviewed` moved.
+
 ### Specs: import modes, namespaces, concept scheme model (2026-11-09)
 - ADR-0020 (new): import asks frozen/editable → continue own work or reuse as new work → namespace; modes `new`/`frozen`/`continued`/`reused`;
   reused concepts get new URIs + `exactMatch`, reused ontology elements keep theirs (only the ontology URI is new); published = contained in a release;

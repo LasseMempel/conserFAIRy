@@ -58,7 +58,7 @@ class ProjectService:
             with transaction.atomic():
                 project.save()
         except IntegrityError as exc:
-            raise Conflict(f"Slug {new_slug!r} is already taken.") from exc
+            raise Conflict(f"Slug {project.slug!r} is already taken.") from exc
         return project
 
     @transaction.atomic
