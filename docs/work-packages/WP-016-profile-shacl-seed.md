@@ -2,47 +2,49 @@
 
 Status: draft
 
-Tier: strong+review (file parser)   ·   Depends on: WP-015   ·   Size: L (split: model + API, then importer)
+Tier: strong+review (file parser)   ·   Depends on: WP-015   ·   Size: L (two commit series: model + service + API, then importer + seed)
 
 ## Goal
 Profiles are projects of kind `profile` that reference an ontology release, can be derived from other profiles and pinned by documentation projects.
 A SHACL profile file is imported into a profile project; the KuR profile is installed from `fixtures/seeds/kur-shapes.ttl`.
 
 ## Read first
-`docs/adr/0019-*.md`, `docs/adr/0010-*.md`; `docs/domain-model.md` § Profiles and records, § Roles and permissions;
-`docs/import-formats.md` § SHACL profile; `backend/core/services/importers/` (base class from WP-014/015), `backend/core/services/releases.py`.
+`docs/adr/0019-*.md`, `docs/adr/0010-*.md`, `docs/adr/0021-*.md`; `docs/domain-model.md` § Profiles and records, § Roles and permissions;
+`docs/import-formats.md` § SHACL profile; `backend/core/services/importers/` (`mapping.py`, `base.py`, `ontology.py`), `backend/core/services/releases.py`,
+`backend/core/services/sources/service.py`.
 
 ## Tasks
-1. Model `Profile` (one-to-one with a `profile` project) and `Project.pinned_profile_release`. Pydantic schema `ProfileField`; `fields`/`groups` validated on write.
-2. `core/services/profiles.py: ProfileService`: create (with ontology release), update fields/groups (draft projects only), derive (new profile project
-   from a profile release, creator = owner), pin (documentation project → profile release; public released profiles pinnable by any logged-in user).
-   Release snapshots of profile projects contain `fields` and `groups`.
-3. `core/services/importers/shacl.py: ShaclProfileImporter`: reads the header (`cfy:Profile`, `cfy:ontology` → ontology project + its latest release,
-   `cfy:rootShape`), walks node shapes from the root (`sh:node` → inline up to depth 3, `sh:class` alone → reference, cycle guard), maps each property
-   shape per `docs/import-formats.md`; `import_report` lists unsupported constructs with location, paths whose property is not in the ontology
-   (allowed: imported/CRM terms), bindings whose scheme has no vocabulary source.
-4. API under `/api/projects/{slug}/profile` (get, update, derive, pin) and `POST /api/projects/import/profile` (multipart).
-5. Command `seed_profile <shapes.ttl> --slug <slug>`.
+1. Model `Profile` (one-to-one with a `profile` project) and `Project.pinned_profile_release`. Pydantic schemas `ProfileField`, `PathStep`
+   (`{property, inverse, class}`), `Binding`, `ProfileGroup`; `fields`/`groups` validated on write. Field identity = its path of steps.
+2. `core/services/profiles.py: ProfileService`: create (with ontology release), update fields/groups (not frozen, not released state),
+   derive (new profile project from a profile release, creator = owner, `derived_from`), pin (documentation project → profile release;
+   public released profiles pinnable by any logged-in user, private ones only by their members). Release snapshots of profile projects
+   contain `fields` and `groups`. Bindings resolve their source by scheme URI at use time (`VocabularySourceService`), see decision D3.
+3. `core/services/importers/shacl.py: ShaclProfileImporter` on the importer base (`RdfMapper`/`ProjectImportService`): header (`cfy:Profile`,
+   `cfy:ontology` → visible ontology project with that IRI + its latest release, `cfy:rootShape`), walk from the root shape: named node shape via
+   `sh:node` = inline section (depth ≤ 3, deeper or cyclic → error in the report and treated as reference), intermediate steps (no `sh:name`),
+   qualified steps, inverse steps; map each field per `docs/import-formats.md` (value kind, obligation, cardinality, order, group, widget, `sh:in`,
+   `cfy:binding`). `import_report`: counts, unsupported constructs with location, paths whose property is not in the ontology (allowed for
+   imported/CRM terms), bindings whose scheme has no source visible to the importer.
+4. API under `/api/projects/{slug}/profile` (get, update, derive, pin) and `POST /api/projects/import/profile` (multipart, `mode` `frozen`|`continued`).
+5. Command `seed_profile <shapes.ttl> --slug <slug>` (public, frozen, base release).
 
 ## Acceptance criteria
-- With the regenerated seeds, `seed_profile fixtures/seeds/kur-shapes.ttl --slug kur-standard` creates a profile project with root `kur:Dokumentation`,
-  sections as fields on the kur sub-properties, obligations from `cfy:obligation`, and an empty "unsupported" list.
-- The current (not yet regenerated) shapes file imports best effort and the report lists the qualified value shapes and inverse paths.
+- After `seed_ontology … --slug kur` and `seed_vocabulary … --slug conservationthesaurus`, `seed_profile fixtures/seeds/kur-shapes.ttl --slug kur-standard`
+  creates a public frozen profile project with base release `0.1`, root `kur:Dokumentation`, 4 groups, the sections as inline fields, obligations
+  from `cfy:obligation`, 4 bindings whose scheme resolves to the thesaurus source, and an empty "unsupported" list.
+- Small fixtures cover each construct; `sh:or`, sequence paths and SPARQL constraints are reported as unsupported with their location.
+- A missing or invisible ontology rejects the import with a clear message; a private ontology of another user is not revealed.
 - Derive creates an editable copy; pinning a private profile of another user returns 404.
 
 ## Tests required
-Mapping unit tests per construct (small shape fixtures), KuR snapshot test, permission tests (derive, pin, update).
+Mapping unit tests per construct (small shape fixtures), KuR snapshot test, parser security cases as in WP-014/015, permission tests (derive, pin, update, import).
 
 ## Out of scope
-JSON Schema and SHACL export (WP-017), profile editor UI (WP-022).
+JSON Schema and SHACL export (WP-017), profile editor UI (WP-022), binding overrides (WP-064).
 
 ## Review focus
 Recursion limits and cycle handling in the shape walk; parser network isolation; pin/derive permissions.
 
-## Open for preparation (Q28)
-Relax the field `path` (domain model § Profiles and records): a step is `{property, inverse, class}`; read the format of
-`docs/import-formats.md § SHACL profile` (fields, intermediate steps, qualified steps), which the regenerated `kur-shapes.ttl` already follows
-(header, obligation, order, groups, 4 bindings from `fixtures/build/kur-bindings.csv`). Update the acceptance criteria accordingly; Q32 open.
-
 ## Human steps
-Regenerate the seeds per `docs/import-formats.md § Changes needed in the current seeds` and check the snapshot for plausibility.
+None (seeds regenerated 2026-11-09).
