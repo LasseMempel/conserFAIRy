@@ -28,8 +28,9 @@ Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with nat
 | 011 | `Resource`, `ResourceLink`, Pydantic models + `PropertyRegistry`, `GraphService`, `ResourceService`; spike with the conservation thesaurus | strong | 010 |
 | 012 | Notation generator, URI builder (`BASE_URI`) | cheap | 011 |
 | 013 | `Release`: snapshot service, automatic base release, pin API | strong | 011 |
-| 014 | RDF vocabulary upload as `uploaded` project (safe parser, import report, license), seed command for the thesaurus | strong+review | 012, 013 |
-| 015 | Ontology import from local RDF (classes, properties, domain/range, hierarchy, import report, base release), seed command for `kur-ontologie` | strong+review | 014 |
+| 027 | Project modes (`new`/`frozen`/`continued`/`reused`), stored namespace and project URI, per-resource URIs, `ConceptScheme` model + scheme API, `replaced_by` as reference (ADR-0020; numbered 027 because 010–019 are taken) | strong | 012 |
+| 014 | RDF vocabulary import in modes `frozen`/`continued` (safe parser, one scheme per file, deprecations, import report, license warning), seed command for the thesaurus | strong+review | 012, 013, 027 |
+| 015 | Ontology import from local RDF in modes `frozen`/`continued`/`reused` (classes, properties, domain/range, hierarchy, import report, base release), seed command for `kur-ontologie` | strong+review | 014 |
 | 016 | Profile projects (`Profile` model, derive, pin) + SHACL profile import (`kur-shapes`) with import report | strong+review | 015 |
 | 017 | Profile → structure/conformance JSON Schema + UI schema; SHACL profile export (round trip) | strong | 016 |
 | 018 | `VocabularySource` + `internal` adapter + picker API (`search`, `roots/children`, `ancestors`, `get`) | strong | 014 |
@@ -39,7 +40,7 @@ Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with nat
 | WP | Title | Tier | Depends |
 |---|---|---|---|
 | 020 | App shell: project list/create, project page with tabs, upload dialogs and three-file setup (SKOS + OWL + SHACL) with import reports; Playwright set up with the first e2e flow (upload) | cheap | 004, 010, 014, 015, 016 |
-| 021 | Read-only browsers: vocabulary table + lazy tree, ontology class tree + property list, element detail panel | cheap | 020, 018 |
+| 021 | Read-only browsers: vocabulary table + lazy tree, concept scheme panel, ontology class tree + property list, element detail panel | cheap | 020, 018 |
 | 022 | Profile editor (field table: obligation, repeatable, order, group, widget, binding), release profile | strong | 017, 018, 020 |
 | 023 | `VocabularyPicker`: search, lazy tree, path, branch restriction, manual URI entry | strong | 018, 019 |
 | 024 | Documentation project: pin profile, record list (with issue badges) and generated form; save with warnings (ADR-0017) | strong | 012, 017, 019, 023 |
@@ -56,10 +57,10 @@ Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with nat
 | 034 | Sunburst view | cheap | 021 |
 | 035 | Concept detail view (routed) with properties and derived `narrower` list | cheap | 021 |
 | 036 | SKOS export (Turtle, JSON-LD) and CSV export | cheap | 011 |
-| 037 | Deprecation workflow (UI + API) | cheap | 013 |
-| 038 | Public resolver: URI routes, content negotiation for native projects | strong | 012, 036 |
-| 039 | RDF import into native projects (derive: re-mint notations, `exactMatch`) | strong+review | 014, 030 |
-| 040 | Project metadata tab and RDF header generation (ADR-0011) | cheap | 036 |
+| 037 | Deprecation workflow (UI + API; replacement internal or external URI) | cheap | 013 |
+| 038 | Public resolver: URI routes, content negotiation for the conserFAIRy namespace (ADR-0020) | strong | 012, 036 |
+| 039 | Vocabulary import in mode `reused` (re-mint notations, new scheme URI, `exactMatch`; conserFAIRy or own namespace) | strong+review | 014, 030 |
+| 040 | Concept scheme / project metadata editor (view + edit via the `ConceptScheme` model) and RDF header generation (ADR-0011) | cheap | 027, 036 |
 | 041 | Record CSV export and CSV template from profile | cheap | 025 |
 | 042 | Graph view of a record project (React Flow) | cheap | 024 |
 | 043 | Staged table import: invalid rows with cell errors, re-mint all | strong | 030, 032 |
@@ -91,4 +92,5 @@ Docs, accessibility, import tutorial, legal pages, performance with a large voca
 
 ## Backlog
 Polyhierarchy, import column-mapping wizard, NER from text, SkoHub export, more tree visualizations, ORCID profile data,
-further adapters (Wikidata, GND), owner-registered sources, real-time co-editing (not planned).
+further adapters (Wikidata, GND), owner-registered sources, real-time co-editing (not planned),
+URI-pattern dialog for new elements (ADR-0020), writing back to DANTE through its ingestion API with a user's key (needs its own ADR; Q21).

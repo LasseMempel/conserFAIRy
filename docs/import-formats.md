@@ -7,12 +7,14 @@ Prefixes: `skos:`, `dcterms:`, `rdfs:`, `owl:`, `sh:` (standard), `dash: <http:/
 `cfy: <https://www.w3id.org/conserfairy/ns/profile#>` (our annotations, ADR-0019).
 
 ## § SKOS vocabulary
-- Exactly one `skos:ConceptScheme` per file, with `dcterms:title` (lang-tagged), `dcterms:license` (IRI), optional `dcterms:description`,
+- Exactly one `skos:ConceptScheme` per file (files with none or several are rejected with a clear message); it maps to the project through the `ConceptScheme` model (ADR-0011), with `dcterms:title` (lang-tagged), `dcterms:license` (IRI), optional `dcterms:description`,
   `dcterms:creator`/`contributor`/`publisher`, `dcterms:subject`.
-- Concepts: `skos:prefLabel` (≥ 1 language), `skos:notation` (kept as is for uploaded vocabularies), `skos:inScheme`, at most one `skos:broader`
+- Concepts: `skos:prefLabel` (≥ 1 language), `skos:notation` (kept as is in modes `frozen`/`continued`, re-minted in `reused`, ADR-0020), `skos:inScheme`, at most one `skos:broader`
   (MVP: no polyhierarchy). Optional: `altLabel`, `hiddenLabel`, `definition`, `scopeNote`, `note`, `example`, `related`, `exactMatch`, `closeMatch`,
   `broadMatch`, `narrowMatch`, `relatedMatch`, `dcterms:creator`, `dcterms:source` (literals), `rdfs:seeAlso` (**IRI**).
-- `skos:narrower`, `hasTopConcept`, `topConceptOf` are accepted but derived (ADR-0011): they are not stored.
+- `skos:narrower`, `hasTopConcept`, `topConceptOf`, `inScheme` are accepted but derived (ADR-0011): they are not stored.
+- Deprecation (concepts, and classes/properties in § OWL ontology): `owl:deprecated true` → `status=deprecated`; `dcterms:isReplacedBy` (IRI) → `replaced_by` (ADR-0020).
+- Namespace (mode `continued`): taken from `vann:preferredNamespaceUri` of the scheme if present, otherwise the longest common prefix of the concept URIs; the user confirms it.
 - Everything else is reported as unknown and dropped.
 
 ## § OWL ontology

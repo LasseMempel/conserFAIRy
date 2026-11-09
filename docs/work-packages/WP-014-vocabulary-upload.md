@@ -1,40 +1,47 @@
-# WP-014: RDF vocabulary upload as uploaded project
+# WP-014: RDF vocabulary import (modes frozen and continued)
 
 Status: draft
 
-Tier: strong+review (file parser)   ·   Depends on: WP-012, WP-013   ·   Size: M
+Tier: strong+review (file parser)   ·   Depends on: WP-012, WP-013, WP-027   ·   Size: M
 
 ## Goal
-A user uploads a SKOS file (Turtle, JSON-LD, RDF/XML); the app creates a read-only `uploaded` vocabulary project with original URIs, an import report
-and a base release. The seed thesaurus is installed with one command.
+A user uploads a SKOS file (Turtle, JSON-LD, RDF/XML) and chooses **frozen** (use as is, read-only) or **continued** (my own work, keep URIs and
+notations, keep editing). The app creates the vocabulary project with its concept scheme, concepts, an import report and a base release.
+The seed thesaurus is installed with one command. Mode `reused` is WP-039.
 
 ## Read first
-`docs/adr/0002-*.md` § Decision (uploaded), `docs/adr/0009-*.md` § Decision, `docs/adr/0018-*.md` § Uploads and parsers;
-`docs/domain-model.md` § Import and export formats; `docs/import-formats.md` § SKOS vocabulary; `backend/core/services/resources.py`, `core/schemas/registry.py`;
-the throwaway spike command from WP-011 (delete it in this package).
+`docs/adr/0020-*.md` (whole), `docs/adr/0002-*.md` § Decision, `docs/adr/0009-*.md` § Decision, `docs/adr/0018-*.md` § Uploads and parsers;
+`docs/domain-model.md` § Import and export formats; `docs/import-formats.md` § SKOS vocabulary; `backend/core/services/resources.py`,
+`core/schemas/registry.py`, `core/services/schemes.py`; the throwaway spike command from WP-011 (delete it in this package).
 
 ## Tasks
-1. `core/services/importers/skos.py: SkosImporter` (rdflib, in-memory, no network, size limit): one scheme per file (error if 0, choose by parameter if >1),
-   concepts → `skos:Concept` resources (`local_id` = full URI), properties mapped through `PropertyRegistry`; `narrower`-only hierarchy converted to `broader`;
-   unknown predicates counted per IRI and dropped.
-2. Import report (JSON, returned and stored in `Project.import_report`): counts, unknown predicates,
-   concepts without label, missing parents, cycles (via `GraphService`), license found (`dct:license`/`dct:rights`) or `unknown`.
-3. Project fields: `origin=uploaded`, title/description from the scheme, `license`, one `provenance` entry; then `ReleaseService.create_base`.
-4. API: `POST /api/projects/import/vocabulary` (multipart; any logged-in user; creator becomes owner) returning project + report.
-5. Management command `seed_vocabulary <file> --slug <slug>` (idempotent) and replace the WP-011 spike command.
+1. `core/services/importers/skos.py: SkosImporter` (rdflib, in-memory, no network, size limit): exactly one `skos:ConceptScheme` (0 or > 1 → 422 with a
+   clear message), mapped through the `ConceptScheme` model onto the project; concepts → `skos:Concept` resources (`local_id` = full URI), properties
+   mapped through `PropertyRegistry`; `narrower`-only hierarchy converted to `broader`; derived properties (`inScheme`, `topConceptOf`, `hasTopConcept`)
+   dropped; `owl:deprecated true` → `status=deprecated`, `dcterms:isReplacedBy` → `replaced_by`; unknown predicates counted per IRI and dropped.
+2. Import report (JSON, returned and stored in `Project.import_report`): counts, unknown predicates, concepts without label, missing parents,
+   cycles (via `GraphService`), deprecated concepts, license found (`dct:license`/`dct:rights`) or `unknown` with the rights warning (ADR-0020), and for
+   `continued` the detected namespace (`vann:preferredNamespaceUri`, else longest common prefix of the concept URIs).
+3. Project fields: `origin` = chosen mode, `uri` = scheme URI, `namespace` (`continued`: detected or user-confirmed), title/description/license from the
+   scheme, one `provenance` entry; then `ReleaseService.create_base` (version from `owl:versionInfo`, else `"1"`).
+4. API: `POST /api/projects/import/vocabulary` (multipart: file, `slug`, `mode` = `frozen`|`continued`, optional `namespace`; `dry_run=true` returns only
+   the report, so the dialog can show the detected namespace and license before committing). Any logged-in user; creator becomes owner.
+5. Management command `seed_vocabulary <file> --slug <slug> --mode frozen` (idempotent) and replace the WP-011 spike command.
 
 ## Acceptance criteria
-- `seed_vocabulary fixtures/seeds/conservationthesaurus.ttl --slug conservationthesaurus` imports 1024 concepts with original URIs and creators/sources.
+- `seed_vocabulary fixtures/seeds/conservationthesaurus.ttl --slug conservationthesaurus --mode frozen` imports 1024 concepts with original URIs, creators/sources and the scheme data.
+- A file with two concept schemes and a file with none are rejected with 422 and a readable message.
 - A Turtle file with `owl:imports` of a remote URL, a JSON-LD file with a remote `@context`, and an RDF/XML file with an external entity
   import without any network request (tests run with network blocked) or fail with a clear report.
 - Files above the size limit are rejected with 413; non-RDF files with 422 and a readable message.
-- Imported projects reject resource writes (409).
+- `frozen`: resource writes return 409. `continued`: a new concept gets a minted notation and the URI `namespace + notation`; deleting an imported
+  concept returns 409 (published, deprecate instead); an imported `owl:deprecated` concept keeps its status and `replaced_by`.
 
 ## Tests required
-Importer unit tests with small fixtures, the three security cases above, API permission test (anonymous denied, logged-in allowed).
+Importer unit tests with small fixtures, the three security cases above, mode tests (frozen vs. continued), API permission test (anonymous denied, logged-in allowed).
 
 ## Out of scope
-Native import with re-minting (WP-039), CSV (WP-030), license dialog UI (WP-062), UI (WP-020).
+Mode `reused` with re-minting (WP-039), CSV (WP-030), import dialog UI (WP-020), license/provenance UI (WP-062), URI-pattern dialog (backlog).
 
 ## Review focus
 Parser configuration (no network, entity resolution off), size limits, error messages do not echo raw file content unescaped.

@@ -10,7 +10,7 @@ Status: accepted (2026-11-04, revised 2026-11-05); adapters beyond `internal` ar
 - **Remote means remote.** Vocabularies offered by DANTE, Getty, Wikidata and similar services are never stored as dumps. The backend
   queries them live and may cache responses briefly (TTL, size-limited, disposable) for latency and short outages. During an outage the
   picker for that source is unavailable; manual URI entry still works and existing records are unaffected.
-- **Uploaded dumps** exist only for vocabularies without a usable remote API. They are `uploaded` vocabulary projects (read-only), may be
+- **Uploaded dumps** exist only for vocabularies without a usable remote API. They are `frozen` vocabulary projects (read-only, ADR-0020), may be
   deleted by their owner, and are served by the `internal` adapter. Deletion is refused while a binding references the project (the
   response lists the references); values in records stay valid because they carry URI and label.
 - **Bindings.** The ontology only says that a property takes a concept (`crm:P2_has_type`, `crm:P45_consists_of`, ...); which sources, schemes

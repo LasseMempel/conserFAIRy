@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Specs: import modes, namespaces, concept scheme model (2026-11-09)
+- ADR-0020 (new): import asks frozen/editable → continue own work or reuse as new work → namespace; modes `new`/`frozen`/`continued`/`reused`;
+  reused concepts get new URIs + `exactMatch`, reused ontology elements keep theirs (only the ontology URI is new); published = contained in a release;
+  deprecation = `owl:deprecated` + `dct:isReplacedBy` (internal or external), imported as well; resolver serves only the conserFAIRy namespace.
+- Amended ADR-0002, 0004, 0008, 0011, 0014, 0016; domain model (`Project.origin` modes, `namespace`, `uri`; `Resource.replaced_by` as reference);
+  `import-formats.md` (one scheme per file, deprecation, namespace detection); Q23 decided, Q18/Q21 updated.
+- New draft WP-027 (modes, namespaces, `ConceptScheme` model + API, replacement references); WP-013/014/015 drafts and roadmap rows 021, 037, 038, 039, 040 updated; backlog: URI-pattern dialog, DANTE write-back.
+
 ### Review fixes WP-002, WP-010, WP-011 (2026-11-07)
 - Production refuses placeholder or short `SECRET_KEY`s (not only `django-insecure…`).
 - nginx: security headers also on `/assets/` responses.

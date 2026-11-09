@@ -2,27 +2,29 @@
 
 Single source of truth for entities and fields. Agents must not add entities or fields that are not listed here;
 propose a change in `docs/open-questions.md` instead. Work packages point at sections (`domain-model.md § Projects`).
-Revised 2026-11-06 to match ADR-0001…0019.
+Revised 2026-11-09 to match ADR-0001…0020.
 
 ## § Overview
 
 ```
-Vocabulary projects ─┐                       ┌─ native vocabularies (in the app)
- (native | uploaded)├─►  Ontology project ─►│  Profile (form template + vocabulary bindings) ─►  Documentation project
+Vocabulary projects ─┐                       ┌─ vocabulary projects (internal)
+ (scheme + concepts) ├─►  Ontology project ─►│  Profile (form template + vocabulary bindings) ─►  Documentation project
 External sources ────┘     (classes,          └─ external sources (DANTE, Getty, ...)                (records = entities)
  (via adapters)             properties)
 ```
 
-- **Vocabulary** (SKOS): concept scheme + concepts. Tree via `broader`; one parent per concept in the MVP.
-  Origin `native` (edited in the app) or `uploaded` (read-only RDF dump; keeps original URIs; deletable while unreferenced).
-- **Ontology** (OWL, simplified): classes, super-classes, properties with domain and range. Imported ontologies are immutable base releases
-  with canonical URIs (ADR-0014). The ontology does not say which vocabulary a property uses (ADR-0008).
+- **Vocabulary** (SKOS): one concept scheme (`ConceptScheme` model, stored on the project) + concepts. Tree via `broader`; one parent per concept in the MVP.
+  External sources (DANTE, Getty, …) are read via adapters (ADR-0008).
+- **Modes** (`Project.origin`, ADR-0020): `new` (created in the app), `frozen` (read-only import, original URIs), `continued` (own work imported to
+  continue it, original URIs), `reused` (foreign work as the start of a new one: new concept URIs; for ontologies only a new ontology URI).
+- **Ontology** (OWL, simplified): classes, super-classes, properties with domain and range. Ontology elements keep canonical URIs; frozen and
+  foreign elements are extended, never edited (ADR-0014, ADR-0020). The ontology does not say which vocabulary a property uses (ADR-0008).
 - **Profile**: its own project kind; references one ontology release (several profiles per ontology); which properties are asked, order, grouping,
   obligation, repeatability, widget, nesting, bindings (ADR-0010, ADR-0019). Exchanged as SHACL (`docs/import-formats.md § SHACL profile`).
 - **Documentation project**: pins one profile release; holds records filled through forms generated from it.
 
 ## § Field type conventions
-- IRIs, URIs, `local_id`, `target_uri`, endpoints: `TextField` (no length limit; uploaded/imported local ids are full URIs).
+- IRIs, URIs, `local_id`, `target_uri`, endpoints: `TextField` (no length limit; kept original URIs are stored as full-URI local ids).
 - Enumerations (`kind`, `role`, `status`, ...): `CharField` with `choices`. Slugs: `CharField(max_length=40)`.
 - Language maps and lists: `JSONField`. All user text follows ADR-0018 (max lengths are enforced in the Pydantic/Ninja schemas, not the column).
 
@@ -31,18 +33,18 @@ External sources ────┘     (classes,          └─ external sources 
 | Entity | Fields (besides id, created_at, updated_at) | Notes |
 |---|---|---|
 | `User` | orcid (unique), display_name, email (nullable, see Q7) | Django user; created via ORCID login only |
-| `Project` | slug (unique, immutable after first release), kind (`vocabulary`\|`ontology`\|`profile`\|`documentation`), origin (`native`\|`uploaded`; vocabulary and ontology), title (lang map), description (lang map), visibility (`private`\|`public`), status (`staging`\|`draft`\|`released`), languages (list of tags, default `["de","en"]`), license (URI), provenance (JSONB list of {source_uri, title, license, attribution, retrieved_at}), rights_confirmed_by/at, metadata (JSONB: creators/contributors as {orcid?, name}, subject, further DCTERMS from a fixed picklist; ADR-0011), revision (int, +1 on every resource write; ETag, ADR-0015), imports (M2M → ontology projects, ontology only; ADR-0014), import_report (JSONB, nullable; last file import of a vocabulary, ontology or profile), pinned_profile_release (FK Release of a profile project, documentation only), binding_overrides (JSONB, documentation only; ADR-0008) | native namespace = `BASE_URI + slug + "/"` (computed, never stored); `staging` only for native vocabularies created by table import (ADR-0002); uploaded projects are read-only |
+| `Project` | slug (unique, immutable after first release), kind (`vocabulary`\|`ontology`\|`profile`\|`documentation`), origin (`new`\|`frozen`\|`continued`\|`reused`; fixed at creation; ADR-0020), namespace (text, nullable: own or original base URI; empty = `BASE_URI + slug + "/"`), uri (text, nullable: kept concept scheme / ontology URI; empty = derived), title (lang map), description (lang map), visibility (`private`\|`public`), status (`staging`\|`draft`\|`released`), languages (list of tags, default `["de","en"]`), license (URI), provenance (JSONB list of {source_uri, title, license, attribution, retrieved_at}), rights_confirmed_by/at, metadata (JSONB: creators/contributors as {orcid?, name}, subject, further DCTERMS from a fixed picklist; for vocabularies validated together with title/description/license by the `ConceptScheme` model; ADR-0011), revision (int, +1 on every resource write; ETag, ADR-0015), imports (M2M → ontology projects, ontology only; ADR-0014), import_report (JSONB, nullable; last file import of a vocabulary, ontology or profile), pinned_profile_release (FK Release of a profile project, documentation only), binding_overrides (JSONB, documentation only; ADR-0008) | conserFAIRy namespace = `BASE_URI + slug + "/"` (computed, never stored; only other namespaces are stored); `staging` only for vocabularies created by table import (ADR-0002); `frozen` projects are read-only |
 | `Membership` | project, user, role (`owner`\|`editor`\|`contributor`\|`viewer`) | unique (project, user); at least one owner per project |
 
 ## § Resources and links
 
 | Entity | Fields | Notes |
 |---|---|---|
-| `Resource` | project, type (IRI), local_id (text, nullable only while the project is `staging`), data (JSONB), status (`active`\|`deprecated`), replaced_by (FK, nullable), issues (JSONB list, records only; ADR-0017), created_by | unique (project, local_id), nulls ignored; native URI = namespace + local_id; uploaded/imported: local_id = full original URI |
-| `ResourceLink` | source (FK), property (IRI), target (FK, nullable), target_uri (text; absolute URI for external/URI-identified targets, empty for native internal targets) | rewritten from `data` on every Resource write in the same transaction; `target` set when the URI resolves to an app Resource; read only through `GraphService` (ADR-0015) |
-| `Release` | project, version (string), snapshot (JSONB), created_by | immutable (ADR-0004); imports of uploaded vocabularies and ontologies create release `1` automatically (base release) |
+| `Resource` | project, type (IRI), local_id (text, nullable only while the project is `staging`), data (JSONB), status (`active`\|`deprecated`), replaced_by (JSONB reference `{"ref"}`\|`{"uri"}`, nullable; mirrored as a `dcterms:isReplacedBy` link; ADR-0020), issues (JSONB list, records only; ADR-0017), created_by | unique (project, local_id), nulls ignored; minted: URI = namespace + local_id; kept original URIs: local_id = full URI (ADR-0020) |
+| `ResourceLink` | source (FK), property (IRI), target (FK, nullable), target_uri (text; absolute URI for external/URI-identified targets, empty for internal targets with a minted local id) | rewritten from `data` on every Resource write in the same transaction; `target` set when the URI resolves to an app Resource; read only through `GraphService` (ADR-0015) |
+| `Release` | project, version (string), snapshot (JSONB), created_by | immutable (ADR-0004); `frozen` and `continued` imports create a base release automatically (version from `owl:versionInfo`, else `1`); `reused` imports do not |
 
-`Resource.type` examples: `skos:Concept`, `skos:ConceptScheme`, `owl:Class`, `owl:ObjectProperty`, `owl:DatatypeProperty`,
+`Resource.type` examples: `skos:Concept`, `owl:Class`, `owl:ObjectProperty`, `owl:DatatypeProperty`,
 and for records the class IRI of the profile's root or reference class (for example `kur:Dokumentation`).
 
 ## § Resource data format (JSONB)
@@ -52,8 +54,8 @@ and for records the class IRI of the profile's root or reference class (for exam
 - References: `{"ref": "<local_id>"}` (same project) or `{"uri": "<absolute URI>"}` (any other project or external).
 - Concept values in records: `{"uri": "…", "label": {"de": "…"}, "unverified": false}` for any source (ADR-0008).
 - Inline nested parts of a record: nested JSON objects inside the parent's `data`; they are not Resources.
-- Derived properties are never stored: `narrower`, `inScheme`, `topConceptOf`/`hasTopConcept`, `notation` (= local_id), URI, `rdf:type` (ADR-0011).
-- **Validation:** built-in types (SKOS, OWL) by their Pydantic model in `core/schemas/` (ADR-0016); records by the two JSON Schemas generated from the
+- Derived properties are never stored: `narrower`, `inScheme` (every concept), `topConceptOf`/`hasTopConcept` (concepts without `broader`), `notation` (= local_id), URI, `rdf:type` (ADR-0011).
+- **Validation:** built-in types (SKOS, OWL) and the concept scheme data of a vocabulary project by their Pydantic model in `core/schemas/` (ADR-0016); records by the two JSON Schemas generated from the
   pinned profile: structure errors reject the write, conformance problems are stored in `issues` (ADR-0017).
 - RDF is always derived from this JSON, never stored as the primary copy (ADR-0001).
 
@@ -100,28 +102,32 @@ Change suggestions: an `editing` annotation carries a JSON Merge Patch against t
 - Public project: any logged-in user acts as `contributor`; anonymous users read only. Private projects answer 404 to non-members.
 - Reuse: any logged-in user may pin a public released profile, bind public vocabularies, use public ontologies, and derive a copy of a public profile (ADR-0019).
 - Any logged-in user may create projects and becomes its first owner; several owners are allowed. Reviewer = temporary `contributor`.
-- Uploaded projects and base releases are read-only for everyone; only metadata changes and deletion (if unreferenced) are allowed.
-- Deleting a project is only possible while it has no release; released resources are deprecated, never deleted.
+- `frozen` projects and release snapshots are read-only for everyone; only metadata changes and deletion (if unreferenced) are allowed.
+  Foreign elements of a `reused` ontology are read-only; they can only be removed from the project (never deprecated, ADR-0020).
+- Deleting a project is only possible while it has no release. A resource can be deleted while no release contains it; afterwards it is deprecated.
 - A site admin (Django superuser) acts as fallback owner and manages `VocabularySource`. No object-permission library (ADR-0005).
 
 ## § Releases and deprecation (ADR-0004)
 A release freezes a project (all active and deprecated resources) as JSON with a version string. Documentation projects pin releases, not live projects.
-After the first release a resource is never deleted; it gets `status=deprecated` and optionally `replaced_by` (`owl:deprecated`, `dct:isReplacedBy`).
+"Published" = contained in a release of the project (ADR-0020). A published resource is never deleted; it gets `status=deprecated` and optionally
+`replaced_by` (internal or external; `owl:deprecated true`, `dct:isReplacedBy`). No date or reason is stored. Imports keep both.
 
 ## § Identifiers (ADR-0002)
-- Base namespace `https://www.w3id.org/conserfairy/` (`BASE_URI`, lowercase); native project namespace = base + slug + `/`.
-- Native concepts: `local_id` = `skos:notation`, 6 characters from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`, server-generated, unique per project,
+- Base namespace `https://www.w3id.org/conserfairy/` (`BASE_URI`, lowercase); conserFAIRy project namespace = base + slug + `/`; other namespaces
+  (own or original) are stored in `Project.namespace`. The project URI is `Project.uri` if kept, else derived (ADR-0020).
+- Minted concepts (any namespace): `local_id` = `skos:notation`, 6 characters from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`, server-generated, unique per project,
   editable in the create form, immutable afterwards. Records: `local_id` = UUID; their URIs become dereferenceable on publication (ADR-0002).
-- Uploaded vocabularies and imported ontologies keep their URIs (`local_id` = full URI) and their notations (any value).
-- Imports into native projects mint new notations and add the original as `skos:exactMatch` (ADR-0002, ADR-0009).
+- `frozen` and `continued` imports keep URIs (`local_id` = full URI) and notations (any value); new elements of a `continued` project are minted.
+- `reused` vocabularies mint new notations and add the original as `skos:exactMatch`; `reused` ontologies keep element URIs and get a new ontology URI (ADR-0002, ADR-0009, ADR-0020).
+- Every resource has an app route (notation or URL-encoded `local_id`); only the conserFAIRy namespace is served by the resolver.
 
 ## § Graph queries (ADR-0015)
 Hierarchy, cycle checks, ancestors, children and where-used are answered by `GraphService` over `ResourceLink` (recursive CTE for single nodes,
 one adjacency query for whole trees). No other code traverses links.
 
 ## § Import and export formats
-- Vocabulary RDF upload (Turtle, JSON-LD, RDF/XML) → `uploaded` project (MVP). Vocabulary CSV (ADR-0007) → native project (post-MVP).
-- Ontology RDF upload → ontology project, base release; unsupported axioms and unresolved `owl:imports` listed in the import report (ADR-0014).
+- Vocabulary RDF upload (Turtle, JSON-LD, RDF/XML), exactly one concept scheme per file → mode `frozen` or `continued` (MVP), `reused` (post-MVP). Vocabulary CSV (ADR-0007) → mode `new` (post-MVP).
+- Ontology RDF upload → ontology project in mode `frozen`, `continued` or `reused`; unsupported axioms and unresolved `owl:imports` listed in the import report (ADR-0014).
 - Profile: SHACL profile file (`docs/import-formats.md § SHACL profile`), imported and exported losslessly (ADR-0019). Three-file setup: SKOS + OWL + SHACL in one flow.
 - Exports: records as Turtle/JSON-LD (CIDOC-aligned via the ontology's property IRIs) with generated `profile.shapes.ttl` and a SHACL report (MVP);
   SKOS Turtle/JSON-LD, CSV, record CSV (post-MVP). Parsers and exporters follow ADR-0018.

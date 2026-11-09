@@ -1,17 +1,16 @@
 # ADR-0002: URI and PID policy
 
-Status: accepted (2026-11-04, revised 2026-11-05)
+Status: accepted (2026-11-04, revised 2026-11-05; origins revised by ADR-0020 on 2026-11-09)
 
 ## Decision
 - Base namespace: `https://www.w3id.org/conserfairy/` (lowercase; `BASE_URI`, one env setting). Project namespace = `BASE_URI + slug + "/"`;
   resource URI = namespace + `local_id`. The namespace is maintained by LEIZA Scientific IT.
-- The database stores slug and local id, never full URIs, except for uploaded vocabularies (below).
-- Two project origins:
-  - `native`: developed in the app, editable, URIs minted in the platform namespace, resolved by the app.
-  - `uploaded`: read-only vocabulary from an RDF dump that the user uploaded. Resources keep their full original URI
-    (`local_id` = URI); the app does not resolve these URIs. The owner can delete it while no binding references it (ADR-0008).
+- The database stores slug and local id, never platform URIs. Original URIs that are kept (ADR-0020) are stored as `local_id`; an own or
+  original namespace and a kept project URI are stored on the project.
+- Project modes (`new`, `frozen`, `continued`, `reused`) and which elements keep or get URIs: **ADR-0020**. A `frozen` project is the former
+  `uploaded`: read-only, original URIs, not resolved by the app; the owner can delete it while no binding references it (ADR-0008).
 - Remote vocabularies (DANTE, Getty, Wikidata, ...) are never mirrored or cached long-term. They are queried through adapters (ADR-0008). The only copy is an explicit derivation into a new native project (below).
-- **Deriving a foreign vocabulary** (checkbox "reuse and extend an existing foreign vocabulary" at project creation, RDF import into a native
+- **Deriving a foreign vocabulary** (mode `reused` for vocabularies, ADR-0020; checkbox "reuse and extend an existing foreign vocabulary" at project creation, RDF import into a native
   project, Frankenvok copy of selected concepts; source: upload or remote adapter such as DANTE): every concept is
   treated like a newly created one. The notation is never taken over; the server proposes a fresh one. The link to the original is
   `skos:exactMatch` (full original URI). Nothing else identifies the origin per concept; provenance and rights are per project (ADR-0009).
@@ -32,7 +31,7 @@ Status: accepted (2026-11-04, revised 2026-11-05)
 - Comments/annotations get resolvable IRIs (`{namespace}comments/{uuid}`). They are resolvable while they exist
   (HTTP 410 afterwards), not persistence-guaranteed PIDs, and are not part of standard exports.
 - Private documentation projects use internal UUIDs; URIs become dereferenceable on publication/export.
-- A resolver in the app serves HTML, Turtle and JSON-LD by content negotiation for native projects. The w3id entry needs one redirect rule to it.
+- A resolver in the app serves HTML, Turtle and JSON-LD by content negotiation for resources in the conserFAIRy namespace (ADR-0020). The w3id entry needs one redirect rule to it.
   The PID (concept, class, property, comment) is not the UI URL: the resolver answers `text/html` with a 303 redirect to the UI route (for example
   `/p/:slug/c/:notation`, a route with URL parameters in React Router; comments redirect to their concept's page with an anchor) and serves RDF for the RDF types.
   nginx must fall back to `index.html` for UI routes so deep links work.

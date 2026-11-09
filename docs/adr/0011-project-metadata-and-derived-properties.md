@@ -1,11 +1,14 @@
 # ADR-0011: Project metadata and derived (system) properties
 
-Status: accepted (2026-11-05)
+Status: accepted (2026-11-05; concept scheme model added 2026-11-09)
 
 ## Decision
 - **Project metadata** lives on the `Project` row (settings page, tab "Metadata"): title, description (lang maps), license, creators/contributors
   (ORCID or free text), dates, subject, provenance, plus a free `metadata` JSONB for further DCTERMS properties from a fixed picklist.
   Created/modified are system-set.
+- **A vocabulary project is one concept scheme plus its concepts.** The scheme data is validated by a Pydantic model `ConceptScheme`
+  (ADR-0016) and stored on the `Project` row (columns `title`, `description`, `license`, the rest in `metadata`), not as a `Resource`. The app has a
+  component to view and edit it. One scheme per project and per imported file. The same pattern applies to the `owl:Ontology` header of ontology projects.
 - The RDF description of a project is **generated on export**, never stored as a resource: `skos:ConceptScheme` (vocabulary), `owl:Ontology`
   (ontology), `dcat:Dataset` (documentation project) built at export only. It is built from the project metadata.
 - **Derived properties are never stored in resource data and not editable**: `skos:inScheme` (= the project), `skos:topConceptOf`/`hasTopConcept`
