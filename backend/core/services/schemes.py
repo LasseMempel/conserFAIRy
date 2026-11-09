@@ -20,6 +20,13 @@ class ConceptSchemeService:
         if project.kind != Project.Kind.VOCABULARY:
             raise NotFound("Only vocabulary projects have a concept scheme.")
 
+    @staticmethod
+    def project_fields(clean: dict) -> dict:
+        """Validated ConceptScheme data → Project columns (title, description, license) and `metadata` (the rest)."""
+        rest = dict(clean)
+        columns = {name: rest.pop(name, empty) for name, empty in COLUMNS.items()}
+        return {**columns, "metadata": rest}
+
     def get(self, project: Project) -> dict:
         self.require_vocabulary(project)
         stored = {name: getattr(project, name) for name in COLUMNS}
@@ -37,9 +44,8 @@ class ConceptSchemeService:
             clean = ConceptScheme.model_validate(data).model_dump(mode="json", exclude_none=True)
         except ValidationError as exc:
             raise Invalid("Invalid concept scheme.", [f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors()]) from None
-        for name, empty in COLUMNS.items():
-            setattr(project, name, clean.pop(name, empty))
-        project.metadata = clean
+        for name, value in self.project_fields(clean).items():
+            setattr(project, name, value)
         project.revision = F("revision") + 1
         project.save(update_fields=[*COLUMNS, "metadata", "revision", "updated_at"])
         project.refresh_from_db()

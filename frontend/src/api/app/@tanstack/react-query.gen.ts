@@ -23,6 +23,7 @@ import {
   getResource,
   getScheme,
   health,
+  importVocabulary,
   listMembers,
   listProjects,
   listReleases,
@@ -62,6 +63,8 @@ import type {
   GetSchemeResponse,
   HealthData,
   HealthResponse,
+  ImportVocabularyData,
+  ImportVocabularyResponse,
   ListMembersData,
   ListMembersResponse,
   ListProjectsData,
@@ -148,6 +151,35 @@ export const healthOptions = (options?: Options<HealthData>) =>
     },
     queryKey: healthQueryKey(options),
   })
+
+/**
+ * Import Vocabulary
+ *
+ * Any logged-in user may import; the creator becomes owner. `dry_run` returns the report only (200).
+ */
+export const importVocabularyMutation = (
+  options?: Partial<Options<ImportVocabularyData>>
+): UseMutationOptions<
+  ImportVocabularyResponse,
+  DefaultError,
+  Options<ImportVocabularyData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    ImportVocabularyResponse,
+    DefaultError,
+    Options<ImportVocabularyData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await importVocabulary({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
 
 export const listProjectsQueryKey = (options?: Options<ListProjectsData>) =>
   createQueryKey("listProjects", options)

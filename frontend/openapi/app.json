@@ -25,6 +25,108 @@
         }
       }
     },
+    "/api/projects/import/vocabulary": {
+      "post": {
+        "operationId": "import_vocabulary",
+        "summary": "Import Vocabulary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportOut"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "Any logged-in user may import; the creator becomes owner. `dry_run` returns the report only (200).",
+        "tags": [
+          "imports"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "title": "MultiPartBodyParams",
+                "type": "object",
+                "properties": {
+                  "slug": {
+                    "title": "Slug",
+                    "type": "string"
+                  },
+                  "mode": {
+                    "description": "frozen: read-only as is; continued: own work, keep URIs, keep editing",
+                    "enum": [
+                      "frozen",
+                      "continued"
+                    ],
+                    "title": "Mode",
+                    "type": "string"
+                  },
+                  "namespace": {
+                    "anyOf": [
+                      {
+                        "maxLength": 2000,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "continued: namespace for new concepts (default: detected)",
+                    "title": "Namespace"
+                  },
+                  "visibility": {
+                    "default": "private",
+                    "enum": [
+                      "private",
+                      "public"
+                    ],
+                    "title": "Visibility",
+                    "type": "string"
+                  },
+                  "dry_run": {
+                    "default": false,
+                    "description": "Only return the import report; nothing is stored",
+                    "title": "Dry Run",
+                    "type": "boolean"
+                  },
+                  "file": {
+                    "format": "binary",
+                    "title": "File",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "slug",
+                  "mode",
+                  "file"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
     "/api/projects": {
       "get": {
         "operationId": "list_projects",
@@ -1044,6 +1146,32 @@
         "title": "HealthOut",
         "type": "object"
       },
+      "ImportOut": {
+        "properties": {
+          "project": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProjectOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null for a dry run"
+          },
+          "report": {
+            "additionalProperties": true,
+            "title": "Report",
+            "type": "object"
+          }
+        },
+        "required": [
+          "project",
+          "report"
+        ],
+        "title": "ImportOut",
+        "type": "object"
+      },
       "ProjectOut": {
         "properties": {
           "slug": {
@@ -1169,6 +1297,57 @@
           "updated_at"
         ],
         "title": "ProjectOut",
+        "type": "object"
+      },
+      "VocabularyImportIn": {
+        "properties": {
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "mode": {
+            "description": "frozen: read-only as is; continued: own work, keep URIs, keep editing",
+            "enum": [
+              "frozen",
+              "continued"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "namespace": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "continued: namespace for new concepts (default: detected)",
+            "title": "Namespace"
+          },
+          "visibility": {
+            "default": "private",
+            "enum": [
+              "private",
+              "public"
+            ],
+            "title": "Visibility",
+            "type": "string"
+          },
+          "dry_run": {
+            "default": false,
+            "description": "Only return the import report; nothing is stored",
+            "title": "Dry Run",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "slug",
+          "mode"
+        ],
+        "title": "VocabularyImportIn",
         "type": "object"
       },
       "ProjectCreate": {
@@ -1915,11 +2094,14 @@
           "subject": {
             "anyOf": [
               {
-                "items": {
-                  "maxLength": 2000,
-                  "type": "string"
+                "additionalProperties": {
+                  "items": {
+                    "maxLength": 10000,
+                    "type": "string"
+                  },
+                  "type": "array"
                 },
-                "type": "array"
+                "type": "object"
               },
               {
                 "type": "null"
@@ -1928,8 +2110,8 @@
             "rdf": {
               "group": "dcterms",
               "iri": "http://purl.org/dc/terms/subject",
-              "kind": "uri",
-              "lang": false,
+              "kind": "literal",
+              "lang": true,
               "multi": true,
               "visible": false
             },

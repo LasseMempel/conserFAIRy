@@ -5,6 +5,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-014: RDF vocabulary import, modes frozen and continued (2026-11-09)
+- `core/services/importers/`: `RdfReader` (format whitelist, size limit → 413, no network: remote JSON-LD contexts rejected before parsing,
+  RDF/XML external entities not resolved, raw expat pre-pass because rdflib's xml.sax path needed minutes for an entity bomb),
+  `SkosMapper` (exactly one scheme; registry-driven mapping incl. agents; narrower-only hierarchy → broader; `owl:deprecated`/`dcterms:isReplacedBy`;
+  strict per Q27, only literal web links dropped; report with license, detected namespace, unknown predicates), `VocabularyImportService`.
+- `POST /api/projects/import/vocabulary` (multipart; `dry_run` rolls the complete import back and returns the report); `import` is a reserved slug.
+- `manage.py seed_vocabulary` (idempotent, public by default, no owner) replaces the WP-011 spike command; `ResourceService.bulk_create`
+  takes deprecations; `ProjectService.create` adds the owner only for a logged-in user; `ConceptSchemeService.project_fields`.
+- `ConceptScheme.subject` is keywords per language (seed uses literal keywords; Q26 to confirm). Setting `UPLOAD_MAX_BYTES` (50 MB).
+- WP-004 follow-up: allauth check `account.W001` silenced (email optional at signup; local password login is disabled).
+
 ### WP-004: auth client from the allauth spec; ORCID email optional (2026-11-09)
 - `make api` also exports allauth's headless spec (`manage.py export_allauth_spec` → `frontend/openapi/allauth.json`) and generates
   `frontend/src/api/allauth/`; `src/lib/auth-client.ts` is a thin wrapper (no hand-written requests left); CSRF setup shared in `api-client.ts`.

@@ -19,14 +19,18 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
 - Releases: `Release` model (immutable `save`), `services/releases.py` (`ReleaseService`: `create`, `create_base` for importers, `snapshot`
   sorted by `local_id`, `contains`); `GET/POST /api/projects/{slug}/releases`, `GET …/releases/{version}` (JSON download, sorted keys).
   A release sets `status=released` (slug fixed, project not deletable); published resources can only be deprecated; `frozen` projects refuse
-  resource writes and further releases (409; importers use `bulk_create` + `create_base`). Throwaway spike command `import_ttl_spike` (replaced in WP-014). Spike: `docs/spikes/wp-011.md`.
+  resource writes and further releases (409; importers use `bulk_create` + `create_base`).
+- Imports: `services/importers/` — `RdfReader` (Turtle/JSON-LD/RDF-XML from bytes, `UPLOAD_MAX_BYTES` → 413, remote JSON-LD contexts
+  rejected, expat pre-pass against entity bombs, no network), `SkosMapper` (one scheme, registry-driven mapping, narrower → broader,
+  deprecations, strict per Q27, report), `VocabularyImportService` (frozen/continued project + base release; dry run rolls back).
+  `POST /api/projects/import/vocabulary` (multipart, logged-in users); `manage.py seed_vocabulary` (seed thesaurus: 1024 concepts, ~1 s). Spike: `docs/spikes/wp-011.md`.
 - API (`core/api/__init__.py`, operation ids = view function names for the generated client): `GET /api/health`; `/api/registry/{type}`; `/api/projects/{slug}/resources` (list `?type&parent&q`, paginated; `/tree` with ETag;
   `/item?local_id=` get/put/delete; `/item/deprecate` with `replaced_by` reference); `/{slug}/scheme`; `/api/projects` (list `?kind=`, create, detail, update, delete) and `/api/projects/{slug}/members[/{orcid}]`.
   Writes need a session + CSRF; private projects answer 404 to non-members.
 - Users: `users.User` (`AUTH_USER_MODEL`) with `orcid` (unique, checked format) and `display_name`, kept in sync at every ORCID login by
   `users.adapters.OrcidSocialAccountAdapter`; `UserDirectory` reads them. ORCID is the only login route (Q22).
 - Database: PostgreSQL 17 only (`DATABASE_URL`; local via `make db`). Static files via WhiteNoise. Tests: `core/tests.py`, `core/tests_e2e_orcid.py`; `ruff` configured; `uv lock --check` clean.
-- Installed, unused: `rdflib` (for importers), `pyoxigraph`.
+- Installed, unused: `pyoxigraph`.
 
 ## Frontend (`frontend/`)
 - React 19, Vite 8, TypeScript 6, shadcn/ui, Tailwind v4, React Router 7, TanStack Query 5.

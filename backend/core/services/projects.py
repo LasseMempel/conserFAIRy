@@ -59,7 +59,8 @@ class ProjectService:
                 project = Project.objects.create(**data)
         except IntegrityError as exc:
             raise Conflict(f"Slug {data['slug']!r} is already taken.") from exc
-        Membership.objects.create(project=project, user=self.user, role=Role.OWNER)
+        if getattr(self.user, "is_authenticated", False):  # seed commands create projects without an owner (Q4)
+            Membership.objects.create(project=project, user=self.user, role=Role.OWNER)
         return project
 
     @transaction.atomic

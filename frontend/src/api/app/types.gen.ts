@@ -15,6 +15,22 @@ export type HealthOut = {
 }
 
 /**
+ * ImportOut
+ */
+export type ImportOut = {
+  /**
+   * null for a dry run
+   */
+  project: ProjectOut | null
+  /**
+   * Report
+   */
+  report: {
+    [key: string]: unknown
+  }
+}
+
+/**
  * ProjectOut
  */
 export type ProjectOut = {
@@ -90,6 +106,38 @@ export type ProjectOut = {
    * Updated At
    */
   updated_at: string
+}
+
+/**
+ * VocabularyImportIn
+ */
+export type VocabularyImportIn = {
+  /**
+   * Slug
+   */
+  slug: string
+  /**
+   * Mode
+   *
+   * frozen: read-only as is; continued: own work, keep URIs, keep editing
+   */
+  mode: "frozen" | "continued"
+  /**
+   * Namespace
+   *
+   * continued: namespace for new concepts (default: detected)
+   */
+  namespace?: string | null
+  /**
+   * Visibility
+   */
+  visibility?: "private" | "public"
+  /**
+   * Dry Run
+   *
+   * Only return the import report; nothing is stored
+   */
+  dry_run?: boolean
 }
 
 /**
@@ -428,7 +476,9 @@ export type ConceptScheme = {
   /**
    * Subject
    */
-  subject?: Array<string> | null
+  subject?: {
+    [key: string]: Array<string>
+  } | null
   /**
    * Seealso
    */
@@ -528,6 +578,61 @@ export type HealthResponses = {
 }
 
 export type HealthResponse = HealthResponses[keyof HealthResponses]
+
+export type ImportVocabularyData = {
+  /**
+   * MultiPartBodyParams
+   */
+  body: {
+    /**
+     * Slug
+     */
+    slug: string
+    /**
+     * Mode
+     *
+     * frozen: read-only as is; continued: own work, keep URIs, keep editing
+     */
+    mode: "frozen" | "continued"
+    /**
+     * Namespace
+     *
+     * continued: namespace for new concepts (default: detected)
+     */
+    namespace?: string | null
+    /**
+     * Visibility
+     */
+    visibility?: "private" | "public"
+    /**
+     * Dry Run
+     *
+     * Only return the import report; nothing is stored
+     */
+    dry_run?: boolean
+    /**
+     * File
+     */
+    file: Blob | File
+  }
+  path?: never
+  query?: never
+  url: "/api/projects/import/vocabulary"
+}
+
+export type ImportVocabularyResponses = {
+  /**
+   * OK
+   */
+  200: ImportOut
+  /**
+   * Created
+   */
+  201: ImportOut
+}
+
+export type ImportVocabularyResponse =
+  ImportVocabularyResponses[keyof ImportVocabularyResponses]
 
 export type ListProjectsData = {
   body?: never

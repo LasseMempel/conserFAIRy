@@ -2,7 +2,7 @@
 import pytest
 from rdflib import Graph
 
-from core.management.commands.import_ttl_spike import concepts_from_graph
+from core.services.importers.skos import SkosMapper
 from core.models import Resource
 from core.services.resources import ResourceService
 from core.testing import ACTORS, call, client_for, expected_view, expected_write
@@ -50,7 +50,7 @@ def test_write_matrix(seeded, actor, visibility, method, url, body, success):
 
 def test_round_trip_from_turtle_via_api(world):
     users, projects = world
-    items = concepts_from_graph(Graph().parse("core/fixtures_test/mini.ttl"), [])
+    items = SkosMapper(Graph().parse("core/fixtures_test/mini.ttl")).map().items
     projects["public"].origin = "frozen"
     projects["public"].save()
     ResourceService(projects["public"]).bulk_create(items)

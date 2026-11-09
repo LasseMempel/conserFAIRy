@@ -2,7 +2,7 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix ex: <https://example.org/voc/> .
 
-ex:scheme a skos:ConceptScheme .
+ex:scheme a skos:ConceptScheme ; dcterms:title "Mini"@en .
 ex:root a skos:Concept ; skos:prefLabel "Material"@de, "material"@en ; skos:notation "R1" ; skos:inScheme ex:scheme ;
     dcterms:creator "Jane Doe" ; skos:definition "Stoff."@de .
 ex:metal a skos:Concept ; skos:prefLabel "Metall"@de ; skos:altLabel "Werkmetall"@de, "Metallwerkstoff"@de ;

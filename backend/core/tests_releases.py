@@ -4,7 +4,7 @@ import time
 import pytest
 from rdflib import Graph
 
-from core.management.commands.import_ttl_spike import concepts_from_graph
+from core.services.importers.skos import SkosMapper
 from core.models import ImmutableRelease, Project, Release
 from core.services.errors import Conflict, Invalid
 from core.services.releases import ReleaseService
@@ -171,7 +171,7 @@ def test_seed_thesaurus_snapshot_is_fast(world):
     project = projects["public"]
     Project.objects.filter(pk=project.pk).update(origin="frozen")
     project.refresh_from_db()
-    items = concepts_from_graph(Graph().parse("../fixtures/seeds/conservationthesaurus.ttl"), [])
+    items = SkosMapper(Graph().parse("../fixtures/seeds/conservationthesaurus.ttl")).map().items
     ResourceService(project).bulk_create(items)
     start = time.perf_counter()
     release = ReleaseService().create_base(project)

@@ -1,6 +1,6 @@
 # WP-014: RDF vocabulary import (modes frozen and continued)
 
-Status: ready
+Status: review
 
 Tier: strong+review (file parser)   ·   Depends on: WP-012, WP-013, WP-027   ·   Size: M
 

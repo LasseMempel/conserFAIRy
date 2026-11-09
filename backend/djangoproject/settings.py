@@ -207,6 +207,9 @@ if IS_PRODUCTION:
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_REFERRER_POLICY = "same-origin"
 
+# Upload limit for vocabulary/ontology/profile files (ADR-0018; nginx client_max_body_size is 50m).
+UPLOAD_MAX_BYTES = env.int("UPLOAD_MAX_BYTES", default=50 * 1024 * 1024)
+
 # Users (WP-005): ORCID iD and display name are columns, kept in sync by the social account adapter.
 AUTH_USER_MODEL = "users.User"
 SOCIALACCOUNT_ADAPTER = "users.adapters.OrcidSocialAccountAdapter"
@@ -224,6 +227,8 @@ ACCOUNT_LOGOUT_ON_PASSWORD_CHANGE = False
 SOCIALACCOUNT_ONLY = True
 # The ORCID iD is the identity; ORCID may keep the email private (Q7, WP-004).
 ACCOUNT_SIGNUP_FIELDS = ["email"]
+# account.W001 wants the login field required at signup; it guards local password login, which SOCIALACCOUNT_ONLY disables.
+SILENCED_SYSTEM_CHECKS = ["account.W001"]
 
 # Headless mode configuration
 HEADLESS_ONLY = True

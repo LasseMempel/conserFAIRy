@@ -18,7 +18,7 @@ VALID_SCHEME = {
     "description": {"en": "Conservation materials"},
     "license": "https://creativecommons.org/licenses/by/4.0/",
     "creator": [{"orcid": "0000-0002-1825-0097", "name": "Josiah Carberry"}, {"name": "LEIZA"}],
-    "subject": ["http://vocab.getty.edu/aat/300015636"],
+    "subject": {"de": ["Konservierung"], "en": ["conservation"]},
     "comment": {"en": ["Draft"]},
 }
 

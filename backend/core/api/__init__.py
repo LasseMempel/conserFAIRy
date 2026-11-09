@@ -2,6 +2,7 @@ from django.http import HttpRequest
 from ninja import NinjaAPI
 from ninja.operation import Operation
 
+from core.api.imports import router as imports_router
 from core.api.projects import router as projects_router
 from core.api.releases import router as releases_router
 from core.api.resources import registry_router
@@ -17,6 +18,7 @@ class ConserFairyAPI(NinjaAPI):
 
 
 api = ConserFairyAPI(title="conserFAIRy API")
+api.add_router("/projects", imports_router)
 api.add_router("/projects", projects_router)
 api.add_router("/projects", resources_router)
 api.add_router("/projects", schemes_router)

@@ -72,7 +72,8 @@ class ConceptScheme(BaseModel):
     creator: list[Agent] | None = rdf_field("dcterms:creator", group="dcterms", kind="agent", multi=True)
     contributor: list[Agent] | None = rdf_field("dcterms:contributor", group="dcterms", kind="agent", multi=True)
     publisher: list[Agent] | None = rdf_field("dcterms:publisher", group="dcterms", kind="agent", multi=True)
-    subject: list[HttpUri] | None = rdf_field("dcterms:subject", group="dcterms", kind="uri", multi=True)
+    # Keywords per language, as real schemes use them (seed thesaurus; Q26).
+    subject: LangListMap | None = rdf_field("dcterms:subject", group="dcterms", lang=True, multi=True)
     seeAlso: list[HttpUri] | None = rdf_field("rdfs:seeAlso", group="rdfs", kind="uri", multi=True)
     comment: LangListMap | None = rdf_field("rdfs:comment", group="rdfs", lang=True, multi=True)
 

@@ -12,7 +12,7 @@ from core.schemas.fields import HttpUri, LangMap, LangTag, LongLangMap, Orcid
 SLUG_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 # Path segments the app or the URI scheme already uses (ADR-0002); never valid as a project slug.
 RESERVED_SLUGS = frozenset({
-    "accounts", "admin", "api", "assets", "auth", "comments", "id", "new", "p", "projects",
+    "accounts", "admin", "api", "assets", "auth", "comments", "id", "import", "new", "p", "projects",
     "settings", "static", "terms", "_allauth",
 })
 

@@ -139,8 +139,12 @@ class ResourceService:
         self._bump_revision()
 
     @transaction.atomic
-    def bulk_create(self, items: list[tuple[str, str, dict]]) -> int:
-        """Create many resources at once (importers). Parents may appear in any order within the batch."""
+    def bulk_create(self, items: list[tuple[str, str, dict]], deprecations: dict[str, dict | None] | None = None) -> int:
+        """Create many resources at once (importers). Parents may appear in any order within the batch.
+
+        deprecations: local_id → replaced_by reference (or None) for resources imported as deprecated (ADR-0020).
+        """
+        deprecations = deprecations or {}
         cleaned, errors = [], []
         for type_iri, local_id, data in items:
             try:
@@ -162,7 +166,9 @@ class ResourceService:
         if errors:
             raise Invalid("Import rejected.", errors[:200])
         resources = Resource.objects.bulk_create(
-            [Resource(project=self.project, type=t, local_id=lid, data=d, created_by=self.user) for t, lid, d in cleaned],
+            [Resource(project=self.project, type=t, local_id=lid, data=d, created_by=self.user,
+                      status=Resource.Status.DEPRECATED if lid in deprecations else Resource.Status.ACTIVE,
+                      replaced_by=deprecations.get(lid)) for t, lid, d in cleaned],
             batch_size=2000,
         )
         batch = {r.local_id: r for r in resources}
