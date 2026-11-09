@@ -1,6 +1,6 @@
 # WP-019: Spike — form renderer (RJSF vs own)
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-003   ·   Size: M (time-boxed: 3 agent sessions)
 

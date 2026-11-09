@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-019: spike form renderer, RJSF vs own (2026-11-09)
+- Fixture structure/conformance/UI schema, concept picker and reference ("create new" dialog) stubs, shared ajv `RecordValidator`.
+- Prototype A (RJSF 6 + `@rjsf/shadcn`) and B (own renderer + react-hook-form), one RTL test each; comparison in `docs/spikes/wp-019.md`
+  (B: 94 kB vs 210 kB gzip; warnings, object pickers, depth rule and i18n first-class). Recommendation: own renderer. A removed (commit `22b61dd`).
+- Dependencies kept: `react-hook-form`, `ajv`, `ajv-formats`; shadcn `dialog`. Removed again: `@rjsf/*`. Q8 awaits the human decision.
+
 ### WP-014: RDF vocabulary import, modes frozen and continued (2026-11-09)
 - `core/services/importers/`: `RdfReader` (format whitelist, size limit → 413, no network: remote JSON-LD contexts rejected before parsing,
   RDF/XML external entities not resolved, raw expat pre-pass because rdflib's xml.sax path needed minutes for an entity bomb),

@@ -11,7 +11,7 @@ Status: `open` = needs a human decision; `spike` = answered by a work package; `
 | Q5 | Public contributions: rate limiting/abuse handling for logged-in contributors on public projects. | open | WP-050 |
 | Q6 | Legal pages: imprint and privacy notice (ORCID login, stored email). | open | before public launch |
 | Q7 | Email from ORCID: allauth reads it from the public ORCID record, so it exists only if the user made it public; otherwise signup stops (`email*`) and the SPA shows a workaround page. Plan: make email optional (WP-004). | decided | WP-004 |
-| Q8 | RJSF with shadcn theme vs own renderer for nested forms. | spike | WP-019 |
+| Q8 | RJSF with shadcn theme vs own renderer for nested forms. Spike done (`docs/spikes/wp-019.md`): recommends the own renderer (react-hook-form + ajv). Human decision pending; then update ADR-0003 § Open. | open | WP-020 forms |
 | Q9 | SHACL/JSON Schema generation. Decided: own generators with rdflib, validation with pyshacl (ADR-0019). | decided | WP-017 |
 | Q10 | Getty SPARQL adapter: latency, rate limits, mapping of Getty's SKOS-XL/GVP model to `ConceptRef`, lazy tree loading, branch search. | spike | WP-061 |
 | Q11 | Where do the KuR columns (Verpflichtungsgrad, Wiederholbar, Vokabularempfehlung, `tree`, `type`, `unit`) live? Decided: in the profile, not in the ontology (ADR-0008). | decided | WP-016 |

@@ -43,7 +43,8 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
   hardcoded UI text in app components; `scripts/test.sh` rejects `fetch(` outside `src/api/`.
 - Vite proxy covers `/api`, `/_allauth`, `/accounts`. `scripts/test.sh` runs typecheck, lint, vitest, build.
 - Tests: vitest + React Testing Library, conventions in `frontend/README.md`.
-- Not installed: RJSF/ajv (WP-019).
+- Form renderer spike (WP-019, Q8 pending): `src/spikes/form/` — own renderer prototype (react-hook-form, ajv + ajv-formats, shadcn
+  `dialog`) over a fixture schema; RJSF prototype only in git history. Comparison: `docs/spikes/wp-019.md`.
 
 ## Repo
 - Docker: `docker-compose.yml` (db, backend = Gunicorn non-root, web = unprivileged nginx on :8080), `docker-compose.dev.yml` (db port for local dev).
