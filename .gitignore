@@ -29,3 +29,6 @@ logs/
 
 # Database dumps (make backup)
 backups/
+
+# Brand material (style guides, fonts, logos): licensed per instance, not part of the open-source repo
+docs/design/source/

@@ -47,7 +47,7 @@ Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with nat
 | 024 | Documentation project: pin profile, record list (with issue badges) and generated form; save with warnings (ADR-0017) | strong | 012, 017, 019, 023 |
 | 025 | Record export (Turtle/JSON-LD, CRM appellation rule), pyshacl report against the profile's shapes; download of releases | strong | 017, 024 |
 | 026 | MVP demo: scripted end-to-end run with the three seeds (`make demo`), install docs (incl. site admins via `createsuperuser`, Q4), e2e suite completed (3–5 flows, CI only) | cheap | 021, 022, 025 |
-| 028 | Instance theme: corporate design as a CSS-variable theme (colors, fonts, radius, logo) on top of the shadcn tokens in `src/index.css`; configurable per instance, neutral default for other installations (open source) | cheap | 020 |
+| 028 | Instance theme: corporate design as a CSS-variable theme (colors, fonts, radius, logo) on top of the shadcn tokens in `src/index.css`; configurable per instance, neutral default for other installations (open source); tokens for this instance in `docs/design/README.md` | cheap | 020 |
 
 ## Post-MVP · Phase 3 — Native vocabularies (to ~May 2027)
 | WP | Title | Tier | Depends |

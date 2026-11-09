@@ -1,0 +1,42 @@
+# Design sources
+
+Brand material (style guides, logos, background images, font files) is **not** part of the open-source repository: it belongs to the
+organisation running an instance. Put it into `docs/design/source/` (git-ignored) and keep only the extracted tokens here.
+The instance theme is WP-028 (roadmap, outline); other installations get the neutral default theme.
+
+## NFDI4Objects style guide 2025 (`source/Styleguide_NFDI4Objects_2025.pdf`, 44 pages)
+
+Extracted 2026-11-09 for WP-028.
+
+### Colors
+| Role in the guide | Name | Hex | Use |
+|---|---|---|---|
+| Main background ("Basishintergrund") | Sandton hell | `#EEEAE0` | page background (the guide uses a subtle sand texture image for print/slides) |
+| Companion to the light sand | Sandton dunkel | `#CFC5BA` | graphic elements, borders, muted areas |
+| Text and logo, main dark tone | Dunkelblau | `#13294B` | text, headings, icons; **not as background or large areas** (guide: "ausgeschlossen") |
+| Accent and detail ("Fokuspfeil", signal) | Azurit-Blau | `#0084FF` | highlights, lines, focus, important symbols |
+| Spotlight ("Objektkreis") | Weiß | `#FFFFFF` | cards/surfaces that put content in focus |
+| Extended earth tones (backgrounds, info graphics) | Sandton 02–06 | `#E7C6AC`, `#D89E76`, `#CD8255`, `#BCA089` | charts, tags, secondary accents |
+
+Contrast (WCAG 2.1, computed): Dunkelblau on white 14.5:1, on Sandton hell 12.1:1, on Sandton dunkel 8.5:1 — fine for all text.
+**Azurit-Blau on white is 3.7:1, on Sandton hell 3.0:1:** enough for focus rings, icons and large text (≥ 3:1), **not** for body text,
+links or white text on an azurite button (needs 4.5:1). WP-028 has to decide the primary button style (see open point below).
+
+### Typography
+- **PT Sans** Regular, Bold only for emphasis (the only fonts embedded in the PDF). PT Sans is free (SIL Open Font License), so the files
+  are not needed from the organisation: install `@fontsource/pt-sans` in WP-028 (replaces Geist).
+- Scale (print example): H1 46 pt, uppercase; H2 ≈ half of H1 (22 pt), sentence case; body ≈ half of H2 (10 pt). For the app: keep the
+  ratios loosely (e.g. H1 uppercase with letter spacing for page titles only), body 14–16 px.
+- Text left-aligned, ragged right; centered only as an exception; justified and right-aligned are excluded.
+
+### Shapes and layout
+- White circle ("Objektkreis") as a spotlight motif; monolinear icons; "less is more", generous white space; logo with protected space
+  (the "O" of "Objects" as the minimum distance).
+
+### Files still needed from the organisation (for WP-028)
+- Logo as SVG: symbol only, symbol with short claim, symbol with long claim; dark blue and white variants.
+- Optional: the sand texture `Bg-Sandton-Hell-1920x1080-N4O-*.png` (or SVG) if the app background should use it.
+
+### Open point for WP-028
+Primary buttons: Dunkelblau background with white text (14.5:1, but the guide excludes dark blue *areas*; buttons are small) or white/sand
+buttons with a Dunkelblau border and Azurit focus ring. To be decided with the design owner.
