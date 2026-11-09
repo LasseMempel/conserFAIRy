@@ -1,6 +1,6 @@
 # WP-014: RDF vocabulary import (modes frozen and continued)
 
-Status: draft
+Status: ready
 
 Tier: strong+review (file parser)   ·   Depends on: WP-012, WP-013, WP-027   ·   Size: M
 
@@ -19,8 +19,10 @@ The seed thesaurus is installed with one command. Mode `reused` is WP-039.
    clear message), mapped through the `ConceptScheme` model onto the project; concepts → `skos:Concept` resources (`local_id` = full URI), properties
    mapped through `PropertyRegistry`; `narrower`-only hierarchy converted to `broader`; derived properties (`inScheme`, `topConceptOf`, `hasTopConcept`)
    dropped; `owl:deprecated true` → `status=deprecated`, `dcterms:isReplacedBy` → `replaced_by`; unknown predicates counted per IRI and dropped.
-2. Import report (JSON, returned and stored in `Project.import_report`): counts, unknown predicates, concepts without label, missing parents,
-   cycles (via `GraphService`), deprecated concepts, license found (`dct:license`/`dct:rights`) or `unknown` with the rights warning (ADR-0020), and for
+   **Strictness (decided 2026-11-09, Q27):** any invalid content rejects the whole file (422) with the complete error list (concept without
+   `prefLabel`, invalid language tag, more than one `broader`, cycle, unresolvable `broader`, value failing the `Concept` model). One exception:
+   a literal where a web-link property (registry kind `uri`, e.g. `rdfs:seeAlso`) expects an IRI is dropped and listed in the report.
+2. Import report (JSON, returned and stored in `Project.import_report`): counts, unknown predicates, dropped literal links, deprecated concepts, license found (`dct:license`/`dct:rights`) or `unknown` with the rights warning (ADR-0020), and for
    `continued` the detected namespace (`vann:preferredNamespaceUri`, else longest common prefix of the concept URIs).
 3. Project fields: `origin` = chosen mode, `uri` = scheme URI, `namespace` (`continued`: detected or user-confirmed), title/description/license from the
    scheme, one `provenance` entry; then `ReleaseService.create_base` (version from `owl:versionInfo`, else `"1"`).
@@ -47,4 +49,5 @@ Mode `reused` with re-minting (WP-039), CSV (WP-030), import dialog UI (WP-020),
 Parser configuration (no network, entity resolution off), size limits, error messages do not echo raw file content unescaped.
 
 ## Human steps
-Apply the seed fix in `docs/import-formats.md § Changes needed in the current seeds` (citations in `rdfs:seeAlso` → `dcterms:source`). The seed project is public (Q18).
+None. The seed's 15 literal `rdfs:seeAlso` values are dropped on import (Q27); the owners may still apply the fix in
+`docs/import-formats.md § Changes needed in the current seeds` in a later export. The seed project is public (Q18).

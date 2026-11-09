@@ -19,7 +19,8 @@ Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with nat
 | 001 | Baseline: `make test` green, GitHub Actions CI, Vite `/api` proxy, cleanup, vitest + Testing Library | cheap | – |
 | 002 | PostgreSQL + Docker Compose (dev and prod profile), CI on PostgreSQL, backup target | strong+review | 001 |
 | 003 | OpenAPI → generated TypeScript client, i18n (de/en) skeleton, ESLint security rules, frontend test conventions | cheap | 001 |
-| 004 | Auth client generated from the allauth OpenAPI spec; ORCID email optional (Q7) | strong+review | 003 |
+| 004 | Auth client generated from the allauth OpenAPI spec; ORCID email optional (Q7) | strong+review | 003, 005 |
+| 005 | Custom user model with `orcid`/`display_name` filled from the ORCID login (Q22) | strong+review | 010 |
 
 ## MVP · Phase 1 — Backend core
 | WP | Title | Tier | Depends |

@@ -1,8 +1,8 @@
 # WP-004: Auth client from the allauth OpenAPI spec; optional ORCID email
 
-Status: draft
+Status: ready
 
-Tier: strong+review (auth)   ·   Depends on: WP-003   ·   Size: S
+Tier: strong+review (auth)   ·   Depends on: WP-003, WP-005   ·   Size: S
 
 ## Goal
 The SPA talks to allauth headless through a client generated from allauth's own OpenAPI specification (no hand-written request code), and users
