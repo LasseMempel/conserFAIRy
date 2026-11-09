@@ -75,7 +75,7 @@ list of `{source (FK VocabularySource), scheme (URI), roots (list of URIs), sele
 
 | Entity | Fields | Notes |
 |---|---|---|
-| `VocabularySource` | kind (`internal`\|`jskos`\|`sparql`), title (lang map), project (FK, `internal` only), endpoint (nullable), scheme_uri (nullable), config (JSONB: preset, query templates, rate limit), license_info (JSONB), enabled, created_by | admin-managed in the MVP; an `internal` source is created automatically for every vocabulary project |
+| `VocabularySource` | kind (`internal`\|`jskos`\|`sparql`), title (lang map), project (FK, `internal` only), endpoint (nullable), scheme_uri (nullable), config (JSONB: preset, query templates, rate limit), license_info (JSONB), enabled, created_by | admin-managed in the MVP (remote kinds are code, their endpoints are rows); an `internal` source is created by the services for every vocabulary project and is searchable exactly when its project is readable (Q29) |
 
 Adapters (`internal`, later `jskos`, `sparql`) expose `search`, `roots`/`children`, `ancestors`, `get` and return `ConceptRef {uri, labels, notation, scheme, has_children, license?}`.
 External services are only called by the backend, only for registered sources.

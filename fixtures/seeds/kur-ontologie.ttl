@@ -138,6 +138,7 @@ kur:artDerObjektnummer a owl:DatatypeProperty ;
         "type of alternative object number"@en ;
     rdfs:comment "Schema: Text (anders als G59SR3: Text/URI). Vorschlag: vereinheitlichen und als P2 → E55 modellieren."@de ;
     rdfs:domain kur:WeitereObjektnummer ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/LGPT6AC> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angabe, um was für eine Art von weitere Objektnummer es sich handelt. z.B. frühere Inventarnummer, temporäre Nummer, etc."@de .
@@ -146,6 +147,7 @@ kur:beleuchtungsstaerke a owl:DatatypeProperty ;
     rdfs:label "Beleuchtungsstärke (konservatorische Bedingungen)"@de,
         "illuminance (conservation conditions)"@en ;
     rdfs:domain kur:KonservatorischeBedingungen ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/DF7759> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angabe der maximal zulässigen Beleuchtungsstärke in LUX bzw. Expositionszeit für die schonende Präsenation zur Minimierung photochemischer und photophysikalischer Schädigungsprozesse bei gleichzeitig Gewährleistung ausreichender Sichtbarkeit für Betrachtung."@de .
@@ -154,6 +156,7 @@ kur:bezugsquelle a owl:DatatypeProperty ;
     rdfs:label "Bezugsquelle"@de,
         "source"@en ;
     rdfs:domain kur:Materialeinsatz ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/D865C3> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angabe des Herstellers, Lieferanten oder der sonstigen Herkunft des verwendeten Materials zur Rückverfolgbarkeit und Qualitätssicherung. Diese Angaben liefern für spätere erneute Objektuntersuchungen und/oder Maßnahmen Hintergrundinformationen zu den Eigenschaften des Materials."@de .
@@ -162,6 +165,7 @@ kur:biologischerBefall a owl:DatatypeProperty ;
     rdfs:label "biologischer Befall"@de,
         "biological infestation"@en ;
     rdfs:domain kur:Monitoring ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/BF6D19> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angabe ob Kontrolle auf Schädlingsbefall, Schimmelbildung oder andere biologische Aktivität am Objekt oder in dessen unmittelbarer Umgebung durchgeführt wurde."@de .
@@ -170,6 +174,7 @@ kur:dokumentationsform a owl:DatatypeProperty ;
     rdfs:label "Dokumentationsform"@de,
         "documentation type"@en ;
     rdfs:domain kur:Zustandserfassung ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/CDD6B5> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angaben, in welcher Form der Zustand erfasst wurde bzw. in welcher/welchen Datenformen/Medien die Dokumentation des Zustandes vorliegt. Beispiel: \"Zustandsbericht + Fotos\""@de .
@@ -179,6 +184,7 @@ kur:dokumentationsverweis a owl:DatatypeProperty ;
         "reference"@en ;
     rdfs:comment "Schema: Text. Ausbau: Verweis auf E31 Document / IRI."@de ;
     rdfs:domain kur:Zustandserfassung ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/GDF23F> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Eindeutiger Hinweis, an welchem Ort die Dokumentation(en) zu finden ist/sind."@de .
@@ -187,6 +193,7 @@ kur:erfassungsanlass a owl:DatatypeProperty ;
     rdfs:label "Anlass der Zustandserfassung"@de,
         "reason for the condition assessment"@en ;
     rdfs:domain kur:Zustandserfassung ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/G5TA85> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angaben, vor welchem Hintergrund die Zustandserfassung durchgeführt wurde. Zum Beispiel im Zuge der Neu-Aufnahme eines Objektes in die Sammlung, in Vor- oder Nachbereitung einer konservatorisch-restauratorischen Maßnahme, vor oder nach einer Leihnahme, etc."@de .
@@ -195,6 +202,7 @@ kur:gefaehrdungshinweis a owl:DatatypeProperty ;
     rdfs:label "Gefährdungshinweise"@de,
         "hazard warnings"@en ;
     rdfs:domain kur:Gefaehrdungsbewertung ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/FBFFF5> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Hinweise auf potenzielle Gefahrenquellen und Risiken im Zusammenhang mit dem Objekt oder den bei der konservatorisch-restauratorischen Maßnahme (oder früheren Maßnahmen) verwendeten Materialien. Bewertung des aktuellen Gefährdungsstatus und der verbleibenden Risiken. Beispiel: Schimmelbefall, Schadstoffkontaminiert"@de .
@@ -204,6 +212,7 @@ kur:geraeteeinstellungen a owl:DatatypeProperty ;
         "instrument settings (examination instrument)"@en ;
     rdfs:comment "Einstellungen gehören streng genommen zur Verwendung, nicht zum Gerät."@de ;
     rdfs:domain kur:Untersuchungsgeraet ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/D6A11G> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angaben zu den Einstellungen bzw. Metadaten des Gerätes, welches für die Untersuchung verwendet wurde."@de .
@@ -212,6 +221,7 @@ kur:handhabungsempfehlung a owl:DatatypeProperty ;
     rdfs:label "Empfehlungen zur Handhabung"@de,
         "handling recommendations"@en ;
     rdfs:domain kur:Umgangsempfehlungen ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/B14C4A> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angaben zu Besonderheiten, die im Zuge der Handhabung des Objektes berücksichtigt werden müssen. Beispiel: \"Nicht an den Henkeln anfassen\""@de .
@@ -225,6 +235,7 @@ kur:klimawerte a owl:DatatypeProperty ;
     rdfs:label "Klimawerte"@de,
         "climate values"@en ;
     rdfs:domain kur:Monitoring ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/A5C668> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angabe ob Temperatur- und Luftfeuchtigkeitswerte im Zuge des Monitorings kontrolliert wurden."@de .
@@ -234,6 +245,7 @@ kur:konservatorischeVorgeschichte a owl:DatatypeProperty ;
         "conservation history"@en ;
     rdfs:comment "Freitext; bei dokumentierten Vorbehandlungen besser Verweis auf frühere E11."@de ;
     rdfs:domain kur:Zustandserfassung ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/A4G52F> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Beschreibung von Spuren früherer, nicht dokumentierter konservatorisch-restauratorischer Eingriffe am Objekt sowie der vermuteten Behandlungsmaßnahmen, die diese Spuren verursacht haben könnten."@de .
@@ -242,6 +254,7 @@ kur:konzentration a owl:DatatypeProperty ;
     rdfs:label "Konzentration"@de,
         "concentration"@en ;
     rdfs:domain kur:Materialeinsatz ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/C364G1> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Beschreibung der genauen Konzentration oder Zusammensetzung des Materials zur Sicherstellung der Reproduzierbarkeit und Beurteilung der Langzeitwirkung bzw.-stabilität."@de .
@@ -250,6 +263,7 @@ kur:lichtexposition a owl:DatatypeProperty ;
     rdfs:label "Lichtexposition"@de,
         "light exposure"@en ;
     rdfs:domain kur:Monitoring ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/C9C527> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angabe ob akkumulierte Lichtexposition in LUX-Stunden während des Monitorings gemessen wurden."@de .
@@ -258,6 +272,7 @@ kur:luftfeuchtigkeit a owl:DatatypeProperty ;
     rdfs:label "Luftfeuchtigkeit (konservatorische Bedingung)"@de,
         "humidity (conservation conditions)"@en ;
     rdfs:domain kur:KonservatorischeBedingungen ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/BA8198> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angabe der einzuhaltenden relativen Luftfeuchtigkeit und zulässigen Schwankungsbereiche (maximal tolerierbare Abweichungen) für die sachgerechte Lagerung zur Vermeidung feuchtigkeitsbedingter Schäden."@de .
@@ -266,6 +281,7 @@ kur:monitoringergebnis a owl:DatatypeProperty ;
     rdfs:label "Ergebnis des Monitorings"@de,
         "result of monitoring"@en ;
     rdfs:domain kur:Monitoring ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/F396G6> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Zusammenfassende Bewertung aller durchgeführten Kontrollmaßnahme mit Angabe festgestellter Beobachtungen, Auffälligkeiten oder Handlungsempfehlungen. Beispiel: \"Alle Parameter im Normbereich\", \"Luftfeuchtigkeit 5% über Sollwert, Nachregulierung erforderlich\", \"Verdacht auf Schimmelbildung, Objekt zur weiteren Untersuchung in Labor verbracht\""@de .
@@ -275,6 +291,7 @@ kur:objektbeziehung a owl:DatatypeProperty ;
         "object relationship"@en ;
     rdfs:comment "Schema: Text. Bei IRI-identifizierten Objekten wäre P46i/P107i (Teil von Ensemble/Sammlung) möglich."@de ;
     rdfs:domain kur:Objekt ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/GB6DF3> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angaben zur Zugehörigkeit eines Objektes zu einem Ensemble, einer definierten Sammlung oder anderweitig besondere Beziehungen zu anderen Objekten. Beispiel: \"Teil der Sammlung Becker\""@de .
@@ -284,6 +301,7 @@ kur:physischerObjektzustand a owl:DatatypeProperty ;
         "physical condition"@en ;
     rdfs:comment "Teilzustand (E3) mit Freitextbeschreibung."@de ;
     rdfs:domain kur:PhysischerZustand ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/BC5B57> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Beschreibung der physischen Merkmale und Eigenschaften des Objektes wie Vollständigkeit, Stabilität, Festigkeit, Maße, Feuchtigkeitsgehalt, etc."@de .
@@ -292,6 +310,7 @@ kur:praesentationsvorgabe a owl:DatatypeProperty ;
     rdfs:label "Präsentationsvorgaben"@de,
         "presentation guidelines"@en ;
     rdfs:domain kur:Umgangsempfehlungen ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/D941BB> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angaben zu Besonderheiten, die bei der Ausstellung/Präsentation des Objektes zu beachten sind. Beispiel: \"Objekt ausschließlich auf individuell angepasster Stützkonstruktion präsentieren\", \"Ausstellung nur in klimatisierter Vitrine\""@de .
@@ -300,6 +319,7 @@ kur:probenbeschreibung a owl:DatatypeProperty ;
     rdfs:label "Probenbeschreibung"@de,
         "sample description"@en ;
     rdfs:domain kur:Probe ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/FD2B2B> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Kurze Definition der wichtigsten Eigenschaften und Beschaffenheit der Probe. Möglichkeit, weitere Hintergrundinformationen zur Probe bzw. dem Befund, aus dem die Probe entstammt, zu erfassen. Beispiel: \"Erdreste mit roten Verfärbungen\" , \"Textilfasern von rechter Skelettrippe\""@de .
@@ -308,6 +328,7 @@ kur:probennahmeanlass a owl:DatatypeProperty ;
     rdfs:label "Anlass der Probennahme"@de,
         "reason for sampling"@en ;
     rdfs:domain kur:Probennahme ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/C33D85> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Hintergrundinformationen, warum die Probe entnommen wurde. Angabe zur Fragestellung, die mit der Probennahme bearbeitet werden soll, oder der geplanten Untersuchungsart. Beispiel: Materialbestimmung, Altersdatierung"@de .
@@ -317,6 +338,7 @@ kur:probennahmestelle a owl:DatatypeProperty ;
         "sampling location"@en ;
     rdfs:comment "Schema: Text. Strukturiert: crmsci:O4 sampled at → E53."@de ;
     rdfs:domain kur:Probennahme ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/F58F6D> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angabe, an welcher Stelle des Objekts die Probe entnommen wurde. Möglichst genaue Beschreibung des Probenortes zur späteren Zuordnung. Beispiele: Vorderseite, linker unterer Rand, Bruchkante der Scherbe, Sockelinnenseite"@de .
@@ -325,6 +347,7 @@ kur:schadensfaktor a owl:DatatypeProperty ;
     rdfs:label "Schadensfaktor"@de,
         "cause of damage"@en ;
     rdfs:domain kur:Schaden ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/D4A13D> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Beschreibung der ermittelten oder vermuteten Ursachen für die Beschädigung des Objektes."@de .
@@ -334,6 +357,7 @@ kur:schadensgrad a owl:DatatypeProperty ;
         "extent of damage"@en ;
     rdfs:comment "Falls Grad aus geordnetem Vokabular: crmsci:O28 is conceptually greater than."@de ;
     rdfs:domain kur:Schaden ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/C2488A> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Bewertung des Ausmaßes der Beschädigung eines Objektes. z.B. Abnutzung - leicht, Korrosion - stark"@de .
@@ -342,6 +366,7 @@ kur:schadstoffe a owl:DatatypeProperty ;
     rdfs:label "Schadstoffe"@de,
         "pollutants"@en ;
     rdfs:domain kur:Monitoring ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/BF3639> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angabe ob Vorhandensein von luftgetragenen Verunreinigungen, Ausgasungen oder andere chemische Belastungen in der Objektumgebung kontrolliert wurden."@de .
@@ -350,6 +375,7 @@ kur:schutzmassnahme a owl:DatatypeProperty ;
     rdfs:label "Getroffene Schutzmaßnahmen"@de,
         "proctective measures taken"@en ;
     rdfs:domain kur:Gefaehrdungsbewertung ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/BB78D2> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Dokumentation der bereits umgesetzten und/oder während der Objektbehandlung einzuhaltenden Schutzmaßnahmen zur Minimierung der Gefährdung. Einschließlich persönlicher Schutzausrüstung (PSA), technischer und organisatorischer Maßnahmen. Beispiele: Tragen von Schutzhandschuhen, Arbeiten unter Abzug/ im Quarantänebereich, Objekt eingeschweißt"@de .
@@ -368,6 +394,7 @@ kur:temperatur a owl:DatatypeProperty ;
     rdfs:label "Temperatur (konservatorische Bedingungen)"@de,
         "temperature (conservation conditions)"@en ;
     rdfs:domain kur:KonservatorischeBedingungen ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/A2FA1B> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angabe der erforderlichen Temperaturwerte und zulässigen Schwankungsbereiche (maximal tolerierbare Abweichungen) für die sachgerechte Lagerung zur Vermeidung temperaturbedingter Schäden."@de .
@@ -376,6 +403,7 @@ kur:ueberpruefteBedingung a owl:DatatypeProperty ;
     rdfs:label "Überprüfte Bedingungen"@de,
         "Verified conditions"@en ;
     rdfs:domain kur:Monitoring ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/FFFCB7> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Oberbegriff der kontrollierten Parameter und Umgebungsfaktoren während des Monitorings."@de .
@@ -385,6 +413,7 @@ kur:untersuchungsanlass a owl:DatatypeProperty ;
         "reason for examination"@en ;
     rdfs:comment "Alternativ P17 was motivated by, wenn der Anlass als Entität erfasst wird."@de ;
     rdfs:domain kur:Untersuchung ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/CF3C22> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Hintergrundinformationen, warum diese Untersuchung durchgeführt wurde. Angabe der Fragestellung, die mit der Untersuchung bearbeitet werden soll."@de .
@@ -393,6 +422,7 @@ kur:untersuchungsart a owl:DatatypeProperty ;
     rdfs:label "Untersuchungsart"@de,
         "type of examination"@en ;
     rdfs:domain kur:Untersuchung ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/F8F594> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Möglichkeit der Spezifikation, ob es sich um eine naturwissenschaftliche, technologische, materialtechnische oder sonstige Untersuchung handelt."@de .
@@ -402,6 +432,7 @@ kur:untersuchungsergebnis a owl:DatatypeProperty ;
         "examination results"@en ;
     rdfs:comment "Freitext; strukturierte Messwerte später über crmsci:O16 observed value."@de ;
     rdfs:domain kur:Untersuchung ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/BGG5A6> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angabe, der bei der Untersuchung festgestellten Beobachtungen und Ergebnisse."@de .
@@ -411,6 +442,7 @@ kur:untersuchungsstelle a owl:DatatypeProperty ;
         "place of examination"@en ;
     rdfs:comment "Schema: Text, nur bei Untersuchung am Original. Wäre als E53 Place (O4/P7 + P157 relativ zum Objekt) strukturierbar."@de ;
     rdfs:domain kur:Untersuchung ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/A15F83> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angabe, an welcher Stelle auf dem Objekt die Untersuchung durchgeführt wurde. Nur bei Untersuchungen direkt auf dem Originalenobjekt nötig, entfällt bei Untersuchungen von Proben"@de .
@@ -419,6 +451,7 @@ kur:uvSchutz a owl:DatatypeProperty ;
     rdfs:label "UV-Schutz (konservatorische Bedingungen)"@de,
         "UV protection (conservation conditions)"@en ;
     rdfs:domain kur:KonservatorischeBedingungen ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/FD6617> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angabe der Anforderungen bezüglich ultravioletter Strahlung, einschließlich maximal zulässiger UV-Anteile im Beleuchtungsspektrum oder erforderliche UV-Filtermaßnahmen, zur Verhinderung UV-bedingter Materialschäden am Objekt."@de .
@@ -427,6 +460,7 @@ kur:verpackungsTransportempfehlung a owl:DatatypeProperty ;
     rdfs:label "Verpackungs- und Transportempfehlungen"@de,
         "Packaging and transport recommendations"@en ;
     rdfs:domain kur:Umgangsempfehlungen ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/F2244D> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angaben zu Besonderheiten, die im Zuge der Objektverpackung oder des Transportes zu beachten sind. Beispiel: \"Objekt ausschließlich liegend transportieren\", \"Transport nur in klimatisiertem Fahrzeug\""@de .
@@ -445,6 +479,7 @@ kur:weitereObjekteigenschaften a owl:DatatypeProperty ;
     rdfs:label "Weitere Objekteigenschaften"@de,
         "further object properties"@en ;
     rdfs:domain kur:Objekt ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/BGC9F3> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Möglichkeit weitere charakteristische Eigenschaften des Objektes zu beschreiben, die sich nicht eindeutig zum Objekttyp oder einer der anderen definierten Beschreibungselemente zuordnen lassen. Beispiel: Farbe, Form, Besonderheit beim Aussehen"@de .
@@ -454,6 +489,7 @@ kur:zielsetzung a owl:DatatypeProperty ;
         "conservation objective"@en ;
     rdfs:comment "Alternative: P21 had general purpose → E55, wenn Ziele als Typen erfasst werden."@de ;
     rdfs:domain kur:Erhaltungskonzept ;
+    rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/FGF575> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Beschreibung der angestrebten Ergebnisse, die mit der durchgeführten Maßnahme erreicht werden sollen. Beispiel: Sicherung der Malschichten, Volle Rekonstruktion der ursprünglichen Form"@de .

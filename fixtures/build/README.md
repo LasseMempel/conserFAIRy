@@ -1,0 +1,13 @@
+# Seed build
+
+`build.py` generates the KuR ontology and the KuR shapes from the KuR mapping table (owner: the human; edit the CSV, not the outputs).
+
+```sh
+cd fixtures/build
+python3 build.py kur-mapping.csv ../seeds/kur-ontologie.ttl ../seeds/kur-shapes.ttl
+```
+
+- `kur-mapping.csv`: one row per group, node or field of the KuR metadata scheme, with CIDOC CRM paths (syntax in the docstring of `build.py`).
+- `beispiel-datensatz.ttl`: an invented example record for testing ontology, mapping and shapes (record export, WP-025).
+
+Only `rdflib` is needed. The script is fixture tooling, not part of the app (not linted, not tested).

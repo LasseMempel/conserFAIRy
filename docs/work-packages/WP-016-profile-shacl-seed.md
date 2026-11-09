@@ -39,5 +39,10 @@ JSON Schema and SHACL export (WP-017), profile editor UI (WP-022).
 ## Review focus
 Recursion limits and cycle handling in the shape walk; parser network isolation; pin/derive permissions.
 
+## Open for preparation (Q28)
+Relax the field `path` (domain model § Profiles and records): a step may be inverse and qualified by a class; map `sh:inversePath`,
+`sh:qualifiedValueShape` and several property shapes per path from the generated `kur-shapes.ttl`. Header, obligation, order, groups and bindings
+come from `fixtures/build/build.py` (to be extended). Update the acceptance criteria accordingly.
+
 ## Human steps
 Regenerate the seeds per `docs/import-formats.md § Changes needed in the current seeds` and check the snapshot for plausibility.

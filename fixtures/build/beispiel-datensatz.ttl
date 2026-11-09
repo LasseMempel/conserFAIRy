@@ -1,0 +1,90 @@
+@prefix crm:    <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix crmsci: <http://www.cidoc-crm.org/extensions/crmsci/> .
+@prefix kur:    <https://www.w3id.org/conservation/terms/ontology/> .
+@prefix ex:     <https://example.org/leiza/> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+
+# Beispiel-Datensatz (erfunden) zum Testen von Ontologie, Mapping und Shapes.
+# Konvention: "Text/URI"-Felder -> Knoten mit IRI ODER Name (P1 -> E41 -> P190).
+
+ex:dok1 a kur:Dokumentation ;
+    crm:P1_is_identified_by [ a crm:E42_Identifier ; crm:P190_has_symbolic_content "LEIZA-2026-0042" ] ;
+    crm:P105_right_held_by ex:leiza ;
+    crm:P72_has_language <http://lexvo.org/id/iso639-3/deu> ;
+    crm:P104_is_subject_to <https://creativecommons.org/licenses/by/4.0/> ;
+    crm:P94i_was_created_by ex:erstellung1 .
+# (inverse Richtung, wie im Mapping: Erstellung -> Dokument)
+ex:erstellung1 a kur:Datensatzerstellung ;
+    crm:P94_has_created ex:dok1 ;
+    crm:P14_carried_out_by [ a crm:E21_Person ; crm:P1_is_identified_by [ a crm:E41_Appellation ; crm:P190_has_symbolic_content "Erika Beispiel" ] ] ;
+    crm:P4_has_time-span [ a crm:E52_Time-Span ; crm:P82_at_some_time_within "2026-11-05" ] .
+
+ex:leiza a crm:E74_Group ; crm:P1_is_identified_by [ a crm:E41_Appellation ; crm:P190_has_symbolic_content "LEIZA" ] .
+
+ex:dok1 crm:P70_documents ex:obj1, ex:ze1, ex:konz1, ex:mass1 .
+
+ex:obj1 a kur:Objekt ;
+    crm:P102_has_title [ a crm:E35_Title ; crm:P190_has_symbolic_content "Fibel mit Spiraldekor" ] ;
+    crm:P1_is_identified_by ex:inv1 ;
+    crm:P44_has_condition ex:zus1 ;
+    crm:P55_has_current_location [ a crm:E53_Place ; crm:P1_is_identified_by [ a crm:E41_Appellation ; crm:P190_has_symbolic_content "Magazin 2" ] ] ;
+    crm:P45_consists_of <http://vocab.getty.edu/aat/300010957> ;
+    crm:P2_has_type <http://vocab.getty.edu/aat/300046190> .
+ex:inv1 a kur:Kennzeichnungsnummer ;
+    crm:P190_has_symbolic_content "O.3649" ;
+    crm:P2_has_type [ a crm:E55_Type ; crm:P1_is_identified_by [ a crm:E41_Appellation ; crm:P190_has_symbolic_content "Inventarnummer" ] ] .
+
+ex:ze1 a kur:Zustandserfassung ;
+    crm:P1_is_identified_by [ a crm:E42_Identifier ; crm:P190_has_symbolic_content "Z_2026-11-05" ] ;
+    crm:P4_has_time-span [ a crm:E52_Time-Span ; crm:P82_at_some_time_within "2026-11-05" ] ;
+    crm:P14_carried_out_by [ a crm:E21_Person ; crm:P1_is_identified_by [ a crm:E41_Appellation ; crm:P190_has_symbolic_content "Erika Beispiel" ] ] ;
+    kur:erfassungsanlass "Neuzugang" ;
+    crm:P34_concerned ex:obj1 ;
+    crm:P183_ends_before_the_start_of ex:mass1 ;      # Vorzustand: Erfassung endet vor Beginn der Massnahme
+    crm:P9_consists_of ex:mess1 ;
+    crm:P35_has_identified ex:zus1 .
+ex:mess1 a kur:Messung ;
+    crm:P39_measured ex:obj1 ;
+    crm:P40_observed_dimension ex:hoehe1 .
+ex:hoehe1 a kur:Hoehe ;
+    crm:P90_has_value 42.5 ;
+    crm:P91_has_unit <http://qudt.org/vocab/unit/MilliM> .
+ex:zus1 a kur:Zustand ;
+    crm:P5_consists_of ex:sch1, ex:phy1 .
+ex:sch1 a kur:Schaden ;
+    crm:P2_has_type [ a crm:E55_Type ; crm:P1_is_identified_by [ a crm:E41_Appellation ; crm:P190_has_symbolic_content "Korrosion" ] ] ;
+    kur:schadensgrad "stark" .
+ex:phy1 a kur:PhysischerZustand ;
+    kur:physischerObjektzustand "Nadel gebrochen, Spirale stabil" .
+
+ex:konz1 a kur:Erhaltungskonzept ;
+    crm:P129_is_about ex:obj1 ;
+    kur:zielsetzung "Sicherung der Korrosionsschichten" .
+ex:mass1 a kur:Erhaltungsmassnahme ;
+    crm:P31_has_modified ex:obj1 ;
+    crm:P33_used_specific_technique ex:konz1 ;
+    crm:P1_is_identified_by [ a crm:E42_Identifier ; crm:P190_has_symbolic_content "M_2026-11-06" ] ;
+    crm:P4_has_time-span [ a crm:E52_Time-Span ; crm:P82a_begin_of_the_begin "2026-11-06" ; crm:P82b_end_of_the_end "2026-11-20" ] ;
+    crm:P14_carried_out_by ex:leiza ;
+    crm:P9_consists_of ex:ein1 .
+ex:mass1 kur:hatArbeitsaufwand ex:auf1 .
+ex:auf1 a kur:Arbeitsaufwand ;
+    crm:P90_has_value 6 ;
+    crm:P91_has_unit <http://qudt.org/vocab/unit/HR> .
+
+ex:dok1 crm:P70_documents ex:lag1 .
+ex:lag1 a kur:Lagerungsphase ;
+    crm:P12_occurred_in_the_presence_of ex:obj1 ;
+    crm:P2_has_type [ a crm:E55_Type ; crm:P1_is_identified_by [ a crm:E41_Appellation ; crm:P190_has_symbolic_content "saures Bodenmilieu" ] ] ;
+    crm:P4_has_time-span [ a crm:E52_Time-Span ; crm:P1_is_identified_by [ a crm:E41_Appellation ; crm:P190_has_symbolic_content "bis zur Ausgrabung 2025" ] ] ;
+    crm:P183_ends_before_the_start_of ex:ze1 .
+
+ex:ein1 a kur:Eingriff ;
+    crm:P32_used_general_technique <http://vocab.getty.edu/aat/300053223> ;
+    crm:P16_used_specific_object ex:mat1 .
+ex:mat1 a kur:Materialeinsatz ;
+    crm:P45_consists_of [ a crm:E57_Material ; crm:P1_is_identified_by [ a crm:E41_Appellation ; crm:P190_has_symbolic_content "Paraloid B-72" ] ] ;
+    kur:konzentration "10 % in Aceton" .
+[] a crm:E63_Beginning_of_Existence ;
+    crm:P92_brought_into_existence ex:mat1 ;
+    crm:P4_has_time-span [ a crm:E52_Time-Span ; crm:P82_at_some_time_within "2025-01-15" ] .
