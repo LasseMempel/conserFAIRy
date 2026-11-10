@@ -122,7 +122,8 @@
        "uri": {
         "type": "string",
         "format": "uri",
-        "maxLength": 2000
+        "maxLength": 2000,
+        "pattern": "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\s<>\"{}|\\\\^`\\u0000-\\u001f\\u007f]+$"
        },
        "label": {
         "type": "object",
@@ -185,7 +186,8 @@
        "uri": {
         "type": "string",
         "format": "uri",
-        "maxLength": 2000
+        "maxLength": 2000,
+        "pattern": "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\s<>\"{}|\\\\^`\\u0000-\\u001f\\u007f]+$"
        }
       }
      },
@@ -338,7 +340,8 @@
        "uri": {
         "type": "string",
         "format": "uri",
-        "maxLength": 2000
+        "maxLength": 2000,
+        "pattern": "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\s<>\"{}|\\\\^`\\u0000-\\u001f\\u007f]+$"
        },
        "label": {
         "type": "object",
@@ -401,7 +404,8 @@
        "uri": {
         "type": "string",
         "format": "uri",
-        "maxLength": 2000
+        "maxLength": 2000,
+        "pattern": "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\s<>\"{}|\\\\^`\\u0000-\\u001f\\u007f]+$"
        }
       }
      },

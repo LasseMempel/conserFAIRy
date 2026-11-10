@@ -49,6 +49,8 @@ If nothing is delegable, **stop** and say which packages need to be written or a
 ## Backend conventions
 - Django 6, django-ninja at `/api/`, one `api` module per app; request/response schemas are Ninja/Pydantic schemas.
 - Business logic in `services/` classes, not in views or schemas. Permission checks only in `core/permissions.py`. Graph traversal only in `GraphService`.
+- Raw SQL only where the ORM cannot express it, always parameterized: recursive CTEs in `GraphService`, and pg_trgm search helpers
+  (e.g. `RecordService.identifiers`, Q45).
 - Settings come from `.env` via django-environ. Never hardcode secrets or hosts.
 - Do not weaken anything in the production security block of `settings.py` (cookies, HSTS, CSRF).
 

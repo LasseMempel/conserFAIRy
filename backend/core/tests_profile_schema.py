@@ -1,4 +1,7 @@
 """WP-017: JSON Schemas + UI schema from profiles, record validation (block vs warn, ADR-0021), SHACL export and round trip."""
+import json
+from pathlib import Path
+
 import pytest
 from django.core.management import call_command
 from jsonschema import Draft202012Validator
@@ -38,7 +41,9 @@ FIELDS = ProfileService.validate([
     field([{"property": CRM + "P70_documents", "class": EX + "Obj"}], "entity", label={"en": "Object"}, nesting="reference",
           target_class=EX + "Obj", order=7),
     field([CRM + "P91_has_unit"], "uri", label={"en": "Unit"}, options=["http://qudt.org/vocab/unit/M"], widget="select", order=8),
+    field([CRM + "P67_refers_to"], "uri", label={"en": "See also"}, order=9),
 ], [])["fields"]
+IRIS = json.loads((Path(__file__).resolve().parents[2] / "frontend/src/test/fixtures/iri-samples.json").read_text())
 
 
 def codes(issues):
@@ -108,6 +113,26 @@ class TestValidator:
             ("/P4_has_time-span/P82_at_some_time_within", "warning", "value.format"),
             ("/P70_documents@Part/0/P3_has_note", "warning", "field.missing"),
             ("/P91_has_unit", "warning", "value.option")]
+
+
+    @pytest.mark.parametrize("iri", IRIS["valid"])
+    def test_good_iris_pass(self, iri):  # WP-070 (Q45)
+        record = {"title": "t", "P43_has_dimension": [1], "P2_has_type": {"uri": iri, "label": {"en": "x"}},
+                  "P70_documents@Obj": {"uri": iri}, "P67_refers_to": iri}
+        assert "value.format" not in [c for _, _, c in codes(RecordValidator(FIELDS).check(record))]
+
+    @pytest.mark.parametrize("iri", IRIS["invalid"])
+    @pytest.mark.parametrize("record", [lambda iri: {"P2_has_type": {"uri": iri}}, lambda iri: {"P2_has_type": {"uri": iri, "unverified": True}},
+                                        lambda iri: {"P70_documents@Obj": {"uri": iri}}], ids=["picked", "manual", "reference"])
+    def test_bad_concept_and_reference_iris_block(self, iri, record):
+        with pytest.raises(Invalid, match="structure") as exc:
+            RecordValidator(FIELDS).check(record(iri))
+        assert exc.value.errors[0].startswith(("/P2_has_type", "/P70_documents@Obj"))
+
+    @pytest.mark.parametrize("iri", [i for i in IRIS["invalid"] if i])  # "" is an empty field, not a bad value
+    def test_bad_uri_field_only_warns(self, iri):
+        record = {"title": "t", "P43_has_dimension": [1], "P67_refers_to": iri}
+        assert codes(RecordValidator(FIELDS).check(record)) == [("/P67_refers_to", "warning", "value.format")]
 
 
 # --- KuR, SHACL export, round trip --------------------------------------------------------------------

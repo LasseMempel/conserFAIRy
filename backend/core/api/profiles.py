@@ -9,7 +9,7 @@ from core.api.projects import project_out
 from core.schemas.profiles import DeriveIn, PinIn, ProfileOut, ProfileUpdate, ReleaseRef
 from core.schemas.projects import ProjectOut
 from core.services.exporters.shacl import ShaclProfileWriter
-from core.services.profile_schema import ProfileSchemaBuilder
+from core.services.profile_schema import SCHEMA_VERSION, ProfileSchemaBuilder
 from core.services.profiles import ProfileService
 from core.services.projects import ProjectService
 
@@ -27,7 +27,7 @@ def _etag(request: HttpRequest, slug: str, part: str):
     """The profile, readable for the user, and its ETag (the project revision changes with every profile write, ADR-0015)."""
     project, _ = ProjectService(request.user).get(slug)
     profile = ProfileService.get(project)
-    etag = f'"{project.slug}-{project.revision}-{part}"'
+    etag = f'"{project.slug}-{project.revision}-{part}-v{SCHEMA_VERSION}"'
     return profile, etag, request.headers.get("If-None-Match") == etag
 
 

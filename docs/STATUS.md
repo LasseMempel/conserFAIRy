@@ -51,7 +51,8 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
 - Records (WP-024): `Resource` rows of documentation projects (`type` = root class, UUID `local_id`, nested `data`, stored `issues`);
   `services/records.py` (`RecordService`: validation against the **pinned release** snapshot, optimistic lock with 409 + `current`, delete
   until released, `revalidate` on pin: structure errors refuse the pin, issues recomputed; label field rule; identifier suggestions over
-  `{identifier}` reference values with pg_trgm `similarity`). References accept `{ref}`, `{uri}` or `{identifier}` (info issue).
+  `{identifier}` reference values with pg_trgm `similarity`). References accept `{ref}`, `{uri}` or `{identifier}` (info issue). Concept/reference IRIs must match `IRI_PATTERN` (`schemas/fields.py`,
+  JSON Schema `pattern`, so form and API agree; else 422), `uri` fields get a `value.format` warning (WP-070); schema ETags carry `SCHEMA_VERSION`.
   API `GET/POST /api/projects/{slug}/records` (`?issues=&type=`), `GET/PUT/DELETE …/records/{id}`, `…/records/schema?kind=` (ETag by
   release), `…/records/identifiers?class=&q=`; `ProjectDetailOut.pinned_profile`; `ServiceError.extra` adds keys to error bodies.
   No `ResourceLink` rows for records yet (WP-042). `core/tests_record_fixture.py` keeps the frontend form fixture equal to generator output.

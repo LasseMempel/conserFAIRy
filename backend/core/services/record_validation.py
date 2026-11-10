@@ -10,6 +10,7 @@ from datetime import date
 
 from jsonschema import Draft202012Validator
 
+from core.schemas.fields import is_iri
 from core.services.errors import Invalid
 from core.services.profile_schema import XSD, ProfileSchemaBuilder
 from core.services.profile_tree import TreeNode
@@ -71,6 +72,8 @@ class RecordValidator:
         if kind == "entity" and "identifier" in value:  # a reference by local ID only (Q40)
             return [_issue(path, "info", "reference.identifier")]
         if kind == "date" and f.get("datatype") == XSD + "date" and not self._iso_date(value):
+            return [_issue(path, "warning", "value.format")]
+        if kind == "uri" and isinstance(value, str) and not is_iri(value):
             return [_issue(path, "warning", "value.format")]
         if f.get("options") and value not in f["options"]:
             return [_issue(path, "warning", "value.option")]

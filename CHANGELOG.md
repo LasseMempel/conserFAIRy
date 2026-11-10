@@ -5,6 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-070: IRI checks in records (2026-11-10)
+- Concept and reference IRIs with spaces or characters not allowed in IRIs are rejected when a record is saved (the form shows the
+  field); plain web-address fields keep the value and show a format warning. Form and server use the same rule.
+- Record and profile schema ETags carry a schema version, so browsers refetch schemas after generator changes.
+
 ### WP-057: e2e on its own database (2026-11-10)
 - `make e2e` recreates and migrates a throw-away database (`<db>_e2e`) per run and starts its own servers on ports 8001/5174; the dev
   database and running dev servers are no longer touched. New command `manage.py e2e_database` (development/CI only).

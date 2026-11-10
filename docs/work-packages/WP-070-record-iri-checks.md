@@ -1,6 +1,6 @@
 # WP-070: Record IRI input checks (Q45)
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-024, WP-025   ·   Size: S
 

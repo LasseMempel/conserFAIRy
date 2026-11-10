@@ -11,7 +11,7 @@ from ninja.pagination import LimitOffsetPagination, paginate
 from ninja.security import SessionAuth
 
 from core.schemas.records import RecordIn, RecordOut, RecordUpdate
-from core.services.profile_schema import ProfileSchemaBuilder
+from core.services.profile_schema import SCHEMA_VERSION, ProfileSchemaBuilder
 from core.services.projects import ProjectService
 from core.services.records import RecordService
 
@@ -53,7 +53,7 @@ def record_schema(request: HttpRequest, slug: str, kind: Literal["structure", "c
     """The schemas of the pinned profile release (ADR-0017); ETag by release, so a re-pin changes it."""
     service = _service(request, slug)
     profile = service.profile()
-    etag = f'"{slug}-{profile.release.pk}-{kind}"'
+    etag = f'"{slug}-{profile.release.pk}-{kind}-v{SCHEMA_VERSION}"'
     if request.headers.get("If-None-Match") == etag:
         return Status(304, None)
     schema = getattr(ProfileSchemaBuilder(profile.fields, profile.groups), kind)()

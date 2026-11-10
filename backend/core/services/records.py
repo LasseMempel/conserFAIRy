@@ -194,7 +194,9 @@ class RecordService:
 
     # --- identifier suggestions (D4) ---------------------------------------
     def identifiers(self, class_iri: str, term: str) -> list[str]:
-        """Identifiers already used in reference fields with target class `class_iri`, matched by substring or pg_trgm similarity."""
+        """Identifiers already used in reference fields with target class `class_iri`, matched by substring or pg_trgm similarity.
+
+        Parameterized raw SQL ranks the in-memory list: an allowed exception for pg_trgm search helpers (AGENTS.md, Q45)."""
         used: set[str] = set()
         tree = self.profile().tree()
         for data in Resource.objects.filter(project=self.project).values_list("data", flat=True):

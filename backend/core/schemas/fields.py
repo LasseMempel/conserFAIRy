@@ -51,6 +51,16 @@ def _check_http_uri(value: str) -> str:
     return value
 
 
+# ADR-0018 / Q45: an absolute IRI (scheme, then no whitespace, no RFC 3987-excluded characters, no controls). One rule for the record
+# schemas (JSON Schema `pattern`, so the form's ajv and the backend's jsonschema agree) and the `uri` field check.
+IRI_PATTERN = r'^[A-Za-z][A-Za-z0-9+.\-]*:[^\s<>"{}|\\^`\u0000-\u001f\u007f]+$'
+_IRI = re.compile(IRI_PATTERN)
+
+
+def is_iri(value: str) -> bool:
+    return len(value) <= 2000 and bool(_IRI.fullmatch(value))
+
+
 HttpUri = Annotated[str, StringConstraints(max_length=2000), AfterValidator(_check_http_uri)]
 LangListMap = Annotated[dict[str, list[SafeText]], AfterValidator(_check_lang_list_map)]
 LocalId = Annotated[str, StringConstraints(min_length=1, max_length=2000, pattern=r"^\S+$")]

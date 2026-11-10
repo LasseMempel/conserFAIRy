@@ -1,22 +1,27 @@
 """Profile → JSON Schemas (2020-12) and UI schema for the form renderer (WP-017, ADR-0003, ADR-0017, ADR-0021).
 
 - structure: types, arrays for repeating steps, nested objects, value shapes, no unknown keys. Violations block a write.
-  Formats (`date`, `uri`) are annotations only here; a malformed date is a conformance warning (dirty data is accepted, Q32).
+  Formats (`date`, `uri`) are annotations only here; a malformed date or `uri` field is a conformance warning (dirty data is
+  accepted, Q32). Concept and reference IRIs must match `IRI_PATTERN` (Q45).
 - conformance: the structure schema plus `required`/`minItems` for steps owned by mandatory or recommended fields.
 - ui: rjsf-style (`ui:order`, `ui:title`, `ui:widget`, `items`), as in the WP-019 spike, plus profile details (`ui:obligation`, `ui:group`,
   `ui:bindings`, `ui:options`, `ui:targetClass`, `ui:nesting`); intermediate steps without an own field have `ui:step: true`.
 """
+from core.schemas.fields import IRI_PATTERN
 from core.services.profile_tree import ProfileTree, TreeNode
 
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
 XSD = "http://www.w3.org/2001/XMLSchema#"
+# Part of the schema ETags: bump when the generated schemas change, so cached client copies are refetched.
+SCHEMA_VERSION = 2
+IRI = {"type": "string", "format": "uri", "maxLength": 2000, "pattern": IRI_PATTERN}  # concept/reference IRIs: bad ones block (Q45)
 LANG_MAP = {"type": "object", "propertyNames": {"pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"},
             "additionalProperties": {"type": "string", "maxLength": 500}}
 DEFS = {
     # ADR-0021: a picked concept, a manually entered URI (unverified) or free text
     "concept": {"oneOf": [
         {"type": "object", "required": ["uri"], "additionalProperties": False,
-         "properties": {"uri": {"type": "string", "format": "uri", "maxLength": 2000}, "label": LANG_MAP, "unverified": {"type": "boolean"}}},
+         "properties": {"uri": IRI, "label": LANG_MAP, "unverified": {"type": "boolean"}}},
         {"type": "object", "required": ["text"], "additionalProperties": False,
          "properties": {"text": {"type": "string", "minLength": 1, "maxLength": 2000}, "lang": {"type": "string", "maxLength": 20}}},
     ]},
@@ -25,7 +30,7 @@ DEFS = {
         {"type": "object", "required": ["ref"], "additionalProperties": False,
          "properties": {"ref": {"type": "string", "minLength": 1, "maxLength": 2000}}},
         {"type": "object", "required": ["uri"], "additionalProperties": False,
-         "properties": {"uri": {"type": "string", "format": "uri", "maxLength": 2000}}},
+         "properties": {"uri": IRI}},
         {"type": "object", "required": ["identifier"], "additionalProperties": False,
          "properties": {"identifier": {"type": "string", "minLength": 1, "maxLength": 200}}},
     ]},

@@ -1,0 +1,28 @@
+{
+  "_comment": "WP-070 (Q45): one sample table for the IRI rule, used by backend (core/tests_profile_schema.py) and frontend (validation.test.ts).",
+  "valid": [
+    "https://example.org/voc/x",
+    "http://www.cidoc-crm.org/cidoc-crm/E22_Human-Made_Object",
+    "https://example.org/Ä",
+    "https://example.org/a?b=c&d=e#frag",
+    "urn:isbn:9783161484100",
+    "https://example.org/%20encoded"
+  ],
+  "invalid": [
+    "http://a b",
+    " https://example.org/x",
+    "https://example.org/x\ty",
+    "https://example.org/<x>",
+    "https://example.org/\"x\"",
+    "https://example.org/{x}",
+    "https://example.org/a|b",
+    "https://example.org/a\\b",
+    "https://example.org/a^b",
+    "https://example.org/a`b",
+    "https://example.org/\u0001",
+    "example.org/x",
+    "1http://example.org",
+    "http:",
+    ""
+  ]
+}
