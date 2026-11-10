@@ -52,7 +52,7 @@ Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with nat
 | 026 | MVP demo: scripted end-to-end run with the three seeds (`make demo`), install docs (incl. site admins via `createsuperuser`, Q4), e2e suite completed (3–5 flows, CI only) | cheap | 021, 022, 025, 071 |
 | 070 | Record IRI input checks: bad concept/reference IRIs are structure errors, `uri` fields warn; pg_trgm SQL status (Q45) | strong+review | 024, 025 |
 | 057 | Test workflow: e2e against its own throw-away database (created and migrated per run, never the dev database), `make e2e` and CI unchanged otherwise (human, 2026-11-10: next batch) | cheap | 020 |
-| 029 | Documentation package: one upload (zip or TriG) with vocabularies, ontology and profile in one transaction; the seeds as quick-start package `seed_package` (Q35) | strong+review | 016 |
+| 029 | Documentation package: one upload (zip or TriG) with vocabularies, ontology and profile in one transaction; the seeds as quick-start package `seed_package`, package path in the setup wizard (Q35) | strong+review | 016, 071 |
 | 028 | Instance theme: corporate design as a CSS-variable theme (colors, fonts, radius, logo) on top of the shadcn tokens in `src/index.css`; configurable per instance, neutral default for other installations (open source); tokens for this instance in `docs/design/README.md` | cheap | 020 |
 
 ## Post-MVP · Phase 3 — Native vocabularies (to ~May 2027)
