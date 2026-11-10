@@ -108,6 +108,7 @@ Docs, accessibility, import tutorial, legal pages, performance with a large voca
 Polyhierarchy, import column-mapping wizard, NER from text, SkoHub export, more tree visualizations, ORCID profile data,
 further adapters (Wikidata, GND), owner-registered sources, real-time co-editing (not planned),
 URI-pattern dialog for new elements (ADR-0020), writing back to DANTE through its ingestion API with a user's key (needs its own ADR; Q21),
-documentation package upload (one zip with vocabularies, ontology and profile in one transaction; dropped from the MVP 2026-11-10, Q35),
+welcome area for visitors and an interactive tutorial that guides new users through documenting, defining a form and the
+vocabularies (inclusion; human, 2026-11-10), documentation package upload (one zip with vocabularies, ontology and profile in one transaction; dropped from the MVP 2026-11-10, Q35),
 **FrankenOnt**: load an existing ontology (e.g. CIDOC CRM, uploaded or via WP-067) side by side with the own ontology project and drag & drop
 classes and properties into it (reused elements keep their canonical URIs, ADR-0020; counterpart of Frankenvok, WP-065; builds on WP-053/054).

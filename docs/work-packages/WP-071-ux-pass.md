@@ -43,7 +43,11 @@ and defaults change); `docs/design/README.md`; `frontend/src/i18n/en.json` + `de
 **Phase 1 state (2026-11-10):** glossary `docs/design/ui-glossary.md` (proposal); sketch page with areas S1–S13
 (https://claude.ai/artifact/Vr99m8e5cf6tg53vzTYyHu, screenshots from the e2e database with the seeds). Found beyond the inventory: "new"
 origin badge and slug column on every list/header, the import license warning cites "ADR-0020", the frozen profile overview shows an
-instance namespace, the SHACL table shows raw IRIs and 8-character record ids. **Waiting for the human's answers per area.**
+instance namespace, the SHACL table shows raw IRIs and 8-character record ids. **Approved (human, 2026-11-10): build the sketches as shown**, with these changes: S2 kinds read "Document" (not "Document objects":
+the app is domain-agnostic) and "Define a form" (forms can be built from scratch, not only adapted); project titles are content and are
+never renamed or translated (the mock's "data model" titles were wrong; the glossary covers UI words only); the three-file setup wizard
+stays in the import menu (WP-029, the one-zip upload, is what was dropped). Dark mode stays manual (`d` key). A welcome area for visitors
+and an interactive tutorial go to the backlog.
 
 **Phase 2 — implementation (after approval):**
 3. Generalise `TechnicalDetails` into `components/technical-details.tsx` (list of label/value rows, copy buttons for addresses); use it in

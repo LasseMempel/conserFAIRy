@@ -1,7 +1,11 @@
 # UI glossary (ADR-0023)
 
 Every model term and its word in the UI, per audience tier. UI strings (de + en) follow this table; reviews check new strings against it.
-Domain model, API, code and i18n keys keep the technical names. Status: **proposal (WP-071 phase 1)** until the human approves the sketches.
+Domain model, API, code and i18n keys keep the technical names. Status: approved 2026-11-10 (WP-071).
+
+**Names are content.** Project titles, labels of terms, classes, fields and sections come from the data or the user and are
+never renamed or translated by the UI; this glossary covers only the app's own words. The app is domain-agnostic: no UI text assumes
+"objects" or conservation.
 
 Tiers: **1** documenting and adapting forms (plain language only) · **2** vocabularies (vocabulary words) · **3** ontologies and expert
 views (technical terms, each with a one-line explanation where first shown). "Panel" = only inside the closed "Technical details" panel.
@@ -11,6 +15,7 @@ views (technical terms, each with a one-line explanation where first shown). "Pa
 |---|---|---|---|
 | project | project / Projekt | = | = |
 | documentation project | documentation / Dokumentation | = | = |
+| create: kind choice | Document / Dokumentieren · Define a form / Formular festlegen · Build a vocabulary / Vokabular aufbauen · Build a data model / Datenmodell aufbauen | = | = |
 | profile | form / Formular; in lists: form profile / Formularprofil | = | profile (SHACL shapes) / Profil (SHACL-Shapes) |
 | ontology | data model / Datenmodell | = | ontology / Ontologie |
 | vocabulary | vocabulary / Vokabular | = | SKOS vocabulary / SKOS-Vokabular |
