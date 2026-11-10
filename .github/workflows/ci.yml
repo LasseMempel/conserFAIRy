@@ -1,8 +1,11 @@
 name: ci
 
+# Docs-only changes (docs/, *.md such as AGENTS.md) skip this workflow, like the pre-push hook; roadmap.yml checks them.
 on:
   push:
+    paths-ignore: ["docs/**", "**.md"]
   pull_request:
+    paths-ignore: ["docs/**", "**.md"]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -41,9 +44,6 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-
-      - name: Roadmap consistency
-        run: python3 scripts/wp_status.py
 
       - name: Setup
         run: make setup

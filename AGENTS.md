@@ -29,7 +29,7 @@ If nothing is delegable, **stop** and say which packages need to be written or a
 
 ## Commands
 - `make setup` / `make test` / `make dev` / `make next` (root). Backend: `backend/scripts/test.sh` (pytest + ruff).
-  Frontend: `frontend/scripts/test.sh` (typecheck, lint, vitest, build). CI runs `make test` on every push and pull request.
+  Frontend: `frontend/scripts/test.sh` (typecheck, lint, vitest, build). CI runs `make test` on every push and pull request except docs-only ones (`docs/`, `*.md`).
 - Python is managed with `uv`; never use `pip install`. JS packages with `npm`.
 
 ## Engineering rules

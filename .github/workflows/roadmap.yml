@@ -1,0 +1,15 @@
+name: roadmap
+
+# Runs on every push, including docs-only ones that ci.yml skips.
+on:
+  push:
+  pull_request:
+
+jobs:
+  roadmap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Roadmap consistency
+        run: python3 scripts/wp_status.py
