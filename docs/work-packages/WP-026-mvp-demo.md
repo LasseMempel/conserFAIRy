@@ -96,3 +96,16 @@ app stays international, German for the national community); F6 yes. F2 mount `f
 
 ## Human steps
 Decide F1–F6; an ORCID sandbox client for the demo machine (or reuse the dev one).
+
+## Review
+2026-11-10, Claude Opus 5.5 (batch review WP-028, WP-071, WP-026, pre-review fixes; `reviewed..HEAD`, plus `/security-review`).
+- `core/permissions.py`: `member` is the caller's own membership only (anonymous → false; superuser without membership → false);
+  roles unchanged; covered by `test_member_flag_counts_only_memberships` (list + detail, six actors). `member=True` on create, import and
+  derive is right (the caller becomes owner in `ProjectService.create`).
+- `seed_example` / `seed_demo`: operator-only management commands; `ProjectService(None)` creates no membership (Q4, as the other seeds);
+  the pin goes through `ProfileService(None).pin`, so only a public form can be pinned; one transaction, structure errors fail the command;
+  idempotent by slug (an unrelated existing `kur-example` is left alone). Test `tests_demo.py`.
+- `docker-compose.yml`: `./fixtures:/fixtures:ro` is read only by the seed commands via `FIXTURES_DIR`; no endpoint reads it.
+  The mount is in the base compose file, so production stacks carry it too (harmless, read-only).
+- Acceptance: `make test` and `make e2e` (5 flows) pass.
+Verdict: **pass**.

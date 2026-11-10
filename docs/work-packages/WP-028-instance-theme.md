@@ -72,3 +72,12 @@ Runtime theme switching, the sand texture background, legal pages (Phase 6), tex
 
 ## Human steps
 Decide C1–C7; get permission for the logos (C5) and, if possible, SVG versions.
+
+## Review
+2026-11-10, Claude Opus 5.5 (batch review WP-028, WP-071, WP-026, pre-review fixes; `reviewed..HEAD`, plus `/security-review`).
+- Scope, tests, size limits, no hex values outside `src/themes/`: ok. New dependency `@fontsource/pt-sans` named (C7).
+- Note: task 2 names the Docker build arg `THEME`; it is `VITE_THEME` (same name as the env setting). Docs agree with the code; no change.
+- Note: `.env.example` sets `VITE_THEME=nfdi4objects` while the open-source default is `neutral` (compose falls back to `neutral`).
+  A fresh clone that copies `.env.example` builds the N4O theme without logos. Left for the human (see the report).
+- Security: publisher links and logos are build-time constants with `rel="noopener noreferrer"`; `envDir: ".."` exposes only `VITE_*`.
+Verdict: **pass**.

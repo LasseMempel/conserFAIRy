@@ -85,3 +85,14 @@ Instance theme and branding (WP-028), new features, concept editing (WP-032+), a
 
 ## Human steps
 Approve ADR-0023 (A1–A5) and B1–B4; in phase 1, approve or adjust the sketches and the glossary words.
+
+## Review
+2026-11-10, Claude Opus 5.5 (batch review WP-028, WP-071, WP-026, pre-review fixes; `reviewed..HEAD`, plus `/security-review`).
+- Every tier-1 area of task 6 has a no-technical-text test (overview doc + profile, record editor, pin dialog, completeness check, import
+  default path, create dialog); one primary button per page via `PageHeader`; `TechnicalDetails` generalised, old copy removed.
+- B5 (create + pin in two calls, `use-projects.ts` `useCreateProject`): the pin result is not thrown (the generated client does not throw
+  without `throwOnError`, also on network errors), so a failed pin still opens the created project, whose records page asks for the form
+  again; no orphaned retry with a taken short name. The user is not told that the form was not chosen. Accepted as designed; a notice
+  would be new behaviour (see the report).
+- License links: `ExternalLink` keeps the http(s) check; the label is now `licenseName()`.
+Verdict: **pass**.
