@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-028: Instance theme and branding (2026-11-10)
+- The NFDI4Objects look is now an instance theme (`VITE_THEME=nfdi4objects`); other installations get a neutral default theme.
+- Text is set in PT Sans; primary buttons are dark blue with white text and all colour pairs meet WCAG AA, in light and dark mode.
+- NFDI4Objects and LEIZA appear as publishers in a footer and on the sign-in pages; the sidebar says "A service of NFDI4Objects".
+  The publisher logos are installed per instance and are not part of the repository.
+
 ### Review WP-069, WP-070 (2026-11-10)
 - IRIs in records: a trailing line break or invisible spaces (e.g. U+FEFF) are now refused by the server too, as in the form.
 - Choice fields on number fields store numbers, so they save and match their allowed values.

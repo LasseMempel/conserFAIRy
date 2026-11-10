@@ -9,6 +9,8 @@ export default mergeConfig(
       setupFiles: ["./src/test/setup.ts"],
       include: ["src/**/*.test.{ts,tsx}"],
       restoreMocks: true,
+      // Theme token files are read raw by the contrast test (WP-028); other CSS stays stubbed.
+      css: { include: [/src\/themes\/[\w-]+\.css/] },
     },
   })
 )

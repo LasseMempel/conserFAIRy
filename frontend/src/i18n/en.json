@@ -595,5 +595,10 @@
     "title_en": "Title (English)",
     "submit": "Make copy",
     "noVersions": "This profile has no published version yet."
+  },
+  "branding": {
+    "publishers": "Publishers",
+    "logoAlt": "Logo of {{name}}",
+    "serviceOf": "A service of"
   }
 }

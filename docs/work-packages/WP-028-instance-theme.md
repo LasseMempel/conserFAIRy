@@ -1,6 +1,6 @@
 # WP-028: Instance theme and branding (neutral default + NFDI4Objects)
 
-Status: ready
+Status: done
 
 Tier: cheap   ·   Depends on: WP-020   ·   Size: M (one commit series)
 
@@ -24,7 +24,7 @@ following both style guides. Primary buttons meet WCAG AA; light and dark both w
 |---|---|---|
 | Sidebar top | app logo + app name (links home) | the app's own identity (as today) |
 | Sidebar bottom | "A service of NFDI4Objects" + N4O symbol in a white circle | N4O website pattern (symbol in the object circle, p. 27) |
-| Footer, every page (thin, sand-dark; never dark blue as area) | N4O logo with long claim (colored) · LEIZA logo with descriptor (black) · legal links slot (Phase 6) | N4O: logo bottom centre with free space (p. 17, 25); LEIZA: descriptor variant, black/red/white only (p. 5–6) |
+| Footer, every page (thin, sand-dark; never dark blue as area) | N4O logo with short claim (colored; the long claim is unreadable at 56 px) · LEIZA logo with descriptor (black) · legal links slot (Phase 6) | N4O: logo bottom centre with free space (p. 17, 25); LEIZA: descriptor variant, black/red/white only (p. 5–6) |
 | Login page | app logo as white tile with caption (N4O service tile, p. 34) + both publisher logos | N4O: logo large and prominent on the front page (p. 25) |
 | Header | no logos: page title + one main action (ADR-0023) | |
 

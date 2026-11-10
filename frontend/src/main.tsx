@@ -8,8 +8,10 @@ import "@/i18n"
 import App from "./App.tsx"
 import { ThemeProvider } from "@/components/theme-provider.tsx"
 import { configureApiClient } from "@/lib/api-client"
+import { applyTheme } from "@/themes"
 
 configureApiClient()
+applyTheme()
 
 // Create a client for React Query
 const queryClient = new QueryClient({

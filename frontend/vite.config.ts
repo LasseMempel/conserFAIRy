@@ -10,6 +10,7 @@ const proxied = { target: backend, changeOrigin: true, secure: false }
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  envDir: "..", // VITE_* settings (e.g. VITE_THEME, WP-028) come from the root .env; only VITE_* reach the browser
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

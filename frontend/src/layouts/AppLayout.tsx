@@ -1,4 +1,5 @@
 import { Outlet } from "react-router-dom"
+import { AppFooter } from "@/components/app-footer"
 import { AppSidebar } from "@/components/app-sidebar"
 import { SiteHeader } from "@/components/site-header"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
@@ -12,6 +13,7 @@ export function AppLayout() {
           <AppSidebar />
           <SidebarInset>
             <Outlet />
+            <AppFooter />
           </SidebarInset>
         </div>
       </SidebarProvider>

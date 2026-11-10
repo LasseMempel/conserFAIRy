@@ -38,7 +38,10 @@ services:
     restart: unless-stopped
 
   web:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_THEME: ${VITE_THEME:-neutral}
     ports:
       - "8080:8080"
     depends_on:

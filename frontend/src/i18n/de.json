@@ -595,5 +595,10 @@
     "title_en": "Titel (Englisch)",
     "submit": "Kopie erstellen",
     "noVersions": "Dieses Profil hat noch keine veröffentlichte Version."
+  },
+  "branding": {
+    "publishers": "Herausgeber",
+    "logoAlt": "Logo von {{name}}",
+    "serviceOf": "Ein Dienst von"
   }
 }

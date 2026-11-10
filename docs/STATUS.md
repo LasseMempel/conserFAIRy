@@ -77,6 +77,10 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
 
 ## Frontend (`frontend/`)
 - React 19, Vite 8, TypeScript 6, shadcn/ui, Tailwind v4, React Router 7, TanStack Query 5.
+- Themes (WP-028): `src/themes/neutral.css` (`:root`) and `nfdi4objects.css` (`:root[data-theme=…]`, PT Sans), light + dark, chosen at
+  build time by `VITE_THEME` (root `.env`, Vite `envDir: ".."`; Docker build arg); `src/themes/index.ts` (`theme`, `applyTheme`,
+  publishers from the git-ignored `src/themes/<name>/brand/`); `components/branding.tsx` (`PublisherLogos`, `ServiceOf`, `AppTile`),
+  `components/app-footer.tsx`; contrast test over every theme × mode. Dark mode only via the `d` key (system detection off in `theme-provider`).
 - Router: data router (`createBrowserRouter` in `main.tsx`, one catch-all route; `App.tsx` keeps the `<Routes>` tree); tests use
   `createMemoryRouter` (`src/test/render.tsx`, optional `history`).
 - Routes (`App.tsx`): `/` project list (kind filter `?kind=`, create/import buttons for logged-in users), `/setup` three-file setup,
