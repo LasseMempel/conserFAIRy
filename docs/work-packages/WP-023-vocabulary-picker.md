@@ -1,6 +1,6 @@
 # WP-023: VocabularyPicker component
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-018, WP-019, WP-020   ·   Size: M
 

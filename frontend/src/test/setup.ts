@@ -32,3 +32,6 @@ class ResizeObserverStub {
   disconnect() {}
 }
 globalThis.ResizeObserver ??= ResizeObserverStub as unknown as typeof ResizeObserver
+
+// jsdom does not lay out; cmdk scrolls the active item into view.
+Element.prototype.scrollIntoView ??= () => {}

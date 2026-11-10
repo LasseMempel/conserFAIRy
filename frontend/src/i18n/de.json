@@ -290,5 +290,35 @@
     "kind": "Art",
     "domain": "Domäne",
     "rangeColumn": "Wertebereich"
+  },
+  "picker": {
+    "choose": "Konzept wählen…",
+    "change": "Ändern",
+    "clear": "Entfernen",
+    "mode": "Auswahlart",
+    "modes": {
+      "search": "Suchen",
+      "browse": "Durchsuchen",
+      "uri": "URI eingeben",
+      "text": "Freitext"
+    },
+    "searchPlaceholder": "Bezeichnungen suchen…",
+    "minChars": "Mindestens {{count}} Zeichen eingeben.",
+    "noResults": "Keine passenden Konzepte.",
+    "browse": "Konzepte",
+    "source": "Quelle",
+    "manualUri": "Konzept-URI",
+    "uriPlaceholder": "https://…",
+    "invalidUri": "Bitte eine absolute http(s)-URI eingeben.",
+    "manualHint": "Bekannte URIs erhalten ihre Bezeichnung aus der Quelle; andere werden als ungeprüft gespeichert.",
+    "useUri": "URI übernehmen",
+    "freeText": "Freitext",
+    "language": "Sprache",
+    "freeTextHint": "Freitext nur, wenn kein Konzept passt; er wird mit einem Hinweis gespeichert.",
+    "useText": "Text übernehmen",
+    "freeTextMarker": "Freitext",
+    "unverified": "ungeprüft",
+    "path": "Pfad",
+    "sourceUnavailable": "Quelle für {{scheme}} nicht verfügbar: nur URI oder Freitext."
   }
 }

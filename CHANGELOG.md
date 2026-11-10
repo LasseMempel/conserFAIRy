@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-023: VocabularyPicker (2026-11-10)
+- `VocabularyPicker` for concept fields: debounced search over the bound sources (scheme and branch restriction, results grouped by
+  source, keyboard selection), lazy browse tree starting at the binding roots, `select: "leaf"` rule, manual URI entry (resolved to a label
+  or saved as unverified), free text (ADR-0021), and a value display with path and URI tooltip. Ready for the record form (WP-024).
+- New dependency `cmdk` (via shadcn `command` + `popover`, for accessible keyboard search); `TooltipProvider` in the test render helper.
+
 ### WP-021: read-only browsers for vocabularies and ontologies (2026-11-10)
 - `GET …/resources/tree?type=` serves concept, class and property hierarchies (registry hierarchy field, `rdfs:label` for OWL); nodes
   carry `status`; ETag per type; types without a hierarchy → 422.

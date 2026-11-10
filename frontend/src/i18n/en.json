@@ -290,5 +290,35 @@
     "kind": "Kind",
     "domain": "Domain",
     "rangeColumn": "Range"
+  },
+  "picker": {
+    "choose": "Choose a concept…",
+    "change": "Change",
+    "clear": "Clear",
+    "mode": "How to choose",
+    "modes": {
+      "search": "Search",
+      "browse": "Browse",
+      "uri": "Enter URI",
+      "text": "Free text"
+    },
+    "searchPlaceholder": "Search labels…",
+    "minChars": "Type at least {{count}} characters.",
+    "noResults": "No matching concepts.",
+    "browse": "Concepts",
+    "source": "Source",
+    "manualUri": "Concept URI",
+    "uriPlaceholder": "https://…",
+    "invalidUri": "Enter an absolute http(s) URI.",
+    "manualHint": "Known URIs get their label from the source; others are saved as unverified.",
+    "useUri": "Use URI",
+    "freeText": "Free text",
+    "language": "Language",
+    "freeTextHint": "Use free text only if no concept fits; it is saved with a hint.",
+    "useText": "Use text",
+    "freeTextMarker": "free text",
+    "unverified": "unverified",
+    "path": "Path",
+    "sourceUnavailable": "Source not available for {{scheme}}: only URI or free text."
   }
 }

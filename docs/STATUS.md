@@ -71,6 +71,11 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
 - Browsers (WP-021): `components/resources/` (`ResourceTree` renders children on expand, filter keeps paths; `ResourceDetail` side panel,
   selection in `?item=`; `ResourceFields`/`PropertyValue` render any stored value by the registry), `components/vocabulary/`, `components/ontology/`;
   `hooks/use-resources.ts`, `lib/tree.ts`, `lib/resources.ts`. Read-only.
+- `VocabularyPicker` (WP-023, `components/vocabulary-picker/`, not yet used in a page; WP-024 plugs it into the record form):
+  props `id, value, onChange, bindings, disabled`, value `ConceptValue` (`types.ts`: picked `{uri, label}`, manual `{uri, unverified}`,
+  free text `{text, lang}`); bindings without `source` resolve by scheme URI on the client (`use-binding-sources.ts`); search (cmdk,
+  300 ms debounce, ≥ 2 characters, scheme + roots), lazy browse tree from the binding roots, leaf rule, manual URI (`allow_manual`),
+  free text always; value display with path and URI tooltip. New dependency `cmdk` (shadcn `command`, `popover`).
 - Shared: `components/values/` (`LangText` with marked fallback, `ExternalLink` http(s) only, `CopyButton`), `components/problem-alert.tsx` +
   `lib/api-errors.ts` (API error bodies → message, details, field errors), `components/choice-group.tsx`, `lib/roles.ts` (buttons only).
 - e2e: Playwright (Chromium) in `frontend/e2e/`, `make e2e` (starts the dev servers if needed), login via `manage.py e2e_session`
