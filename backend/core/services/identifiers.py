@@ -45,6 +45,15 @@ def is_absolute_uri(value: str) -> bool:
     return value.startswith(("http://", "https://", "urn:"))
 
 
+_NOT_IN_IRI = re.compile(r'[\x00-\x20<>"{}|\\^`\x7f]')
+
+
+def is_valid_iri(value: str) -> bool:
+    """An absolute IRI that RDF serializers accept (no whitespace, controls or IRI-excluded characters such as `<`, `>`, `"`),
+    so dirty stored values never break an export."""
+    return is_absolute_uri(value) and not _NOT_IN_IRI.search(value)
+
+
 def same_iri(a: str, b: str) -> bool:
     """Ontology/scheme IRIs are written with and without a trailing '/' or '#' (e.g. `http://www.cidoc-crm.org/cidoc-crm/`)."""
     return a.rstrip("/#") == b.rstrip("/#")

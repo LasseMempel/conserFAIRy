@@ -45,5 +45,12 @@ The four levels come from `fixtures/build/scheme.ttl` (`ocmp:JYGNTK`), joined by
 add fields). Alternatives, i.e. one mapping row split into several paths or classes, are each not required on their own:
 `mandatory` → `conditional`, `recommended` → `optional` (before: all forced to `optional`). `kur-ontologie.ttl` unchanged.
 
+## Review
+2026-11-10 · Claude Opus 5.5 (batch WP-046/024/025/045; diff since `reviewed`; `docs/review-checklist.md`) · `make test` green.
+No findings. Re-running `fixtures/build/build.py` as in its README yields the committed `kur-ontologie.ttl` byte for byte and a
+`kur-shapes.ttl` isomorphic to the committed one (1976 triples; only blank-node order differs).
+
+Verdict: **pass**.
+
 ## Human steps
 None (`scheme.ttl` is in place).

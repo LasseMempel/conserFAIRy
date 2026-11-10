@@ -37,4 +37,14 @@ export class RecordDraftStore {
       // nothing stored
     }
   }
+
+  /** Every draft of this browser, e.g. on logout, so the next person on a shared machine never sees them. */
+  static clearAll(): void {
+    try {
+      const keys = Object.keys(window.localStorage).filter((key) => key.startsWith(PREFIX))
+      for (const key of keys) window.localStorage.removeItem(key)
+    } catch {
+      // nothing stored
+    }
+  }
 }

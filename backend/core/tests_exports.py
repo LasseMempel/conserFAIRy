@@ -88,6 +88,25 @@ class TestWriter:
         target = URIRef("https://example.org/objects/1")
         assert (record, P70, target) in writer.graph and (target, RDF.type, URIRef(EX + "Obj")) in writer.graph
 
+    def test_invalid_iris_stay_exportable(self, db):
+        """Stored values that are no valid IRI (`format: uri` is only an annotation) never break the Turtle export (review WP-025)."""
+        writer = fixture_writer(db)
+        bad = "http://a b/>"
+        record = writer.add("rec-3", {"unit": bad, "^P94_has_created": bad, "type": [{"uri": bad, "label": {"de": "X"}}],
+                                      "P70_documents@Obj": {"uri": bad}})
+        other = writer.add("rec-4", {"P70_documents@Obj": {"ref": "not a record id"}})
+        writer.header([record, other])
+        parsed = Graph().parse(data=writer.serialize("ttl"), format="turtle")
+        assert len(parsed) == len(writer.graph)
+        g = writer.graph
+        assert (record, URIRef(EX + "unit"), Literal(bad)) in g
+        concept = g.value(record, URIRef(EX + "type"))
+        assert isinstance(concept, BNode) and (concept, RDFS.label, Literal(bad)) in g
+        for subject, text in ((record, bad), (other, "not a record id")):
+            target = next(o for o in g.objects(subject, P70))
+            assert isinstance(target, BNode) and (target, RDF.type, URIRef(EX + "Obj")) in g
+            assert g.value(g.value(target, CRM.P1_is_identified_by), CRM.P190_has_symbolic_content) == Literal(text)
+
     @pytest.mark.parametrize("fmt,parser", [("ttl", "turtle"), ("jsonld", "json-ld")])
     def test_round_trip(self, db, fmt, parser):
         writer = fixture_writer(db)

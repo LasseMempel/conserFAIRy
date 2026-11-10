@@ -20,12 +20,12 @@ from core.services.releases import ReleaseService
 from core.services.users import UserDirectory
 
 LABEL_MAX = 200
+SUGGESTIONS = 20
 
 
 def _millis(moment: datetime) -> datetime:
     """The API writes datetimes with millisecond precision (DjangoJSONEncoder), so a lock compares at that precision."""
     return moment.replace(microsecond=moment.microsecond // 1000 * 1000)
-SUGGESTIONS = 20
 
 
 @dataclass

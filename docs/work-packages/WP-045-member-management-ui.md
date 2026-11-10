@@ -32,5 +32,12 @@ Backend changes, invitations by email, ownership transfer by admins (WP-055).
 ## Decisions (2026-11-10, Q40)
 Tab `members` for every kind, visible to all readers; controls for owners only.
 
+## Review
+2026-11-10 · Claude Opus 5.5 (batch WP-046/024/025/045; diff since `reviewed`; `docs/review-checklist.md`) · `make test` green.
+No findings. Owner-only actions are hidden for others and enforced by the API (last-owner rule); ORCID iDs are checked with the
+backend pattern before submit; `orcid.org` links go through `ExternalLink`; i18n de + en.
+
+Verdict: **pass**.
+
 ## Human steps
 None.

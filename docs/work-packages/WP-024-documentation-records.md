@@ -110,5 +110,26 @@ D6 no `ResourceLink` rows for records yet. D7 explicit save, optimistic lock, cl
 - **Record keys:** two sibling properties with the same local name get `name~2`, `name~3` instead of the full IRI, so keys never contain
   `.` or `/` (domain model § Resource data format). react-hook-form stays out (decided: own state; revisit only if typing in a full KuR form lags).
 
+## Review
+2026-11-10 · Claude Opus 5.5 (batch WP-046/024/025/045 incl. the WP-024 follow-up; diff since `reviewed`; `docs/review-checklist.md`) ·
+`make test` green before and after the fixes. None of the four packages has a `review` tier; the human asked for the batch review.
+
+1. **Fixed** — `backend/core/services/profile_schema.py:25`: `{ref}` had no length limit (ADR-0018), unlike `uri` and `identifier`.
+   Now `maxLength: 2000`; frontend fixture regenerated. Test: `test_reference_ids_have_a_length_limit` (fails on the old code).
+2. **Fixed** — `frontend/src/lib/record-drafts.ts`: browser drafts outlived logout, so the next person on a shared browser was offered the
+   previous person's unsaved record data (and it stayed readable in `localStorage`). `RecordDraftStore.clearAll()` now runs in `useLogout`
+   (`frontend/src/hooks/use-session.ts`). A draft is therefore lost when someone logs out with unsaved changes (logout is no navigation, so
+   the leave dialog does not ask). Test: `record-drafts.test.ts` "clears every draft but nothing else" (fails on the old code).
+3. Open (Q45) — `backend/core/services/records.py:207`: the identifier suggestions use raw SQL (`connection.cursor()`) outside
+   `GraphService`, against checklist 5 / AGENTS.md. Parameterized throughout, so no injection; left as is for the human to decide.
+4. Note (no change) — `frontend/src/lib/record-merge.ts:15`: a value object is recognized by the keys `uri`/`text`/`ref`/`identifier`.
+   A profile with a property whose local name is one of these (e.g. `dcterms:identifier` inside a section) makes the whole section one merge
+   unit: coarser conflicts, no data loss. Deriving units from the structure schema would be exact; not needed for KuR.
+5. Note (no change) — permissions: every new records endpoint has allowed/denied tests (`READERS`, `WRITERS`, owner-only pin in
+   `tests_profiles.py`), private projects answer 404, checks go through `ProjectService.get`/`require`. Optimistic lock compares at
+   millisecond precision with `select_for_update`. No `dangerouslySetInnerHTML`, no new ad-hoc `fetch`, no hex colours; UI strings in de + en.
+
+Verdict: **pass** (findings 1–2 fixed in the review session; 3 is open question Q45).
+
 ## Human steps
 None.

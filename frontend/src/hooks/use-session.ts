@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getSession, logout as authLogout } from '../lib/auth-client';
+import { RecordDraftStore } from '../lib/record-drafts';
 
 /**
  * Query key factory for authentication-related queries
@@ -50,6 +51,7 @@ export function useLogout() {
 
   const logout = async () => {
     await authLogout();
+    RecordDraftStore.clearAll(); // unsaved record drafts stay on this browser otherwise (WP-024 review)
     // Invalidate session cache to trigger refetch showing logged-out state
     await queryClient.invalidateQueries({ queryKey: authQueryKeys.session() });
   };

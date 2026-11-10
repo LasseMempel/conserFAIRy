@@ -69,6 +69,10 @@ class TestService:
         assert exc.value.errors[0].startswith(f"/{NAME}")
         assert not Resource.objects.filter(project=setup[1]).exists()
 
+    def test_reference_ids_have_a_length_limit(self, setup):  # ADR-0018 (review WP-024)
+        with pytest.raises(Invalid):
+            service(setup).create({OBJECTS: [{"ref": "x" * 2001}]})
+
     def test_control_characters_are_rejected(self, setup):
         with pytest.raises(Invalid):
             service(setup).create({NAME: "bad\x00name"})

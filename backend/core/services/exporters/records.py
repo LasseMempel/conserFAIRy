@@ -13,7 +13,7 @@ from rdflib import RDF, RDFS, BNode, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import DCTERMS, OWL, XSD
 
 from core.models import Project, Release
-from core.services.identifiers import UriBuilder, is_absolute_uri
+from core.services.identifiers import UriBuilder, is_absolute_uri, is_valid_iri
 from core.services.profile_tree import ProfileTree, TreeNode
 
 CRM = Namespace("http://www.cidoc-crm.org/cidoc-crm/")
@@ -136,9 +136,9 @@ class RecordRdfWriter:
         if kind == "entity":
             return self._reference(f, value)
         if kind == "uri":
-            return URIRef(value) if isinstance(value, str) and is_absolute_uri(value) else Literal(str(value))
+            return URIRef(value) if isinstance(value, str) and is_valid_iri(value) else Literal(str(value))
         if kind == "text_or_uri":
-            if isinstance(value, str) and is_absolute_uri(value):
+            if isinstance(value, str) and is_valid_iri(value):
                 return URIRef(value)
             return self._named(None, str(value), CRM.E41_Appellation)
         return _literal(value, f.get("datatype"))
@@ -146,27 +146,27 @@ class RecordRdfWriter:
     def _concept(self, f: dict, value, node: TreeNode | None):
         if not isinstance(value, dict):
             return None
-        if "uri" in value:
+        if is_valid_iri(str(value.get("uri", ""))):
             iri = URIRef(value["uri"])
             for lang, text in (value.get("label") or {}).items():
                 self.graph.add((iri, RDFS.label, Literal(text, lang=lang)))
             return iri
-        free = BNode()  # ADR-0021: free text as a typed blank node of the field's range class, never a dummy URI
+        free = BNode()  # ADR-0021: free text (or a malformed URI) as a typed blank node of the range class, never a dummy URI
         prop = node.step["property"] if node else None
         self._type(free, (node.step.get("class") if node else None) or self.ranges.get(prop))
-        self.graph.add((free, RDFS.label, Literal(value.get("text", ""), lang=value.get("lang") or None)))
+        text = value.get("text", value.get("uri", ""))
+        self.graph.add((free, RDFS.label, Literal(str(text), lang=value.get("lang") or None)))
         return free
 
     def _reference(self, f: dict, value):
         if not isinstance(value, dict):
             return None
         target = f.get("target_class")
-        if "ref" in value:
-            node = self.record_uri(value["ref"])
-        elif "uri" in value:
-            node = URIRef(value["uri"])
-        else:  # a local identifier only (WP-024, Q40)
-            return self._named(target, str(value.get("identifier", "")), CRM.E42_Identifier)
+        iri = self.namespace + str(value["ref"]) if "ref" in value else str(value.get("uri", ""))
+        if "identifier" in value or not is_valid_iri(iri):  # a local identifier only (WP-024, Q40), or a malformed ref/URI
+            text = value.get("identifier", value.get("ref", value.get("uri", "")))
+            return self._named(target, str(text), CRM.E42_Identifier)
+        node = URIRef(iri)
         self._type(node, target)  # the record states what the referenced thing is (needed by sh:class / qualified shapes)
         return node
 
