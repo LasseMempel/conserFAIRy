@@ -1,6 +1,6 @@
 # WP-073: App frame — host header, credits footer, light/dark switch
 
-Status: draft
+Status: ready
 
 Tier: cheap   ·   Depends on: WP-028, WP-071   ·   Size: M (one commit series)
 
