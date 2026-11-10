@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-073: App frame (2026-11-10)
+- Header: tools.LEIZA on the left; LEIZA Department of Scientific IT and a light/dark switch (Light / Dark / System) on the right.
+  The app now follows the system's dark mode until you choose; the `d` key shortcut and the server status dot are gone.
+- Footer on every page, including sign-in: NFDI4Objects and LEIZA logos (LEIZA red in light mode), "MIT License | Leibniz-Zentrum für
+  Archäologie (LEIZA) 2026", the authors, and links to LEIZA's Impressum and Datenschutz. "A service of NFDI4Objects" is removed.
+- Sidebar shows "conserFAIRy" larger, without the tagline. The project is MIT-licensed (`LICENSE`).
+
 ### WP-026: MVP demo (2026-11-10)
 - `make demo` loads the thesaurus, the KuR data model, the KuR form and an invented example documentation: an early medieval disc
   brooch with garnet inlays, documented from the soil block to the showcase (two condition assessments, X-radiography, XRF, a fibre

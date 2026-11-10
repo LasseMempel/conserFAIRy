@@ -1,13 +1,7 @@
 {
   "app": {
     "name": "conserFAIRy",
-    "tagline": "FAIRification Tool",
     "logoAlt": "conserFAIRy logo"
-  },
-  "health": {
-    "checking": "Checking backend…",
-    "online": "Backend online",
-    "offline": "Backend unreachable"
   },
   "language": {
     "label": "Language",
@@ -584,8 +578,7 @@
   },
   "branding": {
     "publishers": "Publishers",
-    "logoAlt": "Logo of {{name}}",
-    "serviceOf": "A service of"
+    "logoAlt": "Logo of {{name}}"
   },
   "technical": {
     "title": "Technical details",
@@ -658,5 +651,16 @@
       "classes": "A class is a kind of thing the data model describes, for example a person, an event or a place.",
       "properties": "A property is a relation or value the data model allows between things, for example “was created by” or “has date”."
     }
+  },
+  "colorMode": {
+    "label": "Color mode",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "footer": {
+    "imprint": "Impressum",
+    "privacy": "Datenschutz",
+    "source": "Source code"
   }
 }

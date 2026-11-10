@@ -83,8 +83,12 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
 - React 19, Vite 8, TypeScript 6, shadcn/ui, Tailwind v4, React Router 7, TanStack Query 5.
 - Themes (WP-028): `src/themes/neutral.css` (`:root`) and `nfdi4objects.css` (`:root[data-theme=…]`, PT Sans), light + dark, chosen at
   build time by `VITE_THEME` (root `.env`, Vite `envDir: ".."`; Docker build arg); `src/themes/index.ts` (`theme`, `applyTheme`,
-  publishers from the git-ignored `src/themes/<name>/brand/`); `components/branding.tsx` (`PublisherLogos`, `ServiceOf`, `AppTile`),
-  `components/app-footer.tsx`; contrast test over every theme × mode. Dark mode only via the `d` key (system detection off in `theme-provider`).
+  publishers from the git-ignored `src/themes/<name>/brand/`, `host` and `credits` per theme); `components/branding.tsx` (`PublisherLogos`,
+  `AppTile`); contrast test over every theme × mode.
+- App frame (WP-073): `components/site-header.tsx` (`SiteHeader`: host portal left, department + `ModeToggle` right; `SidebarToggle`
+  on app pages), `components/mode-toggle.tsx` (Light / Dark / System; `theme-provider` follows the system via `matchMedia`, no key
+  shortcut), `components/app-footer.tsx` (publisher logos, license | holder year, authors, Impressum | Datenschutz; neutral: license +
+  source link). Same header and footer in `AppLayout` and `AuthLayout`. Root `LICENSE`: MIT, LEIZA.
 - Router: data router (`createBrowserRouter` in `main.tsx`, one catch-all route; `App.tsx` keeps the `<Routes>` tree); tests use
   `createMemoryRouter` (`src/test/render.tsx`, optional `history`).
 - UX (WP-071, ADR-0023): UI words per `docs/design/ui-glossary.md` (de + en); shared `components/page-header.tsx` (one primary action),
@@ -124,7 +128,7 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
   (`src/api/allauth/`), wrapped by `src/lib/auth-client.ts`; the session user carries `orcid` (`users.adapters.HeadlessAdapter`);
   email is optional at ORCID signup (Q7), the user menu then shows the ORCID iD.
 - App API: generated client `src/api/app/` (`@hey-api/openapi-ts`, TanStack Query options) from the committed spec `openapi/app.json`;
-  `make api` regenerates, CI `make api-check` fails when stale; `src/lib/api-client.ts` adds CSRF. First use: `hooks/use-health.ts`.
+  `make api` regenerates, CI `make api-check` fails when stale; `src/lib/api-client.ts` adds CSRF.
 - i18n: `i18next` + `react-i18next`, `src/i18n/{de,en}.json` (typed keys), language switch in the user menu. ESLint rejects raw HTML and
   hardcoded UI text in app components (all of `src/components/` except `ui/`); `scripts/test.sh` rejects `fetch(` outside `src/api/`.
 - Vite proxy covers `/api`, `/_allauth`, `/accounts`. `scripts/test.sh` runs typecheck, lint, vitest, build.

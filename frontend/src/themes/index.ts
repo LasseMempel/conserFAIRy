@@ -17,11 +17,27 @@ export type Publisher = {
   height: string
 }
 
+export type Link = { name: string; url: string }
+
+/** The institution hosting this instance, shown in the header (tools portal left, department right). */
+export type Host = { portal: Link; department: Link }
+
+/** Footer lines: license and holder for every build; authors and legal links only where an instance names them. */
+export type Credits = {
+  license: Link
+  holder: string
+  years: string
+  source: string
+  authors?: string[]
+  imprint?: string
+  privacy?: string
+}
+
 export type Theme = {
   name: string
   appLogo: string
-  /** The consortium the app is a service of, shown under the navigation. */
-  serviceOf?: { name: string; url: string }
+  host?: Host
+  credits: Credits
   publishers: Publisher[]
 }
 
@@ -39,15 +55,36 @@ function publisher(theme: string, base: string, rest: Omit<Publisher, "logo">): 
   return logo ? [{ ...rest, logo }] : []
 }
 
+const SOURCE = "https://github.com/LasseMempel/conserFAIRy"
+
+/** The software's license line, the same in every build (H7). */
+const SOFTWARE: Credits = {
+  license: { name: "MIT License", url: `${SOURCE}/blob/master/LICENSE` },
+  holder: "Leibniz-Zentrum für Archäologie (LEIZA)",
+  years: "2026",
+  source: SOURCE,
+}
+
+const LEIZA_DIGITAL = "https://www.leiza.de/forschung/infrastrukturen/digitale-infrastrukturen"
+
 const THEMES: Record<string, Theme> = {
-  neutral: { name: "neutral", appLogo, publishers: [] },
+  neutral: { name: "neutral", appLogo, credits: SOFTWARE, publishers: [] },
   nfdi4objects: {
     name: "nfdi4objects",
     appLogo,
-    serviceOf: { name: "NFDI4Objects", url: "https://www.nfdi4objects.net/" },
+    host: {
+      portal: { name: "tools.LEIZA", url: LEIZA_DIGITAL },
+      department: { name: "LEIZA Department of Scientific IT", url: LEIZA_DIGITAL },
+    },
+    credits: {
+      ...SOFTWARE,
+      authors: ["Lasse Mempel-Länger", "Kristina Fischer"],
+      imprint: "https://www.leiza.de/impressum",
+      privacy: "https://www.leiza.de/datenschutz",
+    },
     publishers: [
-      ...publisher("nfdi4objects", "nfdi4objects", { name: "NFDI4Objects", url: "https://www.nfdi4objects.net/", height: "h-14" }),
-      ...publisher("nfdi4objects", "leiza", { name: "LEIZA", url: "https://www.leiza.de/", height: "h-14" }),
+      ...publisher("nfdi4objects", "nfdi4objects", { name: "NFDI4Objects", url: "https://www.nfdi4objects.net/", height: "h-10" }),
+      ...publisher("nfdi4objects", "leiza", { name: "LEIZA", url: "https://www.leiza.de/", height: "h-10" }),
     ],
   },
 }

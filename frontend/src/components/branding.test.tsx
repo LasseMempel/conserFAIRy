@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import "@/i18n"
 import { AppFooter } from "@/components/app-footer"
-import { AppTile, ServiceOf } from "@/components/branding"
+import { AppTile } from "@/components/branding"
 import { applyTheme, brandLogo, resolveTheme, type Publisher } from "@/themes"
 
 const PUBLISHERS: Publisher[] = [
@@ -15,19 +15,29 @@ describe("branding", () => {
     render(<AppFooter publishers={PUBLISHERS} />)
     expect(screen.getAllByAltText("Logo of NFDI4Objects").map((img) => img.getAttribute("src"))).toEqual(["/n4o.png", "/n4o-white.png"])
     expect(screen.getAllByAltText("Logo of LEIZA")).toHaveLength(2)
-    expect(screen.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["https://www.nfdi4objects.net/", "https://www.leiza.de/"])
+    const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href"))
+    expect(hrefs).toEqual(expect.arrayContaining(["https://www.nfdi4objects.net/", "https://www.leiza.de/"]))
   })
 
-  it("footer is empty without publishers (neutral theme)", () => {
-    const { container } = render(<AppFooter publishers={[]} />)
-    expect(container).toBeEmptyDOMElement()
+  it("instance footer: license and holder, authors on their own line, legal links (WP-073)", () => {
+    const { credits } = resolveTheme("nfdi4objects")
+    render(<AppFooter publishers={[]} credits={credits} />)
+    const [license, authors] = screen.getAllByRole("paragraph")
+    expect(license).toHaveTextContent("MIT License | Leibniz-Zentrum für Archäologie (LEIZA) 2026")
+    expect(authors).toHaveTextContent(/^Lasse Mempel-Länger, Kristina Fischer$/)
+    expect(screen.getByRole("link", { name: "Impressum" })).toHaveAttribute("href", "https://www.leiza.de/impressum")
+    expect(screen.getByRole("link", { name: "Datenschutz" })).toHaveAttribute("href", "https://www.leiza.de/datenschutz")
+    expect(screen.getByRole("link", { name: "MIT License" })).toHaveAttribute("rel", "noopener noreferrer")
   })
 
-  it("names the consortium only in the NFDI4Objects theme", () => {
-    const { container, rerender } = render(<ServiceOf current={resolveTheme("nfdi4objects")} />)
-    expect(container).toHaveTextContent("A service of NFDI4Objects")
-    rerender(<ServiceOf current={resolveTheme("neutral")} />)
-    expect(container).toBeEmptyDOMElement()
+  it("neutral footer: license line and source link only, no publishers, authors or legal links", () => {
+    const neutral = resolveTheme("neutral")
+    render(<AppFooter publishers={neutral.publishers} credits={neutral.credits} />)
+    expect(screen.queryByRole("list")).toBeNull()
+    expect(screen.getByText(/MIT License/)).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Source code" })).toBeInTheDocument()
+    expect(screen.queryByText(/Mempel-Länger/)).toBeNull()
+    expect(screen.queryByRole("link", { name: "Impressum" })).toBeNull()
   })
 
   it("app tile shows the app logo with its name", () => {

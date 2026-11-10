@@ -61,9 +61,11 @@ in its service grid (N4O p. 34: white tile, logo centred in a frame, caption bel
 ### Decided in WP-028 (2026-11-10)
 Primary buttons Dunkelblau with white text (small areas), Azurit focus ring; accent/hover Sandton 02; muted text `#6B6157` (the earlier
 `#7A6F63` was 4.1:1 on Sandton hell). Dark mode: near-black, sand text, azurite ring, white logo variants. Tokens: `frontend/src/themes/`.
-Footer uses the **short-claim** N4O logo: the long claim is unreadable at footer height (56 px).
+Footer uses the **short-claim** N4O logo: the long claim is unreadable at footer height (40 px since WP-073).
+LEIZA logo: **red** in light mode, white in dark mode (WP-073 H11; replaces the black variant of WP-028 C4).
 
 ### Installing the brand logos (per instance, not in the repository)
 Originals: `docs/design/source/logos/`. Web copies (112 px high, trimmed) go to `frontend/src/themes/nfdi4objects/brand/`:
-`nfdi4objects.png`, `nfdi4objects-white.png`, `leiza.png`, `leiza-white.png` (`.svg` preferred when available). A missing pair hides
+`nfdi4objects.png`, `nfdi4objects-white.png`, `leiza.png` (from `Leiza_Logo_Deskriptor_CMYK_rot_LEIZA.png`), `leiza-white.png`
+(`.svg` preferred when available). A missing pair hides
 that publisher; the build still works.

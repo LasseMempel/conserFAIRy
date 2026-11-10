@@ -1,13 +1,7 @@
 {
   "app": {
     "name": "conserFAIRy",
-    "tagline": "FAIRification Tool",
     "logoAlt": "conserFAIRy-Logo"
-  },
-  "health": {
-    "checking": "Backend wird geprüft…",
-    "online": "Backend erreichbar",
-    "offline": "Backend nicht erreichbar"
   },
   "language": {
     "label": "Sprache",
@@ -584,8 +578,7 @@
   },
   "branding": {
     "publishers": "Herausgeber",
-    "logoAlt": "Logo von {{name}}",
-    "serviceOf": "Ein Dienst von"
+    "logoAlt": "Logo von {{name}}"
   },
   "technical": {
     "title": "Technische Details",
@@ -658,5 +651,16 @@
       "classes": "Eine Klasse ist eine Art von Ding, die das Datenmodell beschreibt, zum Beispiel eine Person, ein Ereignis oder ein Ort.",
       "properties": "Eine Eigenschaft ist eine Beziehung oder ein Wert, den das Datenmodell zwischen Dingen erlaubt, zum Beispiel „wurde erstellt von“ oder „hat Datum“."
     }
+  },
+  "colorMode": {
+    "label": "Farbmodus",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "System"
+  },
+  "footer": {
+    "imprint": "Impressum",
+    "privacy": "Datenschutz",
+    "source": "Quellcode"
   }
 }

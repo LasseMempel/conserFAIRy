@@ -13,7 +13,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import { ServiceOf } from "@/components/branding"
 import { theme } from "@/themes"
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -25,13 +24,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
               <Link to="/">
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg text-sidebar-primary-foreground">
-                  <img src={theme.appLogo} alt={t("app.logoAlt")} className="size-8" />
-                </div>
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">{t("app.name")}</span>
-                  <span className="truncate text-xs">{t("app.tagline")}</span>
-                </div>
+                <img src={theme.appLogo} alt={t("app.logoAlt")} className="size-10 shrink-0" />
+                <span className="truncate text-lg font-bold">{t("app.name")}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -42,7 +36,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavProjects />
       </SidebarContent>
       <SidebarFooter>
-        <ServiceOf />
         <NavUser />
       </SidebarFooter>
     </Sidebar>

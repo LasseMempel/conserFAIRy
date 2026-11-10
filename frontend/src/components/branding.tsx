@@ -22,20 +22,6 @@ export function PublisherLogos({ publishers = buildTheme.publishers, className }
   )
 }
 
-/** "A service of NFDI4Objects" under the navigation; nothing in themes without a consortium. */
-export function ServiceOf({ current = buildTheme }: { current?: Theme }) {
-  const { t } = useTranslation()
-  if (!current.serviceOf) return null
-  return (
-    <p className="px-2 text-xs text-sidebar-foreground">
-      {t("branding.serviceOf")}{" "}
-      <a href={current.serviceOf.url} target="_blank" rel="noopener noreferrer" className="font-bold underline-offset-2 hover:underline">
-        {current.serviceOf.name}
-      </a>
-    </p>
-  )
-}
-
 /** The app logo as a white tile with its caption (the NFDI4Objects service tile, style guide p. 34). */
 export function AppTile({ current = buildTheme }: { current?: Theme }) {
   const { t } = useTranslation()
