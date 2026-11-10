@@ -1,20 +1,21 @@
 import type { ReactElement } from "react"
 import { render } from "@testing-library/react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { MemoryRouter } from "react-router-dom"
+import { createMemoryRouter, RouterProvider } from "react-router-dom"
 import { ThemeProvider } from "@/components/theme-provider"
 import { TooltipProvider } from "@/components/ui/tooltip"
 
-/** Render a component with the app's providers (query client, router, theme, tooltips). */
-export function renderWithProviders(ui: ReactElement, { route = "/" }: { route?: string } = {}) {
+/** Render a component with the app's providers (query client, data router as in main.tsx, theme, tooltips). `history`: earlier
+ * entries, so tests can go back (`router.navigate(-1)`). */
+export function renderWithProviders(ui: ReactElement, { route = "/", history = [] }: { route?: string; history?: string[] } = {}) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  return render(
+  const router = createMemoryRouter([{ path: "*", element: <TooltipProvider>{ui}</TooltipProvider> }], { initialEntries: [...history, route] })
+  const result = render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[route]}>
-        <ThemeProvider>
-          <TooltipProvider>{ui}</TooltipProvider>
-        </ThemeProvider>
-      </MemoryRouter>
+      <ThemeProvider>
+        <RouterProvider router={router} />
+      </ThemeProvider>
     </QueryClientProvider>
   )
+  return { ...result, router }
 }

@@ -5,6 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-024 follow-up: unsaved changes and record keys (2026-11-10)
+- Leaving a record with unsaved changes asks first on every navigation, including browser back/forward (data router + `useBlocker`).
+- Unsaved form data is kept as a draft in the browser and offered again when the record is reopened; saving or deleting removes it.
+- Repeated entries keep stable keys; record keys of same-named properties from different namespaces are `name~2` instead of the full IRI.
+
 ### WP-025: Record export and SHACL report (2026-11-10)
 - RDF export (Turtle, JSON-LD) of one record, all records of a documentation project, and of a release exactly as released; download
   links on the record page, the record list and the releases tab. The export names the profile release it conforms to.

@@ -97,8 +97,18 @@ D6 no `ResourceLink` rows for records yet. D7 explicit save, optimistic lock, cl
   `react-hook-form` and `ajv-formats` were removed from `package.json`; shadcn `select` (WP-045) and `checkbox` added (both in `radix-ui`).
 - `updated_at` is compared at millisecond precision: the API serializes datetimes with milliseconds, so a full-precision compare
   would reject every browser save.
-- Unsaved-changes prompt: tab close/reload and in-app links; browser back/forward is not intercepted (no data router).
+- Unsaved-changes prompt: see the follow-up below (the first version missed browser back/forward).
 - Identifier suggestions scan the project's records in Python and rank with pg_trgm; fine for MVP sizes, an index can come with WP-048.
+
+## Follow-up (2026-11-10, decided by the human after the batch)
+- **Leave dialog:** the app runs on a data router (`createBrowserRouter`, `main.tsx`; `App` keeps its `<Routes>` under one catch-all
+  route), so `useBlocker` intercepts every in-app navigation incl. browser back/forward and shows "Leave without saving?"
+  (`hooks/use-unsaved-changes-guard.ts`, `components/unsaved-changes-guard.tsx`); tab close/reload keep `beforeunload`.
+- **Browser draft:** unsaved form data is kept in `localStorage` per record (`lib/record-drafts.ts`, `hooks/use-record-draft.ts`) and offered
+  ("Restore" / "Discard") when the record is opened again; saving or deleting clears it. Nothing is sent to the server (no autosave).
+- **Stable keys** for repeated entries (`record-form/use-item-keys.ts`), so removing a middle entry does not move widget state.
+- **Record keys:** two sibling properties with the same local name get `name~2`, `name~3` instead of the full IRI, so keys never contain
+  `.` or `/` (domain model § Resource data format). react-hook-form stays out (decided: own state; revisit only if typing in a full KuR form lags).
 
 ## Human steps
 None.

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react"
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
   createRecord, getRecord, listProjects, listRecords, listReleases, listSources, pinProfile, recordSchema, recordShacl, recordsShacl,
@@ -164,6 +164,48 @@ describe("Exports and SHACL report (WP-025)", () => {
     renderWithProviders(<ReleaseList slug="doc" kind="documentation" />)
     expect(await screen.findByRole("link", { name: "Turtle" })).toHaveAttribute("href", "/api/projects/doc/releases/1/export?format=ttl")
     expect(screen.getByRole("link", { name: "Download (JSON)" })).toBeInTheDocument()
+  })
+})
+
+describe("Unsaved changes (WP-024 follow-up)", () => {
+  const url = `/p/doc/records/${ID}`
+  const draftKey = `conserfairy.record-draft.doc.${ID}`
+
+  it("asks before leaving, also on browser back; staying keeps the input", async () => {
+    vi.mocked(getRecord).mockResolvedValue({ data: record() } as never)
+    const { router } = renderWithProviders(<RecordEditor project={doc()} recordId={ID} />, { route: url, history: ["/p/doc/records"] })
+    fireEvent.change(await screen.findByLabelText("Name"), { target: { value: "unsaved" } })
+    await act(() => router.navigate(-1))
+    const dialog = await screen.findByRole("alertdialog", { name: "Leave without saving?" })
+    fireEvent.click(within(dialog).getByRole("button", { name: "Stay" }))
+    expect(router.state.location.pathname).toBe(url)
+    expect(screen.getByLabelText("Name")).toHaveValue("unsaved")
+    await act(() => router.navigate("/p/doc/records"))
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Leave" }))
+    await waitFor(() => expect(router.state.location.pathname).toBe("/p/doc/records"))
+  })
+
+  it("keeps a browser draft and offers it when the record is opened again", async () => {
+    vi.mocked(getRecord).mockResolvedValue({ data: record() } as never)
+    const first = renderWithProviders(<RecordEditor project={doc()} recordId={ID} />, { route: url })
+    fireEvent.change(await screen.findByLabelText("Name"), { target: { value: "draft text" } })
+    await waitFor(() => expect(JSON.parse(window.localStorage.getItem(draftKey) ?? "null")?.data).toEqual({ name: "draft text" }))
+    first.unmount()
+    renderWithProviders(<RecordEditor project={doc()} recordId={ID} />, { route: url })
+    expect(await screen.findByText(/Unsaved changes from .* were found in this browser/)).toBeInTheDocument()
+    expect(screen.getByLabelText("Name")).toHaveValue("A")
+    fireEvent.click(screen.getByRole("button", { name: "Restore" }))
+    expect(screen.getByLabelText("Name")).toHaveValue("draft text")
+  })
+
+  it("saving removes the draft", async () => {
+    window.localStorage.setItem(draftKey, JSON.stringify({ data: { name: "old draft" }, savedAt: "2026-11-10T09:00:00Z" }))
+    vi.mocked(getRecord).mockResolvedValue({ data: record() } as never)
+    vi.mocked(updateRecord).mockResolvedValue({ data: record({ data: { name: "old draft" }, updated_at: "t2" }) } as never)
+    renderWithProviders(<RecordEditor project={doc()} recordId={ID} />, { route: url })
+    fireEvent.click(await screen.findByRole("button", { name: "Restore" }))
+    fireEvent.click(screen.getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(window.localStorage.getItem(draftKey)).toBeNull())
   })
 })
 

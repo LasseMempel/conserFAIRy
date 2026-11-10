@@ -48,6 +48,7 @@ Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with nat
 | 024 | Documentation project: pin profile, record list (with issue badges) and generated form with obligation filter, reference identifiers with suggestions, three-way merge on conflicts; save with warnings (ADR-0017) | strong | 012, 017, 019, 023, 046 |
 | 025 | Record export (Turtle/JSON-LD, CRM appellation rule), pyshacl report against the profile's shapes; download of releases | strong | 017, 024 |
 | 026 | MVP demo: scripted end-to-end run with the three seeds (`make demo`), install docs (incl. site admins via `createsuperuser`, Q4), e2e suite completed (3–5 flows, CI only) | cheap | 021, 022, 025 |
+| 057 | Test workflow: e2e against its own throw-away database (created and migrated per run, never the dev database), `make e2e` and CI unchanged otherwise (human, 2026-11-10: next batch) | cheap | 020 |
 | 029 | Documentation package: one upload (zip or TriG) with vocabularies, ontology and profile in one transaction; the seeds as quick-start package `seed_package` (Q35) | strong+review | 016 |
 | 028 | Instance theme: corporate design as a CSS-variable theme (colors, fonts, radius, logo) on top of the shadcn tokens in `src/index.css`; configurable per instance, neutral default for other installations (open source); tokens for this instance in `docs/design/README.md` | cheap | 020 |
 
@@ -95,11 +96,11 @@ Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with nat
 | 067 | BACKLOG: remote ontology source adapter (TS4NFDI / OLS) | strong | 015, 018 |
 | 068 | BACKLOG: `dcat:Dataset` export (after Q15) | cheap | 040 |
 | 047 | BACKLOG: RDF view and download for every resource kind and release (SKOS, OWL, SHACL, records) under one naming scheme, and a package export (vocabularies + ontology + profile + records, counterpart of WP-029); LOD export model (Q42) | strong | 025, 036 |
-| 049 | BACKLOG: change history and revert: undo recent changes to concepts, ontology elements and records (incl. tree moves), list who changed what; needs an ADR next to ADR-0004 (Q44) | strong+review | 011, 024 |
+| 049 | BACKLOG: change history and undo of a user's own recent changes to concepts, ontology elements and records (incl. tree moves); needs an ADR next to ADR-0004 (Q44) | strong+review | 011, 024 |
 | 048 | BACKLOG: entity records and PIDs for local IDs: referenced things (objects, interventions, samples, events) become records with their own page and a minted URI in the conserFAIRy namespace; `{identifier}` values can be promoted to such records (legacy ID kept as `crm:P1_is_identified_by`); public projects make them readable and resolvable (Q41) | strong+review | 024, 038 |
 
 ## Phase 6 — Hardening (to end 2027)
-Docs, accessibility, import tutorial, e2e against its own throw-away database (today: the dev database), legal pages, performance with a large vocabulary, backup/restore drill, security review, Oxigraph read model.
+Docs, accessibility, import tutorial, legal pages, performance with a large vocabulary, backup/restore drill, security review, Oxigraph read model.
 
 ## Backlog
 Polyhierarchy, import column-mapping wizard, NER from text, SkoHub export, more tree visualizations, ORCID profile data,

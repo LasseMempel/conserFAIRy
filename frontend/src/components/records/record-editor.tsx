@@ -17,8 +17,10 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import { UnsavedChangesDialog } from "@/components/unsaved-changes-guard"
 import { staleCurrent, useRecord, useRecordMutations, useRecordSchemas, type RecordSchemas } from "@/hooks/use-records"
-import { useUnsavedChanges } from "@/hooks/use-unsaved-changes"
+import { useRecordDraft } from "@/hooks/use-record-draft"
+import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard"
 import { toProblem } from "@/lib/api-errors"
 import { recordExportUrl } from "@/lib/export-urls"
 import { mergeRecords, resolveConflicts, type MergeResult } from "@/lib/record-merge"
@@ -27,7 +29,7 @@ import { canEdit } from "@/lib/roles"
 
 type Base = { data: JsonObject; updatedAt: string | null; issues: RecordOut["issues"] }
 
-function DeleteRecordButton({ slug, id }: { slug: string; id: string }) {
+function DeleteRecordButton({ slug, id, onDeleted }: { slug: string; id: string; onDeleted: () => void }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { remove } = useRecordMutations(slug)
@@ -44,7 +46,7 @@ function DeleteRecordButton({ slug, id }: { slug: string; id: string }) {
           <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
           <AlertDialogAction variant="destructive" disabled={remove.isPending} onClick={(event) => {
             event.preventDefault()
-            remove.mutate(id, { onSuccess: () => navigate(`/p/${slug}/records`) })
+            remove.mutate(id, { onSuccess: () => { onDeleted(); navigate(`/p/${slug}/records`) } })
           }}>{t("records.deleteConfirm")}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -54,7 +56,7 @@ function DeleteRecordButton({ slug, id }: { slug: string; id: string }) {
 
 /** The form state of one record: explicit save, optimistic lock with a three-way merge on 409 (WP-024 D7). */
 function EditorBody({ project, schemas, record }: { project: ProjectDetailOut; schemas: RecordSchemas; record: RecordOut | null }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const editable = canEdit(project)
   const [base, setBase] = useState<Base>({ data: record?.data ?? {}, updatedAt: record?.updated_at ?? null, issues: record?.issues ?? [] })
@@ -64,8 +66,10 @@ function EditorBody({ project, schemas, record }: { project: ProjectDetailOut; s
   const findings = useRecordFindings(schemas.structure, schemas.conformance, raw)
   const { create, update } = useRecordMutations(project.slug)
   const dirty = JSON.stringify(findings.data) !== JSON.stringify(base.data)
-  useUnsavedChanges(editable && dirty, t("records.unsaved"))
+  const guard = useUnsavedChangesGuard(editable && dirty)
+  const draft = useRecordDraft(project.slug, record?.id, record?.data, findings.data, dirty, editable)
   const saved = (result: RecordOut) => {
+    draft.clear()
     setBase({ data: result.data, updatedAt: result.updated_at, issues: result.issues })
     setRaw(result.data)
     setNotice("saved")
@@ -86,7 +90,13 @@ function EditorBody({ project, schemas, record }: { project: ProjectDetailOut; s
   }
   const save = () => {
     setNotice(null)
-    if (!record) create.mutate(findings.data, { onSuccess: (r) => { saved(r); navigate(`/p/${project.slug}/records/${r.id}`, { replace: true }) } })
+    if (!record) {
+      create.mutate(findings.data, { onSuccess: (r) => {
+        saved(r)
+        guard.allow()
+        navigate(`/p/${project.slug}/records/${r.id}`, { replace: true })
+      } })
+    }
     else update.mutate({ id: record.id, data: findings.data, updatedAt: base.updatedAt! }, { onSuccess: saved, onError: stale })
   }
   const error = create.error ?? (update.error && !staleCurrent(update.error) ? update.error : null)
@@ -97,7 +107,7 @@ function EditorBody({ project, schemas, record }: { project: ProjectDetailOut; s
         <h2 className="text-lg font-semibold">{record ? recordTitle(record, t) : t("records.newTitle")}</h2>
         <IssueBadges issues={base.issues} />
         <div className="ml-auto flex gap-2">
-          {editable && record && <DeleteRecordButton slug={project.slug} id={record.id} />}
+          {editable && record && <DeleteRecordButton slug={project.slug} id={record.id} onDeleted={() => { draft.clear(); guard.allow() }} />}
           {editable && (
             <Button type="button" onClick={save} disabled={blocked || create.isPending || update.isPending || (Boolean(record) && !dirty)}>
               {t("records.save")}
@@ -106,6 +116,15 @@ function EditorBody({ project, schemas, record }: { project: ProjectDetailOut; s
         </div>
       </div>
       {record && <RdfDownloads url={(format) => recordExportUrl(project.slug, record.id, format)} />}
+      {draft.offer && (
+        <Alert>
+          <AlertDescription className="flex flex-wrap items-center gap-3">
+            <span>{t("records.draft.found", { time: new Date(draft.offer.savedAt).toLocaleString(i18n.language) })}</span>
+            <Button type="button" size="sm" onClick={() => setRaw(draft.take())}>{t("records.draft.restore")}</Button>
+            <Button type="button" size="sm" variant="ghost" onClick={draft.discard}>{t("records.draft.discard")}</Button>
+          </AlertDescription>
+        </Alert>
+      )}
       {!editable && <p className="text-sm text-muted-foreground">{t("records.readOnly")}</p>}
       {blocked && editable && <p role="alert" className="text-sm text-destructive">{t("records.structureErrors")}</p>}
       {notice && <Alert><AlertDescription role="status">{t(notice === "saved" ? "records.saved" : "records.merged")}</AlertDescription></Alert>}
@@ -113,6 +132,7 @@ function EditorBody({ project, schemas, record }: { project: ProjectDetailOut; s
       <RecordForm slug={project.slug} structure={schemas.structure} ui={schemas.ui} data={raw} onChange={(next) => { setRaw(next); setNotice(null) }}
         errors={findings.errors} missing={findings.missing} issues={dirty ? [] : base.issues} readOnly={!editable} />
       {record && <ShaclReport slug={project.slug} recordId={record.id} schemas={schemas} />}
+      <UnsavedChangesDialog blocker={guard.blocker} />
       {conflict && (
         <MergeDialog conflicts={conflict.result.conflicts} structure={schemas.structure} ui={schemas.ui}
           onResolve={(theirs) => accept(resolveConflicts(conflict.result, theirs), conflict.theirs)} />

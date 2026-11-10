@@ -74,6 +74,8 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
 
 ## Frontend (`frontend/`)
 - React 19, Vite 8, TypeScript 6, shadcn/ui, Tailwind v4, React Router 7, TanStack Query 5.
+- Router: data router (`createBrowserRouter` in `main.tsx`, one catch-all route; `App.tsx` keeps the `<Routes>` tree); tests use
+  `createMemoryRouter` (`src/test/render.tsx`, optional `history`).
 - Routes (`App.tsx`): `/` project list (kind filter `?kind=`, create/import buttons for logged-in users), `/setup` three-file setup,
   `/p/:slug` project page (`layouts/ProjectLayout.tsx`: header with URI and owner-only delete, tab routes from
   `components/project/project-tabs.ts`: overview with import report (documentation: pinned profile + pin dialog), releases with JSON
@@ -109,7 +111,8 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
   groups as navigation, drill-down beyond level 3) over its own state (path arrays; record keys may contain `.`/`/`); ajv 2020 without
   format checks (`validation.ts`); obligation filter (mandatory + conditional by default, `localStorage`). `components/records/` (list
   with issue badges/filter, editor with explicit save and three-way merge on 409 via `lib/record-merge.ts`, merge dialog, pin dialog);
-  `hooks/use-records.ts`, `hooks/use-unsaved-changes.ts` (beforeunload + in-app links; BrowserRouter has no blocker). Spike removed.
+  `hooks/use-records.ts`; leave dialog for unsaved changes on every navigation incl. back/forward (`hooks/use-unsaved-changes-guard.ts`,
+  `useBlocker`), browser drafts with restore (`hooks/use-record-draft.ts`, `lib/record-drafts.ts`), stable keys for repeated entries. Spike removed.
   WP-025: Turtle/JSON-LD download links (`lib/export-urls.ts`, `records/rdf-downloads.tsx`) on record page, list and documentation releases;
   `records/shacl-report.tsx` (on demand, per record with jump to the field, or per project with record links).
 

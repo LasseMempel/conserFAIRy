@@ -2,7 +2,8 @@
 
 Used by the schema builder, the record validator and the SHACL writer, so form, validation and export cannot drift.
 Record keys (domain model § Resource data format): the local name of the step property, `^` before it for an inverse step, and
-`@` + the local name of the class when several sibling steps share the property (qualified steps).
+`@` + the local name of the class when several sibling steps share the property (qualified steps); a local name that two sibling
+properties share (different namespaces) gets `~2`, `~3`, … in field order.
 """
 from collections import Counter
 from dataclasses import dataclass, field
@@ -65,8 +66,10 @@ class ProfileTree:
             key = ("^" if step.get("inverse") else "") + local_name(step["property"])
             if child.qualified:
                 key += "@" + local_name(step.get("class") or "value")
-            if key in used:  # same local name from different namespaces: fall back to the full IRI
-                key = ("^" if step.get("inverse") else "") + step["property"] + ("@" + step["class"] if step.get("class") else "")
+            base, n = key, 1
+            while key in used:  # same local name from different namespaces: number it (`name~2`); keys never contain `.` or `/`
+                n += 1
+                key = f"{base}~{n}"
             used.add(key)
             child.key = key
             self._assign_keys(child)

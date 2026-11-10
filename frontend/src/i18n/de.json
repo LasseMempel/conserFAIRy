@@ -420,7 +420,6 @@
     "deleteDescription": "Das kann nicht rückgängig gemacht werden. Datensätze in einer Version können nicht gelöscht werden.",
     "deleteConfirm": "Löschen",
     "structureErrors": "Vor dem Speichern die markierten Felder korrigieren.",
-    "unsaved": "Es gibt ungespeicherte Änderungen. Seite trotzdem verlassen?",
     "merged": "Jemand anderes hat diesen Datensatz inzwischen gespeichert. Die Änderungen wurden mit Ihren zusammengeführt – bitte prüfen und erneut speichern.",
     "conflictTitle": "Widersprüchliche Änderungen",
     "conflictDescription": "Sie und jemand anderes haben diese Felder geändert. Wählen Sie, welcher Wert bleibt, dann prüfen und speichern.",
@@ -430,7 +429,12 @@
     "applyChoice": "Übernehmen",
     "readOnly": "Sie können diesen Datensatz lesen, aber nicht bearbeiten.",
     "backToList": "Alle Datensätze",
-    "notFound": "Datensatz nicht gefunden."
+    "notFound": "Datensatz nicht gefunden.",
+    "draft": {
+      "found": "In diesem Browser wurden ungespeicherte Änderungen vom {{time}} gefunden.",
+      "restore": "Wiederherstellen",
+      "discard": "Verwerfen"
+    }
   },
   "pin": {
     "pinned": "Profil",
@@ -472,5 +476,11 @@
       "warning": "Warnung",
       "info": "Hinweis"
     }
+  },
+  "unsaved": {
+    "title": "Ohne Speichern verlassen?",
+    "description": "Ihre Änderungen an diesem Datensatz sind nicht gespeichert. Ein Entwurf bleibt in diesem Browser und wird beim nächsten Öffnen angeboten.",
+    "stay": "Bleiben",
+    "leave": "Verlassen"
   }
 }

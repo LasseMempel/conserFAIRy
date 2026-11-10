@@ -56,7 +56,7 @@ and for records the class IRI of the profile's root or reference class (for exam
 - Concept values in records: `{"uri": "…", "label": {"de": "…"}, "unverified": false}` for any source (ADR-0008), or free text `{"text": "…", "lang": "de"}` (ADR-0021).
 - Inline nested parts of a record: nested JSON objects inside the parent's `data`; they are not Resources. Record keys follow the profile's path
   steps: the local name of the step property, `^` before it for an inverse step, `@` + the local name of the class when sibling steps share
-  the property (`P70_documents@Objekt`); repeating steps hold arrays (`core/services/profile_tree.py`, WP-017).
+  the property (`P70_documents@Objekt`), `~2`, `~3`, … when two sibling properties share a local name (keys never contain `.` or `/`); repeating steps hold arrays (`core/services/profile_tree.py`, WP-017).
 - Derived properties are never stored: `narrower`, `inScheme` (every concept), `topConceptOf`/`hasTopConcept` (concepts without `broader`), `notation` (= local_id), URI, `rdf:type` (ADR-0011).
 - **Validation:** built-in types (SKOS, OWL) and the concept scheme data of a vocabulary project by their Pydantic model in `core/schemas/` (ADR-0016); records by the two JSON Schemas generated from the
   pinned profile: structure errors reject the write, conformance problems are stored in `issues` (ADR-0017).

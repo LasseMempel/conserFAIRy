@@ -4,6 +4,7 @@ import { FieldShell } from "@/components/record-form/field-shell"
 import { useFormState } from "@/components/record-form/form-context"
 import { ReferenceField } from "@/components/record-form/reference-field"
 import { ScalarField } from "@/components/record-form/scalar-field"
+import { useItemKeys } from "@/components/record-form/use-item-keys"
 import {
   childUi, children, getAt, langText, pointer, refKind, type Json, type Path, type Schema, type Ui,
 } from "@/components/record-form/schema"
@@ -99,16 +100,20 @@ function RepeatNode({ path, schema, ui, depth }: NodeProps) {
   const { data, set, readOnly } = useFormState()
   const id = useId()
   const items = (getAt(data, path) as Json[] | undefined) ?? []
+  const { keys, removed } = useItemKeys(items.length)
   const itemSchema = schema.items ?? {}
   const itemUi: Ui = { ...(ui.items ?? {}), ...pick(ui) }
   const objectItems = itemSchema.type === "object"
   const add = () => set(path, [...items, objectItems ? {} : undefined])
-  const remove = (index: number) => set(path, items.filter((_, i) => i !== index))
+  const remove = (index: number) => {
+    removed(index)
+    set(path, items.filter((_, i) => i !== index))
+  }
   const body = (
     <div className="grid gap-3">
       {items.map((_, index) => (
-        <div key={index} className="grid gap-2 rounded-md border border-dashed p-3">
-          <ItemNode path={[...path, index]} schema={itemSchema} ui={itemUi} depth={depth} id={`${id}-${index}`} />
+        <div key={keys[index]} className="grid gap-2 rounded-md border border-dashed p-3">
+          <ItemNode path={[...path, index]} schema={itemSchema} ui={itemUi} depth={depth} id={`${id}-${keys[index]}`} />
           {!readOnly && <Button type="button" variant="ghost" size="sm" className="justify-self-end" onClick={() => remove(index)}>{t("recordForm.remove")}</Button>}
         </div>
       ))}

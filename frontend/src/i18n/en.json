@@ -420,7 +420,6 @@
     "deleteDescription": "This cannot be undone. Records contained in a release cannot be deleted.",
     "deleteConfirm": "Delete",
     "structureErrors": "Fix the marked fields before saving.",
-    "unsaved": "You have unsaved changes. Leave this page anyway?",
     "merged": "Someone else saved this record in the meantime. Their changes were merged with yours — review and save again.",
     "conflictTitle": "Conflicting changes",
     "conflictDescription": "You and someone else changed these fields. Choose which value to keep, then review and save.",
@@ -430,7 +429,12 @@
     "applyChoice": "Apply",
     "readOnly": "You can read this record but not edit it.",
     "backToList": "All records",
-    "notFound": "Record not found."
+    "notFound": "Record not found.",
+    "draft": {
+      "found": "Unsaved changes from {{time}} were found in this browser.",
+      "restore": "Restore",
+      "discard": "Discard"
+    }
   },
   "pin": {
     "pinned": "Profile",
@@ -472,5 +476,11 @@
       "warning": "Warning",
       "info": "Info"
     }
+  },
+  "unsaved": {
+    "title": "Leave without saving?",
+    "description": "Your changes to this record are not saved. A draft stays in this browser and is offered when you open the record again.",
+    "stay": "Stay",
+    "leave": "Leave"
   }
 }
