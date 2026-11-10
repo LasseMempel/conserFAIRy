@@ -1,0 +1,85 @@
+# WP-072: Same URIs in several projects: warn on import, resolve links safely
+
+Status: draft
+
+Tier: strong+review   ·   Depends on: WP-014, WP-015, WP-016, WP-027   ·   Size: M (one commit series)
+
+## Goal
+Importing or creating a project whose project URI, namespace or kept element URIs are already used by another readable project
+shows a warning, never an automatic refusal: holding a URI says nothing about authorship, anyone can type `https://example.org/`.
+Links and form bindings that point to such a URI resolve predictably, and a private project can no longer break other projects' links
+by holding the same URIs.
+
+## Read first
+`docs/domain-model.md` § Identifiers and the `Project`, `Resource`, `ResourceLink`, `VocabularySource` rows; `docs/adr/0020-*.md`
+(modes, kept URIs); `docs/open-questions.md` Q51; `backend/core/services/importers/base.py` (`run`, dry run, report);
+`backend/core/services/links.py` (`resolve_uri`); `backend/core/services/sources/service.py` (`by_scheme`);
+`backend/core/management/seed.py`; `core/permissions.py` (readable projects).
+
+## Found while preparing
+- Seed commands are idempotent per slug only. The WP-014/015/016 checks seeded the dev DB under `conservationthesaurus`, `kur`,
+  `kur-standard`; `make demo` then loaded the same files under `conservation-thesaurus`, `kur-data-model`, `kur-form`: two copies each.
+- `LinkService.resolve_uri` resolves a cross-project URI only when exactly one project in the whole DB holds it, **regardless of
+  visibility**. Two copies → the link silently becomes an external URI; a private copy breaks public projects' links (and a single
+  private match makes a public resource link to a private one).
+- `VocabularySourceService.by_scheme` picks the oldest usable internal source with that scheme URI; with copies the choice is silent.
+- `reused` ontologies keep element URIs on purpose (ADR-0020), so overlapping element URIs are expected there.
+- Versions of a work are releases of one project (ADR-0004), not separate projects; "import a newer edition into an existing frozen
+  project" does not exist yet (out of scope, see below).
+
+## Decisions (human, to confirm)
+- **D1** No automatic refusal; a warning only (human, 2026-11-10).
+- **D2** Which projects the check sees. Recommendation: only projects the importing user can read (public + memberships). Checking
+  private projects of others would be an existence oracle for their URIs.
+- **D3** What is compared. Recommendation: `Project.uri` (kept scheme/ontology URI), the stored namespace, and kept element URIs
+  (`local_id` = full URI). Warning lists the readable projects (title, slug, link) and the number of overlapping element URIs.
+  For `reused` ontologies element overlap with the source is expected and not warned; project URI/namespace still are.
+- **D4** Where the warning appears. Recommendation: in the import report (`warnings`, already shown in the dry-run step before the
+  user confirms) and in project create/settings when an own namespace is entered (namespace overlap means minted URIs can collide).
+  Plain words on the tier-1 import screen (ADR-0023), URIs only in `TechnicalDetails`.
+- **D5** Link resolution order in `resolve_uri`. Recommendation: (1) same project; (2) projects the source project is connected to:
+  `imports` (ontologies), the pinned profile's binding sources (documentation), the profile's bound vocabularies; (3) a single match
+  among **public** projects. Anything else stays an unresolved `{uri}` link (data unchanged, only `ResourceLink.target` is empty).
+  Private projects never become targets of another project unless connected in (2) by someone who can read them.
+- **D6** `by_scheme` with several usable sources for one scheme URI. Recommendation: keep "internal first, oldest", but the profile
+  editor stores the chosen `source` explicitly on the binding whenever more than one source matches, so the choice is visible and stable.
+- **D7** Seeds. Recommendation: a seed command also skips ("exists; nothing to do") when an **ownerless** project (a seed) already has the
+  same `Project.uri`; user projects with that URI do not stop a seed (squatting).
+- **D8** Existing duplicates (dev DBs). Recommendation: no data migration; a read-only `manage.py report_duplicate_uris` is not needed
+  for the MVP. Clean dev DBs by hand or with `make db-reset && make demo`.
+
+## Tasks
+1. `ProjectService` (or a small `UriOverlapService` next to it): `overlaps(user, uri, namespace, element_uris)` → readable projects with
+   the overlap kind and count (D2, D3). Single query per kind, no per-resource loop.
+2. Importers (`base.py` `run`, all three kinds): add the overlaps to `report["warnings"]` before the dry-run exit; import proceeds (D1).
+3. Project create/update with an own namespace: return the overlap as a non-blocking warning in the response (D4).
+4. `LinkService.resolve_uri`: resolution order of D5; connected projects come from the existing relations, no new fields.
+5. `by_scheme` / profile editor binding save: store `source` explicitly when ambiguous (D6).
+6. `SeedCommand.handle`: URI check of D7 before the slug check.
+7. Frontend: show the warnings in the import dialog's report step and the project form (i18n de + en, glossary wording).
+8. `docs/STATUS.md`, `CHANGELOG.md`; `docs/domain-model.md` § Identifiers: one line "URIs are not unique across projects; resolution
+   order: …" (no new entity or field).
+
+## Acceptance criteria
+- Importing `conservationthesaurus.ttl` frozen twice under different slugs succeeds and the dry run reports the first project.
+- A user who cannot read project A gets no warning about A's URIs.
+- With a public frozen thesaurus and a private copy owned by someone else, a public documentation project's concept link resolves
+  to the public thesaurus.
+- With two public copies and no connection, the link stays unresolved; with the pinned profile bound to one copy, it resolves to that copy.
+- `make demo` on a DB that holds the seeds under other slugs loads nothing new.
+
+## Tests required
+Service tests for overlaps (readable/unreadable, each overlap kind, reused exception), `resolve_uri` order (each step and the private
+case), seed skip; API tests for import and project create carrying warnings (allowed and denied: the overlap of an unreadable project is
+not reported); vitest for the warning in the import report step.
+
+## Out of scope
+Refusing imports; marking a project as "canonical" (would need a new field: open question first); importing a newer edition into an
+existing frozen project as a new release (own package, see Q51); cleaning existing databases.
+
+## Review focus
+No existence leak of private projects through warnings, error messages or link targets; `resolve_uri` never links into a project the
+writer could not read; query count of the overlap check on large imports (1000+ concepts).
+
+## Human steps
+Confirm D2–D8.
