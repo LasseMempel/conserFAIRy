@@ -40,6 +40,11 @@ and defaults change); `docs/design/README.md`; `frontend/src/i18n/en.json` + `de
 2. Publish one sketch page (artifact) with before/after per area of the inventory: screenshots of today (from the running app) and a
    low-fidelity mock of the change, each with the affected strings. **Stop** and ask the human to approve or adjust; record the answers here.
 
+**Phase 1 state (2026-11-10):** glossary `docs/design/ui-glossary.md` (proposal); sketch page with areas S1–S13
+(https://claude.ai/artifact/Vr99m8e5cf6tg53vzTYyHu, screenshots from the e2e database with the seeds). Found beyond the inventory: "new"
+origin badge and slug column on every list/header, the import license warning cites "ADR-0020", the frozen profile overview shows an
+instance namespace, the SHACL table shows raw IRIs and 8-character record ids. **Waiting for the human's answers per area.**
+
 **Phase 2 — implementation (after approval):**
 3. Generalise `TechnicalDetails` into `components/technical-details.tsx` (list of label/value rows, copy buttons for addresses); use it in
    the designer, overview, import report, resource detail, completeness check.
