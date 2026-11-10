@@ -1,6 +1,6 @@
 # WP-026: MVP demo, install docs and the e2e suite
 
-Status: draft
+Status: ready
 
 Tier: strong   ·   Depends on: WP-021, WP-022, WP-025, WP-071   ·   Size: L (one commit series)
 
@@ -81,7 +81,7 @@ Production hosting and production ORCID (Q3), legal pages (Q6), new features, a 
 
 ## Decisions
 **Answered (human, 2026-11-10):** F1 the seeds **and** a filled example (§ Example); F3 as proposed; F4 both flows; F5 English docs (the
-app stays international, German for the national community); F6 yes. Open: F2 (explained to the human), G1.
+app stays international, German for the national community); F6 yes. F2 mount `fixtures/` read-only; G1 English (human, 2026-11-10).
 - **F2 Seeds in the Docker stack:** the backend container is built from `backend/` only and cannot see `fixtures/`; mount `fixtures/`
   read-only into it (one line in `docker-compose.yml`, image unchanged). *Recommended.* Alternative: build the image from the repository
   root and copy the files in.
