@@ -1,7 +1,7 @@
 # AGENTS.md — conserFAIRy
 
 Web app for creating, validating and sharing SKOS vocabularies and ontologies, and for documenting
-conservation work with schema-driven forms (FAIR data, LOD export). Monorepo: `backend/` (Django),
+conservation work with shacl-shape driven forms (FAIR data, LOD export). Monorepo: `backend/` (Django),
 `frontend/` (React SPA), `docs/` (specs), `fixtures/seeds/` (real seed data, never edit).
 
 ## Read first — and only this
