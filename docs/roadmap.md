@@ -42,12 +42,14 @@ Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with nat
 |---|---|---|---|
 | 020 | App shell: project list/create, project page with tabs, upload dialogs and three-file setup (SKOS + OWL + SHACL) with import reports; Playwright set up with the first e2e flow (upload) | strong+review | 004, 010, 014, 015, 016 |
 | 021 | Read-only browsers: vocabulary table + lazy tree, concept scheme panel, ontology class tree + property list, element detail panel | cheap | 020, 018 |
-| 022 | Profile editor (field table: obligation, repeatable, order, group, widget, binding), release profile | strong | 017, 018, 020 |
+| 022 | Profile editor (field table: obligation, repeatable, order, group, widget, binding), release profile, derive copy | strong | 017, 018, 020, 069 |
 | 023 | `VocabularyPicker`: search, lazy tree, path, branch restriction, manual URI entry, free text | strong | 018, 019, 020 |
 | 046 | KuR seed with four obligation levels from the original metadata scheme (`fixtures/build/scheme.ttl`) | cheap | 016 |
 | 024 | Documentation project: pin profile, record list (with issue badges) and generated form with obligation filter, reference identifiers with suggestions, three-way merge on conflicts; save with warnings (ADR-0017) | strong | 012, 017, 019, 023, 046 |
 | 025 | Record export (Turtle/JSON-LD, CRM appellation rule), pyshacl report against the profile's shapes; download of releases | strong | 017, 024 |
+| 069 | Input types from the profile: date picker, yes/no (`xsd:boolean` + `dash:BooleanSelectEditor`), option lists with labels (`sh:in`), radio groups; KuR seed from the `type` column of `fixtures/build/conceptsData.csv` (Q46) | strong+review | 024, 046 |
 | 026 | MVP demo: scripted end-to-end run with the three seeds (`make demo`), install docs (incl. site admins via `createsuperuser`, Q4), e2e suite completed (3–5 flows, CI only) | cheap | 021, 022, 025 |
+| 070 | Record IRI input checks: bad concept/reference IRIs are structure errors, `uri` fields warn; pg_trgm SQL status (Q45) | strong+review | 024, 025 |
 | 057 | Test workflow: e2e against its own throw-away database (created and migrated per run, never the dev database), `make e2e` and CI unchanged otherwise (human, 2026-11-10: next batch) | cheap | 020 |
 | 029 | Documentation package: one upload (zip or TriG) with vocabularies, ontology and profile in one transaction; the seeds as quick-start package `seed_package` (Q35) | strong+review | 016 |
 | 028 | Instance theme: corporate design as a CSS-variable theme (colors, fonts, radius, logo) on top of the shadcn tokens in `src/index.css`; configurable per instance, neutral default for other installations (open source); tokens for this instance in `docs/design/README.md` | cheap | 020 |
