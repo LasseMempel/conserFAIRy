@@ -4,6 +4,9 @@
 Aufruf:  python3 build.py kur-mapping.csv ../seeds/kur-ontologie.ttl ../seeds/kur-shapes.ttl
 Die Shapes folgen docs/import-formats.md § SHACL profile (Profil-Header, ein Property-Shape je Pfadschritt, cfy:-Annotationen).
 kur-bindings.csv (gleiches Verzeichnis) ordnet Begriffsfeldern Vokabular-Zweige zu (cfy:binding).
+scheme.ttl (gleiches Verzeichnis, Original-Metadatenschema) liefert den Verpflichtungsgrad je Notation (ocmp:JYGNTK):
+Pflicht / bedingte Pflicht / empfohlen / optional -> cfy:mandatory / conditional / recommended / optional (ADR-0010).
+Zeilen ohne Eintrag im Schema (eigene +-Zeilen) nehmen verpflichtend ja/nein -> mandatory/optional.
 Die CSV ist die Quelle. Aenderungen am Mapping (Pfade, Pflicht, Wiederholbarkeit) macht man dort
 und erzeugt beide Dateien neu.
 
@@ -14,7 +17,7 @@ Pfad-Syntax in den Spalten pfad_zum_knoten / pfad_im_knoten:
   Klasse    :  E21, E52 ...  |  sci:S13 (CRMsci)  |  kur:Name  |  L = Literal
   Property  :  P14, P82a ... |  sci:O5            |  kur:name
 """
-import csv, sys
+import csv, os, sys
 from collections import defaultdict
 from rdflib import Graph, Namespace, URIRef, Literal, BNode, RDF, RDFS, OWL, XSD
 from rdflib.namespace import SKOS, DCTERMS
@@ -74,6 +77,26 @@ def parse_hops(spec):
 
 rows = list(csv.DictReader(open(SRC, encoding='utf-8')))
 yes = lambda v: v.strip().lower() == 'ja'
+
+# Verpflichtungsgrad aus dem Original-Metadatenschema, verknuepft ueber die Notation
+OCMP = Namespace('https://www.w3id.org/objectcore/terminology/')
+LEVELS = {'pflicht': 'mandatory', 'bedingte pflicht': 'conditional', 'empfohlen': 'recommended',
+          'optional': 'optional', 'optionale': 'optional', '(optional)': 'optional'}
+REQUIRING = ('mandatory', 'recommended')   # sh:minCount 1 (ADR-0010)
+scheme = Graph().parse(os.path.join(os.path.dirname(os.path.abspath(SRC)), 'scheme.ttl'))
+SCHEME_LEVEL = {str(n): LEVELS[str(v).strip().lower()]
+                for c, v in scheme.subject_objects(OCMP.JYGNTK) for n in scheme.objects(c, SKOS.notation)}
+for r in rows:
+    lv = SCHEME_LEVEL.get(r['notation'])
+    if lv is not None and yes(r['verpflichtend']) != (lv == 'mandatory'):
+        sys.exit(f"{r['notation']}: verpflichtend={r['verpflichtend']} widerspricht dem Schema ({lv})")
+
+def obligation(r):
+    """Verpflichtungsgrad einer Zeile: gesetzt (Alternativen), aus dem Schema, sonst aus verpflichtend ja/nein."""
+    return r.get('stufe') or SCHEME_LEVEL.get(r['notation']) or ('mandatory' if yes(r['verpflichtend']) else 'optional')
+
+# Alternativen (mehrere Pfade oder Klassen fuer ein Feld) fordern einzeln nichts: Pflicht wird bedingte Pflicht, empfohlen optional
+ALTERNATIVE = {'mandatory': 'conditional', 'recommended': 'optional'}
 
 # =====================================================================
 # 1. ONTOLOGIE
@@ -140,7 +163,6 @@ o.serialize(OUT_ONT, format='turtle')
 # =====================================================================
 # 2. SHACL-Profil (docs/import-formats.md § SHACL profile)
 # =====================================================================
-import os
 from rdflib.namespace import DCTERMS as DCT
 
 CFY = Namespace('https://www.w3id.org/conserfairy/ns/profile#')
@@ -158,7 +180,7 @@ s.add((PROFILE, RDF.type, CFY.Profile))
 s.add((PROFILE, DCT.title, Literal('KuR-Standardprofil', lang='de')))
 s.add((PROFILE, DCT.title, Literal('KuR standard profile', lang='en')))
 s.add((PROFILE, DCT.license, URIRef('https://creativecommons.org/licenses/by/4.0/')))
-s.add((PROFILE, OWL.versionInfo, Literal('0.1')))
+s.add((PROFILE, OWL.versionInfo, Literal('0.2')))
 s.add((PROFILE, CFY.ontology, ONT))
 s.add((PROFILE, CFY.rootShape, SHP['DokumentationShape']))
 
@@ -211,7 +233,7 @@ class Hop:
 def add_field(trie, r):
     if '||' in r['pfad_im_knoten']:      # alternative Pfade: je ein optionales, wiederholbares Feld
         for alt in r['pfad_im_knoten'].split('||'):
-            add_field(trie, dict(r, pfad_im_knoten=alt, verpflichtend='nein', wiederholbar='ja'))
+            add_field(trie, dict(r, pfad_im_knoten=alt, stufe=ALTERNATIVE.get(obligation(r), obligation(r)), wiederholbar='ja'))
         return
     hops = parse_hops(r['pfad_im_knoten'])
     if '/' in hops[-1]['cls']:           # Klassen-Alternativen: je ein qualifiziertes, optionales Feld
@@ -219,10 +241,10 @@ def add_field(trie, r):
             last = dict(hops[-1], cls=c)
             spec = '|'.join(('^' if h['inv'] else '') + h['prop'] + '>' + h['cls'] + ('*' if h['star'] else '')
                             for h in hops[:-1] + [last])
-            add_field(trie, dict(r, pfad_im_knoten=spec, verpflichtend='nein', label_de=f"{r['label_de']} ({c[4:]})",
+            add_field(trie, dict(r, pfad_im_knoten=spec, stufe=ALTERNATIVE.get(obligation(r), obligation(r)), label_de=f"{r['label_de']} ({c[4:]})",
                                  label_en=f"{r['label_en']} ({c[4:]})" if r['label_en'] else ''))
         return
-    req = yes(r['verpflichtend']); rep = yes(r['wiederholbar'])
+    req = obligation(r) in REQUIRING; rep = yes(r['wiederholbar'])
     star = next((i for i, h in enumerate(hops) if h['star']), 0)
     level = trie
     for i, h in enumerate(hops):
@@ -241,14 +263,17 @@ def path_node(h):
         bn = BNode(); s.add((bn, SH.inversePath, pi)); return bn
     return pi
 
-def annotate(ps, r, required):
-    """Feld-Annotationen: Name, Beschreibung, Verpflichtung, Reihenfolge, Gruppe."""
+SEVERITY = {'mandatory': SH.Violation, 'recommended': SH.Warning}
+
+def annotate(ps, r):
+    """Feld-Annotationen: Name, Beschreibung, Verpflichtung (ADR-0010), Reihenfolge, Gruppe."""
     s.add((ps, SH.name, Literal(r['label_de'], lang='de')))
     if r['label_en']: s.add((ps, SH.name, Literal(r['label_en'], lang='en')))
     text = '\n\n'.join(t for t in (r['definition_de'], r['verwendungshinweis']) if t)
     if text: s.add((ps, SH.description, Literal(text, lang='de')))
-    s.add((ps, CFY.obligation, CFY.mandatory if required else CFY.optional))
-    if required: s.add((ps, SH.severity, SH.Violation))
+    lv = obligation(r)
+    s.add((ps, CFY.obligation, CFY[lv]))
+    if lv in SEVERITY: s.add((ps, SH.severity, SEVERITY[lv]))
     s.add((ps, SH.order, Literal(order[r['notation']])))
     g_ = group_of(r)
     if g_ is not None: s.add((ps, SH.group, g_))
@@ -296,15 +321,15 @@ def emit(parent, trie):
                 if h.min: s.add((ps, SH.minCount, Literal(1)))
                 if h.max == 1: s.add((ps, SH.maxCount, Literal(1)))
             if h.node is not None:                   # Abschnitt: eigener Node-Shape, inline
-                annotate(ps, h.node, bool(h.min))
+                annotate(ps, h.node)
                 s.add((v, SH['class'], KUR[h.node['kur_klasse'][4:]])); s.add((v, SH.node, SHP[h.node['kur_klasse'][4:] + 'Shape']))
             elif h.kids:                             # Zwischenschritt (z. B. E52 Time-Span): Klasse + innerer Shape
                 s.add((v, SH['class'], cls_iri(h.cls)))
                 inner = BNode(); s.add((v, SH.node, inner)); emit(inner, h.kids)
-                if h.row is not None: annotate(ps, h.row, bool(h.min))
+                if h.row is not None: annotate(ps, h.row)
             else:
                 if qualified and h.cls != 'L': s.add((v, SH['class'], cls_iri(h.cls)))
-                annotate(ps, h.row, bool(h.min))
+                annotate(ps, h.row)
                 describe_leaf(v, ps, h)
 
 # Knoten-Shapes
@@ -317,7 +342,7 @@ for name, r in node_rows.items():
     for ch in children[name]:
         h = parse_hops(ch['pfad_zum_knoten'])[0]
         n = Hop(h['prop'], ch['kur_klasse'], h['inv']); n.node = ch
-        n.min = 1 if yes(ch['verpflichtend']) else 0
+        n.min = 1 if obligation(ch) in REQUIRING else 0
         n.max = None if yes(ch['wiederholbar']) else 1
         trie[n.prop, n.cls, n.inv] = n
     for f in fields[name]:

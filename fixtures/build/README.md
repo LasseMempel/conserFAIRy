@@ -8,6 +8,8 @@ python3 build.py kur-mapping.csv ../seeds/kur-ontologie.ttl ../seeds/kur-shapes.
 ```
 
 - `kur-mapping.csv`: one row per group, node or field of the KuR metadata scheme, with CIDOC CRM paths (syntax in the docstring of `build.py`).
+- `scheme.ttl`: the original KuR metadata scheme (SKOS); its `ocmp:JYGNTK` gives the obligation level per notation
+  (Pflicht, bedingte Pflicht, empfohlen, optional → `cfy:mandatory|conditional|recommended|optional`). Rows not in the scheme use `verpflichtend`.
 - `kur-bindings.csv`: vocabulary bindings per field notation (scheme, branch roots, `any`/`leaf`, manual entry) → `cfy:binding`.
 - `beispiel-datensatz.ttl`: an invented example record for testing ontology, mapping and shapes (record export, WP-025).
 

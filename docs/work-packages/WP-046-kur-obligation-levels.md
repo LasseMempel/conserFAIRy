@@ -1,6 +1,6 @@
 # WP-046: KuR seed with four obligation levels
 
-Status: ready
+Status: done
 
 Tier: cheap   ·   Depends on: WP-016   ·   Size: S
 
@@ -39,6 +39,11 @@ Form rendering of the levels (WP-024), any other mapping change, editing `scheme
 
 ## Decisions (2026-11-10, Q40)
 The four levels come from `fixtures/build/scheme.ttl` (`ocmp:JYGNTK`), joined by notation; separate package before WP-024.
+
+## Result (2026-11-10)
+153 fields: 61 mandatory, 32 conditional, 35 recommended, 25 optional (the scheme's levels plus the app's own rows; split alternatives
+add fields). Alternatives, i.e. one mapping row split into several paths or classes, are each not required on their own:
+`mandatory` → `conditional`, `recommended` → `optional` (before: all forced to `optional`). `kur-ontologie.ttl` unchanged.
 
 ## Human steps
 None (`scheme.ttl` is in place).

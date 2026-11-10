@@ -130,7 +130,11 @@ def test_kur_schemas_and_empty_record(kur):
         Draft202012Validator.check_schema(schema)
     issues = RecordValidator(kur.fields).check({})
     expected = builder.conformance()["required"]
-    assert sorted(i["path"].lstrip("/") for i in issues) == sorted(expected) and {i["level"] for i in issues} == {"warning"}
+    assert sorted(i["path"].lstrip("/") for i in issues) == sorted(expected)
+    requirement = {node.key: node.requirement for node in builder.tree.root.ordered()}
+    levels = {"mandatory": "warning", "recommended": "info"}  # WP-046: the seed has all four obligation levels
+    assert all(i["level"] == levels[requirement[i["path"].lstrip("/")]] for i in issues)
+    assert {i["level"] for i in issues} == {"warning", "info"}
     assert len(list(Draft202012Validator(builder.conformance()).iter_errors({}))) == len(issues)  # backend and ajv agree
 
 

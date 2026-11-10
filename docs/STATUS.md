@@ -42,7 +42,7 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
   intermediate/qualified/inverse steps, section cap 10 and cycle guard, unsupported constructs with location) + `importers/profile.py`
   (ontology must be visible, else 422; reports properties outside the ontology and bindings without a source). API `GET/PUT
   /api/projects/{slug}/profile`, `POST …/profile/derive`, `PUT …/profile/pin`, `POST /api/projects/import/profile`; `manage.py seed_profile`
-  (KuR: 153 fields, 29 sections, 4 groups, 4 bindings). Bindings without `source` resolve by scheme URI (`VocabularySourceService.by_scheme`).
+  (KuR `0.2`: 153 fields, 29 sections, 4 groups, 4 bindings; 61 mandatory, 32 conditional, 35 recommended, 25 optional). Bindings without `source` resolve by scheme URI (`VocabularySourceService.by_scheme`).
 - Profile artifacts: `services/profile_tree.py` (`ProfileTree`: paths → record keys and nesting, shared by all three), `profile_schema.py`
   (`ProfileSchemaBuilder`: structure/conformance JSON Schema 2020-12 with the ADR-0021 concept variants, rjsf-style UI schema),
   `record_validation.py` (`RecordValidator`: structure errors → 422, issues for missing fields, free text, unverified URIs, bindings,

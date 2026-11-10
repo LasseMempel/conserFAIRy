@@ -330,7 +330,7 @@ def test_seed_profile_installs_the_kur_standard_profile(db):
     project = Project.objects.get(slug="kur-standard")
     profile = Profile.objects.get(project=project)
     report = project.import_report
-    assert (project.origin, project.visibility, project.releases.get().version) == ("frozen", "public", "0.1")
+    assert (project.origin, project.visibility, project.releases.get().version) == ("frozen", "public", "0.2")
     assert profile.root_class == "https://www.w3id.org/conservation/terms/ontology/Dokumentation"
     assert report["unsupported"] == [] and report["bindings_without_source"] == [] and report["notes"] == {}
     kinds = {}
@@ -338,12 +338,14 @@ def test_seed_profile_installs_the_kur_standard_profile(db):
         kinds[field["value_kind"]] = kinds.get(field["value_kind"], 0) + 1
     summary = {"fields": len(profile.fields), "groups": [g["label"]["de"] for g in profile.groups], "kinds": kinds,
                "sections": sum(1 for f in profile.fields if f.get("nesting") == "inline"),
-               "mandatory": sum(1 for f in profile.fields if f["obligation"] == "mandatory"),
+               "obligations": {level: sum(1 for f in profile.fields if f["obligation"] == level)
+                               for level in ("mandatory", "conditional", "recommended", "optional")},
                "bound": sorted(f["label"]["de"] for f in profile.fields if f.get("bindings"))}
     assert summary == json.loads(SNAPSHOT), json.dumps(summary, ensure_ascii=False)
 
 
-# Summary of the KuR profile (2026-11-09); check its plausibility when the seeds change (WP-016 human step).
+# Summary of the KuR profile (2026-11-10, four obligation levels from WP-046); check its plausibility when the seeds change.
 SNAPSHOT = """{"fields": 153, "groups": ["Administrative Metadaten", "Präventive Konservierung", "Objektbeschreibung", "aktuelle Maße"],
- "kinds": {"text": 47, "entity": 48, "date": 11, "text_or_uri": 29, "uri": 8, "concept": 4, "number": 6}, "sections": 29, "mandatory": 61,
+ "kinds": {"text": 47, "entity": 48, "date": 11, "text_or_uri": 29, "uri": 8, "concept": 4, "number": 6}, "sections": 29,
+ "obligations": {"mandatory": 61, "conditional": 32, "recommended": 35, "optional": 25},
  "bound": ["Eingriff", "Schadensphänomen", "Verwendetes Material (Eingriff)", "bisherige Umgebungsbedingungen"]}"""

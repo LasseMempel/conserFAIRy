@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-046: KuR seed with four obligation levels (2026-11-10)
+- `fixtures/build/build.py` reads the original metadata scheme (`fixtures/build/scheme.ttl`, `ocmp:JYGNTK`) and joins it by notation:
+  the KuR shapes seed (`0.2`) now has 61 mandatory, 32 conditional, 35 recommended and 25 optional fields (before: mandatory/optional only).
+- Recommended fields get `sh:minCount 1` + `sh:Warning` (ADR-0010); an empty KuR record gives `info` issues for them. Split alternatives of a
+  mapping row are `conditional` (from mandatory) or `optional` (from recommended).
+
 ### Review WP-020 (2026-11-10)
 - Create and import forms no longer drop server field errors that have no input (e.g. a too-long title language); they go to the alert.
 - Service errors may name the request `field` they belong to (Q39): a taken or frozen slug and namespace errors now appear at that input.
