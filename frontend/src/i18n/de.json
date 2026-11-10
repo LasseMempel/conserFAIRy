@@ -209,7 +209,8 @@
       "concepts": "Konzepte",
       "scheme": "Konzeptschema",
       "classes": "Klassen",
-      "properties": "Eigenschaften"
+      "properties": "Eigenschaften",
+      "members": "Mitglieder"
     },
     "delete": "Löschen",
     "deleteTitle": "Projekt „{{slug}}“ löschen?",
@@ -320,5 +321,23 @@
     "unverified": "ungeprüft",
     "path": "Pfad",
     "sourceUnavailable": "Quelle für {{scheme}} nicht verfügbar: nur URI oder Freitext."
+  },
+  "members": {
+    "name": "Name",
+    "orcid": "ORCID iD",
+    "role": "Rolle",
+    "roleOf": "Rolle von {{name}}",
+    "actions": "Aktionen",
+    "add": "Mitglied hinzufügen",
+    "addTitle": "Mitglied hinzufügen",
+    "addDescription": "ORCID iD einer Person eingeben, die sich einmal bei conserFAIRy angemeldet hat.",
+    "addSubmit": "Hinzufügen",
+    "orcidInvalid": "Format: 0000-0000-0000-0000 (das letzte Zeichen darf X sein).",
+    "remove": "Entfernen",
+    "removeTitle": "{{name}} aus dem Projekt entfernen?",
+    "removeDescription": "Die Person verliert den Zugriff, den diese Mitgliedschaft gab.",
+    "removeSelfTitle": "Projekt verlassen?",
+    "removeSelfDescription": "Sie verlieren Ihre Rolle in diesem Projekt. Ein privates Projekt ist für Sie dann nicht mehr sichtbar.",
+    "removeConfirm": "Entfernen"
   }
 }

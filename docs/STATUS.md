@@ -63,7 +63,8 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
 - Routes (`App.tsx`): `/` project list (kind filter `?kind=`, create/import buttons for logged-in users), `/setup` three-file setup,
   `/p/:slug` project page (`layouts/ProjectLayout.tsx`: header with URI and owner-only delete, tab routes from
   `components/project/project-tabs.ts`: overview with import report, releases with JSON download; vocabularies also concepts (table | tree,
-  remembered per project, language switch) and concept scheme; ontologies also classes (tree) and properties (table)), not-found page; auth callback/error.
+  remembered per project, language switch) and concept scheme; ontologies also classes (tree) and properties (table); every kind a members tab: list for readers, add by ORCID iD / change role /
+  remove for owners, `components/members/`, `hooks/use-members.ts`), not-found page; auth callback/error.
   Sidebar: all projects, projects by kind, setup, own projects.
 - Projects and imports: `hooks/use-projects.ts` (list, detail with 404 → `null`, create, delete), `hooks/use-import.ts`;
   `components/projects/` (table, badges, kind filter, create dialog), `components/imports/` (`ImportFlow`: file, slug, visibility, ADR-0020

@@ -9,6 +9,7 @@ import { NotFoundPage } from "@/pages/NotFoundPage"
 import { ProjectClassesPage } from "@/pages/ProjectClassesPage"
 import { ProjectConceptsPage } from "@/pages/ProjectConceptsPage"
 import { ProjectListPage } from "@/pages/ProjectListPage"
+import { ProjectMembersPage } from "@/pages/ProjectMembersPage"
 import { ProjectOverviewPage } from "@/pages/ProjectOverviewPage"
 import { ProjectPropertiesPage } from "@/pages/ProjectPropertiesPage"
 import { ProjectReleasesPage } from "@/pages/ProjectReleasesPage"
@@ -34,6 +35,7 @@ export function App() {
             <Route path="classes" element={<ProjectClassesPage />} />
             <Route path="properties" element={<ProjectPropertiesPage />} />
             <Route path="releases" element={<ProjectReleasesPage />} />
+            <Route path="members" element={<ProjectMembersPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />

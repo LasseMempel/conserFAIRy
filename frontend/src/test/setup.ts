@@ -35,3 +35,7 @@ globalThis.ResizeObserver ??= ResizeObserverStub as unknown as typeof ResizeObse
 
 // jsdom does not lay out; cmdk scrolls the active item into view.
 Element.prototype.scrollIntoView ??= () => {}
+
+// jsdom has no pointer capture; the Radix select opens on pointerdown and calls these.
+Element.prototype.hasPointerCapture ??= () => false
+Element.prototype.releasePointerCapture ??= () => {}

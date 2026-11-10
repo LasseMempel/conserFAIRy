@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-045: Member management UI (2026-11-10)
+- Members tab for every project kind (`/p/:slug/members`): name, ORCID iD (link to orcid.org), role. Owners add members by ORCID iD
+  (format checked before sending), change roles and remove members after confirmation; leaving a private project returns to the list.
+- API messages (unknown ORCID user, already a member, last owner) are shown in the dialog or above the table.
+- shadcn `select` added (part of the existing `radix-ui` package, no new dependency); test setup stubs pointer capture for it.
+
 ### WP-046: KuR seed with four obligation levels (2026-11-10)
 - `fixtures/build/build.py` reads the original metadata scheme (`fixtures/build/scheme.ttl`, `ocmp:JYGNTK`) and joins it by notation:
   the KuR shapes seed (`0.2`) now has 61 mandatory, 32 conditional, 35 recommended and 25 optional fields (before: mandatory/optional only).

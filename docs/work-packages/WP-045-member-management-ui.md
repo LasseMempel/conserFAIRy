@@ -1,6 +1,6 @@
 # WP-045: Member management UI
 
-Status: ready
+Status: done
 
 Tier: cheap   ·   Depends on: WP-020   ·   Size: S
 
