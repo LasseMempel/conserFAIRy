@@ -65,7 +65,7 @@ def derive_profile(request: HttpRequest, slug: str, payload: DeriveIn):
     """Any logged-in user who can see the profile derives an editable copy of one of its releases and owns it."""
     source, _ = ProjectService(request.user).get(slug)
     project = ProfileService(request.user).derive(source, payload.version, payload.slug, payload.title)
-    return Status(201, project_out(project, "owner"))
+    return Status(201, project_out(project, "owner", member=True))
 
 
 @router.put("/{slug}/profile/pin", response=ReleaseRef, auth=session)

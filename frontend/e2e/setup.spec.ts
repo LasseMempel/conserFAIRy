@@ -159,12 +159,11 @@ test("a viewer reads a documentation project but cannot change it", async ({ pag
   await page.getByLabel("record identifier", { exact: true }).fill(`VIEW-${RUN}`)
   await page.getByRole("button", { name: "Save" }).click()
   await expect(page.getByRole("heading", { name: `VIEW-${RUN}` })).toBeVisible()
+  await expect(page.getByText("Saved.")).toBeVisible() // also after the first save of a new record
 
   await page.getByRole("link", { name: "Members" }).click()
   await page.getByRole("button", { name: "Add member" }).click()
-  await page.getByLabel("ORCID iD").fill(VIEWER_ORCID)
-  await page.getByRole("combobox", { name: "Role" }).click()
-  await page.getByRole("option", { name: "Viewer" }).click()
+  await page.getByLabel("ORCID iD").fill(VIEWER_ORCID) // new members start as viewers
   await page.getByRole("button", { name: "Add", exact: true }).click()
   await expect(page.getByText("E2E Viewer")).toBeVisible()
 
@@ -173,6 +172,7 @@ test("a viewer reads a documentation project but cannot change it", async ({ pag
   await other.goto(`/p/${slugs.documentation}`)
   await expect(other.getByRole("link", { name: `VIEW-${RUN}` })).toBeVisible()
   await expect(other.getByRole("link", { name: "New record" })).toHaveCount(0)
+  await expect(other.getByText("My projects")).toBeVisible() // the shared project is one of theirs (a membership)
   await other.getByRole("link", { name: `VIEW-${RUN}` }).click()
   await expect(other.getByText("You can read this record but not edit it.")).toBeVisible()
   await expect(other.getByRole("button", { name: "Save" })).toHaveCount(0)

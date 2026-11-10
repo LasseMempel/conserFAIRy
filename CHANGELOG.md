@@ -10,6 +10,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   brooch with garnet inlays, documented from the soil block to the showcase (two condition assessments, X-radiography, XRF, a fibre
   sample, the conservation intervention, risk and preventive conservation), and a glass bead necklace from the same grave.
   `make demo STACK=1` does the same in the Docker stack. Running it again changes nothing.
+- Fixes found while preparing the review: "Saved." now also appears after the first save of a new record; "My projects" lists only
+  projects you are a member of (not every public project); new members start as viewers; the invented example in `fixtures/build/`
+  uses valid Getty AAT and thesaurus addresses.
 - New guides: `docs/install.md` (dev setup, Docker stack, ORCID sign-in, site admins, theme) and `docs/demo.md` (demo script).
 - The browser tests cover five flows, including picking a thesaurus term with completeness check and download, and a read-only viewer.
 

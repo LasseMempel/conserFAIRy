@@ -6,12 +6,12 @@ import { useProjects } from "@/hooks/use-projects"
 
 const SHOWN = 10
 
-/** The caller's own projects (any role), from the same query as the project list. */
+/** The caller's own projects (a membership in any role; public access and site-admin rights do not count), from the project list query. */
 export function NavProjects() {
   const { t } = useTranslation()
   const { slug } = useParams()
   const projects = useProjects()
-  const own = (projects.data ?? []).filter((project) => project.role)
+  const own = (projects.data ?? []).filter((project) => project.member)
   if (own.length === 0) return null
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">

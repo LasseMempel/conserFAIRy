@@ -23,13 +23,13 @@ session = SessionAuth()
 router = Router(tags=["projects"])
 
 
-COMPUTED = {"role", "effective_namespace", "effective_uri", "pinned_profile"}
+COMPUTED = {"role", "member", "effective_namespace", "effective_uri", "pinned_profile"}
 
 
-def project_out(project: Project, role: str | None, schema: type[ProjectOut] = ProjectOut) -> dict:
+def project_out(project: Project, role: str | None, schema: type[ProjectOut] = ProjectOut, member: bool = False) -> dict:
     data = {field: getattr(project, field) for field in schema.model_fields if field not in COMPUTED}
     uris = UriBuilder()
-    return {**data, "role": role, "effective_namespace": uris.project_namespace(project),
+    return {**data, "role": role, "member": member, "effective_namespace": uris.project_namespace(project),
             "effective_uri": uris.project_uri(project)}
 
 
@@ -40,13 +40,14 @@ def _member_out(service: MembershipService, slug: str, orcid: str) -> dict:
 @router.get("", response=list[ProjectOut], auth=None)
 def list_projects(request: HttpRequest, kind: Kind | None = None):
     service = ProjectService(request.user)
-    return [project_out(p, service.permissions(p).role) for p in service.list(kind)]
+    perms = [service.permissions(p) for p in service.list(kind)]
+    return [project_out(p.project, p.role, member=p.member) for p in perms]
 
 
 @router.post("", response={201: ProjectOut}, auth=session)
 def create_project(request: HttpRequest, payload: ProjectCreate):
     project = ProjectService(request.user).create(payload.model_dump())
-    return Status(201, project_out(project, "owner"))
+    return Status(201, project_out(project, "owner", member=True))
 
 
 @router.get("/{slug}", response=ProjectDetailOut, auth=None)
@@ -54,14 +55,15 @@ def get_project(request: HttpRequest, slug: str):
     project, perms = ProjectService(request.user).get(slug)
     pinned = project.pinned_profile_release
     profile = pinned and {"project": pinned.project.slug, "version": pinned.version, "title": pinned.project.title}
-    return {**project_out(project, perms.role, ProjectDetailOut), "pinned_profile": profile}
+    return {**project_out(project, perms.role, ProjectDetailOut, member=perms.member), "pinned_profile": profile}
 
 
 @router.patch("/{slug}", response=ProjectOut, auth=session)
 def update_project(request: HttpRequest, slug: str, payload: ProjectUpdate):
     service = ProjectService(request.user)
     project = service.update(slug, payload.model_dump(exclude_unset=True, exclude_none=True))
-    return project_out(project, service.permissions(project).role)
+    perms = service.permissions(project)
+    return project_out(project, perms.role, member=perms.member)
 
 
 @router.delete("/{slug}", response={204: None}, auth=session)

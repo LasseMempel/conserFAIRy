@@ -15,13 +15,13 @@ export function AddMemberDialog({ slug }: { slug: string }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [orcid, setOrcid] = useState("")
-  const [role, setRole] = useState<Role>("editor")
+  const [role, setRole] = useState<Role>("viewer")
   const { add } = useMemberMutations(slug)
   const problem = add.error ? withoutFields(toProblem(add.error), ["orcid"]) : null
   const trimmed = orcid.trim()
   const formatError = trimmed && !isValidOrcid(trimmed) ? t("members.orcidInvalid") : undefined
   const orcidError = problem?.fields.orcid ?? formatError
-  const reset = () => { setOrcid(""); setRole("editor"); add.reset() }
+  const reset = () => { setOrcid(""); setRole("viewer"); add.reset() }
   const submit = (event: FormEvent) => {
     event.preventDefault()
     add.mutate({ orcid: trimmed, role }, { onSuccess: () => { setOpen(false); reset() } })

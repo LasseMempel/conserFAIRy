@@ -99,6 +99,12 @@ export type ProjectOut = {
    */
   role?: "owner" | "editor" | "contributor" | "viewer" | null
   /**
+   * Member
+   *
+   * The caller is a member (own projects); site-admin rights and public access do not count
+   */
+  member?: boolean
+  /**
    * Created At
    */
   created_at: string
@@ -332,6 +338,12 @@ export type ProjectDetailOut = {
    * Role
    */
   role?: "owner" | "editor" | "contributor" | "viewer" | null
+  /**
+   * Member
+   *
+   * The caller is a member (own projects); site-admin rights and public access do not count
+   */
+  member?: boolean
   /**
    * Created At
    */

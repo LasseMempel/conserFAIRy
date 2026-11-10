@@ -41,7 +41,7 @@ describe("ProjectMembers", () => {
     expect(screen.queryByRole("combobox")).toBeNull()
   })
 
-  it("owners add a member by ORCID iD; an invalid format is rejected before sending", async () => {
+  it("owners add a member by ORCID iD, as viewer unless they choose more; an invalid format is rejected before sending", async () => {
     vi.mocked(addMember).mockResolvedValue({ data: { orcid: "0000-0003-1415-9269", display_name: "New", role: "editor" } } as never)
     show()
     fireEvent.click(await screen.findByRole("button", { name: "Add member" }))
@@ -52,7 +52,7 @@ describe("ProjectMembers", () => {
     fireEvent.change(input, { target: { value: "0000-0003-1415-926X" } })
     fireEvent.click(screen.getByRole("button", { name: "Add" }))
     await waitFor(() => expect(addMember).toHaveBeenCalled())
-    expect(vi.mocked(addMember).mock.calls[0][0]).toMatchObject({ path: { slug: "kur" }, body: { orcid: "0000-0003-1415-926X", role: "editor" } })
+    expect(vi.mocked(addMember).mock.calls[0][0]).toMatchObject({ path: { slug: "kur" }, body: { orcid: "0000-0003-1415-926X", role: "viewer" } })
   })
 
   it("shows the API message when the person is unknown", async () => {

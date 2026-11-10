@@ -2676,6 +2676,12 @@
             ],
             "title": "Role"
           },
+          "member": {
+            "default": false,
+            "description": "The caller is a member (own projects); site-admin rights and public access do not count",
+            "title": "Member",
+            "type": "boolean"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -3080,6 +3086,12 @@
               }
             ],
             "title": "Role"
+          },
+          "member": {
+            "default": false,
+            "description": "The caller is a member (own projects); site-admin rights and public access do not count",
+            "title": "Member",
+            "type": "boolean"
           },
           "created_at": {
             "format": "date-time",

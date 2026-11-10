@@ -1,6 +1,6 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Link, useNavigate } from "react-router-dom"
+import { Link, useLocation, useNavigate } from "react-router-dom"
 import type { ProjectDetailOut, RecordOut } from "@/api/app/types.gen"
 import { ProblemAlert } from "@/components/problem-alert"
 import { RecordForm } from "@/components/record-form/record-form"
@@ -83,7 +83,13 @@ function EditorBody({ project, schemas, record }: { project: ProjectDetailOut; s
   const editable = canEdit(project)
   const [base, setBase] = useState<Base>({ data: record?.data ?? {}, updatedAt: record?.updated_at ?? null, issues: record?.issues ?? [] })
   const [raw, setRaw] = useState<Json>(record?.data ?? {})
-  const [notice, setNotice] = useState<"saved" | "merged" | null>(null)
+  // A new record moves to its own address after the first save; the confirmation comes along in the navigation state.
+  const location = useLocation()
+  const justCreated = (location.state as { saved?: boolean } | null)?.saved
+  const [notice, setNotice] = useState<"saved" | "merged" | null>(justCreated ? "saved" : null)
+  useEffect(() => { // shown once: a reload must not confirm again
+    if (justCreated) navigate(location.pathname, { replace: true, state: null })
+  }, [justCreated, location.pathname, navigate])
   const [conflict, setConflict] = useState<{ result: MergeResult; theirs: Base } | null>(null)
   const findings = useRecordFindings(schemas.structure, schemas.conformance, raw)
   const { create, update } = useRecordMutations(project.slug)
@@ -116,7 +122,7 @@ function EditorBody({ project, schemas, record }: { project: ProjectDetailOut; s
       create.mutate(findings.data, { onSuccess: (r) => {
         saved(r)
         guard.allow()
-        navigate(`/p/${project.slug}/records/${r.id}`, { replace: true })
+        navigate(`/p/${project.slug}/records/${r.id}`, { replace: true, state: { saved: true } })
       } })
     }
     else update.mutate({ id: record.id, data: findings.data, updatedAt: base.updatedAt! }, { onSuccess: saved, onError: stale })

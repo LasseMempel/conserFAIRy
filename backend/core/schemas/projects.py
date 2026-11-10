@@ -88,6 +88,7 @@ class ProjectOut(Schema):
     effective_namespace: str
     effective_uri: str
     role: Role | None = None
+    member: bool = Field(False, description="The caller is a member (own projects); site-admin rights and public access do not count")
     created_at: datetime
     updated_at: datetime
 

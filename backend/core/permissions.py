@@ -15,18 +15,19 @@ class ProjectPermissions:
     def __init__(self, user, project: Project):
         self.user = user or AnonymousUser()
         self.project = project
+        self.member_role = (  # the caller's own membership; site-admin rights and public access are not memberships
+            Membership.objects.filter(project=self.project, user=self.user).values_list("role", flat=True).first()
+            if self.user.is_authenticated else None
+        )
+        self.member = self.member_role is not None
         self.role = self._effective_role()
 
     def _effective_role(self) -> str | None:
         if self.user.is_authenticated and self.user.is_superuser:
             return Role.OWNER
         candidates = []
-        if self.user.is_authenticated:
-            member_role = (
-                Membership.objects.filter(project=self.project, user=self.user).values_list("role", flat=True).first()
-            )
-            if member_role:
-                candidates.append(member_role)
+        if self.member_role:
+            candidates.append(self.member_role)
         if self.project.visibility == Project.Visibility.PUBLIC:
             candidates.append(Role.CONTRIBUTOR if self.user.is_authenticated else Role.VIEWER)
         return max(candidates, key=RANK.__getitem__, default=None)

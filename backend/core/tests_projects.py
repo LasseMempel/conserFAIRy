@@ -210,3 +210,15 @@ def test_unsafe_request_without_csrf_token_is_rejected(world):
 
 def test_health_stays_open(db):
     assert Client().get("/api/health").status_code == 200
+
+
+@pytest.mark.parametrize("actor, member", [
+    ("anonymous", False), ("other", False), ("superuser", False), ("viewer", True), ("contributor", True), ("owner", True),
+])
+def test_member_flag_counts_only_memberships(world, actor, member):
+    """WP-026 review finding: "My projects" lists memberships only; public access and site-admin rights are no membership."""
+    users, _ = world
+    listed = {p["slug"]: p for p in client_for(actor, users).get("/api/projects").json()}
+    assert listed["public-vocab"]["member"] is member
+    detail = client_for(actor, users).get("/api/projects/public-vocab").json()
+    assert detail["member"] is member

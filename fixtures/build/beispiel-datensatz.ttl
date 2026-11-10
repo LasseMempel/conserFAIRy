@@ -29,7 +29,7 @@ ex:obj1 a kur:Objekt ;
     crm:P44_has_condition ex:zus1 ;
     crm:P55_has_current_location [ a crm:E53_Place ; crm:P1_is_identified_by [ a crm:E41_Appellation ; crm:P190_has_symbolic_content "Magazin 2" ] ] ;
     crm:P45_consists_of <http://vocab.getty.edu/aat/300010957> ;
-    crm:P2_has_type <http://vocab.getty.edu/aat/300046190> .
+    crm:P2_has_type <http://vocab.getty.edu/aat/300045995> .   # AAT "brooches"
 ex:inv1 a kur:Kennzeichnungsnummer ;
     crm:P190_has_symbolic_content "O.3649" ;
     crm:P2_has_type [ a crm:E55_Type ; crm:P1_is_identified_by [ a crm:E41_Appellation ; crm:P190_has_symbolic_content "Inventarnummer" ] ] .
@@ -80,7 +80,7 @@ ex:lag1 a kur:Lagerungsphase ;
     crm:P183_ends_before_the_start_of ex:ze1 .
 
 ex:ein1 a kur:Eingriff ;
-    crm:P32_used_general_technique <http://vocab.getty.edu/aat/300053223> ;
+    crm:P32_used_general_technique <https://www.w3id.org/archlink/terms/conservationthesaurus/CDD613> ;   # thesaurus "cleaning / Reinigung"
     crm:P16_used_specific_object ex:mat1 .
 ex:mat1 a kur:Materialeinsatz ;
     crm:P45_consists_of [ a crm:E57_Material ; crm:P1_is_identified_by [ a crm:E41_Appellation ; crm:P190_has_symbolic_content "Paraloid B-72" ] ] ;

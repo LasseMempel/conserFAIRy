@@ -23,7 +23,7 @@ def _run(service: ProjectImportService, payload, file: UploadedFile):
                                   payload.visibility, payload.dry_run)
     if project is None:
         return Status(200, {"project": None, "report": report})
-    return Status(201, {"project": project_out(project, "owner"), "report": report})
+    return Status(201, {"project": project_out(project, "owner", member=True), "report": report})
 
 
 @router.post("/import/vocabulary", response={200: ImportOut, 201: ImportOut}, auth=session)

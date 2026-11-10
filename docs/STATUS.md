@@ -12,7 +12,8 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
   `UriBuilder`, setting `BASE_URI`): API creates mint notations in every mode; importers may keep full-URI local ids. URIs per resource
   (absolute `local_id` as is, else `Project.namespace` or `BASE_URI + slug + "/"`); responses carry a computed `uri`.
 - Projects: `origin` = mode `new`/`frozen`/`continued`/`reused` (ADR-0020), optional stored `namespace`/`uri` (owner, until the first
-  release; namespace locked once minted resources exist), `effective_namespace`/`effective_uri` in `ProjectOut`.
+  release; namespace locked once minted resources exist), `effective_namespace`/`effective_uri` in `ProjectOut`;
+  `member` = the caller holds a membership (site-admin rights and public access do not count; the sidebar's "My projects").
 - Concept scheme: `ConceptScheme` model in `schemas/skos.py` (registry type, project-level, never a `Resource`), `services/schemes.py`
   (`ConceptSchemeService`: get/update, `in_scheme`, `top_concepts`), `GET/PUT /api/projects/{slug}/scheme` (vocabularies; PUT owner, not frozen).
 - Deprecation: `Resource.replaced_by` = `{"ref"}`|`{"uri"}`, mirrored as `dcterms:isReplacedBy` link (delete of a replacement → 409).
