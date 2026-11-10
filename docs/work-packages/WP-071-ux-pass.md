@@ -1,6 +1,6 @@
 # WP-071: UX pass over the existing pages (ADR-0023)
 
-Status: draft
+Status: ready
 
 Tier: strong   ·   Depends on: WP-022, WP-069, WP-070   ·   Size: L (two phases)
 
@@ -63,7 +63,9 @@ See task 6; no backend tests (no backend change).
 ## Out of scope
 Instance theme and branding (WP-028), new features, concept editing (WP-032+), a global expert switch (ADR-0023 A5), backend renames.
 
-## Decisions needed (recommendations first)
+## Decisions
+**Answered:** B1–B5 as recommended (human, 2026-11-10); ADR-0023 accepted.
+
 - **B1 Two phases with a sketch page before building.** *Recommended* — wording and layout are your call; sketches are cheaper to change.
 - **B2 Scope:** all pages of the inventory in this package; ontology pages only get the explanation line. *Recommended.*
   Alternative: tier-1 pages only now, vocabulary pages later (smaller, but the demo also shows the vocabulary browser).

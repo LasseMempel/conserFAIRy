@@ -1,6 +1,6 @@
 # WP-028: Instance theme and branding (neutral default + NFDI4Objects)
 
-Status: draft
+Status: ready
 
 Tier: cheap   ·   Depends on: WP-020   ·   Size: M (one commit series)
 
@@ -57,7 +57,9 @@ Contrast test; footer/sidebar tests per theme (publisher logos with alt text pre
 ## Out of scope
 Runtime theme switching, the sand texture background, legal pages (Phase 6), text/layout changes beyond branding (WP-071), backend.
 
-## Decisions needed (recommendations first)
+## Decisions
+**Answered:** C1–C7 as recommended (human, 2026-11-10). C5: logos stay out of the repo until the publishers allow it; the build reads them from a git-ignored folder and falls back to no publisher logos.
+
 - **C1 Primary buttons:** Dunkelblau background, white text (14.5:1), Azurit-Blau focus ring. *Recommended* (small areas, allowed).
 - **C2 Theme choice at build time** (`VITE_THEME`). *Recommended.*
 - **C3 Logo layout** as in the table above. *Recommended.*

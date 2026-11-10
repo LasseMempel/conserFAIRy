@@ -1,6 +1,6 @@
 # ADR-0023: Plain language first, semantics on demand
 
-Status: proposed (2026-11-10, draft for the human; decisions A1–A5 below). Becomes `accepted` only on the human's approval.
+Status: accepted (2026-11-10; A1–A5 as recommended, human).
 
 ## Context
 conserFAIRy serves two groups. Most users are conservators and restorers: they document objects and treatments, and some of them adapt a
