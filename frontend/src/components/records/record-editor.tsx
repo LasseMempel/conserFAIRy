@@ -7,13 +7,16 @@ import { RecordForm } from "@/components/record-form/record-form"
 import type { Json, JsonObject } from "@/components/record-form/schema"
 import { useRecordFindings } from "@/components/record-form/use-record-findings"
 import { MergeDialog } from "@/components/records/merge-dialog"
-import { RdfDownloads } from "@/components/records/rdf-downloads"
-import { ShaclReport } from "@/components/records/shacl-report"
+import { CompletenessCheck } from "@/components/records/completeness-check"
 import { IssueBadges } from "@/components/records/record-list"
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
-  AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+  AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { EllipsisIcon } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
@@ -22,35 +25,54 @@ import { staleCurrent, useRecord, useRecordMutations, useRecordSchemas, type Rec
 import { useRecordDraft } from "@/hooks/use-record-draft"
 import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard"
 import { toProblem } from "@/lib/api-errors"
-import { recordExportUrl } from "@/lib/export-urls"
+import { linkedDataDownloads, recordExportUrl } from "@/lib/export-urls"
 import { mergeRecords, resolveConflicts, type MergeResult } from "@/lib/record-merge"
 import { recordTitle } from "@/lib/records"
 import { canEdit } from "@/lib/roles"
 
 type Base = { data: JsonObject; updatedAt: string | null; issues: RecordOut["issues"] }
 
-function DeleteRecordButton({ slug, id, onDeleted }: { slug: string; id: string; onDeleted: () => void }) {
+/** The record's secondary actions (ADR-0023): linked-data downloads and, for editors, delete after confirmation. */
+function RecordMenu({ slug, id, editable, onDeleted }: { slug: string; id: string; editable: boolean; onDeleted: () => void }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { remove } = useRecordMutations(slug)
+  const [deleting, setDeleting] = useState(false)
   return (
-    <AlertDialog onOpenChange={() => remove.reset()}>
-      <AlertDialogTrigger asChild><Button variant="destructive" size="sm">{t("records.delete")}</Button></AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t("records.deleteTitle")}</AlertDialogTitle>
-          <AlertDialogDescription>{t("records.deleteDescription")}</AlertDialogDescription>
-        </AlertDialogHeader>
-        {remove.error && <ProblemAlert problem={toProblem(remove.error)} />}
-        <AlertDialogFooter>
-          <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" disabled={remove.isPending} onClick={(event) => {
-            event.preventDefault()
-            remove.mutate(id, { onSuccess: () => { onDeleted(); navigate(`/p/${slug}/records`) } })
-          }}>{t("records.deleteConfirm")}</AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon" aria-label={t("records.menu")}><EllipsisIcon /></Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {linkedDataDownloads((format) => recordExportUrl(slug, id, format), t).map((download) => (
+            <DropdownMenuItem key={download.href} asChild><a href={download.href} download>{download.label}</a></DropdownMenuItem>
+          ))}
+          {editable && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>{t("records.delete")}</DropdownMenuItem>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <AlertDialog open={deleting} onOpenChange={(next) => { remove.reset(); setDeleting(next) }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("records.deleteTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("records.deleteDescription")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          {remove.error && <ProblemAlert problem={toProblem(remove.error)} />}
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" disabled={remove.isPending} onClick={(event) => {
+              event.preventDefault()
+              remove.mutate(id, { onSuccess: () => { onDeleted(); navigate(`/p/${slug}/records`) } })
+            }}>{t("records.deleteConfirm")}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   )
 }
 
@@ -106,8 +128,8 @@ function EditorBody({ project, schemas, record }: { project: ProjectDetailOut; s
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="text-lg font-semibold">{record ? recordTitle(record, t) : t("records.newTitle")}</h2>
         <IssueBadges issues={base.issues} />
-        <div className="ml-auto flex gap-2">
-          {editable && record && <DeleteRecordButton slug={project.slug} id={record.id} onDeleted={() => { draft.clear(); guard.allow() }} />}
+        <div className="ml-auto flex items-center gap-2">
+          {record && <RecordMenu slug={project.slug} id={record.id} editable={editable} onDeleted={() => { draft.clear(); guard.allow() }} />}
           {editable && (
             <Button type="button" onClick={save} disabled={blocked || create.isPending || update.isPending || (Boolean(record) && !dirty)}>
               {t("records.save")}
@@ -115,7 +137,6 @@ function EditorBody({ project, schemas, record }: { project: ProjectDetailOut; s
           )}
         </div>
       </div>
-      {record && <RdfDownloads url={(format) => recordExportUrl(project.slug, record.id, format)} />}
       {draft.offer && (
         <Alert>
           <AlertDescription className="flex flex-wrap items-center gap-3">
@@ -131,7 +152,7 @@ function EditorBody({ project, schemas, record }: { project: ProjectDetailOut; s
       {error && <ProblemAlert problem={toProblem(error)} />}
       <RecordForm slug={project.slug} structure={schemas.structure} ui={schemas.ui} data={raw} onChange={(next) => { setRaw(next); setNotice(null) }}
         errors={findings.errors} missing={findings.missing} issues={dirty ? [] : base.issues} readOnly={!editable} />
-      {record && <ShaclReport slug={project.slug} recordId={record.id} schemas={schemas} />}
+      {record && <CompletenessCheck slug={project.slug} recordId={record.id} schemas={schemas} />}
       <UnsavedChangesDialog blocker={guard.blocker} />
       {conflict && (
         <MergeDialog conflicts={conflict.result.conflicts} structure={schemas.structure} ui={schemas.ui}

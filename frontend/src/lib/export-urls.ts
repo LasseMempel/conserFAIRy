@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next"
 /** Download URLs of the RDF exports (WP-025); plain links, not fetches. Slugs, ids and versions are URL-encoded. */
 export type RdfFormat = "ttl" | "jsonld"
 export const RDF_FORMATS: RdfFormat[] = ["ttl", "jsonld"]
@@ -22,4 +23,11 @@ export function pointerPath(pointer: string): (string | number)[] {
     const key = part.replaceAll("~1", "/").replaceAll("~0", "~")
     return /^\d+$/.test(key) ? Number(key) : key
   })
+}
+
+export type Download = { label: string; href: string }
+
+/** The linked-data downloads (Turtle, JSON-LD) of one export (a record, all records or a version), labelled for the download menu. */
+export function linkedDataDownloads(url: (format: RdfFormat) => string, t: TFunction): Download[] {
+  return RDF_FORMATS.map((format) => ({ label: t("exports.linkedData", { format: t(`exports.formats.${format}`) }), href: url(format) }))
 }

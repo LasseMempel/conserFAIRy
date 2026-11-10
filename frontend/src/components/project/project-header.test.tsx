@@ -1,4 +1,5 @@
 import { screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import { ProjectHeader } from "@/components/project/project-header"
 import { projectFixture } from "@/test/fixtures"
@@ -7,14 +8,30 @@ import { renderWithProviders } from "@/test/render"
 vi.mock("@/api/app/sdk.gen", () => ({ deleteProject: vi.fn() }))
 
 describe("ProjectHeader", () => {
-  it("offers delete to owners", () => {
-    renderWithProviders(<ProjectHeader project={projectFixture({ role: "owner" })} />)
-    expect(screen.getByRole("button", { name: "Delete" })).toBeInTheDocument()
-    expect(screen.getByText("https://example.org/kur")).toBeInTheDocument()
+  it("shows title and a plain meta line, no web address (ADR-0023 A3)", () => {
+    const { container } = renderWithProviders(<ProjectHeader project={projectFixture()} />)
+    expect(screen.getByRole("heading", { name: "KuR ontology" })).toBeInTheDocument()
+    expect(screen.getByText("Data model · fixed · only members · published")).toBeInTheDocument()
+    expect(container).not.toHaveTextContent(/https?:/)
   })
 
-  it.each(["editor", "contributor", "viewer", null] as const)("hides delete for role %s", (role) => {
+  it("does not show the mode of projects created in the app", () => {
+    renderWithProviders(<ProjectHeader project={projectFixture({ kind: "documentation", origin: "new", status: "draft" })} />)
+    expect(screen.getByText("Documentation · only members · not published yet")).toBeInTheDocument()
+  })
+
+  it("offers copy and delete to owners in the menu", async () => {
+    renderWithProviders(<ProjectHeader project={projectFixture({ role: "owner" })} />)
+    await userEvent.click(screen.getByRole("button", { name: "More actions" }))
+    expect(screen.getByRole("menuitem", { name: "Copy web address" })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("menuitem", { name: "Delete project…" }))
+    expect(screen.getByRole("alertdialog", { name: "Delete this project?" })).toBeInTheDocument()
+  })
+
+  it.each(["editor", "contributor", "viewer", null] as const)("hides delete for role %s", async (role) => {
     renderWithProviders(<ProjectHeader project={projectFixture({ role })} />)
-    expect(screen.queryByRole("button", { name: "Delete" })).toBeNull()
+    await userEvent.click(screen.getByRole("button", { name: "More actions" }))
+    expect(screen.getByRole("menuitem", { name: "Copy web address" })).toBeInTheDocument()
+    expect(screen.queryByRole("menuitem", { name: "Delete project…" })).toBeNull()
   })
 })

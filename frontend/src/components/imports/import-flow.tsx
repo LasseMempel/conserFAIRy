@@ -3,11 +3,12 @@ import { useTranslation } from "react-i18next"
 import type { ImportOut } from "@/api/app/types.gen"
 import { ChoiceGroup } from "@/components/choice-group"
 import { ProblemAlert } from "@/components/problem-alert"
+import { Advanced, TechnicalDetails } from "@/components/technical-details"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
-import { ImportReport } from "@/components/imports/import-report"
+import { ImportReport, ImportSummary } from "@/components/imports/import-report"
 import { INITIAL_ANSWERS, modeOf, namespaceOf, type ModeAnswers } from "@/components/imports/import-mode"
 import { ModeQuestions } from "@/components/imports/mode-questions"
 import { useImport, type ImportKind } from "@/hooks/use-import"
@@ -43,8 +44,9 @@ function SlugField({ value, error, onChange }: { value: string; error?: string; 
 }
 
 /**
- * One import of a vocabulary, ontology or profile file: choose file, slug, visibility and mode (ADR-0020), check the file
- * (dry run, nothing is stored) and, after reading the report, import it. Any change requires a new check.
+ * One import of a vocabulary, ontology or profile file: choose the file and answer "change it here?" (ADR-0020, recommended answer
+ * preselected); short name, visibility and namespace under "Advanced". Check the file (dry run, nothing is stored), read the plain
+ * summary (full report in the technical details) and import. Any change requires a new check.
  */
 export function ImportFlow({ kind, onImported }: { kind: ImportKind; onImported: (result: Imported) => void }) {
   const { t } = useTranslation()
@@ -53,6 +55,7 @@ export function ImportFlow({ kind, onImported }: { kind: ImportKind; onImported:
   const [visibility, setVisibility] = useState<Visibility>("private")
   const [answers, setAnswers] = useState<ModeAnswers>(INITIAL_ANSWERS)
   const [checked, setChecked] = useState<ImportOut | null>(null)
+  const [advanced, setAdvanced] = useState(false)
   const mutation = useImport()
   const problem = mutation.error ? withoutFields(toProblem(mutation.error), ["slug", "namespace"]) : null
   const changed = () => {
@@ -84,16 +87,21 @@ export function ImportFlow({ kind, onImported }: { kind: ImportKind; onImported:
         if (next && !slug) setSlug(slugFromFileName(next.name))
         changed()
       }} />
-      <SlugField value={slug} error={problem?.fields.slug} onChange={(next) => { setSlug(next); changed() }} />
-      <ChoiceGroup legend={t("projects.visibility")} value={visibility} onChange={(next) => { setVisibility(next); changed() }}
-        choices={[{ value: "private", label: t("projects.private") }, { value: "public", label: t("projects.public") }]} />
       <ModeQuestions kind={kind} answers={answers} detected={detected} error={problem?.fields.namespace}
-        onChange={(next) => { setAnswers(next); changed() }} />
+        onChange={(next) => { setAnswers(next); changed() }} advanced={(questions) => (
+          <Advanced open={advanced || Boolean(problem?.fields.slug || problem?.fields.namespace) || (slug !== "" && !isValidSlug(slug))}
+            onOpenChange={setAdvanced}>
+            <SlugField value={slug} error={problem?.fields.slug} onChange={(next) => { setSlug(next); changed() }} />
+            <ChoiceGroup legend={t("create.visibility")} value={visibility} onChange={(next) => { setVisibility(next); changed() }}
+              choices={[{ value: "private", label: t("projects.private") }, { value: "public", label: t("projects.public") }]} />
+            {questions}
+          </Advanced>
+        )} />
       {problem && needsAlert(problem) && <ProblemAlert problem={problem} />}
       {checked && (
-        <section className="grid gap-2 rounded-md border p-3" aria-label={t("imports.reportTitle")}>
-          <h3 className="text-sm font-medium">{t("imports.reportTitle")}</h3>
-          <ImportReport report={checked.report} />
+        <section className="grid gap-2" aria-label={t("imports.reportTitle")}>
+          <ImportSummary report={checked.report} />
+          <TechnicalDetails label={t("imports.fullReport")}><ImportReport report={checked.report} /></TechnicalDetails>
         </section>
       )}
       <div className="flex justify-end gap-2">

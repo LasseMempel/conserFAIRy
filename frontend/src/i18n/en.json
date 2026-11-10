@@ -41,7 +41,7 @@
     }
   },
   "form": {
-    "pickConcept": "Choose a concept…",
+    "pickConcept": "Choose a term…",
     "pickEntity": "Choose…",
     "createNew": "Create new",
     "name": "Name",
@@ -50,7 +50,7 @@
     "add": "Add",
     "remove": "Remove",
     "hints": "Hints (do not block saving)",
-    "missing": "Recommended or mandatory: please fill in.",
+    "missing": "Recommended or required: please fill in.",
     "invalid": "Invalid value: fix before saving.",
     "none": "—"
   },
@@ -71,47 +71,45 @@
     "heading": "Projects",
     "create": "New project",
     "createTitle": "New project",
-    "createDescription": "An empty project you fill in the app (mode “new”).",
     "createSubmit": "Create",
-    "kind": "Kind",
-    "slug": "Short name (slug)",
-    "slugHint": "3–40 characters: lowercase letters, digits, single hyphens. Part of the project's URI.",
+    "slug": "Short name",
+    "slugHint": "3–40 characters: lowercase letters, digits, single hyphens. Part of the web address.",
     "slugInvalid": "Use 3–40 lowercase letters, digits and single hyphens.",
-    "titleDe": "Title (German)",
-    "titleEn": "Title (English)",
-    "visibility": "Visibility",
-    "private": "Private",
-    "public": "Public",
-    "ownNamespace": "Own namespace (optional)",
-    "ownNamespaceHint": "Leave empty to use the conserFAIRy namespace. Must end with / or #.",
-    "empty": "No projects yet.",
+    "private": "Only members",
+    "public": "Everyone",
+    "ownNamespace": "Web address prefix (optional)",
+    "ownNamespaceHint": "Leave empty to use the conserFAIRy web addresses. Must end with / or #.",
+    "empty": "No projects yet. Start with “New project”.",
     "title": "Title",
-    "properties": "Kind and state",
     "role": "Your role",
     "filterByKind": "Filter by kind",
     "allKinds": "All",
     "kinds": {
       "vocabulary": "Vocabulary",
-      "ontology": "Ontology",
-      "profile": "Profile",
+      "ontology": "Data model",
+      "profile": "Form",
       "documentation": "Documentation"
     },
     "kindsPlural": {
       "vocabulary": "Vocabularies",
-      "ontology": "Ontologies",
-      "profile": "Profiles",
-      "documentation": "Documentation projects"
+      "ontology": "Data models",
+      "profile": "Forms",
+      "documentation": "Documentation"
     },
     "origins": {
-      "new": "new",
-      "frozen": "frozen",
-      "continued": "continued",
-      "reused": "reused"
+      "new": "created here",
+      "frozen": "fixed",
+      "continued": "editable",
+      "reused": "own copy"
     },
     "statuses": {
-      "staging": "staging",
-      "draft": "draft",
-      "released": "released"
+      "staging": "in preparation",
+      "draft": "not published yet",
+      "released": "published"
+    },
+    "meta": {
+      "private": "only members",
+      "public": "visible to everyone"
     }
   },
   "roles": {
@@ -121,38 +119,40 @@
     "viewer": "Viewer"
   },
   "imports": {
-    "description": "Check the file first: the report shows what would be imported. Nothing is stored until you import.",
+    "description": "Check the file first: you see what would be imported. Nothing is stored until you import.",
     "file": "File",
-    "fileHint": "Turtle, JSON-LD or RDF/XML.",
-    "namespace": "Namespace for new elements",
+    "fileHint": "The file you received (.ttl, .jsonld or .rdf).",
+    "namespace": "Web address prefix for new entries",
     "namespacePlaceholder": "https://example.org/terms/",
-    "namespaceDetected": "Detected in the file: {{namespace}}",
-    "q1": "Should the imported data stay as it is?",
-    "frozen": "Frozen (read-only)",
-    "frozenHint": "Kept exactly as published, with its original URIs. To adapt it later, derive a copy.",
-    "editable": "Editable",
-    "editableHint": "You keep working on it in conserFAIRy.",
+    "namespaceDetected": "Found in the file: {{namespace}}",
+    "q1": "Do you want to change it here?",
+    "frozen": "No, keep it as published (recommended)",
+    "frozenHint": "Read-only; keeps its original web addresses. To adapt it later, make your own copy.",
+    "editable": "Yes, keep working on it here",
+    "editableHint": "You can change and extend it in conserFAIRy.",
     "q2": "Whose work is it?",
     "continue": "Continue my own work",
-    "continueHint": "Keeps the original URIs; new elements use the original namespace.",
+    "continueHint": "Keeps the original web addresses; new entries use the original prefix.",
     "reuse": "Reuse as a new work",
-    "reuseHint": "Gets a new ontology URI; reused classes and properties keep their URIs.",
-    "q3": "Namespace for new elements",
-    "conserfairyNamespace": "conserFAIRy namespace (recommended)",
-    "ownNamespace": "Own namespace",
+    "reuseHint": "Gets its own new web address; reused classes and properties keep theirs.",
+    "q3": "Web addresses for new entries",
+    "conserfairyNamespace": "conserFAIRy web addresses (recommended)",
+    "ownNamespace": "Own web address prefix",
     "reportTitle": "Import report",
     "check": "Check file",
     "import": "Import",
     "trigger": {
-      "vocabulary": "Import vocabulary",
-      "ontology": "Import ontology",
-      "profile": "Import profile"
+      "vocabulary": "Vocabulary…",
+      "ontology": "Data model…",
+      "profile": "Form…"
     },
     "title": {
-      "vocabulary": "Import a vocabulary (SKOS)",
-      "ontology": "Import an ontology (OWL)",
-      "profile": "Import a profile (SHACL)"
-    }
+      "vocabulary": "Import a vocabulary",
+      "ontology": "Import a data model",
+      "profile": "Import a form"
+    },
+    "fullReport": "Full import report",
+    "menu": "Import from file"
   },
   "importReport": {
     "more": "… and {{count}} more",
@@ -205,30 +205,32 @@
     "tabs": "Project sections",
     "tab": {
       "overview": "Overview",
-      "releases": "Releases",
-      "concepts": "Concepts",
-      "scheme": "Concept scheme",
+      "releases": "Versions",
+      "concepts": "Terms",
+      "scheme": "About this vocabulary",
       "classes": "Classes",
       "properties": "Properties",
       "members": "Members",
       "records": "Records",
       "form": "Form"
     },
-    "delete": "Delete",
-    "deleteTitle": "Delete project “{{slug}}”?",
-    "deleteDescription": "This cannot be undone. Projects with a release cannot be deleted.",
+    "deleteTitle": "Delete this project?",
+    "deleteDescription": "This cannot be undone. Published projects cannot be deleted.",
     "deleteConfirm": "Delete project",
-    "uri": "URI",
+    "uri": "Web address",
     "description": "Description",
-    "namespace": "Namespace",
+    "namespace": "Address prefix",
     "license": "License",
     "languages": "Languages",
     "created": "Created",
     "importReport": "Import report",
-    "noReleases": "No releases yet.",
+    "noReleases": "No published version yet. Publishing fixes the current state under a version number, so others can cite and download it. You can keep working afterwards.",
     "version": "Version",
     "createdBy": "Created by",
-    "download": "Download (JSON)"
+    "menu": "More actions",
+    "copyAddress": "Copy web address",
+    "deleteMenu": "Delete project…",
+    "slug": "Short name"
   },
   "notFound": {
     "title": "Not found",
@@ -236,32 +238,32 @@
     "back": "Back to the projects"
   },
   "setup": {
-    "trigger": "Three-file setup",
-    "title": "Three-file setup",
-    "description": "Import vocabularies, the ontology and the profile one after another.",
+    "trigger": "Set up from files (step by step)…",
+    "title": "Set up from files",
+    "description": "Import the vocabularies, the data model and the form one after another.",
     "signInRequired": "Please sign in to import files.",
     "steps": {
       "vocabulary": "Vocabularies",
-      "ontology": "Ontology",
-      "profile": "Profile",
+      "ontology": "Data model",
+      "profile": "Form",
       "done": "Done"
     },
     "notTransactional": "Each step is a separate import: finished steps stay imported if a later step fails.",
     "hint": {
-      "vocabulary": "Import every vocabulary the profile binds to (one file each), or skip if they are already in the app.",
-      "ontology": "Import the ontology the profile is based on, or skip if it is already in the app.",
-      "profile": "Import the profile (SHACL). Its ontology must be in the app."
+      "vocabulary": "Import every vocabulary the form uses (one file each), or skip if they are already in the app.",
+      "ontology": "Import the data model the form is based on, or skip if it is already in the app.",
+      "profile": "Import the form. Its data model must already be in the app."
     },
     "finished": "Setup finished. The imported projects:",
     "nothingImported": "Nothing was imported.",
     "next": "Next",
-    "skip": "Skip"
+    "skip": "Skip this step"
   },
   "resources": {
-    "deprecated": "deprecated",
-    "active": "active",
+    "deprecated": "no longer in use",
+    "active": "in use",
     "foreign": "imported (read-only)",
-    "notation": "Notation",
+    "notation": "Code",
     "replacedBy": "Replaced by",
     "path": "Path",
     "children": "Children ({{count}})",
@@ -271,9 +273,9 @@
     "matches": "{{count}} matches",
     "empty": "Nothing here yet.",
     "displayLanguage": "Display language",
-    "searchLabels": "Search labels…",
-    "prefLabel": "Preferred label",
-    "broader": "Broader",
+    "searchLabels": "Search terms…",
+    "prefLabel": "Term",
+    "broader": "Broader term",
     "definition": "Definition",
     "status": "Status",
     "range": "{{from}}–{{to}} of {{count}}",
@@ -284,45 +286,46 @@
       "table": "Table",
       "tree": "Tree"
     },
-    "conceptTree": "Concept hierarchy",
+    "conceptTree": "Term hierarchy",
     "classTree": "Class hierarchy",
-    "topConcepts": "Top concepts",
+    "topConcepts": "Top terms",
     "objectProperty": "Object property",
     "datatypeProperty": "Datatype property",
     "label": "Label",
     "kind": "Kind",
     "domain": "Domain",
-    "rangeColumn": "Range"
+    "rangeColumn": "Range",
+    "detail": "Details of the selected entry"
   },
   "picker": {
-    "choose": "Choose a concept…",
+    "choose": "Choose a term…",
     "change": "Change",
     "clear": "Clear",
     "mode": "How to choose",
     "modes": {
       "search": "Search",
       "browse": "Browse",
-      "uri": "Enter URI",
-      "text": "Free text"
+      "uri": "Enter a web address",
+      "text": "Own wording"
     },
     "searchPlaceholder": "Search labels…",
     "minChars": "Type at least {{count}} characters.",
-    "noResults": "No matching concepts.",
-    "browse": "Concepts",
+    "noResults": "No matching terms.",
+    "browse": "Terms",
     "source": "Source",
-    "manualUri": "Concept URI",
+    "manualUri": "Web address of the term",
     "uriPlaceholder": "https://…",
-    "invalidUri": "Enter an absolute http(s) URI.",
-    "manualHint": "Known URIs get their label from the source; others are saved as unverified.",
-    "useUri": "Use URI",
-    "freeText": "Free text",
+    "invalidUri": "Enter a web address starting with http:// or https://.",
+    "manualHint": "Known web addresses get their name from the vocabulary; others are saved and marked for checking.",
+    "useUri": "Use this address",
+    "freeText": "Own wording",
     "language": "Language",
-    "freeTextHint": "Use free text only if no concept fits; it is saved with a hint.",
+    "freeTextHint": "Use your own wording only if no term fits; it is kept as text and marked for checking.",
     "useText": "Use text",
-    "freeTextMarker": "free text",
-    "unverified": "unverified",
+    "freeTextMarker": "own wording",
+    "unverified": "not checked",
     "path": "Path",
-    "sourceUnavailable": "Source not available for {{scheme}}: only URI or free text."
+    "sourceUnavailable": "This vocabulary is not available here: enter a web address or your own wording."
   },
   "members": {
     "name": "Name",
@@ -343,28 +346,28 @@
     "removeConfirm": "Remove"
   },
   "recordForm": {
-    "missingMandatory": "Mandatory: please fill in.",
+    "missingMandatory": "Required: please fill in.",
     "missingRecommended": "Recommended: please fill in if you can.",
     "invalid": "Invalid value: fix before saving.",
     "levels": {
-      "mandatory": "Mandatory",
-      "conditional": "Mandatory if applicable",
+      "mandatory": "Required",
+      "conditional": "Required if applicable",
       "recommended": "Recommended",
       "optional": "Optional"
     },
     "choose": "Choose…",
     "clear": "Clear",
     "datePlaceholder": "YYYY-MM-DD",
-    "identifierPlaceholder": "Local ID, e.g. X878732",
+    "identifierPlaceholder": "Own ID, e.g. X878732",
     "identifierSuggestions": "Used in this project",
     "noRecordsOfClass": "No records of this kind in the project yet.",
     "referenceKind": "Kind of reference",
     "reference": {
-      "identifier": "Local ID",
-      "uri": "URI",
+      "identifier": "Own ID (e.g. inventory number)",
+      "uri": "Web address",
       "ref": "Record"
     },
-    "uriInvalid": "Enter an http(s) URI.",
+    "uriInvalid": "Enter a web address starting with http:// or https://.",
     "showMore_one": "Show {{count}} more field",
     "showMore_other": "Show {{count}} more fields",
     "showFewer": "Show fewer fields",
@@ -384,14 +387,14 @@
     "pickDate": "Pick a date from the calendar"
   },
   "issues": {
-    "field_missing": "Mandatory field is empty.",
+    "field_missing": "Required field is empty.",
     "field_recommended": "Recommended field is empty.",
-    "concept_free_text": "Free text instead of a concept from the vocabulary.",
-    "concept_unverified": "URI entered by hand, not verified in a vocabulary.",
-    "binding_outside": "Concept is outside the vocabulary branch of this field.",
+    "concept_free_text": "Own wording instead of a term from the vocabulary.",
+    "concept_unverified": "Web address entered by hand, not checked against a vocabulary.",
+    "binding_outside": "The term is outside the part of the vocabulary this field offers.",
     "value_format": "Value does not have the expected format.",
     "value_option": "Value is not one of the offered options.",
-    "reference_identifier": "Referenced by local ID only (no URI or record yet)."
+    "reference_identifier": "Linked only by an own ID (no web address or record yet)."
   },
   "records": {
     "tab": "Records",
@@ -400,17 +403,17 @@
     "issues": "Hints",
     "updated": "Updated",
     "createdBy": "Created by",
-    "empty": "No records yet.",
-    "noPin": "Pin a profile release first; the form is generated from it.",
+    "empty": "No records yet. Start with “New record”; the form shows the required fields first.",
+    "noPin": "Choose the form first: records are filled in with it.",
     "filter": {
-      "label": "Hints",
-      "all": "All",
-      "warning": "With warnings",
+      "label": "Show",
+      "all": "All records",
+      "warning": "Needing attention",
       "info": "Only notes",
       "none": "Without hints"
     },
-    "warnings_one": "{{count}} warning",
-    "warnings_other": "{{count}} warnings",
+    "warnings_one": "{{count}} needs attention",
+    "warnings_other": "{{count}} need attention",
     "infos_one": "{{count}} note",
     "infos_other": "{{count}} notes",
     "untitled": "Record {{id}}",
@@ -420,9 +423,9 @@
     "newTitle": "New record",
     "save": "Save",
     "saved": "Saved.",
-    "delete": "Delete record",
+    "delete": "Delete record…",
     "deleteTitle": "Delete this record?",
-    "deleteDescription": "This cannot be undone. Records contained in a release cannot be deleted.",
+    "deleteDescription": "This cannot be undone. Records in a published version cannot be deleted.",
     "deleteConfirm": "Delete",
     "structureErrors": "Fix the marked fields before saving.",
     "merged": "Someone else saved this record in the meantime. Their changes were merged with yours — review and save again.",
@@ -439,48 +442,32 @@
       "found": "Unsaved changes from {{time}} were found in this browser.",
       "restore": "Restore",
       "discard": "Discard"
-    }
+    },
+    "menu": "More actions"
   },
   "pin": {
-    "pinned": "Profile",
-    "none": "No profile pinned yet.",
-    "pin": "Pin profile",
-    "change": "Change profile",
-    "title": "Pin a profile release",
-    "description": "Records are documented with the form of this profile release. Changing it checks all existing records.",
-    "profile": "Profile",
-    "version": "Release",
-    "submit": "Pin",
-    "noProfiles": "No profile with a release is visible to you.",
-    "noReleases": "This profile has no release yet."
+    "pinned": "Form",
+    "none": "No form chosen yet.",
+    "pin": "Choose form",
+    "change": "Change form version",
+    "title": "Choose the form version",
+    "description": "Records are filled in with this form. When you switch, all existing records are checked: nothing is deleted, and if a record does not fit the new version, the switch is refused and the record is named.",
+    "profile": "Form",
+    "version": "Version",
+    "submit": "Use this version",
+    "noProfiles": "No form with a published version is available to you.",
+    "noReleases": "This form has no published version yet.",
+    "versionSuffix": ", version {{version}}"
   },
   "exports": {
     "download": "Download",
-    "downloadAll": "Download all records",
-    "rdf": "RDF:",
+    "downloadAll": "Download all",
     "formats": {
       "ttl": "Turtle",
       "jsonld": "JSON-LD"
-    }
-  },
-  "shacl": {
-    "title": "SHACL report",
-    "check": "Check against the profile's shapes",
-    "recheck": "Check again",
-    "savedVersion": "Checks the saved version of this record.",
-    "allRecords": "Checks all saved records of this project.",
-    "conforms": "The data conforms to the profile's shapes.",
-    "results_one": "{{count}} finding (never blocks saving or export)",
-    "results_other": "{{count}} findings (never block saving or export)",
-    "severity": "Severity",
-    "record": "Record",
-    "field": "Field",
-    "message": "Message",
-    "severities": {
-      "violation": "Violation",
-      "warning": "Warning",
-      "info": "Info"
-    }
+    },
+    "linkedData": "as linked data ({{format}})",
+    "json": "as JSON"
   },
   "unsaved": {
     "title": "Leave without saving?",
@@ -492,7 +479,7 @@
     "save": "Save",
     "saved": "Saved.",
     "unsaved": "Unsaved changes",
-    "readOnlyFrozen": "This profile is fixed. Make your own copy to adapt it.",
+    "readOnlyFrozen": "This form is fixed. Make your own copy to change it.",
     "readOnlyRole": "You can look at this form but not change it.",
     "sections": "Sections of the form",
     "otherGroup": "Further fields",
@@ -558,7 +545,6 @@
     "allowOther": "Allow other web addresses",
     "addVocabulary": "Add a vocabulary",
     "removeVocabulary": "Remove this vocabulary",
-    "technical": "Technical details",
     "path": "Path",
     "valueKind": "Value kind",
     "datatype": "Datatype",
@@ -589,9 +575,9 @@
   "copy": {
     "button": "Make my own copy",
     "title": "Make your own copy",
-    "description": "Copies a published version into a new profile that you own and can change.",
+    "description": "Copies a published version into a new form that you own and can change.",
     "version": "Version to copy",
-    "slug": "Short name (slug)",
+    "slug": "Short name",
     "title_en": "Title (English)",
     "submit": "Make copy",
     "noVersions": "This profile has no published version yet."
@@ -600,5 +586,76 @@
     "publishers": "Publishers",
     "logoAlt": "Logo of {{name}}",
     "serviceOf": "A service of"
+  },
+  "technical": {
+    "title": "Technical details",
+    "advanced": "Advanced"
+  },
+  "create": {
+    "what": "What do you want to do?",
+    "kinds": {
+      "documentation": "Document",
+      "profile": "Define a form",
+      "vocabulary": "Build a vocabulary",
+      "ontology": "Build a data model"
+    },
+    "kindHints": {
+      "documentation": "Fill in records with a form.",
+      "profile": "Set up the fields records are filled in with.",
+      "vocabulary": "Collect the terms people choose from.",
+      "ontology": "Describe the kinds of things and how they relate (for experts)."
+    },
+    "title": "Title",
+    "titleIn": {
+      "de": "Title in German",
+      "en": "Title in English"
+    },
+    "addTranslation": "Add translation",
+    "visibility": "Who can see it?",
+    "formHint": "The newest version is preselected. You can switch to another version later.",
+    "submitDocumentation": "Create and start documenting"
+  },
+  "overview": {
+    "noDescription": "No description yet.",
+    "profileFixed": "This form is fixed. To add or change fields, make your own copy.",
+    "profileOwn": "You change this form in the Form tab. A copy lets you try a variant separately."
+  },
+  "completeness": {
+    "title": "Completeness check",
+    "checkAll": "Check all records",
+    "checkRecord": "Check this record",
+    "recheck": "Check again",
+    "savedVersion": "Compares the saved version of this record with the form's rules. It never blocks saving or downloading.",
+    "allRecords": "Compares all saved records with the form's rules. It never blocks saving or downloading.",
+    "conforms": "Everything the form asks for is filled in.",
+    "results_one": "{{count}} result",
+    "results_other": "{{count}} results",
+    "severities": {
+      "violation": "Missing",
+      "warning": "Please check",
+      "info": "Note"
+    },
+    "record": "Record",
+    "project": "Whole project"
+  },
+  "importSummary": {
+    "ready": "Ready to import: {{what}}",
+    "done": "Imported: {{what}}",
+    "terms_one": "{{count}} term",
+    "terms_other": "{{count}} terms",
+    "fields_one": "{{count}} field in {{sections}} sections",
+    "fields_other": "{{count}} fields in {{sections}} sections",
+    "classes_one": "{{count}} class and {{properties}} properties",
+    "classes_other": "{{count}} classes and {{properties}} properties",
+    "notes_one": "{{count}} note",
+    "notes_other": "{{count}} notes",
+    "license": "Please check that the license allows your use:",
+    "noLicense": "No license found in the file. Please clarify the rights before you use it."
+  },
+  "ontology": {
+    "hints": {
+      "classes": "A class is a kind of thing the data model describes, for example a person, an event or a place.",
+      "properties": "A property is a relation or value the data model allows between things, for example “was created by” or “has date”."
+    }
   }
 }

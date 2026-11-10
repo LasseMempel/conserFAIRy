@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
   createRecord, getRecord, listProjects, listRecords, listReleases, listSources, pinProfile, recordSchema, recordShacl, recordsShacl,
@@ -42,22 +43,38 @@ describe("RecordList", () => {
     ] })] } } as never)
     renderWithProviders(<RecordList project={doc()} />)
     expect(await screen.findByRole("link", { name: "A" })).toHaveAttribute("href", `/p/doc/records/${ID}`)
-    expect(screen.getByText("1 warning")).toBeInTheDocument()
+    expect(screen.getByText("1 needs attention")).toBeInTheDocument()
     expect(screen.getByText("1 note")).toBeInTheDocument()
-    fireEvent.pointerDown(screen.getByRole("combobox", { name: "Hints" }), { button: 0, ctrlKey: false, pointerType: "mouse" })
-    fireEvent.click(await screen.findByRole("option", { name: "With warnings" }))
+    fireEvent.pointerDown(screen.getByRole("combobox", { name: "Show" }), { button: 0, ctrlKey: false, pointerType: "mouse" })
+    fireEvent.click(await screen.findByRole("option", { name: "Needing attention" }))
     await waitFor(() => expect(vi.mocked(listRecords).mock.calls.at(-1)![0]).toMatchObject({ query: { issues: "warning" } }))
   })
 
-  it("no new record without a pinned profile", async () => {
+  it("no new record without a form; owners can choose it right there", async () => {
     vi.mocked(listRecords).mockResolvedValue({ data: { count: 0, items: [] } } as never)
-    renderWithProviders(<RecordList project={doc({ pinned_profile: null })} />)
-    expect(await screen.findByText("Pin a profile release first; the form is generated from it.")).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "New record" })).toBeDisabled()
+    renderWithProviders(<RecordList project={doc({ role: "owner", pinned_profile: null })} />)
+    expect(await screen.findByText("Choose the form first: records are filled in with it.")).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "New record" })).toBeNull()
+    expect(screen.getByRole("button", { name: "Choose form" })).toBeInTheDocument()
+  })
+
+  it("has one main action and names the next step when empty", async () => {
+    vi.mocked(listRecords).mockResolvedValue({ data: { count: 0, items: [] } } as never)
+    renderWithProviders(<RecordList project={doc()} />)
+    expect(await screen.findByText(/No records yet\. Start with “New record”/)).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "New record" })).toHaveAttribute("href", "/p/doc/records/new")
+    expect(screen.queryByRole("button", { name: "Download all" })).toBeNull()
   })
 })
 
 describe("RecordEditor", () => {
+  it("shows no web addresses or SHACL words in the default view (ADR-0023)", async () => {
+    vi.mocked(getRecord).mockResolvedValue({ data: record() } as never)
+    const { container } = renderWithProviders(<RecordEditor project={doc()} recordId={ID} />)
+    await screen.findByRole("button", { name: "Check this record" })
+    expect(container).not.toHaveTextContent(/https?:|SHACL|Turtle|JSON-LD|\bURI\b|\b[a-z]+:[A-Z]\w+/)
+  })
+
   it("saves a new empty record (warnings only)", async () => {
     vi.mocked(createRecord).mockResolvedValue({ data: record({ data: {}, label: null }) } as never)
     renderWithProviders(<RecordEditor project={doc()} />)
@@ -110,17 +127,19 @@ describe("RecordEditor", () => {
 })
 
 describe("PinnedProfile", () => {
-  it("owners pin a profile release; records that do not fit are listed", async () => {
+  it("owners choose the form version in plain words; records that do not fit are listed", async () => {
     vi.mocked(listProjects).mockResolvedValue({ data: [projectFixture({ slug: "kur-standard", kind: "profile", title: { en: "KuR profile" } })] } as never)
     vi.mocked(listReleases).mockResolvedValue({ data: [{ version: "0.2", created_at: "2026-11-10T10:00:00Z", created_by: null }] } as never)
     vi.mocked(pinProfile).mockRejectedValue({ detail: "Some records do not fit the structure of this profile release.", errors: [`${ID} (A): /: x`] })
     renderWithProviders(<PinnedProfile project={doc({ role: "owner", pinned_profile: null })} />)
-    fireEvent.click(screen.getByRole("button", { name: "Pin profile" }))
-    fireEvent.pointerDown(screen.getByRole("combobox", { name: "Profile" }), { button: 0, ctrlKey: false, pointerType: "mouse" })
-    fireEvent.click(await screen.findByRole("option", { name: "KuR profile (kur-standard)" }))
-    fireEvent.pointerDown(screen.getByRole("combobox", { name: "Release" }), { button: 0, ctrlKey: false, pointerType: "mouse" })
+    fireEvent.click(screen.getByRole("button", { name: "Choose form" }))
+    const dialog = screen.getByRole("dialog", { name: "Choose the form version" })
+    expect(dialog).not.toHaveTextContent(/pin|profile|release|slug|https?:/i)
+    fireEvent.pointerDown(screen.getByRole("combobox", { name: "Form" }), { button: 0, ctrlKey: false, pointerType: "mouse" })
+    fireEvent.click(await screen.findByRole("option", { name: "KuR profile" }))
+    fireEvent.pointerDown(screen.getByRole("combobox", { name: "Version" }), { button: 0, ctrlKey: false, pointerType: "mouse" })
     fireEvent.click(await screen.findByRole("option", { name: "0.2" }))
-    fireEvent.click(screen.getByRole("button", { name: "Pin" }))
+    fireEvent.click(screen.getByRole("button", { name: "Use this version" }))
     await waitFor(() => expect(pinProfile).toHaveBeenCalled())
     expect(vi.mocked(pinProfile).mock.calls[0][0]).toMatchObject({ path: { slug: "doc" }, body: { profile: "kur-standard", version: "0.2" } })
     expect(await screen.findByText(`${ID} (A): /: x`)).toBeInTheDocument()
@@ -129,41 +148,61 @@ describe("PinnedProfile", () => {
   it("non-owners see the pinned profile only", () => {
     renderWithProviders(<PinnedProfile project={doc()} />)
     expect(screen.getByText("KuR profile")).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: /profile/i })).toBeNull()
+    expect(screen.getByText(", version 0.2", { exact: false })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /form/i })).toBeNull()
   })
 })
 
-describe("Exports and SHACL report (WP-025)", () => {
-  it("record page: RDF downloads and an on-demand report mapped to field labels", async () => {
+describe("Downloads and completeness check (WP-025, WP-071)", () => {
+  it("record page: downloads in the menu; the check shows field labels and severity in words, SHACL details closed", async () => {
     vi.mocked(getRecord).mockResolvedValue({ data: record() } as never)
     vi.mocked(recordShacl).mockResolvedValue({ data: { conforms: false, results: [
       { record: ID, pointer: "/P70_documents@Part", severity: "violation", message: "Less than 1 values", path: "http://x/P70", focus: null },
     ] } } as never)
     renderWithProviders(<RecordEditor project={doc()} recordId={ID} />)
-    expect(await screen.findByRole("link", { name: "Turtle" })).toHaveAttribute("href", `/api/projects/doc/records/${ID}/export?format=ttl`)
-    expect(screen.getByRole("link", { name: "JSON-LD" })).toHaveAttribute("href", `/api/projects/doc/records/${ID}/export?format=jsonld`)
+    await userEvent.click(await screen.findByRole("button", { name: "More actions" }))
+    expect(screen.getByRole("menuitem", { name: "as linked data (Turtle)" })).toHaveAttribute("href", `/api/projects/doc/records/${ID}/export?format=ttl`)
+    expect(screen.getByRole("menuitem", { name: "as linked data (JSON-LD)" })).toHaveAttribute("href", `/api/projects/doc/records/${ID}/export?format=jsonld`)
+    expect(screen.getByRole("menuitem", { name: "Delete record…" })).toBeInTheDocument()
+    await userEvent.keyboard("{Escape}")
     expect(recordShacl).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole("button", { name: "Check against the profile's shapes" }))
-    const report = await screen.findByRole("region", { name: "SHACL report" })
-    expect(await within(report).findByText("1 finding (never blocks saving or export)")).toBeInTheDocument()
-    expect(within(report).getByRole("button", { name: "Part" })).toBeInTheDocument()
-    expect(within(report).getByText("Violation")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "Check this record" }))
+    const check = await screen.findByRole("region", { name: "Completeness check" })
+    expect(await within(check).findByText("1 result")).toBeInTheDocument()
+    expect(within(check).getByRole("button", { name: "Part" })).toBeInTheDocument()
+    expect(within(check).getByText("Missing")).toBeInTheDocument()
+    expect(check).not.toHaveTextContent(/SHACL|Violation|Less than|https?:|P70/)
   })
 
-  it("record list: download all and a project report that links records", async () => {
+  it("record list: download all in a menu; the check groups results by record label", async () => {
+    vi.mocked(listRecords).mockResolvedValue({ data: { count: 1, items: [record()] } } as never)
+    vi.mocked(recordsShacl).mockResolvedValue({ data: { conforms: false, results: [
+      { record: ID, pointer: "/P70_documents@Part", severity: "warning", message: "x", path: "http://x/P70", focus: null },
+    ] } } as never)
+    renderWithProviders(<RecordList project={doc()} />)
+    await userEvent.click(await screen.findByRole("button", { name: "Download all" }))
+    expect(screen.getByRole("menuitem", { name: "as linked data (Turtle)" })).toHaveAttribute("href", "/api/projects/doc/export?format=ttl")
+    await userEvent.keyboard("{Escape}")
+    fireEvent.click(screen.getByRole("button", { name: "Check all records" }))
+    const check = await screen.findByRole("region", { name: "Completeness check" })
+    expect(await within(check).findByRole("link", { name: "A" })).toHaveAttribute("href", `/p/doc/records/${ID}`)
+    expect(within(check).getByText("Please check")).toBeInTheDocument()
+  })
+
+  it("a conforming project says so in plain words", async () => {
     vi.mocked(listRecords).mockResolvedValue({ data: { count: 1, items: [record()] } } as never)
     vi.mocked(recordsShacl).mockResolvedValue({ data: { conforms: true, results: [] } } as never)
     renderWithProviders(<RecordList project={doc()} />)
-    expect((await screen.findAllByRole("link", { name: "Turtle" }))[0]).toHaveAttribute("href", "/api/projects/doc/export?format=ttl")
-    fireEvent.click(screen.getByRole("button", { name: "Check against the profile's shapes" }))
-    expect(await screen.findByText("The data conforms to the profile's shapes.")).toBeInTheDocument()
+    fireEvent.click(await screen.findByRole("button", { name: "Check all records" }))
+    expect(await screen.findByText("Everything the form asks for is filled in.")).toBeInTheDocument()
   })
 
-  it("documentation releases offer RDF next to JSON", async () => {
+  it("documentation versions offer linked data next to JSON in one menu", async () => {
     vi.mocked(listReleases).mockResolvedValue({ data: [{ version: "1", created_at: "2026-11-10T10:00:00Z", created_by: null }] } as never)
     renderWithProviders(<ReleaseList slug="doc" kind="documentation" />)
-    expect(await screen.findByRole("link", { name: "Turtle" })).toHaveAttribute("href", "/api/projects/doc/releases/1/export?format=ttl")
-    expect(screen.getByRole("link", { name: "Download (JSON)" })).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole("button", { name: "Download" }))
+    expect(screen.getByRole("menuitem", { name: "as linked data (Turtle)" })).toHaveAttribute("href", "/api/projects/doc/releases/1/export?format=ttl")
+    expect(screen.getByRole("menuitem", { name: "as JSON" })).toHaveAttribute("href", "/api/projects/doc/releases/1")
   })
 })
 

@@ -45,7 +45,7 @@ beforeEach(() => {
 describe("RecordForm constructs", () => {
   it("text: a mandatory field shows its hint until it is filled", () => {
     show()
-    expect(within(field("/name")).getByRole("note")).toHaveTextContent("Mandatory: please fill in.")
+    expect(within(field("/name")).getByRole("note")).toHaveTextContent("Required: please fill in.")
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Record 1" } })
     expect(saved()).toEqual({ name: "Record 1" })
     expect(within(field("/name")).queryByRole("note")).toBeNull()
@@ -122,7 +122,7 @@ describe("RecordForm constructs", () => {
     show()
     showLevel("Optional")
     fireEvent.click(within(field("/type")).getByRole("button", { name: "Add" }))
-    expect(await within(field("/type")).findByRole("button", { name: "Choose a concept…" })).toBeInTheDocument()
+    expect(await within(field("/type")).findByRole("button", { name: "Choose a term…" })).toBeInTheDocument()
   })
 
   it("repeating inline section: add an entry, reveal its optional field, remove it", () => {
@@ -147,9 +147,9 @@ describe("RecordForm constructs", () => {
     expect(saved()).toMatchObject({ "P70_documents@Obj": { identifier: "X878732" } })
     await waitFor(() => expect(recordIdentifiers).toHaveBeenCalled())
     expect(vi.mocked(recordIdentifiers).mock.calls[0][0]).toMatchObject({ query: { class: "https://example.org/onto/Obj", q: "X87" } })
-    fireEvent.click(within(reference).getByRole("button", { name: "URI" }))
+    fireEvent.click(within(reference).getByRole("button", { name: "Web address" }))
     fireEvent.change(within(reference).getByLabelText("Object"), { target: { value: "ftp://x" } })
-    expect(within(reference).getByText("Enter an http(s) URI.")).toBeInTheDocument()
+    expect(within(reference).getByText("Enter a web address starting with http:// or https://.")).toBeInTheDocument()
   })
 
   it("field with inner steps: own value under @value, inner fields below", () => {

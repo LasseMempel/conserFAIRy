@@ -32,15 +32,12 @@ function Body({ project, tree, resource, refs }: { project: ProjectOut; tree?: T
   const notation = notationOf(resource)
   return (
     <div className="grid gap-4 px-4 pb-4 text-sm">
-      <div className="flex flex-wrap gap-1">
-        <Badge variant="outline">{resource.type}</Badge>
-        {resource.status === "deprecated" && <Badge variant="destructive">{t("resources.deprecated")}</Badge>}
-        {isForeign(project, resource.local_id) && <Badge variant="secondary">{t("resources.foreign")}</Badge>}
-      </div>
-      {resource.uri && (
-        <p className="flex items-center gap-1"><span className="font-mono text-xs break-all">{resource.uri}</span><CopyButton value={resource.uri} /></p>
+      {(resource.status === "deprecated" || isForeign(project, resource.local_id)) && (
+        <div className="flex flex-wrap gap-1">
+          {resource.status === "deprecated" && <Badge variant="destructive">{t("resources.deprecated")}</Badge>}
+          {isForeign(project, resource.local_id) && <Badge variant="secondary">{t("resources.foreign")}</Badge>}
+        </div>
       )}
-      {notation && <p><span className="text-muted-foreground">{t("resources.notation")}: </span><span className="font-mono">{notation}</span></p>}
       {resource.replaced_by && (
         <p><span className="text-muted-foreground">{t("resources.replacedBy")}: </span><PropertyValue value={resource.replaced_by} refs={refs} /></p>
       )}
@@ -58,11 +55,16 @@ function Body({ project, tree, resource, refs }: { project: ProjectOut; tree?: T
           <RefList ids={narrower} refs={refs} />
         </section>
       )}
+      <p className="flex flex-wrap items-center gap-x-2 border-t pt-3 text-xs text-muted-foreground">
+        {notation && <span>{t("resources.notation")}: <span className="font-mono">{notation}</span></span>}
+        {resource.uri && <span className="flex items-center gap-1"><span className="font-mono break-all">{resource.uri}</span><CopyButton value={resource.uri} /></span>}
+        <span className="font-mono">{resource.type}</span>
+      </p>
     </div>
   )
 }
 
-/** Side panel with every stored value of one resource, its path and its children (derived from the tree, never stored). */
+/** Side panel: the resource's values, path and children first (derived from the tree, never stored); code, web address and type as a secondary line (ADR-0023). */
 export function ResourceDetail({ project, tree, localId, onSelect }: Props) {
   const { t } = useTranslation()
   const resource = useResource(project.slug, localId)
@@ -74,7 +76,7 @@ export function ResourceDetail({ project, tree, localId, onSelect }: Props) {
       <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
         <SheetHeader>
           <SheetTitle>{title ? <LangText value={title} /> : (localId ?? "")}</SheetTitle>
-          <SheetDescription className="font-mono text-xs break-all">{localId}</SheetDescription>
+          <SheetDescription className="sr-only">{t("resources.detail")}</SheetDescription>
         </SheetHeader>
         {resource.isLoading && <Spinner aria-label={t("common.loading")} className="mx-4" />}
         {resource.error && <div className="px-4"><ProblemAlert problem={toProblem(resource.error)} /></div>}

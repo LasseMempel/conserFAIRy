@@ -83,10 +83,14 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
   `components/app-footer.tsx`; contrast test over every theme × mode. Dark mode only via the `d` key (system detection off in `theme-provider`).
 - Router: data router (`createBrowserRouter` in `main.tsx`, one catch-all route; `App.tsx` keeps the `<Routes>` tree); tests use
   `createMemoryRouter` (`src/test/render.tsx`, optional `history`).
-- Routes (`App.tsx`): `/` project list (kind filter `?kind=`, create/import buttons for logged-in users), `/setup` three-file setup,
-  `/p/:slug` project page (`layouts/ProjectLayout.tsx`: header with URI and owner-only delete, tab routes from
-  `components/project/project-tabs.ts`: overview with import report (documentation: pinned profile + pin dialog), releases with JSON
-  download; documentation also records (`/records`, `/records/new`, `/records/:id`); vocabularies also concepts (table | tree,
+- UX (WP-071, ADR-0023): UI words per `docs/design/ui-glossary.md` (de + en); shared `components/page-header.tsx` (one primary action),
+  `components/technical-details.tsx` (`TechnicalDetails` closed panel with copy, `Advanced`), `components/download-menu.tsx`
+  (`linkedDataDownloads` in `lib/export-urls.ts`), `lib/licenses.ts` (license names). Tier-1 tests assert no IRIs/CURIEs/CRM codes.
+- Routes (`App.tsx`): `/` project list (kind filter `?kind=`, "Import from file" menu + "New project" for logged-in users), `/setup` step-by-step setup,
+  `/p/:slug` project page (`layouts/ProjectLayout.tsx`: title + plain meta line, ⋯ menu with copy web address and owner-only delete; documentation
+  opens on records, overview at `/p/:slug/overview`; tab routes from
+  `components/project/project-tabs.ts`: overview with plain facts, import summary and a technical panel (documentation: form version + dialog),
+  versions with a download menu; documentation also records (`/records`, `/records/new`, `/records/:id`); vocabularies also concepts (table | tree,
   remembered per project, language switch) and concept scheme; ontologies also classes (tree) and properties (table); every kind a members tab: list for readers, add by ORCID iD / change role /
   remove for owners, `components/members/`, `hooks/use-members.ts`), not-found page; auth callback/error.
   Profiles also a **Form** tab (`/form`, WP-022): form designer `components/profile-editor/` (working copy `lib/profile-draft.ts`
@@ -96,9 +100,10 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
   "Publish version" in every releases tab (editors/owners, not frozen), "Make my own copy" (derive) on profile overviews;
   `hooks/use-profile.ts`; `components/section-nav.tsx` shared with the record form.
   Sidebar: all projects, projects by kind, setup, own projects.
-- Projects and imports: `hooks/use-projects.ts` (list, detail with 404 → `null`, create, delete), `hooks/use-import.ts`;
-  `components/projects/` (table, badges, kind filter, create dialog), `components/imports/` (`ImportFlow`: file, slug, visibility, ADR-0020
-  mode questions, dry run → report → import; `ImportDialog`; `ImportReport` for any report; `SetupWizard`, not transactional).
+- Projects and imports: `hooks/use-projects.ts` (list, detail with 404 → `null`, create — documentation pins its form in the same step (B5) —, delete),
+  `hooks/use-import.ts`; `components/projects/` (table with `ProjectMeta` line, kind filter, create dialog with `FormVersionField`, short name
+  from the title under Advanced), `components/imports/` (`ImportFlow`: file, "change it here?" with the recommended answer, short name/visibility/
+  namespace under Advanced, dry run → `ImportSummary` + full `ImportReport` in the panel → import; `ImportMenu`/`ImportDialog`; `SetupWizard`).
 - Browsers (WP-021): `components/resources/` (`ResourceTree` renders children on expand, filter keeps paths; `ResourceDetail` side panel,
   selection in `?item=`; `ResourceFields`/`PropertyValue` render any stored value by the registry), `components/vocabulary/`, `components/ontology/`;
   `hooks/use-resources.ts`, `lib/tree.ts`, `lib/resources.ts`. Read-only.

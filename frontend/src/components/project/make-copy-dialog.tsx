@@ -35,7 +35,7 @@ export function MakeCopyDialog({ project }: { project: ProjectDetailOut }) {
   }
   return (
     <Dialog open={open} onOpenChange={(next) => { setOpen(next); copy.reset() }}>
-      <DialogTrigger asChild><Button size="sm" variant="outline">{t("copy.button")}</Button></DialogTrigger>
+      <DialogTrigger asChild><Button size="sm">{t("copy.button")}</Button></DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <form onSubmit={submit} className="grid gap-4">
           <DialogHeader>

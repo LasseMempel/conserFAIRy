@@ -23,11 +23,11 @@ function Row({ concept, lang, tree, onSelect }: { concept: ResourceOut; lang: st
   const broader = (concept.data.broader as { ref?: string } | undefined)?.ref
   return (
     <TableRow>
-      <TableCell className="font-mono text-xs">{notationOf(concept)}</TableCell>
-      <TableCell>
+      <TableCell className="grid gap-0.5">
         <button type="button" className="text-left underline-offset-2 hover:underline" onClick={() => onSelect(id)}>
           <LangText value={concept.data.prefLabel as LangMap} lang={lang} />
         </button>
+        <span className="font-mono text-xs text-muted-foreground">{notationOf(concept)}</span>
       </TableCell>
       <TableCell>{broader ? (tree ? labelOf(tree, broader) : broader) : t("common.none")}</TableCell>
       <TableCell className="max-w-md truncate"><LangText value={concept.data.definition as LangMap | undefined} lang={lang} /></TableCell>
@@ -36,7 +36,7 @@ function Row({ concept, lang, tree, onSelect }: { concept: ResourceOut; lang: st
   )
 }
 
-/** Concepts page by page (server-side), fixed default columns of ADR-0012, label search, one display language. */
+/** Terms page by page (server-side), fixed default columns of ADR-0012 (code as a secondary line, ADR-0023), label search, one display language. */
 export function ConceptTable({ slug, lang, tree, onSelect }: Props) {
   const { t } = useTranslation()
   const [q, setQ] = useState("")
@@ -51,7 +51,6 @@ export function ConceptTable({ slug, lang, tree, onSelect }: Props) {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>{t("resources.notation")}</TableHead>
             <TableHead>{t("resources.prefLabel")}</TableHead>
             <TableHead>{t("resources.broader")}</TableHead>
             <TableHead>{t("resources.definition")}</TableHead>

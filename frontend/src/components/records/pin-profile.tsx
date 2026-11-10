@@ -15,7 +15,7 @@ import { toProblem } from "@/lib/api-errors"
 import { canManage } from "@/lib/roles"
 
 /** Choose a visible profile project and one of its releases; the API re-checks all records (409 lists those that do not fit). */
-function PinDialog({ project }: { project: ProjectDetailOut }) {
+export function PinDialog({ project }: { project: ProjectDetailOut }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [profile, setProfile] = useState(project.pinned_profile?.project ?? "")
@@ -47,7 +47,7 @@ function PinDialog({ project }: { project: ProjectDetailOut }) {
               <SelectTrigger id="pin-profile"><SelectValue placeholder={t("recordForm.choose")} /></SelectTrigger>
               <SelectContent>
                 {(profiles.data ?? []).map((p) => (
-                  <SelectItem key={p.slug} value={p.slug}><LangText value={p.title} /> <span className="font-mono text-muted-foreground">({p.slug})</span></SelectItem>
+                  <SelectItem key={p.slug} value={p.slug}><LangText value={p.title} /></SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -72,15 +72,14 @@ function PinDialog({ project }: { project: ProjectDetailOut }) {
   )
 }
 
-/** The pinned profile of a documentation project, with the pin dialog for owners. */
+/** The form version a documentation project documents with ("Form: KuR standard profile, version 0.3"), changeable by owners. */
 export function PinnedProfile({ project }: { project: ProjectDetailOut }) {
   const { t } = useTranslation()
   const pinned = project.pinned_profile
   return (
-    <section className="flex flex-wrap items-center gap-3 rounded-md border p-3 text-sm">
-      <span className="text-muted-foreground">{t("pin.pinned")}</span>
+    <section className="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-card p-3 text-sm">
       {pinned ? (
-        <span><LangText value={pinned.title} /> <span className="font-mono text-muted-foreground">{pinned.version}</span></span>
+        <span><span className="font-medium">{t("pin.pinned")}:</span> <LangText value={pinned.title} />{t("pin.versionSuffix", { version: pinned.version })}</span>
       ) : <span>{t("pin.none")}</span>}
       {canManage(project) && <PinDialog project={project} />}
     </section>

@@ -25,7 +25,7 @@ function setup(bindings: Binding[], value?: ConceptValue) {
 }
 
 async function openPicker() {
-  fireEvent.click(await screen.findByRole("button", { name: "Choose a concept…" }))
+  fireEvent.click(await screen.findByRole("button", { name: "Choose a term…" }))
 }
 
 beforeEach(() => {
@@ -107,9 +107,9 @@ describe("VocabularyPicker browse", () => {
 describe("VocabularyPicker manual URI and free text", () => {
   async function enterUri(uri: string) {
     await openPicker()
-    fireEvent.click(screen.getByRole("button", { name: "Enter URI" }))
-    fireEvent.change(screen.getByLabelText("Concept URI"), { target: { value: uri } })
-    fireEvent.click(screen.getByRole("button", { name: "Use URI" }))
+    fireEvent.click(screen.getByRole("button", { name: "Enter a web address" }))
+    fireEvent.change(screen.getByLabelText("Web address of the term"), { target: { value: uri } })
+    fireEvent.click(screen.getByRole("button", { name: "Use this address" }))
   }
 
   it("resolves a known URI to its label", async () => {
@@ -127,16 +127,16 @@ describe("VocabularyPicker manual URI and free text", () => {
   it("rejects other schemes", async () => {
     const onChange = setup([{ scheme: SCHEME }])
     await enterUri("ftp://x")
-    expect(screen.getByText("Enter an absolute http(s) URI.")).toBeInTheDocument()
+    expect(screen.getByText("Enter a web address starting with http:// or https://.")).toBeInTheDocument()
     expect(onChange).not.toHaveBeenCalled()
   })
 
   it("hides manual URIs when no binding allows them, but keeps free text", async () => {
     const onChange = setup([{ scheme: SCHEME, allow_manual: false }])
     await openPicker()
-    expect(screen.queryByRole("button", { name: "Enter URI" })).toBeNull()
-    fireEvent.click(screen.getByRole("button", { name: "Free text" }))
-    fireEvent.change(screen.getByLabelText("Free text"), { target: { value: "Korrosion an Bronze" } })
+    expect(screen.queryByRole("button", { name: "Enter a web address" })).toBeNull()
+    fireEvent.click(screen.getByRole("button", { name: "Own wording" }))
+    fireEvent.change(screen.getByLabelText("Own wording"), { target: { value: "Korrosion an Bronze" } })
     fireEvent.click(screen.getByRole("button", { name: "Use text" }))
     expect(onChange).toHaveBeenCalledWith({ text: "Korrosion an Bronze", lang: "en" })
   })
@@ -155,10 +155,10 @@ describe("VocabularyPicker sources and display", () => {
   it("without a matching source only URI and free text remain", async () => {
     vi.mocked(listSources).mockResolvedValue({ data: [] } as never)
     setup([{ scheme: "https://nowhere.org/s" }])
-    expect(await screen.findByText("Source not available for https://nowhere.org/s: only URI or free text.")).toBeInTheDocument()
+    expect(await screen.findByText("This vocabulary is not available here: enter a web address or your own wording.")).toBeInTheDocument()
     await openPicker()
     expect(screen.queryByRole("button", { name: "Search" })).toBeNull()
-    expect(screen.getByRole("button", { name: "Enter URI" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Enter a web address" })).toBeInTheDocument()
   })
 
   it("shows a picked value with its path and the URI on hover", async () => {
@@ -173,12 +173,12 @@ describe("VocabularyPicker sources and display", () => {
 
   it("marks unverified URIs and free text", () => {
     setup([{ scheme: SCHEME }], { uri: "https://elsewhere.org/x", unverified: true })
-    expect(screen.getByText("unverified")).toBeInTheDocument()
+    expect(screen.getByText("not checked")).toBeInTheDocument()
   })
 
   it("marks free text and can clear the value", () => {
     const onChange = setup([], { text: "Rost", lang: "de" })
-    expect(screen.getByText("free text")).toBeInTheDocument()
+    expect(screen.getByText("own wording")).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Clear" }))
     expect(onChange).toHaveBeenCalledWith(undefined)
   })

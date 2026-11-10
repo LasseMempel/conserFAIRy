@@ -56,7 +56,9 @@ If nothing is delegable, **stop** and say which packages need to be written or a
 
 ## Frontend conventions
 - Check `src/components/` and `src/components/ui/` before creating a component; add shadcn parts with `npx shadcn@latest add <name>`.
-- Colors only via CSS variables from `src/index.css`; no hex values.
+- Colors only via CSS variables; tokens live in the theme files `src/themes/*.css` (WP-028); no hex values elsewhere.
+- UI text follows ADR-0023 and `docs/design/ui-glossary.md`: plain words on tier-1 screens, technical values in `TechnicalDetails`,
+  one primary button per page (`PageHeader`); tier-1 screens get a no-technical-text test.
 - Routes in `src/App.tsx`, layouts in `src/layouts/`, pages in `src/pages/` (compose, no inline logic), app components in `src/components/`.
 - Server state with TanStack Query. API calls go through the generated clients in `src/api/` (app API: WP-003, allauth: WP-004); until those
   packages are done, the existing `src/lib/auth-client.ts` is the only exception. Never add other ad-hoc `fetch` calls.

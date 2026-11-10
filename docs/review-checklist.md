@@ -19,7 +19,9 @@ Do not read the whole codebase; open a file only to check a specific finding.
 6. **Parsers/uploads:** size limit, no network access (`owl:imports`, JSON-LD contexts, XML entities), errors do not leak stack traces.
 7. **Settings/security:** production security block unchanged; no secrets, hosts or tokens in code, tests or fixtures.
 8. **Code rules:** no duplicates/`_v2`, services in classes, size limits, no dead code, i18n for UI strings.
-9. **Docs:** `docs/STATUS.md` updated (still ≤ 1 page), `CHANGELOG.md` entry, open questions added where the agent guessed.
+9. **UI text (ADR-0023):** new strings follow `docs/design/ui-glossary.md` (de + en); tier-1 screens show no web addresses,
+   CURIEs or CRM codes in the default view and have the no-technical-text test; at most one primary button per page.
+10. **Docs:** `docs/STATUS.md` updated (still ≤ 1 page), `CHANGELOG.md` entry, open questions added where the agent guessed.
 
 ## Result
 Write findings into the package file under `## Review` (date, reviewer, findings with file:line, verdict).

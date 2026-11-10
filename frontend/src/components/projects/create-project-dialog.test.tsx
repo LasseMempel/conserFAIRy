@@ -1,68 +1,110 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react"
-import { describe, expect, it, vi } from "vitest"
-import { createProject } from "@/api/app/sdk.gen"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { createProject, listProjects, listReleases, pinProfile } from "@/api/app/sdk.gen"
 import { CreateProjectDialog } from "@/components/projects/create-project-dialog"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({ createProject: vi.fn() }))
+vi.mock("@/api/app/sdk.gen", () => ({ createProject: vi.fn(), listProjects: vi.fn(), listReleases: vi.fn(), pinProfile: vi.fn() }))
+
+const RELEASES = [
+  { version: "0.2", created_at: "2026-11-01T10:00:00Z", created_by: null },
+  { version: "0.3", created_at: "2026-11-10T10:00:00Z", created_by: null },
+]
+
+beforeEach(() => {
+  vi.mocked(listProjects).mockResolvedValue({ data: [
+    projectFixture({ slug: "own-form", kind: "profile", title: { en: "Own form" }, visibility: "private" }),
+    projectFixture({ slug: "kur-form", kind: "profile", title: { en: "KuR standard profile" }, visibility: "public" }),
+  ] } as never)
+  vi.mocked(listReleases).mockResolvedValue({ data: RELEASES } as never)
+  vi.mocked(pinProfile).mockResolvedValue({ data: {} } as never)
+})
 
 function open() {
   renderWithProviders(<CreateProjectDialog />)
   fireEvent.click(screen.getByRole("button", { name: "New project" }))
 }
 
+/** A title too short for a short name opens "Advanced", where the short name is typed. */
+function fill(title: string, slug: string) {
+  fireEvent.change(screen.getByLabelText("Title"), { target: { value: title } })
+  fireEvent.change(screen.getByLabelText("Short name"), { target: { value: slug } })
+}
+
 describe("CreateProjectDialog", () => {
-  it("checks the slug and requires a title", () => {
+  it("asks in plain words; short name and web address prefix are under Advanced (ADR-0023)", () => {
     open()
-    const submit = screen.getByRole("button", { name: "Create" })
-    fireEvent.change(screen.getByLabelText("Short name (slug)"), { target: { value: "Bad Slug" } })
-    expect(screen.getByText("Use 3–40 lowercase letters, digits and single hyphens.")).toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText("Short name (slug)"), { target: { value: "my-docs" } })
+    expect(screen.getByRole("radio", { name: /^Document/ })).toBeChecked()
+    expect(screen.getByRole("radio", { name: /^Define a form/ })).toBeInTheDocument()
+    expect(screen.queryByLabelText("Short name")).toBeNull()
+    expect(screen.getByRole("dialog")).not.toHaveTextContent(/slug|namespace|URI/i)
+  })
+
+  it("makes the short name from the title, checks edits and requires a title", () => {
+    open()
+    const submit = screen.getByRole("button", { name: "Create and start documenting" })
     expect(submit).toBeDisabled()
-    fireEvent.change(screen.getByLabelText("Title (English)"), { target: { value: "My docs" } })
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Mainzer Schälchen" } })
+    fireEvent.click(screen.getByRole("button", { name: "Advanced" }))
+    expect(screen.getByLabelText("Short name")).toHaveValue("mainzer-schalchen")
+    fireEvent.change(screen.getByLabelText("Short name"), { target: { value: "Bad Slug" } })
+    expect(screen.getByText("Use 3–40 lowercase letters, digits and single hyphens.")).toBeInTheDocument()
+    expect(submit).toBeDisabled()
+    fireEvent.change(screen.getByLabelText("Short name"), { target: { value: "my-docs" } })
     expect(submit).toBeEnabled()
   })
 
   it("sends the chosen kind and title", async () => {
     vi.mocked(createProject).mockResolvedValue({ data: projectFixture({ slug: "my-voc", kind: "vocabulary" }) } as never)
     open()
-    fireEvent.click(screen.getByRole("radio", { name: "Vocabulary" }))
-    fireEvent.change(screen.getByLabelText("Short name (slug)"), { target: { value: "my-voc" } })
-    fireEvent.change(screen.getByLabelText("Title (German)"), { target: { value: "Mein Vokabular" } })
+    fireEvent.click(screen.getByRole("radio", { name: /^Build a vocabulary/ }))
+    fireEvent.click(screen.getByRole("button", { name: "Add translation" }))
+    fireEvent.change(screen.getByLabelText("Title in German"), { target: { value: "Mein Vokabular" } })
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "My vocabulary" } })
     fireEvent.click(screen.getByRole("button", { name: "Create" }))
     await waitFor(() => expect(createProject).toHaveBeenCalled())
     expect(vi.mocked(createProject).mock.calls[0][0].body).toEqual({
-      kind: "vocabulary", slug: "my-voc", title: { de: "Mein Vokabular" }, visibility: "private", namespace: undefined,
+      kind: "vocabulary", slug: "my-vocabulary", title: { de: "Mein Vokabular", en: "My vocabulary" }, visibility: "private", namespace: undefined,
     })
+    expect(pinProfile).not.toHaveBeenCalled()
+  })
+
+  it("documentation chooses the form in the same step: public form, newest version preselected (B5)", async () => {
+    vi.mocked(createProject).mockResolvedValue({ data: projectFixture({ slug: "mainz-bowl", kind: "documentation" }) } as never)
+    open()
+    await waitFor(() => expect(screen.getByLabelText("Version")).toHaveTextContent("0.3"))
+    expect(screen.getByLabelText("Form")).toHaveTextContent("KuR standard profile")
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Mainz bowl" } })
+    fireEvent.click(screen.getByRole("button", { name: "Create and start documenting" }))
+    await waitFor(() => expect(pinProfile).toHaveBeenCalled())
+    expect(vi.mocked(createProject).mock.calls[0][0].body).toMatchObject({ kind: "documentation", slug: "mainz-bowl" })
+    expect(vi.mocked(pinProfile).mock.calls[0][0]).toMatchObject({ path: { slug: "mainz-bowl" }, body: { profile: "kur-form", version: "0.3" } })
   })
 
   it("shows server errors at the field", async () => {
     vi.mocked(createProject).mockRejectedValue({ detail: [{ loc: ["body", "payload", "slug"], msg: "slug 'admin' is reserved" }] })
     open()
-    fireEvent.change(screen.getByLabelText("Short name (slug)"), { target: { value: "admin" } })
-    fireEvent.change(screen.getByLabelText("Title (English)"), { target: { value: "x" } })
-    fireEvent.click(screen.getByRole("button", { name: "Create" }))
+    fill("x", "admin")
+    fireEvent.click(screen.getByRole("button", { name: "Create and start documenting" }))
     expect(await screen.findByText("slug 'admin' is reserved")).toBeInTheDocument()
   })
 
-  it("shows a taken slug (409 with field) at the slug input, not as an alert", async () => {
+  it("shows a taken slug (409 with field) at the short name, not as an alert", async () => {
     vi.mocked(createProject).mockRejectedValue({ detail: "Slug 'taken' is already taken.", field: "slug" })
     open()
-    fireEvent.change(screen.getByLabelText("Short name (slug)"), { target: { value: "taken" } })
-    fireEvent.change(screen.getByLabelText("Title (English)"), { target: { value: "x" } })
-    fireEvent.click(screen.getByRole("button", { name: "Create" }))
+    fill("x", "taken")
+    fireEvent.click(screen.getByRole("button", { name: "Create and start documenting" }))
     expect(await screen.findByText("Slug 'taken' is already taken.")).toBeInTheDocument()
-    expect(screen.getByLabelText("Short name (slug)")).toHaveAttribute("aria-invalid", "true")
+    expect(screen.getByLabelText("Short name")).toHaveAttribute("aria-invalid", "true")
     expect(screen.queryByRole("alert")).toBeNull()
   })
 
   it("shows other server errors as an alert", async () => {
     vi.mocked(createProject).mockRejectedValue({ detail: "Something else failed." })
     open()
-    fireEvent.change(screen.getByLabelText("Short name (slug)"), { target: { value: "other" } })
-    fireEvent.change(screen.getByLabelText("Title (English)"), { target: { value: "x" } })
-    fireEvent.click(screen.getByRole("button", { name: "Create" }))
+    fill("x", "other")
+    fireEvent.click(screen.getByRole("button", { name: "Create and start documenting" }))
     expect(await screen.findByRole("alert")).toHaveTextContent("Something else failed.")
   })
 
@@ -71,18 +113,16 @@ describe("CreateProjectDialog", () => {
       detail: [{ loc: ["body", "payload", "title", "de"], msg: "String should have at most 500 characters" }],
     })
     open()
-    fireEvent.change(screen.getByLabelText("Short name (slug)"), { target: { value: "long-title" } })
-    fireEvent.change(screen.getByLabelText("Title (German)"), { target: { value: "x" } })
-    fireEvent.click(screen.getByRole("button", { name: "Create" }))
+    fill("x", "long-title")
+    fireEvent.click(screen.getByRole("button", { name: "Create and start documenting" }))
     expect(await screen.findByRole("alert")).toHaveTextContent("String should have at most 500 characters")
   })
 
   it("shows a generic alert for non-JSON errors", async () => {
     vi.mocked(createProject).mockRejectedValue("<html>502 Bad Gateway</html>")
     open()
-    fireEvent.change(screen.getByLabelText("Short name (slug)"), { target: { value: "gateway" } })
-    fireEvent.change(screen.getByLabelText("Title (English)"), { target: { value: "x" } })
-    fireEvent.click(screen.getByRole("button", { name: "Create" }))
+    fill("x", "gateway")
+    fireEvent.click(screen.getByRole("button", { name: "Create and start documenting" }))
     expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong. Please try again.")
   })
 })

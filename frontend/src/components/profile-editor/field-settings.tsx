@@ -5,7 +5,7 @@ import { BindingEditor } from "@/components/profile-editor/binding-editor"
 import { useDesigner } from "@/components/profile-editor/designer-context"
 import { LangInputs } from "@/components/profile-editor/lang-inputs"
 import { OptionsEditor } from "@/components/profile-editor/options-editor"
-import { TechnicalDetails } from "@/components/profile-editor/technical-details"
+import { FieldTechnicalDetails } from "@/components/profile-editor/field-technical-details"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -85,7 +85,7 @@ function SettingsBody({ field }: { field: ProfileField }) {
       {field.value_kind === "concept" && (
         <BindingEditor bindings={field.bindings ?? []} disabled={!editable} onChange={(bindings) => set({ bindings })} />
       )}
-      <TechnicalDetails field={field} />
+      <FieldTechnicalDetails field={field} />
     </div>
   )
 }

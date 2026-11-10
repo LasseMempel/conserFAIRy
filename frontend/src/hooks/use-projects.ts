@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
-import { createProject, deleteProject, getProject } from "@/api/app/sdk.gen"
+import { createProject, deleteProject, getProject, pinProfile } from "@/api/app/sdk.gen"
 import { getProjectQueryKey, listProjectsOptions } from "@/api/app/@tanstack/react-query.gen"
 import type { ListProjectsData, ProjectCreate } from "@/api/app/types.gen"
 
 export type Kind = NonNullable<NonNullable<ListProjectsData["query"]>["kind"]>
-export const KINDS: Kind[] = ["vocabulary", "ontology", "profile", "documentation"]
+// Order of lists and choices: documenting first (ADR-0023).
+export const KINDS: Kind[] = ["documentation", "profile", "vocabulary", "ontology"]
 
 /** Refetch every project list and detail (after create, import, delete). */
 export function invalidateProjects(queryClient: QueryClient) {
@@ -34,10 +35,21 @@ export function useProject(slug: string) {
   })
 }
 
+/** The form version a new documentation project starts with (WP-071 B5). */
+export type FormVersion = { profile: string; version: string }
+
+/**
+ * Create a project; a documentation project can choose its form version in the same step (two API calls). If choosing the form fails,
+ * the project still exists and its records page asks for the form again, so the project is returned either way.
+ */
 export function useCreateProject() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (body: ProjectCreate) => (await createProject({ body, throwOnError: true })).data,
+    mutationFn: async ({ form, ...body }: ProjectCreate & { form?: FormVersion }) => {
+      const project = (await createProject({ body, throwOnError: true })).data
+      if (form) await pinProfile({ path: { slug: project.slug }, body: form }) // errors come back as a value, not thrown
+      return project
+    },
     onSuccess: () => invalidateProjects(queryClient),
   })
 }

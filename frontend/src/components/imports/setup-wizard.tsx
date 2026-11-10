@@ -19,7 +19,6 @@ function ImportedList({ projects }: { projects: ProjectOut[] }) {
       {projects.map((project) => (
         <li key={project.slug}>
           <Link to={`/p/${project.slug}`} className="underline underline-offset-2"><LangText value={project.title} /></Link>
-          <span className="ml-2 font-mono text-xs text-muted-foreground">{project.slug}</span>
         </li>
       ))}
     </ul>

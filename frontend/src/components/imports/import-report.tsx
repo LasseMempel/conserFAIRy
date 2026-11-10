@@ -1,8 +1,10 @@
+import type { TFunction } from "i18next"
 import { useTranslation } from "react-i18next"
 import { TriangleAlertIcon } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { ExternalLink } from "@/components/values/external-link"
 import { isReportKey, LIST_LIMIT, TOTAL_SUFFIX } from "@/components/imports/report-keys"
+import { licenseName } from "@/lib/licenses"
 import { safeHttpUrl } from "@/lib/urls"
 
 type Report = Record<string, unknown>
@@ -80,4 +82,46 @@ function Entries({ report, depth }: { report: Report; depth: number }) {
  */
 export function ImportReport({ report }: { report: Report }) {
   return <Entries report={report} depth={0} />
+}
+
+/** Report entries that are notes for the reader (dropped, ignored or unsupported content), counted for the summary line. */
+const NOTE_KEYS = [
+  "dropped_literal_links", "unknown_predicates", "ignored_axioms", "ignored_subjects", "unsupported", "properties_outside_ontology",
+  "bindings_without_source", "literals_without_language", "properties_without_domain", "properties_without_range", "notes",
+] as const
+
+function count(value: unknown, total: unknown): number {
+  if (typeof total === "number") return total
+  if (Array.isArray(value)) return value.length
+  if (typeof value === "number") return value
+  if (value && typeof value === "object") return Object.values(value).reduce<number>((sum, v) => sum + count(v, undefined), 0)
+  return 0
+}
+
+/** What a report brings in, in plain words: "1024 terms", "30 classes and 41 properties", "150 fields in 29 sections". */
+function contentLine(report: Report, t: TFunction): string {
+  const n = (key: string) => count(report[key], undefined)
+  if ("concepts" in report) return t("importSummary.terms", { count: n("concepts") })
+  if ("fields" in report) return t("importSummary.fields", { count: n("fields"), sections: n("sections") })
+  if ("classes" in report) return t("importSummary.classes", { count: n("classes"), properties: n("object_properties") + n("datatype_properties") })
+  return ""
+}
+
+/**
+ * The plain summary of an import report (ADR-0023): what comes in, how many notes, and the license with a reminder to check it.
+ * The full report belongs in the technical details.
+ */
+export function ImportSummary({ report, done = false }: { report: Report; done?: boolean }) {
+  const { t } = useTranslation()
+  const notes = NOTE_KEYS.reduce((sum, key) => sum + count(report[key], report[key + TOTAL_SUFFIX]), 0)
+  const license = report.license as { found?: string } | undefined
+  const what = [contentLine(report, t), notes ? t("importSummary.notes", { count: notes }) : ""].filter(Boolean).join(", ")
+  return (
+    <div className="grid gap-1 rounded-md border bg-card p-3 text-sm">
+      <p className="font-medium">{t(done ? "importSummary.done" : "importSummary.ready", { what })}</p>
+      {license && (license.found
+        ? <p className="text-muted-foreground">{t("importSummary.license")} <ExternalLink href={license.found}>{licenseName(license.found)}</ExternalLink></p>
+        : <p className="text-muted-foreground">{t("importSummary.noLicense")}</p>)}
+    </div>
+  )
 }

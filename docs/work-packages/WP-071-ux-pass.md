@@ -1,6 +1,6 @@
 # WP-071: UX pass over the existing pages (ADR-0023)
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-022, WP-069, WP-070   ·   Size: L (two phases)
 

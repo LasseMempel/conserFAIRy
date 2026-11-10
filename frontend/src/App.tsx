@@ -11,7 +11,7 @@ import { ProjectConceptsPage } from "@/pages/ProjectConceptsPage"
 import { ProjectFormPage } from "@/pages/ProjectFormPage"
 import { ProjectListPage } from "@/pages/ProjectListPage"
 import { ProjectMembersPage } from "@/pages/ProjectMembersPage"
-import { ProjectOverviewPage } from "@/pages/ProjectOverviewPage"
+import { ProjectIndexPage, ProjectOverviewPage } from "@/pages/ProjectOverviewPage"
 import { ProjectPropertiesPage } from "@/pages/ProjectPropertiesPage"
 import { ProjectRecordsPage } from "@/pages/ProjectRecordsPage"
 import { ProjectReleasesPage } from "@/pages/ProjectReleasesPage"
@@ -32,7 +32,8 @@ export function App() {
           <Route index element={<ProjectListPage />} />
           <Route path="/setup" element={<SetupPage />} />
           <Route path="/p/:slug" element={<ProjectLayout />}>
-            <Route index element={<ProjectOverviewPage />} />
+            <Route index element={<ProjectIndexPage />} />
+            <Route path="overview" element={<ProjectOverviewPage />} />
             <Route path="form" element={<ProjectFormPage />} />
             <Route path="concepts" element={<ProjectConceptsPage />} />
             <Route path="scheme" element={<ProjectSchemePage />} />

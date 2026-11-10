@@ -3,17 +3,23 @@ import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router-dom"
 import { ChoiceGroup } from "@/components/choice-group"
 import { ProblemAlert } from "@/components/problem-alert"
+import { FormVersionField } from "@/components/projects/form-version-field"
+import { Advanced } from "@/components/technical-details"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { KINDS, useCreateProject, type Kind } from "@/hooks/use-projects"
+import { KINDS, useCreateProject, type FormVersion, type Kind } from "@/hooks/use-projects"
 import { needsAlert, toProblem, withoutFields } from "@/lib/api-errors"
-import { isValidSlug } from "@/lib/slug"
+import { isValidSlug, slugFromTitle } from "@/lib/slug"
 
-type Draft = { kind: Kind; slug: string; titleDe: string; titleEn: string; visibility: "private" | "public"; namespace: string }
+type Lang = "de" | "en"
+type Draft = {
+  kind: Kind; title: Record<Lang, string>; slug: string; slugEdited: boolean; visibility: "private" | "public"; namespace: string
+  form: FormVersion | null
+}
 const FIELDS_AT_INPUTS = ["slug", "title", "namespace"]
-const EMPTY: Draft = { kind: "documentation", slug: "", titleDe: "", titleEn: "", visibility: "private", namespace: "" }
+const EMPTY: Draft = { kind: "documentation", title: { de: "", en: "" }, slug: "", slugEdited: false, visibility: "private", namespace: "", form: null }
 
 function TextField({ id, label, value, error, hint, onChange }: {
   id: string; label: string; value: string; error?: string; hint?: string; onChange: (value: string) => void
@@ -28,23 +34,50 @@ function TextField({ id, label, value, error, hint, onChange }: {
 }
 
 function toBody(draft: Draft) {
-  const title: Record<string, string> = {}
-  if (draft.titleDe.trim()) title.de = draft.titleDe.trim()
-  if (draft.titleEn.trim()) title.en = draft.titleEn.trim()
-  return { kind: draft.kind, slug: draft.slug, title, visibility: draft.visibility, namespace: draft.namespace.trim() || undefined }
+  const title = Object.fromEntries(Object.entries(draft.title).map(([lang, text]) => [lang, text.trim()]).filter(([, text]) => text))
+  const form = draft.kind === "documentation" && draft.form ? draft.form : undefined
+  return { kind: draft.kind, slug: draft.slug, title, visibility: draft.visibility, namespace: draft.namespace.trim() || undefined, form }
 }
 
-/** Create an empty project (mode `new`, ADR-0020) of any kind. */
-export function CreateProjectDialog() {
+/** The title in the UI language, and the other language on request ("Add translation"). */
+function TitleFields({ draft, lang, error, onTitle }: { draft: Draft; lang: Lang; error?: string; onTitle: (lang: Lang, text: string) => void }) {
   const { t } = useTranslation()
+  const other: Lang = lang === "de" ? "en" : "de"
+  const [translate, setTranslate] = useState(false)
+  return (
+    <div className="grid gap-2">
+      <TextField id="create-title" label={t("create.title")} value={draft.title[lang]} error={error} onChange={(text) => onTitle(lang, text)} />
+      {translate ? (
+        <TextField id="create-title-other" label={t(`create.titleIn.${other}`)} value={draft.title[other]} onChange={(text) => onTitle(other, text)} />
+      ) : (
+        <Button type="button" variant="link" size="sm" className="justify-self-start px-0" onClick={() => setTranslate(true)}>{t("create.addTranslation")}</Button>
+      )}
+    </div>
+  )
+}
+
+/**
+ * Start a project (mode `new`, ADR-0020). Plain choices first (ADR-0023); a documentation project chooses its form version here, so
+ * it opens ready to document (WP-071 B5). Short name and web address prefix are under "Advanced"; the short name follows the title.
+ */
+export function CreateProjectDialog() {
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
+  const lang: Lang = i18n.language.startsWith("de") ? "de" : "en"
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<Draft>(EMPTY)
+  const [advanced, setAdvanced] = useState(false)
   const mutation = useCreateProject()
   const problem = mutation.error ? withoutFields(toProblem(mutation.error), FIELDS_AT_INPUTS) : null
-  const set = (patch: Partial<Draft>) => setDraft({ ...draft, ...patch })
+  const set = (patch: Partial<Draft>) => setDraft((current) => ({ ...current, ...patch }))
+  const onTitle = (which: Lang, text: string) => setDraft((current) => {
+    const title = { ...current.title, [which]: text }
+    return { ...current, title, slug: current.slugEdited ? current.slug : slugFromTitle(title[lang] || title.de || title.en) }
+  })
   const slugError = problem?.fields.slug ?? (draft.slug && !isValidSlug(draft.slug) ? t("projects.slugInvalid") : undefined)
-  const ready = isValidSlug(draft.slug) && Boolean(draft.titleDe.trim() || draft.titleEn.trim())
+  const hasTitle = Boolean(draft.title.de.trim() || draft.title.en.trim())
+  const ready = isValidSlug(draft.slug) && hasTitle
+  // Opens by itself when the short name needs attention (no usable title-based name, or an error).
   const submit = (event: FormEvent) => {
     event.preventDefault()
     mutation.mutate(toBody(draft), {
@@ -64,22 +97,24 @@ export function CreateProjectDialog() {
         <form onSubmit={submit} className="grid gap-4">
           <DialogHeader>
             <DialogTitle>{t("projects.createTitle")}</DialogTitle>
-            <DialogDescription>{t("projects.createDescription")}</DialogDescription>
           </DialogHeader>
-          <ChoiceGroup legend={t("projects.kind")} value={draft.kind} onChange={(kind) => set({ kind })}
-            choices={KINDS.map((kind) => ({ value: kind, label: t(`projects.kinds.${kind}`) }))} />
-          <TextField id="create-slug" label={t("projects.slug")} value={draft.slug} error={slugError} hint={t("projects.slugHint")}
-            onChange={(slug) => set({ slug })} />
-          <TextField id="create-title-de" label={t("projects.titleDe")} value={draft.titleDe} error={problem?.fields.title}
-            onChange={(titleDe) => set({ titleDe })} />
-          <TextField id="create-title-en" label={t("projects.titleEn")} value={draft.titleEn} onChange={(titleEn) => set({ titleEn })} />
-          <ChoiceGroup legend={t("projects.visibility")} value={draft.visibility} onChange={(visibility) => set({ visibility })}
+          <ChoiceGroup legend={t("create.what")} value={draft.kind} onChange={(kind) => set({ kind })}
+            choices={KINDS.map((kind) => ({ value: kind, label: t(`create.kinds.${kind}`), description: t(`create.kindHints.${kind}`) }))} />
+          <TitleFields draft={draft} lang={lang} error={problem?.fields.title} onTitle={onTitle} />
+          {draft.kind === "documentation" && <FormVersionField value={draft.form} onChange={(form) => set({ form })} />}
+          <ChoiceGroup legend={t("create.visibility")} value={draft.visibility} onChange={(visibility) => set({ visibility })}
             choices={[{ value: "private", label: t("projects.private") }, { value: "public", label: t("projects.public") }]} />
-          <TextField id="create-namespace" label={t("projects.ownNamespace")} value={draft.namespace} error={problem?.fields.namespace}
-            hint={t("projects.ownNamespaceHint")} onChange={(namespace) => set({ namespace })} />
+          <Advanced open={advanced || Boolean(slugError) || (hasTitle && !draft.slug)} onOpenChange={setAdvanced}>
+            <TextField id="create-slug" label={t("projects.slug")} value={draft.slug} error={slugError} hint={t("projects.slugHint")}
+              onChange={(slug) => set({ slug, slugEdited: true })} />
+            <TextField id="create-namespace" label={t("projects.ownNamespace")} value={draft.namespace} error={problem?.fields.namespace}
+              hint={t("projects.ownNamespaceHint")} onChange={(namespace) => set({ namespace })} />
+          </Advanced>
           {problem && needsAlert(problem) && <ProblemAlert problem={problem} />}
           <DialogFooter>
-            <Button type="submit" disabled={!ready || mutation.isPending}>{t("projects.createSubmit")}</Button>
+            <Button type="submit" disabled={!ready || mutation.isPending}>
+              {draft.kind === "documentation" ? t("create.submitDocumentation") : t("projects.createSubmit")}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

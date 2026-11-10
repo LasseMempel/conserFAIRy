@@ -39,7 +39,7 @@ describe("ResourceDetail", () => {
     renderWithProviders(<ResourceDetail project={projectFixture({ kind: "vocabulary" })} tree={TREE} localId="M" onSelect={onSelect} />)
     expect(await screen.findByText("Metal")).toBeInTheDocument()
     expect(screen.getByText("https://example.org/voc/M")).toBeInTheDocument()
-    expect(screen.getByText("deprecated")).toBeInTheDocument()
+    expect(screen.getByText("no longer in use")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: /example\.org\/other/ })).toBeInTheDocument()
     expect(await screen.findByRole("link", { name: /getty/ })).toHaveAttribute("rel", "noopener noreferrer")
     expect(screen.getByText("javascript:alert(1)").closest("a")).toBeNull()

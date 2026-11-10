@@ -12,7 +12,7 @@ export function ProjectNav({ project }: { project: ProjectOut }) {
   return (
     <nav aria-label={t("project.tabs")} className="flex gap-1 border-b">
       {tabs.map((tab) => (
-        <NavLink key={tab} to={tabPath(project.slug, tab)} end={tab === "overview"}
+        <NavLink key={tab} to={tabPath(project.slug, tab, project.kind)} end={tab === "overview"}
           className={({ isActive }) => cn("-mb-px border-b-2 px-3 py-2 text-sm",
             isActive ? "border-primary font-medium" : "border-transparent text-muted-foreground hover:text-foreground")}>
           {t(`project.tab.${tab}`)}

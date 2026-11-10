@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { ChoiceGroup } from "@/components/choice-group"
 import { Input } from "@/components/ui/input"
@@ -23,12 +24,17 @@ function NamespaceInput({ value, error, detected, onChange }: {
   )
 }
 
-export function ModeQuestions({ kind, answers, detected, error, onChange }: {
+/**
+ * The ADR-0020 questions in plain words: "change it here?" with the recommended "no" preselected; the ontology's "whose work" follows
+ * an editable answer. Namespace choices are technical: they are passed to `advanced`, which places them under "Advanced".
+ */
+export function ModeQuestions({ kind, answers, detected, error, onChange, advanced }: {
   kind: ImportKind
   answers: ModeAnswers
   detected?: string
   error?: string
   onChange: (answers: ModeAnswers) => void
+  advanced: (namespaceQuestions: ReactNode) => ReactNode
 }) {
   const { t } = useTranslation()
   const mode = modeOf(kind, answers)
@@ -49,6 +55,7 @@ export function ModeQuestions({ kind, answers, detected, error, onChange }: {
             { value: "reuse", label: t("imports.reuse"), description: t("imports.reuseHint") },
           ]} />
       )}
+      {advanced(<>
       {mode === "reused" && (
         <ChoiceGroup legend={t("imports.q3")} value={answers.ownNamespace ? "own" : "conserfairy"}
           onChange={(v) => set({ ownNamespace: v === "own" })}
@@ -61,6 +68,7 @@ export function ModeQuestions({ kind, answers, detected, error, onChange }: {
         <NamespaceInput value={answers.namespace} error={error} detected={mode === "continued" ? detected : undefined}
           onChange={(namespace) => set({ namespace })} />
       )}
+      </>)}
     </div>
   )
 }

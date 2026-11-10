@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-071: Plain language first (2026-11-10)
+- Pages speak plain language (ADR-0023, glossary in German and English): forms instead of profiles, versions instead of releases,
+  web address instead of URI, completeness check instead of SHACL report. Web addresses, namespaces and the full import report sit in a
+  closed "Technical details" panel.
+- Every page has one main button; imports, downloads and delete moved into menus. Documentation projects open on their records.
+- "New project" asks what you want to do; for documenting, the form version is chosen right there, so the project is ready in one step.
+- Imports ask one question ("Do you want to change it here?") with the recommended answer preselected and show a short summary
+  ("1024 terms, 19 notes"); the completeness check lists missing fields by their names, grouped by record.
+
 ### WP-028: Instance theme and branding (2026-11-10)
 - The NFDI4Objects look is now an instance theme (`VITE_THEME=nfdi4objects`); other installations get a neutral default theme.
 - Text is set in PT Sans; primary buttons are dark blue with white text and all colour pairs meet WCAG AA, in light and dark mode.

@@ -1,0 +1,15 @@
+/**
+ * A readable name for well-known license web addresses ("CC BY 4.0"), so plain-language screens do not show the address itself
+ * (ADR-0023); unknown licenses are shown by host name ("example.org license"), never by full address.
+ */
+export function licenseName(url: string): string {
+  const cc = url.match(/creativecommons\.org\/licenses\/([a-z-]+)\/(\d\.\d)/i)
+  if (cc) return `CC ${cc[1].toUpperCase()} ${cc[2]}`
+  const zero = url.match(/creativecommons\.org\/publicdomain\/zero\/(\d\.\d)/i)
+  if (zero) return `CC0 ${zero[1]}`
+  try {
+    return new URL(url).hostname
+  } catch {
+    return url
+  }
+}

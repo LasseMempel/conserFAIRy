@@ -71,47 +71,45 @@
     "heading": "Projekte",
     "create": "Neues Projekt",
     "createTitle": "Neues Projekt",
-    "createDescription": "Ein leeres Projekt, das Sie in der App füllen (Modus „neu“).",
     "createSubmit": "Anlegen",
-    "kind": "Art",
-    "slug": "Kurzname (Slug)",
-    "slugHint": "3–40 Zeichen: Kleinbuchstaben, Ziffern, einzelne Bindestriche. Teil der Projekt-URI.",
+    "slug": "Kurzname",
+    "slugHint": "3–40 Zeichen: Kleinbuchstaben, Ziffern, einzelne Bindestriche. Teil der Webadresse.",
     "slugInvalid": "Bitte 3–40 Kleinbuchstaben, Ziffern und einzelne Bindestriche verwenden.",
-    "titleDe": "Titel (Deutsch)",
-    "titleEn": "Titel (Englisch)",
-    "visibility": "Sichtbarkeit",
-    "private": "Privat",
-    "public": "Öffentlich",
-    "ownNamespace": "Eigener Namensraum (optional)",
-    "ownNamespaceHint": "Leer lassen für den conserFAIRy-Namensraum. Muss auf / oder # enden.",
-    "empty": "Noch keine Projekte.",
+    "private": "Nur Mitglieder",
+    "public": "Alle",
+    "ownNamespace": "Adress-Präfix (optional)",
+    "ownNamespaceHint": "Leer lassen für die conserFAIRy-Webadressen. Muss auf / oder # enden.",
+    "empty": "Noch keine Projekte. Beginnen Sie mit „Neues Projekt“.",
     "title": "Titel",
-    "properties": "Art und Zustand",
     "role": "Ihre Rolle",
     "filterByKind": "Nach Art filtern",
     "allKinds": "Alle",
     "kinds": {
       "vocabulary": "Vokabular",
-      "ontology": "Ontologie",
-      "profile": "Profil",
+      "ontology": "Datenmodell",
+      "profile": "Formular",
       "documentation": "Dokumentation"
     },
     "kindsPlural": {
       "vocabulary": "Vokabulare",
-      "ontology": "Ontologien",
-      "profile": "Profile",
-      "documentation": "Dokumentationsprojekte"
+      "ontology": "Datenmodelle",
+      "profile": "Formulare",
+      "documentation": "Dokumentation"
     },
     "origins": {
-      "new": "neu",
-      "frozen": "eingefroren",
-      "continued": "fortgeführt",
-      "reused": "nachgenutzt"
+      "new": "hier angelegt",
+      "frozen": "festgeschrieben",
+      "continued": "bearbeitbar",
+      "reused": "eigene Kopie"
     },
     "statuses": {
-      "staging": "Vorbereitung",
-      "draft": "Entwurf",
+      "staging": "in Vorbereitung",
+      "draft": "noch nicht veröffentlicht",
       "released": "veröffentlicht"
+    },
+    "meta": {
+      "private": "nur Mitglieder",
+      "public": "für alle sichtbar"
     }
   },
   "roles": {
@@ -121,38 +119,40 @@
     "viewer": "Lesende:r"
   },
   "imports": {
-    "description": "Prüfen Sie die Datei zuerst: Der Bericht zeigt, was importiert würde. Gespeichert wird erst beim Import.",
+    "description": "Prüfen Sie die Datei zuerst: Sie sehen, was importiert würde. Gespeichert wird erst beim Import.",
     "file": "Datei",
-    "fileHint": "Turtle, JSON-LD oder RDF/XML.",
-    "namespace": "Namensraum für neue Elemente",
+    "fileHint": "Die erhaltene Datei (.ttl, .jsonld oder .rdf).",
+    "namespace": "Adress-Präfix für neue Einträge",
     "namespacePlaceholder": "https://example.org/terms/",
-    "namespaceDetected": "In der Datei erkannt: {{namespace}}",
-    "q1": "Sollen die importierten Daten unverändert bleiben?",
-    "frozen": "Eingefroren (nur lesen)",
-    "frozenHint": "Bleibt genau wie veröffentlicht, mit den Original-URIs. Zum Anpassen später eine Kopie ableiten.",
-    "editable": "Bearbeitbar",
-    "editableHint": "Sie arbeiten in conserFAIRy daran weiter.",
+    "namespaceDetected": "In der Datei gefunden: {{namespace}}",
+    "q1": "Möchten Sie es hier ändern?",
+    "frozen": "Nein, unverändert übernehmen (empfohlen)",
+    "frozenHint": "Nur lesen; behält seine ursprünglichen Webadressen. Zum späteren Anpassen legen Sie eine eigene Kopie an.",
+    "editable": "Ja, hier weiterbearbeiten",
+    "editableHint": "Sie können es in conserFAIRy ändern und erweitern.",
     "q2": "Wessen Arbeit ist es?",
     "continue": "Meine eigene Arbeit fortführen",
-    "continueHint": "Behält die Original-URIs; neue Elemente nutzen den Original-Namensraum.",
+    "continueHint": "Behält die ursprünglichen Webadressen; neue Einträge verwenden das ursprüngliche Präfix.",
     "reuse": "Als neues Werk nachnutzen",
-    "reuseHint": "Bekommt eine neue Ontologie-URI; nachgenutzte Klassen und Eigenschaften behalten ihre URIs.",
-    "q3": "Namensraum für neue Elemente",
-    "conserfairyNamespace": "conserFAIRy-Namensraum (empfohlen)",
-    "ownNamespace": "Eigener Namensraum",
+    "reuseHint": "Erhält eine eigene neue Webadresse; übernommene Klassen und Eigenschaften behalten ihre.",
+    "q3": "Webadressen für neue Einträge",
+    "conserfairyNamespace": "conserFAIRy-Webadressen (empfohlen)",
+    "ownNamespace": "Eigenes Adress-Präfix",
     "reportTitle": "Importbericht",
     "check": "Datei prüfen",
     "import": "Importieren",
     "trigger": {
-      "vocabulary": "Vokabular importieren",
-      "ontology": "Ontologie importieren",
-      "profile": "Profil importieren"
+      "vocabulary": "Vokabular…",
+      "ontology": "Datenmodell…",
+      "profile": "Formular…"
     },
     "title": {
-      "vocabulary": "Vokabular importieren (SKOS)",
-      "ontology": "Ontologie importieren (OWL)",
-      "profile": "Profil importieren (SHACL)"
-    }
+      "vocabulary": "Vokabular importieren",
+      "ontology": "Datenmodell importieren",
+      "profile": "Formular importieren"
+    },
+    "fullReport": "Vollständiger Importbericht",
+    "menu": "Aus Datei importieren"
   },
   "importReport": {
     "more": "… und {{count}} weitere",
@@ -206,29 +206,31 @@
     "tab": {
       "overview": "Übersicht",
       "releases": "Versionen",
-      "concepts": "Konzepte",
-      "scheme": "Konzeptschema",
+      "concepts": "Begriffe",
+      "scheme": "Über dieses Vokabular",
       "classes": "Klassen",
       "properties": "Eigenschaften",
       "members": "Mitglieder",
       "records": "Datensätze",
       "form": "Formular"
     },
-    "delete": "Löschen",
-    "deleteTitle": "Projekt „{{slug}}“ löschen?",
-    "deleteDescription": "Das kann nicht rückgängig gemacht werden. Projekte mit einer Version können nicht gelöscht werden.",
+    "deleteTitle": "Dieses Projekt löschen?",
+    "deleteDescription": "Das kann nicht rückgängig gemacht werden. Veröffentlichte Projekte können nicht gelöscht werden.",
     "deleteConfirm": "Projekt löschen",
-    "uri": "URI",
+    "uri": "Webadresse",
     "description": "Beschreibung",
-    "namespace": "Namensraum",
+    "namespace": "Adress-Präfix",
     "license": "Lizenz",
     "languages": "Sprachen",
     "created": "Angelegt",
     "importReport": "Importbericht",
-    "noReleases": "Noch keine Versionen.",
+    "noReleases": "Noch keine veröffentlichte Version. Veröffentlichen hält den aktuellen Stand unter einer Versionsnummer fest, damit andere ihn zitieren und herunterladen können. Sie können danach weiterarbeiten.",
     "version": "Version",
     "createdBy": "Angelegt von",
-    "download": "Herunterladen (JSON)"
+    "menu": "Weitere Aktionen",
+    "copyAddress": "Webadresse kopieren",
+    "deleteMenu": "Projekt löschen…",
+    "slug": "Kurzname"
   },
   "notFound": {
     "title": "Nicht gefunden",
@@ -236,32 +238,32 @@
     "back": "Zurück zu den Projekten"
   },
   "setup": {
-    "trigger": "Drei-Dateien-Einrichtung",
-    "title": "Drei-Dateien-Einrichtung",
-    "description": "Vokabulare, Ontologie und Profil nacheinander importieren.",
+    "trigger": "Aus Dateien einrichten (Schritt für Schritt)…",
+    "title": "Aus Dateien einrichten",
+    "description": "Importieren Sie nacheinander die Vokabulare, das Datenmodell und das Formular.",
     "signInRequired": "Bitte melden Sie sich an, um Dateien zu importieren.",
     "steps": {
       "vocabulary": "Vokabulare",
-      "ontology": "Ontologie",
-      "profile": "Profil",
+      "ontology": "Datenmodell",
+      "profile": "Formular",
       "done": "Fertig"
     },
     "notTransactional": "Jeder Schritt ist ein eigener Import: Abgeschlossene Schritte bleiben importiert, wenn ein späterer fehlschlägt.",
     "hint": {
-      "vocabulary": "Importieren Sie jedes Vokabular, an das das Profil bindet (je eine Datei), oder überspringen Sie, wenn es schon in der App ist.",
-      "ontology": "Importieren Sie die Ontologie, auf der das Profil beruht, oder überspringen Sie, wenn sie schon in der App ist.",
-      "profile": "Importieren Sie das Profil (SHACL). Seine Ontologie muss in der App sein."
+      "vocabulary": "Importieren Sie jedes Vokabular, das das Formular verwendet (je eine Datei), oder überspringen Sie den Schritt, wenn sie schon in der App sind.",
+      "ontology": "Importieren Sie das Datenmodell, auf dem das Formular beruht, oder überspringen Sie den Schritt, wenn es schon in der App ist.",
+      "profile": "Importieren Sie das Formular. Sein Datenmodell muss schon in der App sein."
     },
     "finished": "Einrichtung abgeschlossen. Die importierten Projekte:",
     "nothingImported": "Es wurde nichts importiert.",
     "next": "Weiter",
-    "skip": "Überspringen"
+    "skip": "Diesen Schritt überspringen"
   },
   "resources": {
-    "deprecated": "veraltet",
-    "active": "aktiv",
+    "deprecated": "nicht mehr verwendet",
+    "active": "in Gebrauch",
     "foreign": "importiert (nur lesen)",
-    "notation": "Notation",
+    "notation": "Code",
     "replacedBy": "Ersetzt durch",
     "path": "Pfad",
     "children": "Untergeordnet ({{count}})",
@@ -271,9 +273,9 @@
     "matches": "{{count}} Treffer",
     "empty": "Noch nichts vorhanden.",
     "displayLanguage": "Anzeigesprache",
-    "searchLabels": "Bezeichnungen durchsuchen…",
-    "prefLabel": "Vorzugsbezeichnung",
-    "broader": "Übergeordnet",
+    "searchLabels": "Begriffe suchen…",
+    "prefLabel": "Begriff",
+    "broader": "Oberbegriff",
     "definition": "Definition",
     "status": "Status",
     "range": "{{from}}–{{to}} von {{count}}",
@@ -284,45 +286,46 @@
       "table": "Tabelle",
       "tree": "Baum"
     },
-    "conceptTree": "Konzepthierarchie",
+    "conceptTree": "Begriffshierarchie",
     "classTree": "Klassenhierarchie",
-    "topConcepts": "Oberste Konzepte",
+    "topConcepts": "Oberste Begriffe",
     "objectProperty": "Objekteigenschaft",
     "datatypeProperty": "Datentyp-Eigenschaft",
     "label": "Bezeichnung",
     "kind": "Art",
     "domain": "Domäne",
-    "rangeColumn": "Wertebereich"
+    "rangeColumn": "Wertebereich",
+    "detail": "Details des gewählten Eintrags"
   },
   "picker": {
-    "choose": "Konzept wählen…",
+    "choose": "Begriff wählen…",
     "change": "Ändern",
     "clear": "Entfernen",
     "mode": "Auswahlart",
     "modes": {
       "search": "Suchen",
       "browse": "Durchsuchen",
-      "uri": "URI eingeben",
-      "text": "Freitext"
+      "uri": "Webadresse eingeben",
+      "text": "Eigene Formulierung"
     },
     "searchPlaceholder": "Bezeichnungen suchen…",
     "minChars": "Mindestens {{count}} Zeichen eingeben.",
-    "noResults": "Keine passenden Konzepte.",
-    "browse": "Konzepte",
+    "noResults": "Keine passenden Begriffe.",
+    "browse": "Begriffe",
     "source": "Quelle",
-    "manualUri": "Konzept-URI",
+    "manualUri": "Webadresse des Begriffs",
     "uriPlaceholder": "https://…",
-    "invalidUri": "Bitte eine absolute http(s)-URI eingeben.",
-    "manualHint": "Bekannte URIs erhalten ihre Bezeichnung aus der Quelle; andere werden als ungeprüft gespeichert.",
-    "useUri": "URI übernehmen",
-    "freeText": "Freitext",
+    "invalidUri": "Bitte eine Webadresse mit http:// oder https:// eingeben.",
+    "manualHint": "Bekannte Webadressen erhalten ihren Namen aus dem Vokabular; andere werden gespeichert und zur Prüfung markiert.",
+    "useUri": "Diese Adresse verwenden",
+    "freeText": "Eigene Formulierung",
     "language": "Sprache",
-    "freeTextHint": "Freitext nur, wenn kein Konzept passt; er wird mit einem Hinweis gespeichert.",
+    "freeTextHint": "Eigene Formulierung nur verwenden, wenn kein Begriff passt; sie wird als Text gespeichert und zur Prüfung markiert.",
     "useText": "Text übernehmen",
-    "freeTextMarker": "Freitext",
-    "unverified": "ungeprüft",
+    "freeTextMarker": "eigene Formulierung",
+    "unverified": "nicht geprüft",
     "path": "Pfad",
-    "sourceUnavailable": "Quelle für {{scheme}} nicht verfügbar: nur URI oder Freitext."
+    "sourceUnavailable": "Dieses Vokabular ist hier nicht verfügbar: Geben Sie eine Webadresse oder eine eigene Formulierung ein."
   },
   "members": {
     "name": "Name",
@@ -343,28 +346,28 @@
     "removeConfirm": "Entfernen"
   },
   "recordForm": {
-    "missingMandatory": "Pflichtfeld: bitte ausfüllen.",
+    "missingMandatory": "Pflicht: bitte ausfüllen.",
     "missingRecommended": "Empfohlen: bitte ausfüllen, wenn möglich.",
     "invalid": "Ungültiger Wert: vor dem Speichern korrigieren.",
     "levels": {
       "mandatory": "Pflicht",
-      "conditional": "Pflicht, wenn vorhanden",
+      "conditional": "Pflicht, falls zutreffend",
       "recommended": "Empfohlen",
       "optional": "Optional"
     },
     "choose": "Auswählen…",
     "clear": "Leeren",
     "datePlaceholder": "JJJJ-MM-TT",
-    "identifierPlaceholder": "Lokale Kennung, z. B. X878732",
+    "identifierPlaceholder": "Eigene Kennung, z. B. X878732",
     "identifierSuggestions": "In diesem Projekt verwendet",
     "noRecordsOfClass": "Noch keine Datensätze dieser Art im Projekt.",
     "referenceKind": "Art des Verweises",
     "reference": {
-      "identifier": "Lokale Kennung",
-      "uri": "URI",
+      "identifier": "Eigene Kennung (z. B. Inventarnummer)",
+      "uri": "Webadresse",
       "ref": "Datensatz"
     },
-    "uriInvalid": "Bitte eine http(s)-URI eingeben.",
+    "uriInvalid": "Bitte eine Webadresse mit http:// oder https:// eingeben.",
     "showMore_one": "{{count}} weiteres Feld zeigen",
     "showMore_other": "{{count}} weitere Felder zeigen",
     "showFewer": "Weniger Felder zeigen",
@@ -386,12 +389,12 @@
   "issues": {
     "field_missing": "Pflichtfeld ist leer.",
     "field_recommended": "Empfohlenes Feld ist leer.",
-    "concept_free_text": "Freitext statt eines Begriffs aus dem Vokabular.",
-    "concept_unverified": "Von Hand eingegebene URI, in keinem Vokabular geprüft.",
-    "binding_outside": "Begriff liegt außerhalb des Vokabularzweigs dieses Felds.",
+    "concept_free_text": "Eigene Formulierung statt eines Begriffs aus dem Vokabular.",
+    "concept_unverified": "Webadresse von Hand eingegeben, nicht mit einem Vokabular abgeglichen.",
+    "binding_outside": "Der Begriff liegt außerhalb des Vokabularbereichs dieses Feldes.",
     "value_format": "Wert hat nicht das erwartete Format.",
     "value_option": "Wert ist keine der angebotenen Optionen.",
-    "reference_identifier": "Nur über eine lokale Kennung verwiesen (noch keine URI, kein Datensatz)."
+    "reference_identifier": "Nur über eine eigene Kennung verknüpft (noch keine Webadresse oder kein Datensatz)."
   },
   "records": {
     "tab": "Datensätze",
@@ -400,17 +403,17 @@
     "issues": "Hinweise",
     "updated": "Geändert",
     "createdBy": "Angelegt von",
-    "empty": "Noch keine Datensätze.",
-    "noPin": "Zuerst eine Profilversion festlegen; das Formular wird daraus erzeugt.",
+    "empty": "Noch keine Datensätze. Beginnen Sie mit „Neuer Datensatz“; das Formular zeigt zuerst die Pflichtfelder.",
+    "noPin": "Wählen Sie zuerst das Formular: Datensätze werden damit ausgefüllt.",
     "filter": {
-      "label": "Hinweise",
-      "all": "Alle",
-      "warning": "Mit Warnungen",
+      "label": "Anzeigen",
+      "all": "Alle Datensätze",
+      "warning": "Mit „bitte prüfen“",
       "info": "Nur Notizen",
       "none": "Ohne Hinweise"
     },
-    "warnings_one": "{{count}} Warnung",
-    "warnings_other": "{{count}} Warnungen",
+    "warnings_one": "{{count}} bitte prüfen",
+    "warnings_other": "{{count}} bitte prüfen",
     "infos_one": "{{count}} Notiz",
     "infos_other": "{{count}} Notizen",
     "untitled": "Datensatz {{id}}",
@@ -420,9 +423,9 @@
     "newTitle": "Neuer Datensatz",
     "save": "Speichern",
     "saved": "Gespeichert.",
-    "delete": "Datensatz löschen",
+    "delete": "Datensatz löschen…",
     "deleteTitle": "Diesen Datensatz löschen?",
-    "deleteDescription": "Das kann nicht rückgängig gemacht werden. Datensätze in einer Version können nicht gelöscht werden.",
+    "deleteDescription": "Das kann nicht rückgängig gemacht werden. Datensätze in einer veröffentlichten Version können nicht gelöscht werden.",
     "deleteConfirm": "Löschen",
     "structureErrors": "Vor dem Speichern die markierten Felder korrigieren.",
     "merged": "Jemand anderes hat diesen Datensatz inzwischen gespeichert. Die Änderungen wurden mit Ihren zusammengeführt – bitte prüfen und erneut speichern.",
@@ -439,48 +442,32 @@
       "found": "In diesem Browser wurden ungespeicherte Änderungen vom {{time}} gefunden.",
       "restore": "Wiederherstellen",
       "discard": "Verwerfen"
-    }
+    },
+    "menu": "Weitere Aktionen"
   },
   "pin": {
-    "pinned": "Profil",
-    "none": "Noch kein Profil festgelegt.",
-    "pin": "Profil festlegen",
-    "change": "Profil ändern",
-    "title": "Profilversion festlegen",
-    "description": "Datensätze werden mit dem Formular dieser Profilversion erfasst. Beim Wechsel werden alle vorhandenen Datensätze geprüft.",
-    "profile": "Profil",
+    "pinned": "Formular",
+    "none": "Noch kein Formular gewählt.",
+    "pin": "Formular wählen",
+    "change": "Formularversion wechseln",
+    "title": "Formularversion wählen",
+    "description": "Datensätze werden mit diesem Formular ausgefüllt. Beim Wechsel werden alle vorhandenen Datensätze geprüft: Nichts wird gelöscht, und passt ein Datensatz nicht zur neuen Version, wird der Wechsel abgelehnt und der Datensatz genannt.",
+    "profile": "Formular",
     "version": "Version",
-    "submit": "Festlegen",
-    "noProfiles": "Kein Profil mit Version für Sie sichtbar.",
-    "noReleases": "Dieses Profil hat noch keine Version."
+    "submit": "Diese Version verwenden",
+    "noProfiles": "Ihnen steht kein Formular mit veröffentlichter Version zur Verfügung.",
+    "noReleases": "Dieses Formular hat noch keine veröffentlichte Version.",
+    "versionSuffix": ", Version {{version}}"
   },
   "exports": {
     "download": "Herunterladen",
-    "downloadAll": "Alle Datensätze herunterladen",
-    "rdf": "RDF:",
+    "downloadAll": "Alle herunterladen",
     "formats": {
       "ttl": "Turtle",
       "jsonld": "JSON-LD"
-    }
-  },
-  "shacl": {
-    "title": "SHACL-Bericht",
-    "check": "Gegen die Shapes des Profils prüfen",
-    "recheck": "Erneut prüfen",
-    "savedVersion": "Prüft die gespeicherte Fassung dieses Datensatzes.",
-    "allRecords": "Prüft alle gespeicherten Datensätze dieses Projekts.",
-    "conforms": "Die Daten entsprechen den Shapes des Profils.",
-    "results_one": "{{count}} Befund (blockiert weder Speichern noch Export)",
-    "results_other": "{{count}} Befunde (blockieren weder Speichern noch Export)",
-    "severity": "Schwere",
-    "record": "Datensatz",
-    "field": "Feld",
-    "message": "Meldung",
-    "severities": {
-      "violation": "Verstoß",
-      "warning": "Warnung",
-      "info": "Hinweis"
-    }
+    },
+    "linkedData": "als Linked Data ({{format}})",
+    "json": "als JSON"
   },
   "unsaved": {
     "title": "Ohne Speichern verlassen?",
@@ -492,7 +479,7 @@
     "save": "Speichern",
     "saved": "Gespeichert.",
     "unsaved": "Ungespeicherte Änderungen",
-    "readOnlyFrozen": "Dieses Profil ist festgeschrieben. Erstellen Sie eine eigene Kopie, um es anzupassen.",
+    "readOnlyFrozen": "Dieses Formular ist festgeschrieben. Legen Sie eine eigene Kopie an, um es zu ändern.",
     "readOnlyRole": "Sie können das Formular ansehen, aber nicht ändern.",
     "sections": "Abschnitte des Formulars",
     "otherGroup": "Weitere Felder",
@@ -558,7 +545,6 @@
     "allowOther": "Andere Webadressen erlauben",
     "addVocabulary": "Vokabular hinzufügen",
     "removeVocabulary": "Dieses Vokabular entfernen",
-    "technical": "Technische Details",
     "path": "Pfad",
     "valueKind": "Werttyp",
     "datatype": "Datentyp",
@@ -589,9 +575,9 @@
   "copy": {
     "button": "Eigene Kopie erstellen",
     "title": "Eigene Kopie erstellen",
-    "description": "Kopiert eine veröffentlichte Version in ein neues Profil, das Ihnen gehört und das Sie ändern können.",
+    "description": "Kopiert eine veröffentlichte Version in ein neues Formular, das Ihnen gehört und das Sie ändern können.",
     "version": "Zu kopierende Version",
-    "slug": "Kurzname (Slug)",
+    "slug": "Kurzname",
     "title_en": "Titel (Englisch)",
     "submit": "Kopie erstellen",
     "noVersions": "Dieses Profil hat noch keine veröffentlichte Version."
@@ -600,5 +586,76 @@
     "publishers": "Herausgeber",
     "logoAlt": "Logo von {{name}}",
     "serviceOf": "Ein Dienst von"
+  },
+  "technical": {
+    "title": "Technische Details",
+    "advanced": "Erweitert"
+  },
+  "create": {
+    "what": "Was möchten Sie tun?",
+    "kinds": {
+      "documentation": "Dokumentieren",
+      "profile": "Formular festlegen",
+      "vocabulary": "Vokabular aufbauen",
+      "ontology": "Datenmodell aufbauen"
+    },
+    "kindHints": {
+      "documentation": "Datensätze mit einem Formular ausfüllen.",
+      "profile": "Die Felder festlegen, mit denen Datensätze ausgefüllt werden.",
+      "vocabulary": "Die Begriffe sammeln, aus denen ausgewählt wird.",
+      "ontology": "Arten von Dingen und ihre Beziehungen beschreiben (für Fachleute)."
+    },
+    "title": "Titel",
+    "titleIn": {
+      "de": "Titel auf Deutsch",
+      "en": "Titel auf Englisch"
+    },
+    "addTranslation": "Übersetzung hinzufügen",
+    "visibility": "Wer kann es sehen?",
+    "formHint": "Die neueste Version ist vorausgewählt. Sie können später auf eine andere Version wechseln.",
+    "submitDocumentation": "Anlegen und dokumentieren"
+  },
+  "overview": {
+    "noDescription": "Noch keine Beschreibung.",
+    "profileFixed": "Dieses Formular ist festgeschrieben. Um Felder hinzuzufügen oder zu ändern, legen Sie eine eigene Kopie an.",
+    "profileOwn": "Sie ändern dieses Formular im Bereich „Formular“. Mit einer Kopie können Sie eine Variante getrennt ausprobieren."
+  },
+  "completeness": {
+    "title": "Vollständigkeitsprüfung",
+    "checkAll": "Alle Datensätze prüfen",
+    "checkRecord": "Diesen Datensatz prüfen",
+    "recheck": "Erneut prüfen",
+    "savedVersion": "Vergleicht die gespeicherte Fassung dieses Datensatzes mit den Regeln des Formulars. Speichern und Herunterladen bleiben immer möglich.",
+    "allRecords": "Vergleicht alle gespeicherten Datensätze mit den Regeln des Formulars. Speichern und Herunterladen bleiben immer möglich.",
+    "conforms": "Alles, was das Formular verlangt, ist ausgefüllt.",
+    "results_one": "{{count}} Ergebnis",
+    "results_other": "{{count}} Ergebnisse",
+    "severities": {
+      "violation": "Fehlt",
+      "warning": "Bitte prüfen",
+      "info": "Hinweis"
+    },
+    "record": "Datensatz",
+    "project": "Gesamtes Projekt"
+  },
+  "importSummary": {
+    "ready": "Bereit zum Import: {{what}}",
+    "done": "Importiert: {{what}}",
+    "terms_one": "{{count}} Begriff",
+    "terms_other": "{{count}} Begriffe",
+    "fields_one": "{{count}} Feld in {{sections}} Abschnitten",
+    "fields_other": "{{count}} Felder in {{sections}} Abschnitten",
+    "classes_one": "{{count}} Klasse und {{properties}} Eigenschaften",
+    "classes_other": "{{count}} Klassen und {{properties}} Eigenschaften",
+    "notes_one": "{{count}} Hinweis",
+    "notes_other": "{{count}} Hinweise",
+    "license": "Bitte prüfen Sie, ob die Lizenz Ihre Nutzung erlaubt:",
+    "noLicense": "In der Datei wurde keine Lizenz gefunden. Bitte klären Sie die Rechte vor der Nutzung."
+  },
+  "ontology": {
+    "hints": {
+      "classes": "Eine Klasse ist eine Art von Ding, die das Datenmodell beschreibt, zum Beispiel eine Person, ein Ereignis oder ein Ort.",
+      "properties": "Eine Eigenschaft ist eine Beziehung oder ein Wert, den das Datenmodell zwischen Dingen erlaubt, zum Beispiel „wurde erstellt von“ oder „hat Datum“."
+    }
   }
 }

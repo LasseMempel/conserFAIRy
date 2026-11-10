@@ -19,40 +19,53 @@ function setup(kind: ImportKind = "ontology") {
 }
 
 const body = (fn: typeof importOntology, call = 0) => vi.mocked(fn).mock.calls[call][0].body
+const advanced = () => fireEvent.click(screen.getByRole("button", { name: "Advanced" }))
+const NAMESPACE = "Web address prefix for new entries"
 
 beforeEach(() => {
   vi.mocked(importOntology).mockReset()
 })
 
 describe("ImportFlow", () => {
-  it("suggests a slug from the file name", () => {
+  it("asks one plain question with the recommended answer preselected; no technical words (ADR-0023 A4)", () => {
+    const { container } = renderWithProviders(<ImportFlow kind="ontology" onImported={vi.fn()} />)
+    expect(screen.getByRole("radio", { name: /^No, keep it as published \(recommended\)/ })).toBeChecked()
+    expect(screen.queryByLabelText("Short name")).toBeNull()
+    expect(container).not.toHaveTextContent(/slug|[Nn]amespace|URI|SKOS|OWL|SHACL|RDF|Turtle/)
+  })
+
+  it("suggests a short name from the file name (under Advanced)", () => {
     setup()
-    expect(screen.getByLabelText("Short name (slug)")).toHaveValue("kur-ontologie")
+    advanced()
+    expect(screen.getByLabelText("Short name")).toHaveValue("kur-ontologie")
   })
 
   it("asks the ADR-0020 questions for ontologies", () => {
     setup("ontology")
     expect(screen.queryByText("Whose work is it?")).toBeNull()
-    fireEvent.click(screen.getByRole("radio", { name: /Editable/ }))
+    fireEvent.click(screen.getByRole("radio", { name: /^Yes, keep working on it here/ }))
     expect(screen.getByText("Whose work is it?")).toBeInTheDocument()
     fireEvent.click(screen.getByRole("radio", { name: /Reuse as a new work/ }))
-    expect(screen.getByRole("radio", { name: /conserFAIRy namespace/ })).toBeChecked()
-    expect(screen.queryByLabelText("Namespace for new elements")).toBeNull()
-    fireEvent.click(screen.getByRole("radio", { name: "Own namespace" }))
-    expect(screen.getByLabelText("Namespace for new elements")).toBeInTheDocument()
+    advanced()
+    expect(screen.getByRole("radio", { name: /conserFAIRy web addresses/ })).toBeChecked()
+    expect(screen.queryByLabelText(NAMESPACE)).toBeNull()
+    fireEvent.click(screen.getByRole("radio", { name: "Own web address prefix" }))
+    expect(screen.getByLabelText(NAMESPACE)).toBeInTheDocument()
   })
 
   it("offers no reuse for vocabularies and no namespace for profiles", () => {
     setup("vocabulary")
-    fireEvent.click(screen.getByRole("radio", { name: /Editable/ }))
+    fireEvent.click(screen.getByRole("radio", { name: /^Yes, keep working on it here/ }))
     expect(screen.queryByText("Whose work is it?")).toBeNull()
-    expect(screen.getByLabelText("Namespace for new elements")).toBeInTheDocument()
+    advanced()
+    expect(screen.getByLabelText(NAMESPACE)).toBeInTheDocument()
   })
 
   it("asks no namespace for profiles", () => {
     setup("profile")
-    fireEvent.click(screen.getByRole("radio", { name: /Editable/ }))
-    expect(screen.queryByLabelText("Namespace for new elements")).toBeNull()
+    fireEvent.click(screen.getByRole("radio", { name: /^Yes, keep working on it here/ }))
+    advanced()
+    expect(screen.queryByLabelText(NAMESPACE)).toBeNull()
   })
 
   it("checks first, then imports", async () => {
@@ -61,7 +74,8 @@ describe("ImportFlow", () => {
       .mockResolvedValueOnce({ data: { project: projectFixture(), report: REPORT } } as never)
     const { onImported, file } = setup()
     fireEvent.click(screen.getByRole("button", { name: "Check file" }))
-    expect(await screen.findByText("Classes")).toBeInTheDocument()
+    expect(await screen.findByText("Ready to import: 30 classes and 0 properties")).toBeInTheDocument()
+    expect(screen.queryByText("Classes")).toBeNull() // the full report stays in the closed technical details
     expect(body(importOntology)).toEqual({ file, slug: "kur-ontologie", visibility: "private", dry_run: true, mode: "frozen", namespace: undefined })
     fireEvent.click(screen.getByRole("button", { name: "Import" }))
     await waitFor(() => expect(onImported).toHaveBeenCalledWith(expect.objectContaining({ project: projectFixture() })))
@@ -71,11 +85,12 @@ describe("ImportFlow", () => {
   it("fills the detected namespace for continued imports and requires a new check after a change", async () => {
     vi.mocked(importOntology).mockResolvedValue({ data: { project: null, report: REPORT } } as never)
     setup()
-    fireEvent.click(screen.getByRole("radio", { name: /Editable/ }))
+    fireEvent.click(screen.getByRole("radio", { name: /^Yes, keep working on it here/ }))
     fireEvent.click(screen.getByRole("button", { name: "Check file" }))
-    await screen.findByText("Classes")
-    expect(screen.getByLabelText("Namespace for new elements")).toHaveValue("https://example.org/kur/")
-    fireEvent.change(screen.getByLabelText("Short name (slug)"), { target: { value: "kur-two" } })
+    await screen.findByText("Ready to import: 30 classes and 0 properties")
+    advanced()
+    expect(screen.getByLabelText(NAMESPACE)).toHaveValue("https://example.org/kur/")
+    fireEvent.change(screen.getByLabelText("Short name"), { target: { value: "kur-two" } })
     expect(screen.queryByRole("button", { name: "Import" })).toBeNull()
     expect(screen.getByRole("button", { name: "Check file" })).toBeEnabled()
   })
@@ -104,7 +119,7 @@ describe("ImportFlow", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Input should be 'private' or 'public'")
   })
 
-  it("shows a taken slug at the slug input (Q39)", async () => {
+  it("shows a taken short name at its input, opening Advanced (Q39)", async () => {
     vi.mocked(importVocabulary).mockRejectedValue({ detail: "Slug 'voc' is already taken.", field: "slug" })
     setup("vocabulary")
     fireEvent.click(screen.getByRole("button", { name: "Check file" }))

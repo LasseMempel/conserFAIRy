@@ -18,7 +18,7 @@ describe("SetupWizard", () => {
       .mockResolvedValueOnce({ data: { project: projectFixture(), report: {} } } as never)
     renderWithProviders(<SetupWizard />)
     expect(screen.getByText("Vocabularies").closest("li")).toHaveAttribute("aria-current", "step")
-    fireEvent.click(screen.getByRole("button", { name: "Skip" }))
+    fireEvent.click(screen.getByRole("button", { name: "Skip this step" }))
 
     chooseFile("kur.ttl")
     fireEvent.click(screen.getByRole("button", { name: "Check file" }))
@@ -27,8 +27,8 @@ describe("SetupWizard", () => {
     expect(screen.queryByLabelText("File")).toBeNull()
     fireEvent.click(screen.getByRole("button", { name: "Next" }))
 
-    expect(screen.getByText("Profile").closest("li")).toHaveAttribute("aria-current", "step")
-    fireEvent.click(screen.getByRole("button", { name: "Skip" }))
+    expect(screen.getByText("Form").closest("li")).toHaveAttribute("aria-current", "step")
+    fireEvent.click(screen.getByRole("button", { name: "Skip this step" }))
     expect(screen.getByText("Setup finished. The imported projects:")).toBeInTheDocument()
     expect(importProfile).not.toHaveBeenCalled()
   })
@@ -36,8 +36,8 @@ describe("SetupWizard", () => {
   it("keeps finished steps when a later step fails", async () => {
     vi.mocked(importProfile).mockRejectedValue({ detail: "Import the ontology first." })
     renderWithProviders(<SetupWizard />)
-    fireEvent.click(screen.getByRole("button", { name: "Skip" }))
-    fireEvent.click(screen.getByRole("button", { name: "Skip" }))
+    fireEvent.click(screen.getByRole("button", { name: "Skip this step" }))
+    fireEvent.click(screen.getByRole("button", { name: "Skip this step" }))
     chooseFile("shapes.ttl")
     fireEvent.click(screen.getByRole("button", { name: "Check file" }))
     expect(await screen.findByText("Import the ontology first.")).toBeInTheDocument()

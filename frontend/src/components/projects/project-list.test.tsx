@@ -15,8 +15,8 @@ describe("ProjectList", () => {
   it("lists projects with labels and role", async () => {
     renderWithProviders(<ProjectList />)
     expect(await screen.findByText("KuR ontology")).toBeInTheDocument()
-    expect(screen.getByText("Ontology")).toBeInTheDocument()
-    expect(screen.getByText("frozen")).toBeInTheDocument()
+    expect(screen.getByText("Data model · fixed · only members · published")).toBeInTheDocument()
+    expect(screen.queryByText("kur")).toBeNull()
     expect(screen.getByText("Owner")).toBeInTheDocument()
   })
 
@@ -36,6 +36,6 @@ describe("ProjectList", () => {
   it("shows the empty state", async () => {
     vi.mocked(listProjects).mockResolvedValue({ data: [] } as never)
     renderWithProviders(<ProjectList />)
-    expect(await screen.findByText("No projects yet.")).toBeInTheDocument()
+    expect(await screen.findByText("No projects yet. Start with “New project”.")).toBeInTheDocument()
   })
 })

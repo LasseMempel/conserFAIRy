@@ -1,4 +1,5 @@
 import { screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { App } from "@/App"
 import { getProject, listProjects, listReleases } from "@/api/app/sdk.gen"
@@ -24,15 +25,23 @@ describe("App routes", () => {
   it("hides create and import for anonymous users", () => {
     renderWithProviders(<App />, { route: "/" })
     expect(screen.queryByRole("button", { name: "New project" })).toBeNull()
-    expect(screen.queryByRole("button", { name: "Import ontology" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Import from file" })).toBeNull()
   })
 
-  it("offers create and import when logged in", () => {
+  it("offers one main action and the imports in a menu when logged in", async () => {
     vi.mocked(useSession).mockReturnValue(sessionFixture(true) as never)
     renderWithProviders(<App />, { route: "/" })
     expect(screen.getByRole("button", { name: "New project" })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Import profile" })).toBeInTheDocument()
-    expect(screen.getAllByRole("link", { name: "Three-file setup" }).length).toBeGreaterThan(0)
+    await userEvent.click(screen.getByRole("button", { name: "Import from file" }))
+    expect(screen.getByRole("menuitem", { name: "Form…" })).toBeInTheDocument()
+    expect(screen.getByRole("menuitem", { name: "Set up from files (step by step)…" })).toHaveAttribute("href", "/setup")
+  })
+
+  it("opens documentation projects on their records", async () => {
+    vi.mocked(getProject).mockResolvedValue({ data: projectFixture({ kind: "documentation", origin: "new" }), response: { status: 200 } } as never)
+    renderWithProviders(<App />, { route: "/p/kur" })
+    expect(await screen.findByText("Choose the form first: records are filled in with it.")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Overview" })).toHaveAttribute("href", "/p/kur/overview")
   })
 
   it("shows not found for unknown routes", () => {
@@ -53,6 +62,7 @@ describe("App routes", () => {
     } as never)
     renderWithProviders(<App />, { route: "/p/kur/releases" })
     expect(await screen.findByText("0.1-entwurf")).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Download (JSON)" })).toHaveAttribute("href", "/api/projects/kur/releases/0.1-entwurf")
+    await userEvent.click(screen.getByRole("button", { name: "Download" }))
+    expect(screen.getByRole("menuitem", { name: "as JSON" })).toHaveAttribute("href", "/api/projects/kur/releases/0.1-entwurf")
   })
 })

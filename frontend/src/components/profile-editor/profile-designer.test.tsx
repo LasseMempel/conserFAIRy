@@ -56,7 +56,7 @@ describe("ProfileDesigner", () => {
     renderWithProviders(<ProfileDesigner project={profileProject()} />)
     fireEvent.click(await screen.findByRole("button", { name: "Edit field: Title" }))
     const panel = await screen.findByRole("dialog", { name: "Field settings" })
-    fireEvent.click(within(panel).getByRole("radio", { name: /^Mandatory\s*Must be filled in\./ }))
+    fireEvent.click(within(panel).getByRole("radio", { name: /^Required\s*Must be filled in\./ }))
     expect(within(panel).queryByText(/http/)).toBeNull()
     fireEvent.keyDown(panel, { key: "Escape" })
     expect(screen.getByRole("status")).toHaveTextContent("Unsaved changes")
@@ -100,7 +100,7 @@ describe("ProfileDesigner", () => {
 
   it("frozen profiles and readers get no edit controls", async () => {
     renderWithProviders(<ProfileDesigner project={profileProject({ origin: "frozen", role: "owner" })} />)
-    expect(await screen.findByText(/This profile is fixed/)).toBeInTheDocument()
+    expect(await screen.findByText(/This form is fixed/)).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Make my own copy" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull()
     expect(screen.queryByRole("button", { name: /Move up/ })).toBeNull()
@@ -131,7 +131,7 @@ describe("Publish version and make a copy", () => {
     fireEvent.click(screen.getByRole("button", { name: "Make my own copy" }))
     fireEvent.pointerDown(await screen.findByRole("combobox", { name: "Version to copy" }), { button: 0, ctrlKey: false, pointerType: "mouse" })
     fireEvent.click(await screen.findByRole("option", { name: "0.3" }))
-    fireEvent.change(screen.getByLabelText("Short name (slug)"), { target: { value: "my-kur" } })
+    fireEvent.change(screen.getByLabelText("Short name"), { target: { value: "my-kur" } })
     fireEvent.click(screen.getByRole("button", { name: "Make copy" }))
     await waitFor(() => expect(router.state.location.pathname).toBe("/p/my-kur/form"))
     expect(vi.mocked(deriveProfile).mock.calls[0][0].body).toEqual({ version: "0.3", slug: "my-kur", title: {} })
