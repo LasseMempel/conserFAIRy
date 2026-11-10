@@ -11,7 +11,7 @@ const ROOT = path.resolve(import.meta.dirname, "..")
 export default function globalSetup() {
   const sessionKey = execFileSync("uv", ["run", "python", "manage.py", "e2e_session", "--orcid", E2E_ORCID], {
     cwd: path.join(ROOT, "../backend"),
-    env: { ...process.env, E2E: "1" },
+    env: { ...process.env, E2E: "1", DATABASE_URL: process.env.E2E_DATABASE_URL },
     encoding: "utf8",
   }).trim()
   const cookie = { name: "sessionid", value: sessionKey, domain: "127.0.0.1", path: "/", expires: -1, httpOnly: true, secure: false, sameSite: "Lax" }

@@ -96,8 +96,9 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
   free text always; value display with path and URI tooltip. New dependency `cmdk` (shadcn `command`, `popover`).
 - Shared: `components/values/` (`LangText` with marked fallback, `ExternalLink` http(s) only, `CopyButton`), `components/problem-alert.tsx` +
   `lib/api-errors.ts` (API error bodies → message, details, field errors), `components/choice-group.tsx`, `lib/roles.ts` (buttons only).
-- e2e: Playwright (Chromium) in `frontend/e2e/`, `make e2e` (starts the dev servers if needed), login via `manage.py e2e_session`
-  (no HTTP route; refuses in production and without `DEBUG`/`E2E=1`); flow: three-file setup with the seeds. CI job `e2e`. allauth client generated from allauth's spec
+- e2e: Playwright (Chromium) in `frontend/e2e/`, `make e2e` on its own database `<db>_e2e` (`manage.py e2e_database` recreates it per run)
+  and own servers (:8001/:5174, Vite proxy target `BACKEND_URL`), login via `manage.py e2e_session`
+  (no HTTP route; both refuse in production and without `DEBUG`/`E2E=1`, shared guard `core/management/e2e.py`); flow: three-file setup with the seeds. CI job `e2e`. allauth client generated from allauth's spec
   (`src/api/allauth/`), wrapped by `src/lib/auth-client.ts`; the session user carries `orcid` (`users.adapters.HeadlessAdapter`);
   email is optional at ORCID signup (Q7), the user menu then shows the ORCID iD.
 - App API: generated client `src/api/app/` (`@hey-api/openapi-ts`, TanStack Query options) from the committed spec `openapi/app.json`;

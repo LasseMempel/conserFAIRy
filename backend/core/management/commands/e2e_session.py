@@ -3,7 +3,6 @@
 Only a management command (no HTTP route): whoever can run it already controls the server. It still refuses to run in production
 and outside DEBUG unless E2E=1 is set, so it cannot be used by accident on a deployed instance.
 """
-import os
 import re
 
 from django.conf import settings
@@ -11,6 +10,7 @@ from django.contrib.auth import BACKEND_SESSION_KEY, HASH_SESSION_KEY, SESSION_K
 from django.contrib.sessions.backends.db import SessionStore
 from django.core.management.base import BaseCommand, CommandError
 
+from core.management.e2e import require_e2e_allowed
 from users.models import ORCID_REGEX
 
 
@@ -22,8 +22,7 @@ class Command(BaseCommand):
         parser.add_argument("--name", default="E2E Test User")
 
     def handle(self, *args, orcid: str, name: str, **options):
-        if settings.IS_PRODUCTION or not (settings.DEBUG or os.environ.get("E2E") == "1"):
-            raise CommandError("e2e_session runs only outside production with DEBUG=True or E2E=1.")
+        require_e2e_allowed("e2e_session")
         if not re.fullmatch(ORCID_REGEX, orcid):
             raise CommandError("--orcid must be an ORCID iD (0000-0000-0000-0000).")
         user, _ = get_user_model().objects.get_or_create(orcid=orcid, defaults={"username": orcid, "display_name": name})

@@ -10,7 +10,7 @@
 #   make dev       # start backend + frontend dev servers together
 #   make clean     # remove generated artifacts
 #   make api       # export the OpenAPI spec and regenerate the TypeScript client
-#   make e2e       # browser end-to-end tests (Playwright; starts the dev servers if they are not running)
+#   make e2e       # browser end-to-end tests (Playwright) on their own database and servers (8001/5174)
 # ---------------------------------------------------------------------------
 
 .PHONY: setup test dev backend frontend clean hooks ensure-db db up down logs backup restore db-reset api api-check e2e
@@ -37,9 +37,11 @@ test: ensure-db
 	@echo "==> All tests passed."
 
 # Not part of `make test` (pre-push hook stays fast); CI runs it in its own job (WP-020).
+# WP-057: never the dev database: <db>_e2e is recreated per run (kept afterwards for debugging) and Playwright starts its own servers.
 e2e: ensure-db
-	@cd backend && uv run python manage.py migrate --noinput -v0
-	@cd frontend && npx playwright test
+	@set -e; url=$$(cd backend && E2E=1 uv run python manage.py e2e_database); \
+	  (cd backend && DATABASE_URL=$$url uv run python manage.py migrate --noinput -v0); \
+	  cd frontend && E2E_DATABASE_URL=$$url npx playwright test
 
 dev: ensure-db
 	@echo "==> Starting backend + frontend dev servers (Ctrl-C to stop)..."

@@ -3,6 +3,10 @@ import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 
+// The e2e servers (WP-057) point the proxy at their own backend; dev uses :8000.
+const backend = process.env.BACKEND_URL ?? "http://127.0.0.1:8000"
+const proxied = { target: backend, changeOrigin: true, secure: false }
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -14,24 +18,9 @@ export default defineConfig({
   server: {
     host: "127.0.0.1",
     proxy: {
-      // Proxy the app API (django-ninja) to the Django backend
-      "/api": {
-        target: "http://127.0.0.1:8000",
-        changeOrigin: true,
-        secure: false,
-      },
-      // Proxy all /_allauth requests to Django backend
-      "/_allauth": {
-        target: "http://127.0.0.1:8000",
-        changeOrigin: true,
-        secure: false,
-      },
-      // Proxy /accounts for OAuth callbacks
-      "/accounts": {
-        target: "http://127.0.0.1:8000",
-        changeOrigin: true,
-        secure: false,
-      },
+      "/api": proxied, // app API (django-ninja)
+      "/_allauth": proxied, // allauth headless
+      "/accounts": proxied, // OAuth callbacks
     },
   },
 })

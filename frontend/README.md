@@ -39,8 +39,9 @@ missing key fails the typecheck). Use `const { t } = useTranslation()`. ESLint r
 
 ## End-to-end tests
 
-Playwright (Chromium only) in `e2e/`, config `playwright.config.ts`. `make e2e` (repo root) starts the backend and Vite dev servers
-unless they already run, logs in through `manage.py e2e_session` (a session cookie; ORCID cannot run in a browser test, the command
+Playwright (Chromium only) in `e2e/`, config `playwright.config.ts`. `make e2e` (repo root) recreates the throw-away database `<db>_e2e`
+(`manage.py e2e_database`, kept after the run for debugging), migrates it, starts its own backend (:8001) and Vite (:5174, proxy via
+`BACKEND_URL`) servers — running dev servers and the dev database are never used (WP-057) — logs in through `manage.py e2e_session` (a session cookie; ORCID cannot run in a browser test, the command
 refuses to run in production or without `DEBUG`/`E2E=1`) and runs the flows. Not part of `make test`; CI runs it in the `e2e` job.
 Flows use unique slugs per run, so they work on a database that already holds data.
 

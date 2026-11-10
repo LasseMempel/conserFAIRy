@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-057: e2e on its own database (2026-11-10)
+- `make e2e` recreates and migrates a throw-away database (`<db>_e2e`) per run and starts its own servers on ports 8001/5174; the dev
+  database and running dev servers are no longer touched. New command `manage.py e2e_database` (development/CI only).
+
 ### WP-024 follow-up: unsaved changes and record keys (2026-11-10)
 - Leaving a record with unsaved changes asks first on every navigation, including browser back/forward (data router + `useBlocker`).
 - Unsaved form data is kept as a draft in the browser and offered again when the record is reopened; saving or deleting removes it.

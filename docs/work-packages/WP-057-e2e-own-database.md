@@ -1,6 +1,6 @@
 # WP-057: e2e against its own throw-away database
 
-Status: ready
+Status: done
 
 Tier: cheap   ·   Depends on: WP-020   ·   Size: S
 
