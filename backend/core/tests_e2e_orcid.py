@@ -3,10 +3,11 @@
 This exercises the real allauth flow end-to-end — login redirect, callback,
 token exchange and profile fetch — while mocking the external ORCID HTTP
 endpoints via the `responses` library. This makes the handshake deterministic
-and runnable in CI without touching the real sandbox.
+and runnable in CI without touching the real sandbox. The mocked URLs follow the configured
+provider (`ORCID_BASE_DOMAIN`, `ORCID_MEMBER_API`), so the test passes with any `.env`.
 
 The ORCID endpoints mocked (see allauth's OrcidOAuth2Adapter):
-  - token:  POST {api_domain}/oauth/token          (MEMBER_API -> api.*)
+  - token:  POST {api_domain}/oauth/token          (MEMBER_API -> api.*, else pub.*)
   - record: GET  {api_domain}/v3.0/{orcid}/record
 """
 
@@ -15,6 +16,7 @@ from urllib.parse import parse_qs, urlencode, urlparse
 
 import responses
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -22,8 +24,10 @@ from django.urls import reverse
 from allauth.socialaccount.models import SocialAccount
 
 ORCID = "0000-0002-1825-0097"
-TOKEN_URL = "https://api.sandbox.orcid.org/oauth/token"
-RECORD_URL = f"https://api.sandbox.orcid.org/v3.0/{ORCID}/record"
+_ORCID_SETTINGS = settings.SOCIALACCOUNT_PROVIDERS["orcid"]
+API_DOMAIN = ("api." if _ORCID_SETTINGS["MEMBER_API"] else "pub.") + _ORCID_SETTINGS["BASE_DOMAIN"]
+TOKEN_URL = f"https://{API_DOMAIN}/oauth/token"
+RECORD_URL = f"https://{API_DOMAIN}/v3.0/{ORCID}/record"
 
 RECORD_RESPONSE = {
     "orcid-identifier": {
