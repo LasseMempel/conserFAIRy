@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-024: Documentation records (2026-11-10)
+- Records API for documentation projects: create, read, update, delete, list with hint filter; validated against the pinned profile
+  release (structure errors → 422, conformance → stored issues); 409 with the current record on concurrent edits; pinning re-checks all
+  records. References accept a local/legacy `{identifier}`; `…/records/identifiers` suggests identifiers already used in the project.
+- Record form generated from the pinned profile (own renderer): all field kinds, sections, repeats, drill-down, groups as navigation,
+  obligation filter (mandatory + "mandatory if applicable" shown first), live hints and stored issues, explicit save, three-way merge with a
+  conflict dialog. Records tab with issue badges; pin dialog on the overview. e2e: pin KuR, create a record, warning count drops.
+- Removed the WP-019 spike and the unused `react-hook-form` and `ajv-formats` packages.
+
 ### WP-045: Member management UI (2026-11-10)
 - Members tab for every project kind (`/p/:slug/members`): name, ORCID iD (link to orcid.org), role. Owners add members by ORCID iD
   (format checked before sending), change roles and remove members after confirmation; leaving a private project returns to the list.

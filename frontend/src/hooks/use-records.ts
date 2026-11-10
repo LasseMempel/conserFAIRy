@@ -1,0 +1,95 @@
+import { useMutation, useQueries, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
+import { createRecord, deleteRecord, pinProfile, updateRecord } from "@/api/app/sdk.gen"
+import {
+  getProjectQueryKey, getRecordOptions, listRecordsOptions, recordIdentifiersOptions, recordSchemaOptions,
+} from "@/api/app/@tanstack/react-query.gen"
+import type { ListRecordsData, RecordOut } from "@/api/app/types.gen"
+import type { RootUi, Schema } from "@/components/record-form/schema"
+import { useDebouncedValue } from "@/hooks/use-debounced-value"
+
+export type IssueFilter = NonNullable<NonNullable<ListRecordsData["query"]>["issues"]>
+export type RecordSchemas = { structure: Schema; conformance: Schema; ui: RootUi }
+export const PAGE_SIZE = 50
+
+/** Refetch record lists, single records and the project (revision, pinned profile). */
+function invalidateRecords(queryClient: QueryClient, slug: string) {
+  return Promise.all([
+    queryClient.invalidateQueries({
+      predicate: (query) => {
+        const key = query.queryKey[0] as { _id?: string; path?: { slug?: string } } | undefined
+        return ["listRecords", "getRecord", "recordSchema", "recordIdentifiers"].includes(key?._id ?? "") && key?.path?.slug === slug
+      },
+    }),
+    queryClient.invalidateQueries({ queryKey: getProjectQueryKey({ path: { slug } }) }),
+  ])
+}
+
+export function useRecords(slug: string, issues: IssueFilter | undefined, offset: number, type?: string) {
+  return useQuery(listRecordsOptions({ path: { slug }, query: { issues, type, limit: PAGE_SIZE, offset } }))
+}
+
+export function useRecord(slug: string, id: string | undefined) {
+  return useQuery({ ...getRecordOptions({ path: { slug, record_id: id ?? "" } }), enabled: Boolean(id) })
+}
+
+/** The three schemas of the pinned profile release; `data` only when all are loaded. */
+export function useRecordSchemas(slug: string, enabled = true) {
+  const results = useQueries({
+    queries: (["structure", "conformance", "ui"] as const).map((kind) => ({
+      ...recordSchemaOptions({ path: { slug }, query: { kind } }), enabled, staleTime: Infinity,
+    })),
+  })
+  const [structure, conformance, ui] = results.map((r) => r.data)
+  return {
+    data: structure && conformance && ui ? { structure, conformance, ui } as RecordSchemas : undefined,
+    isLoading: results.some((r) => r.isLoading),
+    error: results.find((r) => r.error)?.error ?? null,
+  }
+}
+
+/** Identifiers already used in this project for the target class, after the user stopped typing (≥ 2 characters). */
+export function useIdentifierSuggestions(slug: string, targetClass: string | undefined, text: string) {
+  const term = useDebouncedValue(text.trim(), 300)
+  return useQuery({
+    ...recordIdentifiersOptions({ path: { slug }, query: { class: targetClass ?? "", q: term } }),
+    enabled: Boolean(targetClass) && term.length >= 2,
+  })
+}
+
+export function useRecordMutations(slug: string) {
+  const queryClient = useQueryClient()
+  const refresh = () => invalidateRecords(queryClient, slug)
+  const create = useMutation({
+    mutationFn: async (data: Record<string, unknown>) => (await createRecord({ path: { slug }, body: { data }, throwOnError: true })).data,
+    onSuccess: refresh,
+  })
+  const update = useMutation({
+    mutationFn: async ({ id, data, updatedAt }: { id: string; data: Record<string, unknown>; updatedAt: string }) =>
+      (await updateRecord({ path: { slug, record_id: id }, body: { data, updated_at: updatedAt }, throwOnError: true })).data,
+    onSuccess: refresh,
+  })
+  const remove = useMutation({
+    mutationFn: async (id: string) => {
+      await deleteRecord({ path: { slug, record_id: id }, throwOnError: true })
+    },
+    onSuccess: refresh,
+  })
+  return { create, update, remove }
+}
+
+/** The current record from a stale-write 409 (`{detail, current: {data, updated_at}}`), if the error is one. */
+export function staleCurrent(error: unknown): Pick<RecordOut, "data" | "updated_at"> | null {
+  if (!error || typeof error !== "object" || !("current" in error)) return null
+  const current = (error as { current?: unknown }).current
+  if (!current || typeof current !== "object") return null
+  const { data, updated_at } = current as { data?: unknown; updated_at?: unknown }
+  return data && typeof data === "object" && typeof updated_at === "string" ? { data: data as Record<string, unknown>, updated_at } : null
+}
+
+export function usePinProfile(slug: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (body: { profile: string; version: string }) => (await pinProfile({ path: { slug }, body, throwOnError: true })).data,
+    onSuccess: () => invalidateRecords(queryClient, slug),
+  })
+}

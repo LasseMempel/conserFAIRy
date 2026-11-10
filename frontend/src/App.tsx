@@ -12,8 +12,10 @@ import { ProjectListPage } from "@/pages/ProjectListPage"
 import { ProjectMembersPage } from "@/pages/ProjectMembersPage"
 import { ProjectOverviewPage } from "@/pages/ProjectOverviewPage"
 import { ProjectPropertiesPage } from "@/pages/ProjectPropertiesPage"
+import { ProjectRecordsPage } from "@/pages/ProjectRecordsPage"
 import { ProjectReleasesPage } from "@/pages/ProjectReleasesPage"
 import { ProjectSchemePage } from "@/pages/ProjectSchemePage"
+import { RecordPage } from "@/pages/RecordPage"
 import { SetupPage } from "@/pages/SetupPage"
 
 export function App() {
@@ -34,6 +36,9 @@ export function App() {
             <Route path="scheme" element={<ProjectSchemePage />} />
             <Route path="classes" element={<ProjectClassesPage />} />
             <Route path="properties" element={<ProjectPropertiesPage />} />
+            <Route path="records" element={<ProjectRecordsPage />} />
+            <Route path="records/new" element={<RecordPage />} />
+            <Route path="records/:recordId" element={<RecordPage />} />
             <Route path="releases" element={<ProjectReleasesPage />} />
             <Route path="members" element={<ProjectMembersPage />} />
             <Route path="*" element={<NotFoundPage />} />

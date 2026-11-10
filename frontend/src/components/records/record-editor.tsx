@@ -1,0 +1,135 @@
+import { useState } from "react"
+import { useTranslation } from "react-i18next"
+import { Link, useNavigate } from "react-router-dom"
+import type { ProjectDetailOut, RecordOut } from "@/api/app/types.gen"
+import { ProblemAlert } from "@/components/problem-alert"
+import { RecordForm } from "@/components/record-form/record-form"
+import type { Json, JsonObject } from "@/components/record-form/schema"
+import { useRecordFindings } from "@/components/record-form/use-record-findings"
+import { MergeDialog } from "@/components/records/merge-dialog"
+import { IssueBadges } from "@/components/records/record-list"
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
+  AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
+import { staleCurrent, useRecord, useRecordMutations, useRecordSchemas, type RecordSchemas } from "@/hooks/use-records"
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes"
+import { toProblem } from "@/lib/api-errors"
+import { mergeRecords, resolveConflicts, type MergeResult } from "@/lib/record-merge"
+import { recordTitle } from "@/lib/records"
+import { canEdit } from "@/lib/roles"
+
+type Base = { data: JsonObject; updatedAt: string | null; issues: RecordOut["issues"] }
+
+function DeleteRecordButton({ slug, id }: { slug: string; id: string }) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const { remove } = useRecordMutations(slug)
+  return (
+    <AlertDialog onOpenChange={() => remove.reset()}>
+      <AlertDialogTrigger asChild><Button variant="destructive" size="sm">{t("records.delete")}</Button></AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t("records.deleteTitle")}</AlertDialogTitle>
+          <AlertDialogDescription>{t("records.deleteDescription")}</AlertDialogDescription>
+        </AlertDialogHeader>
+        {remove.error && <ProblemAlert problem={toProblem(remove.error)} />}
+        <AlertDialogFooter>
+          <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+          <AlertDialogAction variant="destructive" disabled={remove.isPending} onClick={(event) => {
+            event.preventDefault()
+            remove.mutate(id, { onSuccess: () => navigate(`/p/${slug}/records`) })
+          }}>{t("records.deleteConfirm")}</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}
+
+/** The form state of one record: explicit save, optimistic lock with a three-way merge on 409 (WP-024 D7). */
+function EditorBody({ project, schemas, record }: { project: ProjectDetailOut; schemas: RecordSchemas; record: RecordOut | null }) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const editable = canEdit(project)
+  const [base, setBase] = useState<Base>({ data: record?.data ?? {}, updatedAt: record?.updated_at ?? null, issues: record?.issues ?? [] })
+  const [raw, setRaw] = useState<Json>(record?.data ?? {})
+  const [notice, setNotice] = useState<"saved" | "merged" | null>(null)
+  const [conflict, setConflict] = useState<{ result: MergeResult; theirs: Base } | null>(null)
+  const findings = useRecordFindings(schemas.structure, schemas.conformance, raw)
+  const { create, update } = useRecordMutations(project.slug)
+  const dirty = JSON.stringify(findings.data) !== JSON.stringify(base.data)
+  useUnsavedChanges(editable && dirty, t("records.unsaved"))
+  const saved = (result: RecordOut) => {
+    setBase({ data: result.data, updatedAt: result.updated_at, issues: result.issues })
+    setRaw(result.data)
+    setNotice("saved")
+  }
+  const stale = (error: unknown) => {
+    const current = staleCurrent(error)
+    if (!current) return
+    const theirs: Base = { data: current.data, updatedAt: current.updated_at, issues: base.issues }
+    const result = mergeRecords(base.data, findings.data, current.data)
+    if (result.conflicts.length) setConflict({ result, theirs })
+    else accept(result.merged, theirs)
+  }
+  const accept = (merged: JsonObject, theirs: Base) => {
+    setBase(theirs)
+    setRaw(merged)
+    setConflict(null)
+    setNotice("merged")
+  }
+  const save = () => {
+    setNotice(null)
+    if (!record) create.mutate(findings.data, { onSuccess: (r) => { saved(r); navigate(`/p/${project.slug}/records/${r.id}`, { replace: true }) } })
+    else update.mutate({ id: record.id, data: findings.data, updatedAt: base.updatedAt! }, { onSuccess: saved, onError: stale })
+  }
+  const error = create.error ?? (update.error && !staleCurrent(update.error) ? update.error : null)
+  const blocked = findings.errors.size > 0
+  return (
+    <div className="grid gap-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 className="text-lg font-semibold">{record ? recordTitle(record, t) : t("records.newTitle")}</h2>
+        <IssueBadges issues={base.issues} />
+        <div className="ml-auto flex gap-2">
+          {editable && record && <DeleteRecordButton slug={project.slug} id={record.id} />}
+          {editable && (
+            <Button type="button" onClick={save} disabled={blocked || create.isPending || update.isPending || (Boolean(record) && !dirty)}>
+              {t("records.save")}
+            </Button>
+          )}
+        </div>
+      </div>
+      {!editable && <p className="text-sm text-muted-foreground">{t("records.readOnly")}</p>}
+      {blocked && editable && <p role="alert" className="text-sm text-destructive">{t("records.structureErrors")}</p>}
+      {notice && <Alert><AlertDescription role="status">{t(notice === "saved" ? "records.saved" : "records.merged")}</AlertDescription></Alert>}
+      {error && <ProblemAlert problem={toProblem(error)} />}
+      <RecordForm slug={project.slug} structure={schemas.structure} ui={schemas.ui} data={raw} onChange={(next) => { setRaw(next); setNotice(null) }}
+        errors={findings.errors} missing={findings.missing} issues={dirty ? [] : base.issues} readOnly={!editable} />
+      {conflict && (
+        <MergeDialog conflicts={conflict.result.conflicts} structure={schemas.structure} ui={schemas.ui}
+          onResolve={(theirs) => accept(resolveConflicts(conflict.result, theirs), conflict.theirs)} />
+      )}
+    </div>
+  )
+}
+
+/** A new (no `recordId`) or existing record of a documentation project, with the form of the pinned profile. */
+export function RecordEditor({ project, recordId }: { project: ProjectDetailOut; recordId?: string }) {
+  const { t } = useTranslation()
+  const schemas = useRecordSchemas(project.slug, Boolean(project.pinned_profile))
+  const record = useRecord(project.slug, recordId)
+  const back = <Link to={`/p/${project.slug}/records`} className="text-sm underline underline-offset-2">{t("records.backToList")}</Link>
+  if (!project.pinned_profile) return <div className="grid gap-2">{back}<p className="text-sm text-muted-foreground">{t("records.noPin")}</p></div>
+  if (schemas.isLoading || (recordId && record.isLoading)) return <Spinner aria-label={t("common.loading")} />
+  const problem = schemas.error ?? (recordId ? record.error : null)
+  if (problem || !schemas.data) return <div className="grid gap-2">{back}<ProblemAlert problem={toProblem(problem)} /></div>
+  return (
+    <div className="grid gap-4">
+      {back}
+      <EditorBody key={recordId ?? "new"} project={project} schemas={schemas.data} record={recordId ? record.data ?? null : null} />
+    </div>
+  )
+}

@@ -48,6 +48,13 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
   `record_validation.py` (`RecordValidator`: structure errors → 422, issues for missing fields, free text, unverified URIs, bindings,
   date format, options), `exporters/shacl.py` (`ShaclProfileWriter`, exact round trip with the importer). API `GET …/profile/schema?kind=`
   and `GET …/profile/shapes.ttl` (ETag by revision). Dependencies: `jsonschema`; dev `pyshacl`.
+- Records (WP-024): `Resource` rows of documentation projects (`type` = root class, UUID `local_id`, nested `data`, stored `issues`);
+  `services/records.py` (`RecordService`: validation against the **pinned release** snapshot, optimistic lock with 409 + `current`, delete
+  until released, `revalidate` on pin: structure errors refuse the pin, issues recomputed; label field rule; identifier suggestions over
+  `{identifier}` reference values with pg_trgm `similarity`). References accept `{ref}`, `{uri}` or `{identifier}` (info issue).
+  API `GET/POST /api/projects/{slug}/records` (`?issues=&type=`), `GET/PUT/DELETE …/records/{id}`, `…/records/schema?kind=` (ETag by
+  release), `…/records/identifiers?class=&q=`; `ProjectDetailOut.pinned_profile`; `ServiceError.extra` adds keys to error bodies.
+  No `ResourceLink` rows for records yet (WP-042). `core/tests_record_fixture.py` keeps the frontend form fixture equal to generator output.
 - Vocabulary sources: `VocabularySource` model (`internal` row per vocabulary project, created by `ProjectService.create`; data migration for
   existing ones), `services/sources/` — `VocabularyAdapter` + `ConceptRef` (`base.py`), `InternalAdapter` (GraphService tree/path, search by
   substring or pg_trgm word similarity on lowercase `prefLabel`/`altLabel`, GIN indexes; deprecated concepts not offered), `VocabularySourceService`,
@@ -62,7 +69,8 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
 - React 19, Vite 8, TypeScript 6, shadcn/ui, Tailwind v4, React Router 7, TanStack Query 5.
 - Routes (`App.tsx`): `/` project list (kind filter `?kind=`, create/import buttons for logged-in users), `/setup` three-file setup,
   `/p/:slug` project page (`layouts/ProjectLayout.tsx`: header with URI and owner-only delete, tab routes from
-  `components/project/project-tabs.ts`: overview with import report, releases with JSON download; vocabularies also concepts (table | tree,
+  `components/project/project-tabs.ts`: overview with import report (documentation: pinned profile + pin dialog), releases with JSON
+  download; documentation also records (`/records`, `/records/new`, `/records/:id`); vocabularies also concepts (table | tree,
   remembered per project, language switch) and concept scheme; ontologies also classes (tree) and properties (table); every kind a members tab: list for readers, add by ORCID iD / change role /
   remove for owners, `components/members/`, `hooks/use-members.ts`), not-found page; auth callback/error.
   Sidebar: all projects, projects by kind, setup, own projects.
@@ -72,7 +80,7 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
 - Browsers (WP-021): `components/resources/` (`ResourceTree` renders children on expand, filter keeps paths; `ResourceDetail` side panel,
   selection in `?item=`; `ResourceFields`/`PropertyValue` render any stored value by the registry), `components/vocabulary/`, `components/ontology/`;
   `hooks/use-resources.ts`, `lib/tree.ts`, `lib/resources.ts`. Read-only.
-- `VocabularyPicker` (WP-023, `components/vocabulary-picker/`, not yet used in a page; WP-024 plugs it into the record form):
+- `VocabularyPicker` (WP-023, `components/vocabulary-picker/`, used by the record form for concept fields):
   props `id, value, onChange, bindings, disabled`, value `ConceptValue` (`types.ts`: picked `{uri, label}`, manual `{uri, unverified}`,
   free text `{text, lang}`); bindings without `source` resolve by scheme URI on the client (`use-binding-sources.ts`); search (cmdk,
   300 ms debounce, ≥ 2 characters, scheme + roots), lazy browse tree from the binding roots, leaf rule, manual URI (`allow_manual`),
@@ -89,8 +97,12 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
   hardcoded UI text in app components (all of `src/components/` except `ui/`); `scripts/test.sh` rejects `fetch(` outside `src/api/`.
 - Vite proxy covers `/api`, `/_allauth`, `/accounts`. `scripts/test.sh` runs typecheck, lint, vitest, build.
 - Tests: vitest + React Testing Library, conventions and fixtures (`src/test/fixtures.ts`) in `frontend/README.md`.
-- Form renderer (Q8 decided: own renderer, ADR-0003): `src/spikes/form/` — own renderer prototype (react-hook-form, ajv + ajv-formats, shadcn
-  `dialog`) over a fixture schema; RJSF prototype only in git history. Comparison: `docs/spikes/wp-019.md`.
+- Record form (WP-024, own renderer, ADR-0003): `components/record-form/` renders every construct of `ProfileSchemaBuilder` (scalars,
+  select, concept via `VocabularyPicker`, references with identifier suggestions, inline sections, intermediate steps, repeats, `@value`,
+  groups as navigation, drill-down beyond level 3) over its own state (path arrays; record keys may contain `.`/`/`); ajv 2020 without
+  format checks (`validation.ts`); obligation filter (mandatory + conditional by default, `localStorage`). `components/records/` (list
+  with issue badges/filter, editor with explicit save and three-way merge on 409 via `lib/record-merge.ts`, merge dialog, pin dialog);
+  `hooks/use-records.ts`, `hooks/use-unsaved-changes.ts` (beforeunload + in-app links; BrowserRouter has no blocker). Spike removed.
 
 ## Repo
 - Docker: `docker-compose.yml` (db, backend = Gunicorn non-root, web = unprivileged nginx on :8080), `docker-compose.dev.yml` (db port for local dev).

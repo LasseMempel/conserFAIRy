@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import type { ProjectDetailOut } from "@/api/app/types.gen"
 import { ImportReport } from "@/components/imports/import-report"
+import { PinnedProfile } from "@/components/records/pin-profile"
 import { ExternalLink } from "@/components/values/external-link"
 import { LangText } from "@/components/values/lang-text"
 
@@ -14,11 +15,12 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-/** Description, identifiers, license, languages and — for imported projects — the import report. */
+/** Description, identifiers, license, languages, the pinned profile (documentation) and — for imported projects — the import report. */
 export function ProjectOverview({ project }: { project: ProjectDetailOut }) {
   const { t, i18n } = useTranslation()
   return (
     <div className="grid gap-6">
+      {project.kind === "documentation" && <PinnedProfile project={project} />}
       <dl className="grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-4 gap-y-2 text-sm">
         <Row label={t("project.description")}><LangText value={project.description} /></Row>
         <Row label={t("project.namespace")}><span className="font-mono">{project.effective_namespace}</span></Row>

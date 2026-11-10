@@ -1,6 +1,6 @@
 # WP-024: Documentation project — pin profile, records API, record list and generated form
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-012, WP-017, WP-019, WP-023, WP-046   ·   Size: L
 
@@ -90,6 +90,15 @@ issues are recomputed, data untouched. D4 references: existing record of the tar
 with fuzzy suggestions from the project. D5 list label = the value of the first field in profile order that is a non-repeating `text` field
 outside any inline section and outside any repeating step (KuR: "Datensatzkennung"); empty → "Record" + the first 8 characters of the UUID.
 D6 no `ResourceLink` rows for records yet. D7 explicit save, optimistic lock, client-side three-way merge. D8 obligation filter in the MVP.
+
+## Result (2026-11-10)
+- The renderer keeps its own state instead of react-hook-form: record keys can contain `.` and `/` (full-IRI fallback keys), which
+  react-hook-form's dot-path names cannot hold. ajv runs the 2020-12 dialect without format validation, as the backend's jsonschema.
+  `react-hook-form` and `ajv-formats` were removed from `package.json`; shadcn `select` (WP-045) and `checkbox` added (both in `radix-ui`).
+- `updated_at` is compared at millisecond precision: the API serializes datetimes with milliseconds, so a full-precision compare
+  would reject every browser save.
+- Unsaved-changes prompt: tab close/reload and in-app links; browser back/forward is not intercepted (no data router).
+- Identifier suggestions scan the project's records in Python and rank with pg_trgm; fine for MVP sizes, an index can come with WP-048.
 
 ## Human steps
 None.
