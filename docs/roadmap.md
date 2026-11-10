@@ -95,10 +95,11 @@ Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with nat
 | 067 | BACKLOG: remote ontology source adapter (TS4NFDI / OLS) | strong | 015, 018 |
 | 068 | BACKLOG: `dcat:Dataset` export (after Q15) | cheap | 040 |
 | 047 | BACKLOG: RDF view and download for every resource kind and release (SKOS, OWL, SHACL, records) under one naming scheme, and a package export (vocabularies + ontology + profile + records, counterpart of WP-029); LOD export model (Q42) | strong | 025, 036 |
+| 049 | BACKLOG: change history and revert: undo recent changes to concepts, ontology elements and records (incl. tree moves), list who changed what; needs an ADR next to ADR-0004 (Q44) | strong+review | 011, 024 |
 | 048 | BACKLOG: entity records and PIDs for local IDs: referenced things (objects, interventions, samples, events) become records with their own page and a minted URI in the conserFAIRy namespace; `{identifier}` values can be promoted to such records (legacy ID kept as `crm:P1_is_identified_by`); public projects make them readable and resolvable (Q41) | strong+review | 024, 038 |
 
 ## Phase 6 — Hardening (to end 2027)
-Docs, accessibility, import tutorial, legal pages, performance with a large vocabulary, backup/restore drill, security review, Oxigraph read model.
+Docs, accessibility, import tutorial, e2e against its own throw-away database (today: the dev database), legal pages, performance with a large vocabulary, backup/restore drill, security review, Oxigraph read model.
 
 ## Backlog
 Polyhierarchy, import column-mapping wizard, NER from text, SkoHub export, more tree visualizations, ORCID profile data,
