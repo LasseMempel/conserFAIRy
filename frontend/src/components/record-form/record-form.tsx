@@ -5,6 +5,7 @@ import { Container, NodeField } from "@/components/record-form/node-field"
 import { ObligationFilter } from "@/components/record-form/obligation-filter"
 import { children, childUi, langText, nodeAt, setAt, type Json, type Obligation, type Path, type RootUi, type Schema } from "@/components/record-form/schema"
 import { groupOf, loadLevels, saveLevels } from "@/components/record-form/visibility"
+import { SectionNav } from "@/components/section-nav"
 import { Button } from "@/components/ui/button"
 
 export type RecordFormProps = {
@@ -73,15 +74,7 @@ export function RecordForm({ slug, structure, ui, data, onChange, errors, missin
           <FocusView structure={structure} ui={ui} path={focusPath} onBack={() => setFocusPath(null)} />
         ) : (
           <div className="grid gap-6 lg:grid-cols-[12rem_1fr]">
-            <nav aria-label={t("recordForm.groups")} className="lg:sticky lg:top-4 lg:self-start">
-              <ul className="grid gap-1 text-sm">
-                {sections.map((group, index) => (
-                  <li key={group.id || "other"}>
-                    <a href={`#${groupAnchor(index)}`} className="text-muted-foreground underline-offset-2 hover:underline">{group.label}</a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            <SectionNav label={t("recordForm.groups")} sections={sections.map((group, index) => ({ anchor: groupAnchor(index), label: group.label }))} />
             <div className="grid gap-8">
               {sections.map((group, index) => (
                 <section key={group.id || "other"} id={groupAnchor(index)} aria-labelledby={`${groupAnchor(index)}-h`} className="grid gap-4">

@@ -138,6 +138,11 @@ s:DocShape sh:property [ sh:path ex:stage ; sh:name "Stage"@en ; sh:datatype xsd
             "text", [{"value": "vor", "label": {}}, {"value": "nach", "label": {}}])
         assert (fields["Pests"]["datatype"], fields["Pests"]["widget"]) == (XSD + "boolean", "checkbox")
 
+    def test_unfitting_editor_falls_back_to_the_default_widget(self):  # WP-022 E5
+        result = mapped(GOOD.replace('sh:datatype xsd:date ; sh:maxCount 1 ;', 'sh:datatype xsd:date ; sh:maxCount 1 ; dash:editor dash:AutoCompleteEditor ;'))
+        assert by_label(result)["Date"]["widget"] == "date"
+        assert result.report["notes"] == {"dash:editor does not fit the value kind; default widget used": 1}
+
     def test_plain_iri_options_of_old_profiles_are_read(self):
         field = {"path": [{"property": CRM + "P91_has_unit"}], "value_kind": "uri", "widget": "select",
                  "options": ["http://qudt.org/vocab/unit/M"]}
@@ -314,8 +319,27 @@ class TestApi:
     def test_update(self, profiles, actor, expected):
         client = client_for(actor, profiles)
         body = client_for("owner", profiles).get("/api/projects/pub-prof/profile").json()
-        response = call(client, "put", "/api/projects/pub-prof/profile", {"fields": body["fields"], "groups": body["groups"]})
+        response = call(client, "put", "/api/projects/pub-prof/profile",
+                        {"revision": body["revision"], "fields": body["fields"], "groups": body["groups"]})
         assert response.status_code == expected
+        if expected == 200:
+            assert response.json()["revision"] == body["revision"] + 1 and response.json()["widgets"]["date"] == ["date", "select"]
+
+    def test_stale_revision_is_refused_with_the_current_profile(self, profiles):  # WP-022 E2
+        editor = client_for("editor", profiles)
+        body = editor.get("/api/projects/pub-prof/profile").json()
+        edit = {"revision": body["revision"], "fields": body["fields"], "groups": body["groups"]}
+        assert call(editor, "put", "/api/projects/pub-prof/profile", edit).status_code == 200
+        stale = call(client_for("owner", profiles), "put", "/api/projects/pub-prof/profile", {**edit, "fields": body["fields"][:1]})
+        assert stale.status_code == 409 and stale.json()["current"]["revision"] == body["revision"] + 1
+        assert len(editor.get("/api/projects/pub-prof/profile").json()["fields"]) == len(body["fields"])  # nothing overwritten
+
+    def test_widget_must_fit_the_value_kind(self, profiles):  # WP-022 E5
+        owner = client_for("owner", profiles)
+        body = owner.get("/api/projects/pub-prof/profile").json()
+        fields = [{**f, "widget": "picker"} if f["value_kind"] == "date" else f for f in body["fields"]]
+        response = call(owner, "put", "/api/projects/pub-prof/profile", {"revision": body["revision"], "fields": fields, "groups": body["groups"]})
+        assert response.status_code == 422 and "does not fit" in response.content.decode()
 
     @pytest.mark.parametrize("actor,slug,expected", [
         ("anonymous", "pub-prof", 401), ("other", "pub-prof", 201), ("other", "priv-prof", 404), ("viewer", "priv-prof", 201)])

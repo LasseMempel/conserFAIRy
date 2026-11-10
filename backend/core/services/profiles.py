@@ -4,7 +4,7 @@ from django.db.models import F
 from pydantic import ValidationError
 
 from core.models import Profile, Project, Release
-from core.schemas.profiles import ProfileContent
+from core.schemas.profiles import WIDGETS_BY_KIND, ProfileContent
 from core.services.errors import Conflict, Invalid, NotFound
 from core.services.projects import ProjectService
 from core.services.records import RecordService
@@ -38,7 +38,8 @@ class ProfileService:
         def ref(release: Release | None):
             return {"project": release.project.slug, "version": release.version} if release else None
 
-        return {"ontology": ref(profile.ontology_release), "root_class": profile.root_class, "fields": profile.fields,
+        return {"revision": profile.project.revision, "widgets": WIDGETS_BY_KIND,
+                "ontology": ref(profile.ontology_release), "root_class": profile.root_class, "fields": profile.fields,
                 "groups": profile.groups, "derived_from": ref(profile.derived_from)}
 
     @transaction.atomic
@@ -53,15 +54,22 @@ class ProfileService:
                                       derived_from=derived_from, **content)
 
     @transaction.atomic
-    def update(self, project: Project, fields: list, groups: list) -> Profile:
-        """Full replacement of the working copy; releases keep their snapshot. Frozen profiles are read-only (ADR-0020)."""
+    def update(self, project: Project, fields: list, groups: list, revision: int | None = None) -> Profile:
+        """Full replacement of the working copy; releases keep their snapshot. Frozen profiles are read-only (ADR-0020).
+
+        `revision`: the project revision the edit is based on (WP-022 optimistic lock); a newer one → 409 with `current`."""
+        project = Project.objects.select_for_update().get(pk=project.pk)
         profile = self.get(project)
         if project.origin == Project.Origin.FROZEN:
             raise Conflict("Frozen projects are read-only; derive a copy to adapt the profile.")
+        if revision is not None and revision != project.revision:
+            raise Conflict("This profile was changed by someone else.", extra={"current": self.describe(profile)})
         content = self.validate(fields, groups)
         profile.fields, profile.groups = content["fields"], content["groups"]
         profile.save(update_fields=["fields", "groups", "updated_at"])
         Project.objects.filter(pk=project.pk).update(revision=F("revision") + 1)
+        project.refresh_from_db(fields=["revision"])
+        profile.project = project
         return profile
 
     @transaction.atomic

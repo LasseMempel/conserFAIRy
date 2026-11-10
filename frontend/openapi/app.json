@@ -1354,7 +1354,7 @@
             }
           }
         },
-        "description": "Editors replace fields and groups of the working copy; frozen profiles answer 409.",
+        "description": "Editors replace fields and groups of the working copy; frozen profiles and stale revisions answer 409 (`current`).",
         "tags": [
           "profiles"
         ],
@@ -3907,6 +3907,22 @@
       },
       "ProfileOut": {
         "properties": {
+          "revision": {
+            "description": "Project revision; send it back with PUT (optimistic lock, WP-022)",
+            "title": "Revision",
+            "type": "integer"
+          },
+          "widgets": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "description": "Widgets per value kind that the editor may offer",
+            "title": "Widgets",
+            "type": "object"
+          },
           "ontology": {
             "$ref": "#/components/schemas/ReleaseRef"
           },
@@ -3942,6 +3958,8 @@
           }
         },
         "required": [
+          "revision",
+          "widgets",
           "ontology",
           "root_class",
           "fields",
@@ -3970,6 +3988,11 @@
       },
       "ProfileUpdate": {
         "properties": {
+          "revision": {
+            "description": "The revision the edit is based on; 409 with `current` when the profile changed since",
+            "title": "Revision",
+            "type": "integer"
+          },
           "fields": {
             "items": {
               "additionalProperties": true,
@@ -3989,6 +4012,7 @@
           }
         },
         "required": [
+          "revision",
           "fields"
         ],
         "title": "ProfileUpdate",

@@ -41,7 +41,8 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
   release snapshots of profile projects carry `profile`. `importers/shacl.py` (`ShaclProfileMapper`: walk from `cfy:rootShape`, sections,
   intermediate/qualified/inverse steps, section cap 10 and cycle guard, unsupported constructs with location) + `importers/profile.py`
   (ontology must be visible, else 422; reports properties outside the ontology and bindings without a source). API `GET/PUT
-  /api/projects/{slug}/profile`, `POST …/profile/derive`, `PUT …/profile/pin`, `POST /api/projects/import/profile`; `manage.py seed_profile`
+  /api/projects/{slug}/profile`, `POST …/profile/derive`, `PUT …/profile/pin`; PUT needs the `revision` from GET (409 with `current` when stale, WP-022), `ProfileOut.widgets`
+  = widgets per value kind (`WIDGETS_BY_KIND`, `widget_problem` also used by the importer's fallback), `POST /api/projects/import/profile`; `manage.py seed_profile`
   (KuR `0.3`: 150 fields, 29 sections, 4 groups, 4 bindings; 61 mandatory, 29 conditional, 35 recommended, 25 optional;
   4 yes/no fields, 7 choice fields with labelled options; input types from `fixtures/build/conceptsData.csv`, WP-069). Bindings without `source` resolve by scheme URI (`VocabularySourceService.by_scheme`).
 - Profile artifacts: `services/profile_tree.py` (`ProfileTree`: paths → record keys and nesting, shared by all three), `profile_schema.py`
@@ -84,6 +85,12 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
   download; documentation also records (`/records`, `/records/new`, `/records/:id`); vocabularies also concepts (table | tree,
   remembered per project, language switch) and concept scheme; ontologies also classes (tree) and properties (table); every kind a members tab: list for readers, add by ORCID iD / change role /
   remove for owners, `components/members/`, `hooks/use-members.ts`), not-found page; auth callback/error.
+  Profiles also a **Form** tab (`/form`, WP-022): form designer `components/profile-editor/` (working copy `lib/profile-draft.ts`
+  `ProfileDraft`: sections, move, remove, groups; field cards by group with sections opening in place; settings sheet in plain language:
+  labels/help de + en, importance, more than once, input type from the fitting widgets, allowed values with labels, vocabulary + starting
+  terms; closed "Technical details"; groups dialog; explicit save with leave guard, 409 conflict dialog; read-only for frozen/readers).
+  "Publish version" in every releases tab (editors/owners, not frozen), "Make my own copy" (derive) on profile overviews;
+  `hooks/use-profile.ts`; `components/section-nav.tsx` shared with the record form.
   Sidebar: all projects, projects by kind, setup, own projects.
 - Projects and imports: `hooks/use-projects.ts` (list, detail with 404 → `null`, create, delete), `hooks/use-import.ts`;
   `components/projects/` (table, badges, kind filter, create dialog), `components/imports/` (`ImportFlow`: file, slug, visibility, ADR-0020

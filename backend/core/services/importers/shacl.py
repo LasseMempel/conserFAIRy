@@ -10,7 +10,7 @@ from rdflib import RDF, RDFS, BNode, Literal, Namespace, URIRef
 from rdflib.collection import Collection
 from rdflib.namespace import OWL, SH, XSD
 
-from core.schemas.profiles import DEFAULT_WIDGET, MAX_FIELDS, MAX_STEPS, PROFILE, ProfileHeader
+from core.schemas.profiles import DEFAULT_WIDGET, MAX_FIELDS, MAX_STEPS, PROFILE, ProfileHeader, widget_problem
 from core.schemas.registry import compact
 from core.services.errors import Invalid
 from core.services.importers.mapping import MAX_LISTED, MappedImport, RdfMapper
@@ -137,6 +137,9 @@ class ShaclProfileMapper(RdfMapper):
         field["widget"] = EDITORS.get(editor, DEFAULT_WIDGET[field["value_kind"]])
         if editor is not None and editor not in EDITORS:
             self.notes["unknown dash:editor"] += 1
+        elif widget_problem(field["value_kind"], field["widget"], field.get("datatype"), bool(field.get("options"))):
+            self.notes["dash:editor does not fit the value kind; default widget used"] += 1
+            field["widget"] = DEFAULT_WIDGET[field["value_kind"]]
 
     def _obligation(self, ps, value, path) -> str:
         stated = OBLIGATIONS.get(self.graph.value(ps, CFY.obligation))

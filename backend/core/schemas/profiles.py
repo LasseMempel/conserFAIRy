@@ -19,9 +19,24 @@ MAX_STEPS = 30
 # Default widget per value kind; `dash:editor` is only written/read when the widget differs (lossless round trip).
 DEFAULT_WIDGET = {"text": "text", "number": "number", "date": "date", "uri": "text", "text_or_uri": "text",
                   "concept": "picker", "entity": "details"}
+# Widgets that fit a value kind (WP-022 E5; served to the profile editor). `select` needs options, `checkbox` an xsd:boolean field.
+WIDGETS_BY_KIND = {"text": ["text", "textarea", "select", "checkbox"], "number": ["number", "select"], "date": ["date", "select"],
+                   "uri": ["text", "select"], "text_or_uri": ["text"], "concept": ["picker", "select"], "entity": ["details"]}
+
+
+def widget_problem(value_kind: str, widget: str, datatype: str | None, has_options: bool) -> str | None:
+    """Why `widget` does not fit the field, or None."""
+    if widget not in WIDGETS_BY_KIND[value_kind]:
+        return f"widget {widget!r} does not fit value kind {value_kind!r}"
+    if widget == "select" and not has_options:
+        return "a select needs options"
+    if widget == "checkbox" and datatype != XSD_BOOLEAN:
+        return "yes/no (checkbox) needs datatype xsd:boolean"
+    return None
 
 
 XSD = "http://www.w3.org/2001/XMLSchema#"
+XSD_BOOLEAN = XSD + "boolean"
 DEFAULT_DATATYPE = {"number": XSD + "decimal", "date": XSD + "date"}
 IRI_OPTIONS = ("uri", "concept")  # value kinds whose `sh:in` members are IRIs; other kinds list literals
 _HTTP_URI = TypeAdapter(HttpUri)
@@ -112,6 +127,9 @@ class ProfileField(BaseModel):
         if self.value_kind in IRI_OPTIONS:
             for option in self.options:
                 _HTTP_URI.validate_python(option.value)
+        problem = widget_problem(self.value_kind, self.widget, self.datatype, bool(self.options))
+        if problem:
+            raise ValueError(problem)
         return self
 
 
@@ -170,6 +188,8 @@ class ReleaseRef(Schema):
 
 
 class ProfileOut(Schema):
+    revision: int = Field(description="Project revision; send it back with PUT (optimistic lock, WP-022)")
+    widgets: dict[str, list[str]] = Field(description="Widgets per value kind that the editor may offer")
     ontology: ReleaseRef
     root_class: str
     fields: list[dict]
@@ -178,6 +198,7 @@ class ProfileOut(Schema):
 
 
 class ProfileUpdate(Schema):
+    revision: int = Field(description="The revision the edit is based on; 409 with `current` when the profile changed since")
     fields: list[dict]
     groups: list[dict] = []
 

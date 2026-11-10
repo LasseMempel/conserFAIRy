@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import type { ProjectDetailOut } from "@/api/app/types.gen"
 import { ImportReport } from "@/components/imports/import-report"
+import { MakeCopyDialog } from "@/components/project/make-copy-dialog"
 import { PinnedProfile } from "@/components/records/pin-profile"
 import { ExternalLink } from "@/components/values/external-link"
 import { LangText } from "@/components/values/lang-text"
@@ -21,6 +22,7 @@ export function ProjectOverview({ project }: { project: ProjectDetailOut }) {
   return (
     <div className="grid gap-6">
       {project.kind === "documentation" && <PinnedProfile project={project} />}
+      {project.kind === "profile" && <div><MakeCopyDialog project={project} /></div>}
       <dl className="grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-4 gap-y-2 text-sm">
         <Row label={t("project.description")}><LangText value={project.description} /></Row>
         <Row label={t("project.namespace")}><span className="font-mono">{project.effective_namespace}</span></Row>

@@ -981,7 +981,7 @@ export const getProfileOptions = (options: Options<GetProfileData>) =>
 /**
  * Update Profile
  *
- * Editors replace fields and groups of the working copy; frozen profiles answer 409.
+ * Editors replace fields and groups of the working copy; frozen profiles and stale revisions answer 409 (`current`).
  */
 export const updateProfileMutation = (
   options?: Partial<Options<UpdateProfileData>>

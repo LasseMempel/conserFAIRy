@@ -1,0 +1,104 @@
+import { useState } from "react"
+import { useQuery } from "@tanstack/react-query"
+import { useTranslation } from "react-i18next"
+import { listSourcesOptions } from "@/api/app/@tanstack/react-query.gen"
+import type { ProfileOut, ProjectDetailOut } from "@/api/app/types.gen"
+import { ProblemAlert } from "@/components/problem-alert"
+import { ConflictDialog } from "@/components/profile-editor/conflict-dialog"
+import { DesignerContext, type DesignerState } from "@/components/profile-editor/designer-context"
+import { FieldCards } from "@/components/profile-editor/field-card"
+import { FieldSettings } from "@/components/profile-editor/field-settings"
+import { GroupsDialog } from "@/components/profile-editor/groups-dialog"
+import { MakeCopyDialog } from "@/components/project/make-copy-dialog"
+import { SectionNav } from "@/components/section-nav"
+import { UnsavedChangesDialog } from "@/components/unsaved-changes-guard"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
+import { staleProfile, useProfile, useReplaceProfile, useSaveProfile } from "@/hooks/use-profile"
+import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard"
+import { toProblem } from "@/lib/api-errors"
+import { pickLang } from "@/lib/lang"
+import { ProfileDraft, type ProfileField, type ProfileGroup } from "@/lib/profile-draft"
+import { canEdit } from "@/lib/roles"
+
+function toDraft(profile: ProfileOut): ProfileDraft {
+  return new ProfileDraft(profile.fields as ProfileField[], profile.groups as ProfileGroup[])
+}
+
+/** The form designer of a profile project (WP-022): loads the working copy, then hands it to the editor. */
+export function ProfileDesigner({ project }: { project: ProjectDetailOut }) {
+  const { t } = useTranslation()
+  const profile = useProfile(project.slug)
+  if (profile.isLoading) return <Spinner aria-label={t("common.loading")} />
+  if (profile.error || !profile.data) return <ProblemAlert problem={toProblem(profile.error)} />
+  return <Designer project={project} profile={profile.data} />
+}
+
+function Designer({ project, profile }: { project: ProjectDetailOut; profile: ProfileOut }) {
+  const { t, i18n } = useTranslation()
+  const [draft, setDraft] = useState(() => toDraft(profile))
+  const [dirty, setDirty] = useState(false)
+  const [selected, setSelected] = useState<string | null>(null)
+  const [saved, setSaved] = useState(false)
+  const sources = useQuery({ ...listSourcesOptions(), staleTime: 5 * 60_000 })
+  const save = useSaveProfile(project.slug)
+  const replace = useReplaceProfile(project.slug)
+  const frozen = project.origin === "frozen"
+  const editable = canEdit(project) && !frozen
+  const guard = useUnsavedChangesGuard(editable && dirty)
+  const state: DesignerState = {
+    draft, editable, widgets: profile.widgets, sources: sources.data ?? [], selected, select: setSelected,
+    change: (next) => { setDraft(next); setDirty(true); setSaved(false) },
+    labelOf: (field) => pickLang(field.label, i18n.language)?.text ?? t("designer.unnamed"),
+  }
+  const submit = () => save.mutate(
+    { revision: profile.revision, fields: draft.fields, groups: draft.groups },
+    { onSuccess: () => { setDirty(false); setSaved(true) } },
+  )
+  const conflict = staleProfile(save.error)
+  const groups = draft.topLevelByGroup()
+  const anchor = (index: number) => `designer-group-${index}`
+  const title = (group: ProfileGroup | null) => (group ? pickLang(group.label, i18n.language)?.text : null) ?? t("designer.otherGroup")
+  return (
+    <DesignerContext.Provider value={state}>
+      <div className="grid gap-4">
+        {!editable && (
+          <Alert>
+            <AlertDescription className="flex flex-wrap items-center gap-3">
+              {frozen ? t("designer.readOnlyFrozen") : t("designer.readOnlyRole")}
+              {frozen && <MakeCopyDialog project={project} />}
+            </AlertDescription>
+          </Alert>
+        )}
+        {editable && (
+          <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b bg-background py-2">
+            <Button type="button" onClick={submit} disabled={!dirty || save.isPending}>{t("designer.save")}</Button>
+            <span className="text-sm text-muted-foreground" role="status">
+              {dirty ? t("designer.unsaved") : saved ? t("designer.saved") : ""}
+            </span>
+            <span className="ml-auto"><GroupsDialog namespace={project.effective_namespace} /></span>
+          </div>
+        )}
+        {save.error && !conflict && <ProblemAlert problem={toProblem(save.error)} />}
+        <div className="grid gap-6 lg:grid-cols-[12rem_1fr]">
+          <SectionNav label={t("designer.sections")} sections={groups.map((g, i) => ({ anchor: anchor(i), label: title(g.group) }))} />
+          <div className="grid gap-8">
+            {groups.map((g, i) => (
+              <section key={g.group?.id ?? "other"} id={anchor(i)} aria-labelledby={`${anchor(i)}-h`} className="grid gap-3">
+                <h2 id={`${anchor(i)}-h`} className="text-lg font-semibold">{title(g.group)}</h2>
+                <FieldCards fields={g.fields} />
+              </section>
+            ))}
+          </div>
+        </div>
+        <FieldSettings />
+        {conflict && (
+          <ConflictDialog onKeepEditing={() => save.reset()}
+            onReload={() => { replace(conflict); setDraft(toDraft(conflict)); setDirty(false); setSelected(null); save.reset() }} />
+        )}
+        <UnsavedChangesDialog blocker={guard.blocker} />
+      </div>
+    </DesignerContext.Provider>
+  )
+}

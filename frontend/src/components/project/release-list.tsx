@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
 import { listReleasesOptions } from "@/api/app/@tanstack/react-query.gen"
 import { ProblemAlert } from "@/components/problem-alert"
+import { PublishVersionDialog } from "@/components/project/publish-version-dialog"
 import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { RdfDownloads } from "@/components/records/rdf-downloads"
@@ -13,8 +14,17 @@ function releaseUrl(slug: string, version: string): string {
   return `/api/projects/${encodeURIComponent(slug)}/releases/${encodeURIComponent(version)}`
 }
 
-/** The releases of a project, each with a JSON download; documentation releases also as RDF (WP-025). */
-export function ReleaseList({ slug, kind }: { slug: string; kind?: string }) {
+/** The releases of a project with "Publish version" for editors and owners (WP-022); a JSON download each, documentation also RDF. */
+export function ReleaseList({ slug, kind, canPublish = false }: { slug: string; kind?: string; canPublish?: boolean }) {
+  return (
+    <div className="grid gap-4">
+      {canPublish && <div><PublishVersionDialog slug={slug} /></div>}
+      <ReleaseTable slug={slug} kind={kind} />
+    </div>
+  )
+}
+
+function ReleaseTable({ slug, kind }: { slug: string; kind?: string }) {
   const { t, i18n } = useTranslation()
   const releases = useQuery(listReleasesOptions({ path: { slug } }))
   if (releases.isLoading) return <Spinner aria-label={t("common.loading")} />

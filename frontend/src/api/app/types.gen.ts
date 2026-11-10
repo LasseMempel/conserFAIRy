@@ -699,6 +699,20 @@ export type ReleaseIn = {
  * ProfileOut
  */
 export type ProfileOut = {
+  /**
+   * Revision
+   *
+   * Project revision; send it back with PUT (optimistic lock, WP-022)
+   */
+  revision: number
+  /**
+   * Widgets
+   *
+   * Widgets per value kind that the editor may offer
+   */
+  widgets: {
+    [key: string]: Array<string>
+  }
   ontology: ReleaseRef
   /**
    * Root Class
@@ -737,6 +751,12 @@ export type ReleaseRef = {
  * ProfileUpdate
  */
 export type ProfileUpdate = {
+  /**
+   * Revision
+   *
+   * The revision the edit is based on; 409 with `current` when the profile changed since
+   */
+  revision: number
   /**
    * Fields
    */

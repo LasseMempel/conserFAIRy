@@ -8,6 +8,7 @@ import { AuthCallbackPage } from "@/pages/auth-callback"
 import { NotFoundPage } from "@/pages/NotFoundPage"
 import { ProjectClassesPage } from "@/pages/ProjectClassesPage"
 import { ProjectConceptsPage } from "@/pages/ProjectConceptsPage"
+import { ProjectFormPage } from "@/pages/ProjectFormPage"
 import { ProjectListPage } from "@/pages/ProjectListPage"
 import { ProjectMembersPage } from "@/pages/ProjectMembersPage"
 import { ProjectOverviewPage } from "@/pages/ProjectOverviewPage"
@@ -32,6 +33,7 @@ export function App() {
           <Route path="/setup" element={<SetupPage />} />
           <Route path="/p/:slug" element={<ProjectLayout />}>
             <Route index element={<ProjectOverviewPage />} />
+            <Route path="form" element={<ProjectFormPage />} />
             <Route path="concepts" element={<ProjectConceptsPage />} />
             <Route path="scheme" element={<ProjectSchemePage />} />
             <Route path="classes" element={<ProjectClassesPage />} />

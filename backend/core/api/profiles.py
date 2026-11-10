@@ -53,11 +53,11 @@ def profile_shapes(request: HttpRequest, slug: str):
 
 @router.put("/{slug}/profile", response=ProfileOut, auth=session)
 def update_profile(request: HttpRequest, slug: str, payload: ProfileUpdate):
-    """Editors replace fields and groups of the working copy; frozen profiles answer 409."""
+    """Editors replace fields and groups of the working copy; frozen profiles and stale revisions answer 409 (`current`)."""
     projects = ProjectService(request.user)
     project, perms = projects.get(slug)
     projects.require(perms.can_edit())
-    return ProfileService.describe(ProfileService(request.user).update(project, payload.fields, payload.groups))
+    return ProfileService.describe(ProfileService(request.user).update(project, payload.fields, payload.groups, payload.revision))
 
 
 @router.post("/{slug}/profile/derive", response={201: ProjectOut}, auth=session)

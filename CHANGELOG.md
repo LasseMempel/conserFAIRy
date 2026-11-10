@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-022: Profile editor as a form designer (2026-11-10)
+- Profile projects have a **Form** tab that looks like the record form: sections with field cards. Editors set how important a field is,
+  whether it may be entered more than once, label and help text (German and English), input type, allowed values and the vocabulary
+  (and starting terms) for term fields, move and remove fields and edit sections, then save. Technical details (CRM path, classes) stay
+  in a closed panel.
+- Saving is refused when someone else saved in between (the dialog offers reload); widgets must fit the field's value kind.
+- "Publish version" on the releases tab of every project; "Make my own copy" on profiles (fixed profiles are read-only).
+
 ### WP-069: Input types from the profile (2026-11-10)
 - Date fields get a calendar next to the text input (free text such as "1990er" still saves, with a format warning).
 - Yes/no fields offer Yes / No / Not stated; nothing is stored until one is picked, and "No" is exported as `false`.

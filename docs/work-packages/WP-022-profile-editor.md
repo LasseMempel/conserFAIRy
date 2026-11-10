@@ -1,6 +1,6 @@
 # WP-022: Profile editor (form designer)
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-017, WP-018, WP-020, WP-069   ·   Size: L
 
@@ -40,7 +40,7 @@ words from the form (field, section, required, list of values, vocabulary). Tech
    rename de + en, reorder, delete only when unused.
 5. Working copy in component state, explicit **Save** (E3), leave guard via `use-unsaved-changes-guard`, 409 → dialog "changed by
    someone else: reload (your changes are lost) / keep editing" (no merge, E2). 422 errors shown on the card and the field.
-6. Releases tab: "Publish version" for owners (all kinds; version input, `POST …/releases`, errors via `ProblemAlert`). Profile overview:
+6. Releases tab: "Publish version" for editors and owners as the existing release permission allows (all kinds, not frozen; version input, `POST …/releases`, errors via `ProblemAlert`). Profile overview:
    "Make my own copy" (logged-in users; version select, new name/slug; opens the new project). Frozen profiles and readers see the
    designer read-only with a hint to make a copy.
 7. `hooks/use-profile.ts` (TanStack Query over the generated client), i18n de + en, `docs/STATUS.md`.
