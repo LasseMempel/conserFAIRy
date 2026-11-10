@@ -2,6 +2,7 @@ from django.http import HttpRequest
 from ninja import NinjaAPI
 from ninja.operation import Operation
 
+from core.api.exports import router as exports_router
 from core.api.imports import router as imports_router
 from core.api.profiles import router as profiles_router
 from core.api.projects import router as projects_router
@@ -28,6 +29,7 @@ api.add_router("/projects", schemes_router)
 api.add_router("/projects", releases_router)
 api.add_router("/projects", profiles_router)
 api.add_router("/projects", records_router)
+api.add_router("/projects", exports_router)
 api.add_router("/registry", registry_router)
 api.add_router("/sources", sources_router)
 

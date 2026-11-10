@@ -1938,6 +1938,247 @@
         ]
       }
     },
+    "/api/projects/{slug}/records/{record_id}/export": {
+      "get": {
+        "operationId": "export_record",
+        "summary": "Export Record",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "record_id",
+            "schema": {
+              "format": "uuid",
+              "title": "Record Id",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "default": "ttl",
+              "enum": [
+                "ttl",
+                "jsonld"
+              ],
+              "title": "Format",
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "exports"
+        ]
+      }
+    },
+    "/api/projects/{slug}/export": {
+      "get": {
+        "operationId": "export_records",
+        "summary": "Export Records",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "default": "ttl",
+              "enum": [
+                "ttl",
+                "jsonld"
+              ],
+              "title": "Format",
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "All records of the project as they are now.",
+        "tags": [
+          "exports"
+        ]
+      }
+    },
+    "/api/projects/{slug}/releases/{version}/export": {
+      "get": {
+        "operationId": "export_release",
+        "summary": "Export Release",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,49}$",
+              "title": "Version",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "default": "ttl",
+              "enum": [
+                "ttl",
+                "jsonld"
+              ],
+              "title": "Format",
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "The records of a documentation release, exactly as released.",
+        "tags": [
+          "exports"
+        ]
+      }
+    },
+    "/api/projects/{slug}/records/{record_id}/shacl": {
+      "get": {
+        "operationId": "record_shacl",
+        "summary": "Record Shacl",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "record_id",
+            "schema": {
+              "format": "uuid",
+              "title": "Record Id",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "ttl"
+              ],
+              "title": "Format",
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShaclReportOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "exports"
+        ]
+      }
+    },
+    "/api/projects/{slug}/shacl": {
+      "get": {
+        "operationId": "records_shacl",
+        "summary": "Records Shacl",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "ttl"
+              ],
+              "title": "Format",
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShaclReportOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "exports"
+        ]
+      }
+    },
     "/api/registry/{type}": {
       "get": {
         "operationId": "registry_properties",
@@ -3967,6 +4208,102 @@
           "updated_at"
         ],
         "title": "RecordUpdate",
+        "type": "object"
+      },
+      "ShaclReportOut": {
+        "properties": {
+          "conforms": {
+            "title": "Conforms",
+            "type": "boolean"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ShaclResult"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "conforms",
+          "results"
+        ],
+        "title": "ShaclReportOut",
+        "type": "object"
+      },
+      "ShaclResult": {
+        "properties": {
+          "record": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Record id of the focus node, if it belongs to a record",
+            "title": "Record"
+          },
+          "pointer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "JSON pointer of the field in the record, where it can be mapped",
+            "title": "Pointer"
+          },
+          "severity": {
+            "enum": [
+              "violation",
+              "warning",
+              "info"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Property IRI of the result path",
+            "title": "Path"
+          },
+          "focus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "IRI of the focus node (blank nodes: null)",
+            "title": "Focus"
+          }
+        },
+        "required": [
+          "record",
+          "pointer",
+          "severity",
+          "message",
+          "path",
+          "focus"
+        ],
+        "title": "ShaclResult",
         "type": "object"
       },
       "PropertyOut": {

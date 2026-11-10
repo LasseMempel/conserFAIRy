@@ -14,13 +14,13 @@ dependencies = [
     "jsonschema>=4.26.0",
     "psycopg[binary]>=3.3.4",
     "pyoxigraph>=0.5.8",
+    "pyshacl>=0.40.2",
     "rdflib>=7.6.0",
     "whitenoise>=6.12.0",
 ]
 
 [dependency-groups]
 dev = [
-    "pyshacl>=0.40.2",
     "pytest>=9.0.3",
     "pytest-django>=4.12.0",
     "responses>=0.25.0",

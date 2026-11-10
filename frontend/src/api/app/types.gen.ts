@@ -904,6 +904,58 @@ export type RecordUpdate = {
 }
 
 /**
+ * ShaclReportOut
+ */
+export type ShaclReportOut = {
+  /**
+   * Conforms
+   */
+  conforms: boolean
+  /**
+   * Results
+   */
+  results: Array<ShaclResult>
+}
+
+/**
+ * ShaclResult
+ */
+export type ShaclResult = {
+  /**
+   * Record
+   *
+   * Record id of the focus node, if it belongs to a record
+   */
+  record: string | null
+  /**
+   * Pointer
+   *
+   * JSON pointer of the field in the record, where it can be mapped
+   */
+  pointer: string | null
+  /**
+   * Severity
+   */
+  severity: "violation" | "warning" | "info"
+  /**
+   * Message
+   */
+  message: string
+  /**
+   * Path
+   *
+   * Property IRI of the result path
+   */
+  path: string | null
+  /**
+   * Focus
+   *
+   * IRI of the focus node (blank nodes: null)
+   */
+  focus: string | null
+}
+
+/**
  * PropertyOut
  */
 export type PropertyOut = {
@@ -2056,6 +2108,144 @@ export type UpdateRecordResponses = {
 
 export type UpdateRecordResponse =
   UpdateRecordResponses[keyof UpdateRecordResponses]
+
+export type ExportRecordData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+    /**
+     * Record Id
+     */
+    record_id: string
+  }
+  query?: {
+    /**
+     * Format
+     */
+    format?: "ttl" | "jsonld"
+  }
+  url: "/api/projects/{slug}/records/{record_id}/export"
+}
+
+export type ExportRecordResponses = {
+  /**
+   * OK
+   */
+  200: unknown
+}
+
+export type ExportRecordsData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query?: {
+    /**
+     * Format
+     */
+    format?: "ttl" | "jsonld"
+  }
+  url: "/api/projects/{slug}/export"
+}
+
+export type ExportRecordsResponses = {
+  /**
+   * OK
+   */
+  200: unknown
+}
+
+export type ExportReleaseData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+    /**
+     * Version
+     */
+    version: string
+  }
+  query?: {
+    /**
+     * Format
+     */
+    format?: "ttl" | "jsonld"
+  }
+  url: "/api/projects/{slug}/releases/{version}/export"
+}
+
+export type ExportReleaseResponses = {
+  /**
+   * OK
+   */
+  200: unknown
+}
+
+export type RecordShaclData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+    /**
+     * Record Id
+     */
+    record_id: string
+  }
+  query?: {
+    /**
+     * Format
+     */
+    format?: "json" | "ttl"
+  }
+  url: "/api/projects/{slug}/records/{record_id}/shacl"
+}
+
+export type RecordShaclResponses = {
+  /**
+   * OK
+   */
+  200: ShaclReportOut
+}
+
+export type RecordShaclResponse =
+  RecordShaclResponses[keyof RecordShaclResponses]
+
+export type RecordsShaclData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query?: {
+    /**
+     * Format
+     */
+    format?: "json" | "ttl"
+  }
+  url: "/api/projects/{slug}/shacl"
+}
+
+export type RecordsShaclResponses = {
+  /**
+   * OK
+   */
+  200: ShaclReportOut
+}
+
+export type RecordsShaclResponse =
+  RecordsShaclResponses[keyof RecordsShaclResponses]
 
 export type RegistryPropertiesData = {
   body?: never

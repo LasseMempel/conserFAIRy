@@ -2,13 +2,14 @@
 
 Inverse of `ShaclProfileMapper`: importing the written file yields the same `fields` and `groups` (round trip).
 """
+from dataclasses import dataclass
 from urllib.parse import quote
 
 from rdflib import RDF, RDFS, BNode, Graph, Literal, Namespace, URIRef
 from rdflib.collection import Collection
 from rdflib.namespace import DCTERMS, OWL, SH, XSD
 
-from core.models import Profile, Release
+from core.models import Profile, Project, Release
 from core.schemas.profiles import DEFAULT_WIDGET
 from core.services.identifiers import UriBuilder, is_absolute_uri
 from core.services.importers.shacl import CFY, DASH, EDITORS
@@ -24,14 +25,36 @@ def _literals(graph: Graph, subject, predicate, lang_map: dict | None) -> None:
         graph.add((subject, predicate, Literal(text) if lang == "und" else Literal(text, lang=lang)))
 
 
+@dataclass
+class ProfileSource:
+    """What the writer needs: the live profile, or the snapshot of one of its releases (record validation, WP-025)."""
+
+    project: Project
+    root_class: str
+    fields: list[dict]
+    groups: list[dict]
+    ontology_project: Project
+    version: str | None  # None: the latest release of the project (live profile)
+
+    @classmethod
+    def of(cls, profile: Profile) -> "ProfileSource":
+        return cls(profile.project, profile.root_class, profile.fields, profile.groups, profile.ontology_release.project, None)
+
+    @classmethod
+    def of_release(cls, release: Release) -> "ProfileSource":
+        content = release.snapshot["profile"]
+        ontology = Project.objects.get(slug=content["ontology"]["project"])
+        return cls(release.project, content["root_class"], content["fields"], content["groups"], ontology, release.version)
+
+
 class ShaclProfileWriter:
-    def __init__(self, profile: Profile):
-        self.profile = profile
-        self.project = profile.project
+    def __init__(self, profile: Profile | ProfileSource):
+        self.profile = profile if isinstance(profile, ProfileSource) else ProfileSource.of(profile)
+        self.project = self.profile.project
         uris = UriBuilder()
         self.iri = URIRef(uris.project_uri(self.project))
         self.namespace = str(self.iri).rstrip("/#") + "/"
-        self.ontology = URIRef(uris.project_uri(profile.ontology_release.project))
+        self.ontology = URIRef(uris.project_uri(self.profile.ontology_project))
         self.graph = Graph()
         self.shape_names: set[str] = set()
         for prefix, ns in (("sh", SH), ("cfy", CFY), ("dash", DASH), ("dcterms", DCTERMS), ("owl", OWL), ("rdfs", RDFS), ("xsd", XSD)):
@@ -54,8 +77,11 @@ class ShaclProfileWriter:
         _literals(g, p, DCTERMS.description, self.project.description)
         if self.project.license:
             g.add((p, DCTERMS.license, URIRef(self.project.license)))
-        latest = Release.objects.filter(project=self.project).order_by("created_at", "pk").last()
-        g.add((p, OWL.versionInfo, Literal(latest.version if latest else "1")))
+        version = self.profile.version
+        if version is None:
+            latest = Release.objects.filter(project=self.project).order_by("created_at", "pk").last()
+            version = latest.version if latest else "1"
+        g.add((p, OWL.versionInfo, Literal(version)))
         g.add((p, CFY.ontology, self.ontology))
         g.add((p, CFY.rootShape, root))
 

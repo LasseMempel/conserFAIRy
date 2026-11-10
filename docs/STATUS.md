@@ -47,7 +47,7 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
   (`ProfileSchemaBuilder`: structure/conformance JSON Schema 2020-12 with the ADR-0021 concept variants, rjsf-style UI schema),
   `record_validation.py` (`RecordValidator`: structure errors → 422, issues for missing fields, free text, unverified URIs, bindings,
   date format, options), `exporters/shacl.py` (`ShaclProfileWriter`, exact round trip with the importer). API `GET …/profile/schema?kind=`
-  and `GET …/profile/shapes.ttl` (ETag by revision). Dependencies: `jsonschema`; dev `pyshacl`.
+  and `GET …/profile/shapes.ttl` (ETag by revision). Dependencies: `jsonschema`; `pyshacl` (runtime since WP-025).
 - Records (WP-024): `Resource` rows of documentation projects (`type` = root class, UUID `local_id`, nested `data`, stored `issues`);
   `services/records.py` (`RecordService`: validation against the **pinned release** snapshot, optimistic lock with 409 + `current`, delete
   until released, `revalidate` on pin: structure errors refuse the pin, issues recomputed; label field rule; identifier suggestions over
@@ -55,6 +55,13 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
   API `GET/POST /api/projects/{slug}/records` (`?issues=&type=`), `GET/PUT/DELETE …/records/{id}`, `…/records/schema?kind=` (ETag by
   release), `…/records/identifiers?class=&q=`; `ProjectDetailOut.pinned_profile`; `ServiceError.extra` adds keys to error bodies.
   No `ResourceLink` rows for records yet (WP-042). `core/tests_record_fixture.py` keeps the frontend form fixture equal to generator output.
+- Record export (WP-025): `exporters/records.py` (`RecordRdfWriter` walks `ProfileTree`: typed blank nodes for sections/steps, inverse
+  steps, concept IRIs with labels, free text as typed blank node, CRM appellations/identifiers, header with `dcterms:conformsTo`),
+  `record_export.py` (`RecordExportService`: one record, all records, a release snapshot; `shacl` with pyshacl against the pinned release's
+  shapes — only the root shape keeps `sh:targetClass` — results mapped to record + JSON pointer). `ShaclProfileWriter` also writes a
+  release snapshot (`ProfileSource.of_release`). Documentation release snapshots carry `pinned_profile`. API (`api/exports.py`):
+  `…/records/{id}/export`, `…/export`, `…/releases/{version}/export` (`?format=ttl|jsonld`), `…/records/{id}/shacl`, `…/shacl` (JSON or
+  `?format=ttl`). `pyshacl` is a runtime dependency.
 - Vocabulary sources: `VocabularySource` model (`internal` row per vocabulary project, created by `ProjectService.create`; data migration for
   existing ones), `services/sources/` — `VocabularyAdapter` + `ConceptRef` (`base.py`), `InternalAdapter` (GraphService tree/path, search by
   substring or pg_trgm word similarity on lowercase `prefLabel`/`altLabel`, GIN indexes; deprecated concepts not offered), `VocabularySourceService`,
@@ -103,6 +110,8 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
   format checks (`validation.ts`); obligation filter (mandatory + conditional by default, `localStorage`). `components/records/` (list
   with issue badges/filter, editor with explicit save and three-way merge on 409 via `lib/record-merge.ts`, merge dialog, pin dialog);
   `hooks/use-records.ts`, `hooks/use-unsaved-changes.ts` (beforeunload + in-app links; BrowserRouter has no blocker). Spike removed.
+  WP-025: Turtle/JSON-LD download links (`lib/export-urls.ts`, `records/rdf-downloads.tsx`) on record page, list and documentation releases;
+  `records/shacl-report.tsx` (on demand, per record with jump to the field, or per project with record links).
 
 ## Repo
 - Docker: `docker-compose.yml` (db, backend = Gunicorn non-root, web = unprivileged nginx on :8080), `docker-compose.dev.yml` (db port for local dev).

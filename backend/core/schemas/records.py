@@ -32,3 +32,17 @@ class RecordOut(Schema):
     created_by: str | None = Field(description="Display name of the creator")
     created_at: datetime
     updated_at: datetime
+
+
+class ShaclResult(Schema):
+    record: str | None = Field(description="Record id of the focus node, if it belongs to a record")
+    pointer: str | None = Field(description="JSON pointer of the field in the record, where it can be mapped")
+    severity: Literal["violation", "warning", "info"]
+    message: str
+    path: str | None = Field(description="Property IRI of the result path")
+    focus: str | None = Field(description="IRI of the focus node (blank nodes: null)")
+
+
+class ShaclReportOut(Schema):
+    conforms: bool
+    results: list[ShaclResult]

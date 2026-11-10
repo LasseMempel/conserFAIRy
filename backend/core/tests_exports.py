@@ -1,0 +1,210 @@
+"""Record export and SHACL report (WP-025): RDF per value kind and step type, round trips, pyshacl reports, release exports, permissions."""
+import pytest
+from django.core.management import call_command
+from rdflib import RDF, RDFS, BNode, Graph, Literal, URIRef
+from rdflib.namespace import XSD
+from rdflib.compare import isomorphic
+
+from core.models import Membership, Project, Release
+from core.services.exporters.records import CRM, RecordRdfWriter
+from core.services.profile_tree import ProfileTree, TreeNode
+from core.services.profiles import ProfileService
+from core.services.record_export import RecordExportService
+from core.services.records import RecordService
+from core.services.releases import ReleaseService
+from core.testing import client_for
+from core.tests_profiles import ontology  # noqa: F401 - pytest fixture
+from core.tests_record_fixture import EX, fields as FIXTURE_FIELDS, groups as FIXTURE_GROUPS
+from core.tests_records import NAME, PART, setup  # noqa: F401 - pytest fixture
+
+P70, P94, P82 = CRM.P70_documents, CRM.P94_has_created, CRM["P82_at_some_time_within"]
+
+
+@pytest.fixture(autouse=True)
+def _offline(no_network):
+    """Exports and pyshacl never fetch (ADR-0018)."""
+
+
+def fixture_writer(db) -> RecordRdfWriter:
+    """A writer over the frontend fixture profile (every construct), without database rows for the profile."""
+    project = Project.objects.create(slug="fixture-doc", kind="documentation", title={"en": "d"})
+    content = ProfileService.validate(FIXTURE_FIELDS, FIXTURE_GROUPS)
+    release = Release(project=project, version="x", snapshot={"profile": {
+        "root_class": EX + "Doc", "fields": content["fields"], "groups": content["groups"], "ontology": {"project": "none", "version": "1"}}})
+    return RecordRdfWriter(project, release)
+
+
+def one(graph: Graph, s=None, p=None, o=None):
+    found = list(graph.triples((s, p, o)))
+    assert len(found) == 1, found
+    return found[0]
+
+
+class TestWriter:
+    DATA = {
+        "name": "Record 1", "count": 3, "flag": True, "P4_has_time-span": {"P82_at_some_time_within": "2026-01-02"},
+        "unit": "http://qudt.org/vocab/unit/M", "site": "not a uri", "^P94_has_created": "Jane Doe",
+        "type": [{"uri": "https://example.org/voc/1", "label": {"de": "Eins"}}, {"text": "Korrosion", "lang": "de"}],
+        "P70_documents@Part": [{"partNote": "a"}, {"partNote": "b"}], "P70_documents@Obj": {"identifier": "X878732"},
+        "a": {"b": {"c": {"d": {"deep": "deep"}}}}, "title": {"@value": "T", "lang": "de"},
+    }
+
+    def test_value_kinds_and_steps(self, db):
+        writer = fixture_writer(db)
+        g = writer.graph
+        record = writer.add("rec-1", self.DATA)
+        assert (record, RDF.type, URIRef(EX + "Doc")) in g
+        assert (record, URIRef(EX + "name"), Literal("Record 1")) in g
+        assert (record, URIRef(EX + "count"), Literal(3, datatype=XSD.integer)) in g
+        assert (record, URIRef(EX + "flag"), Literal(True)) in g
+        span = one(g, record, CRM["P4_has_time-span"])[2]
+        assert (span, RDF.type, CRM["E52_Time-Span"]) in g and (span, P82, Literal("2026-01-02", datatype=XSD.date)) in g
+        assert (record, URIRef(EX + "unit"), URIRef("http://qudt.org/vocab/unit/M")) in g
+        assert (record, URIRef(EX + "site"), Literal("not a uri")) in g  # dirty value stays exportable as text
+        creator = one(g, None, P94, record)[0]  # inverse step: written in its direction
+        name = one(g, creator, CRM.P1_is_identified_by)[2]
+        assert (name, RDF.type, CRM.E41_Appellation) in g and (name, CRM.P190_has_symbolic_content, Literal("Jane Doe")) in g
+        concept = URIRef("https://example.org/voc/1")
+        assert (record, URIRef(EX + "type"), concept) in g and (concept, RDFS.label, Literal("Eins", lang="de")) in g
+        free = [o for o in g.objects(record, URIRef(EX + "type")) if isinstance(o, BNode)]
+        assert len(free) == 1 and (free[0], RDFS.label, Literal("Korrosion", lang="de")) in g  # ADR-0021: no dummy URI
+        parts = list(g.objects(record, P70))
+        typed = [p for p in parts if (p, RDF.type, URIRef(EX + "Part")) in g]
+        assert len(typed) == 2 and {str(g.value(p, URIRef(EX + "partNote"))) for p in typed} == {"a", "b"}
+        obj = next(p for p in parts if (p, RDF.type, URIRef(EX + "Obj")) in g)
+        identifier = one(g, obj, CRM.P1_is_identified_by)[2]
+        assert (identifier, RDF.type, CRM.E42_Identifier) in g
+        assert (identifier, CRM.P190_has_symbolic_content, Literal("X878732")) in g
+        title = one(g, record, URIRef(EX + "title"))[2]
+        assert (title, RDF.value, Literal("T")) in g and (title, URIRef(EX + "lang"), Literal("de")) in g
+        assert len(list(g.triples((None, URIRef(EX + "deep"), Literal("deep"))))) == 1
+
+    def test_dirty_dates_and_reference_iris(self, db):
+        writer = fixture_writer(db)
+        record = writer.add("rec-2", {"P4_has_time-span": {"P82_at_some_time_within": "1990er"},
+                                      "P70_documents@Obj": {"uri": "https://example.org/objects/1"}})
+        span = writer.graph.value(record, CRM["P4_has_time-span"])
+        assert writer.graph.value(span, P82) == Literal("1990er")
+        target = URIRef("https://example.org/objects/1")
+        assert (record, P70, target) in writer.graph and (target, RDF.type, URIRef(EX + "Obj")) in writer.graph
+
+    @pytest.mark.parametrize("fmt,parser", [("ttl", "turtle"), ("jsonld", "json-ld")])
+    def test_round_trip(self, db, fmt, parser):
+        writer = fixture_writer(db)
+        writer.header([writer.add("rec-1", self.DATA)])
+        parsed = Graph().parse(data=writer.serialize(fmt), format=parser)
+        assert len(parsed) == len(writer.graph) and isomorphic(parsed, writer.graph)
+
+
+# --- SHACL ---------------------------------------------------------------------------------------------
+def test_shacl_report_maps_violations_to_fields(setup):  # noqa: F811 - pytest fixture
+    users, doc = setup
+    empty = RecordService(doc, users["editor"]).create({})
+    report = RecordExportService.shacl(RecordExportService(doc).record(empty.local_id))
+    assert not report.conforms
+    assert {(r["record"], r["pointer"], r["severity"]) for r in report.results} == {
+        (empty.local_id, f"/{NAME}", "violation"), (empty.local_id, f"/{PART}", "violation")}
+    filled = RecordService(doc, users["editor"]).create({NAME: "x", PART: {"P3_has_note": ["n"]}})
+    assert RecordExportService.shacl(RecordExportService(doc).record(filled.local_id)).conforms
+
+
+def fill(node: TreeNode) -> dict:
+    """A value for every field of the tree (sections and repeats included) that fits the shapes."""
+    value: dict = {}
+    for child in node.ordered():
+        f = child.field
+        if child.children or child.section:
+            entry = fill(child)
+            if f and not child.section:
+                entry["@value"] = sample(f)
+        else:
+            entry = sample(f)
+        value[child.key] = [entry] if child.repeat else entry
+    return value
+
+
+def sample(f: dict):
+    kind = f["value_kind"]
+    if f.get("options"):
+        return f["options"][0]
+    if kind == "number":
+        return 1
+    if kind == "date":
+        return "2026-01-01"
+    if kind in ("uri", "text_or_uri"):
+        return "https://example.org/x"
+    if kind == "concept":
+        return {"uri": "https://example.org/concept", "label": {"de": "Begriff"}}
+    if kind == "entity":
+        return {"uri": "https://example.org/thing"}
+    return "Text"
+
+
+def test_fully_filled_kur_record_conforms_and_empty_one_lists_mandatory_fields(world):
+    users, _ = world
+    call_command("seed_ontology", "../fixtures/seeds/kur-ontologie.ttl", slug="kur")
+    call_command("seed_profile", "../fixtures/seeds/kur-shapes.ttl", slug="kur-standard")
+    doc = Project.objects.create(slug="kur-doc", kind="documentation", title={"en": "d"})
+    Membership.objects.create(project=doc, user=users["owner"], role="owner")
+    ProfileService(users["owner"]).pin(doc, "kur-standard", "0.2")
+    doc.refresh_from_db()
+    records = RecordService(doc, users["owner"])
+    tree = ProfileTree(doc.pinned_profile_release.snapshot["profile"]["fields"])
+    full = records.create(fill(tree.root))
+    report = RecordExportService.shacl(RecordExportService(doc).record(full.local_id))
+    assert report.conforms, report.results[:5]
+    empty = records.create({})
+    results = RecordExportService.shacl(RecordExportService(doc).record(empty.local_id)).results
+    mandatory = {f"/{c.key}" for c in tree.root.ordered() if c.requirement == "mandatory"}
+    assert {r["pointer"] for r in results if r["severity"] == "violation"} == mandatory
+    assert {r["severity"] for r in results} == {"violation", "warning"}  # recommended fields: sh:Warning
+
+
+# --- releases and API ------------------------------------------------------------------------------------
+def test_release_export_is_the_snapshot(setup):  # noqa: F811 - pytest fixture
+    users, doc = setup
+    records = RecordService(doc, users["editor"])
+    record = records.create({NAME: "released"})
+    ReleaseService(users["owner"]).create(doc, "1")
+    records.update(record.local_id, {NAME: "changed later"}, record.updated_at)
+    released = RecordExportService(doc).release("1").graph
+    assert (None, None, Literal("released")) in released and (None, None, Literal("changed later")) not in released
+    assert Release.objects.get(project=doc, version="1").snapshot["pinned_profile"] == {"project": "prof", "version": "0.1"}
+
+
+def test_release_without_pinned_profile_is_refused(setup):  # noqa: F811 - pytest fixture
+    users, _ = setup
+    unpinned = Project.objects.create(slug="unpinned", kind="documentation", title={"en": "x"})
+    ReleaseService(users["superuser"]).create(unpinned, "1")
+    with pytest.raises(Exception) as exc:
+        RecordExportService(unpinned).release("1")
+    assert getattr(exc.value, "status", None) == 409
+
+
+READERS = [("anonymous", 404), ("other", 404), ("viewer", 200), ("owner", 200)]
+
+
+@pytest.mark.parametrize("actor,expected", READERS)
+def test_api_permissions(setup, actor, expected):  # noqa: F811 - pytest fixture
+    users, doc = setup
+    record = RecordService(doc, users["editor"]).create({NAME: "x"})
+    ReleaseService(users["owner"]).create(doc, "1")
+    client = client_for(actor, users)
+    for url in (f"/api/projects/doc/records/{record.local_id}/export", "/api/projects/doc/export?format=jsonld",
+                "/api/projects/doc/releases/1/export", f"/api/projects/doc/records/{record.local_id}/shacl", "/api/projects/doc/shacl"):
+        assert client.get(url).status_code == expected, url
+
+
+def test_api_downloads_and_report(setup):  # noqa: F811 - pytest fixture
+    users, doc = setup
+    record = RecordService(doc, users["editor"]).create({})
+    client = client_for("viewer", users)
+    response = client.get(f"/api/projects/doc/records/{record.local_id}/export")
+    assert response["Content-Type"].startswith("text/turtle")
+    assert response["Content-Disposition"] == f'attachment; filename="doc-{record.local_id}.ttl"'
+    assert client.get("/api/projects/doc/export?format=jsonld")["Content-Type"].startswith("application/ld+json")
+    body = client.get("/api/projects/doc/shacl").json()
+    assert body["conforms"] is False and {r["pointer"] for r in body["results"]} == {f"/{NAME}", f"/{PART}"}
+    raw = client.get("/api/projects/doc/shacl?format=ttl")
+    assert raw["Content-Type"].startswith("text/turtle") and "ValidationReport" in raw.content.decode()
+    assert client.get("/api/projects/prof/export").status_code == 404  # only documentation projects have records

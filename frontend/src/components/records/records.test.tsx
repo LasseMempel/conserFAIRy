@@ -1,9 +1,11 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
-  createRecord, getRecord, listProjects, listRecords, listReleases, listSources, pinProfile, recordSchema, updateRecord,
+  createRecord, getRecord, listProjects, listRecords, listReleases, listSources, pinProfile, recordSchema, recordShacl, recordsShacl,
+  updateRecord,
 } from "@/api/app/sdk.gen"
 import type { RecordOut } from "@/api/app/types.gen"
+import { ReleaseList } from "@/components/project/release-list"
 import { PinnedProfile } from "@/components/records/pin-profile"
 import { RecordEditor } from "@/components/records/record-editor"
 import { RecordList } from "@/components/records/record-list"
@@ -14,6 +16,7 @@ import { renderWithProviders } from "@/test/render"
 vi.mock("@/api/app/sdk.gen", () => ({
   listRecords: vi.fn(), getRecord: vi.fn(), createRecord: vi.fn(), updateRecord: vi.fn(), deleteRecord: vi.fn(), recordSchema: vi.fn(),
   recordIdentifiers: vi.fn(), listSources: vi.fn(), listProjects: vi.fn(), listReleases: vi.fn(), pinProfile: vi.fn(),
+  recordShacl: vi.fn(), recordsShacl: vi.fn(),
 }))
 
 const ID = "6f1c1d2e-0000-4000-8000-000000000001"
@@ -129,3 +132,38 @@ describe("PinnedProfile", () => {
     expect(screen.queryByRole("button", { name: /profile/i })).toBeNull()
   })
 })
+
+describe("Exports and SHACL report (WP-025)", () => {
+  it("record page: RDF downloads and an on-demand report mapped to field labels", async () => {
+    vi.mocked(getRecord).mockResolvedValue({ data: record() } as never)
+    vi.mocked(recordShacl).mockResolvedValue({ data: { conforms: false, results: [
+      { record: ID, pointer: "/P70_documents@Part", severity: "violation", message: "Less than 1 values", path: "http://x/P70", focus: null },
+    ] } } as never)
+    renderWithProviders(<RecordEditor project={doc()} recordId={ID} />)
+    expect(await screen.findByRole("link", { name: "Turtle" })).toHaveAttribute("href", `/api/projects/doc/records/${ID}/export?format=ttl`)
+    expect(screen.getByRole("link", { name: "JSON-LD" })).toHaveAttribute("href", `/api/projects/doc/records/${ID}/export?format=jsonld`)
+    expect(recordShacl).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole("button", { name: "Check against the profile's shapes" }))
+    const report = await screen.findByRole("region", { name: "SHACL report" })
+    expect(await within(report).findByText("1 finding (never blocks saving or export)")).toBeInTheDocument()
+    expect(within(report).getByRole("button", { name: "Part" })).toBeInTheDocument()
+    expect(within(report).getByText("Violation")).toBeInTheDocument()
+  })
+
+  it("record list: download all and a project report that links records", async () => {
+    vi.mocked(listRecords).mockResolvedValue({ data: { count: 1, items: [record()] } } as never)
+    vi.mocked(recordsShacl).mockResolvedValue({ data: { conforms: true, results: [] } } as never)
+    renderWithProviders(<RecordList project={doc()} />)
+    expect((await screen.findAllByRole("link", { name: "Turtle" }))[0]).toHaveAttribute("href", "/api/projects/doc/export?format=ttl")
+    fireEvent.click(screen.getByRole("button", { name: "Check against the profile's shapes" }))
+    expect(await screen.findByText("The data conforms to the profile's shapes.")).toBeInTheDocument()
+  })
+
+  it("documentation releases offer RDF next to JSON", async () => {
+    vi.mocked(listReleases).mockResolvedValue({ data: [{ version: "1", created_at: "2026-11-10T10:00:00Z", created_by: null }] } as never)
+    renderWithProviders(<ReleaseList slug="doc" kind="documentation" />)
+    expect(await screen.findByRole("link", { name: "Turtle" })).toHaveAttribute("href", "/api/projects/doc/releases/1/export?format=ttl")
+    expect(screen.getByRole("link", { name: "Download (JSON)" })).toBeInTheDocument()
+  })
+})
+

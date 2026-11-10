@@ -1,0 +1,25 @@
+/** Download URLs of the RDF exports (WP-025); plain links, not fetches. Slugs, ids and versions are URL-encoded. */
+export type RdfFormat = "ttl" | "jsonld"
+export const RDF_FORMATS: RdfFormat[] = ["ttl", "jsonld"]
+
+const enc = encodeURIComponent
+
+export function recordExportUrl(slug: string, id: string, format: RdfFormat): string {
+  return `/api/projects/${enc(slug)}/records/${enc(id)}/export?format=${format}`
+}
+
+export function projectExportUrl(slug: string, format: RdfFormat): string {
+  return `/api/projects/${enc(slug)}/export?format=${format}`
+}
+
+export function releaseExportUrl(slug: string, version: string, format: RdfFormat): string {
+  return `/api/projects/${enc(slug)}/releases/${enc(version)}/export?format=${format}`
+}
+
+/** A JSON pointer as a path (`/a/0/b` → `["a", 0, "b"]`), unescaping `~1` and `~0`. */
+export function pointerPath(pointer: string): (string | number)[] {
+  return pointer.split("/").slice(1).map((part) => {
+    const key = part.replaceAll("~1", "/").replaceAll("~0", "~")
+    return /^\d+$/.test(key) ? Number(key) : key
+  })
+}

@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-025: Record export and SHACL report (2026-11-10)
+- RDF export (Turtle, JSON-LD) of one record, all records of a documentation project, and of a release exactly as released; download
+  links on the record page, the record list and the releases tab. The export names the profile release it conforms to.
+- SHACL report on demand (pyshacl against the pinned profile's shapes), per record with a jump to the field, or per project; never blocks.
+- Documentation release snapshots now record the pinned profile release. `pyshacl` moved from dev to runtime dependencies.
+
 ### WP-024: Documentation records (2026-11-10)
 - Records API for documentation projects: create, read, update, delete, list with hint filter; validated against the pinned profile
   release (structure errors → 422, conformance → stored issues); 409 with the current record on concurrent edits; pinning re-checks all

@@ -19,7 +19,8 @@ class ReleaseService:
 
     @staticmethod
     def snapshot(project: Project) -> dict:
-        """All active and deprecated resources plus project metadata, sorted by local_id (byte-stable)."""
+        """All active and deprecated resources plus project metadata, sorted by local_id (byte-stable); profile content for
+        profile projects, the pinned profile release for documentation projects."""
         rows = Resource.objects.filter(project=project).values("local_id", "type", "status", "replaced_by", "data")
         snapshot = {
             "project": {field: getattr(project, field) for field in PROJECT_FIELDS},
@@ -30,6 +31,9 @@ class ReleaseService:
             ontology = profile.ontology_release
             snapshot["profile"] = {"root_class": profile.root_class, "fields": profile.fields, "groups": profile.groups,
                                    "ontology": {"project": ontology.project.slug, "version": ontology.version}}
+        pinned = project.pinned_profile_release
+        if pinned is not None:  # documentation projects: the profile the records were validated with (WP-025)
+            snapshot["pinned_profile"] = {"project": pinned.project.slug, "version": pinned.version}
         return snapshot
 
     @staticmethod

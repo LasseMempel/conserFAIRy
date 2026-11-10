@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next"
 import { Link } from "react-router-dom"
 import type { Issue, ProjectDetailOut } from "@/api/app/types.gen"
 import { ProblemAlert } from "@/components/problem-alert"
+import { RdfDownloads } from "@/components/records/rdf-downloads"
+import { ShaclReport } from "@/components/records/shacl-report"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -11,6 +13,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { PAGE_SIZE, useRecords, type IssueFilter } from "@/hooks/use-records"
 import { toProblem } from "@/lib/api-errors"
+import { projectExportUrl } from "@/lib/export-urls"
 import { canEdit } from "@/lib/roles"
 import { recordTitle } from "@/lib/records"
 
@@ -79,6 +82,7 @@ export function RecordList({ project }: { project: ProjectDetailOut }) {
               ))}
             </TableBody>
           </Table>
+          <RdfDownloads url={(format) => projectExportUrl(project.slug, format)} label={t("exports.downloadAll")} />
           {total > PAGE_SIZE && (
             <div className="flex items-center gap-2 text-sm">
               <Button variant="outline" size="sm" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}>{t("records.previous")}</Button>
@@ -86,6 +90,7 @@ export function RecordList({ project }: { project: ProjectDetailOut }) {
               <Button variant="outline" size="sm" disabled={offset + PAGE_SIZE >= total} onClick={() => setOffset(offset + PAGE_SIZE)}>{t("records.next")}</Button>
             </div>
           )}
+          <ShaclReport slug={project.slug} />
         </>
       )}
     </div>

@@ -1,6 +1,6 @@
 # WP-025: Record export (Turtle, JSON-LD) and SHACL report
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-017, WP-024   ·   Size: M
 
@@ -57,6 +57,15 @@ model; the LOD export model is revisited later, Q42). D3 concept IRIs are export
 demand and never stored; the form already shows the JSON Schema issues, the report proves that the exported RDF conforms to the shapes and
 can be reproduced by others. D5 MVP exports records only (one, all, release) and reference ontology/shapes/vocabularies by URI; RDF views and
 downloads for every resource kind and a combined package export are a backlog row (WP-047).
+
+## Result (2026-11-10)
+- Record validation uses the profile's shapes with `sh:targetClass` kept only on the root shape: section shapes are reached via
+  `sh:node`, and their target classes would otherwise validate *referenced* things (an `Objekt` a record points to, typed by the
+  reference) as if they were inline parts. The exchange format (`…/profile/shapes.ttl`) is unchanged.
+- Reference IRIs and identifier nodes are typed with the field's target class, so qualified shapes (`sh:class`) can match them.
+- Free text in a concept field is a blank node; the shapes require an IRI there, so the report lists it as a Violation (the app's own
+  issue is a warning, ADR-0021). Fields with inner steps write their own literal value as `rdf:value` of the step node.
+- A fully filled KuR record (every field) conforms; an empty one yields a Violation per mandatory and a Warning per recommended top-level field.
 
 ## Human steps
 None.

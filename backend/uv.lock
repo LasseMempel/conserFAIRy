@@ -43,13 +43,13 @@ dependencies = [
     { name = "jsonschema" },
     { name = "psycopg", extra = ["binary"] },
     { name = "pyoxigraph" },
+    { name = "pyshacl" },
     { name = "rdflib" },
     { name = "whitenoise" },
 ]
 
 [package.dev-dependencies]
 dev = [
-    { name = "pyshacl" },
     { name = "pytest" },
     { name = "pytest-django" },
     { name = "responses" },
@@ -67,13 +67,13 @@ requires-dist = [
     { name = "jsonschema", specifier = ">=4.26.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.4" },
     { name = "pyoxigraph", specifier = ">=0.5.8" },
+    { name = "pyshacl", specifier = ">=0.40.2" },
     { name = "rdflib", specifier = ">=7.6.0" },
     { name = "whitenoise", specifier = ">=6.12.0" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "pyshacl", specifier = ">=0.40.2" },
     { name = "pytest", specifier = ">=9.0.3" },
     { name = "pytest-django", specifier = ">=4.12.0" },
     { name = "responses", specifier = ">=0.25.0" },

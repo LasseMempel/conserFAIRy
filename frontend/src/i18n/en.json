@@ -444,5 +444,33 @@
     "submit": "Pin",
     "noProfiles": "No profile with a release is visible to you.",
     "noReleases": "This profile has no release yet."
+  },
+  "exports": {
+    "download": "Download",
+    "downloadAll": "Download all records",
+    "rdf": "RDF:",
+    "formats": {
+      "ttl": "Turtle",
+      "jsonld": "JSON-LD"
+    }
+  },
+  "shacl": {
+    "title": "SHACL report",
+    "check": "Check against the profile's shapes",
+    "recheck": "Check again",
+    "savedVersion": "Checks the saved version of this record.",
+    "allRecords": "Checks all saved records of this project.",
+    "conforms": "The data conforms to the profile's shapes.",
+    "results_one": "{{count}} finding (never blocks saving or export)",
+    "results_other": "{{count}} findings (never block saving or export)",
+    "severity": "Severity",
+    "record": "Record",
+    "field": "Field",
+    "message": "Message",
+    "severities": {
+      "violation": "Violation",
+      "warning": "Warning",
+      "info": "Info"
+    }
   }
 }

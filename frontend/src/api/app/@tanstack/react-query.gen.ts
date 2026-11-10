@@ -23,6 +23,9 @@ import {
   deleteResource,
   deprecateResource,
   deriveProfile,
+  exportRecord,
+  exportRecords,
+  exportRelease,
   getConcept,
   getProfile,
   getProject,
@@ -46,6 +49,8 @@ import {
   profileShapes,
   recordIdentifiers,
   recordSchema,
+  recordShacl,
+  recordsShacl,
   registryProperties,
   removeMember,
   resourceTree,
@@ -84,6 +89,9 @@ import type {
   DeprecateResourceResponse,
   DeriveProfileData,
   DeriveProfileResponse,
+  ExportRecordData,
+  ExportRecordsData,
+  ExportReleaseData,
   GetConceptData,
   GetConceptResponse,
   GetProfileData,
@@ -127,6 +135,10 @@ import type {
   RecordIdentifiersResponse,
   RecordSchemaData,
   RecordSchemaResponse,
+  RecordShaclData,
+  RecordShaclResponse,
+  RecordsShaclData,
+  RecordsShaclResponse,
   RegistryPropertiesData,
   RegistryPropertiesResponse,
   RemoveMemberData,
@@ -1346,6 +1358,135 @@ export const updateRecordMutation = (
   }
   return mutationOptions
 }
+
+export const exportRecordQueryKey = (options: Options<ExportRecordData>) =>
+  createQueryKey("exportRecord", options)
+
+/**
+ * Export Record
+ */
+export const exportRecordOptions = (options: Options<ExportRecordData>) =>
+  queryOptions<
+    unknown,
+    DefaultError,
+    unknown,
+    ReturnType<typeof exportRecordQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await exportRecord({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: exportRecordQueryKey(options),
+  })
+
+export const exportRecordsQueryKey = (options: Options<ExportRecordsData>) =>
+  createQueryKey("exportRecords", options)
+
+/**
+ * Export Records
+ *
+ * All records of the project as they are now.
+ */
+export const exportRecordsOptions = (options: Options<ExportRecordsData>) =>
+  queryOptions<
+    unknown,
+    DefaultError,
+    unknown,
+    ReturnType<typeof exportRecordsQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await exportRecords({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: exportRecordsQueryKey(options),
+  })
+
+export const exportReleaseQueryKey = (options: Options<ExportReleaseData>) =>
+  createQueryKey("exportRelease", options)
+
+/**
+ * Export Release
+ *
+ * The records of a documentation release, exactly as released.
+ */
+export const exportReleaseOptions = (options: Options<ExportReleaseData>) =>
+  queryOptions<
+    unknown,
+    DefaultError,
+    unknown,
+    ReturnType<typeof exportReleaseQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await exportRelease({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: exportReleaseQueryKey(options),
+  })
+
+export const recordShaclQueryKey = (options: Options<RecordShaclData>) =>
+  createQueryKey("recordShacl", options)
+
+/**
+ * Record Shacl
+ */
+export const recordShaclOptions = (options: Options<RecordShaclData>) =>
+  queryOptions<
+    RecordShaclResponse,
+    DefaultError,
+    RecordShaclResponse,
+    ReturnType<typeof recordShaclQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await recordShacl({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: recordShaclQueryKey(options),
+  })
+
+export const recordsShaclQueryKey = (options: Options<RecordsShaclData>) =>
+  createQueryKey("recordsShacl", options)
+
+/**
+ * Records Shacl
+ */
+export const recordsShaclOptions = (options: Options<RecordsShaclData>) =>
+  queryOptions<
+    RecordsShaclResponse,
+    DefaultError,
+    RecordsShaclResponse,
+    ReturnType<typeof recordsShaclQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await recordsShacl({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: recordsShaclQueryKey(options),
+  })
 
 export const registryPropertiesQueryKey = (
   options: Options<RegistryPropertiesData>

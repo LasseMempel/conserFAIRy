@@ -42,7 +42,7 @@ External sources ────┘     (classes,          └─ external sources 
 |---|---|---|
 | `Resource` | project, type (IRI), local_id (text, nullable only while the project is `staging`), data (JSONB), status (`active`\|`deprecated`), replaced_by (JSONB reference `{"ref"}`\|`{"uri"}`, nullable; mirrored as a `dcterms:isReplacedBy` link; ADR-0020), issues (JSONB list, records only; ADR-0017), created_by | unique (project, local_id), nulls ignored; minted: URI = namespace + local_id; kept original URIs: local_id = full URI (ADR-0020) |
 | `ResourceLink` | source (FK), property (IRI), target (FK, nullable), target_uri (text; absolute URI for external/URI-identified targets, empty for internal targets with a minted local id) | rewritten from `data` on every Resource write in the same transaction; `target` set when the URI resolves to an app Resource; read only through `GraphService` (ADR-0015) |
-| `Release` | project, version (string), snapshot (JSONB), created_by | immutable (ADR-0004); `frozen` and `continued` imports create a base release automatically (version from `owl:versionInfo`, else `1`); `reused` imports do not |
+| `Release` | project, version (string), snapshot (JSONB; documentation projects also the pinned profile release `{project, version}`, WP-025), created_by | immutable (ADR-0004); `frozen` and `continued` imports create a base release automatically (version from `owl:versionInfo`, else `1`); `reused` imports do not |
 
 `Resource.type` examples: `skos:Concept`, `owl:Class`, `owl:ObjectProperty`, `owl:DatatypeProperty`,
 and for records the class IRI of the profile's root or reference class (for example `kur:Dokumentation`).

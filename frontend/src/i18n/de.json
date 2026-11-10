@@ -444,5 +444,33 @@
     "submit": "Festlegen",
     "noProfiles": "Kein Profil mit Version für Sie sichtbar.",
     "noReleases": "Dieses Profil hat noch keine Version."
+  },
+  "exports": {
+    "download": "Herunterladen",
+    "downloadAll": "Alle Datensätze herunterladen",
+    "rdf": "RDF:",
+    "formats": {
+      "ttl": "Turtle",
+      "jsonld": "JSON-LD"
+    }
+  },
+  "shacl": {
+    "title": "SHACL-Bericht",
+    "check": "Gegen die Shapes des Profils prüfen",
+    "recheck": "Erneut prüfen",
+    "savedVersion": "Prüft die gespeicherte Fassung dieses Datensatzes.",
+    "allRecords": "Prüft alle gespeicherten Datensätze dieses Projekts.",
+    "conforms": "Die Daten entsprechen den Shapes des Profils.",
+    "results_one": "{{count}} Befund (blockiert weder Speichern noch Export)",
+    "results_other": "{{count}} Befunde (blockieren weder Speichern noch Export)",
+    "severity": "Schwere",
+    "record": "Datensatz",
+    "field": "Feld",
+    "message": "Meldung",
+    "severities": {
+      "violation": "Verstoß",
+      "warning": "Warnung",
+      "info": "Hinweis"
+    }
   }
 }

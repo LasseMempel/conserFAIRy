@@ -36,6 +36,12 @@ import type {
   DeprecateResourceResponses,
   DeriveProfileData,
   DeriveProfileResponses,
+  ExportRecordData,
+  ExportRecordResponses,
+  ExportRecordsData,
+  ExportRecordsResponses,
+  ExportReleaseData,
+  ExportReleaseResponses,
   GetConceptData,
   GetConceptResponses,
   GetProfileData,
@@ -80,6 +86,10 @@ import type {
   RecordIdentifiersResponses,
   RecordSchemaData,
   RecordSchemaResponses,
+  RecordShaclData,
+  RecordShaclResponses,
+  RecordsShaclData,
+  RecordsShaclResponses,
   RegistryPropertiesData,
   RegistryPropertiesResponses,
   RemoveMemberData,
@@ -840,6 +850,63 @@ export const updateRecord = <ThrowOnError extends boolean = false>(
       "Content-Type": "application/json",
       ...options.headers,
     },
+  })
+
+/**
+ * Export Record
+ */
+export const exportRecord = <ThrowOnError extends boolean = false>(
+  options: Options<ExportRecordData, ThrowOnError>
+): RequestResult<ExportRecordResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<ExportRecordResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/records/{record_id}/export",
+    ...options,
+  })
+
+/**
+ * Export Records
+ *
+ * All records of the project as they are now.
+ */
+export const exportRecords = <ThrowOnError extends boolean = false>(
+  options: Options<ExportRecordsData, ThrowOnError>
+): RequestResult<ExportRecordsResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<ExportRecordsResponses, unknown, ThrowOnError>(
+    { url: "/api/projects/{slug}/export", ...options }
+  )
+
+/**
+ * Export Release
+ *
+ * The records of a documentation release, exactly as released.
+ */
+export const exportRelease = <ThrowOnError extends boolean = false>(
+  options: Options<ExportReleaseData, ThrowOnError>
+): RequestResult<ExportReleaseResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<ExportReleaseResponses, unknown, ThrowOnError>(
+    { url: "/api/projects/{slug}/releases/{version}/export", ...options }
+  )
+
+/**
+ * Record Shacl
+ */
+export const recordShacl = <ThrowOnError extends boolean = false>(
+  options: Options<RecordShaclData, ThrowOnError>
+): RequestResult<RecordShaclResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<RecordShaclResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/records/{record_id}/shacl",
+    ...options,
+  })
+
+/**
+ * Records Shacl
+ */
+export const recordsShacl = <ThrowOnError extends boolean = false>(
+  options: Options<RecordsShaclData, ThrowOnError>
+): RequestResult<RecordsShaclResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<RecordsShaclResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/shacl",
+    ...options,
   })
 
 /**

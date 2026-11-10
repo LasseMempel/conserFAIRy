@@ -7,6 +7,8 @@ import { RecordForm } from "@/components/record-form/record-form"
 import type { Json, JsonObject } from "@/components/record-form/schema"
 import { useRecordFindings } from "@/components/record-form/use-record-findings"
 import { MergeDialog } from "@/components/records/merge-dialog"
+import { RdfDownloads } from "@/components/records/rdf-downloads"
+import { ShaclReport } from "@/components/records/shacl-report"
 import { IssueBadges } from "@/components/records/record-list"
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
@@ -18,6 +20,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { staleCurrent, useRecord, useRecordMutations, useRecordSchemas, type RecordSchemas } from "@/hooks/use-records"
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes"
 import { toProblem } from "@/lib/api-errors"
+import { recordExportUrl } from "@/lib/export-urls"
 import { mergeRecords, resolveConflicts, type MergeResult } from "@/lib/record-merge"
 import { recordTitle } from "@/lib/records"
 import { canEdit } from "@/lib/roles"
@@ -102,12 +105,14 @@ function EditorBody({ project, schemas, record }: { project: ProjectDetailOut; s
           )}
         </div>
       </div>
+      {record && <RdfDownloads url={(format) => recordExportUrl(project.slug, record.id, format)} />}
       {!editable && <p className="text-sm text-muted-foreground">{t("records.readOnly")}</p>}
       {blocked && editable && <p role="alert" className="text-sm text-destructive">{t("records.structureErrors")}</p>}
       {notice && <Alert><AlertDescription role="status">{t(notice === "saved" ? "records.saved" : "records.merged")}</AlertDescription></Alert>}
       {error && <ProblemAlert problem={toProblem(error)} />}
       <RecordForm slug={project.slug} structure={schemas.structure} ui={schemas.ui} data={raw} onChange={(next) => { setRaw(next); setNotice(null) }}
         errors={findings.errors} missing={findings.missing} issues={dirty ? [] : base.issues} readOnly={!editable} />
+      {record && <ShaclReport slug={project.slug} recordId={record.id} schemas={schemas} />}
       {conflict && (
         <MergeDialog conflicts={conflict.result.conflicts} structure={schemas.structure} ui={schemas.ui}
           onResolve={(theirs) => accept(resolveConflicts(conflict.result, theirs), conflict.theirs)} />

@@ -1,0 +1,99 @@
+"""Record export and SHACL report (WP-025, ADR-0010): RDF of one record, of all records, or of a release snapshot, and its
+validation against the shapes of the profile release the records follow. A Violation never blocks anything; the report is computed
+on demand and never stored (D4). Authorization by the caller (read permission, core/api/exports.py)."""
+from dataclasses import dataclass
+
+from pyshacl import validate
+from rdflib import RDF, BNode, Graph, URIRef
+from rdflib.namespace import SH
+
+from core.models import Project, Release, Resource
+from core.services.errors import Conflict
+from core.services.exporters.records import RecordRdfWriter
+from core.services.exporters.shacl import ProfileSource, ShaclProfileWriter
+from core.services.importers.shacl import CFY
+from core.services.records import RecordService
+from core.services.releases import ReleaseService
+
+SEVERITY = {SH.Violation: "violation", SH.Warning: "warning", SH.Info: "info"}
+
+
+@dataclass
+class ShaclReport:
+    conforms: bool
+    results: list[dict]
+    graph: Graph
+
+
+class RecordExportService:
+    def __init__(self, project: Project, user=None):
+        self.records = RecordService(project, user)  # 404 for projects without records
+        self.project = project
+
+    # --- graphs ------------------------------------------------------------------------------------
+    def record(self, record_id: str) -> RecordRdfWriter:
+        record = self.records.get(record_id)
+        writer = RecordRdfWriter(self.project, self.records.profile().release)
+        writer.header([writer.add(record.local_id, record.data)])
+        return writer
+
+    def all(self) -> RecordRdfWriter:
+        writer = RecordRdfWriter(self.project, self.records.profile().release)
+        rows = Resource.objects.filter(project=self.project).order_by("local_id").values_list("local_id", "data")
+        writer.header([writer.add(local_id, data) for local_id, data in rows])
+        return writer
+
+    def release(self, version: str) -> RecordRdfWriter:
+        """The records exactly as released, with the profile release pinned at that time (WP-025 task 5)."""
+        release = ReleaseService.get(self.project, version)
+        pinned = release.snapshot.get("pinned_profile")
+        profile = pinned and Release.objects.filter(project__slug=pinned["project"], version=pinned["version"]).first()
+        if not profile:
+            raise Conflict("This release does not record a pinned profile release; it cannot be exported as RDF.")
+        writer = RecordRdfWriter(self.project, profile)
+        writer.header([writer.add(row["local_id"], row["data"]) for row in release.snapshot["resources"]], version=release.version)
+        return writer
+
+    # --- SHACL -------------------------------------------------------------------------------------
+    @staticmethod
+    def shapes(release: Release) -> Graph:
+        """The profile's shapes for record validation: only the root shape keeps `sh:targetClass`. Section shapes are reached through
+        `sh:node` from their parent; their target classes would also validate *referenced* things (an `Objekt` a record points to)
+        as if they were inline parts of this record, although their data lives elsewhere."""
+        shapes = Graph().parse(data=ShaclProfileWriter(ProfileSource.of_release(release)).write(), format="turtle")
+        roots = set(shapes.objects(None, CFY.rootShape))
+        for shape, cls in list(shapes.subject_objects(SH.targetClass)):
+            if shape not in roots:
+                shapes.remove((shape, SH.targetClass, cls))
+        return shapes
+
+    @staticmethod
+    def shacl(writer: RecordRdfWriter) -> ShaclReport:
+        shapes = RecordExportService.shapes(writer.profile_release)
+        conforms, report, _ = validate(writer.graph, shacl_graph=shapes, inference="none", allow_warnings=True, abort_on_first=False)
+        results = [RecordExportService._result(writer, report, shapes, node) for node in report.subjects(RDF.type, SH.ValidationResult)]
+        results.sort(key=lambda r: (r["record"] or "", r["pointer"] or "", r["severity"], r["message"]))
+        return ShaclReport(bool(conforms), results, report)
+
+    @staticmethod
+    def _result(writer: RecordRdfWriter, report: Graph, shapes: Graph, node) -> dict:
+        focus = report.value(node, SH.focusNode)
+        path = report.value(node, SH.resultPath)
+        inverse = isinstance(path, BNode) and report.value(path, SH.inversePath) is not None
+        prop = report.value(path, SH.inversePath) if inverse else path
+        origin = writer.origins.get(focus)
+        pointer = None
+        if origin is not None:
+            pointer = origin.pointer
+            # siblings may share the property (qualified steps): the source shape's qualified class tells them apart
+            source = report.value(node, SH.sourceShape)
+            value_shape = shapes.value(source, SH.qualifiedValueShape) if source is not None else None
+            qualified = shapes.value(value_shape, SH["class"]) if value_shape is not None else None
+            candidates = [c for c in origin.node.ordered() if c.step["property"] == str(prop) and bool(c.step.get("inverse")) == inverse]
+            child = next((c for c in candidates if qualified is None or c.step.get("class") == str(qualified)), None)
+            if child is not None:
+                pointer = f"{origin.pointer}/{child.key.replace('~', '~0').replace('/', '~1')}"
+        return {"record": origin.record if origin else None, "pointer": pointer,
+                "severity": SEVERITY.get(report.value(node, SH.resultSeverity), "violation"),
+                "message": str(report.value(node, SH.resultMessage) or ""), "path": str(prop) if prop is not None else None,
+                "focus": str(focus) if isinstance(focus, URIRef) else None}
