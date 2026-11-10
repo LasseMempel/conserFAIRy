@@ -26,6 +26,9 @@ services:
         required: false
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-conserfairy}:${POSTGRES_PASSWORD:-conserfairy}@db:5432/${POSTGRES_DB:-conserfairy}
+      FIXTURES_DIR: /fixtures
+    volumes:
+      - ./fixtures:/fixtures:ro  # seeds and example data for `make demo STACK=1` (WP-026)
     depends_on:
       db:
         condition: service_healthy

@@ -1,0 +1,621 @@
+{
+ "_comment": "Invented example data for the demo (WP-026). Every name, number and site is fictional. Loaded by `manage.py seed_example`.",
+ "project": {
+  "slug": "kur-example",
+  "title": {
+   "en": "Example: disc brooch and necklace from grave 112 (invented data)",
+   "de": "Beispiel: Scheibenfibel und Kette aus Grab 112 (erfundene Daten)"
+  },
+  "description": {
+   "en": "Invented example for the demo: the conservation of an early medieval disc brooch with garnet inlays, documented with the KuR form. All names, numbers and sites are fictional.",
+   "de": "Erfundenes Beispiel für die Demo: die Restaurierung einer frühmittelalterlichen Scheibenfibel mit Granateinlagen, dokumentiert mit dem KuR-Formular. Alle Namen, Nummern und Fundorte sind erfunden."
+  },
+  "form": {
+   "project": "kur-form",
+   "version": "0.3"
+  }
+ },
+ "records": [
+  {
+   "P1_is_identified_by": {
+    "P190_has_symbolic_content": "EX-2026-0112-D1"
+   },
+   "^P94_has_created": {
+    "P4_has_time-span": {
+     "P82_at_some_time_within": "2026-03-21"
+    },
+    "P14_carried_out_by": "Erika Beispiel (fictional)"
+   },
+   "^P16_used_specific_object": [
+    {
+     "P1_is_identified_by": [
+      {
+       "P190_has_symbolic_content": "1"
+      }
+     ],
+     "P14_carried_out_by": "Erika Beispiel (fictional)",
+     "P4_has_time-span": {
+      "P82_at_some_time_within": "2026-06-15"
+     }
+    }
+   ],
+   "P72_has_language": [
+    "English"
+   ],
+   "P104_is_subject_to": "Open access, CC BY 4.0",
+   "P105_right_held_by": "Example Institute for Conservation (fictional)",
+   "P67_refers_to": [
+    "Example literature: Smith, J. (2019). Garnet cloisonné brooches of the 6th century. Fictional Press."
+   ],
+   "P70_documents@Objekt": {
+    "P102_has_title": [
+     {
+      "P190_has_symbolic_content": "Disc brooch with garnet inlays"
+     }
+    ],
+    "P1_is_identified_by@Kennzeichnungsnummer": {
+     "P190_has_symbolic_content": "EX-2026-0112",
+     "P2_has_type": "inventory number"
+    },
+    "P1_is_identified_by@WeitereObjektnummer": [
+     {
+      "P190_has_symbolic_content": [
+       "Fd. 112-7"
+      ],
+      "artDerObjektnummer": "find number"
+     }
+    ],
+    "^P108_has_produced": {
+     "P7_took_place_at": [
+      "Example site 'Am Kirchberg', grave 112 (female burial) — invented"
+     ],
+     "P4_has_time-span": {
+      "P1_is_identified_by": [
+       {
+        "P190_has_symbolic_content": "late 6th century AD"
+       }
+      ]
+     },
+     "P32_used_general_technique": [
+      "cast copper alloy",
+      "garnet cloisonné",
+      "fire gilding"
+     ]
+    },
+    "^P24_transferred_title_of": {
+     "P4_has_time-span": {
+      "P82_at_some_time_within": "2026-02-03"
+     }
+    },
+    "ansprechperson": "Erika Beispiel (fictional)",
+    "P55_has_current_location": [
+     "Conservation lab, climate cabinet 2"
+    ],
+    "objektbeziehung": [
+     "Found together with a glass bead necklace in grave 112 (EX-2026-0113)"
+    ],
+    "weitereObjekteigenschaften": "Four triangular and one central round garnet plate in gold foil-backed cells; iron pin on the reverse.",
+    "P2_has_type": "http://vocab.getty.edu/aat/300045995",
+    "P45_consists_of": [
+     "https://www.w3id.org/archlink/terms/conservationthesaurus/FGB415",
+     "https://www.w3id.org/archlink/terms/conservationthesaurus/FD5149",
+     "https://www.w3id.org/archlink/terms/conservationthesaurus/D74F9D",
+     "https://www.w3id.org/archlink/terms/conservationthesaurus/F71C6B"
+    ]
+   },
+   "P70_documents@Lagerungsphase": [
+    {
+     "P2_has_type": [
+      {
+       "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/C7C3B7",
+       "label": {
+        "en": "freshly excavated find",
+        "de": "Grabungsfrischer Fund"
+       }
+      }
+     ],
+     "P4_has_time-span": {
+      "P1_is_identified_by": {
+       "P190_has_symbolic_content": "in wet soil until block lifting in 2025"
+      }
+     },
+     "P12_occurred_in_the_presence_of": {
+      "identifier": "EX-2026-0112"
+     }
+    }
+   ],
+   "P70_documents@Zustandserfassung": [
+    {
+     "P1_is_identified_by": {
+      "P190_has_symbolic_content": "Z_2026-02-04"
+     },
+     "P4_has_time-span": {
+      "P82_at_some_time_within": "2026-02-04"
+     },
+     "P2_has_type": "https://www.w3id.org/conservation/terms/shapes/A8ABBA-vor-eingriff",
+     "erfassungsanlass": "new acquisition (soil block from the excavation)",
+     "P14_carried_out_by": "Erika Beispiel (fictional)",
+     "dokumentationsform": [
+      "condition report + photos",
+      "X-radiograph"
+     ],
+     "dokumentationsverweis": "Photo series EX-2026-0112_F01–F24",
+     "P35_has_identified": {
+      "P5_consists_of@Schaden": [
+       {
+        "P2_has_type": [
+         {
+          "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/B9C457",
+          "label": {
+           "en": "bronze disease",
+           "de": "Bronzekrankheit"
+          }
+         }
+        ],
+        "schadensgrad": "active, three spots on the rim",
+        "schadensfaktor": "chlorides from the burial soil"
+       },
+       {
+        "P2_has_type": [
+         {
+          "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/C3C616",
+          "label": {
+           "de": "verkrustet"
+          }
+         }
+        ],
+        "schadensgrad": "front covered with soil and corrosion crust",
+        "schadensfaktor": "burial in soil"
+       },
+       {
+        "P2_has_type": [
+         {
+          "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/F6CG68",
+          "label": {
+           "de": "fragmentiert"
+          }
+         }
+        ],
+        "schadensgrad": "pin broken in two; two garnet plates loose",
+        "schadensfaktor": "soil pressure"
+       }
+      ],
+      "P5_consists_of@PhysischerZustand": [
+       {
+        "physischerObjektzustand": [
+         "fragile; mineralised textile on the reverse"
+        ],
+        "vollstaendigkeit": "about 95 % (tip of the pin missing)",
+        "stabilitaet": [
+         "unstable (active corrosion)"
+        ]
+       }
+      ]
+     },
+     "P9_consists_of": {
+      "P40_observed_dimension@Durchmesser": {
+       "P90_has_value": 34,
+       "P91_has_unit": "http://qudt.org/vocab/unit/MilliM"
+      },
+      "P40_observed_dimension@Hoehe": {
+       "P90_has_value": 9,
+       "P91_has_unit": "http://qudt.org/vocab/unit/MilliM"
+      },
+      "P40_observed_dimension@Masse": {
+       "P90_has_value": 12.4,
+       "P91_has_unit": "http://qudt.org/vocab/unit/GM"
+      },
+      "P39_measured": {
+       "identifier": "EX-2026-0112"
+      }
+     },
+     "konservatorischeVorgeschichte": [
+      "none known; lifted as a soil block on site"
+     ],
+     "P34_concerned": {
+      "identifier": "EX-2026-0112"
+     }
+    },
+    {
+     "P1_is_identified_by": {
+      "P190_has_symbolic_content": "Z_2026-03-21"
+     },
+     "P4_has_time-span": {
+      "P82_at_some_time_within": "2026-03-21"
+     },
+     "P2_has_type": "https://www.w3id.org/conservation/terms/shapes/A8ABBA-nach-eingriff",
+     "erfassungsanlass": "after the conservation intervention",
+     "P14_carried_out_by": "Erika Beispiel (fictional)",
+     "dokumentationsform": [
+      "condition report + photos"
+     ],
+     "P35_has_identified": {
+      "P5_consists_of@PhysischerZustand": [
+       {
+        "physischerObjektzustand": [
+         "stable; no active corrosion"
+        ],
+        "vollstaendigkeit": "about 95 %",
+        "stabilitaet": [
+         "stable"
+        ]
+       }
+      ],
+      "P5_consists_of@Schaden": [
+       {
+        "P2_has_type": [
+         {
+          "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/F6CG68",
+          "label": {
+           "de": "fragmentiert"
+          }
+         }
+        ],
+        "schadensgrad": "pin bonded; tip of the pin still missing",
+        "schadensfaktor": "soil pressure (before excavation)"
+       }
+      ]
+     },
+     "P34_concerned": {
+      "identifier": "EX-2026-0112"
+     },
+     "konservatorischeVorgeschichte": [
+      "conservation intervention LAB-2026-031 (March 2026)"
+     ]
+    }
+   ],
+   "P70_documents@Untersuchung": [
+    {
+     "P1_is_identified_by": {
+      "P190_has_symbolic_content": "2026-02-10_XR_1"
+     },
+     "P4_has_time-span": {
+      "P82_at_some_time_within": "2026-02-10"
+     },
+     "P14_carried_out_by@E21_Person": "Erika Beispiel (fictional)",
+     "P14_carried_out_by@E74_Group": "Example Institute for Conservation, conservation lab (fictional)",
+     "untersuchungsstelle": [
+      "whole object, front and back"
+     ],
+     "untersuchungsanlass": "structure under the corrosion before cleaning",
+     "untersuchungsart": "non-destructive",
+     "P33_used_specific_technique": "X-radiography (Röntgenuntersuchung)",
+     "P16_used_specific_object": [
+      {
+       "geraeteeinstellungen": "120 kV, 3 mA, 60 s"
+      }
+     ],
+     "untersuchungsergebnis": "Cell walls under all garnet plates intact; the pin was repaired in antiquity with an iron rivet.",
+     "P125_used_object_of_type": [
+      "none (non-destructive)"
+     ]
+    },
+    {
+     "P1_is_identified_by": {
+      "P190_has_symbolic_content": "2026-02-18_RFA_1"
+     },
+     "P4_has_time-span": {
+      "P82_at_some_time_within": "2026-02-18"
+     },
+     "P14_carried_out_by@E21_Person": "Erika Beispiel (fictional)",
+     "P14_carried_out_by@E74_Group": "Example Institute for Conservation, conservation lab (fictional)",
+     "untersuchungsstelle": [
+      "base plate, reverse"
+     ],
+     "untersuchungsanlass": "material determination",
+     "untersuchungsart": "non-destructive",
+     "P33_used_specific_technique": "X-ray fluorescence analysis (Röntgenfluoreszenzanalyse)",
+     "untersuchungsergebnis": "Copper-tin-zinc alloy; gold with mercury on the front: fire gilding.",
+     "P125_used_object_of_type": [
+      "none (non-destructive)"
+     ],
+     "P16_used_specific_object": [
+      {
+       "geraeteeinstellungen": "50 kV, 30 s, 1 mm spot"
+      }
+     ]
+    }
+   ],
+   "P70_documents@Probennahme": [
+    {
+     "probennahmeanlass": "fibre identification of the textile remains",
+     "P14_carried_out_by@E21_Person": "Erika Beispiel (fictional)",
+     "P14_carried_out_by@E74_Group": "Example Institute for Conservation, conservation lab (fictional)",
+     "O5_removed": {
+      "P1_is_identified_by": {
+       "P190_has_symbolic_content": "EX-2026-0112-P1"
+      },
+      "probenbeschreibung": "Mineralised textile fibres from the reverse; result: flax, tabby weave"
+     },
+     "P4_has_time-span": {
+      "P82_at_some_time_within": "2026-02-18"
+     },
+     "P33_used_specific_technique": "scalpel removal under the stereo microscope",
+     "probennahmestelle": [
+      "reverse, below the pin holder"
+     ],
+     "O3_sampled_from": {
+      "identifier": "EX-2026-0112"
+     }
+    }
+   ],
+   "P70_documents@Erhaltungskonzept": [
+    {
+     "anlass": "new acquisition; preparation for study and a later exhibition",
+     "zielsetzung": "Stabilise the corrosion, expose the gilded front, keep the textile remains on the reverse.",
+     "P129_is_about": {
+      "identifier": "EX-2026-0112"
+     }
+    }
+   ],
+   "P70_documents@Erhaltungsmassnahme": [
+    {
+     "P1_is_identified_by": {
+      "P190_has_symbolic_content": "LAB-2026-031"
+     },
+     "P14_carried_out_by@E21_Person": "Erika Beispiel (fictional)",
+     "P14_carried_out_by@E74_Group": "Example Institute for Conservation, conservation lab (fictional)",
+     "P4_has_time-span": {
+      "P82a_begin_of_the_begin": "2026-03-02",
+      "P82b_end_of_the_end": "2026-03-20"
+     },
+     "hatArbeitsaufwand": {
+      "P90_has_value": 38,
+      "P91_has_unit": "http://qudt.org/vocab/unit/HR"
+     },
+     "P9_consists_of": [
+      {
+       "P32_used_general_technique": [
+        {
+         "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/G814D2",
+         "label": {
+          "en": "uncovering",
+          "de": "Freilegung"
+         }
+        }
+       ],
+       "P16_used_specific_object@E22_Human-Made_Object": [
+        "scalpel",
+        "stereo microscope"
+       ],
+       "P16_used_specific_object@Materialeinsatz": [
+        {
+         "P45_consists_of": [
+          {
+           "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/D72F3A",
+           "label": {
+            "en": "acetone",
+            "de": "Aceton"
+           }
+          }
+         ],
+         "konzentration": "on cotton swabs, locally"
+        }
+       ]
+      },
+      {
+       "P32_used_general_technique": [
+        {
+         "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/G98FD4",
+         "label": {
+          "en": "conservation",
+          "de": "stabilisierende Konservierung"
+         }
+        }
+       ],
+       "P16_used_specific_object@Materialeinsatz": [
+        {
+         "P45_consists_of": [
+          {
+           "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/B6B615",
+           "label": {
+            "en": "benzotriazole",
+            "de": "Benzotriazol"
+           }
+          }
+         ],
+         "konzentration": "3 % in ethanol"
+        }
+       ],
+       "P16_used_specific_object@E22_Human-Made_Object": [
+        "brush",
+        "desiccator"
+       ]
+      },
+      {
+       "P32_used_general_technique": [
+        {
+         "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/DA9CGG",
+         "label": {
+          "en": "consolidation",
+          "de": "Festigung"
+         }
+        },
+        {
+         "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/A13CD1",
+         "label": {
+          "en": "bonding",
+          "de": "Klebung"
+         }
+        }
+       ],
+       "P16_used_specific_object@Materialeinsatz": [
+        {
+         "P45_consists_of": [
+          {
+           "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/A14455",
+           "label": {
+            "de": "Paraloid B72"
+           }
+          }
+         ],
+         "konzentration": "3 % in acetone (consolidation); 30 % (bonding of the pin)",
+         "bezugsquelle": "conservation supplier (example)"
+        },
+        {
+         "P45_consists_of": [
+          {
+           "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/D72F3A",
+           "label": {
+            "en": "acetone",
+            "de": "Aceton"
+           }
+          }
+         ]
+        }
+       ],
+       "P16_used_specific_object@E22_Human-Made_Object": [
+        "fine brush"
+       ]
+      }
+     ],
+     "P31_has_modified": {
+      "identifier": "EX-2026-0112"
+     }
+    }
+   ],
+   "P70_documents@Gefaehrdungsbewertung": {
+    "P4_has_time-span": {
+     "P82_at_some_time_within": "2026-03-21"
+    },
+    "P14_carried_out_by": "Erika Beispiel (fictional)",
+    "gefaehrdungshinweis": [
+     "treated with benzotriazole"
+    ],
+    "P141_assigned": [
+     "harmful substance"
+    ],
+    "schutzmassnahme": [
+     "wear nitrile gloves when handling"
+    ],
+    "P140_assigned_attribute_to": {
+     "identifier": "EX-2026-0112"
+    }
+   },
+   "P70_documents@KonservatorischeBedingungen": {
+    "temperatur": "18–20 °C",
+    "luftfeuchtigkeit": "below 35 % relative humidity",
+    "beleuchtungsstaerke": "max. 50 lx",
+    "uvSchutz": "UV filter, below 10 µW/lm",
+    "P129_is_about": {
+     "identifier": "EX-2026-0112"
+    }
+   },
+   "P70_documents@Umgangsempfehlungen": {
+    "handhabungsempfehlung": [
+     "Handle only with gloves; do not touch the garnet plates."
+    ],
+    "praesentationsvorgabe": [
+     "Present only on the fitted support in an air-conditioned showcase."
+    ],
+    "verpackungsTransportempfehlung": [
+     "Transport lying down on the fitted support, in a closed box with silica gel."
+    ],
+    "P129_is_about": {
+     "identifier": "EX-2026-0112"
+    }
+   },
+   "P70_documents@Monitoring": [
+    {
+     "P14_carried_out_by": "Erika Beispiel (fictional)",
+     "P4_has_time-span": {
+      "P82_at_some_time_within": "2026-06-15"
+     },
+     "klimawerte": true,
+     "lichtexposition": true,
+     "biologischerBefall": true,
+     "schadstoffe": false,
+     "monitoringergebnis": [
+      "All values within the target range; no new corrosion."
+     ],
+     "P12_occurred_in_the_presence_of": {
+      "identifier": "EX-2026-0112"
+     },
+     "ueberpruefteBedingung": [
+      "climate cabinet 2",
+      "data logger readings April–June"
+     ]
+    }
+   ]
+  },
+  {
+   "P1_is_identified_by": {
+    "P190_has_symbolic_content": "EX-2026-0113-D1"
+   },
+   "^P94_has_created": {
+    "P4_has_time-span": {
+     "P82_at_some_time_within": "2026-02-05"
+    },
+    "P14_carried_out_by": "Erika Beispiel (fictional)"
+   },
+   "P70_documents@Objekt": {
+    "P102_has_title": [
+     {
+      "P190_has_symbolic_content": "Glass bead necklace"
+     }
+    ],
+    "P1_is_identified_by@Kennzeichnungsnummer": {
+     "P190_has_symbolic_content": "EX-2026-0113",
+     "P2_has_type": "inventory number"
+    },
+    "objektbeziehung": [
+     "Found together with the disc brooch in grave 112 (EX-2026-0112)"
+    ],
+    "P2_has_type": "http://vocab.getty.edu/aat/300046001",
+    "P45_consists_of": [
+     "https://www.w3id.org/archlink/terms/conservationthesaurus/DA2D73"
+    ],
+    "P55_has_current_location": [
+     "Conservation lab, storage drawer 4"
+    ]
+   },
+   "P70_documents@Zustandserfassung": [
+    {
+     "P4_has_time-span": {
+      "P82_at_some_time_within": "2026-02-05"
+     },
+     "P14_carried_out_by": "Erika Beispiel (fictional)",
+     "P35_has_identified": {
+      "P5_consists_of@PhysischerZustand": [
+       {
+        "physischerObjektzustand": [
+         "38 beads, thread lost; beads stable"
+        ]
+       }
+      ],
+      "P5_consists_of@Schaden": [
+       {
+        "P2_has_type": [
+         {
+          "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/DGC3A9",
+          "label": {
+           "en": "sugaring",
+           "de": "Glaskorrosion"
+          }
+         }
+        ],
+        "schadensgrad": "slight, on 3 of 38 beads"
+       }
+      ]
+     },
+     "P1_is_identified_by": {
+      "P190_has_symbolic_content": "Z_2026-02-05"
+     },
+     "erfassungsanlass": "new acquisition",
+     "P34_concerned": {
+      "identifier": "EX-2026-0113"
+     }
+    }
+   ],
+   "P105_right_held_by": "Example Institute for Conservation (fictional)",
+   "P70_documents@Erhaltungskonzept": [
+    {
+     "zielsetzung": "Keep the beads in their original order; re-thread for storage.",
+     "P129_is_about": {
+      "identifier": "EX-2026-0113"
+     }
+    }
+   ]
+  }
+ ]
+}

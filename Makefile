@@ -11,9 +11,10 @@
 #   make clean     # remove generated artifacts
 #   make api       # export the OpenAPI spec and regenerate the TypeScript client
 #   make e2e       # browser end-to-end tests (Playwright) on their own database and servers (8001/5174)
+#   make demo      # load the seeds and the example project (dev database; STACK=1 for the Docker stack)
 # ---------------------------------------------------------------------------
 
-.PHONY: setup test dev backend frontend clean hooks ensure-db db up down logs backup restore db-reset api api-check e2e
+.PHONY: setup test dev backend frontend clean hooks ensure-db db up down logs backup restore db-reset api api-check e2e demo
 
 COMPOSE_DEV = docker compose -f docker-compose.yml -f docker-compose.dev.yml
 
@@ -42,6 +43,18 @@ e2e: ensure-db
 	@set -e; url=$$(cd backend && E2E=1 uv run python manage.py e2e_database); \
 	  (cd backend && DATABASE_URL=$$url uv run python manage.py migrate --noinput -v0); \
 	  cd frontend && E2E_DATABASE_URL=$$url npx playwright test
+
+# WP-026: thesaurus, KuR data model, KuR form and the invented example project (idempotent). STACK=1 runs it in the Docker stack,
+# which reads fixtures/ from a read-only mount.
+demo:
+ifeq ($(STACK),1)
+	@docker compose exec -T backend python manage.py seed_demo
+	@echo "==> Demo data loaded. Open http://localhost:8080 and follow docs/demo.md."
+else
+	@$(MAKE) --no-print-directory ensure-db
+	@cd backend && uv run python manage.py seed_demo
+	@echo "==> Demo data loaded. Start the app with 'make dev', open http://127.0.0.1:5173 and follow docs/demo.md."
+endif
 
 dev: ensure-db
 	@echo "==> Starting backend + frontend dev servers (Ctrl-C to stop)..."

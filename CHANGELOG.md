@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-026: MVP demo (2026-11-10)
+- `make demo` loads the thesaurus, the KuR data model, the KuR form and an invented example documentation: an early medieval disc
+  brooch with garnet inlays, documented from the soil block to the showcase (two condition assessments, X-radiography, XRF, a fibre
+  sample, the conservation intervention, risk and preventive conservation), and a glass bead necklace from the same grave.
+  `make demo STACK=1` does the same in the Docker stack. Running it again changes nothing.
+- New guides: `docs/install.md` (dev setup, Docker stack, ORCID sign-in, site admins, theme) and `docs/demo.md` (demo script).
+- The browser tests cover five flows, including picking a thesaurus term with completeness check and download, and a read-only viewer.
+
 ### WP-071: Plain language first (2026-11-10)
 - Pages speak plain language (ADR-0023, glossary in German and English): forms instead of profiles, versions instead of releases,
   web address instead of URI, completeness check instead of SHACL report. Web addresses, namespaces and the full import report sit in a

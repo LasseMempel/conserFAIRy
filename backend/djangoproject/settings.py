@@ -211,6 +211,9 @@ if IS_PRODUCTION:
 # Upload limit for vocabulary/ontology/profile files (ADR-0018; nginx client_max_body_size is 50m).
 UPLOAD_MAX_BYTES = env.int("UPLOAD_MAX_BYTES", default=50 * 1024 * 1024)
 
+# Seeds and example data for `manage.py seed_demo` (WP-026): the repository's `fixtures/`; the Docker stack mounts it at /fixtures.
+FIXTURES_DIR = Path(env.str("FIXTURES_DIR", default=str(BASE_DIR.parent / "fixtures")))
+
 # Users (WP-005): ORCID iD and display name are columns, kept in sync by the social account adapter.
 AUTH_USER_MODEL = "users.User"
 SOCIALACCOUNT_ADAPTER = "users.adapters.OrcidSocialAccountAdapter"

@@ -573,8 +573,8 @@
     "submit": "Veröffentlichen"
   },
   "copy": {
-    "button": "Eigene Kopie erstellen",
-    "title": "Eigene Kopie erstellen",
+    "button": "Eigene Kopie anlegen",
+    "title": "Eigene Kopie anlegen",
     "description": "Kopiert eine veröffentlichte Version in ein neues Formular, das Ihnen gehört und das Sie ändern können.",
     "version": "Zu kopierende Version",
     "slug": "Kurzname",

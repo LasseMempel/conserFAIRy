@@ -1,8 +1,21 @@
+import { execFileSync } from "node:child_process"
 import path from "node:path"
 import { expect, test, type Page } from "@playwright/test"
 
 const SEEDS = path.resolve(import.meta.dirname, "../../fixtures/seeds")
 const RUN = Date.now().toString(36)
+/** A second ORCID test user (ORCID's documented checksum example), created on first use by `e2e_session`. */
+const VIEWER_ORCID = "0000-0002-1694-233X"
+
+/** A session cookie for another user, made the same way as the global setup's (`manage.py e2e_session`). */
+function sessionCookie(orcid: string, name: string) {
+  const value = execFileSync("uv", ["run", "python", "manage.py", "e2e_session", "--orcid", orcid, "--name", name], {
+    cwd: path.resolve(import.meta.dirname, "../../backend"),
+    env: { ...process.env, E2E: "1", DATABASE_URL: process.env.E2E_DATABASE_URL },
+    encoding: "utf8",
+  }).trim()
+  return { name: "sessionid", value, domain: "127.0.0.1", path: "/", expires: -1, httpOnly: true, secure: false, sameSite: "Lax" as const }
+}
 
 /** One wizard step: choose the seed file, set a unique short name (under "Advanced"), check, read the summary, import. */
 async function importStep(page: Page, file: string, slug: string, summary: RegExp) {
@@ -105,4 +118,63 @@ test("adapt the form in the form designer and document with it (WP-022)", async 
   await page.getByRole("link", { name: "New record" }).click()
   const language = page.locator("[data-pointer='/P72_has_language']")
   await expect(language.getByText("Required", { exact: true })).toBeVisible()
+})
+
+test("record with a term from the thesaurus, completeness check and linked-data download", async ({ page }) => {
+  const slugs = { vocabulary: `e2e-tthes-${RUN}`, ontology: `e2e-tkur-${RUN}`, profile: `e2e-tshapes-${RUN}`, documentation: `e2e-tdoc-${RUN}` }
+  await importSeeds(page, slugs)
+  await createDocumentation(page, slugs.documentation, "E2E terms")
+  await page.getByRole("link", { name: "New record" }).click()
+  await page.getByLabel("record identifier", { exact: true }).fill(`TERM-${RUN}`)
+  await page.getByRole("checkbox", { name: "Recommended" }).check()
+  const storage = page.getByRole("group", { name: /^previous environmental conditions/ })
+  await storage.getByRole("button", { name: "Add" }).click() // a storage period …
+  await storage.getByRole("button", { name: "Add" }).first().click() // … and its first term
+  await storage.getByRole("textbox", { name: "object reference" }).fill(`TERM-${RUN}`)
+  await storage.getByRole("button", { name: "Choose a term…" }).click()
+  await page.getByPlaceholder("Search labels…").fill("excavated")
+  await page.getByRole("option", { name: /freshly excavated find/ }).click()
+  await expect(storage.getByText("freshly excavated find")).toBeVisible()
+  await page.getByRole("button", { name: "Save" }).click()
+  await expect(page.getByRole("heading", { name: `TERM-${RUN}` })).toBeVisible()
+
+  await page.getByRole("button", { name: "Check this record" }).click()
+  const check = page.getByRole("region", { name: "Completeness check" })
+  await expect(check.getByText(/^\d+ results?$|^Everything the form asks for is filled in\.$/)).toBeVisible()
+
+  await page.getByRole("button", { name: "More actions" }).last().click()
+  const turtle = page.getByRole("menuitem", { name: "as linked data (Turtle)" })
+  const href = await turtle.getAttribute("href")
+  const response = await page.request.get(href!)
+  expect(response.status()).toBe(200)
+  expect(await response.text()).toContain("https://www.w3id.org/archlink/terms/conservationthesaurus/C7C3B7")
+})
+
+test("a viewer reads a documentation project but cannot change it", async ({ page, browser }) => {
+  const slugs = { vocabulary: `e2e-vthes-${RUN}`, ontology: `e2e-vkur-${RUN}`, profile: `e2e-vshapes-${RUN}`, documentation: `e2e-vdoc-${RUN}` }
+  const viewer = sessionCookie(VIEWER_ORCID, "E2E Viewer")
+  await importSeeds(page, slugs)
+  await createDocumentation(page, slugs.documentation, "E2E shared documentation")
+  await page.getByRole("link", { name: "New record" }).click()
+  await page.getByLabel("record identifier", { exact: true }).fill(`VIEW-${RUN}`)
+  await page.getByRole("button", { name: "Save" }).click()
+  await expect(page.getByRole("heading", { name: `VIEW-${RUN}` })).toBeVisible()
+
+  await page.getByRole("link", { name: "Members" }).click()
+  await page.getByRole("button", { name: "Add member" }).click()
+  await page.getByLabel("ORCID iD").fill(VIEWER_ORCID)
+  await page.getByRole("combobox", { name: "Role" }).click()
+  await page.getByRole("option", { name: "Viewer" }).click()
+  await page.getByRole("button", { name: "Add", exact: true }).click()
+  await expect(page.getByText("E2E Viewer")).toBeVisible()
+
+  const context = await browser.newContext({ storageState: { cookies: [viewer], origins: [] } })
+  const other = await context.newPage()
+  await other.goto(`/p/${slugs.documentation}`)
+  await expect(other.getByRole("link", { name: `VIEW-${RUN}` })).toBeVisible()
+  await expect(other.getByRole("link", { name: "New record" })).toHaveCount(0)
+  await other.getByRole("link", { name: `VIEW-${RUN}` }).click()
+  await expect(other.getByText("You can read this record but not edit it.")).toBeVisible()
+  await expect(other.getByRole("button", { name: "Save" })).toHaveCount(0)
+  await context.close()
 })

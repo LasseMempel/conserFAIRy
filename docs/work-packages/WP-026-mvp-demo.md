@@ -1,6 +1,6 @@
 # WP-026: MVP demo, install docs and the e2e suite
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-021, WP-022, WP-025, WP-071   ·   Size: L (one commit series)
 

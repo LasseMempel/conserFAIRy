@@ -9,6 +9,11 @@ authentication.
 - **Backend**: Django 6 + django-allauth (headless ORCID login) + Django Ninja
   (`backend/`)
 
+## Install and demo
+
+- **`docs/install.md`**: dev setup, Docker stack, ORCID sign-in, site admins, this installation's theme and recommended form.
+- **`docs/demo.md`**: a 25-minute demo script; `make demo` loads the seeds and an invented, fully filled example documentation.
+
 ## Quick start
 
 From the repository root, use the `Makefile` to orchestrate both subprojects
@@ -20,6 +25,7 @@ Requirements: `uv`, `npm`, Docker (PostgreSQL runs in Docker Compose; `make db` 
 make setup     # start PostgreSQL, install backend + frontend dependencies, git hooks
 make dev       # start backend + frontend dev servers together
 make test      # run the full backend + frontend test suites
+make demo      # load the seeds and the example project (STACK=1: into the Docker stack)
 make clean     # remove generated artifacts
 ```
 
@@ -51,7 +57,9 @@ Or start both servers directly with `./dev.sh`.
   `DATABASE_URL` if set). Run via `backend/scripts/test.sh`.
 - **Frontend**: typecheck, ESLint, unit tests (vitest + React Testing Library)
   and a production build. Run via `frontend/scripts/test.sh`.
-- **CI**: GitHub Actions runs `make setup && make test` on every push and pull request.
+- **Browser (e2e)**: `make e2e` runs five Playwright flows on a throw-away database (setup wizard, documenting with the KuR form,
+  adapting the form, a thesaurus term with completeness check and download, a read-only viewer).
+- **CI**: GitHub Actions runs `make setup && make test` and, in a second job, `make e2e` on every push and pull request.
 
 Both test scripts clean up the artifacts they produce, so the working tree
 stays clean after a run.

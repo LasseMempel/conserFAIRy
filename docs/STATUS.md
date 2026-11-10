@@ -70,6 +70,9 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
   substring or pg_trgm word similarity on lowercase `prefLabel`/`altLabel`, GIN indexes; deprecated concepts not offered), `VocabularySourceService`,
   `BindingChecker` (value outside the binding → warning; wired into the record validator by WP-017). Visibility in `SourcePermissions` (Q29).
   `GET /api/sources`, `/api/sources/{id}/search|roots|children|ancestors|concept`. `django.contrib.postgres` installed.
+- Demo (WP-026): `manage.py seed_demo` (the three seeds as `conservation-thesaurus`, `kur-data-model`, `kur-form` + `seed_example`:
+  public example project `kur-example` from `fixtures/examples/kur-example.json`, invented, validated through `RecordService`),
+  setting `FIXTURES_DIR` (stack: `fixtures/` mounted read-only at `/fixtures`); `make demo [STACK=1]`; `docs/install.md`, `docs/demo.md`.
 - Users: `users.User` (`AUTH_USER_MODEL`) with `orcid` (unique, checked format) and `display_name`, kept in sync at every ORCID login by
   `users.adapters.OrcidSocialAccountAdapter`; `UserDirectory` reads them. ORCID is the only login route (Q22).
 - Database: PostgreSQL 17 only (`DATABASE_URL`; local via `make db`). Static files via WhiteNoise. Tests: `core/tests.py`, `core/tests_e2e_orcid.py`; `ruff` configured; `uv lock --check` clean.
