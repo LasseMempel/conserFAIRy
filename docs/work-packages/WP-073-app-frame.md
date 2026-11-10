@@ -87,5 +87,7 @@ instances, changes to page content.
 - **H10 LEIZA logo red in light mode** (supersedes WP-028 C4: black). *Decided by the human, 2026-11-10.*
 - **H11 "A service of NFDI4Objects" removed** (sidebar). *Decided by the human, 2026-11-10.*
 
+**Sketch:** https://claude.ai/artifact/76Bro1mm1gcju3dWgKW4Ym (header options (a)/(b) in light and dark).
+
 ## Human steps
 Answer H2, H5 (titles), H7, H8 (URLs), H9 (URLs); confirm the others.
