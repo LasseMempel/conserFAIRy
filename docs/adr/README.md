@@ -27,5 +27,6 @@ Accepted ADRs are not re-opened by agents; if one blocks you, stop and say so.
 | [0020](0020-import-modes-and-namespaces.md) | Import asks frozen/editable → continue own work or reuse as new → namespace; reused concepts get new URIs, reused ontology elements keep theirs; published = in a release. |
 | [0021](0021-free-text-concept-values.md) | Concept fields accept a picked concept, a manual URI or free text; free text and off-binding values only warn; no dummy URIs. |
 | [0022](0022-inline-depth.md) | No fixed inline depth: safety cap 10, cycles as references; the form drills down beyond level 3. |
+| [0023](0023-plain-language-first.md) | **Proposed:** plain language first: tier-1 screens (documenting, forms, setup) show no IRIs/semantic terms; technical details on demand; one glossary. |
 
 New ADR: copy the shape of an existing one (Status, Decision, Why/Options, Consequences), add a row here.
