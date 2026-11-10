@@ -1,7 +1,25 @@
 #!/usr/bin/env bash
 # Runs the full test suite before every push. Installed by `make hooks` (core.hooksPath).
-# Emergency bypass: git push --no-verify
+# Docs-only pushes (every changed path under docs/ or a *.md file) only run the work-package check, which parses docs/.
+# CI still runs everything. Emergency bypass: git push --no-verify
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-echo "==> pre-push: make test"
-make test
+
+zero=0000000000000000000000000000000000000000
+docs_only=true
+while read -r _ local_sha _ remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue  # deleting a ref
+  if [ "$remote_sha" = "$zero" ] || ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+    docs_only=false  # new ref or unknown remote state: test everything
+  elif git diff --name-only "$remote_sha" "$local_sha" | grep -qvE '^docs/|\.md$'; then
+    docs_only=false
+  fi
+done
+
+if [ "$docs_only" = true ]; then
+  echo "==> pre-push: docs only, running scripts/wp_status.py (make test skipped)"
+  python3 scripts/wp_status.py > /dev/null
+else
+  echo "==> pre-push: make test"
+  make test
+fi

@@ -70,7 +70,7 @@ Auth, permissions/roles, `settings.py` security, file upload/import parsers, ren
 - **Upstream needs the human:** any interaction that changes the remote or the local code from it (`push`, incl. tags and force pushes;
   `pull`, `merge`/`rebase` of remote branches; PRs, releases) only with the human's explicit approval or mandate for that action.
   Read-only `fetch`/`status` are fine. Commit locally, then report what is ready to push.
-- `make setup` installs a pre-push hook that runs `make test`; never bypass it (`--no-verify`) unless the human says so. CI runs the same on GitHub.
+- `make setup` installs a pre-push hook that runs `make test` (docs-only pushes — `docs/`, `*.md` — run only `scripts/wp_status.py`); never bypass it (`--no-verify`) unless the human says so. CI runs the same on GitHub.
 - `review`-tier packages are reviewed in **batches** (`docs/review-checklist.md`) on the diff since the git tag `reviewed`; push (after
   approval, see above) only once `make test` passes.
 - If the spec is ambiguous or contradicts the code, do not guess: add the point to `docs/open-questions.md`. If it blocks the package, stop and
