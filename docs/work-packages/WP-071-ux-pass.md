@@ -24,6 +24,7 @@ and defaults change); `docs/design/README.md`; `frontend/src/i18n/en.json` + `de
 | Setup wizard, import dialogs | 1/3 | "(OWL)", "(SHACL)", namespace questions, file formats | plain titles ("data model", "form profile"); ADR-0020 questions with preselected answers, namespace under "Advanced" (A4) |
 | Import report | 3 | keys IRI, Scheme URI, Detected namespace, properties outside the ontology | a plain summary line on top ("1024 terms imported, 2 notes"); the key table in the technical panel |
 | Pin dialog, pinned profile | 1 | "Pin a profile release" | "Choose the form version"; explains what changes for existing records |
+| Create documentation project | 1 | create, then a separate "Pin" step on the empty project | the create dialog offers the form version, the recommended public profile (KuR) preselected; the project is ready to document in one step (human, 2026-11-10) |
 | Record list, record editor | 1 | mostly fine; issue texts mention URI / local ID | issue and hint texts per glossary |
 | Record form: references, picker | 1 | "URI", "Enter URI", "Concept URI", "Local ID" | "web address", "enter a web address", "own ID (e.g. inventory number)" |
 | SHACL report | 1 | title "SHACL report", paths as IRI local names, record ids as 8 hex chars | "Completeness check"; results by field label and record label; technical path in the panel |
@@ -67,6 +68,8 @@ Instance theme and branding (WP-028), new features, concept editing (WP-032+), a
 - **B2 Scope:** all pages of the inventory in this package; ontology pages only get the explanation line. *Recommended.*
   Alternative: tier-1 pages only now, vocabulary pages later (smaller, but the demo also shows the vocabulary browser).
 - **B3 Order:** before the MVP demo WP-026 (WP-026 then depends on WP-071, and its demo script uses the new wording). *Recommended.*
+- **B5 One-step documentation project:** the create dialog also pins the chosen form version (two existing API calls, no API change;
+  the only behaviour change of this package). *Recommended* — it removes the separate pin step for normal users.
 - **B4 Screenshots:** phase 1 uses screenshots of the running app (Playwright, e2e database with the seeds). *Recommended.*
 
 ## Human steps

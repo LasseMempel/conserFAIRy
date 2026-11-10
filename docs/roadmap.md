@@ -52,7 +52,6 @@ Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with nat
 | 026 | MVP demo: scripted end-to-end run with the three seeds (`make demo`), install docs (incl. site admins via `createsuperuser`, Q4), e2e suite completed (3–5 flows, CI only) | cheap | 021, 022, 025, 071 |
 | 070 | Record IRI input checks: bad concept/reference IRIs are structure errors, `uri` fields warn; pg_trgm SQL status (Q45) | strong+review | 024, 025 |
 | 057 | Test workflow: e2e against its own throw-away database (created and migrated per run, never the dev database), `make e2e` and CI unchanged otherwise (human, 2026-11-10: next batch) | cheap | 020 |
-| 029 | Documentation package: one upload (zip or TriG) with vocabularies, ontology and profile in one transaction; the seeds as quick-start package `seed_package`, package path in the setup wizard (Q35) | strong+review | 016, 071 |
 | 028 | Instance theme: corporate design as a CSS-variable theme (colors, fonts, radius, logo) on top of the shadcn tokens in `src/index.css`; configurable per instance, neutral default for other installations (open source); tokens for this instance in `docs/design/README.md` | cheap | 020 |
 
 ## Post-MVP · Phase 3 — Native vocabularies (to ~May 2027)
@@ -98,7 +97,7 @@ Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with nat
 | 066 | BACKLOG: SSSOM export, match suggestions | cheap | 039 |
 | 067 | BACKLOG: remote ontology source adapter (TS4NFDI / OLS) | strong | 015, 018 |
 | 068 | BACKLOG: `dcat:Dataset` export (after Q15) | cheap | 040 |
-| 047 | BACKLOG: RDF view and download for every resource kind and release (SKOS, OWL, SHACL, records) under one naming scheme, and a package export (vocabularies + ontology + profile + records, counterpart of WP-029); LOD export model (Q42) | strong | 025, 036 |
+| 047 | BACKLOG: RDF view and download for every resource kind and release (SKOS, OWL, SHACL, records) under one naming scheme, and a package export (vocabularies + ontology + profile + records, counterpart of the package upload in the backlog); LOD export model (Q42) | strong | 025, 036 |
 | 049 | BACKLOG: change history and undo of a user's own recent changes to concepts, ontology elements and records (incl. tree moves); needs an ADR next to ADR-0004 (Q44) | strong+review | 011, 024 |
 | 048 | BACKLOG: entity records and PIDs for local IDs: referenced things (objects, interventions, samples, events) become records with their own page and a minted URI in the conserFAIRy namespace; `{identifier}` values can be promoted to such records (legacy ID kept as `crm:P1_is_identified_by`); public projects make them readable and resolvable (Q41) | strong+review | 024, 038 |
 
@@ -109,5 +108,6 @@ Docs, accessibility, import tutorial, legal pages, performance with a large voca
 Polyhierarchy, import column-mapping wizard, NER from text, SkoHub export, more tree visualizations, ORCID profile data,
 further adapters (Wikidata, GND), owner-registered sources, real-time co-editing (not planned),
 URI-pattern dialog for new elements (ADR-0020), writing back to DANTE through its ingestion API with a user's key (needs its own ADR; Q21),
+documentation package upload (one zip with vocabularies, ontology and profile in one transaction; dropped from the MVP 2026-11-10, Q35),
 **FrankenOnt**: load an existing ontology (e.g. CIDOC CRM, uploaded or via WP-067) side by side with the own ontology project and drag & drop
 classes and properties into it (reused elements keep their canonical URIs, ADR-0020; counterpart of Frankenvok, WP-065; builds on WP-053/054).

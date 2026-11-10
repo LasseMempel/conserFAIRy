@@ -33,8 +33,29 @@ links or white text on an azurite button (needs 4.5:1). WP-028 has to decide the
 - White circle ("Objektkreis") as a spotlight motif; monolinear icons; "less is more", generous white space; logo with protected space
   (the "O" of "Objects" as the minimum distance).
 
-### Files still needed from the organisation (for WP-028)
-- Logo as SVG: symbol only, symbol with short claim, symbol with long claim; dark blue and white variants.
+## Logos and layout (read 2026-11-10 for WP-028)
+The app uses the NFDI4Objects style. The LEIZA guide (`source/LEIZA_Styleguide.pdf`, June 2022) is used **only** for placing the LEIZA logo.
+
+**App logo** (`FAIRification_Tool.png`, hexagon): identifies the app; sidebar top. N4O lists it as the service "FAIRifizierungsanwendungen"
+in its service grid (N4O p. 34: white tile, logo centred in a frame, caption below).
+
+**NFDI4Objects** (publisher):
+- Variants: symbol + long claim, symbol + short claim, symbol only (p. 5). Colored (dark blue/blue) is the main logo; white only for
+  cooperation partners or dark backgrounds (p. 6).
+- Clear space: the "O" of "Objects" around the logo, never less (p. 4).
+- Placement: presentations put the logo bottom centre with generous free space, "present without dominating" (p. 17, 25); the website
+  shows the symbol in a white circle top left (p. 27). Dunkelblau is never a background area (p. 15).
+
+**LEIZA** (publisher):
+- Use the variant "Logo + Deskriptor LEIZA" (Leibniz-Zentrum für Archäologie) (p. 6).
+- Colors: primarily black, red or white; other LEIZA colors (e.g. LEIZA-Blau `#223466`) depending on medium and overall composition (p. 5).
+- The red "Markenfläche" (logo bottom left in a colored block) is LEIZA's own layout system; not used here. Its margin (8 mm at 29 mm
+  logo width, p. 8) is used as clear space: 0.28 × logo width. LEIZA's typeface (Spezia) is not used.
+- No explicit co-branding rule in the guide.
+
+### Files still needed from the organisations (for WP-028)
+- PNG logos are in `frontend/src/assets/` (2026-11-10). Still wanted: SVG versions, and permission to commit them to the public repo
+  (else they stay here in `source/`).
 - Optional: the sand texture `Bg-Sandton-Hell-1920x1080-N4O-*.png` (or SVG) if the app background should use it.
 
 ### Open point for WP-028
