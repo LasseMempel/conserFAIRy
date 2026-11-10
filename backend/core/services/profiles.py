@@ -7,6 +7,7 @@ from core.models import Profile, Project, Release
 from core.schemas.profiles import ProfileContent
 from core.services.errors import Conflict, Invalid, NotFound
 from core.services.projects import ProjectService
+from core.services.records import RecordService
 from core.services.releases import ReleaseService
 
 
@@ -86,12 +87,14 @@ class ProfileService:
 
     @transaction.atomic
     def pin(self, documentation: Project, profile_slug: str, version: str) -> Release:
-        """Pin a profile release the user can see (public profiles: any logged-in user; private ones: members only)."""
+        """Pin a profile release the user can see (public profiles: any logged-in user; private ones: members only).
+        Existing records must fit its structure (409 listing them, nothing changes); their issues are recomputed (WP-024 D3)."""
         if documentation.kind != Project.Kind.DOCUMENTATION:
             raise Invalid("Only documentation projects pin a profile.")
         profile_project, _ = ProjectService(self.user).get(profile_slug)  # 404 for private profiles of others
         self.get(profile_project)
         release = ReleaseService.get(profile_project, version)
+        RecordService(documentation, self.user).revalidate(release)
         documentation.pinned_profile_release = release
         documentation.revision = F("revision") + 1
         documentation.save(update_fields=["pinned_profile_release", "revision", "updated_at"])

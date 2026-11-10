@@ -92,8 +92,15 @@ class ProjectOut(Schema):
     updated_at: datetime
 
 
+class PinnedRef(Schema):
+    project: str
+    version: str
+    title: dict[str, str]
+
+
 class ProjectDetailOut(ProjectOut):
     import_report: dict | None = Field(None, description="Report of the file import that created the project; null if created in the app")
+    pinned_profile: PinnedRef | None = Field(None, description="Documentation projects: the pinned profile release (WP-024)")
 
 
 class MemberIn(Schema):

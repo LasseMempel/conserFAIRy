@@ -20,12 +20,16 @@ import type {
   ConceptChildrenResponses,
   CreateProjectData,
   CreateProjectResponses,
+  CreateRecordData,
+  CreateRecordResponses,
   CreateReleaseData,
   CreateReleaseResponses,
   CreateResourceData,
   CreateResourceResponses,
   DeleteProjectData,
   DeleteProjectResponses,
+  DeleteRecordData,
+  DeleteRecordResponses,
   DeleteResourceData,
   DeleteResourceResponses,
   DeprecateResourceData,
@@ -38,6 +42,8 @@ import type {
   GetProfileResponses,
   GetProjectData,
   GetProjectResponses,
+  GetRecordData,
+  GetRecordResponses,
   GetReleaseData,
   GetReleaseResponses,
   GetResourceData,
@@ -56,6 +62,8 @@ import type {
   ListMembersResponses,
   ListProjectsData,
   ListProjectsResponses,
+  ListRecordsData,
+  ListRecordsResponses,
   ListReleasesData,
   ListReleasesResponses,
   ListResourcesData,
@@ -68,6 +76,10 @@ import type {
   ProfileSchemaResponses,
   ProfileShapesData,
   ProfileShapesResponses,
+  RecordIdentifiersData,
+  RecordIdentifiersResponses,
+  RecordSchemaData,
+  RecordSchemaResponses,
   RegistryPropertiesData,
   RegistryPropertiesResponses,
   RemoveMemberData,
@@ -82,6 +94,8 @@ import type {
   UpdateProfileResponses,
   UpdateProjectData,
   UpdateProjectResponses,
+  UpdateRecordData,
+  UpdateRecordResponses,
   UpdateResourceData,
   UpdateResourceResponses,
   UpdateSchemeData,
@@ -704,6 +718,123 @@ export const pinProfile = <ThrowOnError extends boolean = false>(
       },
     ],
     url: "/api/projects/{slug}/profile/pin",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  })
+
+/**
+ * List Records
+ */
+export const listRecords = <ThrowOnError extends boolean = false>(
+  options: Options<ListRecordsData, ThrowOnError>
+): RequestResult<ListRecordsResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<ListRecordsResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/records",
+    ...options,
+  })
+
+/**
+ * Create Record
+ */
+export const createRecord = <ThrowOnError extends boolean = false>(
+  options: Options<CreateRecordData, ThrowOnError>
+): RequestResult<CreateRecordResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).post<CreateRecordResponses, unknown, ThrowOnError>(
+    {
+      security: [
+        {
+          in: "cookie",
+          name: "sessionid",
+          type: "apiKey",
+        },
+      ],
+      url: "/api/projects/{slug}/records",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...options.headers,
+      },
+    }
+  )
+
+/**
+ * Record Schema
+ *
+ * The schemas of the pinned profile release (ADR-0017); ETag by release, so a re-pin changes it.
+ */
+export const recordSchema = <ThrowOnError extends boolean = false>(
+  options: Options<RecordSchemaData, ThrowOnError>
+): RequestResult<RecordSchemaResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<RecordSchemaResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/records/schema",
+    ...options,
+  })
+
+/**
+ * Record Identifiers
+ *
+ * Identifiers already used in this project's reference fields to `class`, best matches first (WP-024 D4).
+ */
+export const recordIdentifiers = <ThrowOnError extends boolean = false>(
+  options: Options<RecordIdentifiersData, ThrowOnError>
+): RequestResult<RecordIdentifiersResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<
+    RecordIdentifiersResponses,
+    unknown,
+    ThrowOnError
+  >({ url: "/api/projects/{slug}/records/identifiers", ...options })
+
+/**
+ * Delete Record
+ */
+export const deleteRecord = <ThrowOnError extends boolean = false>(
+  options: Options<DeleteRecordData, ThrowOnError>
+): RequestResult<DeleteRecordResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).delete<
+    DeleteRecordResponses,
+    unknown,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: "cookie",
+        name: "sessionid",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/projects/{slug}/records/{record_id}",
+    ...options,
+  })
+
+/**
+ * Get Record
+ */
+export const getRecord = <ThrowOnError extends boolean = false>(
+  options: Options<GetRecordData, ThrowOnError>
+): RequestResult<GetRecordResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<GetRecordResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/records/{record_id}",
+    ...options,
+  })
+
+/**
+ * Update Record
+ */
+export const updateRecord = <ThrowOnError extends boolean = false>(
+  options: Options<UpdateRecordData, ThrowOnError>
+): RequestResult<UpdateRecordResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).put<UpdateRecordResponses, unknown, ThrowOnError>({
+    security: [
+      {
+        in: "cookie",
+        name: "sessionid",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/projects/{slug}/records/{record_id}",
     ...options,
     headers: {
       "Content-Type": "application/json",

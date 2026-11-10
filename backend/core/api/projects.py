@@ -23,7 +23,7 @@ session = SessionAuth()
 router = Router(tags=["projects"])
 
 
-COMPUTED = {"role", "effective_namespace", "effective_uri"}
+COMPUTED = {"role", "effective_namespace", "effective_uri", "pinned_profile"}
 
 
 def project_out(project: Project, role: str | None, schema: type[ProjectOut] = ProjectOut) -> dict:
@@ -52,7 +52,9 @@ def create_project(request: HttpRequest, payload: ProjectCreate):
 @router.get("/{slug}", response=ProjectDetailOut, auth=None)
 def get_project(request: HttpRequest, slug: str):
     project, perms = ProjectService(request.user).get(slug)
-    return project_out(project, perms.role, ProjectDetailOut)
+    pinned = project.pinned_profile_release
+    profile = pinned and {"project": pinned.project.slug, "version": pinned.version, "title": pinned.project.title}
+    return {**project_out(project, perms.role, ProjectDetailOut), "pinned_profile": profile}
 
 
 @router.patch("/{slug}", response=ProjectOut, auth=session)

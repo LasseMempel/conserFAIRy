@@ -1553,6 +1553,391 @@
         ]
       }
     },
+    "/api/projects/{slug}/records": {
+      "get": {
+        "operationId": "list_records",
+        "summary": "List Records",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "issues",
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "warning",
+                    "info",
+                    "none"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Issues"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 2000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Class IRI of the records",
+              "title": "Type"
+            },
+            "required": false,
+            "description": "Class IRI of the records"
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedRecordOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "records"
+        ]
+      },
+      "post": {
+        "operationId": "create_record",
+        "summary": "Create Record",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "records"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
+    "/api/projects/{slug}/records/schema": {
+      "get": {
+        "operationId": "record_schema",
+        "summary": "Record Schema",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "schema": {
+              "default": "structure",
+              "enum": [
+                "structure",
+                "conformance",
+                "ui"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified"
+          }
+        },
+        "description": "The schemas of the pinned profile release (ADR-0017); ETag by release, so a re-pin changes it.",
+        "tags": [
+          "records"
+        ]
+      }
+    },
+    "/api/projects/{slug}/records/identifiers": {
+      "get": {
+        "operationId": "record_identifiers",
+        "summary": "Record Identifiers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "class",
+            "schema": {
+              "maxLength": 2000,
+              "title": "Class",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "maxLength": 200,
+              "minLength": 2,
+              "title": "Q",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            }
+          }
+        },
+        "description": "Identifiers already used in this project's reference fields to `class`, best matches first (WP-024 D4).",
+        "tags": [
+          "records"
+        ]
+      }
+    },
+    "/api/projects/{slug}/records/{record_id}": {
+      "get": {
+        "operationId": "get_record",
+        "summary": "Get Record",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "record_id",
+            "schema": {
+              "format": "uuid",
+              "title": "Record Id",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "records"
+        ]
+      },
+      "put": {
+        "operationId": "update_record",
+        "summary": "Update Record",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "record_id",
+            "schema": {
+              "format": "uuid",
+              "title": "Record Id",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "records"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "delete_record",
+        "summary": "Delete Record",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "record_id",
+            "schema": {
+              "format": "uuid",
+              "title": "Record Id",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "records"
+        ],
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
     "/api/registry/{type}": {
       "get": {
         "operationId": "registry_properties",
@@ -2333,6 +2718,32 @@
         "title": "ProjectCreate",
         "type": "object"
       },
+      "PinnedRef": {
+        "properties": {
+          "project": {
+            "title": "Project",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          },
+          "title": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Title",
+            "type": "object"
+          }
+        },
+        "required": [
+          "project",
+          "version",
+          "title"
+        ],
+        "title": "PinnedRef",
+        "type": "object"
+      },
       "ProjectDetailOut": {
         "properties": {
           "slug": {
@@ -2451,6 +2862,17 @@
             ],
             "description": "Report of the file import that created the project; null if created in the app",
             "title": "Import Report"
+          },
+          "pinned_profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PinnedRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Documentation projects: the pinned profile release (WP-024)"
           }
         },
         "required": [
@@ -3385,6 +3807,166 @@
           "version"
         ],
         "title": "PinIn",
+        "type": "object"
+      },
+      "Issue": {
+        "properties": {
+          "path": {
+            "description": "JSON pointer into `data`",
+            "title": "Path",
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "warning",
+              "info"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "description": "i18n key",
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "level",
+          "code",
+          "message"
+        ],
+        "title": "Issue",
+        "type": "object"
+      },
+      "PagedRecordOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RecordOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "count"
+        ],
+        "title": "PagedRecordOut",
+        "type": "object"
+      },
+      "RecordOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/Issue"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Value of the profile's label field (WP-024 D5); null when empty",
+            "title": "Label"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Display name of the creator",
+            "title": "Created By"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "data",
+          "issues",
+          "label",
+          "created_by",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "RecordOut",
+        "type": "object"
+      },
+      "RecordIn": {
+        "properties": {
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "RecordIn",
+        "type": "object"
+      },
+      "RecordUpdate": {
+        "properties": {
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          },
+          "updated_at": {
+            "description": "The `updated_at` the client loaded; a newer record answers 409 with `current`",
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "updated_at"
+        ],
+        "title": "RecordUpdate",
         "type": "object"
       },
       "PropertyOut": {

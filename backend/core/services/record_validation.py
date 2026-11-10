@@ -1,7 +1,8 @@
 """Record validation against a profile (WP-017, ADR-0017, ADR-0021).
 
 `check` raises `Invalid` on structure errors (the write is rejected) and returns conformance `issues`
-`[{path, level, code, message}]` (JSON pointer, `warning`|`info`, i18n key). Missing values are reported only where the parent exists
+`[{path, level, code, message}]` (JSON pointer, `warning`|`info`, i18n key). Codes: `field.missing`, `field.recommended`,
+`concept.free_text`, `concept.unverified`, `binding.outside`, `value.format`, `value.option`, `reference.identifier`. Missing values are reported only where the parent exists
 (as the conformance schema's `required`), so an empty record lists the missing fields of its top level.
 """
 import re
@@ -67,6 +68,8 @@ class RecordValidator:
                 return [_issue(path, "warning", "concept.free_text")]
             found = [_issue(path, "info", "concept.unverified")] if value.get("unverified") else []
             return found + self.bindings.check(path, value, bindings.get(path, f.get("bindings", [])))
+        if kind == "entity" and "identifier" in value:  # a reference by local ID only (Q40)
+            return [_issue(path, "info", "reference.identifier")]
         if kind == "date" and f.get("datatype") == XSD + "date" and not self._iso_date(value):
             return [_issue(path, "warning", "value.format")]
         if f.get("options") and value not in f["options"]:

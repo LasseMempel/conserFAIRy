@@ -20,11 +20,13 @@ DEFS = {
         {"type": "object", "required": ["text"], "additionalProperties": False,
          "properties": {"text": {"type": "string", "minLength": 1, "maxLength": 2000}, "lang": {"type": "string", "maxLength": 20}}},
     ]},
-    # ADR-0003: a separate record of this project, or any URI
+    # ADR-0003: a separate record of this project, any URI, or a local/legacy identifier without either (WP-024, Q40)
     "reference": {"oneOf": [
         {"type": "object", "required": ["ref"], "additionalProperties": False, "properties": {"ref": {"type": "string", "minLength": 1}}},
         {"type": "object", "required": ["uri"], "additionalProperties": False,
          "properties": {"uri": {"type": "string", "format": "uri", "maxLength": 2000}}},
+        {"type": "object", "required": ["identifier"], "additionalProperties": False,
+         "properties": {"identifier": {"type": "string", "minLength": 1, "maxLength": 200}}},
     ]},
 }
 

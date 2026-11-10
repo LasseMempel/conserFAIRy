@@ -1,0 +1,226 @@
+"""Records of documentation projects (WP-024, ADR-0003, ADR-0017).
+
+A record is a `Resource` row: `type` = the profile's root class, `local_id` = UUID4, `data` = nested JSON keyed by the profile's path
+steps (`ProfileTree`), `issues` = stored conformance findings. Every write is checked against the **pinned** profile release: structure
+errors reject it, conformance problems are stored. Authorization is done by the caller (core/api/records.py).
+"""
+import uuid
+from dataclasses import dataclass
+from datetime import datetime
+
+from django.db import connection, transaction
+from django.db.models import F
+
+from core.models import Project, Release, Resource
+from core.schemas.fields import clean_text
+from core.services.errors import Conflict, Invalid, NotFound
+from core.services.profile_tree import ProfileTree, TreeNode
+from core.services.record_validation import RecordValidator
+from core.services.releases import ReleaseService
+from core.services.users import UserDirectory
+
+LABEL_MAX = 200
+
+
+def _millis(moment: datetime) -> datetime:
+    """The API writes datetimes with millisecond precision (DjangoJSONEncoder), so a lock compares at that precision."""
+    return moment.replace(microsecond=moment.microsecond // 1000 * 1000)
+SUGGESTIONS = 20
+
+
+@dataclass
+class PinnedProfile:
+    """The profile content of a release (snapshot), as records are validated and rendered against it."""
+
+    release: Release
+    root_class: str
+    fields: list[dict]
+    groups: list[dict]
+
+    @classmethod
+    def of(cls, release: Release) -> "PinnedProfile":
+        content = release.snapshot.get("profile")
+        if content is None:
+            raise Conflict("This release has no profile.")
+        return cls(release, content["root_class"], content["fields"], content["groups"])
+
+    def tree(self) -> ProfileTree:
+        return ProfileTree(self.fields)
+
+
+def label_keys(tree: ProfileTree) -> list[str] | None:
+    """Keys to the label value (D5): the first field in profile order that is a single text field outside sections and repeats."""
+    def walk(node: TreeNode, keys: list[str]):
+        for child in node.ordered():
+            if child.repeat or child.section:
+                continue
+            f = child.field
+            if f and f["value_kind"] == "text" and not child.children and f.get("widget") in ("text", "textarea"):
+                return keys + [child.key]
+            found = walk(child, keys + [child.key])
+            if found:
+                return found
+        return None
+    return walk(tree.root, [])
+
+
+def _check_text(value, at: str = "") -> None:
+    """ADR-0018: every string in a record is normalized text without control characters (lengths: the structure schema)."""
+    if isinstance(value, str):
+        try:
+            clean_text(value)
+        except ValueError as exc:
+            raise Invalid("Invalid record data.", [f"{at or '/'}: {exc}"]) from None
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            _check_text(key, at)
+            _check_text(item, f"{at}/{key}")
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            _check_text(item, f"{at}/{index}")
+
+
+class RecordService:
+    def __init__(self, project: Project, user=None):
+        if project.kind != Project.Kind.DOCUMENTATION:
+            raise NotFound("Only documentation projects have records.")
+        self.project = project
+        self.user = user if getattr(user, "is_authenticated", False) else None
+
+    # --- profile -----------------------------------------------------------
+    def profile(self) -> PinnedProfile:
+        release = self.project.pinned_profile_release
+        if release is None:
+            raise Conflict("Pin a profile release before documenting records.")
+        return PinnedProfile.of(release)
+
+    def _validator(self, profile: PinnedProfile) -> RecordValidator:
+        return RecordValidator(profile.fields, profile.groups, self.user)
+
+    # --- reads -------------------------------------------------------------
+    def records(self, issues: str | None = None, type_iri: str | None = None):
+        records = Resource.objects.filter(project=self.project).select_related("created_by").order_by("-updated_at", "local_id")
+        if type_iri:
+            records = records.filter(type=type_iri)
+        if issues == "warning":
+            records = records.filter(issues__contains=[{"level": "warning"}])
+        elif issues == "info":
+            records = records.filter(issues__contains=[{"level": "info"}]).exclude(issues__contains=[{"level": "warning"}])
+        elif issues == "none":
+            records = records.filter(issues=[])
+        return records
+
+    def get(self, record_id: str) -> Resource:
+        record = Resource.objects.filter(project=self.project, local_id=record_id).select_related("created_by").first()
+        if record is None:
+            raise NotFound("Record not found.")
+        return record
+
+    @staticmethod
+    def label(record: Resource, keys: list[str] | None) -> str | None:
+        value = record.data
+        for key in keys or []:
+            value = value.get(key) if isinstance(value, dict) else None
+        if isinstance(value, dict):  # a field with inner steps keeps its own value under "@value"
+            value = value.get("@value")
+        return str(value)[:LABEL_MAX] if value not in (None, "") else None
+
+    def describe(self, record: Resource, keys: list[str] | None) -> dict:
+        creator = UserDirectory.display_name(record.created_by) if record.created_by else None
+        return {"id": record.local_id, "type": record.type, "data": record.data, "issues": record.issues,
+                "label": self.label(record, keys), "created_by": creator,
+                "created_at": record.created_at, "updated_at": record.updated_at}
+
+    def label_keys(self) -> list[str] | None:
+        release = self.project.pinned_profile_release
+        return label_keys(PinnedProfile.of(release).tree()) if release else None
+
+    # --- writes ------------------------------------------------------------
+    def _check(self, profile: PinnedProfile, data: dict) -> list[dict]:
+        _check_text(data)
+        return self._validator(profile).check(data)
+
+    def _bump_revision(self) -> None:
+        Project.objects.filter(pk=self.project.pk).update(revision=F("revision") + 1)
+
+    @transaction.atomic
+    def create(self, data: dict) -> Resource:
+        profile = self.profile()
+        issues = self._check(profile, data)
+        record = Resource.objects.create(project=self.project, type=profile.root_class, local_id=str(uuid.uuid4()),
+                                         data=data, issues=issues, created_by=self.user)
+        self._bump_revision()
+        return record
+
+    @transaction.atomic
+    def update(self, record_id: str, data: dict, loaded_at: datetime) -> Resource:
+        """Optimistic lock (D7): a record changed since `loaded_at` answers 409 with the current version for a client-side merge."""
+        profile = self.profile()
+        record = Resource.objects.select_for_update().filter(project=self.project, local_id=record_id).first()
+        if record is None:
+            raise NotFound("Record not found.")
+        if _millis(record.updated_at) != _millis(loaded_at):
+            current = {"data": record.data, "updated_at": record.updated_at}
+            raise Conflict("This record was changed by someone else.", extra={"current": current})
+        record.issues = self._check(profile, data)
+        record.data = data
+        record.save(update_fields=["data", "issues", "updated_at"])
+        self._bump_revision()
+        return record
+
+    @transaction.atomic
+    def delete(self, record_id: str) -> None:
+        record = self.get(record_id)
+        if ReleaseService.contains(self.project, record_id):
+            raise Conflict("This record is part of a release and cannot be deleted.")
+        record.delete()
+        self._bump_revision()
+
+    def revalidate(self, release: Release) -> None:
+        """Before a (re-)pin (D3): every record must fit the structure of `release`; then the stored issues are recomputed.
+        Record data is never changed. Callers run this inside the pin transaction."""
+        profile = PinnedProfile.of(release)
+        validator, keys = self._validator(profile), self.label_keys()  # labels as the users know them: the current pin
+        records, failed = list(Resource.objects.filter(project=self.project).order_by("local_id")), []
+        for record in records:
+            try:
+                record.issues = validator.check(record.data)
+            except Invalid as exc:
+                first = exc.errors[0] if exc.errors else exc.message
+                failed.append(f"{record.local_id} ({self.label(record, keys) or '-'}): {first}")
+        if failed:
+            raise Conflict("Some records do not fit the structure of this profile release.", failed[:100])
+        Resource.objects.bulk_update(records, ["issues"], batch_size=500)
+
+    # --- identifier suggestions (D4) ---------------------------------------
+    def identifiers(self, class_iri: str, term: str) -> list[str]:
+        """Identifiers already used in reference fields with target class `class_iri`, matched by substring or pg_trgm similarity."""
+        used: set[str] = set()
+        tree = self.profile().tree()
+        for data in Resource.objects.filter(project=self.project).values_list("data", flat=True):
+            self._collect(tree.root, data, class_iri, used)
+        if not used:
+            return []
+        needle = term.lower()
+        pattern = "%" + needle.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT v FROM unnest(%s::text[]) AS v"
+                " WHERE lower(v) LIKE %s OR similarity(lower(v), %s) > 0.2"
+                " ORDER BY (lower(v) LIKE %s) DESC, similarity(lower(v), %s) DESC, v LIMIT %s",
+                [sorted(used), pattern, needle, pattern, needle, SUGGESTIONS],
+            )
+            return [row[0] for row in cursor.fetchall()]
+
+    def _collect(self, node: TreeNode, value, class_iri: str, used: set[str]) -> None:
+        if not isinstance(value, dict):
+            return
+        for child in node.ordered():
+            item = value.get(child.key)
+            for entry in (item if child.repeat and isinstance(item, list) else [item]):
+                if not isinstance(entry, dict):
+                    continue
+                f = child.field
+                if f and f.get("nesting") == "reference" and f.get("target_class") == class_iri and "identifier" in entry:
+                    used.add(str(entry["identifier"]))
+                self._collect(child, entry, class_iri, used)
