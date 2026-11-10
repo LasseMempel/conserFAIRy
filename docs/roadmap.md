@@ -40,10 +40,10 @@ Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with nat
 ## MVP · Phase 2 — Frontend and end-to-end
 | WP | Title | Tier | Depends |
 |---|---|---|---|
-| 020 | App shell: project list/create, project page with tabs, upload dialogs and three-file setup (SKOS + OWL + SHACL) with import reports; Playwright set up with the first e2e flow (upload) | cheap | 004, 010, 014, 015, 016 |
+| 020 | App shell: project list/create, project page with tabs, upload dialogs and three-file setup (SKOS + OWL + SHACL) with import reports; Playwright set up with the first e2e flow (upload) | strong+review | 004, 010, 014, 015, 016 |
 | 021 | Read-only browsers: vocabulary table + lazy tree, concept scheme panel, ontology class tree + property list, element detail panel | cheap | 020, 018 |
 | 022 | Profile editor (field table: obligation, repeatable, order, group, widget, binding), release profile | strong | 017, 018, 020 |
-| 023 | `VocabularyPicker`: search, lazy tree, path, branch restriction, manual URI entry | strong | 018, 019 |
+| 023 | `VocabularyPicker`: search, lazy tree, path, branch restriction, manual URI entry, free text | strong | 018, 019, 020 |
 | 024 | Documentation project: pin profile, record list (with issue badges) and generated form; save with warnings (ADR-0017) | strong | 012, 017, 019, 023 |
 | 025 | Record export (Turtle/JSON-LD, CRM appellation rule), pyshacl report against the profile's shapes; download of releases | strong | 017, 024 |
 | 026 | MVP demo: scripted end-to-end run with the three seeds (`make demo`), install docs (incl. site admins via `createsuperuser`, Q4), e2e suite completed (3–5 flows, CI only) | cheap | 021, 022, 025 |
@@ -67,6 +67,7 @@ Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with nat
 | 041 | Record CSV export and CSV template from profile | cheap | 025 |
 | 042 | Graph view of a record project (React Flow) | cheap | 024 |
 | 043 | Staged table import: invalid rows with cell errors, re-mint all | strong | 030, 032 |
+| 045 | Member management UI: list, add by ORCID iD, change role, remove (owner only; last-owner rule from the API) | cheap | 020 |
 | 044 | Structural (guide) concepts: stored flag, import option for `[label]` concepts, shown in the tree, never pickable (Q31) | strong | 018, 021 |
 
 ## Post-MVP · Phase 4 — Collaboration and ontology extension (to ~Aug 2027)
@@ -99,4 +100,6 @@ Docs, accessibility, import tutorial, legal pages, performance with a large voca
 ## Backlog
 Polyhierarchy, import column-mapping wizard, NER from text, SkoHub export, more tree visualizations, ORCID profile data,
 further adapters (Wikidata, GND), owner-registered sources, real-time co-editing (not planned),
-URI-pattern dialog for new elements (ADR-0020), writing back to DANTE through its ingestion API with a user's key (needs its own ADR; Q21).
+URI-pattern dialog for new elements (ADR-0020), writing back to DANTE through its ingestion API with a user's key (needs its own ADR; Q21),
+**FrankenOnt**: load an existing ontology (e.g. CIDOC CRM, uploaded or via WP-067) side by side with the own ontology project and drag & drop
+classes and properties into it (reused elements keep their canonical URIs, ADR-0020; counterpart of Frankenvok, WP-065; builds on WP-053/054).
