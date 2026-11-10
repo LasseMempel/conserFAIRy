@@ -92,6 +92,10 @@ class ProjectOut(Schema):
     updated_at: datetime
 
 
+class ProjectDetailOut(ProjectOut):
+    import_report: dict | None = Field(None, description="Report of the file import that created the project; null if created in the app")
+
+
 class MemberIn(Schema):
     orcid: Orcid
     role: Role

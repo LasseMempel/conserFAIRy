@@ -10,6 +10,7 @@ from core.schemas.projects import (
     MemberOut,
     Orcid,
     ProjectCreate,
+    ProjectDetailOut,
     ProjectOut,
     ProjectUpdate,
     RoleIn,
@@ -25,8 +26,8 @@ router = Router(tags=["projects"])
 COMPUTED = {"role", "effective_namespace", "effective_uri"}
 
 
-def project_out(project: Project, role: str | None) -> dict:
-    data = {field: getattr(project, field) for field in ProjectOut.model_fields if field not in COMPUTED}
+def project_out(project: Project, role: str | None, schema: type[ProjectOut] = ProjectOut) -> dict:
+    data = {field: getattr(project, field) for field in schema.model_fields if field not in COMPUTED}
     uris = UriBuilder()
     return {**data, "role": role, "effective_namespace": uris.project_namespace(project),
             "effective_uri": uris.project_uri(project)}
@@ -48,10 +49,10 @@ def create_project(request: HttpRequest, payload: ProjectCreate):
     return Status(201, project_out(project, "owner"))
 
 
-@router.get("/{slug}", response=ProjectOut, auth=None)
+@router.get("/{slug}", response=ProjectDetailOut, auth=None)
 def get_project(request: HttpRequest, slug: str):
     project, perms = ProjectService(request.user).get(slug)
-    return project_out(project, perms.role)
+    return project_out(project, perms.role, ProjectDetailOut)
 
 
 @router.patch("/{slug}", response=ProjectOut, auth=session)

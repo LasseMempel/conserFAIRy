@@ -245,6 +245,92 @@ export type ProjectCreate = {
 }
 
 /**
+ * ProjectDetailOut
+ */
+export type ProjectDetailOut = {
+  /**
+   * Slug
+   */
+  slug: string
+  /**
+   * Kind
+   */
+  kind: string
+  /**
+   * Origin
+   */
+  origin: string
+  /**
+   * Title
+   */
+  title: {
+    [key: string]: string
+  }
+  /**
+   * Description
+   */
+  description: {
+    [key: string]: string
+  }
+  /**
+   * Visibility
+   */
+  visibility: string
+  /**
+   * Status
+   */
+  status: string
+  /**
+   * Languages
+   */
+  languages: Array<string>
+  /**
+   * License
+   */
+  license: string
+  /**
+   * Namespace
+   *
+   * Stored own/original namespace; null = conserFAIRy namespace
+   */
+  namespace: string | null
+  /**
+   * Uri
+   *
+   * Stored project URI; null = derived
+   */
+  uri: string | null
+  /**
+   * Effective Namespace
+   */
+  effective_namespace: string
+  /**
+   * Effective Uri
+   */
+  effective_uri: string
+  /**
+   * Role
+   */
+  role?: "owner" | "editor" | "contributor" | "viewer" | null
+  /**
+   * Created At
+   */
+  created_at: string
+  /**
+   * Updated At
+   */
+  updated_at: string
+  /**
+   * Import Report
+   *
+   * Report of the file import that created the project; null if created in the app
+   */
+  import_report?: {
+    [key: string]: unknown
+  } | null
+}
+
+/**
  * ProjectUpdate
  */
 export type ProjectUpdate = {
@@ -1039,7 +1125,7 @@ export type GetProjectResponses = {
   /**
    * OK
    */
-  200: ProjectOut
+  200: ProjectDetailOut
 }
 
 export type GetProjectResponse = GetProjectResponses[keyof GetProjectResponses]

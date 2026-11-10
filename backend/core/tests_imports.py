@@ -195,6 +195,14 @@ class TestModes:
         with pytest.raises(Conflict, match="read-only"):
             ResourceService(project).create("skos:Concept", None, {"prefLabel": {"de": "neu"}})
 
+    def test_detail_carries_the_report_list_does_not(self, world):
+        users, _ = world
+        project, report = self.run(users["other"], "frozen")
+        client = client_for("other", users)
+        assert client.get(f"/api/projects/{project.slug}").json()["import_report"] == report
+        listed = next(p for p in client.get("/api/projects").json() if p["slug"] == project.slug)
+        assert "import_report" not in listed
+
     def test_continued_import(self, world):
         users, _ = world
         project, _ = self.run(users["other"], "continued")

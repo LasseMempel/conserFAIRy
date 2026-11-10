@@ -146,6 +146,7 @@ export type {
   ProfileShapesResponses,
   ProfileUpdate,
   ProjectCreate,
+  ProjectDetailOut,
   ProjectOut,
   ProjectUpdate,
   PropertyOut,

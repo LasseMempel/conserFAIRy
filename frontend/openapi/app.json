@@ -424,7 +424,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProjectOut"
+                  "$ref": "#/components/schemas/ProjectDetailOut"
                 }
               }
             }
@@ -2319,6 +2319,146 @@
           "title"
         ],
         "title": "ProjectCreate",
+        "type": "object"
+      },
+      "ProjectDetailOut": {
+        "properties": {
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "title": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Title",
+            "type": "object"
+          },
+          "description": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Description",
+            "type": "object"
+          },
+          "visibility": {
+            "title": "Visibility",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "license": {
+            "title": "License",
+            "type": "string"
+          },
+          "namespace": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Stored own/original namespace; null = conserFAIRy namespace",
+            "title": "Namespace"
+          },
+          "uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Stored project URI; null = derived",
+            "title": "Uri"
+          },
+          "effective_namespace": {
+            "title": "Effective Namespace",
+            "type": "string"
+          },
+          "effective_uri": {
+            "title": "Effective Uri",
+            "type": "string"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "owner",
+                  "editor",
+                  "contributor",
+                  "viewer"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "import_report": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Report of the file import that created the project; null if created in the app",
+            "title": "Import Report"
+          }
+        },
+        "required": [
+          "slug",
+          "kind",
+          "origin",
+          "title",
+          "description",
+          "visibility",
+          "status",
+          "languages",
+          "license",
+          "namespace",
+          "uri",
+          "effective_namespace",
+          "effective_uri",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ProjectDetailOut",
         "type": "object"
       },
       "ProjectUpdate": {
