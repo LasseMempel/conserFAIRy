@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - "New project" asks what you want to do; for documenting, the form version is chosen right there, so the project is ready in one step.
 - Imports ask one question ("Do you want to change it here?") with the recommended answer preselected and show a short summary
   ("1024 terms, 19 notes"); the completeness check lists missing fields by their names, grouped by record.
+- Follow-up: an instance can name its recommended form (`VITE_RECOMMENDED_FORM`, the form's web address; here the original KuR form).
+  It is preselected and marked "(recommended)" for new documentation projects. `npm run typecheck` now really checks the app code.
 
 ### WP-028: Instance theme and branding (2026-11-10)
 - The NFDI4Objects look is now an instance theme (`VITE_THEME=nfdi4objects`); other installations get a neutral default theme.

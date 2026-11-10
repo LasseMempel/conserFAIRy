@@ -101,7 +101,7 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
   `hooks/use-profile.ts`; `components/section-nav.tsx` shared with the record form.
   Sidebar: all projects, projects by kind, setup, own projects.
 - Projects and imports: `hooks/use-projects.ts` (list, detail with 404 → `null`, create — documentation pins its form in the same step (B5) —, delete),
-  `hooks/use-import.ts`; `components/projects/` (table with `ProjectMeta` line, kind filter, create dialog with `FormVersionField`, short name
+  `hooks/use-import.ts`; `components/projects/` (table with `ProjectMeta` line, kind filter, create dialog with `FormVersionField` — recommended form from `VITE_RECOMMENDED_FORM`, `lib/forms.ts` —, short name
   from the title under Advanced), `components/imports/` (`ImportFlow`: file, "change it here?" with the recommended answer, short name/visibility/
   namespace under Advanced, dry run → `ImportSummary` + full `ImportReport` in the panel → import; `ImportMenu`/`ImportDialog`; `SetupWizard`).
 - Browsers (WP-021): `components/resources/` (`ResourceTree` renders children on expand, filter keeps paths; `ResourceDetail` side panel,

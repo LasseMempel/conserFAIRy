@@ -613,7 +613,8 @@
     "addTranslation": "Add translation",
     "visibility": "Who can see it?",
     "formHint": "The newest version is preselected. You can switch to another version later.",
-    "submitDocumentation": "Create and start documenting"
+    "submitDocumentation": "Create and start documenting",
+    "recommended": "(recommended)"
   },
   "overview": {
     "noDescription": "No description yet.",

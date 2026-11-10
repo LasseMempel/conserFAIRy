@@ -6,15 +6,16 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { LangText } from "@/components/values/lang-text"
 import { useProjects, type FormVersion } from "@/hooks/use-projects"
+import { formOrder, RECOMMENDED_FORM } from "@/lib/forms"
 
 /**
- * The form a new documentation project documents with (WP-071 B5): public forms first, the newest published version preselected.
+ * The form a new documentation project documents with (WP-071 B5): the instance's recommended form first, the newest published version preselected.
  * `value` is empty until a form with a version exists; the project can then still be created and choose its form later.
  */
 export function FormVersionField({ value, onChange }: { value: FormVersion | null; onChange: (value: FormVersion | null) => void }) {
   const { t } = useTranslation()
   const profiles = useProjects("profile")
-  const sorted = [...(profiles.data ?? [])].sort((a, b) => Number(b.visibility === "public") - Number(a.visibility === "public"))
+  const sorted = formOrder(profiles.data ?? [])
   const [chosen, setChosen] = useState("")
   const profile = chosen || value?.profile || sorted[0]?.slug || ""
   const releases = useQuery({ ...listReleasesOptions({ path: { slug: profile } }), enabled: Boolean(profile) })
@@ -30,7 +31,11 @@ export function FormVersionField({ value, onChange }: { value: FormVersion | nul
         <Select value={profile} onValueChange={(next) => { setChosen(next); onChange(null) }}>
           <SelectTrigger id="create-form"><SelectValue placeholder={t("recordForm.choose")} /></SelectTrigger>
           <SelectContent>
-            {sorted.map((p) => <SelectItem key={p.slug} value={p.slug}><LangText value={p.title} /></SelectItem>)}
+            {sorted.map((p, index) => (
+              <SelectItem key={p.slug} value={p.slug}>
+                <LangText value={p.title} />{index === 0 && RECOMMENDED_FORM && p.effective_uri === RECOMMENDED_FORM && ` ${t("create.recommended")}`}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>

@@ -613,7 +613,8 @@
     "addTranslation": "Übersetzung hinzufügen",
     "visibility": "Wer kann es sehen?",
     "formHint": "Die neueste Version ist vorausgewählt. Sie können später auf eine andere Version wechseln.",
-    "submitDocumentation": "Anlegen und dokumentieren"
+    "submitDocumentation": "Anlegen und dokumentieren",
+    "recommended": "(empfohlen)"
   },
   "overview": {
     "noDescription": "Noch keine Beschreibung.",

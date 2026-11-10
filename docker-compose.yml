@@ -42,6 +42,7 @@ services:
       context: ./frontend
       args:
         VITE_THEME: ${VITE_THEME:-neutral}
+        VITE_RECOMMENDED_FORM: ${VITE_RECOMMENDED_FORM:-}
     ports:
       - "8080:8080"
     depends_on:
