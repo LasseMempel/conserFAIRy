@@ -14,7 +14,7 @@ from core.services.profile_tree import ProfileTree, TreeNode
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
 XSD = "http://www.w3.org/2001/XMLSchema#"
 # Part of the schema ETags: bump when the generated schemas change, so cached client copies are refetched.
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 IRI = {"type": "string", "format": "uri", "maxLength": 2000, "pattern": IRI_PATTERN}  # concept/reference IRIs: bad ones block (Q45)
 LANG_MAP = {"type": "object", "propertyNames": {"pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"},
             "additionalProperties": {"type": "string", "maxLength": 500}}

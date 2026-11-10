@@ -1,6 +1,6 @@
 # WP-070: Record IRI input checks (Q45)
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-024, WP-025   ·   Size: S
 
@@ -49,3 +49,15 @@ That the check is one function used everywhere; no IRI is built by string concat
 
 ## Human steps
 None.
+
+## Review
+2026-11-10, Claude Opus 5.5 (batch review WP-069/WP-070, diff `reviewed..HEAD`).
+- Scope, acceptance criteria, docs (STATUS, CHANGELOG, AGENTS.md line for G2): ok. One rule (`IRI_PATTERN`/`is_iri` in
+  `core/schemas/fields.py`), used by the schema `pattern` and the `uri` field check; no string-built IRIs in the diff.
+- **F1 (fixed)** `backend/core/schemas/fields.py:56`: Python and JS read the pattern differently, so form and API disagreed. Python's `$`
+  matches before a trailing newline, so `{"uri": "https://example.org/x\n"}` passed the backend structure check (stored, then written into
+  Turtle); `\s` differs (U+FEFF passed the backend, the form blocked it; U+0085). Fix: whitespace listed explicitly (incl. C1 controls,
+  NBSP, U+FEFF), end anchor `(?![\s\S])`; four samples added to `iri-samples.json` (backend tests fail on the old pattern);
+  `SCHEMA_VERSION` 4 so cached schemas are refetched.
+
+Verdict: **pass** (after F1).

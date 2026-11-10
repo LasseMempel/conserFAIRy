@@ -76,9 +76,16 @@ class RecordValidator:
             return [_issue(path, "warning", "value.format")]
         if kind == "uri" and isinstance(value, str) and not is_iri(value):
             return [_issue(path, "warning", "value.format")]
-        if f.get("options") and value not in option_values(f):
+        if f.get("options") and not self._allowed(value, option_values(f), kind):
             return [_issue(path, "warning", "value.option")]
         return []
+
+    @staticmethod
+    def _allowed(value, options: list[str], kind: str) -> bool:
+        """Options are stored as strings (`sh:in` literals); number values match them numerically ("1.0" allows 1)."""
+        if kind == "number" and isinstance(value, int | float) and not isinstance(value, bool):
+            return any(_number(o) == value for o in options)
+        return value in options
 
     @staticmethod
     def _iso_date(value: str) -> bool:
@@ -89,3 +96,10 @@ class RecordValidator:
         except ValueError:
             return False
         return True
+
+
+def _number(text: str) -> float | None:
+    try:
+        return float(text)
+    except ValueError:
+        return None

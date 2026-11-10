@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Review WP-069, WP-070 (2026-11-10)
+- IRIs in records: a trailing line break or invisible spaces (e.g. U+FEFF) are now refused by the server too, as in the form.
+- Choice fields on number fields store numbers, so they save and match their allowed values.
+
 ### WP-022: Profile editor as a form designer (2026-11-10)
 - Profile projects have a **Form** tab that looks like the record form: sections with field cards. Editors set how important a field is,
   whether it may be entered more than once, label and help text (German and English), input type, allowed values and the vocabulary

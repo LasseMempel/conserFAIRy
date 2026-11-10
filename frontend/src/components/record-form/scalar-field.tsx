@@ -22,7 +22,8 @@ export function ScalarField({ id, path, schema, ui, describedBy }: Props) {
       disabled={readOnly} />
   }
   if (ui["ui:options"]?.length || schema.type === "boolean") {
-    return <ChoiceField id={id} value={value} options={ui["ui:options"] ?? []} boolean={schema.type === "boolean"}
+    const kind = schema.type === "boolean" ? "boolean" : schema.type === "number" || schema.type === "integer" ? "number" : "string"
+    return <ChoiceField id={id} value={value} options={ui["ui:options"] ?? []} kind={kind}
       onChange={change} disabled={readOnly} describedBy={describedBy} />
   }
   if (widget === "date") {

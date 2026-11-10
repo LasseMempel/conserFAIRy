@@ -115,6 +115,12 @@ class TestValidator:
             ("/P91_has_unit", "warning", "value.option")]
 
 
+    def test_number_values_match_literal_options_numerically(self):  # WP-069 review: `sh:in ( 1.0 2 )` on a decimal field
+        fields = ProfileService.validate([field([EX + "grade"], "number", label={"en": "Grade"}, options=[{"value": "1.0"}, {"value": "2"}])], [])
+        validator = RecordValidator(fields["fields"])
+        assert codes(validator.check({"grade": 1})) == [] and codes(validator.check({"grade": 2})) == []
+        assert codes(validator.check({"grade": 3})) == [("/grade", "warning", "value.option")]
+
     @pytest.mark.parametrize("iri", IRIS["valid"])
     def test_good_iris_pass(self, iri):  # WP-070 (Q45)
         record = {"title": "t", "P43_has_dimension": [1], "P2_has_type": {"uri": iri, "label": {"en": "x"}},

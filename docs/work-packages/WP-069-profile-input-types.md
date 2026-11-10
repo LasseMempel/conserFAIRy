@@ -1,6 +1,6 @@
 # WP-069: Input types from the profile — date picker, yes/no, option lists (KuR `type` column)
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-024, WP-046   ·   Size: M
 
@@ -69,3 +69,19 @@ Widget editing in the profile editor (WP-022), units as concepts, conditional vi
 
 ## Human steps
 None (the implementer commits `fixtures/build/conceptsData.csv`).
+
+## Review
+2026-11-10, Claude Opus 5.5 (batch review WP-069/WP-070, diff `reviewed..HEAD`).
+- Scope, decisions D1–D7, acceptance criteria (seed counts, `Nein` exported as `false`, round trip, calendar + `1990er`), docs: ok.
+  New dependency `react-day-picker` named (D1). Option values validated (`SafeText`, IRIs for uri/concept); labels are text in React only.
+- **F1 (fixed)** `frontend/src/components/record-form/choice-field.tsx:40`, `backend/core/services/record_validation.py:79`: literal
+  options on number fields (allowed for imported shapes, D4: `sh:datatype xsd:integer ; sh:in ( 1 2 )`) were stored as the string `"2"`,
+  so the form refused to save (type error), and a number value never matched its string option (`value.option` warning). Fix: the
+  choice field stores numbers for number fields (`kind` prop instead of `boolean`); the validator compares numbers numerically. Tests:
+  `test_number_values_match_literal_options_numerically`, vitest "number options store numbers" (fixture field `Grade`); both fail on the old code.
+- Note (not fixed, fixture text only): `fixtures/build/kur-mapping.csv` row A8ABBA still describes the three replaced P183/P10 paths in
+  `pfad_wisski` and `anmerkung`; update when the seed is next regenerated (the `anmerkung` may flow into the seeds).
+- Note: the importer silently drops `sh:in` members whose kind does not fit the field (IRIs on a datatype field, literals on an IRI
+  field) instead of reporting them as unsupported; harmless for KuR, worth a line in the import report later.
+
+Verdict: **pass** (after F1).

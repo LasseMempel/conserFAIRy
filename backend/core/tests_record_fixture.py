@@ -34,6 +34,7 @@ fields = [
   f([step(EX+"unit")], "uri", "select", "Unit", 60, options=[{"value": "http://qudt.org/vocab/unit/M", "label": {"en": "metre", "de": "Meter"}},
                                                              {"value": "http://qudt.org/vocab/unit/CentiM"}]),
   f([step(EX+"stage")], "text", "select", "Stage", 65, options=[{"value": v} for v in ("one", "two", "three", "four", "five", "six")]),
+  f([step(EX+"grade")], "number", "number", "Grade", 67, datatype=XSD+"integer", options=[{"value": "1"}, {"value": "2"}]),
   f([step(EX+"site")], "uri", "text", "Site", 70),
   f([step(CRM+"P94_has_created", inv=True)], "text_or_uri", "text", "Creator", 80, "conditional"),
   f([step(EX+"type")], "concept", "picker", "Type", 90, repeat_at=0, bindings=[{"scheme": "https://example.org/voc/scheme", "roots": [], "select": "any", "allow_manual": True}]),

@@ -95,6 +95,13 @@ describe("RecordForm constructs", () => {
     expect(saved()).toMatchObject({ unit: "http://qudt.org/vocab/unit/M" })
   })
 
+  it("number options store numbers (WP-069 review)", () => {
+    show()
+    showLevel("Optional")
+    fireEvent.click(within(screen.getByRole("radiogroup", { name: "Grade" })).getByRole("radio", { name: "2" }))
+    expect(saved()).toMatchObject({ grade: 2 })
+  })
+
   it("more than five options: a select", async () => {
     show()
     showLevel("Optional")

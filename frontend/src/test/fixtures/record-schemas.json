@@ -39,6 +39,9 @@
     "type": "string",
     "maxLength": 10000
    },
+   "grade": {
+    "type": "integer"
+   },
    "site": {
     "type": "string",
     "format": "uri",
@@ -127,7 +130,7 @@
         "type": "string",
         "format": "uri",
         "maxLength": 2000,
-        "pattern": "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\s<>\"{}|\\\\^`\\u0000-\\u001f\\u007f]+$"
+        "pattern": "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\u0000-\\u0020\\u007f-\\u00a0<>\"{}|\\\\^`\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+(?![\\s\\S])"
        },
        "label": {
         "type": "object",
@@ -191,7 +194,7 @@
         "type": "string",
         "format": "uri",
         "maxLength": 2000,
-        "pattern": "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\s<>\"{}|\\\\^`\\u0000-\\u001f\\u007f]+$"
+        "pattern": "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\u0000-\\u0020\\u007f-\\u00a0<>\"{}|\\\\^`\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+(?![\\s\\S])"
        }
       }
      },
@@ -254,6 +257,9 @@
    "stage": {
     "type": "string",
     "maxLength": 10000
+   },
+   "grade": {
+    "type": "integer"
    },
    "site": {
     "type": "string",
@@ -349,7 +355,7 @@
         "type": "string",
         "format": "uri",
         "maxLength": 2000,
-        "pattern": "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\s<>\"{}|\\\\^`\\u0000-\\u001f\\u007f]+$"
+        "pattern": "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\u0000-\\u0020\\u007f-\\u00a0<>\"{}|\\\\^`\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+(?![\\s\\S])"
        },
        "label": {
         "type": "object",
@@ -413,7 +419,7 @@
         "type": "string",
         "format": "uri",
         "maxLength": 2000,
-        "pattern": "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\s<>\"{}|\\\\^`\\u0000-\\u001f\\u007f]+$"
+        "pattern": "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\u0000-\\u0020\\u007f-\\u00a0<>\"{}|\\\\^`\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+(?![\\s\\S])"
        }
       }
      },
@@ -462,6 +468,7 @@
    "P4_has_time-span",
    "unit",
    "stage",
+   "grade",
    "site",
    "^P94_has_created",
    "type",
@@ -578,6 +585,25 @@
     {
      "label": {},
      "value": "six"
+    }
+   ]
+  },
+  "grade": {
+   "ui:title": {
+    "en": "Grade",
+    "de": "Grade (de)"
+   },
+   "ui:widget": "number",
+   "ui:obligation": "optional",
+   "ui:group": "g1",
+   "ui:options": [
+    {
+     "label": {},
+     "value": "1"
+    },
+    {
+     "label": {},
+     "value": "2"
     }
    ]
   },

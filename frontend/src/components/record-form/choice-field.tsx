@@ -22,23 +22,24 @@ type Props = {
   onChange: (value: Json | undefined) => void
   disabled: boolean
   describedBy?: string
-  /** Yes/no fields store `true`/`false`; their options are made here. */
-  boolean?: boolean
+  /** The stored JSON type: yes/no fields store `true`/`false` (their options are made here), number fields numbers. */
+  kind?: "string" | "number" | "boolean"
 }
 
 /** A pick-one field: a radio group (with "not stated") or a select; yes/no is the same control with Ja / Nein / not stated. */
-export function ChoiceField({ id, value, options, onChange, disabled, describedBy, boolean = false }: Props) {
+export function ChoiceField({ id, value, options, onChange, disabled, describedBy, kind = "string" }: Props) {
   const { t, i18n } = useTranslation()
   const labelOf = (option: ChoiceOption) =>
     pickLang(option.label, i18n.language)?.text ?? (/^[a-z][a-z0-9+.-]*:/i.test(option.value) ? shortUri(option.value) : option.value)
-  const choices: { value: string; label: string }[] = boolean
+  const choices: { value: string; label: string }[] = kind === "boolean"
     ? [{ value: "true", label: t("recordForm.yes") }, { value: "false", label: t("recordForm.no") }]
-    : options.map((option) => ({ value: option.value, label: labelOf(option) }))
+    : options.map((option) => ({ value: kind === "number" ? String(Number(option.value)) : option.value, label: labelOf(option) }))
   const current = value === undefined || value === null ? undefined : String(value)
   const known = current === undefined || choices.some((c) => c.value === current)
   const all = known ? choices : [...choices, { value: current, label: shortUri(current) }]  // legacy value outside the list stays visible
   const change = (next: string | undefined) =>
-    onChange(next === undefined || next === NOT_STATED ? undefined : boolean ? next === "true" : next)
+    onChange(next === undefined || next === NOT_STATED ? undefined
+      : kind === "boolean" ? next === "true" : kind === "number" ? Number(next) : next)
 
   if (all.length <= RADIO_LIMIT) {
     return <ChoiceRadios id={id} value={current} choices={all} onChange={change} disabled={disabled} describedBy={describedBy} />
