@@ -52,6 +52,7 @@ and for records the class IRI of the profile's root or reference class (for exam
 - Keys are property local names without namespace (`prefLabel`, `broader`, `definition`, ...), as declared in the property registry (ADR-0016).
 - Language maps: `{"de": "…", "en": "…"}`; multi-valued: `{"de": ["…"]}`.
 - References: `{"ref": "<local_id>"}` (same project) or `{"uri": "<absolute URI>"}` (any other project or external).
+  Reference fields in records also accept a local or legacy identifier `{"identifier": "X878732"}` (no record or URI yet; an info issue, Q40).
 - Concept values in records: `{"uri": "…", "label": {"de": "…"}, "unverified": false}` for any source (ADR-0008), or free text `{"text": "…", "lang": "de"}` (ADR-0021).
 - Inline nested parts of a record: nested JSON objects inside the parent's `data`; they are not Resources. Record keys follow the profile's path
   steps: the local name of the step property, `^` before it for an inverse step, `@` + the local name of the class when sibling steps share

@@ -44,7 +44,8 @@ Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with nat
 | 021 | Read-only browsers: vocabulary table + lazy tree, concept scheme panel, ontology class tree + property list, element detail panel | cheap | 020, 018 |
 | 022 | Profile editor (field table: obligation, repeatable, order, group, widget, binding), release profile | strong | 017, 018, 020 |
 | 023 | `VocabularyPicker`: search, lazy tree, path, branch restriction, manual URI entry, free text | strong | 018, 019, 020 |
-| 024 | Documentation project: pin profile, record list (with issue badges) and generated form; save with warnings (ADR-0017) | strong | 012, 017, 019, 023 |
+| 046 | KuR seed with four obligation levels from the original metadata scheme (`fixtures/build/scheme.ttl`) | cheap | 016 |
+| 024 | Documentation project: pin profile, record list (with issue badges) and generated form with obligation filter, reference identifiers with suggestions, three-way merge on conflicts; save with warnings (ADR-0017) | strong | 012, 017, 019, 023, 046 |
 | 025 | Record export (Turtle/JSON-LD, CRM appellation rule), pyshacl report against the profile's shapes; download of releases | strong | 017, 024 |
 | 026 | MVP demo: scripted end-to-end run with the three seeds (`make demo`), install docs (incl. site admins via `createsuperuser`, Q4), e2e suite completed (3–5 flows, CI only) | cheap | 021, 022, 025 |
 | 029 | Documentation package: one upload (zip or TriG) with vocabularies, ontology and profile in one transaction; the seeds as quick-start package `seed_package` (Q35) | strong+review | 016 |
@@ -65,7 +66,7 @@ Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with nat
 | 039 | Vocabulary import in mode `reused` (re-mint notations, new scheme URI, `exactMatch`; conserFAIRy or own namespace) | strong+review | 014, 030 |
 | 040 | Concept scheme / project metadata editor (view + edit via the `ConceptScheme` model) and RDF header generation (ADR-0011) | cheap | 027, 036 |
 | 041 | Record CSV export and CSV template from profile | cheap | 025 |
-| 042 | Graph view of a record project (React Flow) | cheap | 024 |
+| 042 | Graph view of a record project (React Flow); writes `ResourceLink` rows for records (references, concepts) so where-used works | cheap | 024 |
 | 043 | Staged table import: invalid rows with cell errors, re-mint all | strong | 030, 032 |
 | 045 | Member management UI: list, add by ORCID iD, change role, remove (owner only; last-owner rule from the API) | cheap | 020 |
 | 044 | Structural (guide) concepts: stored flag, import option for `[label]` concepts, shown in the tree, never pickable (Q31) | strong | 018, 021 |
@@ -93,6 +94,8 @@ Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with nat
 | 066 | BACKLOG: SSSOM export, match suggestions | cheap | 039 |
 | 067 | BACKLOG: remote ontology source adapter (TS4NFDI / OLS) | strong | 015, 018 |
 | 068 | BACKLOG: `dcat:Dataset` export (after Q15) | cheap | 040 |
+| 047 | BACKLOG: RDF view and download for every resource kind and release (SKOS, OWL, SHACL, records) under one naming scheme, and a package export (vocabularies + ontology + profile + records, counterpart of WP-029); LOD export model (Q42) | strong | 025, 036 |
+| 048 | BACKLOG: entity records and PIDs for local IDs: referenced things (objects, interventions, samples, events) become records with their own page and a minted URI in the conserFAIRy namespace; `{identifier}` values can be promoted to such records (legacy ID kept as `crm:P1_is_identified_by`); public projects make them readable and resolvable (Q41) | strong+review | 024, 038 |
 
 ## Phase 6 — Hardening (to end 2027)
 Docs, accessibility, import tutorial, legal pages, performance with a large vocabulary, backup/restore drill, security review, Oxigraph read model.
