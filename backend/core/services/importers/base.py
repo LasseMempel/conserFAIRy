@@ -47,7 +47,7 @@ class ProjectImportService:
         result = self.map(RdfReader().read(content, filename), mode)
         result.report["mode"] = mode
         if Project.objects.filter(slug=slug).exists():
-            raise Conflict(f"Slug {slug!r} is already taken.")
+            raise Conflict(f"Slug {slug!r} is already taken.", field="slug")
         self.prepare(result)
         data = self._project_data(result, slug, mode, self._namespace(result, mode, namespace), visibility)
         try:
@@ -69,13 +69,13 @@ class ProjectImportService:
             return None
         namespace = given or (result.detected_namespace if mode == Project.Origin.CONTINUED else None)
         if namespace is None and mode == Project.Origin.CONTINUED:
-            raise Invalid("No namespace found.", ["Give the namespace for new elements (ends with '/' or '#')."])
+            raise Invalid("No namespace found.", ["Give the namespace for new elements (ends with '/' or '#')."], field="namespace")
         if namespace is None:
             return None
         try:
             return TypeAdapter(Namespace).validate_python(namespace)
         except ValidationError as exc:
-            raise Invalid("Invalid namespace.", [e["msg"] for e in exc.errors()]) from None
+            raise Invalid("Invalid namespace.", [e["msg"] for e in exc.errors()], field="namespace") from None
 
     def _project_data(self, result: MappedImport, slug: str, mode: str, namespace: str | None, visibility: str) -> dict:
         fields = ConceptSchemeService.project_fields(result.header)

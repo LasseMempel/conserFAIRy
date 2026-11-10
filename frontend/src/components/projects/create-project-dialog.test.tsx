@@ -46,12 +46,43 @@ describe("CreateProjectDialog", () => {
     expect(await screen.findByText("slug 'admin' is reserved")).toBeInTheDocument()
   })
 
-  it("shows other server errors as an alert", async () => {
-    vi.mocked(createProject).mockRejectedValue({ detail: "A project with this slug exists." })
+  it("shows a taken slug (409 with field) at the slug input, not as an alert", async () => {
+    vi.mocked(createProject).mockRejectedValue({ detail: "Slug 'taken' is already taken.", field: "slug" })
     open()
     fireEvent.change(screen.getByLabelText("Short name (slug)"), { target: { value: "taken" } })
     fireEvent.change(screen.getByLabelText("Title (English)"), { target: { value: "x" } })
     fireEvent.click(screen.getByRole("button", { name: "Create" }))
-    expect(await screen.findByRole("alert")).toHaveTextContent("A project with this slug exists.")
+    expect(await screen.findByText("Slug 'taken' is already taken.")).toBeInTheDocument()
+    expect(screen.getByLabelText("Short name (slug)")).toHaveAttribute("aria-invalid", "true")
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
+
+  it("shows other server errors as an alert", async () => {
+    vi.mocked(createProject).mockRejectedValue({ detail: "Something else failed." })
+    open()
+    fireEvent.change(screen.getByLabelText("Short name (slug)"), { target: { value: "other" } })
+    fireEvent.change(screen.getByLabelText("Title (English)"), { target: { value: "x" } })
+    fireEvent.click(screen.getByRole("button", { name: "Create" }))
+    expect(await screen.findByRole("alert")).toHaveTextContent("Something else failed.")
+  })
+
+  it("shows server field errors that have no input of their own (nested title language)", async () => {
+    vi.mocked(createProject).mockRejectedValue({
+      detail: [{ loc: ["body", "payload", "title", "de"], msg: "String should have at most 500 characters" }],
+    })
+    open()
+    fireEvent.change(screen.getByLabelText("Short name (slug)"), { target: { value: "long-title" } })
+    fireEvent.change(screen.getByLabelText("Title (German)"), { target: { value: "x" } })
+    fireEvent.click(screen.getByRole("button", { name: "Create" }))
+    expect(await screen.findByRole("alert")).toHaveTextContent("String should have at most 500 characters")
+  })
+
+  it("shows a generic alert for non-JSON errors", async () => {
+    vi.mocked(createProject).mockRejectedValue("<html>502 Bad Gateway</html>")
+    open()
+    fireEvent.change(screen.getByLabelText("Short name (slug)"), { target: { value: "gateway" } })
+    fireEvent.change(screen.getByLabelText("Title (English)"), { target: { value: "x" } })
+    fireEvent.click(screen.getByRole("button", { name: "Create" }))
+    expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong. Please try again.")
   })
 })

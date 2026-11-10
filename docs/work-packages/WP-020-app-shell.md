@@ -1,6 +1,6 @@
 # WP-020: App shell, project pages, imports and three-file setup
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-004, WP-010, WP-014, WP-015, WP-016   ·   Size: L
 
@@ -67,3 +67,35 @@ dry run first; wizard not transactional; `e2e_session` command (no HTTP route, `
 
 ## Human steps
 None (Playwright downloads Chromium during `make setup`).
+
+## Review
+2026-11-10 · Claude Opus 5.5 (batch WP-020; diff since `reviewed`, incl. WP-021/023; `docs/review-checklist.md`) · `make test` green,
+`make e2e` green locally (CI e2e job not checked from the review session).
+
+1. **Fixed** — `frontend/src/components/projects/create-project-dialog.tsx:79`: a server field error that has no input of its own was
+   dropped silently. `toProblem` keys fields by the last `loc` element, so a German title over 500 characters (`loc: [..., "title", "de"]`)
+   became field `de`, which no input shows, and the alert was hidden because `fields` was not empty: the user saw nothing.
+   `ImportFlow` had the same gap for fields other than slug/namespace (e.g. `visibility`): the alert showed only the generic text.
+   New `withoutFields` (`frontend/src/lib/api-errors.ts`) moves unshown field errors into the details; both forms use it.
+   Tests: `moves field errors a form does not show into the details`, `shows server field errors that have no input of their own`,
+   `shows validation errors of fields without an input in the alert` (fail on the old code), plus `shows a generic alert for non-JSON errors`.
+2. **Fixed** (Q39, decided by the human in the review session) — task 3 says 422/409 errors appear at the fields, but a taken slug answered
+   409 with a plain `detail`, so it was shown in the alert. `ServiceError` now takes an optional `field`
+   (`backend/core/services/errors.py`), the API adds it to the body (`core/api/__init__.py`), and `toProblem` puts the message at that
+   field. Set for taken/frozen slugs (`ProjectService`, importers) and namespace errors (`_namespace`, minted-URI conflict); conflicts
+   that are not about one input (released project delete) stay alerts. Tests: `test_duplicate_slug_returns_409` (body), import
+   `test_taken_slug`/`test_invalid_namespace` (field), `test_released_project_cannot_be_deleted` (no field), vitest Q39 cases in
+   `api-errors.test.ts`, `create-project-dialog.test.tsx`, `import-flow.test.tsx`.
+3. Note (no change) — `e2e_session`: management command only (no route), refuses when `IS_PRODUCTION`, and outside `DEBUG` without
+   `E2E=1`; all three cases tested. `global-setup.ts` passes arguments with `execFileSync` (no shell).
+4. Note (no change) — `ExternalLink`/`safeHttpUrl` parse with `URL` and allow only `http:`/`https:` (unit test with `javascript:`); the import
+   report uses the same check for URI-like values. No `dangerouslySetInnerHTML` or new `fetch(` in the diff.
+5. Note (no change) — CSRF: the generated clients add `X-CSRFToken` to every unsafe request, multipart imports included. A 413 from the
+   backend (`TooLarge`) shows its message; a 413 from a proxy (HTML body) shows the generic error, never the raw body.
+6. Note (no change) — `import_report` is in `ProjectDetailOut` only and is visible to anyone who can view the project; it holds counts,
+   URIs and locations from the imported file, which that viewer can read anyway.
+7. Note (no change) — scope: the unused npm package `cn` (a stray CLI, not the `cn()` helper) was removed from `package.json` without a
+   mention in the summary; harmless.
+
+Verdict: **pass** (findings 1 and 2 fixed in this review).
+

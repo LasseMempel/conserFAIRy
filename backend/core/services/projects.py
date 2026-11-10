@@ -50,7 +50,7 @@ class ProjectService:
             raise Conflict("The namespace and project URI cannot change after the first release.")
         minted = Resource.objects.filter(project=project, local_id__isnull=False).exclude(KEPT_URI)
         if "namespace" in changed and minted.exists():
-            raise Conflict("The namespace cannot change once the project has resources with minted URIs.")
+            raise Conflict("The namespace cannot change once the project has resources with minted URIs.", field="namespace")
 
     @transaction.atomic
     def create(self, data: dict) -> Project:
@@ -59,7 +59,7 @@ class ProjectService:
             with transaction.atomic():
                 project = Project.objects.create(**data)
         except IntegrityError as exc:
-            raise Conflict(f"Slug {data['slug']!r} is already taken.") from exc
+            raise Conflict(f"Slug {data['slug']!r} is already taken.", field="slug") from exc
         if getattr(self.user, "is_authenticated", False):  # seed commands create projects without an owner (Q4)
             Membership.objects.create(project=project, user=self.user, role=Role.OWNER)
         VocabularySourceService.ensure_internal(project)
@@ -74,16 +74,16 @@ class ProjectService:
         new_slug = changes.get("slug")
         if new_slug and new_slug != project.slug:
             if project.status == Project.Status.RELEASED:
-                raise Conflict("The slug cannot change after the first release.")
+                raise Conflict("The slug cannot change after the first release.", field="slug")
             if Project.objects.filter(slug=new_slug).exists():
-                raise Conflict(f"Slug {new_slug!r} is already taken.")
+                raise Conflict(f"Slug {new_slug!r} is already taken.", field="slug")
         for field, value in changes.items():
             setattr(project, field, value)
         try:
             with transaction.atomic():
                 project.save()
         except IntegrityError as exc:
-            raise Conflict(f"Slug {project.slug!r} is already taken.") from exc
+            raise Conflict(f"Slug {project.slug!r} is already taken.", field="slug") from exc
         return project
 
     @transaction.atomic

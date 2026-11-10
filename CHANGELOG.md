@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Review WP-020 (2026-11-10)
+- Create and import forms no longer drop server field errors that have no input (e.g. a too-long title language); they go to the alert.
+- Service errors may name the request `field` they belong to (Q39): a taken or frozen slug and namespace errors now appear at that input.
+
 ### WP-023: VocabularyPicker (2026-11-10)
 - `VocabularyPicker` for concept fields: debounced search over the bound sources (scheme and branch restriction, results grouped by
   source, keyboard selection), lazy browse tree starting at the binding roots, `select: "leaf"` rule, manual URI entry (resolved to a label

@@ -11,7 +11,7 @@ import { ImportReport } from "@/components/imports/import-report"
 import { INITIAL_ANSWERS, modeOf, namespaceOf, type ModeAnswers } from "@/components/imports/import-mode"
 import { ModeQuestions } from "@/components/imports/mode-questions"
 import { useImport, type ImportKind } from "@/hooks/use-import"
-import { toProblem } from "@/lib/api-errors"
+import { needsAlert, toProblem, withoutFields } from "@/lib/api-errors"
 import { isValidSlug, slugFromFileName } from "@/lib/slug"
 
 type Visibility = "private" | "public"
@@ -54,7 +54,7 @@ export function ImportFlow({ kind, onImported }: { kind: ImportKind; onImported:
   const [answers, setAnswers] = useState<ModeAnswers>(INITIAL_ANSWERS)
   const [checked, setChecked] = useState<ImportOut | null>(null)
   const mutation = useImport()
-  const problem = mutation.error ? toProblem(mutation.error) : null
+  const problem = mutation.error ? withoutFields(toProblem(mutation.error), ["slug", "namespace"]) : null
   const changed = () => {
     setChecked(null)
     mutation.reset()
@@ -89,7 +89,7 @@ export function ImportFlow({ kind, onImported }: { kind: ImportKind; onImported:
         choices={[{ value: "private", label: t("projects.private") }, { value: "public", label: t("projects.public") }]} />
       <ModeQuestions kind={kind} answers={answers} detected={detected} error={problem?.fields.namespace}
         onChange={(next) => { setAnswers(next); changed() }} />
-      {problem && <ProblemAlert problem={problem} />}
+      {problem && needsAlert(problem) && <ProblemAlert problem={problem} />}
       {checked && (
         <section className="grid gap-2 rounded-md border p-3" aria-label={t("imports.reportTitle")}>
           <h3 className="text-sm font-medium">{t("imports.reportTitle")}</h3>

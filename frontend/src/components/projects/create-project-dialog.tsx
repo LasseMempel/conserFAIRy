@@ -8,10 +8,11 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { KINDS, useCreateProject, type Kind } from "@/hooks/use-projects"
-import { toProblem } from "@/lib/api-errors"
+import { needsAlert, toProblem, withoutFields } from "@/lib/api-errors"
 import { isValidSlug } from "@/lib/slug"
 
 type Draft = { kind: Kind; slug: string; titleDe: string; titleEn: string; visibility: "private" | "public"; namespace: string }
+const FIELDS_AT_INPUTS = ["slug", "title", "namespace"]
 const EMPTY: Draft = { kind: "documentation", slug: "", titleDe: "", titleEn: "", visibility: "private", namespace: "" }
 
 function TextField({ id, label, value, error, hint, onChange }: {
@@ -40,7 +41,7 @@ export function CreateProjectDialog() {
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<Draft>(EMPTY)
   const mutation = useCreateProject()
-  const problem = mutation.error ? toProblem(mutation.error) : null
+  const problem = mutation.error ? withoutFields(toProblem(mutation.error), FIELDS_AT_INPUTS) : null
   const set = (patch: Partial<Draft>) => setDraft({ ...draft, ...patch })
   const slugError = problem?.fields.slug ?? (draft.slug && !isValidSlug(draft.slug) ? t("projects.slugInvalid") : undefined)
   const ready = isValidSlug(draft.slug) && Boolean(draft.titleDe.trim() || draft.titleEn.trim())
@@ -76,7 +77,7 @@ export function CreateProjectDialog() {
             choices={[{ value: "private", label: t("projects.private") }, { value: "public", label: t("projects.public") }]} />
           <TextField id="create-namespace" label={t("projects.ownNamespace")} value={draft.namespace} error={problem?.fields.namespace}
             hint={t("projects.ownNamespaceHint")} onChange={(namespace) => set({ namespace })} />
-          {problem && Object.keys(problem.fields).length === 0 && <ProblemAlert problem={problem} />}
+          {problem && needsAlert(problem) && <ProblemAlert problem={problem} />}
           <DialogFooter>
             <Button type="submit" disabled={!ready || mutation.isPending}>{t("projects.createSubmit")}</Button>
           </DialogFooter>

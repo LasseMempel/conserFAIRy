@@ -96,4 +96,19 @@ describe("ImportFlow", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong. Please try again.")
     expect(screen.queryByText(/<html>/)).toBeNull()
   })
+
+  it("shows validation errors of fields without an input in the alert", async () => {
+    vi.mocked(importVocabulary).mockRejectedValue({ detail: [{ loc: ["form", "visibility"], msg: "Input should be 'private' or 'public'" }] })
+    setup("vocabulary")
+    fireEvent.click(screen.getByRole("button", { name: "Check file" }))
+    expect(await screen.findByRole("alert")).toHaveTextContent("Input should be 'private' or 'public'")
+  })
+
+  it("shows a taken slug at the slug input (Q39)", async () => {
+    vi.mocked(importVocabulary).mockRejectedValue({ detail: "Slug 'voc' is already taken.", field: "slug" })
+    setup("vocabulary")
+    fireEvent.click(screen.getByRole("button", { name: "Check file" }))
+    expect(await screen.findByText("Slug 'voc' is already taken.")).toBeInTheDocument()
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
 })

@@ -224,8 +224,9 @@ class TestModes:
     @pytest.mark.parametrize("namespace", ["https://own.org/v", "https://www.w3id.org/conserfairy/x/"])
     def test_invalid_namespace(self, world, namespace):
         users, _ = world
-        with override_settings(BASE_URI="https://www.w3id.org/conserfairy/"), pytest.raises(Invalid):
+        with override_settings(BASE_URI="https://www.w3id.org/conserfairy/"), pytest.raises(Invalid) as error:
             self.run(users["other"], "continued", namespace=namespace)
+        assert error.value.field == "namespace"
 
     def test_dry_run_stores_nothing(self, world):
         users, _ = world
@@ -235,8 +236,9 @@ class TestModes:
 
     def test_taken_slug(self, world):
         users, _ = world
-        with pytest.raises(Conflict):
+        with pytest.raises(Conflict) as error:
             self.run(users["other"], "frozen", slug="public-vocab")
+        assert error.value.field == "slug"
 
 
 # --- API ------------------------------------------------------------------------------------------

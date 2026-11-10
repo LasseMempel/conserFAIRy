@@ -32,7 +32,7 @@ api.add_router("/sources", sources_router)
 
 @api.exception_handler(ServiceError)
 def service_error(request: HttpRequest, exc: ServiceError):
-    body = {"detail": exc.message, **({"errors": exc.errors} if exc.errors else {})}
+    body = {"detail": exc.message, **({"errors": exc.errors} if exc.errors else {}), **({"field": exc.field} if exc.field else {})}
     return api.create_response(request, body, status=exc.status)
 
 

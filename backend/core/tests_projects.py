@@ -144,12 +144,13 @@ class TestSlugs:
         response = call(client_for("other", users), "post", "/api/projects",
                         {"slug": "public-vocab", "kind": "vocabulary", "title": {"en": "x"}})
         assert response.status_code == 409
+        assert response.json() == {"detail": "Slug 'public-vocab' is already taken.", "field": "slug"}
 
     def test_slug_is_immutable_after_release(self, world):
         users, projects = world
         Project.objects.filter(pk=projects["private"].pk).update(status="released")
         response = call(client_for("owner", users), "patch", "/api/projects/private-vocab", {"slug": "renamed-vocab"})
-        assert response.status_code == 409
+        assert response.status_code == 409 and response.json()["field"] == "slug"
 
 
     def test_slug_taken_concurrently_returns_409(self, world):
@@ -157,7 +158,7 @@ class TestSlugs:
         with mock.patch("django.db.models.query.QuerySet.exists", return_value=False), \
                 mock.patch.object(Project, "save", side_effect=IntegrityError("duplicate key")):
             response = call(client_for("owner", users), "patch", "/api/projects/private-vocab", {"slug": "public-vocab"})
-        assert response.status_code == 409
+        assert response.status_code == 409 and response.json()["field"] == "slug"
 
 
     @pytest.mark.parametrize("languages", [["de\n"], ["en", "german"]])
@@ -187,7 +188,8 @@ class TestLicense:
 def test_released_project_cannot_be_deleted(world):
     users, projects = world
     Project.objects.filter(pk=projects["private"].pk).update(status="released")
-    assert call(client_for("owner", users), "delete", "/api/projects/private-vocab").status_code == 409
+    response = call(client_for("owner", users), "delete", "/api/projects/private-vocab")
+    assert response.status_code == 409 and "field" not in response.json()  # not about one input: shown as an alert
 
 
 def test_adding_unknown_orcid_returns_404(world):
