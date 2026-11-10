@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-021: read-only browsers for vocabularies and ontologies (2026-11-10)
+- `GET …/resources/tree?type=` serves concept, class and property hierarchies (registry hierarchy field, `rdfs:label` for OWL); nodes
+  carry `status`; ETag per type; types without a hierarchy → 422.
+- Vocabulary tabs: concepts as a paged table (notation, label, broader, definition, status; one display language) or a lazily rendered tree
+  with filter; concept scheme panel. Ontology tabs: class tree, property table (domain/range, deprecated and foreign badges).
+- Detail side panel for any element (`?item=`): URI, notation, path, all stored values by the property registry, children.
+
 ### WP-020: app shell, project pages, imports and three-file setup (2026-11-10)
 - Project list with kind filter, create dialog (all kinds, mode `new`), project page with tab routes (overview with import report,
   releases with JSON download) and owner-only delete; the placeholder dashboard, breadcrumb, search box and demo navigation are gone.

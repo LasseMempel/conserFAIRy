@@ -77,7 +77,8 @@ def test_tree_etag_changes_after_write(seeded):
     users, _ = seeded
     owner = client_for("owner", users)
     first = owner.get("/api/projects/private-vocab/resources/tree")
-    assert first.json() == [{"local_id": "AAAAAA", "label": "A", "parent": None}, {"local_id": "BBBBBB", "label": "B", "parent": "AAAAAA"}]
+    assert first.json() == [{"local_id": "AAAAAA", "label": "A", "parent": None, "status": "active"},
+                            {"local_id": "BBBBBB", "label": "B", "parent": "AAAAAA", "status": "active"}]
     etag = first.headers["ETag"]
     assert owner.get("/api/projects/private-vocab/resources/tree", HTTP_IF_NONE_MATCH=etag).status_code == 304
     call(owner, "put", "/api/projects/private-vocab/resources/item?local_id=BBBBBB", {"data": {"prefLabel": {"de": "B2"}}})

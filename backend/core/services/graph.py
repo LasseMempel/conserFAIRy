@@ -89,12 +89,14 @@ class GraphService:
         links = links.filter(target=resource) if resource is not None else links.filter(target_uri=uri)
         return Resource.objects.filter(pk__in=links.values("source_id")).exclude(pk=getattr(resource, "pk", None))
 
-    def project_tree(self, project: Project, type_iri: str) -> list[dict]:
-        """All nodes of one type in a single query: local_id, label map, parent local_id."""
+    def project_tree(self, project: Project, type_iri: str, label_field: str = "prefLabel") -> list[dict]:
+        """All nodes of one type in a single query: local_id, label map, parent local_id (None for roots and for parents
+        outside the project), status. A node with several parents in the project (multi-valued `subClassOf`) has one row per parent."""
         rows = (
             Resource.objects.filter(project=project, type=type_iri)
             .annotate(parent_link=FilteredRelation("links_out", condition=Q(links_out__property=self.property)))
-            .values_list("local_id", "data__prefLabel", "parent_link__target__local_id")
-            .order_by("local_id")
+            .values_list("local_id", f"data__{label_field}", "parent_link__target__local_id", "status")
+            .order_by("local_id", "parent_link__target__local_id")
+            .distinct()
         )
-        return [{"local_id": lid, "labels": labels or {}, "parent": par} for lid, labels, par in rows]
+        return [{"local_id": lid, "labels": labels or {}, "parent": par, "status": status} for lid, labels, par, status in rows]

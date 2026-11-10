@@ -205,7 +205,11 @@
     "tabs": "Project sections",
     "tab": {
       "overview": "Overview",
-      "releases": "Releases"
+      "releases": "Releases",
+      "concepts": "Concepts",
+      "scheme": "Concept scheme",
+      "classes": "Classes",
+      "properties": "Properties"
     },
     "delete": "Delete",
     "deleteTitle": "Delete project “{{slug}}”?",
@@ -249,5 +253,42 @@
     "nothingImported": "Nothing was imported.",
     "next": "Next",
     "skip": "Skip"
+  },
+  "resources": {
+    "deprecated": "deprecated",
+    "active": "active",
+    "foreign": "imported (read-only)",
+    "notation": "Notation",
+    "replacedBy": "Replaced by",
+    "path": "Path",
+    "children": "Children ({{count}})",
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "filterTree": "Filter the tree…",
+    "matches": "{{count}} matches",
+    "empty": "Nothing here yet.",
+    "displayLanguage": "Display language",
+    "searchLabels": "Search labels…",
+    "prefLabel": "Preferred label",
+    "broader": "Broader",
+    "definition": "Definition",
+    "status": "Status",
+    "range": "{{from}}–{{to}} of {{count}}",
+    "previous": "Previous",
+    "next": "Next",
+    "view": "View",
+    "views": {
+      "table": "Table",
+      "tree": "Tree"
+    },
+    "conceptTree": "Concept hierarchy",
+    "classTree": "Class hierarchy",
+    "topConcepts": "Top concepts",
+    "objectProperty": "Object property",
+    "datatypeProperty": "Datatype property",
+    "label": "Label",
+    "kind": "Kind",
+    "domain": "Domain",
+    "rangeColumn": "Range"
   }
 }

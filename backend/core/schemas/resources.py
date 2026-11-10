@@ -37,7 +37,8 @@ class ResourceOut(Schema):
 class TreeNode(Schema):
     local_id: str
     label: str | None
-    parent: str | None
+    parent: str | None = Field(description="Parent local_id; null for roots and for parents outside the project")
+    status: str
 
 
 class PropertyOut(Schema):

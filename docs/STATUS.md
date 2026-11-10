@@ -32,6 +32,7 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
   declare their hierarchy field (`broader`, `subClassOf`, `subPropertyOf`); `ResourceService` keeps each acyclic. `reused` projects: imported
   elements (full-URI local ids) are read-only, never deprecated, always removable. `GraphService.ancestors(…, external=True)` includes external URIs.
 - API (`core/api/__init__.py`, operation ids = view function names for the generated client): `GET /api/health`; `/api/registry/{type}`; `/api/projects/{slug}/resources` (list `?type&parent&q`, paginated; `/tree` with ETag;
+  `/tree?type=` for any type with a hierarchy (concepts, classes, properties; nodes carry `status`, one row per parent);
   `/item?local_id=` get/put/delete; `/item/deprecate` with `replaced_by` reference); `/{slug}/scheme`; `/api/projects` (list `?kind=`, create, detail, update, delete) and `/api/projects/{slug}/members[/{orcid}]`.
   Writes need a session + CSRF; private projects answer 404 to non-members.
 - Profiles: `Profile` model (one-to-one with a `profile` project: ontology release, root class, `fields`, `groups`, `derived_from`) and
@@ -61,11 +62,15 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
 - React 19, Vite 8, TypeScript 6, shadcn/ui, Tailwind v4, React Router 7, TanStack Query 5.
 - Routes (`App.tsx`): `/` project list (kind filter `?kind=`, create/import buttons for logged-in users), `/setup` three-file setup,
   `/p/:slug` project page (`layouts/ProjectLayout.tsx`: header with URI and owner-only delete, tab routes from
-  `components/project/project-tabs.ts`; tabs today: overview with import report, releases with JSON download), not-found page; auth callback/error.
+  `components/project/project-tabs.ts`: overview with import report, releases with JSON download; vocabularies also concepts (table | tree,
+  remembered per project, language switch) and concept scheme; ontologies also classes (tree) and properties (table)), not-found page; auth callback/error.
   Sidebar: all projects, projects by kind, setup, own projects.
 - Projects and imports: `hooks/use-projects.ts` (list, detail with 404 → `null`, create, delete), `hooks/use-import.ts`;
   `components/projects/` (table, badges, kind filter, create dialog), `components/imports/` (`ImportFlow`: file, slug, visibility, ADR-0020
   mode questions, dry run → report → import; `ImportDialog`; `ImportReport` for any report; `SetupWizard`, not transactional).
+- Browsers (WP-021): `components/resources/` (`ResourceTree` renders children on expand, filter keeps paths; `ResourceDetail` side panel,
+  selection in `?item=`; `ResourceFields`/`PropertyValue` render any stored value by the registry), `components/vocabulary/`, `components/ontology/`;
+  `hooks/use-resources.ts`, `lib/tree.ts`, `lib/resources.ts`. Read-only.
 - Shared: `components/values/` (`LangText` with marked fallback, `ExternalLink` http(s) only, `CopyButton`), `components/problem-alert.tsx` +
   `lib/api-errors.ts` (API error bodies → message, details, field errors), `components/choice-group.tsx`, `lib/roles.ts` (buttons only).
 - e2e: Playwright (Chromium) in `frontend/e2e/`, `make e2e` (starts the dev servers if needed), login via `manage.py e2e_session`

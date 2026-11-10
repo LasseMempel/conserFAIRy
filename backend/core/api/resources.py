@@ -15,8 +15,8 @@ from core.schemas.resources import (
     ResourceUpdate,
     TreeNode,
 )
-from core.schemas.skos import BROADER, CONCEPT
-from core.services.errors import NotFound
+from core.schemas.skos import BROADER
+from core.services.errors import Invalid, NotFound
 from core.services.graph import GraphService
 from core.services.identifiers import UriBuilder
 from core.services.projects import ProjectService
@@ -25,6 +25,7 @@ from core.services.resources import ResourceService
 session = SessionAuth()
 router = Router(tags=["resources"])
 registry_router = Router(tags=["registry"])
+CONCEPT_CURIE = "skos:Concept"
 
 
 def _project(request: HttpRequest, slug: str, write: bool = False):
@@ -64,14 +65,31 @@ def list_resources(request: HttpRequest, slug: str, type: str | None = None, par
     return [_out(r) for r in resources]
 
 
+def _hierarchy(type_curie: str) -> tuple[str, str, str]:
+    """(type IRI, hierarchy property IRI, label field) of a type with a hierarchy; 422 otherwise."""
+    try:
+        prop = registry.hierarchy_property(type_curie)
+    except KeyError:
+        prop = None
+    if prop is None:
+        raise Invalid(f"No hierarchy for type {type_curie!r}.", ["Use skos:Concept, owl:Class, owl:ObjectProperty or owl:DatatypeProperty."])
+    type_iri = expand(type_curie)
+    return type_iri, expand(prop.iri), registry.label_property(type_iri)
+
+
 @router.get("/{slug}/resources/tree", response={200: list[TreeNode], 304: None}, auth=None)
-def resource_tree(request: HttpRequest, slug: str, lang: str = Query("de", pattern=LANG_TAG.pattern)):
+def resource_tree(request: HttpRequest, slug: str, lang: str = Query("de", pattern=LANG_TAG.pattern),
+                  type: str = Query(CONCEPT_CURIE, max_length=200)):
+    """All resources of a type with a hierarchy (`broader`, `subClassOf`, `subPropertyOf`) as flat nodes with their parent.
+    A node with several parents inside the project appears once per parent."""
     project = _project(request, slug)
-    etag = f'"{project.slug}-{project.revision}-{lang}"'
+    type_iri, hierarchy, label_field = _hierarchy(type)
+    etag = f'"{project.slug}-{project.revision}-{lang}-{compact(type_iri)}"'
     if request.headers.get("If-None-Match") == etag:
         return Status(304, None)
-    nodes = GraphService(BROADER).project_tree(project, CONCEPT)
-    body = [{"local_id": n["local_id"], "label": _label(n["labels"], lang), "parent": n["parent"]} for n in nodes]
+    nodes = GraphService(hierarchy).project_tree(project, type_iri, label_field)
+    body = [{"local_id": n["local_id"], "label": _label(n["labels"], lang), "parent": n["parent"], "status": n["status"]}
+            for n in nodes]
     # Serialized directly: validating 50 000 rows against TreeNode would double the response time (spike WP-011).
     return JsonResponse(body, safe=False, headers={"ETag": etag})
 

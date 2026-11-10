@@ -205,7 +205,11 @@
     "tabs": "Projektbereiche",
     "tab": {
       "overview": "Übersicht",
-      "releases": "Versionen"
+      "releases": "Versionen",
+      "concepts": "Konzepte",
+      "scheme": "Konzeptschema",
+      "classes": "Klassen",
+      "properties": "Eigenschaften"
     },
     "delete": "Löschen",
     "deleteTitle": "Projekt „{{slug}}“ löschen?",
@@ -249,5 +253,42 @@
     "nothingImported": "Es wurde nichts importiert.",
     "next": "Weiter",
     "skip": "Überspringen"
+  },
+  "resources": {
+    "deprecated": "veraltet",
+    "active": "aktiv",
+    "foreign": "importiert (nur lesen)",
+    "notation": "Notation",
+    "replacedBy": "Ersetzt durch",
+    "path": "Pfad",
+    "children": "Untergeordnet ({{count}})",
+    "collapse": "Zuklappen",
+    "expand": "Aufklappen",
+    "filterTree": "Baum filtern…",
+    "matches": "{{count}} Treffer",
+    "empty": "Noch nichts vorhanden.",
+    "displayLanguage": "Anzeigesprache",
+    "searchLabels": "Bezeichnungen durchsuchen…",
+    "prefLabel": "Vorzugsbezeichnung",
+    "broader": "Übergeordnet",
+    "definition": "Definition",
+    "status": "Status",
+    "range": "{{from}}–{{to}} von {{count}}",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "view": "Ansicht",
+    "views": {
+      "table": "Tabelle",
+      "tree": "Baum"
+    },
+    "conceptTree": "Konzepthierarchie",
+    "classTree": "Klassenhierarchie",
+    "topConcepts": "Oberste Konzepte",
+    "objectProperty": "Objekteigenschaft",
+    "datatypeProperty": "Datentyp-Eigenschaft",
+    "label": "Bezeichnung",
+    "kind": "Art",
+    "domain": "Domäne",
+    "rangeColumn": "Wertebereich"
   }
 }

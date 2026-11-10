@@ -856,6 +856,17 @@
               "type": "string"
             },
             "required": false
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "schema": {
+              "default": "skos:Concept",
+              "maxLength": 200,
+              "title": "Type",
+              "type": "string"
+            },
+            "required": false
           }
         ],
         "responses": {
@@ -877,6 +888,7 @@
             "description": "Not Modified"
           }
         },
+        "description": "All resources of a type with a hierarchy (`broader`, `subClassOf`, `subPropertyOf`) as flat nodes with their parent.\nA node with several parents inside the project appears once per parent.",
         "tags": [
           "resources"
         ]
@@ -2876,13 +2888,19 @@
                 "type": "null"
               }
             ],
+            "description": "Parent local_id; null for roots and for parents outside the project",
             "title": "Parent"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
           }
         },
         "required": [
           "local_id",
           "label",
-          "parent"
+          "parent",
+          "status"
         ],
         "title": "TreeNode",
         "type": "object"

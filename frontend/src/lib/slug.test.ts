@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { isValidSlug, slugFromFileName } from "@/lib/slug"
-import { safeHttpUrl } from "@/lib/urls"
+import { safeHttpUrl, shortUri } from "@/lib/urls"
 
 describe("slugs", () => {
   it("checks the backend format", () => {
@@ -22,5 +22,13 @@ describe("safeHttpUrl", () => {
     expect(safeHttpUrl("javascript:alert(1)")).toBeNull()
     expect(safeHttpUrl("data:text/html,x")).toBeNull()
     expect(safeHttpUrl("not a url")).toBeNull()
+  })
+})
+
+describe("shortUri", () => {
+  it("keeps the local part", () => {
+    expect(shortUri("http://www.cidoc-crm.org/cidoc-crm/E22_Human-Made_Object")).toBe("E22_Human-Made_Object")
+    expect(shortUri("http://www.w3.org/2000/01/rdf-schema#Literal")).toBe("Literal")
+    expect(shortUri("https://example.org/terms/")).toBe("terms")
   })
 })

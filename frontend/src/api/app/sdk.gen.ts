@@ -418,6 +418,9 @@ export const createResource = <ThrowOnError extends boolean = false>(
 
 /**
  * Resource Tree
+ *
+ * All resources of a type with a hierarchy (`broader`, `subClassOf`, `subPropertyOf`) as flat nodes with their parent.
+ * A node with several parents inside the project appears once per parent.
  */
 export const resourceTree = <ThrowOnError extends boolean = false>(
   options: Options<ResourceTreeData, ThrowOnError>

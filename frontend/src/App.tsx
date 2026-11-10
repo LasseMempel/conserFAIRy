@@ -6,9 +6,13 @@ import { ProjectLayout } from "@/layouts/ProjectLayout"
 import { AuthErrorPage } from "@/pages/auth-error"
 import { AuthCallbackPage } from "@/pages/auth-callback"
 import { NotFoundPage } from "@/pages/NotFoundPage"
+import { ProjectClassesPage } from "@/pages/ProjectClassesPage"
+import { ProjectConceptsPage } from "@/pages/ProjectConceptsPage"
 import { ProjectListPage } from "@/pages/ProjectListPage"
 import { ProjectOverviewPage } from "@/pages/ProjectOverviewPage"
+import { ProjectPropertiesPage } from "@/pages/ProjectPropertiesPage"
 import { ProjectReleasesPage } from "@/pages/ProjectReleasesPage"
+import { ProjectSchemePage } from "@/pages/ProjectSchemePage"
 import { SetupPage } from "@/pages/SetupPage"
 
 export function App() {
@@ -25,6 +29,10 @@ export function App() {
           <Route path="/setup" element={<SetupPage />} />
           <Route path="/p/:slug" element={<ProjectLayout />}>
             <Route index element={<ProjectOverviewPage />} />
+            <Route path="concepts" element={<ProjectConceptsPage />} />
+            <Route path="scheme" element={<ProjectSchemePage />} />
+            <Route path="classes" element={<ProjectClassesPage />} />
+            <Route path="properties" element={<ProjectPropertiesPage />} />
             <Route path="releases" element={<ProjectReleasesPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>

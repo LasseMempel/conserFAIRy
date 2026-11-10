@@ -1,6 +1,6 @@
 # WP-021: Read-only browsers for vocabularies and ontologies
 
-Status: ready
+Status: done
 
 Tier: cheap   ·   Depends on: WP-020, WP-018   ·   Size: M
 

@@ -1,0 +1,71 @@
+import { useTranslation } from "react-i18next"
+import type { ProjectOut, ResourceOut } from "@/api/app/types.gen"
+import { ProblemAlert } from "@/components/problem-alert"
+import { Badge } from "@/components/ui/badge"
+import { Spinner } from "@/components/ui/spinner"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { PropertyValue, type RefHandler } from "@/components/resources/property-value"
+import { ResourceDetail } from "@/components/resources/resource-detail"
+import { LangText } from "@/components/values/lang-text"
+import { CLASS, DATATYPE_PROPERTY, OBJECT_PROPERTY, useMergedTree, useResourcePage } from "@/hooks/use-resources"
+import { useSelectedItem } from "@/hooks/use-selected-item"
+import { toProblem } from "@/lib/api-errors"
+import { isForeign } from "@/lib/resources"
+import { labelOf } from "@/lib/tree"
+
+/** Ontologies have a few hundred properties at most; one page per kind. */
+const LIMIT = 1000
+const TYPES = [OBJECT_PROPERTY, DATATYPE_PROPERTY, CLASS]
+
+function Row({ project, property, refs }: { project: ProjectOut; property: ResourceOut; refs: RefHandler }) {
+  const { t } = useTranslation()
+  const id = property.local_id ?? ""
+  return (
+    <TableRow>
+      <TableCell>
+        <button type="button" className="text-left underline-offset-2 hover:underline" onClick={() => refs.open(id)}>
+          <LangText value={property.data.label as Record<string, string> | undefined} />
+        </button>
+      </TableCell>
+      <TableCell>{property.type === OBJECT_PROPERTY ? t("resources.objectProperty") : t("resources.datatypeProperty")}</TableCell>
+      <TableCell><PropertyValue value={property.data.domain} refs={refs} compact /></TableCell>
+      <TableCell><PropertyValue value={property.data.range} refs={refs} compact /></TableCell>
+      <TableCell className="flex flex-wrap gap-1">
+        {property.status === "deprecated" && <Badge variant="destructive">{t("resources.deprecated")}</Badge>}
+        {isForeign(project, property.local_id) && <Badge variant="secondary">{t("resources.foreign")}</Badge>}
+      </TableCell>
+    </TableRow>
+  )
+}
+
+/** Object and datatype properties with domain and range (labels for classes of the project, safe links otherwise). */
+export function PropertyTable({ project }: { project: ProjectOut }) {
+  const { t, i18n } = useTranslation()
+  const [selected, select] = useSelectedItem()
+  const objects = useResourcePage(project.slug, { type: OBJECT_PROPERTY, limit: LIMIT, offset: 0 })
+  const datatypes = useResourcePage(project.slug, { type: DATATYPE_PROPERTY, limit: LIMIT, offset: 0 })
+  const tree = useMergedTree(project.slug, TYPES, i18n.language.split("-")[0])
+  const refs: RefHandler = { label: (id) => (tree.data?.nodes.has(id) ? labelOf(tree.data, id) : null), open: select }
+  const error = objects.error ?? datatypes.error
+  const rows = [...(objects.data?.items ?? []), ...(datatypes.data?.items ?? [])]
+  return (
+    <div className="grid gap-3">
+      {(objects.isLoading || datatypes.isLoading) && <Spinner aria-label={t("common.loading")} />}
+      {error && <ProblemAlert problem={toProblem(error)} />}
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t("resources.label")}</TableHead>
+            <TableHead>{t("resources.kind")}</TableHead>
+            <TableHead>{t("resources.domain")}</TableHead>
+            <TableHead>{t("resources.rangeColumn")}</TableHead>
+            <TableHead><span className="sr-only">{t("resources.status")}</span></TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>{rows.map((property) => <Row key={property.local_id} project={project} property={property} refs={refs} />)}</TableBody>
+      </Table>
+      {objects.data && datatypes.data && rows.length === 0 && <p className="text-sm text-muted-foreground">{t("resources.empty")}</p>}
+      <ResourceDetail project={project} tree={tree.data} localId={selected} onSelect={select} />
+    </div>
+  )
+}

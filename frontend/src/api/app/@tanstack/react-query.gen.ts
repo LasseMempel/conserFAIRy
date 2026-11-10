@@ -660,6 +660,9 @@ export const resourceTreeQueryKey = (options: Options<ResourceTreeData>) =>
 
 /**
  * Resource Tree
+ *
+ * All resources of a type with a hierarchy (`broader`, `subClassOf`, `subPropertyOf`) as flat nodes with their parent.
+ * A node with several parents inside the project appears once per parent.
  */
 export const resourceTreeOptions = (options: Options<ResourceTreeData>) =>
   queryOptions<

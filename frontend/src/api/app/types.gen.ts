@@ -535,8 +535,14 @@ export type TreeNode = {
   label: string | null
   /**
    * Parent
+   *
+   * Parent local_id; null for roots and for parents outside the project
    */
   parent: string | null
+  /**
+   * Status
+   */
+  status: string
 }
 
 /**
@@ -1327,6 +1333,10 @@ export type ResourceTreeData = {
      * Lang
      */
     lang?: string
+    /**
+     * Type
+     */
+    type?: string
   }
   url: "/api/projects/{slug}/resources/tree"
 }

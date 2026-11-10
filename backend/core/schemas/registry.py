@@ -100,6 +100,11 @@ class PropertyRegistry:
         name = self._hierarchy.get(expand(type_iri))
         return next((p for p in self.properties(type_iri) if p.name == name), None) if name else None
 
+    def label_property(self, type_iri: str) -> str:
+        """The display label field of a type: `prefLabel` (SKOS) or `label` (RDFS/OWL)."""
+        fields = self.model_for(type_iri).model_fields
+        return next(name for name in ("prefLabel", "label") if name in fields)
+
     def ref_properties(self, type_iri: str) -> list[PropertyInfo]:
         return [p for p in self.properties(type_iri) if p.kind == "ref" and not p.derived]
 

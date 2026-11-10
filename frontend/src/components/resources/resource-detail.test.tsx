@@ -1,0 +1,68 @@
+import { fireEvent, screen } from "@testing-library/react"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { getResource, registryProperties } from "@/api/app/sdk.gen"
+import { ResourceDetail } from "@/components/resources/resource-detail"
+import { buildTree } from "@/lib/tree"
+import { projectFixture } from "@/test/fixtures"
+import { renderWithProviders } from "@/test/render"
+
+vi.mock("@/api/app/sdk.gen", () => ({ getResource: vi.fn(), registryProperties: vi.fn() }))
+
+const TREE = buildTree([
+  { local_id: "R", label: "Werkstoffe", parent: null, status: "active" },
+  { local_id: "M", label: "Metall", parent: "R", status: "active" },
+  { local_id: "E", label: "Eisen", parent: "M", status: "active" },
+])
+const PROPERTIES = [
+  { name: "prefLabel", iri: "skos:prefLabel", group: "skos", kind: "literal", lang: true, multi: false, visible: true, derived: false, csv_header: "prefLabel" },
+  { name: "broader", iri: "skos:broader", group: "skos", kind: "ref", lang: false, multi: false, visible: true, derived: false, csv_header: "broader" },
+  { name: "exactMatch", iri: "skos:exactMatch", group: "skos", kind: "ref", lang: false, multi: true, visible: true, derived: false, csv_header: "exactMatch" },
+]
+
+beforeEach(() => {
+  vi.mocked(registryProperties).mockResolvedValue({ data: PROPERTIES } as never)
+  vi.mocked(getResource).mockResolvedValue({
+    data: {
+      local_id: "M", uri: "https://example.org/voc/M", type: "skos:Concept", status: "deprecated", replaced_by: { uri: "https://example.org/other" },
+      data: {
+        prefLabel: { de: "Metall", en: "Metal" }, broader: { ref: "R" },
+        exactMatch: [{ uri: "https://vocab.getty.edu/aat/300010900" }, { uri: "javascript:alert(1)" }], legacyNote: "kept",
+      },
+      created_at: "", updated_at: "",
+    },
+  } as never)
+})
+
+describe("ResourceDetail", () => {
+  it("shows values, refs, links, unknown keys, path and children", async () => {
+    const onSelect = vi.fn()
+    renderWithProviders(<ResourceDetail project={projectFixture({ kind: "vocabulary" })} tree={TREE} localId="M" onSelect={onSelect} />)
+    expect(await screen.findByText("Metal")).toBeInTheDocument()
+    expect(screen.getByText("https://example.org/voc/M")).toBeInTheDocument()
+    expect(screen.getByText("deprecated")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: /example\.org\/other/ })).toBeInTheDocument()
+    expect(await screen.findByRole("link", { name: /getty/ })).toHaveAttribute("rel", "noopener noreferrer")
+    expect(screen.getByText("javascript:alert(1)").closest("a")).toBeNull()
+    expect(await screen.findByText("legacyNote")).toBeInTheDocument()
+    expect(screen.getByText("Children (1)")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "Eisen" }))
+    expect(onSelect).toHaveBeenCalledWith("E")
+    fireEvent.click(screen.getAllByRole("button", { name: "Werkstoffe" })[0])
+    expect(onSelect).toHaveBeenCalledWith("R")
+  })
+
+  it("marks foreign elements of reused ontologies", async () => {
+    vi.mocked(getResource).mockResolvedValue({
+      data: { local_id: "http://www.cidoc-crm.org/cidoc-crm/E22", uri: "http://www.cidoc-crm.org/cidoc-crm/E22", type: "owl:Class",
+        status: "active", replaced_by: null, data: { label: { en: "Human-Made Object" } }, created_at: "", updated_at: "" },
+    } as never)
+    renderWithProviders(<ResourceDetail project={projectFixture({ origin: "reused" })} localId="http://www.cidoc-crm.org/cidoc-crm/E22" onSelect={vi.fn()} />)
+    expect(await screen.findByText("imported (read-only)")).toBeInTheDocument()
+  })
+
+  it("is closed without a selection", () => {
+    renderWithProviders(<ResourceDetail project={projectFixture()} localId={null} onSelect={vi.fn()} />)
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(getResource).not.toHaveBeenCalled()
+  })
+})
