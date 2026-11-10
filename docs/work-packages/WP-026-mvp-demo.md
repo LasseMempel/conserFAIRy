@@ -2,7 +2,7 @@
 
 Status: draft
 
-Tier: cheap   ·   Depends on: WP-021, WP-022, WP-025, WP-071   ·   Size: M (one commit series)
+Tier: strong   ·   Depends on: WP-021, WP-022, WP-025, WP-071   ·   Size: L (one commit series)
 
 ## Goal
 Anyone can install conserFAIRy locally (dev or Docker stack), load the three seeds with one command and run the MVP chain
@@ -21,8 +21,14 @@ the chain in 4–5 flows (CI only).
 - e2e has 3 flows (setup wizard, document a record, adapt the form and document with it).
 
 ## Tasks
-1. `make demo`: loads the three seeds (idempotent, public, no owner; slugs per F3) into the dev database; `make demo STACK=1` does the
-   same inside the running Docker stack (seeds per F2). Prints what was loaded and the URL to open.
+1. `make demo`: loads the three seeds (idempotent, public, no owner; slugs per F3) and the example documentation project (§ Example)
+   into the dev database; `make demo STACK=1` does the same inside the running Docker stack (seeds per F2). Prints what was loaded and
+   the URL to open.
+1a. Example data: `fixtures/examples/` (invented, marked as such; `fixtures/seeds/` stays real data only) with the record data as JSON in
+   the KuR form's record structure; `manage.py seed_example` creates the public documentation project `kur-example` pinned to
+   `kur-form` 0.3 and its records through `RecordService` (validation as in the app; structure errors fail the command). Concept values
+   use real terms of the seeded thesaurus where the field is bound to it (damage, treatment, used material, previous storage), Getty AAT
+   web addresses for object type and material, own wording only where it shows that feature.
 2. `docs/demo.md`: the demo script, step by step with what to say and what to click (sign in → new documentation project with the
    recommended form → fill a record with a term from the thesaurus → completeness check → download as linked data → publish a version;
    optional expert detour: form designer, vocabulary browser, technical details). Each step names its expected result.
@@ -38,26 +44,55 @@ the chain in 4–5 flows (CI only).
 - `make up && make demo STACK=1` does the same on the Docker stack.
 - `make e2e` passes with 4–5 flows; `make test` passes.
 
+## Example (F1): an object biography in archaeological conservation
+Invented but realistic; every name, number and site is fictional and the project says so ("Example — invented data"). Record content in
+English (F5, G1); conservator "Erika Beispiel" as in `fixtures/build/beispiel-datensatz.ttl`.
+
+**Record 1 — Early medieval disc brooch with garnet inlays** (full biography; fills every section of the KuR form):
+- *Object:* gilded copper-alloy disc brooch with garnet cloisonné, iron pin, Ø 34 mm; inventory number `EX-2026-0112`, find number
+  `Fd. 112-7` (alternative number); dating "late 6th century AD"; origin "Example site 'Am Kirchberg', grave 112 (female burial)";
+  received 2026-02-03 as a soil block from the excavation; current location "Conservation lab, climate cabinet 2".
+- *Condition assessment 1 (receipt, 2026-02-04):* soil encrustation, active corrosion with bronze disease (thesaurus), pin broken in two,
+  two garnet plates loose; mineralised textile on the reverse; previous storage "excavation, wet soil" (thesaurus); physical condition
+  fragile, completeness ~95 %.
+- *Examination 1 (2026-02-10):* X-radiography (thesaurus) — cell structure under the garnets, pin repaired in antiquity.
+  *Examination 2 (2026-02-18):* X-ray fluorescence analysis (thesaurus) — copper-tin-zinc alloy, fire gilding (mercury detected).
+- *Sampling (2026-02-18):* fibre sample `EX-2026-0112-P1` from the textile on the reverse, scalpel removal, for fibre identification
+  (result: flax, tabby weave).
+- *Conservation concept:* objective "stabilise the corrosion, expose the gilded front, keep the textile remains on the reverse".
+  *Intervention (2026-03-02 – 2026-03-20):* mechanical cleaning under the stereo microscope with scalpel (thesaurus tool), corrosion
+  inhibition with benzotriazole, consolidation and bonding of the pin with Paraloid B72 3 % in acetone (thesaurus material, with
+  concentration), re-fixing of the garnet plates; time required 38 h.
+- *Condition assessment 2 (after treatment, 2026-03-21):* stable, no active corrosion.
+- *Risk potential:* treated with benzotriazole — wear nitrile gloves.
+- *Preventive conservation:* relative humidity below 35 %, 18–20 °C, max. 50 lx; transport lying on a fitted support; monitoring
+  2026-06-15: climate values checked, no biological infestation, result "within target values".
+- *Administrative:* record `EX-2026-0112-D1`, created 2026-03-21 by Erika Beispiel, language English, licence CC BY 4.0, version 1.
+
+**Record 2 — Glass bead necklace from the same grave** (short record: mandatory fields only, refers to record 1 as related object), so
+the demo shows a list with different completeness, hints and the completeness check.
+
 ## Tests required
-The e2e flows of F4; a backend test that the demo seeding is idempotent (runs the seed commands twice).
+The e2e flows of F4; a backend test that the demo seeding is idempotent (runs the seed commands twice) and that both example records
+validate without structure errors against `kur-form` 0.3.
 
 ## Out of scope
 Production hosting and production ORCID (Q3), legal pages (Q6), new features, a tutorial in the app (backlog).
 
-## Decisions needed (recommendations first)
-- **F1 What `make demo` loads:** the three seeds only; the demo script shows creating the documentation project and a record live.
-  *Recommended* — no invented records in the database. Alternative: also an example documentation project with one filled record,
-  clearly marked "Example".
-- **F2 Seeds in the Docker stack:** mount `fixtures/seeds/` read-only into the backend container (`docker-compose.yml`). *Recommended.*
-  Alternative: build the backend image from the repository root and copy the seeds in (bigger image, changed build context).
-- **F3 Seed short names:** `conservation-thesaurus`, `kur-data-model`, `kur-form`. *Recommended.* They only appear in the technical
-  details; the seeds keep their original web addresses.
+## Decisions
+**Answered (human, 2026-11-10):** F1 the seeds **and** a filled example (§ Example); F3 as proposed; F4 both flows; F5 English docs (the
+app stays international, German for the national community); F6 yes. Open: F2 (explained to the human), G1.
+- **F2 Seeds in the Docker stack:** the backend container is built from `backend/` only and cannot see `fixtures/`; mount `fixtures/`
+  read-only into it (one line in `docker-compose.yml`, image unchanged). *Recommended.* Alternative: build the image from the repository
+  root and copy the files in.
+- **F3 Seed short names:** `conservation-thesaurus`, `kur-data-model`, `kur-form` (example project: `kur-example`).
 - **F4 Extra e2e flows (to 5):** (4) record with a term picked from the thesaurus, completeness check and linked-data download;
-  (5) a viewer sees a documentation project read-only (second ORCID test user via `e2e_session`). *Recommended.*
-- **F5 Language of the docs:** English (AGENTS.md), with the German UI strings named where the demo shows the German interface.
-  *Recommended.*
+  (5) a viewer sees a documentation project read-only (second ORCID test user via `e2e_session`).
+- **F5 Language of the docs:** English, naming the German UI strings where the demo uses the German interface.
 - **F6 The final review:** after WP-026, one review session over everything since the git tag `reviewed` (WP-028, WP-071 with its
-  follow-up, WP-026) with `docs/review-checklist.md`, plus `/security-review` on the same diff; then move the tag. *Recommended.*
+  follow-up, WP-026) with `docs/review-checklist.md`, plus `/security-review` on the same diff; then move the tag.
+- **G1 Language of the example records:** English (international demo; the thesaurus terms show their German labels where they have no
+  English one). *Recommended.* Alternative: German, matching the KuR community.
 
 ## Human steps
 Decide F1–F6; an ORCID sandbox client for the demo machine (or reuse the dev one).
