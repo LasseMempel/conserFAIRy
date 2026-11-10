@@ -1,0 +1,41 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { importOntology, importProfile, importVocabulary } from "@/api/app/sdk.gen"
+import type { ImportOut } from "@/api/app/types.gen"
+import { invalidateProjects } from "@/hooks/use-projects"
+
+export type ImportKind = "vocabulary" | "ontology" | "profile"
+export type ImportMode = "frozen" | "continued" | "reused"
+
+export type ImportRequest = {
+  kind: ImportKind
+  file: File
+  slug: string
+  visibility: "private" | "public"
+  mode: ImportMode
+  namespace?: string
+  dryRun: boolean
+}
+
+async function send(request: ImportRequest): Promise<ImportOut> {
+  const common = { file: request.file, slug: request.slug, visibility: request.visibility, dry_run: request.dryRun }
+  const namespace = request.namespace?.trim() || undefined
+  if (request.kind === "ontology") {
+    return (await importOntology({ body: { ...common, mode: request.mode, namespace }, throwOnError: true })).data
+  }
+  if (request.mode === "reused") throw new Error(`mode reused is not offered for ${request.kind}`)
+  if (request.kind === "vocabulary") {
+    return (await importVocabulary({ body: { ...common, mode: request.mode, namespace }, throwOnError: true })).data
+  }
+  return (await importProfile({ body: { ...common, mode: request.mode }, throwOnError: true })).data
+}
+
+/** File import (WP-014/015/016): a dry run returns the report only; a real import creates the project (ADR-0020). */
+export function useImport() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: send,
+    onSuccess: (result) => {
+      if (result.project) return invalidateProjects(queryClient)
+    },
+  })
+}

@@ -37,8 +37,8 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/components/*.tsx', 'src/pages/**/*.tsx', 'src/layouts/**/*.tsx', 'src/App.tsx'],
-    ignores: ['**/*.test.tsx'],
+    files: ['src/components/**/*.tsx', 'src/pages/**/*.tsx', 'src/layouts/**/*.tsx', 'src/App.tsx'],
+    ignores: ['**/*.test.tsx', 'src/components/ui/**'],
     rules: {
       'no-restricted-syntax': ['error', NO_RAW_HTML, ...NO_HARDCODED_TEXT],
     },

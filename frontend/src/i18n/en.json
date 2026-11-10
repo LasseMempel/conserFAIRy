@@ -24,56 +24,10 @@
     "signInWithOrcid": "Sign in with ORCID"
   },
   "nav": {
-    "services": "Services",
-    "toggle": "Toggle",
-    "projects": "Projects",
-    "more": "More",
-    "viewProject": "View project",
-    "shareProject": "Share project",
-    "deleteProject": "Delete project",
-    "terminologies": "Terminologies",
-    "documentation": "Documentation",
-    "query": "Query",
-    "settings": "Settings",
-    "history": "History",
-    "starred": "Starred",
-    "genesis": "Genesis",
-    "explorer": "Explorer",
-    "quantum": "Quantum",
-    "introduction": "Introduction",
-    "getStarted": "Get started",
-    "tutorials": "Tutorials",
-    "changelog": "Changelog",
-    "general": "General",
-    "team": "Team",
-    "billing": "Billing",
-    "limits": "Limits",
-    "support": "Support",
-    "feedback": "Feedback",
-    "demoDesign": "Design Engineering",
-    "demoSales": "Sales & Marketing",
-    "demoTravel": "Travel",
-    "toggleSidebar": "Toggle sidebar"
-  },
-  "header": {
-    "breadcrumbRoot": "Build your application",
-    "breadcrumbPage": "Data fetching"
-  },
-  "search": {
-    "label": "Search",
-    "placeholder": "Type to search…"
-  },
-  "dashboard": {
-    "card1Title": "Card 1",
-    "card1Description": "First card content",
-    "card2Title": "Card 2",
-    "card2Description": "Second card content",
-    "card3Title": "Card 3",
-    "card3Description": "Third card content",
-    "cardContent": "Card content goes here.",
-    "mainTitle": "Main content",
-    "mainDescription": "Primary content area",
-    "mainContent": "Main content goes here."
+    "toggleSidebar": "Toggle sidebar",
+    "allProjects": "All projects",
+    "myProjects": "My projects",
+    "moreProjects": "{{count}} more…"
   },
   "auth": {
     "completing": "Completing authentication…",
@@ -99,5 +53,201 @@
     "missing": "Recommended or mandatory: please fill in.",
     "invalid": "Invalid value: fix before saving.",
     "none": "—"
+  },
+  "common": {
+    "none": "—",
+    "yes": "yes",
+    "no": "no",
+    "copy": "Copy",
+    "copied": "Copied",
+    "loading": "Loading…",
+    "cancel": "Cancel",
+    "fallbackLanguage": "Shown in {{lang}}: no value in the selected language"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again."
+  },
+  "projects": {
+    "heading": "Projects",
+    "create": "New project",
+    "createTitle": "New project",
+    "createDescription": "An empty project you fill in the app (mode “new”).",
+    "createSubmit": "Create",
+    "kind": "Kind",
+    "slug": "Short name (slug)",
+    "slugHint": "3–40 characters: lowercase letters, digits, single hyphens. Part of the project's URI.",
+    "slugInvalid": "Use 3–40 lowercase letters, digits and single hyphens.",
+    "titleDe": "Title (German)",
+    "titleEn": "Title (English)",
+    "visibility": "Visibility",
+    "private": "Private",
+    "public": "Public",
+    "ownNamespace": "Own namespace (optional)",
+    "ownNamespaceHint": "Leave empty to use the conserFAIRy namespace. Must end with / or #.",
+    "empty": "No projects yet.",
+    "title": "Title",
+    "properties": "Kind and state",
+    "role": "Your role",
+    "filterByKind": "Filter by kind",
+    "allKinds": "All",
+    "kinds": {
+      "vocabulary": "Vocabulary",
+      "ontology": "Ontology",
+      "profile": "Profile",
+      "documentation": "Documentation"
+    },
+    "kindsPlural": {
+      "vocabulary": "Vocabularies",
+      "ontology": "Ontologies",
+      "profile": "Profiles",
+      "documentation": "Documentation projects"
+    },
+    "origins": {
+      "new": "new",
+      "frozen": "frozen",
+      "continued": "continued",
+      "reused": "reused"
+    },
+    "statuses": {
+      "staging": "staging",
+      "draft": "draft",
+      "released": "released"
+    }
+  },
+  "roles": {
+    "owner": "Owner",
+    "editor": "Editor",
+    "contributor": "Contributor",
+    "viewer": "Viewer"
+  },
+  "imports": {
+    "description": "Check the file first: the report shows what would be imported. Nothing is stored until you import.",
+    "file": "File",
+    "fileHint": "Turtle, JSON-LD or RDF/XML.",
+    "namespace": "Namespace for new elements",
+    "namespacePlaceholder": "https://example.org/terms/",
+    "namespaceDetected": "Detected in the file: {{namespace}}",
+    "q1": "Should the imported data stay as it is?",
+    "frozen": "Frozen (read-only)",
+    "frozenHint": "Kept exactly as published, with its original URIs. To adapt it later, derive a copy.",
+    "editable": "Editable",
+    "editableHint": "You keep working on it in conserFAIRy.",
+    "q2": "Whose work is it?",
+    "continue": "Continue my own work",
+    "continueHint": "Keeps the original URIs; new elements use the original namespace.",
+    "reuse": "Reuse as a new work",
+    "reuseHint": "Gets a new ontology URI; reused classes and properties keep their URIs.",
+    "q3": "Namespace for new elements",
+    "conserfairyNamespace": "conserFAIRy namespace (recommended)",
+    "ownNamespace": "Own namespace",
+    "reportTitle": "Import report",
+    "check": "Check file",
+    "import": "Import",
+    "trigger": {
+      "vocabulary": "Import vocabulary",
+      "ontology": "Import ontology",
+      "profile": "Import profile"
+    },
+    "title": {
+      "vocabulary": "Import a vocabulary (SKOS)",
+      "ontology": "Import an ontology (OWL)",
+      "profile": "Import a profile (SHACL)"
+    }
+  },
+  "importReport": {
+    "more": "… and {{count}} more",
+    "keys": {
+      "scheme": "Concept scheme",
+      "concepts": "Concepts",
+      "deprecated": "Deprecated",
+      "version": "Version",
+      "detected_namespace": "Detected namespace",
+      "license": "License",
+      "found": "Found",
+      "warning": "Warning",
+      "unknown_predicates": "Unknown properties (ignored)",
+      "dropped_literal_links": "Literal links dropped",
+      "subject": "Subject",
+      "property": "Property",
+      "value": "Value",
+      "ontology": "Ontology",
+      "classes": "Classes",
+      "object_properties": "Object properties",
+      "datatype_properties": "Datatype properties",
+      "rdfs_terms": "RDFS terms",
+      "imports": "Imports (owl:imports)",
+      "iri": "IRI",
+      "status": "Status",
+      "external_terms": "External terms",
+      "ignored_axioms": "Ignored axioms",
+      "ignored_subjects": "Ignored subjects",
+      "properties_without_domain": "Properties without domain",
+      "properties_without_range": "Properties without range",
+      "profile": "Profile",
+      "root_class": "Root class",
+      "fields": "Fields",
+      "sections": "Sections",
+      "groups": "Groups",
+      "bindings": "Vocabulary bindings",
+      "unsupported": "Unsupported constructs",
+      "location": "Location",
+      "notes": "Notes",
+      "literals_without_language": "Texts without language tag",
+      "mode": "Mode",
+      "ontology_project": "Ontology project",
+      "ontology_version": "Ontology version",
+      "properties_outside_ontology": "Properties outside the ontology",
+      "bindings_without_source": "Bindings without a source",
+      "scheme_uri": "Scheme URI"
+    }
+  },
+  "project": {
+    "tabs": "Project sections",
+    "tab": {
+      "overview": "Overview",
+      "releases": "Releases"
+    },
+    "delete": "Delete",
+    "deleteTitle": "Delete project “{{slug}}”?",
+    "deleteDescription": "This cannot be undone. Projects with a release cannot be deleted.",
+    "deleteConfirm": "Delete project",
+    "uri": "URI",
+    "description": "Description",
+    "namespace": "Namespace",
+    "license": "License",
+    "languages": "Languages",
+    "created": "Created",
+    "importReport": "Import report",
+    "noReleases": "No releases yet.",
+    "version": "Version",
+    "createdBy": "Created by",
+    "download": "Download (JSON)"
+  },
+  "notFound": {
+    "title": "Not found",
+    "description": "This page does not exist, or the project is private and you are not a member.",
+    "back": "Back to the projects"
+  },
+  "setup": {
+    "trigger": "Three-file setup",
+    "title": "Three-file setup",
+    "description": "Import vocabularies, the ontology and the profile one after another.",
+    "signInRequired": "Please sign in to import files.",
+    "steps": {
+      "vocabulary": "Vocabularies",
+      "ontology": "Ontology",
+      "profile": "Profile",
+      "done": "Done"
+    },
+    "notTransactional": "Each step is a separate import: finished steps stay imported if a later step fails.",
+    "hint": {
+      "vocabulary": "Import every vocabulary the profile binds to (one file each), or skip if they are already in the app.",
+      "ontology": "Import the ontology the profile is based on, or skip if it is already in the app.",
+      "profile": "Import the profile (SHACL). Its ontology must be in the app."
+    },
+    "finished": "Setup finished. The imported projects:",
+    "nothingImported": "Nothing was imported.",
+    "next": "Next",
+    "skip": "Skip"
   }
 }

@@ -1,0 +1,41 @@
+import { screen } from "@testing-library/react"
+import { describe, expect, it } from "vitest"
+import { ImportReport } from "@/components/imports/import-report"
+import { renderWithProviders } from "@/test/render"
+
+describe("ImportReport", () => {
+  it("labels known keys and shows unknown keys raw", () => {
+    renderWithProviders(<ImportReport report={{ concepts: 1024, brand_new_key: "x" }} />)
+    expect(screen.getByText("Concepts")).toBeInTheDocument()
+    expect(screen.getByText("1024")).toBeInTheDocument()
+    expect(screen.getByText("brand_new_key")).toBeInTheDocument()
+  })
+
+  it("truncates lists and uses the backend total", () => {
+    const items = Array.from({ length: 12 }, (_, i) => `term-${i}`)
+    renderWithProviders(<ImportReport report={{ external_terms: items, external_terms_total: 40 }} />)
+    expect(screen.getByText("term-9")).toBeInTheDocument()
+    expect(screen.queryByText("term-10")).toBeNull()
+    expect(screen.getByText("… and 30 more")).toBeInTheDocument()
+    expect(screen.queryByText("external_terms_total")).toBeNull()
+  })
+
+  it("renders nested objects, warnings and safe links", () => {
+    renderWithProviders(
+      <ImportReport
+        report={{
+          license: { found: "https://creativecommons.org/licenses/by/4.0/", warning: "Check the license." },
+          imports: [{ iri: "javascript:alert(1)", status: "unresolved" }],
+        }}
+      />,
+    )
+    expect(screen.getByRole("link", { name: /creativecommons/ })).toBeInTheDocument()
+    expect(screen.getByRole("alert")).toHaveTextContent("Check the license.")
+    expect(screen.getByText("javascript:alert(1)").closest("a")).toBeNull()
+  })
+
+  it("shows empty values as none", () => {
+    renderWithProviders(<ImportReport report={{ unsupported: [], notes: {} }} />)
+    expect(screen.getAllByText("—")).toHaveLength(2)
+  })
+})

@@ -1,6 +1,6 @@
 # WP-020: App shell, project pages, imports and three-file setup
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-004, WP-010, WP-014, WP-015, WP-016   ·   Size: L
 

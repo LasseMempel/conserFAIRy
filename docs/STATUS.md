@@ -1,4 +1,4 @@
-# STATUS (2026-11-09)
+# STATUS (2026-11-10)
 
 Present tense, one page max. History goes to `CHANGELOG.md`. Update after every work package.
 
@@ -59,15 +59,25 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
 
 ## Frontend (`frontend/`)
 - React 19, Vite 8, TypeScript 6, shadcn/ui, Tailwind v4, React Router 7, TanStack Query 5.
-- Pages: dashboard shell (backend status in the header), auth callback/error. allauth client generated from allauth's spec
+- Routes (`App.tsx`): `/` project list (kind filter `?kind=`, create/import buttons for logged-in users), `/setup` three-file setup,
+  `/p/:slug` project page (`layouts/ProjectLayout.tsx`: header with URI and owner-only delete, tab routes from
+  `components/project/project-tabs.ts`; tabs today: overview with import report, releases with JSON download), not-found page; auth callback/error.
+  Sidebar: all projects, projects by kind, setup, own projects.
+- Projects and imports: `hooks/use-projects.ts` (list, detail with 404 → `null`, create, delete), `hooks/use-import.ts`;
+  `components/projects/` (table, badges, kind filter, create dialog), `components/imports/` (`ImportFlow`: file, slug, visibility, ADR-0020
+  mode questions, dry run → report → import; `ImportDialog`; `ImportReport` for any report; `SetupWizard`, not transactional).
+- Shared: `components/values/` (`LangText` with marked fallback, `ExternalLink` http(s) only, `CopyButton`), `components/problem-alert.tsx` +
+  `lib/api-errors.ts` (API error bodies → message, details, field errors), `components/choice-group.tsx`, `lib/roles.ts` (buttons only).
+- e2e: Playwright (Chromium) in `frontend/e2e/`, `make e2e` (starts the dev servers if needed), login via `manage.py e2e_session`
+  (no HTTP route; refuses in production and without `DEBUG`/`E2E=1`); flow: three-file setup with the seeds. CI job `e2e`. allauth client generated from allauth's spec
   (`src/api/allauth/`), wrapped by `src/lib/auth-client.ts`; the session user carries `orcid` (`users.adapters.HeadlessAdapter`);
   email is optional at ORCID signup (Q7), the user menu then shows the ORCID iD.
 - App API: generated client `src/api/app/` (`@hey-api/openapi-ts`, TanStack Query options) from the committed spec `openapi/app.json`;
   `make api` regenerates, CI `make api-check` fails when stale; `src/lib/api-client.ts` adds CSRF. First use: `hooks/use-health.ts`.
 - i18n: `i18next` + `react-i18next`, `src/i18n/{de,en}.json` (typed keys), language switch in the user menu. ESLint rejects raw HTML and
-  hardcoded UI text in app components; `scripts/test.sh` rejects `fetch(` outside `src/api/`.
+  hardcoded UI text in app components (all of `src/components/` except `ui/`); `scripts/test.sh` rejects `fetch(` outside `src/api/`.
 - Vite proxy covers `/api`, `/_allauth`, `/accounts`. `scripts/test.sh` runs typecheck, lint, vitest, build.
-- Tests: vitest + React Testing Library, conventions in `frontend/README.md`.
+- Tests: vitest + React Testing Library, conventions and fixtures (`src/test/fixtures.ts`) in `frontend/README.md`.
 - Form renderer (Q8 decided: own renderer, ADR-0003): `src/spikes/form/` — own renderer prototype (react-hook-form, ajv + ajv-formats, shadcn
   `dialog`) over a fixture schema; RJSF prototype only in git history. Comparison: `docs/spikes/wp-019.md`.
 

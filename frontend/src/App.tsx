@@ -2,9 +2,14 @@ import { Routes, Route } from "react-router-dom"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { AuthLayout } from "@/layouts/AuthLayout"
 import { AppLayout } from "@/layouts/AppLayout"
+import { ProjectLayout } from "@/layouts/ProjectLayout"
 import { AuthErrorPage } from "@/pages/auth-error"
 import { AuthCallbackPage } from "@/pages/auth-callback"
-import { DashboardPage } from "@/pages/DashboardPage"
+import { NotFoundPage } from "@/pages/NotFoundPage"
+import { ProjectListPage } from "@/pages/ProjectListPage"
+import { ProjectOverviewPage } from "@/pages/ProjectOverviewPage"
+import { ProjectReleasesPage } from "@/pages/ProjectReleasesPage"
+import { SetupPage } from "@/pages/SetupPage"
 
 export function App() {
   return (
@@ -16,7 +21,14 @@ export function App() {
         </Route>
 
         <Route element={<AppLayout />}>
-          <Route path="/*" element={<DashboardPage />} />
+          <Route index element={<ProjectListPage />} />
+          <Route path="/setup" element={<SetupPage />} />
+          <Route path="/p/:slug" element={<ProjectLayout />}>
+            <Route index element={<ProjectOverviewPage />} />
+            <Route path="releases" element={<ProjectReleasesPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
     </TooltipProvider>

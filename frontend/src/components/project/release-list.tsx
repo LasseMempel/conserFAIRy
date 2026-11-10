@@ -1,0 +1,45 @@
+import { useQuery } from "@tanstack/react-query"
+import { useTranslation } from "react-i18next"
+import { listReleasesOptions } from "@/api/app/@tanstack/react-query.gen"
+import { ProblemAlert } from "@/components/problem-alert"
+import { Spinner } from "@/components/ui/spinner"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { toProblem } from "@/lib/api-errors"
+
+/** Download URL of a release snapshot (JSON, `GET /api/projects/{slug}/releases/{version}`); a plain link, not a fetch. */
+function releaseUrl(slug: string, version: string): string {
+  return `/api/projects/${encodeURIComponent(slug)}/releases/${encodeURIComponent(version)}`
+}
+
+/** The releases of a project, each with a JSON download. */
+export function ReleaseList({ slug }: { slug: string }) {
+  const { t, i18n } = useTranslation()
+  const releases = useQuery(listReleasesOptions({ path: { slug } }))
+  if (releases.isLoading) return <Spinner aria-label={t("common.loading")} />
+  if (releases.error) return <ProblemAlert problem={toProblem(releases.error)} />
+  if (!releases.data?.length) return <p className="text-sm text-muted-foreground">{t("project.noReleases")}</p>
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>{t("project.version")}</TableHead>
+          <TableHead>{t("project.created")}</TableHead>
+          <TableHead>{t("project.createdBy")}</TableHead>
+          <TableHead><span className="sr-only">{t("project.download")}</span></TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {releases.data.map((release) => (
+          <TableRow key={release.version}>
+            <TableCell className="font-mono">{release.version}</TableCell>
+            <TableCell>{new Date(release.created_at).toLocaleString(i18n.language)}</TableCell>
+            <TableCell>{release.created_by ?? t("common.none")}</TableCell>
+            <TableCell>
+              <a href={releaseUrl(slug, release.version)} download className="underline underline-offset-2">{t("project.download")}</a>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  )
+}

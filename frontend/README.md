@@ -34,6 +34,15 @@ missing key fails the typecheck). Use `const { t } = useTranslation()`. ESLint r
   (jest-dom matchers, `matchMedia` stub, language reset to `en` after each test).
 - Mock the generated SDK module (`vi.mock("@/api/app/sdk.gen")`), not `fetch`.
 - Query by role or visible text, not by class names.
+- Shared test data: `src/test/fixtures.ts` (`projectFixture`, `sessionFixture`).
+- Values from user data are rendered with `src/components/values/` (`LangText`, `ExternalLink` — http(s) only — and `CopyButton`).
+
+## End-to-end tests
+
+Playwright (Chromium only) in `e2e/`, config `playwright.config.ts`. `make e2e` (repo root) starts the backend and Vite dev servers
+unless they already run, logs in through `manage.py e2e_session` (a session cookie; ORCID cannot run in a browser test, the command
+refuses to run in production or without `DEBUG`/`E2E=1`) and runs the flows. Not part of `make test`; CI runs it in the `e2e` job.
+Flows use unique slugs per run, so they work on a database that already holds data.
 
 ## Authentication
 

@@ -10,9 +10,10 @@
 #   make dev       # start backend + frontend dev servers together
 #   make clean     # remove generated artifacts
 #   make api       # export the OpenAPI spec and regenerate the TypeScript client
+#   make e2e       # browser end-to-end tests (Playwright; starts the dev servers if they are not running)
 # ---------------------------------------------------------------------------
 
-.PHONY: setup test dev backend frontend clean hooks ensure-db db up down logs backup restore db-reset api api-check
+.PHONY: setup test dev backend frontend clean hooks ensure-db db up down logs backup restore db-reset api api-check e2e
 
 COMPOSE_DEV = docker compose -f docker-compose.yml -f docker-compose.dev.yml
 
@@ -34,6 +35,11 @@ test: ensure-db
 	@echo "==> Testing frontend..."
 	@frontend/scripts/test.sh
 	@echo "==> All tests passed."
+
+# Not part of `make test` (pre-push hook stays fast); CI runs it in its own job (WP-020).
+e2e: ensure-db
+	@cd backend && uv run python manage.py migrate --noinput -v0
+	@cd frontend && npx playwright test
 
 dev: ensure-db
 	@echo "==> Starting backend + frontend dev servers (Ctrl-C to stop)..."

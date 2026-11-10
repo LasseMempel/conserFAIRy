@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-020: app shell, project pages, imports and three-file setup (2026-11-10)
+- Project list with kind filter, create dialog (all kinds, mode `new`), project page with tab routes (overview with import report,
+  releases with JSON download) and owner-only delete; the placeholder dashboard, breadcrumb, search box and demo navigation are gone.
+- Import dialog for vocabularies, ontologies and profiles: ADR-0020 mode questions, dry run with report before the import; three-file setup
+  wizard (vocabularies → ontology → profile, not transactional). One report renderer for all kinds (labels, truncation with totals, safe links).
+- `GET /api/projects/{slug}` returns `import_report` (`ProjectDetailOut`); the list does not.
+- Playwright e2e: `make e2e`, CI job `e2e`, login via `manage.py e2e_session` (development/CI only). New dev dependency `@playwright/test`.
+- ESLint's hardcoded-text rule now covers component subfolders; new shadcn parts `table`, `badge`, `radio-group`, `alert-dialog`;
+  shadcn files import `cn` from `@/lib/utils` (the unrelated npm package `cn` is removed).
+
 ### Review WP-015, WP-016 (2026-11-09)
 - SHACL profile import: paths longer than 30 steps are rejected (ends blank-node shape cycles, which crashed the import with a
   `RecursionError`), and the walk has a budget of 10 000 property shapes (shared sections no longer expand exponentially). Q36 added.
