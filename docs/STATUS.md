@@ -35,14 +35,15 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
   `/tree?type=` for any type with a hierarchy (concepts, classes, properties; nodes carry `status`, one row per parent);
   `/item?local_id=` get/put/delete; `/item/deprecate` with `replaced_by` reference); `/{slug}/scheme`; `/api/projects` (list `?kind=`, create, detail, update, delete) and `/api/projects/{slug}/members[/{orcid}]`.
   Writes need a session + CSRF; private projects answer 404 to non-members.
-- Profiles: `Profile` model (one-to-one with a `profile` project: ontology release, root class, `fields`, `groups`, `derived_from`) and
+- Profiles: `Profile` model (options `{value, label}` via `ProfileOption`, `field_options` reads old snapshots) (one-to-one with a `profile` project: ontology release, root class, `fields`, `groups`, `derived_from`) and
   `Project.pinned_profile_release`; `schemas/profiles.py` (`PathStep {property, inverse, class}`, `ProfileField` with `repeat_at`, `Binding`
   with optional `source`, `ProfileContent` checks); `services/profiles.py` (`ProfileService`: create, update (not frozen), derive, pin);
   release snapshots of profile projects carry `profile`. `importers/shacl.py` (`ShaclProfileMapper`: walk from `cfy:rootShape`, sections,
   intermediate/qualified/inverse steps, section cap 10 and cycle guard, unsupported constructs with location) + `importers/profile.py`
   (ontology must be visible, else 422; reports properties outside the ontology and bindings without a source). API `GET/PUT
   /api/projects/{slug}/profile`, `POST …/profile/derive`, `PUT …/profile/pin`, `POST /api/projects/import/profile`; `manage.py seed_profile`
-  (KuR `0.2`: 153 fields, 29 sections, 4 groups, 4 bindings; 61 mandatory, 32 conditional, 35 recommended, 25 optional). Bindings without `source` resolve by scheme URI (`VocabularySourceService.by_scheme`).
+  (KuR `0.3`: 150 fields, 29 sections, 4 groups, 4 bindings; 61 mandatory, 29 conditional, 35 recommended, 25 optional;
+  4 yes/no fields, 7 choice fields with labelled options; input types from `fixtures/build/conceptsData.csv`, WP-069). Bindings without `source` resolve by scheme URI (`VocabularySourceService.by_scheme`).
 - Profile artifacts: `services/profile_tree.py` (`ProfileTree`: paths → record keys and nesting, shared by all three), `profile_schema.py`
   (`ProfileSchemaBuilder`: structure/conformance JSON Schema 2020-12 with the ADR-0021 concept variants, rjsf-style UI schema),
   `record_validation.py` (`RecordValidator`: structure errors → 422, issues for missing fields, free text, unverified URIs, bindings,
@@ -109,7 +110,8 @@ Present tense, one page max. History goes to `CHANGELOG.md`. Update after every 
 - Vite proxy covers `/api`, `/_allauth`, `/accounts`. `scripts/test.sh` runs typecheck, lint, vitest, build.
 - Tests: vitest + React Testing Library, conventions and fixtures (`src/test/fixtures.ts`) in `frontend/README.md`.
 - Record form (WP-024, own renderer, ADR-0003): `components/record-form/` renders every construct of `ProfileSchemaBuilder` (scalars,
-  select, concept via `VocabularyPicker`, references with identifier suggestions, inline sections, intermediate steps, repeats, `@value`,
+  choice fields (`choice-field.tsx`: ≤ 5 options radio group with "not stated", else select; yes/no for `xsd:boolean`), dates with a
+  calendar (`date-field.tsx`, shadcn `calendar`, dependency `react-day-picker`; free text stays possible), concept via `VocabularyPicker`, references with identifier suggestions, inline sections, intermediate steps, repeats, `@value`,
   groups as navigation, drill-down beyond level 3) over its own state (path arrays; record keys may contain `.`/`/`); ajv 2020 without
   format checks (`validation.ts`); obligation filter (mandatory + conditional by default, `localStorage`). `components/records/` (list
   with issue badges/filter, editor with explicit save and three-way merge on 409 via `lib/record-merge.ts`, merge dialog, pin dialog);

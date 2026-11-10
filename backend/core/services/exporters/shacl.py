@@ -10,7 +10,7 @@ from rdflib.collection import Collection
 from rdflib.namespace import DCTERMS, OWL, SH, XSD
 
 from core.models import Profile, Project, Release
-from core.schemas.profiles import DEFAULT_WIDGET
+from core.schemas.profiles import DEFAULT_WIDGET, IRI_OPTIONS, field_options
 from core.services.identifiers import UriBuilder, is_absolute_uri
 from core.services.importers.shacl import CFY, DASH, EDITORS
 from core.services.profile_tree import ProfileTree, TreeNode, local_name
@@ -163,9 +163,7 @@ class ShaclProfileWriter:
         if f["widget"] != DEFAULT_WIDGET[f["value_kind"]]:
             g.add((ps, DASH.editor, WIDGET_EDITORS[f["widget"]]))
         if f.get("options"):
-            head = BNode()
-            Collection(g, head, [URIRef(o) for o in f["options"]])
-            g.add((value, SH["in"], head))
+            self._options(value, f)
         for binding in f.get("bindings", []):
             b = BNode()
             g.add((ps, CFY.binding, b))
@@ -175,6 +173,20 @@ class ShaclProfileWriter:
             g.add((b, CFY.select, CFY[binding.get("select", "any")]))
             g.add((b, CFY.allowManual, Literal(bool(binding.get("allow_manual", True)))))
         self._value_kind(value, node)
+
+    def _options(self, value, f: dict) -> None:
+        """`sh:in` (WP-069): IRI options with `rdfs:label` in the shapes graph, literal options typed like the field."""
+        g, members = self.graph, []
+        for option in field_options(f):
+            if f["value_kind"] in IRI_OPTIONS:
+                members.append(URIRef(option["value"]))
+                _literals(g, members[-1], RDFS.label, option["label"])
+            else:
+                datatype = f.get("datatype")
+                members.append(Literal(option["value"], datatype=URIRef(datatype) if datatype and datatype != str(XSD.string) else None))
+        head = BNode()
+        Collection(g, head, members)
+        g.add((value, SH["in"], head))
 
     def _value_kind(self, value, node: TreeNode) -> None:
         g, f, kind = self.graph, node.field, node.field["value_kind"]

@@ -1,6 +1,6 @@
 # WP-069: Input types from the profile — date picker, yes/no, option lists (KuR `type` column)
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-024, WP-046   ·   Size: M
 

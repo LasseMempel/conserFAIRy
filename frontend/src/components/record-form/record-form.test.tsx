@@ -51,30 +51,56 @@ describe("RecordForm constructs", () => {
     expect(within(field("/name")).queryByRole("note")).toBeNull()
   })
 
-  it("textarea, number and checkbox (optional, shown via the filter)", () => {
+  it("textarea, number and yes/no (optional, shown via the filter)", () => {
     show()
     expect(screen.queryByLabelText("Note")).toBeNull()
     showLevel("Optional")
     fireEvent.change(screen.getByLabelText("Note"), { target: { value: "long\ntext" } })
     fireEvent.change(screen.getByLabelText("Count"), { target: { value: "3" } })
-    fireEvent.click(screen.getByRole("checkbox", { name: "Flag" }))
-    expect(saved()).toMatchObject({ note: "long\ntext", count: 3, flag: true })
+    const flag = screen.getByRole("radiogroup", { name: "Flag" })
+    expect(within(flag).getByRole("radio", { name: "Not stated" })).toBeChecked()  // WP-069 D2: nothing stored by default
+    expect(saved()).not.toHaveProperty("flag")
+    fireEvent.click(within(flag).getByRole("radio", { name: "No" }))
+    expect(saved()).toMatchObject({ note: "long\ntext", count: 3, flag: false })  // "No" is a value
+    fireEvent.click(within(flag).getByRole("radio", { name: "Not stated" }))
+    expect(saved()).not.toHaveProperty("flag")
   })
 
-  it("intermediate step: a recommended date below a time-span step", () => {
+  it("intermediate step: a recommended date below a time-span step; free text stays possible", () => {
     show()
     expect(screen.queryByLabelText("Date")).toBeNull()
     showLevel("Recommended")
+    fireEvent.change(screen.getByLabelText("Date"), { target: { value: "1990er" } })
+    expect(saved()).toMatchObject({ "P4_has_time-span": { P82_at_some_time_within: "1990er" } })
     fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-01-01" } })
     expect(saved()).toMatchObject({ "P4_has_time-span": { P82_at_some_time_within: "2026-01-01" } })
   })
 
-  it("select: options by local name, stores the IRI", async () => {
+  it("date: the calendar writes YYYY-MM-DD", async () => {
+    show()
+    showLevel("Recommended")
+    fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-03-10" } })
+    fireEvent.click(screen.getByRole("button", { name: "Pick a date from the calendar" }))
+    const grid = await screen.findByRole("grid")
+    fireEvent.click(within(grid).getByText("21"))
+    expect(saved()).toMatchObject({ "P4_has_time-span": { P82_at_some_time_within: "2026-03-21" } })
+  })
+
+  it("few options: radio group with labels (local name without one), stores the IRI", () => {
     show()
     showLevel("Optional")
-    fireEvent.pointerDown(screen.getByRole("combobox", { name: "Unit" }), { button: 0, ctrlKey: false, pointerType: "mouse" })
-    fireEvent.click(await screen.findByRole("option", { name: "CentiM" }))
-    expect(saved()).toMatchObject({ unit: "http://qudt.org/vocab/unit/CentiM" })
+    const unit = screen.getByRole("radiogroup", { name: "Unit" })
+    expect(within(unit).getAllByRole("radio").map((r) => r.closest("div")?.textContent)).toEqual(["metre", "CentiM", "Not stated"])
+    fireEvent.click(within(unit).getByRole("radio", { name: "metre" }))
+    expect(saved()).toMatchObject({ unit: "http://qudt.org/vocab/unit/M" })
+  })
+
+  it("more than five options: a select", async () => {
+    show()
+    showLevel("Optional")
+    fireEvent.pointerDown(screen.getByRole("combobox", { name: "Stage" }), { button: 0, ctrlKey: false, pointerType: "mouse" })
+    fireEvent.click(await screen.findByRole("option", { name: "six" }))
+    expect(saved()).toMatchObject({ stage: "six" })
   })
 
   it("uri and text-or-uri (conditional fields are shown by default)", () => {

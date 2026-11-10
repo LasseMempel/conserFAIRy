@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-069: Input types from the profile (2026-11-10)
+- Date fields get a calendar next to the text input (free text such as "1990er" still saves, with a format warning).
+- Yes/no fields offer Yes / No / Not stated; nothing is stored until one is picked, and "No" is exported as `false`.
+- Choice fields show option labels in the UI language (from `rdfs:label` in the shapes); up to five options as radio buttons, more as a
+  dropdown. Profile options are now `{value, label}`; literal `sh:in` lists are imported too.
+- KuR profile `0.3`: input types from the scheme table (`fixtures/build/conceptsData.csv`): 4 yes/no fields, Erfassungszeitpunkt as one
+  choice field with four options defined in the profile, labelled units. New dependency `react-day-picker` (shadcn `calendar`).
+
 ### WP-070: IRI checks in records (2026-11-10)
 - Concept and reference IRIs with spaces or characters not allowed in IRIs are rejected when a record is saved (the form shows the
   field); plain web-address fields keep the value and show a format warning. Form and server use the same rule.

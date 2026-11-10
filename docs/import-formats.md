@@ -57,8 +57,8 @@ in a node shape, containing all constraints for that step.
 | `sh:order`, `sh:group` | yes / optional | position; `sh:PropertyGroup` with `rdfs:label` (de + en) and `sh:order` |
 | value kind | yes, one of | `sh:datatype` (one datatype: `xsd:string`, `rdf:langString`, `xsd:decimal`, `xsd:integer`, `xsd:date`, `xsd:gYear`, `xsd:boolean`) → text/number/date;<br>`sh:nodeKind sh:IRI` → uri;<br>`sh:nodeKind sh:BlankNodeOrIRI` → text_or_uri (an IRI, or a name exported CRM style as below);<br>`sh:nodeKind sh:IRI` + `cfy:binding` → concept;<br>`sh:class C` + `sh:node S` → inline entity; `sh:class C` alone → reference to a separate record |
 | `cfy:binding` | concept fields | `[ cfy:scheme <scheme IRI> ; cfy:root <concept IRI>* ; cfy:select cfy:leaf\|cfy:any ; cfy:allowManual true ]`, repeatable |
-| `sh:in` | optional | small fixed lists (e.g. unit IRIs for `crm:P91_has_unit`) |
-| `dash:editor` | optional | widget when the default for the value kind is not enough: `dash:TextAreaEditor`, `dash:DatePickerEditor`, `dash:EnumSelectEditor`, `dash:AutoCompleteEditor`, `dash:DetailsEditor` |
+| `sh:in` | optional | fixed list of allowed values (choice field): IRIs (uri/concept fields; option labels from `rdfs:label` of the IRI in the shapes file, de + en; options may be defined in the profile's own namespace, e.g. `kurshape:A8ABBA-vor-eingriff`) or literals (text/number/date fields, shown as is). The form shows ≤ 5 options as a radio group, more as a select (rendering rule, WP-069) |
+| `dash:editor` | optional | widget when the default for the value kind is not enough: `dash:TextAreaEditor`, `dash:DatePickerEditor`, `dash:EnumSelectEditor`, `dash:AutoCompleteEditor`, `dash:DetailsEditor`, `dash:BooleanSelectEditor` (with `xsd:boolean`: yes / no / not stated; nothing is stored until one is picked) |
 
 Not used (reported and ignored): `sh:or`/`sh:and`/`sh:xone`, sequence paths, SPARQL constraints. `sh:message` is ignored;
 the app produces its own i18n messages. Sections (named node shapes) may nest up to a safety cap of 10 levels (ADR-0022); intermediate steps do not count; cycles must use a reference.

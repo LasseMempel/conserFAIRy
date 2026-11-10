@@ -11,6 +11,7 @@ from datetime import date
 from jsonschema import Draft202012Validator
 
 from core.schemas.fields import is_iri
+from core.schemas.profiles import option_values
 from core.services.errors import Invalid
 from core.services.profile_schema import XSD, ProfileSchemaBuilder
 from core.services.profile_tree import TreeNode
@@ -75,7 +76,7 @@ class RecordValidator:
             return [_issue(path, "warning", "value.format")]
         if kind == "uri" and isinstance(value, str) and not is_iri(value):
             return [_issue(path, "warning", "value.format")]
-        if f.get("options") and value not in f["options"]:
+        if f.get("options") and value not in option_values(f):
             return [_issue(path, "warning", "value.option")]
         return []
 

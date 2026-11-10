@@ -376,7 +376,11 @@
     "backToRecord": "Back to the whole record",
     "filter": "Show fields",
     "filterHint": "Filled fields are always shown.",
-    "uriPlaceholder": "https://…"
+    "uriPlaceholder": "https://…",
+    "yes": "Yes",
+    "no": "No",
+    "notStated": "Not stated",
+    "pickDate": "Pick a date from the calendar"
   },
   "issues": {
     "field_missing": "Mandatory field is empty.",

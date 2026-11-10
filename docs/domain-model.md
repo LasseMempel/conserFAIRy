@@ -70,7 +70,7 @@ and for records the class IRI of the profile's root or reference class (for exam
 
 **Field config** (one entry per property path): `path` (list of steps `{property, inverse, class}` from the root class, Q28; one field per path), `repeat_at` (index of the step that repeats, null = not repeatable), `label` (lang map, optional override),
 `obligation` (`mandatory`\|`conditional`\|`recommended`\|`optional`), `repeatable` (bool), `value_kind` (`text`\|`number`\|`date`\|`uri`\|`text_or_uri`\|`concept`\|`entity`),
-`widget` (`text`, `textarea`, `number`, `date`, `checkbox`, `select`, `picker`, `details`), `options` (list of IRIs for `select`, from `sh:in`), `nesting` (`inline`\|`reference`),
+`widget` (`text`, `textarea`, `number`, `date`, `checkbox`, `select`, `picker`, `details`), `options` (list of `{value, label (lang map)}` for choice fields, from `sh:in`: IRIs with labels from the shapes, or literals; release snapshots before WP-069 hold plain IRIs), `nesting` (`inline`\|`reference`),
 `target_class` (IRI, for `entity`/inline), `order`, `group` (group id), `description` (lang map), and for `concept` fields `bindings`:
 list of `{source (FK VocabularySource, optional), scheme (URI), roots (list of URIs), select ("leaf"|"any"), allow_manual (bool)}`; without `source`
 the source is looked up by scheme URI at use time among the sources the user may use (Q33-D3).

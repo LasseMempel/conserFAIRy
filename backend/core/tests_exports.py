@@ -6,6 +6,7 @@ from rdflib.namespace import XSD
 from rdflib.compare import isomorphic
 
 from core.models import Membership, Project, Release
+from core.schemas.profiles import option_values
 from core.services.exporters.records import CRM, RecordRdfWriter
 from core.services.profile_tree import ProfileTree, TreeNode
 from core.services.profiles import ProfileService
@@ -145,7 +146,9 @@ def fill(node: TreeNode) -> dict:
 def sample(f: dict):
     kind = f["value_kind"]
     if f.get("options"):
-        return f["options"][0]
+        return option_values(f)[0]
+    if f.get("datatype", "").endswith("#boolean"):
+        return False  # "Nein" is a value, exported as false (WP-069)
     if kind == "number":
         return 1
     if kind == "date":
@@ -165,13 +168,16 @@ def test_fully_filled_kur_record_conforms_and_empty_one_lists_mandatory_fields(w
     call_command("seed_profile", "../fixtures/seeds/kur-shapes.ttl", slug="kur-standard")
     doc = Project.objects.create(slug="kur-doc", kind="documentation", title={"en": "d"})
     Membership.objects.create(project=doc, user=users["owner"], role="owner")
-    ProfileService(users["owner"]).pin(doc, "kur-standard", "0.2")
+    ProfileService(users["owner"]).pin(doc, "kur-standard", "0.3")
     doc.refresh_from_db()
     records = RecordService(doc, users["owner"])
     tree = ProfileTree(doc.pinned_profile_release.snapshot["profile"]["fields"])
     full = records.create(fill(tree.root))
-    report = RecordExportService.shacl(RecordExportService(doc).record(full.local_id))
+    writer = RecordExportService(doc).record(full.local_id)
+    report = RecordExportService.shacl(writer)
     assert report.conforms, report.results[:5]
+    pests = URIRef("https://www.w3id.org/conservation/terms/ontology/biologischerBefall")
+    assert list(writer.graph.objects(None, pests)) == [Literal(False)]  # "Nein" is exported, not left out (WP-069)
     empty = records.create({})
     results = RecordExportService.shacl(RecordExportService(doc).record(empty.local_id)).results
     mandatory = {f"/{c.key}" for c in tree.root.ordered() if c.requirement == "mandatory"}

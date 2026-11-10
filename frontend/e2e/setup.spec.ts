@@ -52,10 +52,10 @@ test("document a record with the KuR profile", async ({ page }) => {
   await page.getByRole("combobox", { name: "Profile" }).click()
   await page.getByRole("option", { name: new RegExp(`\\(${slugs.profile}\\)`) }).click()
   await page.getByRole("combobox", { name: "Release" }).click()
-  await page.getByRole("option", { name: "0.2" }).click()
+  await page.getByRole("option", { name: "0.3" }).click()
   await page.getByRole("button", { name: "Pin", exact: true }).click()
   await expect(page.getByRole("dialog")).toHaveCount(0)
-  await expect(page.getByText("0.2", { exact: true })).toBeVisible()
+  await expect(page.getByText("0.3", { exact: true })).toBeVisible()
 
   await page.getByRole("link", { name: "Records" }).click()
   await page.getByRole("link", { name: "New record" }).click()

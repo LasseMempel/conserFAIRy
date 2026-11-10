@@ -35,6 +35,10 @@
     "format": "uri",
     "maxLength": 2000
    },
+   "stage": {
+    "type": "string",
+    "maxLength": 10000
+   },
    "site": {
     "type": "string",
     "format": "uri",
@@ -247,6 +251,10 @@
     "format": "uri",
     "maxLength": 2000
    },
+   "stage": {
+    "type": "string",
+    "maxLength": 10000
+   },
    "site": {
     "type": "string",
     "format": "uri",
@@ -453,6 +461,7 @@
    "flag",
    "P4_has_time-span",
    "unit",
+   "stage",
    "site",
    "^P94_has_created",
    "type",
@@ -524,8 +533,52 @@
    "ui:obligation": "optional",
    "ui:group": "g1",
    "ui:options": [
-    "http://qudt.org/vocab/unit/M",
-    "http://qudt.org/vocab/unit/CentiM"
+    {
+     "label": {
+      "en": "metre",
+      "de": "Meter"
+     },
+     "value": "http://qudt.org/vocab/unit/M"
+    },
+    {
+     "label": {},
+     "value": "http://qudt.org/vocab/unit/CentiM"
+    }
+   ]
+  },
+  "stage": {
+   "ui:title": {
+    "en": "Stage",
+    "de": "Stage (de)"
+   },
+   "ui:widget": "select",
+   "ui:obligation": "optional",
+   "ui:group": "g1",
+   "ui:options": [
+    {
+     "label": {},
+     "value": "one"
+    },
+    {
+     "label": {},
+     "value": "two"
+    },
+    {
+     "label": {},
+     "value": "three"
+    },
+    {
+     "label": {},
+     "value": "four"
+    },
+    {
+     "label": {},
+     "value": "five"
+    },
+    {
+     "label": {},
+     "value": "six"
+    }
    ]
   },
   "site": {

@@ -4,6 +4,9 @@
 Aufruf:  python3 build.py kur-mapping.csv ../seeds/kur-ontologie.ttl ../seeds/kur-shapes.ttl
 Die Shapes folgen docs/import-formats.md § SHACL profile (Profil-Header, ein Property-Shape je Pfadschritt, cfy:-Annotationen).
 kur-bindings.csv (gleiches Verzeichnis) ordnet Begriffsfeldern Vokabular-Zweige zu (cfy:binding).
+conceptsData.csv (gleiches Verzeichnis, Tabelle des Metadatenschemas) liefert in der Spalte `type` die Eingabeart (WP-069):
+date (muss wertart Datum sein), checkbox -> xsd:boolean + dash:BooleanSelectEditor (Ja/Nein/keine Angabe),
+radio -> Auswahlfeld mit sh:in aus Options-IRIs im Shapes-Namensraum, rdfs:label de (aus der Tabelle) + en (OPTION_EN).
 scheme.ttl (gleiches Verzeichnis, Original-Metadatenschema) liefert den Verpflichtungsgrad je Notation (ocmp:JYGNTK):
 Pflicht / bedingte Pflicht / empfohlen / optional -> cfy:mandatory / conditional / recommended / optional (ADR-0010).
 Zeilen ohne Eintrag im Schema (eigene +-Zeilen) nehmen verpflichtend ja/nein -> mandatory/optional.
@@ -17,7 +20,7 @@ Pfad-Syntax in den Spalten pfad_zum_knoten / pfad_im_knoten:
   Klasse    :  E21, E52 ...  |  sci:S13 (CRMsci)  |  kur:Name  |  L = Literal
   Property  :  P14, P82a ... |  sci:O5            |  kur:name
 """
-import csv, os, sys
+import csv, json, os, re, sys
 from collections import defaultdict
 from rdflib import Graph, Namespace, URIRef, Literal, BNode, RDF, RDFS, OWL, XSD
 from rdflib.namespace import SKOS, DCTERMS
@@ -90,6 +93,24 @@ for r in rows:
     lv = SCHEME_LEVEL.get(r['notation'])
     if lv is not None and yes(r['verpflichtend']) != (lv == 'mandatory'):
         sys.exit(f"{r['notation']}: verpflichtend={r['verpflichtend']} widerspricht dem Schema ({lv})")
+
+# Eingabeart je Notation aus conceptsData.csv (Spalte type, JSON); unbekannte Arten oder Widersprueche brechen ab
+OPTION_EN = {'vor Eingriff': 'before intervention', 'nach Eingriff': 'after intervention',
+             'zwischen Eingriff': 'during intervention', 'Monitoring': 'monitoring'}
+INPUT = {}
+for c in csv.DictReader(open(os.path.join(os.path.dirname(os.path.abspath(SRC)), 'conceptsData.csv'), encoding='utf-8')):
+    if c['type'].strip():
+        INPUT[c['notation']] = json.loads(c['type'])
+mapped = {r['notation']: r for r in rows}
+for n, t in INPUT.items():
+    r = mapped.get(n)
+    if r is None: sys.exit(f"{n}: Eingabeart {t['type']} ohne Zeile in kur-mapping.csv")
+    if t['type'] == 'date' and r['wertart'] != 'Datum': sys.exit(f"{n}: type date, aber wertart {r['wertart']!r}")
+    if t['type'] == 'checkbox' and not (r['wertart'] == 'Literal' and t.get('true-value') == 'Ja' and t.get('false-value') == 'Nein'):
+        sys.exit(f"{n}: checkbox nur fuer Literal-Felder mit Ja/Nein")
+    if t['type'] == 'radio' and (r['wertart'] != 'IRI' or not t.get('options') or any(o not in OPTION_EN for o in t['options'])):
+        sys.exit(f"{n}: radio braucht wertart IRI und Optionen mit englischem Label in OPTION_EN")
+    if t['type'] not in ('date', 'checkbox', 'radio'): sys.exit(f"{n}: unbekannte Eingabeart {t['type']!r}")
 
 def obligation(r):
     """Verpflichtungsgrad einer Zeile: gesetzt (Alternativen), aus dem Schema, sonst aus verpflichtend ja/nein."""
@@ -180,7 +201,7 @@ s.add((PROFILE, RDF.type, CFY.Profile))
 s.add((PROFILE, DCT.title, Literal('KuR-Standardprofil', lang='de')))
 s.add((PROFILE, DCT.title, Literal('KuR standard profile', lang='en')))
 s.add((PROFILE, DCT.license, URIRef('https://creativecommons.org/licenses/by/4.0/')))
-s.add((PROFILE, OWL.versionInfo, Literal('0.2')))
+s.add((PROFILE, OWL.versionInfo, Literal('0.3')))
 s.add((PROFILE, CFY.ontology, ONT))
 s.add((PROFILE, CFY.rootShape, SHP['DokumentationShape']))
 
@@ -188,6 +209,11 @@ s.add((PROFILE, CFY.rootShape, SHP['DokumentationShape']))
 LENGTH = [QUDT.MilliM, QUDT.CentiM, QUDT.M]
 UNITS = {'Hoehe': LENGTH, 'Breite': LENGTH, 'Tiefe': LENGTH, 'Durchmesser': LENGTH,
          'Masse': [QUDT.GM, QUDT.KiloGM], 'Arbeitsaufwand': [QUDT.MIN, QUDT.HR, QUDT.DAY]}
+UNIT_LABELS = {QUDT.MilliM: ('Millimeter (mm)', 'millimetre (mm)'), QUDT.CentiM: ('Zentimeter (cm)', 'centimetre (cm)'),
+               QUDT.M: ('Meter (m)', 'metre (m)'), QUDT.GM: ('Gramm (g)', 'gram (g)'), QUDT.KiloGM: ('Kilogramm (kg)', 'kilogram (kg)'),
+               QUDT.MIN: ('Minuten', 'minutes'), QUDT.HR: ('Stunden', 'hours'), QUDT.DAY: ('Tage', 'days')}
+for unit, (de, en) in UNIT_LABELS.items():   # Labels der Auswahl-Optionen (WP-069)
+    s.add((unit, RDFS.label, Literal(de, lang='de'))); s.add((unit, RDFS.label, Literal(en, lang='en')))
 DATATYPES = {'Zahl': XSD.decimal, 'Datum': XSD.date}
 
 bindings_file = os.path.join(os.path.dirname(os.path.abspath(SRC)), 'kur-bindings.csv')
@@ -281,7 +307,10 @@ def annotate(ps, r):
 def describe_leaf(v, ps, h):
     """Wertart am Feldende: Literal-Datentyp, URI, Begriff (Bindung), Text-oder-URI, Verweis."""
     r = h.row; binding = BINDINGS.get(r['notation'])
-    if h.cls == 'L':
+    kind = INPUT.get(r['notation'], {}).get('type')
+    if h.cls == 'L' and kind == 'checkbox':            # Ja / Nein / keine Angabe
+        s.add((v, SH.datatype, XSD.boolean)); s.add((ps, DASH.editor, DASH.BooleanSelectEditor))
+    elif h.cls == 'L':
         s.add((v, SH.datatype, DATATYPES.get(h.kind, XSD.string)))
         if h.kind == 'Datum': s.add((ps, DASH.editor, DASH.DatePickerEditor))
     elif binding:
@@ -297,6 +326,12 @@ def describe_leaf(v, ps, h):
     elif h.kind == 'IRI':
         s.add((v, SH.nodeKind, SH.IRI))
         units = UNITS.get(r['feld_klasse'][4:]) if h.prop == 'P91' else None
+        if kind == 'radio':                          # Optionen im Profil definiert, Labels de + en
+            units = []
+            for o in INPUT[r['notation']]['options']:
+                opt = SHP[r['notation'] + '-' + re.sub(r'[^a-z0-9]+', '-', o.lower()).strip('-')]
+                s.add((opt, RDFS.label, Literal(o, lang='de'))); s.add((opt, RDFS.label, Literal(OPTION_EN[o], lang='en')))
+                units.append(opt)
         if units:
             lst = BNode(); Collection(s, lst, list(units)); s.add((v, SH['in'], lst))
             s.add((ps, DASH.editor, DASH.EnumSelectEditor))

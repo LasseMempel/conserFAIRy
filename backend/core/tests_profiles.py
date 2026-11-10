@@ -120,8 +120,33 @@ class TestMapping:
         assert fields["Type"]["bindings"] == [{"scheme": "https://example.org/voc/scheme", "roots": ["https://example.org/voc/a"],
                                                "select": "leaf", "allow_manual": True}]
         assert (fields["Unit"]["value_kind"], fields["Unit"]["options"], fields["Unit"]["widget"]) == (
-            "uri", ["http://qudt.org/vocab/unit/M"], "select")
+            "uri", [{"value": "http://qudt.org/vocab/unit/M", "label": {}}], "select")
         assert fields["Note"]["widget"] == "textarea"
+
+    def test_option_labels_literal_options_and_booleans(self):  # WP-069
+        body = GOOD.replace("sh:in ( <http://qudt.org/vocab/unit/M> )", "sh:in ( <http://qudt.org/vocab/unit/M> <http://qudt.org/vocab/unit/CentiM> )") + """
+<http://qudt.org/vocab/unit/M> rdfs:label "Meter"@de, "metre"@en .
+s:DocShape sh:property [ sh:path ex:stage ; sh:name "Stage"@en ; sh:datatype xsd:string ; sh:in ( "vor" "nach" ) ;
+                         cfy:obligation cfy:optional ; sh:order 90 ] ;
+           sh:property [ sh:path ex:pests ; sh:name "Pests"@en ; sh:datatype xsd:boolean ; dash:editor dash:BooleanSelectEditor ;
+                         cfy:obligation cfy:optional ; sh:order 95 ] .
+"""
+        fields = by_label(mapped(body))
+        assert fields["Unit"]["options"] == [{"value": "http://qudt.org/vocab/unit/M", "label": {"de": "Meter", "en": "metre"}},
+                                             {"value": "http://qudt.org/vocab/unit/CentiM", "label": {}}]
+        assert (fields["Stage"]["value_kind"], fields["Stage"]["options"]) == (
+            "text", [{"value": "vor", "label": {}}, {"value": "nach", "label": {}}])
+        assert (fields["Pests"]["datatype"], fields["Pests"]["widget"]) == (XSD + "boolean", "checkbox")
+
+    def test_plain_iri_options_of_old_profiles_are_read(self):
+        field = {"path": [{"property": CRM + "P91_has_unit"}], "value_kind": "uri", "widget": "select",
+                 "options": ["http://qudt.org/vocab/unit/M"]}
+        assert ProfileService.validate([field], [])["fields"][0]["options"] == [{"value": "http://qudt.org/vocab/unit/M", "label": {}}]
+
+    def test_iri_options_must_be_iris(self):
+        field = {"path": [{"property": CRM + "P91_has_unit"}], "value_kind": "uri", "widget": "select", "options": [{"value": "metre"}]}
+        with pytest.raises(Invalid):
+            ProfileService.validate([field], [])
 
     def test_repeat_inside_a_section_indexes_the_full_path(self):
         body = GOOD.replace('sh:path crm:P3_has_note ; sh:name "Note"@en ;', 'sh:path crm:P3_has_note ; sh:name "Note"@en ; sh:minCount 0 ;')
@@ -330,7 +355,7 @@ def test_seed_profile_installs_the_kur_standard_profile(db):
     project = Project.objects.get(slug="kur-standard")
     profile = Profile.objects.get(project=project)
     report = project.import_report
-    assert (project.origin, project.visibility, project.releases.get().version) == ("frozen", "public", "0.2")
+    assert (project.origin, project.visibility, project.releases.get().version) == ("frozen", "public", "0.3")
     assert profile.root_class == "https://www.w3id.org/conservation/terms/ontology/Dokumentation"
     assert report["unsupported"] == [] and report["bindings_without_source"] == [] and report["notes"] == {}
     kinds = {}
@@ -340,12 +365,20 @@ def test_seed_profile_installs_the_kur_standard_profile(db):
                "sections": sum(1 for f in profile.fields if f.get("nesting") == "inline"),
                "obligations": {level: sum(1 for f in profile.fields if f["obligation"] == level)
                                for level in ("mandatory", "conditional", "recommended", "optional")},
-               "bound": sorted(f["label"]["de"] for f in profile.fields if f.get("bindings"))}
+               "bound": sorted(f["label"]["de"] for f in profile.fields if f.get("bindings")),
+               "yes_no": sorted(f["label"]["de"] for f in profile.fields if f.get("datatype", "").endswith("#boolean")),
+               "choices": {f["label"]["de"]: [o["label"].get("en", o["value"].rsplit("/", 1)[-1]) for o in f["options"]]
+                           for f in profile.fields if f.get("options")}}
     assert summary == json.loads(SNAPSHOT), json.dumps(summary, ensure_ascii=False)
 
 
-# Summary of the KuR profile (2026-11-10, four obligation levels from WP-046); check its plausibility when the seeds change.
-SNAPSHOT = """{"fields": 153, "groups": ["Administrative Metadaten", "Präventive Konservierung", "Objektbeschreibung", "aktuelle Maße"],
- "kinds": {"text": 47, "entity": 48, "date": 11, "text_or_uri": 29, "uri": 8, "concept": 4, "number": 6}, "sections": 29,
- "obligations": {"mandatory": 61, "conditional": 32, "recommended": 35, "optional": 25},
- "bound": ["Eingriff", "Schadensphänomen", "Verwendetes Material (Eingriff)", "bisherige Umgebungsbedingungen"]}"""
+# Summary of the KuR profile (2026-11-10, four obligation levels from WP-046, input types from WP-069); check its plausibility when the seeds change.
+SNAPSHOT = """{"fields": 150, "groups": ["Administrative Metadaten", "Präventive Konservierung", "Objektbeschreibung", "aktuelle Maße"],
+ "kinds": {"entity": 44, "text": 47, "text_or_uri": 29, "date": 11, "concept": 4, "number": 6, "uri": 9}, "sections": 29,
+ "obligations": {"mandatory": 61, "conditional": 29, "recommended": 35, "optional": 25},
+ "bound": ["Eingriff", "Schadensphänomen", "Verwendetes Material (Eingriff)", "bisherige Umgebungsbedingungen"],
+ "yes_no": ["Klimawerte", "Lichtexposition", "Schadstoffe", "biologischer Befall"],
+ "choices": {"Erfassungszeitpunkt (Zustandserfassung)": ["before intervention", "after intervention", "during intervention", "monitoring"],
+  "Einheit (Höhe)": ["millimetre (mm)", "centimetre (cm)", "metre (m)"], "Einheit (Breite)": ["millimetre (mm)", "centimetre (cm)", "metre (m)"],
+  "Einheit (Tiefe)": ["millimetre (mm)", "centimetre (cm)", "metre (m)"], "Einheit (Durchmesser)": ["millimetre (mm)", "centimetre (cm)", "metre (m)"],
+  "Einheit (Masse)": ["gram (g)", "kilogram (kg)"], "Einheit (Zeitaufwand)": ["minutes", "hours", "days"]}}"""

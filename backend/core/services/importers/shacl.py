@@ -154,9 +154,11 @@ class ShaclProfileMapper(RdfMapper):
         if datatype is not None:
             if datatype not in DATATYPE_KIND:
                 self._unsupported(ps, f"sh:datatype {compact(str(datatype))}", path)
-            return {"value_kind": DATATYPE_KIND.get(datatype, "text"), "datatype": str(datatype)}
+            literals = [o for o in options if not o.pop("iri")]
+            return {"value_kind": DATATYPE_KIND.get(datatype, "text"), "datatype": str(datatype), **({"options": literals} if literals else {})}
         if isinstance(node, URIRef) and isinstance(cls, URIRef):  # a section: named node shape, inline
             return self._section(ps, node, cls, path, depth, stack)
+        options = [o for o in options if o.pop("iri")]
         bindings = [self._binding(b) for b in self.graph.objects(ps, CFY.binding)]
         if bindings:
             return {"value_kind": "concept", "bindings": [b for b in bindings if b], **({"options": options} if options else {})}
@@ -193,9 +195,12 @@ class ShaclProfileMapper(RdfMapper):
                 "allow_manual": True if allow is None else str(allow).lower() in ("true", "1")}
 
     # --- helpers -------------------------------------------------------------------
-    def _options(self, value) -> list[str]:
+    def _options(self, value) -> list[dict]:
+        """`sh:in` members (WP-069): IRIs with their `rdfs:label`s from the shapes graph, literals as their own label."""
         head = self.graph.value(value, SH["in"])
-        return [str(item) for item in Collection(self.graph, head) if isinstance(item, URIRef)] if head is not None else []
+        members = Collection(self.graph, head) if head is not None else []
+        return [{"value": str(item), "label": self._lang_map(item, RDFS.label) if isinstance(item, URIRef) else {},
+                 "iri": isinstance(item, URIRef)} for item in members if isinstance(item, URIRef | Literal)]
 
     def _lang_map(self, subject, predicate) -> dict:
         result = {}

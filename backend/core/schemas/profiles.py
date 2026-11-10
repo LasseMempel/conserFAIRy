@@ -3,9 +3,9 @@ import json
 from typing import Literal
 
 from ninja import Schema
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator, model_validator
 
-from core.schemas.fields import HttpUri, LangMap, LongLangMap
+from core.schemas.fields import HttpUri, LangMap, LongLangMap, SafeText
 from core.schemas.owl import OntologyHeader
 from core.schemas.projects import Slug
 from core.schemas.registry import expand, registry
@@ -23,6 +23,26 @@ DEFAULT_WIDGET = {"text": "text", "number": "number", "date": "date", "uri": "te
 
 XSD = "http://www.w3.org/2001/XMLSchema#"
 DEFAULT_DATATYPE = {"number": XSD + "decimal", "date": XSD + "date"}
+IRI_OPTIONS = ("uri", "concept")  # value kinds whose `sh:in` members are IRIs; other kinds list literals
+_HTTP_URI = TypeAdapter(HttpUri)
+
+
+def field_options(field: dict) -> list[dict]:
+    """`{value, label}` per allowed value of a choice field; also reads the plain-IRI options of snapshots made before WP-069."""
+    return [{"value": o, "label": {}} if isinstance(o, str) else {"label": {}, **o} for o in field.get("options") or []]
+
+
+def option_values(field: dict) -> list[str]:
+    return [o["value"] for o in field_options(field)]
+
+
+class ProfileOption(BaseModel):
+    """One allowed value of a choice field (`sh:in` member, WP-069): an IRI with labels from the shapes graph, or a literal."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    value: SafeText = Field(min_length=1, max_length=2000)
+    label: LangMap = Field(default_factory=dict)
 
 
 class PathStep(BaseModel):
@@ -58,7 +78,7 @@ class ProfileField(BaseModel):
     value_kind: ValueKind
     datatype: HttpUri | None = Field(None, description="XSD datatype of text/number/date fields")
     widget: Widget
-    options: list[HttpUri] = Field(default_factory=list, max_length=500)
+    options: list[ProfileOption] = Field(default_factory=list, max_length=500)
     nesting: Literal["inline", "reference"] | None = None
     target_class: HttpUri | None = None
     order: int = 0
@@ -68,6 +88,12 @@ class ProfileField(BaseModel):
     @property
     def repeatable(self) -> bool:
         return self.repeat_at is not None
+
+    @field_validator("options", mode="before")
+    @classmethod
+    def plain_options(cls, value):
+        """Profiles stored before WP-069 list options as plain IRIs."""
+        return [{"value": o} if isinstance(o, str) else o for o in value or []]
 
     @model_validator(mode="after")
     def consistent(self):
@@ -81,6 +107,11 @@ class ProfileField(BaseModel):
             raise ValueError("only entity fields have a nesting")
         if self.bindings and self.value_kind != "concept":
             raise ValueError("only concept fields have bindings")
+        if self.options and self.value_kind in ("entity", "text_or_uri"):
+            raise ValueError("entity and text-or-URI fields have no options")
+        if self.value_kind in IRI_OPTIONS:
+            for option in self.options:
+                _HTTP_URI.validate_python(option.value)
         return self
 
 

@@ -29,7 +29,7 @@ export type Ui = {
   "ui:widget"?: Widget
   "ui:obligation"?: Obligation
   "ui:group"?: string
-  "ui:options"?: string[]
+  "ui:options"?: { value: string; label?: LangMap }[]
   "ui:bindings"?: { source?: number | null; scheme: string; roots?: string[]; select?: "leaf" | "any"; allow_manual?: boolean }[]
   "ui:targetClass"?: string
   "ui:nesting"?: "inline" | "reference"

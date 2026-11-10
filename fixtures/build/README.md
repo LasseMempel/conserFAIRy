@@ -10,7 +10,10 @@ python3 build.py kur-mapping.csv ../seeds/kur-ontologie.ttl ../seeds/kur-shapes.
 - `kur-mapping.csv`: one row per group, node or field of the KuR metadata scheme, with CIDOC CRM paths (syntax in the docstring of `build.py`).
 - `scheme.ttl`: the original KuR metadata scheme (SKOS); its `ocmp:JYGNTK` gives the obligation level per notation
   (Pflicht, bedingte Pflicht, empfohlen, optional → `cfy:mandatory|conditional|recommended|optional`). Rows not in the scheme use `verpflichtend`.
+- `conceptsData.csv`: the scheme table (owner: the human); its `type` column (JSON) gives the input type per notation (WP-069):
+  `date` (must be `wertart = Datum`), `checkbox` Ja/Nein → `xsd:boolean` + `dash:BooleanSelectEditor`, `radio` → choice field whose
+  options are IRIs in the shapes namespace with `rdfs:label` de + en (English labels: `OPTION_EN` in `build.py`). Unknown types stop the build.
 - `kur-bindings.csv`: vocabulary bindings per field notation (scheme, branch roots, `any`/`leaf`, manual entry) → `cfy:binding`.
 - `beispiel-datensatz.ttl`: an invented example record for testing ontology, mapping and shapes (record export, WP-025).
 
-Only `rdflib` is needed. The script is fixture tooling, not part of the app (not linted, not tested).
+Only `rdflib` is needed (e.g. `../../backend/.venv/bin/python build.py …`). The script is fixture tooling, not part of the app (not linted, not tested).
