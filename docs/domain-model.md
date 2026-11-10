@@ -100,7 +100,7 @@ Change suggestions: an `editing` annotation carries a JSON Merge Patch against t
 | Suggest change (`editing` annotation) | – | ✓ | ✓ | ✓ |
 | Edit resources/records/profiles directly, accept/reject suggestions | – | – | ✓ | ✓ |
 | Create release, deprecate resources | – | – | ✓ | ✓ |
-| Manage members, change visibility, delete project | – | – | – | ✓ |
+| Manage members, change visibility, delete project, pin a profile release (documentation) | – | – | – | ✓ |
 
 - Public project: any logged-in user acts as `contributor`; anonymous users read only. Private projects answer 404 to non-members.
 - Reuse: any logged-in user may pin a public released profile, bind public vocabularies, use public ontologies, and derive a copy of a public profile (ADR-0019).
