@@ -1,0 +1,217 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index 52db96c..2a6e951 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -19,6 +19,8 @@ Accepted ADRs are not re-opened; if one blocks you, stop and say so.
+ Work runs in batches the human starts. One batch = a handful of packages that fit together.
+ 1. **Prepare** (human asks for the next batch): pick the next packages from the roadmap, write or update their files (draft), and give the
+    human **one list** of every decision and input they need, each with a recommendation. Do not implement yet.
++   A package is size S or M (about 800 changed hand-written lines incl. tests); split anything larger by seam (API, UI, follow-up)
++   before asking for approval. Tier `+review` is not a judgment call: see § Security-sensitive areas.
+ 2. **Approve:** write the human's answers into the packages, `docs/open-questions.md` (and ADRs if a decision is architectural); move
+    decided rows to `docs/archive/decided-questions.md`, and roadmap rows of a finished phase to `docs/archive/roadmap-<phase>.md`. Set
+    `Status: ready` only when the human told you to or agreed when you asked explicitly. Never set `ready` on your own judgment.
+@@ -26,7 +28,12 @@ Work runs in batches the human starts. One batch = a handful of packages that fi
+    after another in dependency order, one commit series each. Never start a roadmap row without a file or with `Status: draft`.
+    Per package: `make test` passes → `Status: review` if the tier contains `review`, otherwise `done`; update `docs/STATUS.md`; prepend a
+    `CHANGELOG.md` entry; then continue with the next ready package of the batch. Report when the batch is finished or you are blocked.
++   Start every package with a fresh context (new session or `/clear`): the package file and its "Read first" are the whole briefing.
++   While working, run only the suite of the side you change (`backend/scripts/test.sh`, `frontend/scripts/test.sh`, or one test file);
++   run `make test` once, before the status change.
+ 4. **Review:** the `review`-tier packages of the batch are reviewed together (`docs/review-checklist.md`) in a fresh session.
++   A finding the reviewer leaves open becomes a row in `docs/open-questions.md` or the roadmap backlog; a note that lives only in the
++   package file is lost. Before a deployment, and after every third batch, the human starts a seam audit (pattern: `docs/audit/`).
+ If nothing is delegable, **stop** and say which packages need to be written or approved (that is step 1).
+ 
+ ## Commands
+@@ -35,23 +42,25 @@ If nothing is delegable, **stop** and say which packages need to be written or a
+ - Python is managed with `uv`; never use `pip install`. JS packages with `npm`.
+ 
+ ## Engineering rules
++Rules marked ✓ are checked by `make test` (`scripts/check_rules.py`, the route sweep in `core/tests_permissions_sweep.py`, the bundle
++budget in `frontend/scripts/test.sh`); do not spend review time on them.
+ - **Read before write.** Search the codebase for an existing helper/component before creating one.
+ - **Extend, don't copy.** Never create `foo_v2`; refactor the original (parameters, composition).
+-- **Size limits (soft) for hand-written code:** ~300 lines per file, ~50 lines per function. Before adding to a file above the limit,
++- ✓ **Size limits (soft) for hand-written code:** ~300 lines per file, ~50 lines per function. Before adding to a file above the limit,
+   split it in a separate commit. Exempt: `frontend/src/components/ui/` (shadcn), `frontend/src/api/` (generated), migrations, test files (≤ 600), fixtures.
+ - **State in classes.** Shared state, domain services and DB access live in classes/services, not loose functions.
+ - **No dead code.** Delete instead of commenting out.
+ - **Stay in scope.** Clean up only code you are changing anyway (types, duplicates in the same function). Anything else → note it in the summary.
+ - **Tests are part of the change.** Backend: `pytest` + `pytest-django`. Frontend: `vitest` + React Testing Library.
+-  Every new endpoint gets a permission test (allowed and denied).
+-- **No new dependency** without naming it and the reason in the summary.
++  Every new endpoint gets a permission test (allowed and denied); ✓ the route sweep covers "hidden for strangers, no anonymous or viewer writes".
++- **No new dependency** without naming it and the reason in the summary. ✓ A dependency nothing imports fails the check.
+ - **User input** follows ADR-0018: validate on input, encode on output, no raw HTML, no string-built SQL/RDF/SPARQL.
+ - Specs, code, commits and comments are English. UI strings go through i18n (de + en), never hardcoded.
+ 
+ ## Backend conventions
+ - Django 6, django-ninja at `/api/`, one `api` module per app; request/response schemas are Ninja/Pydantic schemas.
+ - Business logic in `services/` classes, not in views or schemas. Permission checks only in `core/permissions.py`. Graph traversal only in `GraphService`.
+-- Raw SQL only where the ORM cannot express it, always parameterized: recursive CTEs in `GraphService`, and pg_trgm search helpers
++- ✓ Raw SQL only where the ORM cannot express it, always parameterized: recursive CTEs in `GraphService`, and pg_trgm search helpers
+   (e.g. `RecordService.identifiers`, Q45).
+ - Settings come from `.env` via django-environ. Never hardcode secrets or hosts.
+ - Do not weaken anything in the production security block of `settings.py` (cookies, HSTS, CSRF).
+@@ -68,6 +77,10 @@ If nothing is delegable, **stop** and say which packages need to be written or a
+ 
+ ## Security-sensitive areas (tier `review`; run `docs/review-checklist.md`)
+ Auth, permissions/roles, `settings.py` security, file upload/import parsers, rendering of user-supplied text, outbound requests to external sources.
++As paths (`scripts/wp_status.py` fails when commits of a package without `review` in its tier touch them): `backend/users/`,
++`backend/core/permissions.py`, `backend/core/api/`, `backend/core/services/importers/`, `backend/core/services/links.py`,
++`backend/djangoproject/settings.py`, `frontend/src/lib/urls.ts`, `frontend/src/lib/api-client.ts`, `frontend/nginx.conf`.
++A package that adds or changes an endpoint is therefore always `+review`.
+ 
+ ## Workflow
+ - Trunk-based: commit to `master`. One work package = one commit series. Use a branch only for spikes or risky experiments.
+diff --git a/docs/review-checklist.md b/docs/review-checklist.md
+index 8e0f9d1..12f2e60 100644
+--- a/docs/review-checklist.md
++++ b/docs/review-checklist.md
+@@ -5,8 +5,9 @@ Do a batch at least before any deployment and before starting a package that cha
+ 
+ ## Context for the reviewer (keep it small)
+ Read only: this file, the work package, `docs/adr/README.md`, ADRs the package lists, and the diff:
+-`git diff reviewed..HEAD -- . ':!frontend/src/api' ':!*/migrations/*' ':!package-lock.json' ':!uv.lock'`.
+-Do not read the whole codebase; open a file only to check a specific finding.
++`git diff reviewed..HEAD -- . ':!frontend/src/api' ':!frontend/openapi' ':!frontend/src/test/fixtures' ':!*/migrations/*' ':!package-lock.json' ':!uv.lock'`.
++Do not read the whole codebase; open a file only to check a specific finding or a seam (check 11).
++Checks marked ✓ in AGENTS.md are automated: confirm `make test` is green and skip them.
+ 
+ ## Checks
+ 1. **Scope:** every task done; nothing outside the package (extra features, refactors of unrelated files, new dependencies not named in the summary).
+@@ -22,9 +23,17 @@ Do not read the whole codebase; open a file only to check a specific finding.
+ 9. **UI text (ADR-0023):** new strings follow `docs/design/ui-glossary.md` (de + en); tier-1 screens show no web addresses,
+    CURIEs or CRM codes in the default view and have the no-technical-text test; at most one primary button per page.
+ 10. **Docs:** `docs/STATUS.md` updated (still ≤ 1 page), `CHANGELOG.md` entry, open questions added where the agent guessed.
++11. **Seams:** for every service method or stored shape the diff changes, grep its other readers and writers (`rg "<name>"`), open
++    them, and state in the review which ones you looked at. Ask of each write path: what if a second request changes the same row,
++    the pin, or the revision between read and write (lock or compared revision)? Ask of each cached value in the frontend (query
++    data, component state, `localStorage`): what makes it stale, and is the version it was based on sent back with the write?
++12. **Two reports, one truth:** when the diff touches `ProfileTree`, the schema builder, `RecordValidator`, the RDF writer or the
++    SHACL writer, add the new construct to the matrix in `core/tests_audit.py` (same record: stored issues vs. SHACL results).
+ 
+ ## Result
+ Write findings into the package file under `## Review` (date, reviewer, findings with file:line, verdict).
++A finding that is left open (accepted, deferred, "note") is copied as a row to `docs/open-questions.md` or the roadmap backlog in the
++same session, with the package id; the review names that row.
+ Verdict `pass` → set `Status: done`. Verdict `changes`:
+ - **Small findings** (local fix, a few lines per finding): the reviewer fixes them in the same session, each with a test that fails on the
+   old code, notes the fix under the finding, and sets `pass`. No separate re-review.
+diff --git a/docs/work-packages/_template.md b/docs/work-packages/_template.md
+index d8258bb..ba98fd2 100644
+--- a/docs/work-packages/_template.md
++++ b/docs/work-packages/_template.md
+@@ -2,14 +2,23 @@
+ 
+ Status: draft   <!-- draft | ready | review | done. ready only on the human's instruction (AGENTS.md § Batch cycle). Agent sets review (review tier) or done. -->
+ 
+-Tier: cheap | strong | strong+review   ·   Depends on: WP-…   ·   Size: S/M/L (one commit series)
++Tier: cheap | strong | strong+review   ·   Depends on: WP-…   ·   Size: S | M (one commit series)
++<!-- Tier: cheap = spec names every file, no design choice left. strong = design across files or tricky logic. +review = the diff will touch a
++     path of AGENTS.md § Security-sensitive areas (any endpoint change). Size: S ≤ 300, M ≤ 800 changed hand-written lines incl. tests;
++     larger → split before approval. -->
+ 
+ ## Goal
+ One or two sentences: what exists afterwards that does not exist now.
+ 
+ ## Read first
+ Only what this package needs, as sections: `docs/domain-model.md § …`, `docs/adr/00xx-*.md`, code paths.
+-Do not list whole documents when a section is enough.
++Do not list whole documents when a section is enough. At most eight entries; code as `file` (`Class.method`), not as directories.
++If more is needed, the package is too big or a decision is missing.
++
++## Seams
++Who else reads or writes what this package changes, outside the files under "Tasks": other services, exporters, validators, the
++frontend cache, a second user at the same time. One line each with the test that covers it, or "none" with the reason.
++(The seam bugs of audit 2026-11 were all of this kind: pin × record write, form designer × refetch, draft × optimistic lock.)
+ 
+ ## Tasks
+ Numbered, concrete, in order. Name files/modules to create or change.
+@@ -26,5 +35,15 @@ What the agent must not do in this package.
+ ## Review focus
+ Only for `review` tier: what the reviewer must look at beyond `docs/review-checklist.md`.
+ 
++## Decisions
++Questions for the human with a recommendation each (D1, D2, …); after approval the answer, dated. Empty when nothing is open.
++
+ ## Human steps
+ Anything only the human can do (credentials, files to place, decisions).
++
++## Result
++Written by the implementer: only what differs from the tasks (deviations, things removed, new dependencies), at most ten lines.
++What was built is in the diff and the CHANGELOG.
++
++## Review
++Only for `review` tier: date, reviewer, findings with file:line, verdict (`docs/review-checklist.md` § Result).
+diff --git a/scripts/wp_status.py b/scripts/wp_status.py
+index d8639a1..64ef168 100644
+--- a/scripts/wp_status.py
++++ b/scripts/wp_status.py
+@@ -6,12 +6,19 @@ A package is delegable when its file has `Status: ready` and every dependency is
+ Exits 1 if the roadmap and the package files disagree (unknown ids, different dependencies, cycles, bad status).
+ """
+ import re
++import subprocess
+ import sys
+ from pathlib import Path
+ 
+-DOCS = Path(__file__).resolve().parent.parent / "docs"
++ROOT = Path(__file__).resolve().parent.parent
++DOCS = ROOT / "docs"
+ STATUSES = {"draft", "ready", "review", "done"}
+ SATISFIED = {"review", "done"}
++TIER = re.compile(r"^Tier:\s*(cheap|strong)(\s*\+\s*review)?\b", re.M)
++# AGENTS.md § Security-sensitive areas, as paths: commits of a package that touch them need `review` in its tier.
++SENSITIVE = ("backend/users/", "backend/core/permissions.py", "backend/core/api/", "backend/core/services/importers/",
++             "backend/core/services/links.py", "backend/djangoproject/settings.py", "frontend/src/lib/urls.ts",
++             "frontend/src/lib/api-client.ts", "frontend/nginx.conf")
+ ROW = re.compile(r"^\| (\d{3}) \|[^|]*\|[^|]*\| ([^|]*) \|", re.M)
+ 
+ 
+@@ -22,6 +29,7 @@ class Roadmap:
+         text = "\n".join(p.read_text("utf-8") for p in sources)
+         self.rows = {f"WP-{wid}": self._ids(deps) for wid, deps in ROW.findall(text)}
+         self.packages = {wid: self._parse(path) for wid, path in self.files.items()}
++        self.texts = {wid: path.read_text("utf-8") for wid, path in self.files.items()}
+         self.errors: list[str] = []
+ 
+     @staticmethod
+@@ -45,6 +53,36 @@ class Roadmap:
+             elif deps != self.rows[wid]:
+                 self.errors.append(f"{wid}: file depends on {deps or '-'}, roadmap on {self.rows[wid] or '-'}")
+         self._check_cycles()
++        self._check_open_packages()
++        self._check_tiers()
++
++    def _check_open_packages(self) -> None:
++        """Packages still to be built: a valid tier and no size L (AGENTS.md § Batch cycle). Finished ones: a CHANGELOG entry."""
++        changelog = (ROOT / "CHANGELOG.md").read_text("utf-8") if (ROOT / "CHANGELOG.md").exists() else ""
++        for wid, (status, _) in self.packages.items():
++            text = self.texts[wid]
++            if status in ("draft", "ready"):
++                if not TIER.search(text):
++                    self.errors.append(f"{wid}: tier must be cheap, strong or strong+review")
++                if re.search(r"Size:\s*L\b", text):
++                    self.errors.append(f"{wid}: size L, split it before approval")
++            elif wid not in changelog:
++                self.errors.append(f"{wid}: {status} but no CHANGELOG.md entry")
++
++    def _check_tiers(self) -> None:
++        """Commits since the tag `reviewed` whose subject starts with a package id and that touch a sensitive path need a
++        `review` tier. Skipped without git history (shallow CI checkout): the pre-push hook has it."""
++        log = subprocess.run(["git", "log", "--name-only", "--format=@%s", "reviewed..HEAD"], cwd=ROOT, capture_output=True, text=True)
++        if log.returncode != 0:
++            return
++        wid = None
++        for line in log.stdout.splitlines():
++            if line.startswith("@"):
++                match = re.match(r"@(WP-\d{3})\b", line)
++                wid = match.group(1) if match else None
++            elif wid in self.texts and line.startswith(SENSITIVE) and "review" not in (TIER.search(self.texts[wid]) or [""])[0]:
++                self.errors.append(f"{wid}: touches {line} but its tier has no review (AGENTS.md § Security-sensitive areas)")
++                wid = None  # one error per commit
+ 
+     def _check_cycles(self) -> None:
+         state: dict[str, int] = {}
