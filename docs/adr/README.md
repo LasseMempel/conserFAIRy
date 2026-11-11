@@ -28,6 +28,6 @@ Accepted ADRs are not re-opened by agents; if one blocks you, stop and say so.
 | [0021](0021-free-text-concept-values.md) | Concept fields accept a picked concept, a manual URI or free text; free text and off-binding values only warn; no dummy URIs. |
 | [0022](0022-inline-depth.md) | No fixed inline depth: safety cap 10, cycles as references; the form drills down beyond level 3. |
 | [0023](0023-plain-language-first.md) | Plain language first: tier-1 screens (documenting, forms, setup) show no IRIs/semantic terms; technical details on demand; one glossary. |
-| [0024](0024-writes-carry-their-base-version.md) | **Proposed:** an editable copy keeps the version it was read at and sends it back; stored drafts merge on restore; dependent writes lock the project row. |
+| [0024](0024-writes-carry-their-base-version.md) | An editable copy keeps the version it was read at and sends it back; stored drafts merge on restore; dependent writes lock the project row. |
 
 New ADR: copy the shape of an existing one (Status, Decision, Why/Options, Consequences), add a row here.

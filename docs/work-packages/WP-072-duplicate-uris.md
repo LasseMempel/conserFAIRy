@@ -1,6 +1,6 @@
 # WP-072: Same URIs in several projects: warn on import, resolve links safely
 
-Status: draft
+Status: ready
 
 Tier: strong+review   ·   Depends on: WP-014, WP-015, WP-016, WP-027   ·   Size: M (one commit series)
 
@@ -31,7 +31,9 @@ by holding the same URIs.
 - Versions of a work are releases of one project (ADR-0004), not separate projects; "import a newer edition into an existing frozen
   project" does not exist yet (out of scope, see below).
 
-## Decisions (human, to confirm)
+## Decisions
+**Answered (human, 2026-11-11):** D2–D11 as recommended (D1 decided 2026-11-10). Order of the batch: WP-075, WP-072, WP-074.
+
 - **D1** No automatic refusal; a warning only (human, 2026-11-10).
 - **D2** Which projects the check sees. Recommendation: only projects the importing user can read (public + memberships). Checking
   private projects of others would be an existence oracle for their URIs.
@@ -98,4 +100,4 @@ No existence leak of private projects through warnings, error messages (incl. th
 writer could not read; query count of the overlap check on large imports (1000+ concepts).
 
 ## Human steps
-Confirm D2–D11.
+None (D1–D11 answered).

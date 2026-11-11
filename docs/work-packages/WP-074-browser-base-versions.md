@@ -1,6 +1,6 @@
 # WP-074: Browser copies keep their base version (form designer, record drafts, merge)
 
-Status: draft
+Status: ready
 
 Tier: strong   ·   Depends on: WP-022, WP-024   ·   Size: M (one commit series)
 
@@ -59,6 +59,8 @@ Backend (WP-075); autosave; real-time co-editing; merging profiles (the designer
 caches; the workflow patch.
 
 ## Decisions
+**Answered (human, 2026-11-11):** all as recommended; D5: the package is part of the batch review of WP-075 and WP-072.
+
 - **D1** Designer, newer revision, user has changed nothing: replace the copy with a notice. *Recommended.* Alternative: always the
   conflict dialog (one more click, nothing lost either way).
 - **D2** Drafts in the old format (no base): still offered and restored as today, plus the line "older than the saved version" when
@@ -71,4 +73,4 @@ caches; the workflow patch.
   batch review of WP-075 and WP-072 anyway.
 
 ## Human steps
-Approve ADR-0024; answer D1–D5.
+None (ADR-0024 accepted, D1–D5 answered 2026-11-11).

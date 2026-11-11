@@ -25,20 +25,41 @@ document a record without help, but gets stuck changing a form and importing. Th
 | 9 | S-2/S-3 | medium | Unbounded server work: 50 MB imports in the request, anonymous full SHACL runs |
 | 10 | AUDIT-7 | medium | Resources API writes non-records into documentation projects and blocks pins |
 
-## Proposed roadmap rows (for approval)
-| Title | Tier | Depends |
-|---|---|---|
-| Stale-state fixes in the browser: designer revision, draft base and merge, merge units from the schema, schema refresh after re-pin (AUDIT-20, 21, 22, 23, 24) | strong+review | 022, 024 |
-| Record writes and pin under one lock; record type follows the pin; resources API refuses documentation projects (AUDIT-5, 6, 7) | strong+review | 024 |
-| RDF writer and SHACL report agree with the validator: typed literals, step classes, empty values, severities, inverse literals (AUDIT-1, 2, 3, 4, 12, 13, 16, 25; refactor #1) | strong+review | 025 |
-| Extend WP-072 by the delete path and the 409 leak (AUDIT-8) | strong+review | – |
-| Importer hardening: readable 422 for parser edge cases, IRI root class, error codes with i18n texts (AUDIT-9, 10, 11; W-3, W-4, W-13) | strong+review | 014, 016 |
-| Server limits: upload size and timeout, cached and throttled exports, pagination maximum, fail-closed secret key, CSP (S-2, S-3, S-4, S-6, S-7) | strong+review | – |
-| Welcome area, next-step hints, copy dialog like create dialog (W-2, W-5, W-7, W-8) | cheap | – |
-| Form help texts, date entry, one wording for hints and check, same chapters in form and designer (W-6, W-9, W-10, W-11) | strong | SHACL row above |
-| Accessibility pass (A-1 to A-5) | cheap | – |
-| Workflow automation: apply the patch, `scripts/check_rules.py`, route sweep test, bundle budget and route-level lazy loading, remove `pyoxigraph`, shared fixtures | cheap | – |
+## Where each finding went (2026-11-11)
+The rows live in `docs/roadmap.md` § Audit 2026-11 follow-ups; this table is the index from finding to row.
 
-Open questions for `docs/open-questions.md`: delete a wrongly imported frozen project (Q-A); may owners change title and license of a
-frozen project (AUDIT-26); adding fields in the form designer (W-1); visibility of a pinned private form and of a private ontology
-behind a derived profile (S-9, S-10).
+| Finding | Goes to |
+|---|---|
+| AUDIT-5, 6, 7 | WP-075 (ready) |
+| AUDIT-8 / S-1 | WP-072 (ready) |
+| AUDIT-20, 21, 22, 23, 24 | WP-074 (ready), ADR-0024 |
+| AUDIT-1, 2, 3, 4, 12, 13, 16, 25 | WP-076, Q56 |
+| AUDIT-9, 10, 11 / S-8, S-12 | WP-077 |
+| AUDIT-14, 26 | WP-079, Q54 |
+| Q-A (frozen import cannot be deleted) | WP-082, Q53 |
+| S-2, S-3, S-7 | WP-080, Q58 |
+| S-4, S-6, S-11 | WP-081 |
+| S-5 | = AUDIT-7, WP-075 |
+| S-9, S-10 | Q59 (note in ADR-0019, no package) |
+| W-1 | WP-094, Q55 |
+| W-2, W-5, W-12, W-14, A-5 | WP-088 |
+| W-3, W-4, W-13 | WP-078 (ADR-0025 to draft) |
+| W-6 | WP-091 |
+| W-7, W-8, W-16, W-17 | WP-087 |
+| W-9, W-10, W-15 | WP-089 |
+| W-11 | WP-090 |
+| A-1, A-2, A-3, A-4 | WP-092 |
+| Task 4 patch and model table | WP-083 |
+| Task 4 automatic checks; task 5 #4; `pyoxigraph` | WP-084 |
+| Task 5 #1, #5 | WP-076 |
+| Task 5 #2 | WP-088 |
+| Task 5 #3 | WP-086 |
+| Bundle size | WP-085 |
+| Guided example / tutorial (task 3 idea 9) | roadmap backlog (already there) |
+| Known gaps: record references, binding overrides | WP-042, WP-064 (existing rows) |
+| No action: `staleCurrent`/`staleProfile`, thin importer subclasses, `_lang_map` | judged not worth a refactor (05) |
+
+## Not covered by this audit
+Dependency vulnerability scan; ORCID login flow and Django admin (read, not tested); OWL importer with hostile input (few cases);
+concurrency with two real connections; accessibility with axe or a screen reader; the English walkthrough beyond a spot check.
+These are WP-093.

@@ -52,3 +52,6 @@ History goes to `CHANGELOG.md`. Update after every work package; replace lines i
 - Fixtures: `fixtures/seeds/` (never edit; follow `docs/import-formats.md`), `fixtures/examples/kur-example.json`, `fixtures/csv/`.
 - Namespaces: platform `https://www.w3id.org/conserfairy/{slug}/` (ADR-0002); foreign seeds keep theirs and are never re-minted.
 - Docs: decided questions and finished roadmap phases live in `docs/archive/` (not read by default).
+- Audit 2026-11 (`docs/audit/2026-11/`): every finding is a roadmap row (§ Audit 2026-11 follow-ups, WP-072, 074–094) or an open question
+  (Q53–Q59); read only the audit sections a package cites. `core/tests_audit.py` and `src/test/audit.test.tsx` hold one strict
+  xfail / `it.fails` per open finding: a fix removes the marker, never the test.

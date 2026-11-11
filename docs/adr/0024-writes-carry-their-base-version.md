@@ -1,6 +1,6 @@
 # ADR-0024: Writes carry the version they are based on
 
-Status: proposed (2026-11-11; from audit 2026-11, findings AUDIT-5, 20, 21, 23). Needs the human's approval (A1–A4).
+Status: accepted (2026-11-11; A1–A4 as recommended, human). From audit 2026-11, findings AUDIT-5, 20, 21, 23.
 
 ## Context
 The app has three optimistic locks: records (`updated_at`, WP-024), profiles (`Project.revision`, WP-022) and the ETag of read

@@ -1,6 +1,6 @@
 # WP-075: Record writes and pin under one lock; record type follows the pin; resources API refuses documentation projects
 
-Status: draft
+Status: ready
 
 Tier: strong+review   ·   Depends on: WP-024   ·   Size: S (one commit series)
 
@@ -53,6 +53,8 @@ Browser side (WP-074); checking that a resource type fits the project kind in vo
 the backlog); migrating records to a changed form (Q43); `ResourceLink` rows for records (WP-042); cleaning existing databases (D4).
 
 ## Decisions
+**Answered (human, 2026-11-11):** all as recommended; D2 decides Q57 (update the record type).
+
 - **D1** Lock the project row for every record write. *Recommended:* the row is already written at the end of each record write
   (`revision`), so writes of one project serialize today; only the moment moves. Alternative: compare the pinned release id again
   before commit and retry (more code, same effect).
@@ -69,4 +71,4 @@ the pinned release from a `Project` instance loaded before the lock; 404 for the
 (readers still get 200 on reads).
 
 ## Human steps
-Approve ADR-0024; answer D1–D4 (D2 decides Q57).
+None (ADR-0024 accepted, D1–D4 answered 2026-11-11).
