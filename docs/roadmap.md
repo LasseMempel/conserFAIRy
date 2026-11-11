@@ -18,7 +18,9 @@ Phases 0–2 are done (2026-11-10); their rows are in `docs/archive/roadmap-mvp.
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
-| 072 | Same URIs in several projects: warning on import/create (no refusal, URIs prove no authorship), safe link resolution (private copies never break or receive links), seeds skip by URI (Q51) | strong+review | 014, 015, 016, 027 |
+| 072 | Same URIs in several projects: warning on import/create (no refusal, URIs prove no authorship), safe link resolution (private copies never break or receive links), seeds skip by URI (Q51); deleting a project or resource that other projects link to (audit AUDIT-8) | strong+review | 014, 015, 016, 027 |
+| 074 | Browser copies keep their base version: form designer revision, draft base and merge on restore, merge units from the schema, form refresh after a re-pin (ADR-0024; audit AUDIT-20–24) | strong | 022, 024 |
+| 075 | Record writes and pin under one project lock; record type follows the pin; resources API refuses documentation projects (ADR-0024; audit AUDIT-5–7; Q57) | strong+review | 024 |
 
 ## Post-MVP · Phase 3 — Native vocabularies (to ~May 2027)
 | WP | Title | Tier | Depends |

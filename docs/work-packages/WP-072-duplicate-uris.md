@@ -24,6 +24,10 @@ by holding the same URIs.
   private match makes a public resource link to a private one).
 - `VocabularySourceService.by_scheme` picks the oldest usable internal source with that scheme URI; with copies the choice is silent.
 - `reused` ontologies keep element URIs on purpose (ADR-0020), so overlapping element URIs are expected there.
+- Audit 2026-11 (AUDIT-8, `docs/audit/2026-11/01-cross-cutting-correctness.md`): `ResourceLink.target` is `RESTRICT`, so a link from
+  another project makes `DELETE /api/projects/{slug}` fail with `RestrictedError` (HTTP 500), and the 409 of a blocked resource
+  delete lists local ids of referrers in projects the caller cannot read. Any logged-in user can do this to an unreleased project
+  whose element URIs they know.
 - Versions of a work are releases of one project (ADR-0004), not separate projects; "import a newer edition into an existing frozen
   project" does not exist yet (out of scope, see below).
 
@@ -47,6 +51,13 @@ by holding the same URIs.
   same `Project.uri`; user projects with that URI do not stop a seed (squatting).
 - **D8** Existing duplicates (dev DBs). Recommendation: no data migration; a read-only `manage.py report_duplicate_uris` is not needed
   for the MVP. Clean dev DBs by hand or with `make db-reset && make demo`.
+- **D9** Deleting what other projects link to (audit AUDIT-8). Recommendation: links from **other** projects never block a delete.
+  On project delete and on resource delete their `target` is set to empty and `target_uri` stays (the link becomes an unresolved
+  `{uri}` link, data unchanged). Links inside the same project block a resource delete as today. Alternative: block with a
+  message that names no foreign project (the stranger keeps the power to block).
+- **D10** The 409 of a blocked resource delete lists referrers of the same project only. Recommendation: yes.
+- **D11** Size: D9/D10 add two tasks to an M package. Recommendation: keep them here (same function, same review focus).
+  Alternative: move them to WP-075.
 
 ## Tasks
 1. `ProjectService` (or a small `UriOverlapService` next to it): `overlaps(user, uri, namespace, element_uris)` → readable projects with
@@ -57,7 +68,10 @@ by holding the same URIs.
 5. `by_scheme` / profile editor binding save: store `source` explicitly when ambiguous (D6).
 6. `SeedCommand.handle`: URI check of D7 before the slug check.
 7. Frontend: show the warnings in the import dialog's report step and the project form (i18n de + en, glossary wording).
-8. `docs/STATUS.md`, `CHANGELOG.md`; `docs/domain-model.md` § Identifiers: one line "URIs are not unique across projects; resolution
+8. Deletes (D9, D10): `ProjectService.delete` and `ResourceService.delete` detach links from other projects (`target` → empty,
+   `target_uri` kept) inside the delete transaction; `ResourceService.delete` checks and lists same-project referrers only.
+   Remove the two `@audit(8)` markers in `core/tests_audit.py`.
+9. `docs/STATUS.md`, `CHANGELOG.md`; `docs/domain-model.md` § Identifiers: one line "URIs are not unique across projects; resolution
    order: …" (no new entity or field).
 
 ## Acceptance criteria
@@ -66,10 +80,12 @@ by holding the same URIs.
 - With a public frozen thesaurus and a private copy owned by someone else, a public documentation project's concept link resolves
   to the public thesaurus.
 - With two public copies and no connection, the link stays unresolved; with the pinned profile bound to one copy, it resolves to that copy.
+- The two audit tests for AUDIT-8 pass without their xfail markers: an unreleased project that a stranger's private project links to
+  can be deleted (204), and a blocked resource delete names no resource of a project the caller cannot read.
 - `make demo` on a DB that holds the seeds under other slugs loads nothing new.
 
 ## Tests required
-Service tests for overlaps (readable/unreadable, each overlap kind, reused exception), `resolve_uri` order (each step and the private
+Delete tests (project and resource, link from a readable and from an unreadable project, link survives as `{uri}`). Service tests for overlaps (readable/unreadable, each overlap kind, reused exception), `resolve_uri` order (each step and the private
 case), seed skip; API tests for import and project create carrying warnings (allowed and denied: the overlap of an unreadable project is
 not reported); vitest for the warning in the import report step.
 
@@ -78,8 +94,8 @@ Refusing imports; marking a project as "canonical" (would need a new field: open
 existing frozen project as a new release (own package, see Q51); cleaning existing databases.
 
 ## Review focus
-No existence leak of private projects through warnings, error messages or link targets; `resolve_uri` never links into a project the
+No existence leak of private projects through warnings, error messages (incl. the delete 409) or link targets; `resolve_uri` never links into a project the
 writer could not read; query count of the overlap check on large imports (1000+ concepts).
 
 ## Human steps
-Confirm D2–D8.
+Confirm D2–D11.
