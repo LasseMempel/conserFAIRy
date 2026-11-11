@@ -101,10 +101,32 @@ Batch A is WP-072, 074, 075 (above). Suggested batches: B = 076–079, C = 080�
 Docs, accessibility, import tutorial, legal pages, performance with a large vocabulary, backup/restore drill, security review, Oxigraph read model.
 
 ## Backlog
-Polyhierarchy, import column-mapping wizard, NER from text, SkoHub export, more tree visualizations, ORCID profile data,
+Polyhierarchy, SkoHub export, more tree visualizations, ORCID profile data,
 further adapters (Wikidata, GND), owner-registered sources, real-time co-editing (not planned),
 URI-pattern dialog for new elements (ADR-0020), writing back to DANTE through its ingestion API with a user's key (needs its own ADR; Q21),
 welcome area for visitors and an interactive tutorial that guides new users through documenting, defining a form and the
 vocabularies (inclusion; human, 2026-11-10), documentation package upload (one zip with vocabularies, ontology and profile in one transaction; dropped from the MVP 2026-11-10, Q35),
 **FrankenOnt**: load an existing ontology (e.g. CIDOC CRM, uploaded or via WP-067) side by side with the own ontology project and drag & drop
 classes and properties into it (reused elements keep their canonical URIs, ADR-0020; counterpart of Frankenvok, WP-065; builds on WP-053/054).
+
+**Semantic enrichment** (human, 2026-11-11; open questions Q60–Q67; order: record import → rules → extraction):
+- **Record import**: records from RDF (validated against the pinned shapes) and from CSV/TSV with a column-mapping wizard onto profile
+  field paths (the WP-041 template is the identity mapping); values reconciled against the bound vocabularies, free text per ADR-0021;
+  staged like WP-043, warnings per ADR-0017.
+- **Text extraction** (NER, entity linking, relation extraction into nested records): the profile's JSON Schema is the extraction
+  target, help texts are the field instructions, bindings give the linking candidates. Results are proposals a human accepts, never
+  direct writes (Q62). Users plug in an OpenAI-compatible endpoint with their own token (Q61); local models through the same interface
+  (e.g. Ollama, vLLM); transformers.js with domain models in the browser for single-record assistance (data stays on the device),
+  not for bulk.
+- **Inference rules**: SHACL-AF rules (`sh:TripleRule`, `sh:SPARQLRule`; pyshacl `advanced=True`) shipped in the profile's SHACL file,
+  plus checks as `sh:sparql` constraints (warn only, ADR-0010). Generic rules driven by typed concept relations in the vocabulary, e.g.
+  treatment concept → condition / damage phenomenon it addresses ("cleaned ⇒ was soiled before"; Q65). Inferred facts derived per
+  revision, never stored as user data (Q63); rules run in memory on a bounded graph with a timeout.
+- **Machine provenance**: every inferred or AI-proposed value carries a W3C Web Annotation with a machine agent as creator
+  (`prov:SoftwareAgent` / `as:Application`, model or rule, time, confidence, source passage via `oa:TextQuoteSelector`); acceptance by
+  a person keeps the machine agent as generator (Q67).
+- **Internal data and export variants**: private projects may hold sensitive data; fields (profile) or records marked internal are left
+  out of the public export variant, the public view, and anything sent to an AI endpoint (Q60).
+- **LIDO export**: LIDO 1.1 XML (XSD-validated) from records via a CRM → LIDO mapping, selectable LIDO profiles, a conservation
+  subprofile derived from the KuR ontology once it is stable; spike first: map `fixtures/examples/kur-example.json` by hand and list the
+  gaps (Q66). Depends on the internal-data variants.
