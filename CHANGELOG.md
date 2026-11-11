@@ -5,6 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Docs: leaner agent context (2026-11-11)
+- `docs/STATUS.md` condensed from ~2,200 to ~600 words (where things live and which rules hold; details stay in the code).
+- Decided questions moved to `docs/archive/decided-questions.md` (37 rows), finished MVP roadmap phases to `docs/archive/roadmap-mvp.md`;
+  `make next` reads the archive too. AGENTS.md: agents skip `docs/archive/` unless a package cites a row.
+
 ### WP-073: App frame (2026-11-10)
 - Header: tools.LEIZA on the left; LEIZA Department of Scientific IT and a light/dark switch (Light / Dark / System) on the right.
   The app now follows the system's dark mode until you choose; the `d` key shortcut and the server status dot are gone.

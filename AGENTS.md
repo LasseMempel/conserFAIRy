@@ -10,7 +10,8 @@ conservation work with shacl-shape driven forms (FAIR data, LOD export). Monorep
 3. `docs/adr/README.md` (one line per decision). Open a full ADR only if the package lists it or the index line is not enough.
 4. `docs/STATUS.md` (one page, what exists today).
 
-Do not read `CHANGELOG.md` (only prepend your entry), `docs/reference/` (unless listed) or the whole domain model.
+Do not read `CHANGELOG.md` (only prepend your entry), `docs/reference/` (unless listed), `docs/archive/` (decided questions, finished
+roadmap phases; open a row only when a package cites its ID) or the whole domain model.
 `docs/domain-model.md` is the only place where entities and fields are defined: never invent one; if you need one, stop and add it to `docs/open-questions.md`.
 Accepted ADRs are not re-opened; if one blocks you, stop and say so.
 
@@ -18,7 +19,8 @@ Accepted ADRs are not re-opened; if one blocks you, stop and say so.
 Work runs in batches the human starts. One batch = a handful of packages that fit together.
 1. **Prepare** (human asks for the next batch): pick the next packages from the roadmap, write or update their files (draft), and give the
    human **one list** of every decision and input they need, each with a recommendation. Do not implement yet.
-2. **Approve:** write the human's answers into the packages, `docs/open-questions.md` (and ADRs if a decision is architectural). Set
+2. **Approve:** write the human's answers into the packages, `docs/open-questions.md` (and ADRs if a decision is architectural); move
+   decided rows to `docs/archive/decided-questions.md`, and roadmap rows of a finished phase to `docs/archive/roadmap-<phase>.md`. Set
    `Status: ready` only when the human told you to or agreed when you asked explicitly. Never set `ready` on your own judgment.
 3. **Implement:** run `make next`; work only on packages under "Delegable now" (`Status: ready`, all dependencies `review` or `done`), one
    after another in dependency order, one commit series each. Never start a roadmap row without a file or with `Status: draft`.

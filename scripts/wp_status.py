@@ -18,7 +18,9 @@ ROW = re.compile(r"^\| (\d{3}) \|[^|]*\|[^|]*\| ([^|]*) \|", re.M)
 class Roadmap:
     def __init__(self, docs: Path):
         self.files = {p.name[:6]: p for p in sorted((docs / "work-packages").glob("WP-*.md"))}
-        self.rows = {f"WP-{wid}": self._ids(deps) for wid, deps in ROW.findall((docs / "roadmap.md").read_text("utf-8"))}
+        sources = [docs / "roadmap.md", *sorted((docs / "archive").glob("roadmap-*.md"))]
+        text = "\n".join(p.read_text("utf-8") for p in sources)
+        self.rows = {f"WP-{wid}": self._ids(deps) for wid, deps in ROW.findall(text)}
         self.packages = {wid: self._parse(path) for wid, path in self.files.items()}
         self.errors: list[str] = []
 
