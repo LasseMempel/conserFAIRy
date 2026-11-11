@@ -130,3 +130,30 @@ classes and properties into it (reused elements keep their canonical URIs, ADR-0
 - **LIDO export**: LIDO 1.1 XML (XSD-validated) from records via a CRM → LIDO mapping, selectable LIDO profiles, a conservation
   subprofile derived from the KuR ontology once it is stable; spike first: map `fixtures/examples/kur-example.json` by hand and list the
   gaps (Q66). Depends on the internal-data variants.
+
+**Places, images and vision** (human, 2026-11-11; open questions Q68–Q73):
+- **Places and maps**: OpenStreetMap data with MapLibre GL or Leaflet (no Google Maps: terms and consent); places as CRM `E53 Place`
+  with WKT via `P168`, GeoSPARQL (`geo:hasGeometry`/`geo:asWKT`) in exports; named places linked to GeoNames, Wikidata, Getty TGN
+  (WP-061), GND; a place picker = vocabulary picker with a geo source and a map. Sensitive locations (depots, find spots) coarsened or
+  left out in public exports (Q60, Q68).
+- **Images**: phase 1 linked image URIs and consumed IIIF manifests/canvases shown in an IIIF viewer (Mirador, Tify, OpenSeadragon);
+  phase 2 own uploads in S3-compatible storage with an optional own IIIF image server (Cantaloupe or IIPImage) as a Compose service
+  (tier `review`: image parsing, size, EXIF/GPS stripping, rights per image). Concept images (`schema:image`/`foaf:depiction`) use the
+  same path (Q69).
+- **Image regions and vision models**: regions as Web Annotations on IIIF canvases (`FragmentSelector`/`SvgSelector`), one model with
+  machine provenance (Q67); click-to-segment with Segment Anything in the browser (transformers.js, SlimSAM); labels and descriptions
+  from a vision model behind the OpenAI-compatible endpoint (Q61); results are proposals by a machine agent (Q70).
+- **Damage mapping**: conservators draw areas on an object image and type each with a damage phenomenon concept (vocabulary,
+  `kur:Schaden`); combines images, regions, vocabulary and segmentation. The human-made areas are later training data for
+  domain-specific detection models (Q70).
+- **Object timeline**: the life of an object as a timeline of events, interventions and condition states (event-centric CRM; built
+  from records, no new data).
+- **Voice input at the workbench**: dictation (Whisper; in the browser via transformers.js, or the OpenAI-compatible endpoint) feeding
+  the text extraction; audio is not stored (Q71).
+- **Semantic search**: embeddings for records and concepts (pgvector, new dependency), search by meaning next to pg_trgm; later
+  questions in natural language over a project, answered through safe query builders, never by running generated SPARQL (ADR-0018; Q72).
+- **Reconciliation API**: the W3C Entity Reconciliation API for public vocabularies, so OpenRefine and other tools can link to our
+  concepts; also usable by our own CSV import (Q73).
+- Not planned (human, 2026-11-11): 3D models, RTI and multispectral imaging, analysis data (XRF spectra), environmental sensor time
+  series; data volumes beyond what the app can handle.
+
