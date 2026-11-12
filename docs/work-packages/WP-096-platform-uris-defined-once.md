@@ -1,6 +1,6 @@
 # WP-096: A conserFAIRy URI is defined by one project only
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-072, WP-095   ·   Size: M (one commit series)
 
@@ -41,6 +41,17 @@ Version upgrades (WP-099); organisation segments (WP-102); cleaning existing dat
 ## Review focus
 Every importer path checks kept URIs (scheme, ontology, elements, deprecations' `replaced_by`); no message or report reveals a private
 project; `parse` cannot be tricked by `BASE_URI` look-alikes (case, `..`, encoded slashes, other ports).
+
+## Review
+2026-11-12 · Claude Opus 5.5 (batch WP-075/072/074/096; diff since `reviewed`; `docs/review-checklist.md`) · `make test` green.
+No findings. Frozen and continued imports refuse kept platform URIs (scheme/ontology URI, version IRI, elements) with a message that
+names no project; reused ontology elements must be in a readable release of the defining project (same message for private and
+missing). `platform_path` normalises scheme, host case, trailing dot, default ports, userinfo, percent-encoding (incl. `%2F`) and dot
+segments, and errs towards "inside"; `parse` rejects queries, fragments and other shapes. `_defining` resolves only into readable
+projects without own namespace or kept URI. `replaced_by` values are references, not definitions, so they are not refused.
+- Open question added: Q82 (links from other projects to unreleased concepts of a conserFAIRy vocabulary).
+
+Verdict: **pass**.
 
 ## Human steps
 None (B1 detail decided).

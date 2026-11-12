@@ -1,6 +1,6 @@
 # WP-072: Same URIs in several projects: warn on import, resolve links safely
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-014, WP-015, WP-016, WP-027   ·   Size: M (one commit series)
 
@@ -98,6 +98,22 @@ existing frozen project as a new release (own package, see Q51); cleaning existi
 ## Review focus
 No existence leak of private projects through warnings, error messages (incl. the delete 409) or link targets; `resolve_uri` never links into a project the
 writer could not read; query count of the overlap check on large imports (1000+ concepts).
+
+## Review
+2026-11-12 · Claude Opus 5.5 (batch WP-075/072/074/096; diff since `reviewed`; `docs/review-checklist.md`) · `make test` green.
+- **F1 (small, fixed)** `backend/core/services/links.py` `resolve_uri`: connected and public matches came from one query capped at 20
+  rows without order, so 20 public copies of a URI (any logged-in user can create them) could crowd the connected match out: the link
+  stayed unresolved, or with two connected copies one of them won instead of "ambiguous". Fix: one query per step, two rows each
+  (connected first, then public); `MAX_MATCHES` removed. Test: `tests_uri_overlaps.py::test_many_public_copies_do_not_hide_the_connected_one`
+  (fails on the old code).
+- Checked without findings: overlaps only see `visible_projects` (titles fetched for those ids only), three queries on large imports;
+  warnings are not stored in `import_report`; the delete 409 names same-project referrers only; foreign links are detached inside the
+  delete transaction; connections are filtered by the writer's readable projects (explicit binding sources included); seeds skip by
+  URI only for ownerless projects; ADR-0023 wording in the notice (titles, no URIs), de + en.
+- Note (not a finding): `fix_ambiguous` and `ProjectConnections._bound` call `VocabularySourceService.matching` per binding, which
+  lists all sources each time; fine for today's profile sizes.
+
+Verdict: **pass** (F1 fixed in the review session).
 
 ## Human steps
 None (D1–D11 answered).

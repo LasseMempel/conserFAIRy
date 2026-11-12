@@ -1,6 +1,6 @@
 # WP-081: Deployment hardening
 
-Status: draft
+Status: ready
 
 Tier: strong + review (settings security, headers, admin)   ·   Depends on: WP-002   ·   Size: S
 

@@ -51,7 +51,7 @@ Batch A is WP-072, 074, 075 (above). Suggested batches: B = 076–079, C = 080�
 | 094 | Adding fields in the form designer from the data model's classes and properties; until then an explaining line (audit 03 § W-1; Q55; split before approval) | strong+review | 022 |
 
 ## Production deployment (Q3, 2026-11-12)
-The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images from ghcr.io. Batch H = 081 (row above), 105, 106, 107.
+The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images from ghcr.io. Batch H = 081 (row above), 105, 106, 107; ready, but implemented only after audit batches B–D (order in § URIs, versions and organisations).
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
@@ -108,7 +108,7 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 
 ## URIs, versions and organisations (ADR-0025, ADR-0026; proposed 2026-11-12)
 One defining project per conserFAIRy URI, releases as versions with opt-in upgrades, organisations with their own namespace.
-Batches: E = 095–097, F = 098–100, G = 101–102. Order (Q78): E, audit B, F, G, audit C, audit D.
+Batches: E = 095–097, F = 098–100, G = 101–102. Order (Q78, changed 2026-11-12 with Q3): review of A and E, audit B, C, D, then batch H (production), then F, G.
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|

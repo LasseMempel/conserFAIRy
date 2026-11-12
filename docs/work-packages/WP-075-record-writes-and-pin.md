@@ -1,6 +1,6 @@
 # WP-075: Record writes and pin under one lock; record type follows the pin; resources API refuses documentation projects
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-024   ·   Size: S (one commit series)
 
@@ -69,6 +69,16 @@ the backlog); migrating records to a changed form (Q43); `ResourceLink` rows for
 Lock order and deadlocks (record writes, pin, release, membership changes all lock the project row); that no code path still reads
 the pinned release from a `Project` instance loaded before the lock; 404 for the resources API does not hide projects from members
 (readers still get 200 on reads).
+
+## Review
+2026-11-12 · Claude Opus 5.5 (batch WP-075/072/074/096; diff since `reviewed`; `docs/review-checklist.md`) · `make test` green.
+No findings. `create`/`update`/`delete` lock the project row first and read the pin from the locked row; `update` locks the project
+before the record; `pin` locks the documentation row before `revalidate`, which sets `type` and `issues` in one `bulk_update`.
+Lock order checked: record writes, pin, `ReleaseService._create` and membership changes all take the project row first and no path
+locks a `Resource` row before it. The release snapshot reads the pin from the locked row. `ResourceService` refuses every write method
+and `bulk_create` on documentation projects (404); reads are unchanged.
+
+Verdict: **pass**.
 
 ## Human steps
 None (ADR-0024 accepted, D1–D4 answered 2026-11-11).

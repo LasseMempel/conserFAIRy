@@ -1,6 +1,6 @@
 # WP-074: Browser copies keep their base version (form designer, record drafts, merge)
 
-Status: review
+Status: done
 
 Tier: strong   ·   Depends on: WP-022, WP-024   ·   Size: M (one commit series)
 
@@ -71,6 +71,17 @@ caches; the workflow patch.
   (loses the stored draft without asking).
 - **D5** Review: the tier is `strong` (no security-sensitive path), but this is data-loss logic. Recommendation: include it in the
   batch review of WP-075 and WP-072 anyway.
+
+## Review
+2026-11-12 · Claude Opus 5.5 (batch WP-075/072/074/096; diff since `reviewed`; `docs/review-checklist.md`) · `make test` green.
+No findings. Designer keeps `{draft, revision}` together; a clean copy follows a newer revision, a changed one keeps its revision
+and meets the 409 dialog. Drafts store their base; restore merges when the base differs; old-format and broken drafts are read safely;
+`clearAll` still works. Merge units come from the structure schema, which inlines sections and uses `$ref` only for concept/reference
+(`backend/core/services/profile_schema.py`), so concept values are never split. Schemas are keyed by the pinned version and the last
+complete set is kept while reloading; the form is read-only and Save disabled while the draft offer is open.
+- Note: the AUDIT-20 test now clicks the renamed field before editing (a clean copy is replaced, D1); its assertion is unchanged.
+
+Verdict: **pass**.
 
 ## Human steps
 None (ADR-0024 accepted, D1–D5 answered 2026-11-11).

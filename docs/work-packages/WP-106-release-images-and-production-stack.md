@@ -1,6 +1,6 @@
 # WP-106: Release images and the production stack
 
-Status: draft
+Status: ready
 
 Tier: strong + review (CI credentials, production config)   ·   Depends on: WP-081, WP-105   ·   Size: M
 
@@ -15,15 +15,16 @@ and NFDI4Objects logos, prefix `/conserfairy`); generic images come later. Q3.
 `backend/core/management/commands/seed_demo.py`.
 
 ## Tasks
-1. Logos: drop the `.gitignore` rule for `frontend/src/themes/nfdi4objects/brand/`, commit the four PNGs (human places them, Q3 reverses
-   Q49 C5); update `docs/design/README.md`.
+1. Logos: drop the `.gitignore` rule for `frontend/src/themes/nfdi4objects/brand/`, commit the four PNGs (permission from LEIZA and
+   NFDI4Objects confirmed 2026-11-12; Q3 reverses Q49 C5); update `docs/design/README.md`.
 2. `.github/workflows/release.yml`: on tags `v*.*.*` (and `workflow_dispatch` that builds without pushing): run the CI test job first
    (make `ci.yml` callable with `workflow_call`), then build and push `ghcr.io/lassemempel/conserfairy-backend:<version>` and
    `ghcr.io/lassemempel/conserfairy-web:<version>` with `GITHUB_TOKEN` (`packages: write`). Build args for web: `VITE_THEME=nfdi4objects`,
    `VITE_RECOMMENDED_FORM=https://www.w3id.org/conservation/terms/shapes`, `URL_PREFIX=/conserfairy`. Pin actions by version; name them in
    the summary (`docker/login-action`, `docker/setup-buildx-action`, `docker/build-push-action`).
 3. Seeds in production: the backend image contains `fixtures/seeds/` (build context = repo root, `backend/Dockerfile` adjusted,
-   `.dockerignore` keeps everything else out); `seed_demo --seeds-only` loads the three seeds without the invented example project.
+   `.dockerignore` keeps everything else out) and `fixtures/examples/`; `seed_demo` loads all of it, including the invented
+   example project (internal demos first, real users later; Q3).
 4. `docker-compose.prod.yml`: `image:` with `${CONSERFAIRY_VERSION}` instead of `build:`; `web` published on `127.0.0.1:8080` only
    (closes WP-002 review note 3); no fixtures mount; db without published port; `restart: unless-stopped`.
 5. `.env.production.example`: every production value for `tools.leiza.de` (`ENVIRONMENT=production`, `DEBUG=False`, `ALLOWED_HOSTS`,
@@ -31,7 +32,7 @@ and NFDI4Objects logos, prefix `/conserfairy`); generic images come later. Q3.
    `BASE_URI=https://www.w3id.org/conserfairy/`, `ORCID_BASE_DOMAIN=orcid.org`, `CONSERFAIRY_VERSION`), secrets as empty placeholders
    with the command to generate them.
 6. `docs/install.md § Production`: server preparation (Debian 13, Docker Engine + Compose plugin from Docker's apt repository), the two
-   files to place, first start (`docker compose -f docker-compose.prod.yml pull && … up -d`, `seed_demo --seeds-only`), Apache snippet
+   files to place, first start (`docker compose -f docker-compose.prod.yml pull && … up -d`, `seed_demo`), Apache snippet
    (proxy to `127.0.0.1:8080`, `X-Forwarded-Proto https`, 50 MB body limit, `/conserFAIRy` → `/conserfairy` redirect, `/admin/` VPN only),
    firewall (443 in; HTTPS out to `orcid.org`, `ghcr.io`, vocabulary sources), production ORCID client (redirect URI
    `https://tools.leiza.de/conserfairy/accounts/orcid/login/callback/`), first site admin (WP-107), update procedure (backup → new version
@@ -41,13 +42,13 @@ and NFDI4Objects logos, prefix `/conserfairy`); generic images come later. Q3.
 ## Acceptance criteria
 - `workflow_dispatch` run builds both images green (no push); `actionlint`-clean is not required (no new tool).
 - Locally: images built with the release build args + `docker-compose.prod.yml` + a filled `.env.production.example` start; the app answers
-  at `http://localhost:8080/conserfairy/` (with `ENVIRONMENT=development` for plain http), seeds load with `--seeds-only`, the example
-  project is absent.
+  at `http://localhost:8080/conserfairy/` (with `ENVIRONMENT=development` for plain http), `seed_demo` loads the seeds and the example
+  project from the image (no fixtures mount).
 - `docker compose -f docker-compose.prod.yml config` shows no `build:` and port `127.0.0.1:8080`.
 - No secret in any image (`docker history`, `env` check noted in the summary).
 
 ## Tests required
-`seed_demo --seeds-only` test (three seeds, no example). Workflow and compose are checked by the commands above.
+`seed_demo` reads `FIXTURES_DIR` from the image path (existing seed tests stay green). Workflow and compose are checked by the commands above.
 
 ## Out of scope
 Pushing a tag or making the packages public (human), the resolver (WP-038), generic/neutral images, automatic updates (Watchtower).
@@ -57,5 +58,5 @@ Workflow permissions minimal (`contents: read`, `packages: write` only in the pu
 push, port binding, `.env.production.example` contains no real secrets.
 
 ## Human steps
-Place the four logos; after the first release, set both ghcr packages to public; push the tag `v0.1.0` (upstream, AGENTS.md); register
+After the first release, set both ghcr packages to public; push the tag `v0.1.0` (upstream, AGENTS.md); register
 the production ORCID client at orcid.org; send the admin `docker-compose.prod.yml`, `.env.production.example` and the install section.
