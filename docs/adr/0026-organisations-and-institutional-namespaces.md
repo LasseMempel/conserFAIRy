@@ -1,6 +1,6 @@
 # ADR-0026: Organisations own institutional namespaces; site admins verify them
 
-Status: proposed (2026-11-12). Discussed with the human 2026-11-12; C6–C11 decided the same day; C5 open below. Extends ADR-0002 (URI pattern) and
+Status: proposed (2026-11-12). Discussed with the human 2026-11-12; C5–C11 decided the same day. Extends ADR-0002 (URI pattern) and
 ADR-0005 (roles); builds on ADR-0025 (one defining project per platform URI).
 
 ## Context
@@ -27,6 +27,10 @@ needs a federation registration and SAML/OIDC; it should be possible later witho
   Its namespace is `BASE_URI + segment + "/" + slug + "/"`. Slugs stay globally unique, so app routes (`/p/:slug`) do not change.
   A released personal project reaches an organisation only by reuse (new project URI; vocabularies re-mint, ontologies reference,
   ADR-0025); the personal project can then be deprecated in favour of the new one. Personal projects keep `BASE_URI + slug + "/"`.
+- **C5 No implicit rights; organisation admins as fallback owners.** Project roles (the editorial board) decide; organisation admins
+  and members get no rights in organisation projects. When an organisation project would have no owner left who is a member of the
+  organisation (its last such owner leaves the project or is removed from the organisation), the organisation admins become ordinary
+  owners of it. So the last owner of an organisation project may leave; personal projects keep the last-owner rule (WP-010).
 - **C6 Creating projects:** any member of the organisation.
 - **C7 Creating organisations:** a management command (`manage.py create_organisation`) for the first organisations; an in-app
   site-admin page later (`/admin/` becomes non-public, WP-081).
@@ -40,9 +44,7 @@ needs a federation registration and SAML/OIDC; it should be possible later witho
   organisations plus remote ROR/Wikidata lookups (outbound requests, review tier).
 
 ## Open (decide before the packages become ready)
-- **C5 Rights from the organisation.** Recommended: organisation admins are owners of every project of their organisation (an
-  institution must not lose access when an employee leaves); plain members get no project rights from the organisation; project roles
-  decide everything else. Alternative: no implicit rights at all.
+(none)
 
 ## Why / options
 - *Self-service organisations:* anyone could claim `leiza`; no proof of affiliation with ORCID alone.

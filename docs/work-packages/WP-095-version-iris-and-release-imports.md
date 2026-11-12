@@ -15,7 +15,7 @@ on another one names the release it builds on (ADR-0025 B2, B3).
 
 ## Tasks
 1. Domain model: `Release.version_iri` (foreign only); `Project.imports` → M2M to `Release`, at most one release per imported project.
-2. Migration: new field; `imports` rows move to the latest release of the imported project (B3 detail).
+2. Migration: new field; existing `imports` rows are not migrated (dev databases are reset, B3 detail).
 3. `UriBuilder.version_uri(release)`: computed for platform projects (`…/<slug>/version/<version>`, B2 detail), stored value for foreign
    ones, `None` otherwise.
 4. OWL and SKOS importers read `owl:versionIRI`; the base release stores it.

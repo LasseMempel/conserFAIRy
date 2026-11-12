@@ -13,7 +13,8 @@ inside their own project (ADR-0025 B4, B6).
 (`_concepts`, `_offered`); `backend/core/services/releases.py` (`contains`); `frontend/src/components/profile-editor/binding-editor.tsx`.
 
 ## Tasks
-1. `InternalAdapter`: offered = concepts contained in the latest release, not deprecated; labels from the working copy (B4 detail).
+1. `InternalAdapter`: offered = concepts contained in the latest release (ever released), with current labels and status; deprecated
+   ones not offered (B4 detail).
    One query (no per-concept release lookup).
 2. A vocabulary without a release is not offered to other projects; its source says so (`published: false`), the binding editor shows
    "not published yet" (i18n de + en, glossary).
@@ -22,7 +23,7 @@ inside their own project (ADR-0025 B4, B6).
 
 ## Acceptance criteria
 - A concept added after the last release is not found by the picker of a documentation project; after the next release it is.
-- A concept deprecated in the latest release is not offered; records holding it get the existing warning.
+- A concept deprecated in the working copy is not offered; records holding it get the existing warning.
 - Search speed on the seed thesaurus stays within the existing test budget.
 
 ## Tests required

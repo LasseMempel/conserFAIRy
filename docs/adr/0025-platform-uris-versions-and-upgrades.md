@@ -1,7 +1,7 @@
 # ADR-0025: One defining project per platform URI; releases as versions; opt-in upgrades
 
 Status: proposed (2026-11-12). Discussed with the human 2026-11-12 (after WP-072); B2 path, B4 unreleased, B5 frozen-only and B1 refusal details decided the same day;
-open: B3 and B4 details below. Extends ADR-0002, ADR-0004,
+B3 detail decided; open: B4 detail below. Extends ADR-0002, ADR-0004,
 ADR-0014 and ADR-0020; replaces nothing of them.
 
 ## Context
@@ -56,16 +56,18 @@ lets you remove what you do not need and add your own); a released personal proj
 - **B7 Removing a reused element** (ADR-0020) stays possible at any time; the next release of the reusing project does not contain it.
 - **Details (human, 2026-11-12):** platform version IRIs are `BASE_URI + slug + "/version/" + version` (a 6-character notation can
   look like a version, e.g. `ABC234`); a vocabulary without any release is not offered to other projects (the binding editor says "not
-  published yet"); newer editions (B5) only for **frozen** projects in the first package; a reused ontology element under `BASE_URI`
+  published yet"); no data migration of existing `imports` rows (dev databases are reset); newer editions (B5) only for **frozen** projects in the first package; a reused ontology element under `BASE_URI`
   that no readable release defines is refused without saying whether a private project holds it.
 - **B8 No "own copy" of a conserFAIRy ontology.** Reuse plus own elements covers it; a changed definition is an own class with an own
   URI and a "derived from" link.
 
 ## Open (decide before the packages become ready)
-- **B3 detail**: existing `imports` rows (dev databases only) move to the latest release of the imported project. *Recommended.*
-- **B4 detail**: offered = concepts contained in the latest release and not deprecated, labels from the working copy (URIs are what
-  records store; labels rarely change). *Recommended*, simpler and as fast as today. Alternative: search the release snapshot itself
-  (exact, but the snapshot is JSON and the pg_trgm search works on rows).
+- **B4 detail** (reworded after the human's question, 2026-11-12): vocabularies are not versioned for other projects; they see the
+  **current** vocabulary. The latest release is only the gate "published or not": offered are concepts that are in the latest release
+  (= ever released, since published concepts are never deleted, ADR-0004), with current labels and current status; deprecated ones are
+  not offered for new values, held values get the existing warning with `replacedBy`. Concepts never released stay inside their own
+  project, because unreleased concepts may still be deleted and a value in another project would then point to a URI that never existed.
+  *Recommended.* Alternative: offer the whole working copy and refuse deleting an unreleased concept that another project holds.
 
 ## Why / options
 - *Keep WP-072 for every namespace (warn only):* fine for foreign namespaces, which nobody here controls. For the own namespace it
