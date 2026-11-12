@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-074: Browser copies keep their base version (2026-11-12)
+- The form designer no longer overwrites a colleague's save: an unchanged copy switches to the newest version with a short note;
+  a changed copy meets the existing "changed by someone else" dialog on save.
+- Restoring unsaved changes from the browser keeps what others saved in the meantime (merged, or you are asked which value to
+  keep). Older stored changes say when the record was saved after them. The form stays read-only until you restore or discard.
+- Two people changing different fields of one section no longer conflict, even when a field is called "identifier".
+- An open record form follows a new form version of the project and says so; your input stays.
+
 ### WP-072: Same web addresses in several projects (2026-11-12)
 - Importing a file or setting an own web address prefix now says when another project you can see already uses the same web
   addresses (with a link to it). It is only a note: the import or save goes through. Projects you cannot see are never mentioned.

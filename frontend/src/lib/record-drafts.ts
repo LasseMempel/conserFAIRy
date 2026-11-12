@@ -1,8 +1,17 @@
 /**
  * Unsaved record drafts in the viewer's browser (WP-024 follow-up): a safety net when a page is left or crashes before saving.
  * Never sent to the server (saving stays explicit); storage may be unavailable, so every access is guarded.
+ *
+ * A draft keeps the saved version it was edited on (`base`: data and `updated_at`, ADR-0024 A3), so restoring it after someone
+ * else saved is a three-way merge. Drafts of new records, and drafts written before WP-074, have no base.
  */
-export type RecordDraft = { data: Record<string, unknown>; savedAt: string }
+export type DraftBase = { data: Record<string, unknown>; updatedAt: string }
+export type RecordDraft = { data: Record<string, unknown>; base?: DraftBase; savedAt: string }
+
+function isBase(value: unknown): value is DraftBase {
+  const base = value as DraftBase | null
+  return Boolean(base) && typeof base!.data === "object" && base!.data !== null && typeof base!.updatedAt === "string"
+}
 
 const PREFIX = "conserfairy.record-draft."
 
@@ -16,15 +25,17 @@ export class RecordDraftStore {
   read(): RecordDraft | null {
     try {
       const value = JSON.parse(window.localStorage.getItem(this.key) ?? "null") as RecordDraft | null
-      return value && typeof value.data === "object" && typeof value.savedAt === "string" ? value : null
+      if (!value || typeof value.data !== "object" || value.data === null || typeof value.savedAt !== "string") return null
+      return { data: value.data, savedAt: value.savedAt, ...(isBase(value.base) ? { base: value.base } : {}) }
     } catch {
       return null
     }
   }
 
-  write(data: Record<string, unknown>): void {
+  write(data: Record<string, unknown>, base: DraftBase | null): void {
     try {
-      window.localStorage.setItem(this.key, JSON.stringify({ data, savedAt: new Date().toISOString() }))
+      const draft: RecordDraft = { data, ...(base ? { base } : {}), savedAt: new Date().toISOString() }
+      window.localStorage.setItem(this.key, JSON.stringify(draft))
     } catch {
       // storage full or blocked: no draft, the form still works
     }

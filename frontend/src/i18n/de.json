@@ -442,8 +442,10 @@
     "draft": {
       "found": "In diesem Browser wurden ungespeicherte Änderungen vom {{time}} gefunden.",
       "restore": "Wiederherstellen",
-      "discard": "Verwerfen"
+      "discard": "Verwerfen",
+      "older": "Der Datensatz wurde nach diesen Änderungen noch einmal gespeichert; Wiederherstellen ersetzt, was seitdem gespeichert wurde."
     },
+    "formVersionChanged": "Die Formularversion dieses Projekts hat sich geändert. Das Formular folgt jetzt der neuen Version; Ihre Eingaben bleiben erhalten.",
     "menu": "Weitere Aktionen"
   },
   "pin": {
@@ -480,6 +482,7 @@
     "save": "Speichern",
     "saved": "Gespeichert.",
     "unsaved": "Ungespeicherte Änderungen",
+    "refreshed": "Jemand anderes hat dieses Formular gespeichert. Sie sehen jetzt die neueste Fassung.",
     "readOnlyFrozen": "Dieses Formular ist festgeschrieben. Legen Sie eine eigene Kopie an, um es zu ändern.",
     "readOnlyRole": "Sie können das Formular ansehen, aber nicht ändern.",
     "sections": "Abschnitte des Formulars",

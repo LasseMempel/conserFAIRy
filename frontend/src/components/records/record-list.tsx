@@ -41,7 +41,7 @@ export function RecordList({ project }: { project: ProjectDetailOut }) {
   const [offset, setOffset] = useState(0)
   const records = useRecords(project.slug, filter === "all" ? undefined : (filter as IssueFilter), offset)
   const total = records.data?.count ?? 0
-  const schemas = useRecordSchemas(project.slug, Boolean(project.pinned_profile))
+  const schemas = useRecordSchemas(project.slug, project.pinned_profile?.version)
   const labels = Object.fromEntries((records.data?.items ?? []).map((record) => [record.id, recordTitle(record, t)]))
   const hasRecords = Boolean(records.data?.items.length)
   return (

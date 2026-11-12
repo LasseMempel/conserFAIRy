@@ -22,8 +22,11 @@ import { pickLang } from "@/lib/lang"
 import { ProfileDraft, type ProfileField, type ProfileGroup } from "@/lib/profile-draft"
 import { canEdit } from "@/lib/roles"
 
-function toDraft(profile: ProfileOut): ProfileDraft {
-  return new ProfileDraft(profile.fields as ProfileField[], profile.groups as ProfileGroup[])
+/** The edited copy and the revision it is based on, always set together (ADR-0024 A1). */
+type Copy = { draft: ProfileDraft; revision: number }
+
+function copyOf(profile: ProfileOut): Copy {
+  return { draft: new ProfileDraft(profile.fields as ProfileField[], profile.groups as ProfileGroup[]), revision: profile.revision }
 }
 
 /** The form designer of a profile project (WP-022): loads the working copy, then hands it to the editor. */
@@ -37,10 +40,22 @@ export function ProfileDesigner({ project }: { project: ProjectDetailOut }) {
 
 function Designer({ project, profile }: { project: ProjectDetailOut; profile: ProfileOut }) {
   const { t, i18n } = useTranslation()
-  const [draft, setDraft] = useState(() => toDraft(profile))
+  const [copy, setCopy] = useState(() => copyOf(profile))
   const [dirty, setDirty] = useState(false)
   const [selected, setSelected] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
+  const [refreshed, setRefreshed] = useState(false)
+  const [seen, setSeen] = useState(profile.revision)
+  // A newer revision from the query (refetch, ADR-0024 A2): a clean copy is replaced with a notice; a changed copy keeps its old
+  // revision, so the save answers 409 and the conflict dialog runs.
+  if (profile.revision !== seen) {
+    setSeen(profile.revision)
+    if (profile.revision > copy.revision && !dirty) {
+      setCopy(copyOf(profile))
+      setRefreshed(true)
+    }
+  }
+  const draft = copy.draft
   const sources = useQuery({ ...listSourcesOptions(), staleTime: 5 * 60_000 })
   const save = useSaveProfile(project.slug)
   const replace = useReplaceProfile(project.slug)
@@ -49,12 +64,12 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
   const guard = useUnsavedChangesGuard(editable && dirty)
   const state: DesignerState = {
     draft, editable, widgets: profile.widgets, sources: sources.data ?? [], selected, select: setSelected,
-    change: (next) => { setDraft(next); setDirty(true); setSaved(false) },
+    change: (next) => { setCopy((current) => ({ ...current, draft: next })); setDirty(true); setSaved(false); setRefreshed(false) },
     labelOf: (field) => pickLang(field.label, i18n.language)?.text ?? t("designer.unnamed"),
   }
   const submit = () => save.mutate(
-    { revision: profile.revision, fields: draft.fields, groups: draft.groups },
-    { onSuccess: () => { setDirty(false); setSaved(true) } },
+    { revision: copy.revision, fields: draft.fields, groups: draft.groups },
+    { onSuccess: (stored) => { setCopy({ draft, revision: stored.revision }); setDirty(false); setSaved(true) } },
   )
   const conflict = staleProfile(save.error)
   const groups = draft.topLevelByGroup()
@@ -75,7 +90,7 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
           <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b bg-background py-2">
             <Button type="button" onClick={submit} disabled={!dirty || save.isPending}>{t("designer.save")}</Button>
             <span className="text-sm text-muted-foreground" role="status">
-              {dirty ? t("designer.unsaved") : saved ? t("designer.saved") : ""}
+              {dirty ? t("designer.unsaved") : saved ? t("designer.saved") : refreshed ? t("designer.refreshed") : ""}
             </span>
             <span className="ml-auto"><GroupsDialog namespace={project.effective_namespace} /></span>
           </div>
@@ -95,7 +110,7 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
         <FieldSettings />
         {conflict && (
           <ConflictDialog onKeepEditing={() => save.reset()}
-            onReload={() => { replace(conflict); setDraft(toDraft(conflict)); setDirty(false); setSelected(null); save.reset() }} />
+            onReload={() => { replace(conflict); setCopy(copyOf(conflict)); setDirty(false); setSelected(null); save.reset() }} />
         )}
         <UnsavedChangesDialog blocker={guard.blocker} />
       </div>

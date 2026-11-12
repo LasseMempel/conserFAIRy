@@ -40,6 +40,8 @@ History goes to `CHANGELOG.md`. Update after every work package; replace lines i
   (wrapped by `lib/auth-client.ts`); `lib/api-client.ts` adds CSRF; `fetch(` outside `src/api/` fails the tests. Errors: `lib/api-errors.ts`
   + `components/problem-alert.tsx`. Data hooks in `hooks/use-*.ts`.
 - i18n: `i18next`, `src/i18n/{de,en}.json` (typed keys); ESLint rejects raw HTML and hardcoded UI text in `src/components/`.
+- Editable copies keep their base version in the same state (ADR-0024): designer `{draft, revision}`, record editor `base`, browser
+  drafts `base`; record schemas are keyed by the pinned version.
 - UX (ADR-0023): words from `docs/design/ui-glossary.md`; `PageHeader` (one primary action), `TechnicalDetails`, `DownloadMenu`;
   tier-1 tests assert no IRIs/CURIEs/CRM codes.
 - Themes (WP-028/073): `src/themes/*.css` tokens, chosen at build time by `VITE_THEME`; light/dark/system (`mode-toggle.tsx`);
@@ -47,7 +49,8 @@ History goes to `CHANGELOG.md`. Update after every work package; replace lines i
 - Pages and routes: `/` project list, `/setup` wizard, `/p/:slug/<tab>` (`layouts/ProjectLayout.tsx`, tabs in
   `components/project/project-tabs.ts`). Component folders: `projects/`, `imports/` (`ImportFlow`: dry run → report → import),
   `resources/` + `vocabulary/` + `ontology/` (read-only browsers), `members/`, `profile-editor/` (form designer, `lib/profile-draft.ts`),
-  `record-form/` (own renderer, ADR-0003; ajv), `records/` (list, editor, three-way merge `lib/record-merge.ts`, drafts, SHACL report),
+  `record-form/` (own renderer, ADR-0003; ajv), `records/` (list, editor, three-way merge `lib/record-merge.ts` with units from the
+  structure schema, drafts with their base version restored by merge, SHACL report),
   `vocabulary-picker/` (search, tree, manual URI, free text), `values/` (shared value display).
 - Tests: vitest + RTL (`src/test/`, conventions in `frontend/README.md`); e2e Playwright in `frontend/e2e/` via `make e2e` on its own
   database (`manage.py e2e_database`, `e2e_session`; refuse in production), separate CI job.

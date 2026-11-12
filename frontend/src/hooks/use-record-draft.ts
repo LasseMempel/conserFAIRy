@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from "react"
-import { RecordDraftStore, type RecordDraft } from "@/lib/record-drafts"
+import { RecordDraftStore, type DraftBase, type RecordDraft } from "@/lib/record-drafts"
 
 /**
  * The browser draft of a record form: offered on open when it differs from the loaded data, then kept in step with the form
- * (debounced) while it is dirty, and cleared when the form is clean, saved or deleted.
+ * (debounced) while it is dirty, together with the saved version the form state is based on (`base`, ADR-0024 A3), and cleared
+ * when the form is clean, saved or deleted.
  */
 export function useRecordDraft(slug: string, recordId: string | undefined, loaded: unknown, data: Record<string, unknown>,
-  dirty: boolean, enabled: boolean) {
+  base: DraftBase | null, dirty: boolean, enabled: boolean) {
   const store = useMemo(() => new RecordDraftStore(slug, recordId), [slug, recordId])
   const [offer, setOffer] = useState<RecordDraft | null>(() => {
     const draft = enabled ? store.read() : null
@@ -14,13 +15,13 @@ export function useRecordDraft(slug: string, recordId: string | undefined, loade
   })
   useEffect(() => {
     if (!enabled || offer) return
-    const timer = window.setTimeout(() => (dirty ? store.write(data) : store.clear()), 400)
+    const timer = window.setTimeout(() => (dirty ? store.write(data, base) : store.clear()), 400)
     return () => window.clearTimeout(timer)
-  }, [enabled, offer, dirty, data, store])
+  }, [enabled, offer, dirty, data, base, store])
   return {
     offer,
-    /** Returns the draft data and stops offering it. */
-    take: () => { setOffer(null); return offer?.data ?? {} },
+    /** Returns the draft and stops offering it. */
+    take: (): RecordDraft => { setOffer(null); return offer ?? { data: {}, savedAt: "" } },
     discard: () => { store.clear(); setOffer(null) },
     clear: () => store.clear(),
   }

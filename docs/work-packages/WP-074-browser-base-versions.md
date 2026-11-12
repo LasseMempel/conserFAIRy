@@ -1,6 +1,6 @@
 # WP-074: Browser copies keep their base version (form designer, record drafts, merge)
 
-Status: ready
+Status: review
 
 Tier: strong   ·   Depends on: WP-022, WP-024   ·   Size: M (one commit series)
 

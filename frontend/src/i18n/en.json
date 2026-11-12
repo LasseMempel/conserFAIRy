@@ -442,8 +442,10 @@
     "draft": {
       "found": "Unsaved changes from {{time}} were found in this browser.",
       "restore": "Restore",
-      "discard": "Discard"
+      "discard": "Discard",
+      "older": "The record was saved again after these changes; restoring them replaces what was saved since."
     },
+    "formVersionChanged": "The form version of this project changed. The form now follows the new version; your input is kept.",
     "menu": "More actions"
   },
   "pin": {
@@ -480,6 +482,7 @@
     "save": "Save",
     "saved": "Saved.",
     "unsaved": "Unsaved changes",
+    "refreshed": "Someone else saved this form. You now see the newest version.",
     "readOnlyFrozen": "This form is fixed. Make your own copy to change it.",
     "readOnlyRole": "You can look at this form but not change it.",
     "sections": "Sections of the form",

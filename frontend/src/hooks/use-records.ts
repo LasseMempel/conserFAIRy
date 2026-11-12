@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react"
 import { useMutation, useQueries, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
 import { createRecord, deleteRecord, pinProfile, updateRecord } from "@/api/app/sdk.gen"
 import {
@@ -32,17 +33,28 @@ export function useRecord(slug: string, id: string | undefined) {
   return useQuery({ ...getRecordOptions({ path: { slug, record_id: id ?? "" } }), enabled: Boolean(id) })
 }
 
-/** The three schemas of the pinned profile release; `data` only when all are loaded. */
-export function useRecordSchemas(slug: string, enabled = true) {
+/**
+ * The three schemas of the pinned profile release (`pinned`: its version; none = not pinned, nothing is loaded); `data` only when
+ * all are loaded. The version is part of the key, so a re-pin seen in the project (refetched on focus) reloads them; the previous
+ * schemas stay until the new ones are complete, so an open form keeps its state (WP-074, AUDIT-23).
+ */
+export function useRecordSchemas(slug: string, pinned: string | undefined) {
   const results = useQueries({
-    queries: (["structure", "conformance", "ui"] as const).map((kind) => ({
-      ...recordSchemaOptions({ path: { slug }, query: { kind } }), enabled, staleTime: Infinity,
-    })),
+    queries: (["structure", "conformance", "ui"] as const).map((kind) => {
+      const options = recordSchemaOptions({ path: { slug }, query: { kind } })
+      return { ...options, queryKey: [...options.queryKey, { pinned }] as unknown as typeof options.queryKey,
+        enabled: Boolean(pinned), staleTime: Infinity }
+    }),
   })
   const [structure, conformance, ui] = results.map((r) => r.data)
+  const current = useMemo(
+    () => (structure && conformance && ui ? { structure, conformance, ui } as RecordSchemas : undefined), [structure, conformance, ui])
+  const [last, setLast] = useState(current)
+  if (current && current !== last) setLast(current)
+  const data = current ?? last
   return {
-    data: structure && conformance && ui ? { structure, conformance, ui } as RecordSchemas : undefined,
-    isLoading: results.some((r) => r.isLoading),
+    data,
+    isLoading: !data && results.some((r) => r.isLoading),
     error: results.find((r) => r.error)?.error ?? null,
   }
 }

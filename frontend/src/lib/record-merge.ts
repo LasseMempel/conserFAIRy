@@ -1,34 +1,35 @@
+import { refKind, type Schema } from "@/components/record-form/schema"
+
 /**
- * Three-way merge of record data after a stale save (WP-024 D7). `base` = the record as loaded, `mine` = the form state,
- * `theirs` = the newer saved version from the 409 body.
+ * Three-way merge of record data (WP-024 D7): after a stale save, `base` = the record as loaded, `mine` = the form state,
+ * `theirs` = the newer saved version from the 409 body; on restoring a browser draft, `base` = what the draft started from (WP-074).
  *
- * Units are compared whole: scalar leaves by JSON pointer, every array (a repeating step) and every value object (concept or
- * reference: has `uri`, `text`, `ref` or `identifier`; record keys are property names and never use these words).
- * A unit changed on one side only is taken from that side; changed on both sides to different values it is a conflict, and the
- * merged data keeps mine until the user picks a side.
+ * Units are compared whole: scalar leaves by JSON pointer, every array (a repeating step) and every value object. Which objects are
+ * value objects (a concept or a reference) the structure schema says (`$ref` to `#/$defs/concept|reference`), never key names:
+ * record keys are property local names, so a section can have a field called `identifier` (WP-074, AUDIT-22). Without a schema,
+ * every object is a section. A unit changed on one side only is taken from that side; changed on both sides to different values
+ * it is a conflict, and the merged data keeps mine until the user picks a side.
  */
 type Data = Record<string, unknown>
 type Unit = { path: string[]; value: unknown }
 export type MergeConflict = { pointer: string; path: string[]; mine: unknown; theirs: unknown }
 export type MergeResult = { merged: Data; conflicts: MergeConflict[] }
 
-const VALUE_KEYS = ["uri", "text", "ref", "identifier"]
-
-function isUnit(value: unknown): boolean {
+function isUnit(value: unknown, schema: Schema | undefined): boolean {
   if (Array.isArray(value) || value === null || typeof value !== "object") return true
-  return VALUE_KEYS.some((key) => key in (value as Data))
+  return Boolean(schema && (schema.type === "array" || refKind(schema)))
 }
 
 function toPointer(path: string[]): string {
   return path.map((part) => "/" + part.replaceAll("~", "~0").replaceAll("/", "~1")).join("")
 }
 
-function units(value: unknown, path: string[] = [], out = new Map<string, Unit>()): Map<string, Unit> {
-  if (path.length && isUnit(value)) {
+function units(value: unknown, schema: Schema | undefined, path: string[] = [], out = new Map<string, Unit>()): Map<string, Unit> {
+  if (path.length && isUnit(value, schema)) {
     out.set(toPointer(path), { path, value })
     return out
   }
-  for (const [key, child] of Object.entries((value ?? {}) as Data)) units(child, [...path, key], out)
+  for (const [key, child] of Object.entries((value ?? {}) as Data)) units(child, schema?.properties?.[key], [...path, key], out)
   return out
 }
 
@@ -51,8 +52,8 @@ function build(chosen: Unit[]): Data {
   return data
 }
 
-export function mergeRecords(base: Data, mine: Data, theirs: Data): MergeResult {
-  const [b, m, t] = [units(base), units(mine), units(theirs)]
+export function mergeRecords(base: Data, mine: Data, theirs: Data, structure?: Schema): MergeResult {
+  const [b, m, t] = [units(base, structure), units(mine, structure), units(theirs, structure)]
   const pointers = new Set([...b.keys(), ...m.keys(), ...t.keys()])
   const chosen: Unit[] = []
   const conflicts: MergeConflict[] = []

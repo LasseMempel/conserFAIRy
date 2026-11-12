@@ -1,4 +1,5 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react"
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
+import { focusManager } from "@tanstack/react-query"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { createRelease, deriveProfile, getProfile, listReleases, listSources, updateProfile } from "@/api/app/sdk.gen"
 import type { ProfileOut } from "@/api/app/types.gen"
@@ -49,6 +50,48 @@ describe("ProfileDesigner", () => {
     fireEvent.click(screen.getByRole("button", { name: "Show fields in this section" }))
     expect(screen.getByRole("button", { name: "Edit field: Date" })).toBeInTheDocument()
     expect(container.textContent).not.toMatch(/http|crm:|P70|E52/)
+  })
+
+  describe("a colleague saved meanwhile (WP-074, ADR-0024 A2)", () => {
+    const renamed = { ...PROFILE, revision: 8, fields: [{ ...PROFILE.fields[0], label: { de: "Titel", en: "Headline" } }, ...PROFILE.fields.slice(1)] }
+    const refetch = async () => {
+      vi.mocked(getProfile).mockResolvedValue({ data: structuredClone(renamed) } as never)
+      await act(async () => { focusManager.setFocused(false); focusManager.setFocused(true) })
+      await waitFor(() => expect(getProfile).toHaveBeenCalledTimes(2))
+    }
+    const makeRequired = async (name: string) => {
+      fireEvent.click(await screen.findByRole("button", { name }))
+      const panel = await screen.findByRole("dialog", { name: "Field settings" })
+      fireEvent.click(within(panel).getByRole("radio", { name: /^Required\s*Must be filled in\./ }))
+      fireEvent.keyDown(panel, { key: "Escape" })
+    }
+    const savedBody = async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Save" }))
+      await waitFor(() => expect(updateProfile).toHaveBeenCalled())
+      return vi.mocked(updateProfile).mock.calls[0][0].body
+    }
+
+    it("replaces an unchanged copy with the newer version and says so", async () => {
+      vi.mocked(updateProfile).mockImplementation(async ({ body }) => ({ data: { ...renamed, ...body, revision: 9 } }) as never)
+      renderWithProviders(<ProfileDesigner project={profileProject()} />)
+      await screen.findByRole("button", { name: "Edit field: Title" })
+      await refetch()
+      expect(await screen.findByRole("status")).toHaveTextContent("Someone else saved this form. You now see the newest version.")
+      await makeRequired("Edit field: Headline")
+      const body = await savedBody()
+      expect(body.revision).toBe(8)
+      expect(body.fields[0].label).toEqual({ de: "Titel", en: "Headline" })
+    })
+
+    it("keeps a changed copy with its old revision, so the save meets the conflict dialog", async () => {
+      vi.mocked(updateProfile).mockRejectedValue({ detail: "This profile was changed by someone else.", current: renamed })
+      renderWithProviders(<ProfileDesigner project={profileProject()} />)
+      await makeRequired("Edit field: Title")
+      await refetch()
+      expect(screen.getByRole("button", { name: "Edit field: Title" })).toBeInTheDocument()
+      expect((await savedBody()).revision).toBe(7)
+      expect(await screen.findByRole("alertdialog")).toBeInTheDocument()
+    })
   })
 
   it("edits a field and saves with the revision it is based on", async () => {

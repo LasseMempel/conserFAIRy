@@ -36,7 +36,7 @@ beforeEach(() => {
 })
 
 describe("AUDIT-20: form designer and a profile someone else saved meanwhile", () => {
-  it.fails("does not overwrite the other save: a refetch moves the revision but not the edited copy", async () => {
+  it("does not overwrite the other save: a refetch moves the revision but not the edited copy", async () => {
     vi.mocked(getProfile).mockResolvedValue({ data: profile(7, "Title") } as never)
     vi.mocked(updateProfile).mockImplementation(async ({ body }) => ({ data: { ...profile(9, "x"), ...body } }) as never)
     const project = projectFixture({ slug: "prof", kind: "profile", origin: "continued", role: "editor" })
@@ -46,7 +46,8 @@ describe("AUDIT-20: form designer and a profile someone else saved meanwhile", (
     vi.mocked(getProfile).mockResolvedValue({ data: profile(8, "Renamed by a colleague") } as never)
     await act(async () => { focusManager.setFocused(false); focusManager.setFocused(true) })
     await waitFor(() => expect(getProfile).toHaveBeenCalledTimes(2))
-    fireEvent.click(screen.getByRole("button", { name: "Edit field: Title" }))  // the designer still shows the copy of revision 7
+    // The copy was clean, so the designer took over revision 8 (WP-074 D1); a changed copy would have kept revision 7.
+    fireEvent.click(await screen.findByRole("button", { name: "Edit field: Renamed by a colleague" }))
     const panel = await screen.findByRole("dialog", { name: "Field settings" })
     fireEvent.click(within(panel).getByRole("radio", { name: /^Required\s*Must be filled in\./ }))
     fireEvent.keyDown(panel, { key: "Escape" })
@@ -64,10 +65,10 @@ describe("AUDIT-21: browser draft and a record someone else saved meanwhile", ()
     id: ID, type: ONTO + "Doc", data: { name: "A" }, issues: [], label: "A", created_by: "Jane",
     created_at: "2026-11-10T10:00:00.000Z", updated_at: "2026-11-10T10:00:00.000Z", ...patch })
 
-  it.fails("restoring a draft keeps what the other person saved after the draft was written", async () => {
-    // The draft was written on top of {name: "A"}; since then a colleague added the note and saved.
-    window.localStorage.setItem(`conserfairy.record-draft.doc.${ID}`,
-      JSON.stringify({ data: { name: "my edit" }, savedAt: "2026-11-10T10:05:00Z" }))
+  it("restoring a draft keeps what the other person saved after the draft was written", async () => {
+    // The draft was written on top of {name: "A"}; since then a colleague added the note and saved. Drafts keep their base (WP-074).
+    window.localStorage.setItem(`conserfairy.record-draft.doc.${ID}`, JSON.stringify({ data: { name: "my edit" },
+      base: { data: { name: "A" }, updatedAt: "2026-11-10T10:00:00.000Z" }, savedAt: "2026-11-10T10:05:00Z" }))
     vi.mocked(getRecord).mockResolvedValue({ data: record({ data: { name: "A", note: "from a colleague" }, updated_at: "2026-11-10T11:00:00.000Z" }) } as never)
     vi.mocked(updateRecord).mockImplementation(async ({ body }) => ({ data: record({ data: body.data as never, updated_at: "t3" }) }) as never)
     const project = projectFixture({ slug: "doc", kind: "documentation", role: "editor",
@@ -83,7 +84,7 @@ describe("AUDIT-21: browser draft and a record someone else saved meanwhile", ()
 })
 
 describe("AUDIT-22: three-way merge", () => {
-  it.fails("merges inside a section whose fields are called identifier, text, uri or ref", () => {
+  it("merges inside a section whose fields are called identifier, text, uri or ref", () => {
     // Record keys are local names of properties (ProfileTree), so `dcterms:identifier` gives the key "identifier".
     const base = { object: { identifier: "INV-1", note: "old" } }
     const mine = { object: { identifier: "INV-1", note: "mine" } }
