@@ -6,7 +6,7 @@ from ninja import Router, Status
 from ninja.security import SessionAuth
 
 from core.api.projects import project_out
-from core.schemas.profiles import DeriveIn, PinIn, PinOut, ProfileOut, ProfileUpdate
+from core.schemas.profiles import DeriveIn, OntologyMoveIn, OntologyMoveOut, PinIn, PinOut, ProfileOut, ProfileUpdate
 from core.schemas.projects import ProjectOut
 from core.services.exporters.shacl import ShaclProfileWriter
 from core.services.profile_schema import SCHEMA_VERSION, ProfileSchemaBuilder
@@ -58,6 +58,17 @@ def update_profile(request: HttpRequest, slug: str, payload: ProfileUpdate):
     project, perms = projects.get(slug)
     projects.require(perms.can_edit())
     return ProfileService.describe(ProfileService(request.user).update(project, payload.fields, payload.groups, payload.revision))
+
+
+@router.put("/{slug}/profile/ontology", response=OntologyMoveOut, auth=session)
+def move_profile_ontology(request: HttpRequest, slug: str, payload: OntologyMoveIn):
+    """Editors move the working copy to a newer release of its data model (WP-099); `dry_run` only reports. Missing elements
+    answer 409 with the report, a stale revision 409 with `current`."""
+    projects = ProjectService(request.user)
+    project, perms = projects.get(slug)
+    projects.require(perms.can_edit())
+    profile, report = ProfileService(request.user).use_ontology_release(project, payload.version, payload.revision, payload.dry_run)
+    return {"report": report.as_dict(), "profile": ProfileService.describe(profile)}
 
 
 @router.post("/{slug}/profile/derive", response={201: ProjectOut}, auth=session)

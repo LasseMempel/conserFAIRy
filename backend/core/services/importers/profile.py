@@ -12,6 +12,7 @@ from core.services.importers.base import ProjectImportService
 from core.services.importers.mapping import MAX_LISTED, MappedImport
 from core.services.importers.shacl import ShaclProfileMapper
 from core.services.profiles import ProfileService
+from core.services.releases import ReleaseService
 from core.services.sources.service import VocabularySourceService
 
 Mode = Literal["frozen", "continued"]
@@ -43,8 +44,8 @@ class ProfileImportService(ProjectImportService):
         self.ontology_release = Release.objects.filter(project=project).order_by("created_at", "pk").last()
         if self.ontology_release is None:
             raise Invalid("The ontology has no release yet.", [f"Create a release of {project.slug!r} first; profiles reference releases."])
-        known = {row["local_id"] for row in self.ontology_release.snapshot.get("resources", [])}
-        outside = sorted({step["property"] for f in result.extra["fields"] for step in f["path"]} - known)
+        known = ReleaseService.resources_by_uri(self.ontology_release)  # by URI, not local id (Q80)
+        outside = sorted({step["property"] for f in result.extra["fields"] for step in f["path"]} - known.keys())
         sources = VocabularySourceService(user)
         schemes = sorted({b["scheme"] for f in result.extra["fields"] for b in f.get("bindings", [])})
         result.report.update(

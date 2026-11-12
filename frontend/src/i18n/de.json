@@ -584,7 +584,20 @@
     "keepEditing": "Weiter bearbeiten",
     "invalid": "Einige Einstellungen sind ungültig. Bitte die markierten Felder prüfen.",
     "notPublished": "noch nicht veröffentlicht",
-    "notPublishedHint": "Noch nicht veröffentlicht: Formulare finden Begriffe dieses Vokabulars erst, wenn eine Version davon veröffentlicht ist."
+    "notPublishedHint": "Noch nicht veröffentlicht: Formulare finden Begriffe dieses Vokabulars erst, wenn eine Version davon veröffentlicht ist.",
+    "upgrade": {
+      "available": "Eine neuere Version des Datenmodells ist verfügbar (Version {{version}}).",
+      "check": "Formular prüfen",
+      "use": "Version {{version}} verwenden",
+      "fits": "Alles, was dieses Formular verwendet, ist noch vorhanden.",
+      "missing": "In der neueren Version fehlen diese Teile, die das Formular verwendet:",
+      "deprecated": "Die neuere Version markiert diese Teile als veraltet; das Formular funktioniert weiter:",
+      "root": "die Art von Ding, die das Formular beschreibt",
+      "more_one": "und {{count}} weiteres",
+      "more_other": "und {{count}} weitere",
+      "blocked": "Es wurde nichts geändert. Entfernen oder ändern Sie zuerst diese Felder.",
+      "saveFirst": "Speichern Sie Ihre Änderungen, bevor Sie zur neueren Version wechseln."
+    }
   },
   "publish": {
     "button": "Version veröffentlichen",

@@ -237,3 +237,28 @@ class FitReportOut(Schema):
 
 class PinOut(ReleaseRef):
     report: FitReportOut
+
+
+class OntologyMoveIn(Schema):
+    version: str = Field(max_length=50, description="A newer release of the profile's ontology project")
+    revision: int = Field(description="The profile revision the move is based on (409 with `current` when it changed)")
+    dry_run: bool = Field(False, description="Only report what the newer release lacks (WP-099); nothing changes")
+
+
+class UsedElement(Schema):
+    uri: str
+    label: LangMap
+    fields: list[LangMap] = Field(description="Labels of the fields that use the element")
+    root: bool = Field(description="The class the form describes")
+
+
+class UpgradeReportOut(Schema):
+    missing: list[UsedElement] = Field(description="Used elements the newer release no longer has (block); at most 100")
+    missing_total: int
+    deprecated: list[UsedElement] = Field(description="Used elements the newer release marks deprecated (warn); at most 100")
+    deprecated_total: int
+
+
+class OntologyMoveOut(Schema):
+    report: UpgradeReportOut
+    profile: ProfileOut = Field(description="The working copy after the move (unchanged in a dry run)")

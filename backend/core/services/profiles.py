@@ -4,6 +4,7 @@ from django.db.models import F
 from pydantic import ValidationError
 
 from core.models import Profile, Project, Release
+from core.permissions import ProjectPermissions
 from core.schemas.profiles import WIDGETS_BY_KIND, ProfileContent
 from core.services.errors import Conflict, Invalid, NotFound
 from core.services.projects import ProjectService
@@ -11,6 +12,7 @@ from core.services.record_fit import FitReport
 from core.services.records import RecordService
 from core.services.releases import ReleaseService
 from core.services.sources.service import VocabularySourceService
+from core.services.upgrades import UpgradeCheck, UpgradeReport
 
 
 def _format(error: dict) -> str:
@@ -74,6 +76,37 @@ class ProfileService:
         project.refresh_from_db(fields=["revision"])
         profile.project = project
         return profile
+
+    @transaction.atomic
+    def use_ontology_release(self, project: Project, version: str, revision: int, dry_run: bool = False
+                             ) -> tuple[Profile, UpgradeReport]:
+        """Move the working copy to a newer release of its ontology (WP-099, ADR-0025 B5) after the compatibility check: missing
+        elements refuse (409 with the report), deprecated ones only warn. Releases made before keep naming the old ontology release."""
+        project = Project.objects.select_for_update().get(pk=project.pk)  # ADR-0024: same lock as a profile save
+        profile = self.get(project)
+        if project.origin == Project.Origin.FROZEN:
+            raise Conflict("Frozen projects are read-only; derive a copy to adapt the profile.")
+        if revision != project.revision:
+            raise Conflict("This profile was changed by someone else.", extra={"current": self.describe(profile)})
+        current = profile.ontology_release
+        if not ProjectPermissions(self.user, current.project).can_view():
+            raise NotFound("Release not found.")  # the data model became private: no hint that it exists
+        target = ReleaseService.get(current.project, version)
+        if (target.created_at, target.pk) <= (current.created_at, current.pk):
+            raise Invalid("Choose a newer version of the data model.", field="version")
+        report = UpgradeCheck(current, target).check(UpgradeCheck.profile_uses(profile.root_class, profile.fields))
+        if dry_run:
+            return profile, report
+        if not report.fits:
+            raise Conflict("The newer version of the data model lacks parts this form uses.",
+                           [f"{next(iter(e['label'].values()), e['uri'])}" for e in report.missing][:100],
+                           extra={"report": report.as_dict()})
+        profile.ontology_release = target
+        profile.save(update_fields=["ontology_release", "updated_at"])
+        Project.objects.filter(pk=project.pk).update(revision=F("revision") + 1)
+        project.refresh_from_db(fields=["revision"])
+        profile.project = project
+        return profile, report
 
     @transaction.atomic
     def derive(self, source: Project, version: str, slug: str, title: dict | None = None) -> Project:

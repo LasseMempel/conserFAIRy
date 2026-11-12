@@ -76,6 +76,8 @@ import type {
   ListResourcesResponses,
   ListSourcesData,
   ListSourcesResponses,
+  MoveProfileOntologyData,
+  MoveProfileOntologyResponses,
   PinProfileData,
   PinProfileResponses,
   ProfileSchemaData,
@@ -682,6 +684,35 @@ export const profileShapes = <ThrowOnError extends boolean = false>(
   (options.client ?? client).get<ProfileShapesResponses, unknown, ThrowOnError>(
     { url: "/api/projects/{slug}/profile/shapes.ttl", ...options }
   )
+
+/**
+ * Move Profile Ontology
+ *
+ * Editors move the working copy to a newer release of its data model (WP-099); `dry_run` only reports. Missing elements
+ * answer 409 with the report, a stale revision 409 with `current`.
+ */
+export const moveProfileOntology = <ThrowOnError extends boolean = false>(
+  options: Options<MoveProfileOntologyData, ThrowOnError>
+): RequestResult<MoveProfileOntologyResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).put<
+    MoveProfileOntologyResponses,
+    unknown,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: "cookie",
+        name: "conserfairy_sessionid",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/projects/{slug}/profile/ontology",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  })
 
 /**
  * Derive Profile

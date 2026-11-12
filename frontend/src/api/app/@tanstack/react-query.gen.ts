@@ -43,6 +43,7 @@ import {
   listReleases,
   listResources,
   listSources,
+  moveProfileOntology,
   type Options,
   pinProfile,
   profileSchema,
@@ -126,6 +127,8 @@ import type {
   ListResourcesResponse,
   ListSourcesData,
   ListSourcesResponse,
+  MoveProfileOntologyData,
+  MoveProfileOntologyResponse,
   PinProfileData,
   PinProfileResponse,
   ProfileSchemaData,
@@ -1060,6 +1063,36 @@ export const profileShapesOptions = (options: Options<ProfileShapesData>) =>
     },
     queryKey: profileShapesQueryKey(options),
   })
+
+/**
+ * Move Profile Ontology
+ *
+ * Editors move the working copy to a newer release of its data model (WP-099); `dry_run` only reports. Missing elements
+ * answer 409 with the report, a stale revision 409 with `current`.
+ */
+export const moveProfileOntologyMutation = (
+  options?: Partial<Options<MoveProfileOntologyData>>
+): UseMutationOptions<
+  MoveProfileOntologyResponse,
+  DefaultError,
+  Options<MoveProfileOntologyData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    MoveProfileOntologyResponse,
+    DefaultError,
+    Options<MoveProfileOntologyData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await moveProfileOntology({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
 
 /**
  * Derive Profile

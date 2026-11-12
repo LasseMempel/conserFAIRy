@@ -29,7 +29,9 @@ History goes to `CHANGELOG.md`. Update after every work package; replace lines i
 - Imports (`services/importers/`): `RdfReader` (safe parsing, size limit, no network), `SkosMapper`, `OwlMapper`, `ShaclProfileMapper`;
   `ProjectImportService` subclasses with dry run; strict per Q27. `POST /api/projects/import/{vocabulary,ontology,profile}`.
 - Profiles (`ProfileService`, `ProfileTree`, `ProfileSchemaBuilder`, `RecordValidator`, `exporters/shacl.py` round trip): JSON Schema +
-  UI schema per profile; `PUT` needs `revision` (409 + `current`). Documentation projects pin a profile release.
+  UI schema per profile; `PUT` needs `revision` (409 + `current`). Moving to a newer ontology release: `use_ontology_release`
+  with `UpgradeCheck` (`services/upgrades.py`; missing blocks, deprecated warns; WP-099). Snapshots are compared by URI only
+  (`ReleaseService.resources_by_uri`, Q80). Documentation projects pin a profile release.
 - Records (`RecordService`): `Resource` rows of documentation projects, validated against the **pinned release**; optimistic lock (409);
   references `{ref}`/`{uri}`/`{identifier}`; re-pin revalidates or refuses and sets the new root class as `type`; `pin(dry_run)` reports which records fit
   (`RecordFit`: keys the new release lacks, by old field label; newly mandatory fields only warn; WP-100). Record writes and

@@ -9,6 +9,7 @@ import { DesignerContext, type DesignerState } from "@/components/profile-editor
 import { FieldCards } from "@/components/profile-editor/field-card"
 import { FieldSettings } from "@/components/profile-editor/field-settings"
 import { GroupsDialog } from "@/components/profile-editor/groups-dialog"
+import { OntologyUpgrade } from "@/components/profile-editor/ontology-upgrade"
 import { MakeCopyDialog } from "@/components/project/make-copy-dialog"
 import { SectionNav } from "@/components/section-nav"
 import { UnsavedChangesDialog } from "@/components/unsaved-changes-guard"
@@ -95,6 +96,7 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
             <span className="ml-auto"><GroupsDialog namespace={project.effective_namespace} /></span>
           </div>
         )}
+        {editable && <OntologyUpgrade slug={project.slug} profile={profile} dirty={dirty} />}
         {save.error && !conflict && <ProblemAlert problem={toProblem(save.error)} />}
         <div className="grid gap-6 lg:grid-cols-[12rem_1fr]">
           <SectionNav label={t("designer.sections")} sections={groups.map((g, i) => ({ anchor: anchor(i), label: title(g.group) }))} />

@@ -1,6 +1,6 @@
 # WP-099: A form moves to a newer version of its data model
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-022, WP-095   ·   Size: M (one commit series)
 

@@ -1457,6 +1457,54 @@
         ]
       }
     },
+    "/api/projects/{slug}/profile/ontology": {
+      "put": {
+        "operationId": "move_profile_ontology",
+        "summary": "Move Profile Ontology",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OntologyMoveOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "Editors move the working copy to a newer release of its data model (WP-099); `dry_run` only reports. Missing elements\nanswer 409 with the report, a stale revision 409 with `current`.",
+        "tags": [
+          "profiles"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OntologyMoveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
     "/api/projects/{slug}/profile/derive": {
       "post": {
         "operationId": "derive_profile",
@@ -4285,6 +4333,127 @@
           "fields"
         ],
         "title": "ProfileUpdate",
+        "type": "object"
+      },
+      "OntologyMoveOut": {
+        "properties": {
+          "report": {
+            "$ref": "#/components/schemas/UpgradeReportOut"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/ProfileOut",
+            "description": "The working copy after the move (unchanged in a dry run)"
+          }
+        },
+        "required": [
+          "report",
+          "profile"
+        ],
+        "title": "OntologyMoveOut",
+        "type": "object"
+      },
+      "UpgradeReportOut": {
+        "properties": {
+          "missing": {
+            "description": "Used elements the newer release no longer has (block); at most 100",
+            "items": {
+              "$ref": "#/components/schemas/UsedElement"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "missing_total": {
+            "title": "Missing Total",
+            "type": "integer"
+          },
+          "deprecated": {
+            "description": "Used elements the newer release marks deprecated (warn); at most 100",
+            "items": {
+              "$ref": "#/components/schemas/UsedElement"
+            },
+            "title": "Deprecated",
+            "type": "array"
+          },
+          "deprecated_total": {
+            "title": "Deprecated Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "missing",
+          "missing_total",
+          "deprecated",
+          "deprecated_total"
+        ],
+        "title": "UpgradeReportOut",
+        "type": "object"
+      },
+      "UsedElement": {
+        "properties": {
+          "uri": {
+            "title": "Uri",
+            "type": "string"
+          },
+          "label": {
+            "additionalProperties": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "title": "Label",
+            "type": "object"
+          },
+          "fields": {
+            "description": "Labels of the fields that use the element",
+            "items": {
+              "additionalProperties": {
+                "maxLength": 500,
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "root": {
+            "description": "The class the form describes",
+            "title": "Root",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "uri",
+          "label",
+          "fields",
+          "root"
+        ],
+        "title": "UsedElement",
+        "type": "object"
+      },
+      "OntologyMoveIn": {
+        "properties": {
+          "version": {
+            "description": "A newer release of the profile's ontology project",
+            "maxLength": 50,
+            "title": "Version",
+            "type": "string"
+          },
+          "revision": {
+            "description": "The profile revision the move is based on (409 with `current` when it changed)",
+            "title": "Revision",
+            "type": "integer"
+          },
+          "dry_run": {
+            "default": false,
+            "description": "Only report what the newer release lacks (WP-099); nothing changes",
+            "title": "Dry Run",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "version",
+          "revision"
+        ],
+        "title": "OntologyMoveIn",
         "type": "object"
       },
       "DeriveIn": {

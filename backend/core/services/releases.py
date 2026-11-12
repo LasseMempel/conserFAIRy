@@ -10,6 +10,7 @@ from core.models import Profile, Project, Release, Resource
 from core.permissions import ProjectPermissions
 from core.schemas.releases import VERSION_PATTERN
 from core.services.errors import Conflict, Invalid, NotFound
+from core.services.identifiers import UriBuilder, is_absolute_uri
 
 # Project fields that describe the released state (metadata of the scheme/ontology, identity, rights).
 PROJECT_FIELDS = ("slug", "kind", "origin", "namespace", "uri", "title", "description", "languages", "license",
@@ -98,6 +99,15 @@ class ReleaseService:
         items = (releases.annotate(item=Func(F("snapshot__resources"), function="jsonb_array_elements"))
                  .annotate(local_id=KeyTextTransform("local_id", "item")))
         return items.values("local_id")
+
+    @staticmethod
+    def resources_by_uri(release: Release) -> dict[str, dict]:
+        """The snapshot's resources by full URI (Q80): kept URIs as they are, minted local ids under the namespace the release was
+        made with. Paths, root and target classes hold URIs, so compare them with this, never with `local_id`."""
+        project = release.snapshot.get("project", {})
+        namespace = project.get("namespace") or f"{UriBuilder().base_uri}{project.get('slug') or release.project.slug}/"
+        return {row["local_id"] if is_absolute_uri(row["local_id"]) else namespace + row["local_id"]: row
+                for row in release.snapshot.get("resources", [])}
 
     @staticmethod
     def contains(project: Project, local_id: str) -> bool:

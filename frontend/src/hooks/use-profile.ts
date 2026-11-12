@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { createRelease, deriveProfile, updateProfile } from "@/api/app/sdk.gen"
+import { createRelease, deriveProfile, moveProfileOntology, updateProfile } from "@/api/app/sdk.gen"
 import { getProfileOptions, getProfileQueryKey, getProjectQueryKey, listReleasesQueryKey } from "@/api/app/@tanstack/react-query.gen"
 import type { ProfileOut } from "@/api/app/types.gen"
 import { invalidateProjects } from "@/hooks/use-projects"
@@ -17,6 +17,20 @@ export function useSaveProfile(slug: string) {
       (await updateProfile({ path: { slug }, body, throwOnError: true })).data,
     onSuccess: (profile) => {
       queryClient.setQueryData(getProfileQueryKey({ path: { slug } }), profile)
+      return queryClient.invalidateQueries({ queryKey: getProjectQueryKey({ path: { slug } }) })
+    },
+  })
+}
+
+/** Moves the working copy to a newer data model release (WP-099); a dry run only returns the report. */
+export function useMoveOntology(slug: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (body: { version: string; revision: number; dry_run?: boolean }) =>
+      (await moveProfileOntology({ path: { slug }, body, throwOnError: true })).data,
+    onSuccess: (result, body) => {
+      if (body.dry_run) return
+      queryClient.setQueryData(getProfileQueryKey({ path: { slug } }), result.profile)
       return queryClient.invalidateQueries({ queryKey: getProjectQueryKey({ path: { slug } }) })
     },
   })

@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-099: A form moves to a newer version of its data model (2026-11-12)
+- The form designer says when a newer version of the data model is available. "Check form" lists what the newer version no longer
+  has (by class and field names; this blocks) and what it marks as outdated (this only warns); then the form can move to it. Form
+  versions published before keep naming the old data model version.
+- `PUT /api/projects/{slug}/profile/ontology` (`version`, `revision`, `dry_run`; editors and above); `UpgradeCheck`
+  (`services/upgrades.py`) compares by resource URI.
+- Q80 fixed: a profile import compares its paths with the ontology release by URI (`ReleaseService.resources_by_uri`), so the
+  properties of a conserFAIRy ontology are no longer listed as outside it.
+
 ### WP-100: Check records before moving to a newer form version (2026-11-12)
 - "Change form version" first checks every record: how many fit, which ones hold fields the new version no longer has (named by
   their current field labels), and which new required fields will mark records as incomplete. Switching is possible only when every

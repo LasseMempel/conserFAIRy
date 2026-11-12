@@ -958,6 +958,97 @@ export type ProfileUpdate = {
 }
 
 /**
+ * OntologyMoveOut
+ */
+export type OntologyMoveOut = {
+  report: UpgradeReportOut
+  /**
+   * The working copy after the move (unchanged in a dry run)
+   */
+  profile: ProfileOut
+}
+
+/**
+ * UpgradeReportOut
+ */
+export type UpgradeReportOut = {
+  /**
+   * Missing
+   *
+   * Used elements the newer release no longer has (block); at most 100
+   */
+  missing: Array<UsedElement>
+  /**
+   * Missing Total
+   */
+  missing_total: number
+  /**
+   * Deprecated
+   *
+   * Used elements the newer release marks deprecated (warn); at most 100
+   */
+  deprecated: Array<UsedElement>
+  /**
+   * Deprecated Total
+   */
+  deprecated_total: number
+}
+
+/**
+ * UsedElement
+ */
+export type UsedElement = {
+  /**
+   * Uri
+   */
+  uri: string
+  /**
+   * Label
+   */
+  label: {
+    [key: string]: string
+  }
+  /**
+   * Fields
+   *
+   * Labels of the fields that use the element
+   */
+  fields: Array<{
+    [key: string]: string
+  }>
+  /**
+   * Root
+   *
+   * The class the form describes
+   */
+  root: boolean
+}
+
+/**
+ * OntologyMoveIn
+ */
+export type OntologyMoveIn = {
+  /**
+   * Version
+   *
+   * A newer release of the profile's ontology project
+   */
+  version: string
+  /**
+   * Revision
+   *
+   * The profile revision the move is based on (409 with `current` when it changed)
+   */
+  revision: number
+  /**
+   * Dry Run
+   *
+   * Only report what the newer release lacks (WP-099); nothing changes
+   */
+  dry_run?: boolean
+}
+
+/**
  * DeriveIn
  */
 export type DeriveIn = {
@@ -2168,6 +2259,28 @@ export type ProfileShapesResponses = {
    */
   200: unknown
 }
+
+export type MoveProfileOntologyData = {
+  body: OntologyMoveIn
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/profile/ontology"
+}
+
+export type MoveProfileOntologyResponses = {
+  /**
+   * OK
+   */
+  200: OntologyMoveOut
+}
+
+export type MoveProfileOntologyResponse =
+  MoveProfileOntologyResponses[keyof MoveProfileOntologyResponses]
 
 export type DeriveProfileData = {
   body: DeriveIn

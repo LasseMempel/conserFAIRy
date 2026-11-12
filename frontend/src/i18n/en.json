@@ -584,7 +584,20 @@
     "keepEditing": "Keep editing",
     "invalid": "Some settings are not valid. Check the marked fields.",
     "notPublished": "not published yet",
-    "notPublishedHint": "Not published yet: forms find terms of this vocabulary only once a version of it is published."
+    "notPublishedHint": "Not published yet: forms find terms of this vocabulary only once a version of it is published.",
+    "upgrade": {
+      "available": "A newer version of the data model is available (version {{version}}).",
+      "check": "Check form",
+      "use": "Use version {{version}}",
+      "fits": "Everything this form uses is still there.",
+      "missing": "The newer version no longer has these parts that the form uses:",
+      "deprecated": "The newer version marks these parts as outdated; the form keeps working:",
+      "root": "the kind of thing the form describes",
+      "more_one": "and {{count}} more",
+      "more_other": "and {{count}} more",
+      "blocked": "Nothing has been changed. Remove or change these fields first.",
+      "saveFirst": "Save your changes before you move to the newer version."
+    }
   },
   "publish": {
     "button": "Publish version",
