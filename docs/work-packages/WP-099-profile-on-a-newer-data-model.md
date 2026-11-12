@@ -14,7 +14,7 @@ a newer release of what it builds on the same way (ADR-0025 B5).
 
 ## Tasks
 1. `UpgradeCheck` service: compares what is used (path steps, root class, target classes; for ontologies: reused elements) with a
-   release snapshot; result: missing (blocks), deprecated (warns), fine.
+   release snapshot **by resource URI, not `local_id`** (Q80); result: missing (blocks), deprecated (warns), fine.
 2. `ProfileService.use_ontology_release(project, version, revision, dry_run)`: check, then set `ontology_release` (optimistic lock, ADR-0024).
 3. Same for an ontology's `imports` entry (reused elements are updated from the new release).
 4. API: `PUT /api/projects/{slug}/profile/ontology` and `PUT /api/projects/{slug}/imports/{project}` with `dry_run` (editor+).
