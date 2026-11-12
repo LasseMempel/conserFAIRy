@@ -1,0 +1,15 @@
+# Build context of backend/Dockerfile is the repository root (WP-106): allow only the backend and the seed fixtures.
+*
+!backend/
+!fixtures/seeds/
+!fixtures/examples/
+
+# Never in the image: local settings and secrets, caches, collected static files.
+**/.env
+**/.env.*
+backend/.venv/
+backend/staticfiles/
+backend/db.sqlite3*
+**/__pycache__/
+**/.pytest_cache/
+**/.ruff_cache/

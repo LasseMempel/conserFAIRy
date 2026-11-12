@@ -6,9 +6,14 @@ on:
     paths-ignore: ["docs/**", "**.md"]
   pull_request:
     paths-ignore: ["docs/**", "**.md"]
+  workflow_call: # release.yml runs the tests before it builds the images (WP-106)
 
+permissions:
+  contents: read
+
+# github.workflow is the caller's name when called, so a tag push's own ci run and release's call never cancel each other.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

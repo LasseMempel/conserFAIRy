@@ -20,7 +20,9 @@ services:
     restart: unless-stopped
 
   backend:
-    build: ./backend
+    build:
+      context: .  # repository root: the image contains fixtures/seeds and fixtures/examples (WP-106)
+      dockerfile: backend/Dockerfile
     env_file:
       - path: .env
         required: false
@@ -29,7 +31,7 @@ services:
       FIXTURES_DIR: /fixtures
       URL_PREFIX: ${URL_PREFIX:-}  # WP-105: also from the shell (`URL_PREFIX=/conserfairy make up`), not only from .env
     volumes:
-      - ./fixtures:/fixtures:ro  # seeds and example data for `make demo STACK=1` (WP-026)
+      - ./fixtures:/fixtures:ro  # the working copy's fixtures over the image's copy, for `make demo STACK=1` (WP-026)
     depends_on:
       db:
         condition: service_healthy

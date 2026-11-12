@@ -32,3 +32,26 @@ def test_seed_demo_is_idempotent_and_the_example_is_valid():
     service = RecordExportService(example)
     assert RecordExportService.shacl(service.record(records[BROOCH].local_id)).conforms
     assert not RecordExportService.shacl(service.record(records[NECKLACE].local_id)).conforms
+
+
+def test_seed_demo_reads_the_fixtures_dir(settings, tmp_path):
+    """WP-106: the image has the fixtures at FIXTURES_DIR=/fixtures and no source tree; seed_demo reads only that directory."""
+    import shutil
+    from pathlib import Path
+
+    repo_fixtures = Path(__file__).resolve().parents[2] / "fixtures"
+    for part in ("seeds", "examples"):
+        shutil.copytree(repo_fixtures / part, tmp_path / part)
+    settings.FIXTURES_DIR = tmp_path
+    call_command("seed_demo")
+    assert {"conservation-thesaurus", "kur-data-model", "kur-form", "kur-example"} <= set(Project.objects.values_list("slug", flat=True))
+    assert set(records_by_label()) == {BROOCH, NECKLACE}
+
+
+
+def test_seed_demo_without_fixtures_in_the_fixtures_dir_fails(settings, tmp_path):
+    from django.core.management import CommandError
+
+    settings.FIXTURES_DIR = tmp_path
+    with pytest.raises((CommandError, FileNotFoundError)):
+        call_command("seed_demo")

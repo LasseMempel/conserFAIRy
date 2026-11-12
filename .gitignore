@@ -19,6 +19,7 @@ dist-ssr/
 # Environment
 .env
 .env.local
+.env.production
 
 # Logs
 *.log
@@ -33,5 +34,3 @@ backups/
 # Brand material (style guides, fonts, logos): licensed per instance, not part of the open-source repo
 docs/design/source/
 
-# Instance brand logos (WP-028, C5): installed per instance, see docs/design/README.md
-frontend/src/themes/*/brand/

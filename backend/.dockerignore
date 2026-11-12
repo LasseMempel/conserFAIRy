@@ -1,9 +1,0 @@
-.env
-.env.*
-!.env.example
-.venv/
-db.sqlite3*
-staticfiles/
-**/__pycache__/
-.pytest_cache/
-.ruff_cache/

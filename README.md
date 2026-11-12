@@ -11,7 +11,8 @@ authentication.
 
 ## Install and demo
 
-- **`docs/install.md`**: dev setup, Docker stack, ORCID sign-in, site admins, this installation's theme and recommended form.
+- **`docs/install.md`**: dev setup, Docker stack, ORCID sign-in, site admins, this installation's theme and recommended form;
+  [§ Production](docs/install.md#production-httpstoolsleizadeconserfairy) for the server (released images, Apache, updates, backups).
 - **`docs/demo.md`**: a 25-minute demo script; `make demo` loads the seeds and an invented, fully filled example documentation.
 
 ## Quick start

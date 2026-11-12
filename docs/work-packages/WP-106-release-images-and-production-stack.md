@@ -1,6 +1,6 @@
 # WP-106: Release images and the production stack
 
-Status: ready
+Status: review
 
 Tier: strong + review (CI credentials, production config)   ·   Depends on: WP-081, WP-105   ·   Size: M
 

@@ -39,19 +39,15 @@ History goes to `CHANGELOG.md`. Update after every work package; replace lines i
   `BindingChecker`; `InternalAdapter` offers the current vocabulary limited to concepts in its latest release (ADR-0025 B4; snapshot
   unnested in PostgreSQL), so other projects never see unreleased concepts; `SourceOut.published`, `by_scheme` prefers published copies; `/api/sources/…`; a profile save stores `source` on bindings whose scheme several usable sources share. Remote adapters
   not built yet.
-- Site admins (WP-107): `manage.py make_site_admin <orcid> [--revoke]` (superuser + staff; existing ORCID account only, never the
-  last active superuser); `createsuperuser` stays the fallback.
+- Site admins: `manage.py make_site_admin <orcid> [--revoke]` (WP-107; never the last superuser).
 - Seeds and demo: `manage.py seed_vocabulary|seed_ontology|seed_profile|seed_demo` (`core/management/seed.py`), `make demo`, `docs/demo.md`.
-- Path prefix (WP-105): `URL_PREFIX` (empty or `/[a-z0-9-]+`) → `FORCE_SCRIPT_NAME`, `STATIC_URL`, cookie paths; cookies are
-  `conserfairy_sessionid` / `conserfairy_csrftoken`. The web server strips the prefix before proxying.
-- Settings (WP-081): a placeholder or short `SECRET_KEY` is refused whenever `DEBUG` is off (`make setup` writes one into the root
-  `.env`); the allauth spec route exists only in `DEBUG` (`make api` exports it from the DEBUG backend `.env`).
+- Settings: `URL_PREFIX` → `FORCE_SCRIPT_NAME`, `STATIC_URL`, cookie paths; cookies `conserfairy_{sessionid,csrftoken}` (WP-105);
+  placeholder `SECRET_KEY` refused whenever `DEBUG` is off; allauth spec route only in `DEBUG` (WP-081).
 - Raw SQL only in `GraphService` and pg_trgm search helpers. Unused dependency: `pyoxigraph`.
 
 ## Frontend (`frontend/`)
 - React 19, Vite 8, TS 6, shadcn/ui, Tailwind v4, React Router 7 (data router in `main.tsx`, `<Routes>` in `App.tsx`), TanStack Query 5.
-- Path prefix (WP-105): Vite `base` = `URL_PREFIX` + `/` (root `.env` or environment, build time); `lib/paths.ts` (`appPath`,
-  `routerBasename`) for every absolute path outside the router (API base URL, downloads, login form, OAuth callback).
+- Path prefix (WP-105): Vite `base` from `URL_PREFIX` (build time); absolute paths outside the router via `lib/paths.ts`.
 - API: generated clients `src/api/app/` (from committed `openapi/app.json`, `make api`, CI `make api-check`) and `src/api/allauth/`
   (wrapped by `lib/auth-client.ts`); `lib/api-client.ts` adds CSRF; `fetch(` outside `src/api/` fails the tests. Errors: `lib/api-errors.ts`
   + `components/problem-alert.tsx`. Data hooks in `hooks/use-*.ts`.
@@ -72,12 +68,14 @@ History goes to `CHANGELOG.md`. Update after every work package; replace lines i
   database (`manage.py e2e_database`, `e2e_session`; refuse in production), separate CI job.
 
 ## Repo
-- Hardening (WP-081): the backend entrypoint runs `check --deploy` before `migrate` (an ERROR stops a production start); nginx (`frontend/nginx.conf.template`, rendered with
-  `URL_PREFIX` in the web image build; `Host` forwarded with its port) sends a CSP on every location, 404 outside the prefix (`'unsafe-eval'` for ajv until WP-109, `style-src 'unsafe-inline'`); `/admin/` stays proxied, production
-  limits it to the LEIZA VPN at the Apache (Q3, documented by WP-106).
-- Docker: `docker-compose.yml` (db, Gunicorn backend, nginx :8080), `docker-compose.dev.yml`; make targets `db`, `db-reset`, `up`,
-  `down`, `logs`, `backup`, `restore`, `api`, `api-check`, `demo`, `e2e`, `next`.
-- CI: `ci.yml` (`make test`, PostgreSQL service; skipped for docs-only changes), `roadmap.yml` (`make next` check).
+- Hardening (WP-081): entrypoint runs `check --deploy` (ERROR stops production); CSP in `frontend/nginx.conf.template`
+  (`'unsafe-eval'` until WP-109); `/admin/` limited to the LEIZA VPN at the Apache (Q3).
+- Docker: `docker-compose.yml` (db, Gunicorn backend, nginx :8080; backend image from the repo root incl. seeds at `/fixtures`),
+  `docker-compose.dev.yml`; make targets `db`, `db-reset`, `up`, `down`, `logs`, `backup`, `restore`, `api`, `api-check`, `demo`,
+  `e2e`, `next`.
+- CI: `ci.yml` (`make test`, PostgreSQL service; skipped for docs-only changes), `roadmap.yml` (`make next` check), `release.yml`
+  (WP-106: tag `v*.*.*` → `ci.yml` → images `ghcr.io/lassemempel/conserfairy-{backend,web}`).
+- Production (WP-106): `docker-compose.prod.yml` + `.env.production.example`, `docs/install.md § Production`.
 - Fixtures: `fixtures/seeds/` (never edit; follow `docs/import-formats.md`), `fixtures/examples/kur-example.json`, `fixtures/csv/`.
 - Namespaces: platform `https://www.w3id.org/conserfairy/{slug}/` (ADR-0002); foreign seeds keep theirs and are never re-minted.
 - Docs: decided questions and finished roadmap phases live in `docs/archive/` (not read by default).

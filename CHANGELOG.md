@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-106: Release images and the production stack (2026-11-12)
+- A version tag (`v0.1.0`) runs the tests and then publishes the backend and web images to ghcr.io; a manual run builds them
+  without publishing. The web image is the LEIZA/NFDI4Objects instance under `/conserfairy`.
+- `docker-compose.prod.yml` and `.env.production.example` run the released images on a server without source code; the app listens
+  on `127.0.0.1:8080` only, behind the host's Apache. `docs/install.md § Production` covers setup, Apache, ORCID, updates and backups.
+- The backend image contains the seeds and the invented example, so `seed_demo` works without a fixtures mount.
+- The NFDI4Objects and LEIZA logos are now part of the repository.
+
 ### WP-107: Make a site admin by ORCID iD (2026-11-12)
 - `manage.py make_site_admin <ORCID iD>` makes the account of someone who signed in once with ORCID a site admin; `--revoke`
   takes it back, but never from the last site admin. `docs/install.md § 5` lists the commands for dev, stack and production.

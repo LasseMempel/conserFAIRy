@@ -1,7 +1,7 @@
 # Installing conserFAIRy
 
-Two ways to run the app on your machine: the **dev setup** (code changes show up immediately) and the **Docker stack** (what a server
-runs). Both use the same PostgreSQL container. Production hosting with a public address is not covered yet (open question Q3).
+Two ways to run the app on your machine: the **dev setup** (code changes show up immediately) and the **Docker stack** (built from
+the checkout). Both use the same PostgreSQL container. The **production** server runs released images instead (§ Production).
 
 ## Requirements
 - Linux or macOS with `make`, Docker (with Compose), [`uv`](https://docs.astral.sh/uv/) for Python and Node.js 22 with `npm`.
@@ -25,7 +25,7 @@ make up                 # builds and starts db, backend and web; the app runs on
 make demo STACK=1       # loads the seeds and the example project into the stack
 make logs               # follow the logs; make down stops the stack
 ```
-The stack reads `fixtures/` through a read-only mount; nothing is copied into the images. `make backup` writes a database dump to
+The backend image contains `fixtures/seeds/` and `fixtures/examples/`; the stack mounts the working copy's `fixtures/` over them. `make backup` writes a database dump to
 `backups/`, `make restore FILE=backups/<file>.dump` loads one.
 
 The backend refuses to start without `DEBUG` while `SECRET_KEY` is a placeholder; `make setup` writes a generated key into `.env`.
@@ -83,10 +83,72 @@ In the app everybody signs in with ORCID.
 ## 6. This installation's look (theme, logos, recommended form)
 Set in the root `.env` and applied when the frontend is built (`make dev` reads it on start, the stack on `make up`):
 - `VITE_THEME=nfdi4objects` (or `neutral`, the default for other installations).
-- Publisher logos are not in the repository. Put the web copies into `frontend/src/themes/nfdi4objects/brand/` (`nfdi4objects.png`,
-  `nfdi4objects-white.png`, `leiza.png`, `leiza-white.png`; see `docs/design/README.md`). Without them the footer stays empty.
+- The NFDI4Objects and LEIZA logos are in the repository (`frontend/src/themes/nfdi4objects/brand/`, see `docs/design/README.md`).
 - `VITE_RECOMMENDED_FORM` = the web address of the form new documentation projects should start with (here the KuR form,
   `https://www.w3id.org/conservation/terms/shapes`). Empty = no recommendation.
+
+## Production (`https://tools.leiza.de/conserfairy/`)
+Q3: the LEIZA Apache terminates TLS and proxies to the `web` container on `127.0.0.1:8080`; the images come from ghcr.io, built by
+GitHub Actions on a version tag (`.github/workflows/release.yml`). The server needs no source code and no build tools.
+
+**Server preparation** (Debian 13): Docker Engine and the Compose plugin from Docker's apt repository
+([docs.docker.com/engine/install/debian](https://docs.docker.com/engine/install/debian/)), not Debian's `docker.io`. Firewall:
+443 in; HTTPS out to `orcid.org` (sign-in), `ghcr.io` (images) and the vocabulary sources.
+
+**Files** in one directory, e.g. `/opt/conserfairy/` (readable by root only, `chmod 600 .env`):
+- `docker-compose.prod.yml` from the repository;
+- `.env` from `.env.production.example`: fill `POSTGRES_PASSWORD`, `SECRET_KEY` (commands in the file) and the ORCID client.
+
+**First start**
+```sh
+docker compose -f docker-compose.prod.yml pull
+docker compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml exec backend python manage.py seed_demo   # seeds + the invented example (Q3)
+```
+Migrations and Django's deployment checks run on every start; an error of the checks stops the backend (`... logs backend`).
+
+**Apache** (inside the existing `<VirtualHost *:443>` of `tools.leiza.de`; modules `proxy`, `proxy_http`, `headers`):
+```apache
+# Lower-case address only; the old spelling redirects.
+RedirectMatch 301 ^/conserFAIRy(/.*)?$ /conserfairy$1
+
+ProxyPreserveHost On
+RequestHeader set X-Forwarded-Proto "https"
+<Location /conserfairy>
+    ProxyPass        http://127.0.0.1:8080/conserfairy
+    ProxyPassReverse http://127.0.0.1:8080/conserfairy
+    LimitRequestBody 52428800
+</Location>
+# Django admin (password login) only from the internal VPN (Q3). Replace the range with the VPN's.
+<Location /conserfairy/admin/>
+    Require ip 10.0.0.0/8
+</Location>
+```
+`ProxyPreserveHost` keeps `tools.leiza.de` as the host (it must be in `ALLOWED_HOSTS`); the 50 MB body limit matches the app's
+upload limit. Everything else (CSP, cookies, HSTS) is set by the app.
+
+**ORCID** production client at [orcid.org/developer-tools](https://orcid.org/developer-tools) with the redirect URI
+`https://tools.leiza.de/conserfairy/accounts/orcid/login/callback/` (exactly, incl. the trailing slash); its ID and secret go into
+`.env`, with `ORCID_BASE_DOMAIN=orcid.org`.
+
+**First site admin:** sign in once with ORCID, then `docker compose -f docker-compose.prod.yml exec backend python manage.py
+make_site_admin <ORCID iD>` (§ 5).
+
+**Updates**
+1. Backup (below).
+2. Set `CONSERFAIRY_VERSION` in `.env` to the new release (tag without `v`).
+3. `docker compose -f docker-compose.prod.yml pull && docker compose -f docker-compose.prod.yml up -d` (migrations run on start).
+Going back = the previous version in `.env` and restoring the backup taken before (migrations are not reversed automatically).
+
+**Backups** with `pg_dump`, never a copy of the running database volume; keep `.env` with them (without `SECRET_KEY` existing
+sessions end, without the ORCID secret nobody can sign in):
+```sh
+docker compose -f docker-compose.prod.yml exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > conserfairy-$(date +%F).dump
+docker compose -f docker-compose.prod.yml exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner' < conserfairy-<date>.dump
+```
+
+**Logs:** Docker keeps up to 3 × 10 MB per container (`docker-compose.prod.yml`); Docker rotates by size, not by age, so the
+about-14-days rule of Q6 P5 depends on the traffic (see Q84). Apache's own log retention is agreed with the server admin.
 
 ## Troubleshooting
 | Symptom | Fix |

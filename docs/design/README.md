@@ -53,9 +53,9 @@ in its service grid (N4O p. 34: white tile, logo centred in a frame, caption bel
   logo width, p. 8) is used as clear space: 0.28 × logo width. LEIZA's typeface (Spezia) is not used.
 - No explicit co-branding rule in the guide.
 
-### Files still needed from the organisations (for WP-028)
-- PNG logos are in `frontend/src/assets/` (2026-11-10). Still wanted: SVG versions, and permission to commit them to the public repo
-  (else they stay here in `source/`).
+### Files from the organisations
+- PNG logos are in the repository (permission from LEIZA and NFDI4Objects confirmed 2026-11-12; Q3 reverses Q49 C5). Still
+  wanted: SVG versions.
 - Optional: the sand texture `Bg-Sandton-Hell-1920x1080-N4O-*.png` (or SVG) if the app background should use it.
 
 ### Decided in WP-028 (2026-11-10)
@@ -64,8 +64,8 @@ Primary buttons Dunkelblau with white text (small areas), Azurit focus ring; acc
 Footer uses the **short-claim** N4O logo: the long claim is unreadable at footer height (40 px since WP-073).
 LEIZA logo: **red** in light mode, white in dark mode (WP-073 H11; replaces the black variant of WP-028 C4).
 
-### Installing the brand logos (per instance, not in the repository)
-Originals: `docs/design/source/logos/`. Web copies (112 px high, trimmed) go to `frontend/src/themes/nfdi4objects/brand/`:
-`nfdi4objects.png`, `nfdi4objects-white.png`, `leiza.png` (from `Leiza_Logo_Deskriptor_CMYK_rot_LEIZA.png`), `leiza-white.png`
-(`.svg` preferred when available). A missing pair hides
-that publisher; the build still works.
+### Brand logos in the repository
+Originals: `docs/design/source/logos/` (not committed). Web copies (112 px high, trimmed) are committed in
+`frontend/src/themes/nfdi4objects/brand/`: `nfdi4objects.png`, `nfdi4objects-white.png`, `leiza.png` (from
+`Leiza_Logo_Deskriptor_CMYK_rot_LEIZA.png`), `leiza-white.png` (`.svg` preferred when available). A missing pair hides that
+publisher; the build still works.
