@@ -1,6 +1,6 @@
 # WP-095: Version IRIs for releases; building on an ontology means building on one release
 
-Status: draft
+Status: ready
 
 Tier: strong   ·   Depends on: WP-013, WP-015, WP-016   ·   Size: M (one commit series)
 

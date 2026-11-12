@@ -1,6 +1,6 @@
 # ADR-0026: Organisations own institutional namespaces; site admins verify them
 
-Status: proposed (2026-11-12). Discussed with the human 2026-11-12; C5–C11 decided the same day. Extends ADR-0002 (URI pattern) and
+Status: accepted (2026-11-12). Discussed with the human 2026-11-12; C5–C11 decided the same day. Extends ADR-0002 (URI pattern) and
 ADR-0005 (roles); builds on ADR-0025 (one defining project per platform URI).
 
 ## Context
@@ -42,9 +42,6 @@ needs a federation registration and SAML/OIDC; it should be possible later witho
   (as today). The last organisation admin cannot leave (as the last project owner, WP-010).
 - **C11 Organisations as values in records** (e.g. "carried out by"): later (WP-103), as a vocabulary source of registered
   organisations plus remote ROR/Wikidata lookups (outbound requests, review tier).
-
-## Open (decide before the packages become ready)
-(none)
 
 ## Why / options
 - *Self-service organisations:* anyone could claim `leiza`; no proof of affiliation with ORCID alone.

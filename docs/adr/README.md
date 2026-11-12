@@ -29,7 +29,7 @@ Accepted ADRs are not re-opened by agents; if one blocks you, stop and say so.
 | [0022](0022-inline-depth.md) | No fixed inline depth: safety cap 10, cycles as references; the form drills down beyond level 3. |
 | [0023](0023-plain-language-first.md) | Plain language first: tier-1 screens (documenting, forms, setup) show no IRIs/semantic terms; technical details on demand; one glossary. |
 | [0024](0024-writes-carry-their-base-version.md) | An editable copy keeps the version it was read at and sends it back; stored drafts merge on restore; dependent writes lock the project row. |
-| [0025](0025-platform-uris-versions-and-upgrades.md) | *(proposed)* A conserFAIRy URI is defined by one project, others only reference it from one release; releases have version IRIs; upgrades are opt-in with a dry-run report. |
-| [0026](0026-organisations-and-institutional-namespaces.md) | *(proposed)* Site admins verify organisations; organisation projects live at `BASE_URI/segment/slug/`; memberships carry their source so federated login can come later. |
+| [0025](0025-platform-uris-versions-and-upgrades.md) | A conserFAIRy URI is defined by one project, others only reference it from one release; releases have version IRIs; upgrades are opt-in with a dry-run report. |
+| [0026](0026-organisations-and-institutional-namespaces.md) | Site admins verify organisations; organisation projects live at `BASE_URI/segment/slug/`; memberships carry their source so federated login can come later. |
 
 New ADR: copy the shape of an existing one (Status, Decision, Why/Options, Consequences), add a row here.

@@ -1,6 +1,6 @@
 # WP-097: Other projects see a vocabulary's released concepts only
 
-Status: draft
+Status: ready
 
 Tier: strong   ·   Depends on: WP-018, WP-023   ·   Size: S (one commit series)
 

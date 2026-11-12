@@ -1,6 +1,6 @@
 # ADR-0025: One defining project per platform URI; releases as versions; opt-in upgrades
 
-Status: proposed (2026-11-12). Discussed with the human 2026-11-12 (after WP-072); B2 path, B4 unreleased, B5 frozen-only and B1 refusal details decided the same day;
+Status: accepted (2026-11-12). Discussed with the human 2026-11-12 (after WP-072); B2 path, B4 unreleased, B5 frozen-only and B1 refusal details decided the same day;
 B3 and B4 details decided the same day. Extends ADR-0002, ADR-0004,
 ADR-0014 and ADR-0020; replaces nothing of them.
 
@@ -60,14 +60,11 @@ lets you remove what you do not need and add your own); a released personal proj
   that no readable release defines is refused without saying whether a private project holds it.
 - **B8 No "own copy" of a conserFAIRy ontology.** Reuse plus own elements covers it; a changed definition is an own class with an own
   URI and a "derived from" link.
-
-## Open (decide before the packages become ready)
-- **B4 detail** (reworded after the human's question, 2026-11-12): vocabularies are not versioned for other projects; they see the
+- **B4 detail** (human, 2026-11-12): vocabularies are not versioned for other projects; they see the
   **current** vocabulary. The latest release is only the gate "published or not": offered are concepts that are in the latest release
   (= ever released, since published concepts are never deleted, ADR-0004), with current labels and current status; deprecated ones are
   not offered for new values, held values get the existing warning with `replacedBy`. Concepts never released stay inside their own
   project, because unreleased concepts may still be deleted and a value in another project would then point to a URI that never existed.
-  *Decided (human, 2026-11-12).*
 
 ## Why / options
 - *Keep WP-072 for every namespace (warn only):* fine for foreign namespaces, which nobody here controls. For the own namespace it
