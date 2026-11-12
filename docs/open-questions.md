@@ -5,7 +5,6 @@ When a question is decided, move its row to `docs/archive/decided-questions.md` 
 
 | ID | Question | Status | Needed for |
 |---|---|---|---|
-| Q3 | Hosting: Debian host, domain, reverse proxy, PostgreSQL inside Compose or external, backup policy. | open | WP-002 production profile |
 | Q5 | Public contributions: rate limiting/abuse handling for logged-in contributors on public projects. | open | WP-050 |
 | Q6 | Legal pages: imprint and privacy notice (ORCID login, stored email). | open | before public launch |
 | Q10 | Getty SPARQL adapter: latency, rate limits, mapping of Getty's SKOS-XL/GVP model to `ConceptRef`, lazy tree loading, branch search. | spike | WP-061 |
