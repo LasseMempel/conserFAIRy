@@ -33,4 +33,4 @@ Adapter (released, unreleased, deprecated, no release); binding check; speed tes
 Choosing a specific vocabulary version in a binding (not planned, B6); release snapshot search.
 
 ## Human steps
-Decide the B4 "released concepts" detail (Q74 c); unreleased vocabularies are not offered (decided).
+None (B4 details decided).

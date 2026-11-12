@@ -37,4 +37,4 @@ Exports with `rdfs:isDefinedBy` (WP-096 writes the reference, the RDF export is 
 resolver serving version IRIs (WP-038).
 
 ## Human steps
-Decide the B3 detail (Q74 b); the B2 path is decided.
+None (B2 and B3 details decided).

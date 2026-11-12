@@ -38,4 +38,4 @@ No API path creates or verifies an organisation; `source` is never settable thro
 encoded on output (ADR-0018).
 
 ## Human steps
-Name the first organisations and their admins (C5–C11 decided except C5, which WP-102 needs).
+Name the first organisations and their admins (C5–C11 decided).

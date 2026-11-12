@@ -1,7 +1,7 @@
 # ADR-0025: One defining project per platform URI; releases as versions; opt-in upgrades
 
 Status: proposed (2026-11-12). Discussed with the human 2026-11-12 (after WP-072); B2 path, B4 unreleased, B5 frozen-only and B1 refusal details decided the same day;
-B3 detail decided; open: B4 detail below. Extends ADR-0002, ADR-0004,
+B3 and B4 details decided the same day. Extends ADR-0002, ADR-0004,
 ADR-0014 and ADR-0020; replaces nothing of them.
 
 ## Context
@@ -67,7 +67,7 @@ lets you remove what you do not need and add your own); a released personal proj
   (= ever released, since published concepts are never deleted, ADR-0004), with current labels and current status; deprecated ones are
   not offered for new values, held values get the existing warning with `replacedBy`. Concepts never released stay inside their own
   project, because unreleased concepts may still be deleted and a value in another project would then point to a URI that never existed.
-  *Recommended.* Alternative: offer the whole working copy and refuse deleting an unreleased concept that another project holds.
+  *Decided (human, 2026-11-12).*
 
 ## Why / options
 - *Keep WP-072 for every namespace (warn only):* fine for foreign namespaces, which nobody here controls. For the own namespace it
