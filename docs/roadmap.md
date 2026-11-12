@@ -97,6 +97,23 @@ Batch A is WP-072, 074, 075 (above). Suggested batches: B = 076–079, C = 080�
 | 049 | BACKLOG: change history and undo of a user's own recent changes to concepts, ontology elements and records (incl. tree moves); needs an ADR next to ADR-0004 (Q44) | strong+review | 011, 024 |
 | 048 | BACKLOG: entity records and PIDs for local IDs: referenced things (objects, interventions, samples, events) become records with their own page and a minted URI in the conserFAIRy namespace; `{identifier}` values can be promoted to such records (legacy ID kept as `crm:P1_is_identified_by`); public projects make them readable and resolvable (Q41) | strong+review | 024, 038 |
 
+## URIs, versions and organisations (ADR-0025, ADR-0026; proposed 2026-11-12)
+One defining project per conserFAIRy URI, releases as versions with opt-in upgrades, organisations with their own namespace.
+Suggested batches: E = 095–097, F = 098–100, G = 101–102.
+
+| WP | Title | Tier | Depends |
+|---|---|---|---|
+| 095 | Version IRIs for releases (platform computed, foreign from `owl:versionIRI`); `imports` points to one release per project | strong | 013, 015, 016 |
+| 096 | A conserFAIRy URI is defined by one project: imports refuse kept platform URIs, reused ontology elements reference a release, links resolve to the defining project | strong+review | 072, 095 |
+| 097 | Other projects see a vocabulary's released concepts only; unpublished vocabularies not offered | strong | 018, 023 |
+| 098 | Newer edition of a frozen import as a new release of the same project (diff report, removed → deprecated; Q51) | strong+review | 014, 015, 095 |
+| 099 | Profile on a newer data model release, reusing ontology on a newer base release (compatibility report) | strong | 022, 095 |
+| 100 | Documentation on a newer form release where paths stayed the same (dry-run report; first answer to Q43) | strong | 024, 075 |
+| 101 | Organisations created by site admins, members by ORCID iD, memberships with `source` (federation later) | strong+review | 010, 045 |
+| 102 | Projects in an organisation's namespace (`BASE_URI/segment/slug/`), organisation admins as owners | strong+review | 096, 101 |
+| 103 | BACKLOG: organisations as record values: source of registered organisations, ROR/Wikidata lookup (outbound) | strong+review | 101 |
+| 104 | BACKLOG: federated academic login (NFDI AAI / DFN-AAI) as a second login; `federation` memberships from claims | strong+review | 101 |
+
 ## Phase 6 — Hardening (to end 2027)
 Docs, accessibility, import tutorial, legal pages, performance with a large vocabulary, backup/restore drill, security review, Oxigraph read model.
 
