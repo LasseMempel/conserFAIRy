@@ -59,6 +59,7 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 | 106 | Release images built by GitHub Actions on version tags (ghcr.io), `docker-compose.prod.yml`, `.env.production.example`, seeds in the image, logos committed, production install docs | strong+review | 081, 105 |
 | 107 | `make_site_admin <orcid>` management command (promote, revoke, never the last superuser) | strong+review | 005 |
 | 108 | Privacy page in the app (de + en, approved by the LEIZA data protection officer), login-page note, ORCID login stores only iD and name (Q6) | strong+review | 005, 073 |
+| 109 | Record form validation without `eval` (an interpreting JSON Schema validator instead of ajv, same error mapping), then `'unsafe-eval'` dropped from the CSP (Q83) | strong | 024, 081 |
 
 ## Post-MVP · Phase 3 — Native vocabularies (to ~May 2027)
 | WP | Title | Tier | Depends |

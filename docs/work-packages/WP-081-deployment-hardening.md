@@ -1,6 +1,6 @@
 # WP-081: Deployment hardening
 
-Status: ready
+Status: review
 
 Tier: strong + review (settings security, headers, admin)   ·   Depends on: WP-002   ·   Size: S
 
@@ -23,6 +23,12 @@ Content-Security-Policy, and the API specification is only served in `DEBUG`. Au
 4. `HEADLESS_SERVE_SPECIFICATION = DEBUG`; `make api` / `make api-check` keep working (they export the spec by management command).
 5. `/admin/` stays proxied; production restricts it to the internal VPN at the LEIZA Apache (Q3). The Apache rule is documented in
    `docs/install.md` by WP-106; note it in `docs/STATUS.md`.
+
+## Decisions (2026-11-12, Q83)
+- ajv compiles the record form's schemas with `Function()`, so a CSP without `'unsafe-eval'` breaks every record form. Decided
+  (human): `script-src 'self' 'unsafe-eval'` as a documented, temporary exception (never `'unsafe-inline'` for scripts); WP-109
+  replaces ajv with a validator without `eval` and drops it. `style-src 'unsafe-inline'` for the `<style>` elements Radix and the
+  theme toggle insert at runtime.
 
 ## Acceptance criteria
 - `DEBUG=False`, `ENVIRONMENT=development`, `SECRET_KEY=change-me` → the backend refuses to start with a clear message.

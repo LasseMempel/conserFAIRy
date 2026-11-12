@@ -40,6 +40,8 @@ History goes to `CHANGELOG.md`. Update after every work package; replace lines i
   unnested in PostgreSQL), so other projects never see unreleased concepts; `SourceOut.published`, `by_scheme` prefers published copies; `/api/sources/…`; a profile save stores `source` on bindings whose scheme several usable sources share. Remote adapters
   not built yet.
 - Seeds and demo: `manage.py seed_vocabulary|seed_ontology|seed_profile|seed_demo` (`core/management/seed.py`), `make demo`, `docs/demo.md`.
+- Settings (WP-081): a placeholder or short `SECRET_KEY` is refused whenever `DEBUG` is off (`make setup` writes one into the root
+  `.env`); the allauth spec route exists only in `DEBUG` (`make api` exports it from the DEBUG backend `.env`).
 - Raw SQL only in `GraphService` and pg_trgm search helpers. Unused dependency: `pyoxigraph`.
 
 ## Frontend (`frontend/`)
@@ -64,6 +66,9 @@ History goes to `CHANGELOG.md`. Update after every work package; replace lines i
   database (`manage.py e2e_database`, `e2e_session`; refuse in production), separate CI job.
 
 ## Repo
+- Hardening (WP-081): the backend entrypoint runs `check --deploy` before `migrate` (an ERROR stops a production start); nginx sends a
+  CSP on every location (`'unsafe-eval'` for ajv until WP-109, `style-src 'unsafe-inline'`); `/admin/` stays proxied, production
+  limits it to the LEIZA VPN at the Apache (Q3, documented by WP-106).
 - Docker: `docker-compose.yml` (db, Gunicorn backend, nginx :8080), `docker-compose.dev.yml`; make targets `db`, `db-reset`, `up`,
   `down`, `logs`, `backup`, `restore`, `api`, `api-check`, `demo`, `e2e`, `next`.
 - CI: `ci.yml` (`make test`, PostgreSQL service; skipped for docs-only changes), `roadmap.yml` (`make next` check).

@@ -23,6 +23,7 @@ ensure-db:
 	@if [ -z "$$DATABASE_URL" ]; then $(MAKE) --no-print-directory db; fi
 
 setup: hooks ensure-db
+	@scripts/ensure-env.sh
 	@echo "==> Setting up backend..."
 	@backend/scripts/setup.sh
 	@echo "==> Setting up frontend..."

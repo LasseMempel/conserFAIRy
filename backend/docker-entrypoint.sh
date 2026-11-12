@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Waits for PostgreSQL, applies migrations, collects static files, then starts the given command.
+# Waits for PostgreSQL, runs Django's deploy checks, applies migrations, collects static files, then starts the given command.
 set -eu
 
 attempt=0
@@ -17,6 +17,14 @@ until db_ready 2>/dev/null; do
     echo "Waiting for database ($attempt)..."
     sleep 2
 done
+
+# Deploy checks on every start (WP-081, audit S-4): in production an ERROR stops the start; elsewhere the findings are only logged.
+if [ "${ENVIRONMENT:-development}" = "production" ]; then
+    python manage.py check --deploy --fail-level ERROR
+else
+    python manage.py check --deploy --fail-level ERROR \
+        || echo "WARNING: deploy check failed (ENVIRONMENT=${ENVIRONMENT:-development}, start continues)." >&2
+fi
 
 python manage.py migrate --noinput
 python manage.py collectstatic --noinput

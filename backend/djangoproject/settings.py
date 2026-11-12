@@ -36,17 +36,21 @@ if (BASE_DIR / '.env').exists():
 ENVIRONMENT = env("ENVIRONMENT")
 IS_PRODUCTION = ENVIRONMENT == "production"
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = env("SECRET_KEY")
-# Placeholders shipped in .env.example files; production needs a generated key of at least 50 characters.
-PLACEHOLDER_SECRET_KEYS = {"change-me", "changeme", "secret"}
-if IS_PRODUCTION and (
-    SECRET_KEY.startswith("django-insecure") or SECRET_KEY.lower() in PLACEHOLDER_SECRET_KEYS or len(SECRET_KEY) < 50
-):
-    raise ImproperlyConfigured("SECRET_KEY must be set in production (generated, at least 50 characters).")
-
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env("DEBUG")
+
+# SECURITY WARNING: keep the secret key used in production secret!
+SECRET_KEY = env("SECRET_KEY")
+# Placeholders shipped in .env.example files; outside DEBUG (production or a local stack, audit S-4) a generated key of at
+# least 50 characters is required. `make setup` writes one into the root .env.
+PLACEHOLDER_SECRET_KEYS = {"change-me", "changeme", "secret"}
+if (IS_PRODUCTION or not DEBUG) and (
+    SECRET_KEY.startswith("django-insecure") or SECRET_KEY.lower() in PLACEHOLDER_SECRET_KEYS or len(SECRET_KEY) < 50
+):
+    raise ImproperlyConfigured(
+        "SECRET_KEY must be set whenever DEBUG is off (generated, at least 50 characters): "
+        'python -c "import secrets; print(secrets.token_urlsafe(50))"'
+    )
 
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 
@@ -245,7 +249,8 @@ HEADLESS_FRONTEND_URLS = {
     "socialaccount_login_error": f"{FRONTEND_BASE_URL}/auth/error",
     "socialaccount_login_callback": f"{FRONTEND_BASE_URL}/auth/callback",
 }
-HEADLESS_SERVE_SPECIFICATION = True
+# The allauth OpenAPI spec route only in DEBUG (audit S-11); `make api` exports it by management command instead.
+HEADLESS_SERVE_SPECIFICATION = DEBUG
 
 # ORCID Social Account Provider Configuration
 # Scope is kept minimal: /authenticate is sufficient for login. Only add

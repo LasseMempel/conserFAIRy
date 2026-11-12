@@ -1,4 +1,4 @@
-"""Settings guards for WP-002: PostgreSQL only, production cookie flags, no default secret in production."""
+"""Settings guards (WP-002, WP-081): PostgreSQL only, production cookie flags, no placeholder secret outside DEBUG."""
 import os
 import subprocess
 import sys
@@ -31,18 +31,49 @@ def test_production_cookies_are_secure():
 
 
 def test_development_cookies_are_not_secure():
-    result = read_settings({"ENVIRONMENT": "development"}, "s.SESSION_COOKIE_SECURE, s.CSRF_COOKIE_SECURE")
+    result = read_settings({"ENVIRONMENT": "development", "DEBUG": "True"}, "s.SESSION_COOKIE_SECURE, s.CSRF_COOKIE_SECURE")
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "False False"
 
 
+@pytest.mark.parametrize("environment", ["production", "development"])
 @pytest.mark.parametrize("secret_key", ["django-insecure-dev-only-change-me", "change-me", "x" * 49])
-def test_production_refuses_default_or_weak_secret_key(secret_key):
+def test_placeholder_or_weak_secret_key_refused_outside_debug(environment, secret_key):
+    """Audit S-4: a local stack (development, DEBUG off) refuses the placeholder too, not only production."""
     result = read_settings(
-        {"ENVIRONMENT": "production", "SECRET_KEY": secret_key, "BASE_URI": "https://example.org/id"}, "s.SECRET_KEY"
+        {"ENVIRONMENT": environment, "DEBUG": "False", "SECRET_KEY": secret_key, "BASE_URI": "https://example.org/id"},
+        "s.SECRET_KEY",
     )
     assert result.returncode != 0
-    assert "SECRET_KEY must be set in production" in result.stderr
+    assert "SECRET_KEY must be set whenever DEBUG is off" in result.stderr
+
+
+def test_production_refuses_placeholder_even_with_debug():
+    result = read_settings(
+        {"ENVIRONMENT": "production", "DEBUG": "True", "SECRET_KEY": "change-me", "BASE_URI": "https://example.org/id"},
+        "s.SECRET_KEY",
+    )
+    assert result.returncode != 0 and "SECRET_KEY must be set" in result.stderr
+
+
+def test_placeholder_secret_key_accepted_in_debug():
+    result = read_settings({"ENVIRONMENT": "development", "DEBUG": "True", "SECRET_KEY": "change-me"}, "s.SECRET_KEY")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "change-me"
+
+
+SPEC_STATUS = 'Client(SERVER_NAME="localhost").get("/_allauth/openapi.json").status_code'
+
+
+@pytest.mark.parametrize(("debug", "status"), [("True", "200"), ("False", "404")])
+def test_allauth_spec_served_only_in_debug(debug, status):
+    """Audit S-11: the OpenAPI spec route exists only in DEBUG; `make api` exports it from a DEBUG settings module."""
+    result = read_settings(
+        {"ENVIRONMENT": "development", "DEBUG": debug, "SECRET_KEY": "k" * 50, "ALLOWED_HOSTS": "localhost"},
+        f"__import__('django.test', fromlist=['Client']).{SPEC_STATUS}",
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == status
 
 
 def test_system_checks_pass():

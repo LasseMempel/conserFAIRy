@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-081: Deployment hardening (2026-11-12)
+- A server started without `DEBUG` refuses a placeholder or short secret key, also outside production; `make setup` writes a
+  generated key into the root `.env`.
+- The stack runs Django's deployment checks on every start; in production an error stops the start, elsewhere they are logged.
+- Every response of the web server carries a Content-Security-Policy (exceptions and their reasons are in `frontend/nginx.conf`).
+- The sign-in API description is only served in development (`DEBUG`).
+
 ### Batch review WP-075, WP-072, WP-074, WP-096 (2026-11-12)
 - Links to a web address that several projects use find the copy a project is connected to even when many public copies exist.
 
