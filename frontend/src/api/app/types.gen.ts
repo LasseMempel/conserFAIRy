@@ -1236,6 +1236,12 @@ export type SourceOut = {
    */
   license: string | null
   /**
+   * Published
+   *
+   * False for a vocabulary without a release: other projects find none of its concepts
+   */
+  published?: boolean
+  /**
    * Capabilities
    */
   capabilities: Array<string>

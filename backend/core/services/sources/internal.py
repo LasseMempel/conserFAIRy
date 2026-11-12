@@ -1,19 +1,28 @@
 """`internal` adapter: a vocabulary project of the app, read through GraphService (ADR-0008, ADR-0015)."""
 from django.contrib.postgres.search import TrigramWordSimilarity
-from django.db.models import Exists, OuterRef, Q
+from django.db.models import Exists, OuterRef, Q, Subquery
 from django.db.models.functions import Greatest
 
-from core.models import Resource, ResourceLink
+from core.models import Release, Resource, ResourceLink
 from core.models.resources import label_text
 from core.schemas.skos import BROADER, CONCEPT
 from core.services.errors import NotFound
 from core.services.graph import GraphService
 from core.services.identifiers import UriBuilder, is_absolute_uri
+from core.services.releases import ReleaseService
 from core.services.sources.base import ConceptRef, VocabularyAdapter
 
 
+def released_local_ids(project):
+    """Local ids in the project's latest release."""
+    latest = Release.objects.filter(project=project).order_by("-created_at").values("pk")[:1]
+    return ReleaseService.local_ids(Release.objects.filter(pk=Subquery(latest)))
+
+
 class InternalAdapter(VocabularyAdapter):
-    """Deprecated concepts are never offered (search, roots, children); `get` and `ancestors` still answer for them."""
+    """Other projects see the current vocabulary, limited to concepts in its latest release (= ever released, ADR-0004): current
+    labels and status; concepts never released stay inside their project (ADR-0025 B4). Deprecated concepts are never offered
+    (search, roots, children); `get` and `ancestors` still answer for them."""
 
     capabilities = frozenset({"branch_search", "fuzzy", "tree"})
 
@@ -28,8 +37,8 @@ class InternalAdapter(VocabularyAdapter):
     # --- helpers -----------------------------------------------------------------
     def _concepts(self):
         has_children = ResourceLink.objects.filter(property=BROADER, target=OuterRef("pk"))
-        return (Resource.objects.filter(project=self.project, type=CONCEPT).select_related("project")
-                .annotate(has_children=Exists(has_children)))
+        return (Resource.objects.filter(project=self.project, type=CONCEPT, local_id__in=released_local_ids(self.project))
+                .select_related("project").annotate(has_children=Exists(has_children)))
 
     def _offered(self):
         return self._concepts().exclude(status=Resource.Status.DEPRECATED)

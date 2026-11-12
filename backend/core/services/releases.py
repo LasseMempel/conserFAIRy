@@ -3,6 +3,8 @@
 Authorization is done by the caller through ProjectPermissions (see core/api/releases.py).
 """
 from django.db import IntegrityError, transaction
+from django.db.models import F, Func, QuerySet
+from django.db.models.fields.json import KeyTextTransform
 
 from core.models import Profile, Project, Release, Resource
 from core.permissions import ProjectPermissions
@@ -88,6 +90,14 @@ class ReleaseService:
         """The releases an ontology builds on, of projects the caller can read (a later-private project is not revealed)."""
         visible = ProjectPermissions.visible_projects(self.user)
         return project.imports.filter(project__in=visible).select_related("project").order_by("project__slug")
+
+    @staticmethod
+    def local_ids(releases: QuerySet) -> QuerySet:
+        """The local ids in the snapshots of `releases` (one row: a release), unnested in PostgreSQL, so the snapshot never
+        leaves the database; usable as a subquery or with `values_list`."""
+        items = (releases.annotate(item=Func(F("snapshot__resources"), function="jsonb_array_elements"))
+                 .annotate(local_id=KeyTextTransform("local_id", "item")))
+        return items.values("local_id")
 
     @staticmethod
     def contains(project: Project, local_id: str) -> bool:

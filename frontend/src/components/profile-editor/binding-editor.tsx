@@ -48,12 +48,18 @@ function BindingRow({ binding, onChange, onRemove, disabled }: {
             }}>
             <SelectTrigger id={`${id}-source`} className="min-w-0 flex-1"><SelectValue placeholder={t("designer.chooseVocabulary")} /></SelectTrigger>
             <SelectContent>
-              {usable.map((s) => <SelectItem key={s.id} value={String(s.id)}>{pickLang(s.title, i18n.language)?.text ?? s.scheme_uri}</SelectItem>)}
+              {usable.map((s) => (
+                <SelectItem key={s.id} value={String(s.id)}>
+                  {pickLang(s.title, i18n.language)?.text ?? s.scheme_uri}
+                  {s.published === false && <span className="text-muted-foreground"> · {t("designer.notPublished")}</span>}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
           {!disabled && <Button type="button" variant="ghost" size="icon" aria-label={t("designer.removeVocabulary")} onClick={onRemove}>
             <Trash2 aria-hidden /></Button>}
         </div>
+        {source?.published === false && <p className="text-xs text-muted-foreground">{t("designer.notPublishedHint")}</p>}
       </div>
       <div className="grid gap-1 text-sm">
         <span className="text-xs text-muted-foreground">{t("designer.startingAt")}</span>

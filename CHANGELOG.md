@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-097: Forms find only published terms of a vocabulary (2026-11-12)
+- Forms and form bindings of other projects find a vocabulary's terms only once they are in a published version; labels and
+  deprecations stay current. Terms added since the last version appear with the next one.
+- The form designer marks vocabularies without a published version ("not published yet"). A value outside the latest version gets
+  the existing "outside the part of the vocabulary" warning.
+
 ### WP-095: Version web addresses; a data model builds on one published version (2026-11-12)
 - Every published version of a conserFAIRy project has its own web address (`…/<short name>/version/<version>`); imported files keep
   their `owl:versionIRI`. Shown in the technical details of the overview and in the versions API.

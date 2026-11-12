@@ -1,5 +1,7 @@
 """Vocabulary source use cases (WP-018): internal sources of vocabulary projects, lookup with permissions, adapters."""
-from core.models import Project, VocabularySource
+from django.db.models import Exists, OuterRef
+
+from core.models import Project, Release, VocabularySource
 from core.permissions import SourcePermissions
 from core.services.errors import NotFound
 from core.services.identifiers import UriBuilder
@@ -22,7 +24,10 @@ class VocabularySourceService:
         return source
 
     def list(self):
-        return SourcePermissions.visible_sources(self.user)
+        """Usable sources; `published`: a remote source, or a vocabulary with a release (only released concepts are offered,
+        ADR-0025 B4)."""
+        released = Exists(Release.objects.filter(project=OuterRef("project")))
+        return SourcePermissions.visible_sources(self.user).annotate(released=released)
 
     def get(self, source_id: int) -> VocabularySource:
         """A source the user may use; anything else is reported as missing (no existence leak)."""
@@ -39,10 +44,10 @@ class VocabularySourceService:
         return adapter(source)
 
     def matching(self, scheme: str) -> "list[VocabularySource]":
-        """Usable sources whose scheme URI is `scheme`, internal ones first, then oldest. URIs are not unique across projects
-        (WP-072): several copies of one vocabulary can match."""
+        """Usable sources whose scheme URI is `scheme`: published ones first, then internal ones, then oldest. URIs are not unique
+        across projects (WP-072): several copies of one vocabulary can match."""
         uris = UriBuilder()
-        candidates = sorted(self.list(), key=lambda s: (s.kind != VocabularySource.Kind.INTERNAL, s.pk))
+        candidates = sorted(self.list(), key=lambda s: (not self.published(s), s.kind != VocabularySource.Kind.INTERNAL, s.pk))
         return [s for s in candidates if (uris.project_uri(s.project) if s.project else s.scheme_uri) == scheme]
 
     def by_scheme(self, scheme: str) -> VocabularySource | None:
@@ -58,13 +63,21 @@ class VocabularySourceService:
                 binding["source"] = matches[0].pk
 
     @staticmethod
-    def describe(source: VocabularySource) -> dict:
+    def published(source: VocabularySource) -> bool:
+        if source.project_id is None:
+            return True
+        released = getattr(source, "released", None)
+        return released if released is not None else Release.objects.filter(project_id=source.project_id).exists()
+
+    @classmethod
+    def describe(cls, source: VocabularySource) -> dict:
         """Title, scheme and license; read from the project for internal sources, never copied."""
         if source.project is not None:
             project = source.project
             return {"id": source.pk, "kind": source.kind, "title": project.title, "scheme_uri": UriBuilder().project_uri(project),
-                    "project": project.slug, "license": project.license or None,
+                    "project": project.slug, "license": project.license or None, "published": cls.published(source),
                     "capabilities": sorted(ADAPTERS[source.kind].capabilities)}
         adapter = ADAPTERS.get(source.kind)
         return {"id": source.pk, "kind": source.kind, "title": source.title, "scheme_uri": source.scheme_uri, "project": None,
-                "license": source.license_info.get("license"), "capabilities": sorted(adapter.capabilities) if adapter else []}
+                "license": source.license_info.get("license"), "published": True,
+                "capabilities": sorted(adapter.capabilities) if adapter else []}

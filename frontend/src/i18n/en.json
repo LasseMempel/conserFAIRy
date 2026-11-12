@@ -568,7 +568,9 @@
     "conflictDescription": "Your changes were not saved. Reload to see the current version (your changes are lost), or keep editing and copy what you need.",
     "reload": "Reload",
     "keepEditing": "Keep editing",
-    "invalid": "Some settings are not valid. Check the marked fields."
+    "invalid": "Some settings are not valid. Check the marked fields.",
+    "notPublished": "not published yet",
+    "notPublishedHint": "Not published yet: forms find terms of this vocabulary only once a version of it is published."
   },
   "publish": {
     "button": "Publish version",

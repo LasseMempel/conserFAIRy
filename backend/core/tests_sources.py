@@ -7,6 +7,7 @@ from core.models import Project, Resource, VocabularySource
 from core.schemas.skos import BROADER, CONCEPT
 from core.services.graph import GraphService
 from core.services.projects import ProjectService
+from core.services.releases import ReleaseService
 from core.services.resources import ResourceService
 from core.services.sources.bindings import BindingChecker
 from core.services.sources.service import VocabularySourceService
@@ -34,6 +35,7 @@ def fill(project: Project) -> VocabularySource:
         data = {"prefLabel": {"de": label}, **extra, **({"broader": {"ref": parent}} if parent else {})}
         service.create("skos:Concept", notation, data)
     service.deprecate("ALTKNS")
+    ReleaseService().create(project, "1")  # other projects see released concepts only (WP-097)
     return VocabularySourceService.ensure_internal(project)
 
 

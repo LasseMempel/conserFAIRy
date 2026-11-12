@@ -4703,6 +4703,12 @@
             ],
             "title": "License"
           },
+          "published": {
+            "default": true,
+            "description": "False for a vocabulary without a release: other projects find none of its concepts",
+            "title": "Published",
+            "type": "boolean"
+          },
           "capabilities": {
             "items": {
               "type": "string"

@@ -568,7 +568,9 @@
     "conflictDescription": "Ihre Änderungen wurden nicht gespeichert. Neu laden zeigt die aktuelle Fassung (Ihre Änderungen gehen verloren), oder bearbeiten Sie weiter und übernehmen Sie, was Sie brauchen.",
     "reload": "Neu laden",
     "keepEditing": "Weiter bearbeiten",
-    "invalid": "Einige Einstellungen sind ungültig. Bitte die markierten Felder prüfen."
+    "invalid": "Einige Einstellungen sind ungültig. Bitte die markierten Felder prüfen.",
+    "notPublished": "noch nicht veröffentlicht",
+    "notPublishedHint": "Noch nicht veröffentlicht: Formulare finden Begriffe dieses Vokabulars erst, wenn eine Version davon veröffentlicht ist."
   },
   "publish": {
     "button": "Version veröffentlichen",
