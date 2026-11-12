@@ -14,7 +14,7 @@ import {
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
 import { LanguageMenu } from "@/components/language-menu"
 import { useSession, useLogout } from "@/hooks/use-session"
-import { redirectToProvider, AUTH_CALLBACK_URL } from "@/lib/auth-client"
+import { redirectToProvider, authCallbackUrl } from "@/lib/auth-client"
 
 const BUTTON_CLASS = "data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
 
@@ -79,7 +79,7 @@ export function NavUser() {
   if (!isAuthenticated || !user) {
     return (
       <UserMenu trigger={<UserLine fallback={t("user.orcidInitials")} title={t("user.signIn")} subtitle={t("user.withOrcid")} />}>
-        <DropdownMenuItem onClick={() => redirectToProvider("orcid", AUTH_CALLBACK_URL)}>
+        <DropdownMenuItem onClick={() => redirectToProvider("orcid", authCallbackUrl())}>
           <LogInIcon />
           {t("user.signInWithOrcid")}
         </DropdownMenuItem>

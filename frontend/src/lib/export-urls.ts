@@ -3,18 +3,20 @@ import type { TFunction } from "i18next"
 export type RdfFormat = "ttl" | "jsonld"
 export const RDF_FORMATS: RdfFormat[] = ["ttl", "jsonld"]
 
+import { appPath } from "@/lib/paths"
+
 const enc = encodeURIComponent
 
 export function recordExportUrl(slug: string, id: string, format: RdfFormat): string {
-  return `/api/projects/${enc(slug)}/records/${enc(id)}/export?format=${format}`
+  return appPath(`/api/projects/${enc(slug)}/records/${enc(id)}/export?format=${format}`)
 }
 
 export function projectExportUrl(slug: string, format: RdfFormat): string {
-  return `/api/projects/${enc(slug)}/export?format=${format}`
+  return appPath(`/api/projects/${enc(slug)}/export?format=${format}`)
 }
 
 export function releaseExportUrl(slug: string, version: string, format: RdfFormat): string {
-  return `/api/projects/${enc(slug)}/releases/${enc(version)}/export?format=${format}`
+  return appPath(`/api/projects/${enc(slug)}/releases/${enc(version)}/export?format=${format}`)
 }
 
 /** A JSON pointer as a path (`/a/0/b` → `["a", 0, "b"]`), unescaping `~1` and `~0`. */

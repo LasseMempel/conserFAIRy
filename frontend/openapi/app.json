@@ -4788,7 +4788,7 @@
       "SessionAuth": {
         "type": "apiKey",
         "in": "cookie",
-        "name": "sessionid"
+        "name": "conserfairy_sessionid"
       }
     }
   },

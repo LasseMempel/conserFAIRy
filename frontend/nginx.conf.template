@@ -1,4 +1,5 @@
-# Same-origin stack (ADR-0006): SPA + reverse proxy to Django.
+# Same-origin stack (ADR-0006): SPA + reverse proxy to Django, all under ${URL_PREFIX} (WP-105; empty = the root).
+# Template: the web image's build replaces every ${URL_PREFIX} (validated: empty or /[a-z0-9-]+) and nothing else.
 
 # Keep the scheme set by an upstream TLS-terminating proxy; otherwise use our own.
 map $http_x_forwarded_proto $forwarded_proto {
@@ -22,6 +23,8 @@ server {
     listen 8080;
     server_name _;
     root /usr/share/nginx/html;
+    # Redirects carry paths only (no host or port from the request): behind the LEIZA Apache the client sees its own host.
+    absolute_redirect off;
 
     # Upload limit for vocabulary/ontology/profile files (ADR-0018).
     client_max_body_size 50m;
@@ -31,17 +34,30 @@ server {
     add_header X-Frame-Options DENY always;
     add_header Content-Security-Policy $content_security_policy always;
 
-    location ~ ^/(api|_allauth|accounts|admin|static)/ {
+    # `${URL_PREFIX}` → `${URL_PREFIX}/` (a fixed target, no open redirect). With an empty prefix `^$` never matches.
+    location ~ ^${URL_PREFIX}$ {
+        return 301 ${URL_PREFIX}/;
+    }
+
+    # Backend paths, prefix stripped: Django adds it back through FORCE_SCRIPT_NAME.
+    location ~ ^${URL_PREFIX}/(api|_allauth|accounts|admin|static)/ {
+        rewrite ^${URL_PREFIX}(/.*)$ $1 break;
         proxy_pass http://backend;
-        proxy_set_header Host $host;
+        # $http_host keeps the port (localhost:8080), so the ORCID redirect URI matches the registered one; Django checks ALLOWED_HOSTS.
+        proxy_set_header Host $http_host;
         proxy_set_header X-Forwarded-Proto $forwarded_proto;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Real-IP $remote_addr;
     }
 
+    # Nothing of ours outside the prefix. With an empty prefix `^(?!/)` never matches (every URI starts with /).
+    location ~ ^(?!${URL_PREFIX}/) {
+        return 404;
+    }
+
     # Hashed build assets can be cached for a long time.
     # add_header here replaces the server-level headers (nginx inheritance), so they are repeated.
-    location /assets/ {
+    location ${URL_PREFIX}/assets/ {
         try_files $uri =404;
         expires 1y;
         add_header Cache-Control "public, immutable";
@@ -51,8 +67,8 @@ server {
         add_header Content-Security-Policy $content_security_policy always;
     }
 
-    # SPA fallback so deep links (e.g. /p/:slug/c/:notation) work.
-    location / {
-        try_files $uri $uri/ /index.html;
+    # SPA fallback so deep links (e.g. ${URL_PREFIX}/p/:slug/c/:notation) work. The build lies at html${URL_PREFIX}/.
+    location ${URL_PREFIX}/ {
+        try_files $uri $uri/ ${URL_PREFIX}/index.html;
     }
 }

@@ -158,7 +158,7 @@ export const importVocabulary = <ThrowOnError extends boolean = false>(
     security: [
       {
         in: "cookie",
-        name: "sessionid",
+        name: "conserfairy_sessionid",
         type: "apiKey",
       },
     ],
@@ -187,7 +187,7 @@ export const importOntology = <ThrowOnError extends boolean = false>(
     security: [
       {
         in: "cookie",
-        name: "sessionid",
+        name: "conserfairy_sessionid",
         type: "apiKey",
       },
     ],
@@ -216,7 +216,7 @@ export const importProfile = <ThrowOnError extends boolean = false>(
     security: [
       {
         in: "cookie",
-        name: "sessionid",
+        name: "conserfairy_sessionid",
         type: "apiKey",
       },
     ],
@@ -252,7 +252,7 @@ export const createProject = <ThrowOnError extends boolean = false>(
     security: [
       {
         in: "cookie",
-        name: "sessionid",
+        name: "conserfairy_sessionid",
         type: "apiKey",
       },
     ],
@@ -278,7 +278,7 @@ export const deleteProject = <ThrowOnError extends boolean = false>(
     security: [
       {
         in: "cookie",
-        name: "sessionid",
+        name: "conserfairy_sessionid",
         type: "apiKey",
       },
     ],
@@ -311,7 +311,7 @@ export const updateProject = <ThrowOnError extends boolean = false>(
     security: [
       {
         in: "cookie",
-        name: "sessionid",
+        name: "conserfairy_sessionid",
         type: "apiKey",
       },
     ],
@@ -344,7 +344,7 @@ export const addMember = <ThrowOnError extends boolean = false>(
     security: [
       {
         in: "cookie",
-        name: "sessionid",
+        name: "conserfairy_sessionid",
         type: "apiKey",
       },
     ],
@@ -370,7 +370,7 @@ export const removeMember = <ThrowOnError extends boolean = false>(
     security: [
       {
         in: "cookie",
-        name: "sessionid",
+        name: "conserfairy_sessionid",
         type: "apiKey",
       },
     ],
@@ -392,7 +392,7 @@ export const changeMemberRole = <ThrowOnError extends boolean = false>(
     security: [
       {
         in: "cookie",
-        name: "sessionid",
+        name: "conserfairy_sessionid",
         type: "apiKey",
       },
     ],
@@ -428,7 +428,7 @@ export const createResource = <ThrowOnError extends boolean = false>(
     security: [
       {
         in: "cookie",
-        name: "sessionid",
+        name: "conserfairy_sessionid",
         type: "apiKey",
       },
     ],
@@ -468,7 +468,7 @@ export const deleteResource = <ThrowOnError extends boolean = false>(
     security: [
       {
         in: "cookie",
-        name: "sessionid",
+        name: "conserfairy_sessionid",
         type: "apiKey",
       },
     ],
@@ -501,7 +501,7 @@ export const updateResource = <ThrowOnError extends boolean = false>(
     security: [
       {
         in: "cookie",
-        name: "sessionid",
+        name: "conserfairy_sessionid",
         type: "apiKey",
       },
     ],
@@ -527,7 +527,7 @@ export const deprecateResource = <ThrowOnError extends boolean = false>(
     security: [
       {
         in: "cookie",
-        name: "sessionid",
+        name: "conserfairy_sessionid",
         type: "apiKey",
       },
     ],
@@ -560,7 +560,7 @@ export const updateScheme = <ThrowOnError extends boolean = false>(
     security: [
       {
         in: "cookie",
-        name: "sessionid",
+        name: "conserfairy_sessionid",
         type: "apiKey",
       },
     ],
@@ -597,7 +597,7 @@ export const createRelease = <ThrowOnError extends boolean = false>(
     security: [
       {
         in: "cookie",
-        name: "sessionid",
+        name: "conserfairy_sessionid",
         type: "apiKey",
       },
     ],
@@ -646,7 +646,7 @@ export const updateProfile = <ThrowOnError extends boolean = false>(
       security: [
         {
           in: "cookie",
-          name: "sessionid",
+          name: "conserfairy_sessionid",
           type: "apiKey",
         },
       ],
@@ -699,7 +699,7 @@ export const deriveProfile = <ThrowOnError extends boolean = false>(
     security: [
       {
         in: "cookie",
-        name: "sessionid",
+        name: "conserfairy_sessionid",
         type: "apiKey",
       },
     ],
@@ -723,7 +723,7 @@ export const pinProfile = <ThrowOnError extends boolean = false>(
     security: [
       {
         in: "cookie",
-        name: "sessionid",
+        name: "conserfairy_sessionid",
         type: "apiKey",
       },
     ],
@@ -757,7 +757,7 @@ export const createRecord = <ThrowOnError extends boolean = false>(
       security: [
         {
           in: "cookie",
-          name: "sessionid",
+          name: "conserfairy_sessionid",
           type: "apiKey",
         },
       ],
@@ -811,7 +811,7 @@ export const deleteRecord = <ThrowOnError extends boolean = false>(
     security: [
       {
         in: "cookie",
-        name: "sessionid",
+        name: "conserfairy_sessionid",
         type: "apiKey",
       },
     ],
@@ -840,7 +840,7 @@ export const updateRecord = <ThrowOnError extends boolean = false>(
     security: [
       {
         in: "cookie",
-        name: "sessionid",
+        name: "conserfairy_sessionid",
         type: "apiKey",
       },
     ],

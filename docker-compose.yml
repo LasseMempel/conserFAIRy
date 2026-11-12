@@ -1,4 +1,4 @@
-# conserFAIRy stack (ADR-0006): db + backend + web on http://localhost:8080.
+# conserFAIRy stack (ADR-0006): db + backend + web on http://localhost:8080 (+ URL_PREFIX, WP-105).
 # Usage: cp .env.example .env && docker compose up --build
 
 x-db-env: &db-env
@@ -27,6 +27,7 @@ services:
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-conserfairy}:${POSTGRES_PASSWORD:-conserfairy}@db:5432/${POSTGRES_DB:-conserfairy}
       FIXTURES_DIR: /fixtures
+      URL_PREFIX: ${URL_PREFIX:-}  # WP-105: also from the shell (`URL_PREFIX=/conserfairy make up`), not only from .env
     volumes:
       - ./fixtures:/fixtures:ro  # seeds and example data for `make demo STACK=1` (WP-026)
     depends_on:
@@ -46,6 +47,7 @@ services:
       args:
         VITE_THEME: ${VITE_THEME:-neutral}
         VITE_RECOMMENDED_FORM: ${VITE_RECOMMENDED_FORM:-}
+        URL_PREFIX: ${URL_PREFIX:-}
     ports:
       - "8080:8080"
     depends_on:

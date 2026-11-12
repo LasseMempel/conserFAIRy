@@ -14,7 +14,7 @@ function sessionCookie(orcid: string, name: string) {
     env: { ...process.env, E2E: "1", DATABASE_URL: process.env.E2E_DATABASE_URL },
     encoding: "utf8",
   }).trim()
-  return { name: "sessionid", value, domain: "127.0.0.1", path: "/", expires: -1, httpOnly: true, secure: false, sameSite: "Lax" as const }
+  return { name: "conserfairy_sessionid", value, domain: "127.0.0.1", path: "/", expires: -1, httpOnly: true, secure: false, sameSite: "Lax" as const }
 }
 
 /** One wizard step: choose the seed file, set a unique short name (under "Advanced"), check, read the summary, import. */

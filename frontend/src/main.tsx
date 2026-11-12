@@ -8,6 +8,7 @@ import "@/i18n"
 import App from "./App.tsx"
 import { ThemeProvider } from "@/components/theme-provider.tsx"
 import { configureApiClient } from "@/lib/api-client"
+import { routerBasename } from "@/lib/paths"
 import { applyTheme } from "@/themes"
 
 configureApiClient()
@@ -25,7 +26,8 @@ const queryClient = new QueryClient({
 })
 
 // A data router (needed by useBlocker for the unsaved-changes dialog); App keeps its <Routes> tree under one catch-all route.
-const router = createBrowserRouter([{ path: "*", element: <App /> }])
+// basename = the path prefix (WP-105), so every route and link stays relative to it.
+const router = createBrowserRouter([{ path: "*", element: <App /> }], { basename: routerBasename() })
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

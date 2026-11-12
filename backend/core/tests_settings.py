@@ -88,3 +88,63 @@ def test_production_requires_base_uri_and_it_is_normalized():
     assert missing.returncode != 0 and "BASE_URI must be set in production" in missing.stderr
     ok = read_settings({"ENVIRONMENT": "production", "SECRET_KEY": "x" * 50, "BASE_URI": "https://example.org/id"}, "s.BASE_URI")
     assert ok.stdout.strip() == "https://example.org/id/"
+
+
+# --- WP-105: the app under a path prefix ---------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("prefix", ["/conserfairy/", "conserfairy", "/ConserFAIRy", "/a/b", "/x y", "//evil.example"])
+def test_url_prefix_is_validated(prefix):
+    result = read_settings({"URL_PREFIX": prefix}, "s.URL_PREFIX")
+    assert result.returncode != 0
+    assert "URL_PREFIX must be empty or like /conserfairy" in result.stderr
+
+
+def test_url_prefix_empty_keeps_the_root():
+    result = read_settings(
+        {"URL_PREFIX": ""},
+        "s.FORCE_SCRIPT_NAME, s.STATIC_URL, s.SESSION_COOKIE_PATH, s.CSRF_COOKIE_PATH, s.SESSION_COOKIE_NAME, s.CSRF_COOKIE_NAME",
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.split() == ["None", "/static/", "/", "/", "conserfairy_sessionid", "conserfairy_csrftoken"]
+
+
+def test_url_prefix_sets_script_name_static_and_cookie_paths():
+    result = read_settings(
+        {"URL_PREFIX": "/conserfairy"},
+        "s.FORCE_SCRIPT_NAME, s.STATIC_URL, s.SESSION_COOKIE_PATH, s.CSRF_COOKIE_PATH, s.SESSION_COOKIE_NAME, s.CSRF_COOKIE_NAME",
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.split() == [
+        "/conserfairy", "/conserfairy/static/", "/conserfairy/", "/conserfairy/", "conserfairy_sessionid", "conserfairy_csrftoken",
+    ]
+
+
+def test_orcid_callback_url_carries_the_prefix():
+    """The redirect URI registered at ORCID: <host>/conserfairy/accounts/orcid/login/callback/."""
+    result = read_settings({"URL_PREFIX": "/conserfairy"}, "__import__('django.urls', fromlist=['reverse']).reverse('orcid_callback')")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "/conserfairy/accounts/orcid/login/callback/"
+
+
+@pytest.mark.django_db
+def test_orcid_redirect_uri_carries_the_prefix(settings):
+    """The provider redirect sends ORCID the callback under the prefix (acceptance WP-105). Gunicorn's WSGIHandler sets the
+    script prefix from FORCE_SCRIPT_NAME on every request; the test client does not, so the test sets it the same way."""
+    from urllib.parse import parse_qs, urlparse
+
+    from django.test import Client
+    from django.urls import set_script_prefix
+
+    settings.FORCE_SCRIPT_NAME = "/conserfairy"
+    set_script_prefix(settings.FORCE_SCRIPT_NAME)
+    try:
+        response = Client(SERVER_NAME="localhost").post(
+            "/_allauth/browser/v1/auth/provider/redirect",
+            {"provider": "orcid", "callback_url": "http://localhost/conserfairy/auth/callback", "process": "login"},
+        )
+    finally:
+        set_script_prefix("/")
+    assert response.status_code == 302
+    redirect_uri = parse_qs(urlparse(response.headers["Location"]).query)["redirect_uri"][0]
+    assert redirect_uri == "http://localhost/conserfairy/accounts/orcid/login/callback/"
+    assert response.cookies["conserfairy_sessionid"]["path"] == "/"  # the test settings run at the root

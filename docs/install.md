@@ -19,7 +19,8 @@ make dev                                # backend on http://127.0.0.1:8000, app 
 
 ## 2. Docker stack
 ```sh
-cp .env.example .env    # set SECRET_KEY, POSTGRES_PASSWORD and the ORCID keys for anything beyond a local test
+cp .env.example .env    # set POSTGRES_PASSWORD and the ORCID keys for anything beyond a local test
+make setup              # among other things replaces the placeholder SECRET_KEY in .env by a generated one (WP-081)
 make up                 # builds and starts db, backend and web; the app runs on http://localhost:8080
 make demo STACK=1       # loads the seeds and the example project into the stack
 make logs               # follow the logs; make down stops the stack
@@ -27,13 +28,25 @@ make logs               # follow the logs; make down stops the stack
 The stack reads `fixtures/` through a read-only mount; nothing is copied into the images. `make backup` writes a database dump to
 `backups/`, `make restore FILE=backups/<file>.dump` loads one.
 
+The backend refuses to start without `DEBUG` while `SECRET_KEY` is a placeholder; `make setup` writes a generated key into `.env`.
+On every start it runs Django's deployment checks (`manage.py check --deploy`) and logs what they find.
+
+**Under a path prefix** (as in production, `https://tools.leiza.de/conserfairy/`; WP-105):
+```sh
+URL_PREFIX=/conserfairy make up    # or URL_PREFIX=/conserfairy in .env; the web image is rebuilt with it
+```
+The app then answers at `http://localhost:8080/conserfairy/` (API, sign-in, `/conserfairy/admin/` included) and nothing answers
+outside it. Set `FRONTEND_BASE_URL=http://localhost:8080/conserfairy` and register the ORCID redirect URI with the prefix (step 3).
+The dev setup (`make dev`) stays at the root.
+
 **Dev setup and stack share the database container.** `make up` restarts it without the port the dev tools use; run `make db` before
 going back to `make dev` or `make test`.
 
 ## 3. ORCID sign-in (sandbox)
 1. Sign in at [sandbox.orcid.org](https://sandbox.orcid.org) → *Developer tools* → register a public API client.
 2. Redirect URI: `<FRONTEND_BASE_URL>/accounts/orcid/login/callback/`, i.e.
-   `http://127.0.0.1:5173/accounts/orcid/login/callback/` (dev) or `http://localhost:8080/accounts/orcid/login/callback/` (stack).
+   `http://127.0.0.1:5173/accounts/orcid/login/callback/` (dev), `http://localhost:8080/accounts/orcid/login/callback/` (stack) or
+   `http://localhost:8080/conserfairy/accounts/orcid/login/callback/` (stack under a prefix).
 3. Put the client ID and secret into `ORCID_CLIENT_ID` / `ORCID_CLIENT_SECRET` (`backend/.env` for dev, `.env` for the stack) and keep
    `ORCID_BASE_DOMAIN=sandbox.orcid.org`.
 4. If ORCID does not share an email address, sign-in still works: the email is optional (WP-004).

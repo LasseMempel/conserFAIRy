@@ -5,11 +5,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-105: The app under a path prefix (2026-11-12)
+- `URL_PREFIX=/conserfairy` runs the whole app under that path (app, API, sign-in with the ORCID callback, Django admin, static
+  files); nothing answers outside it, and `/conserfairy` redirects to `/conserfairy/`. Empty (the default) keeps the app at `/`.
+- The session and CSRF cookies are now called `conserfairy_sessionid` and `conserfairy_csrftoken` and are limited to the app's
+  path, so other apps on the same host cannot read or shadow them. Existing sign-ins end once; sign in again.
+- The stack forwards the port in the host name, so the ORCID redirect URI of a local stack (`localhost:8080`) matches the
+  registered one.
+
 ### WP-081: Deployment hardening (2026-11-12)
 - A server started without `DEBUG` refuses a placeholder or short secret key, also outside production; `make setup` writes a
   generated key into the root `.env`.
 - The stack runs Django's deployment checks on every start; in production an error stops the start, elsewhere they are logged.
-- Every response of the web server carries a Content-Security-Policy (exceptions and their reasons are in `frontend/nginx.conf`).
+- Every response of the web server carries a Content-Security-Policy (exceptions and their reasons are in `frontend/nginx.conf.template`).
 - The sign-in API description is only served in development (`DEBUG`).
 
 ### Batch review WP-075, WP-072, WP-074, WP-096 (2026-11-12)

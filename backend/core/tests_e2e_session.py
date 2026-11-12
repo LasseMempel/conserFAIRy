@@ -1,6 +1,7 @@
 """WP-020: the e2e session command creates a working login and refuses to run outside development/CI."""
 import pytest
 from django.core.management import CommandError, call_command
+from django.conf import settings
 from django.test import Client, override_settings
 
 
@@ -15,7 +16,7 @@ def run(orcid: str = "0000-0002-1825-0097") -> str:
 @override_settings(DEBUG=True, IS_PRODUCTION=False)
 def test_session_cookie_logs_in():
     client = Client()
-    client.cookies["sessionid"] = run()
+    client.cookies[settings.SESSION_COOKIE_NAME] = run()
     response = client.get("/_allauth/browser/v1/auth/session")
     assert response.status_code == 200, response.content
     assert response.json()["data"]["user"]["orcid"] == "0000-0002-1825-0097"

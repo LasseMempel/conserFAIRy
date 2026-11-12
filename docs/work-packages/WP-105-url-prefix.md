@@ -1,6 +1,6 @@
 # WP-105: The app under a path prefix (`/conserfairy`)
 
-Status: ready
+Status: review
 
 Tier: strong + review (auth callbacks, cookies, settings)   ·   Depends on: WP-002, WP-004   ·   Size: M
 

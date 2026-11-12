@@ -10,8 +10,10 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
-import environ
+import re
 from pathlib import Path
+
+import environ
 
 from django.core.exceptions import ImproperlyConfigured
 
@@ -53,6 +55,13 @@ if (IS_PRODUCTION or not DEBUG) and (
     )
 
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
+
+# Path prefix of the whole app (WP-105, Q3): "" = root (dev, tests), production "/conserfairy". The web server strips it before
+# proxying; Django adds it back to every URL it builds (reverse, redirects, static, the ORCID callback) through FORCE_SCRIPT_NAME.
+URL_PREFIX = env.str("URL_PREFIX", default="")
+if URL_PREFIX and not re.fullmatch(r"/[a-z0-9-]+", URL_PREFIX):
+    raise ImproperlyConfigured("URL_PREFIX must be empty or like /conserfairy (lowercase letters, digits, '-'; no trailing slash).")
+FORCE_SCRIPT_NAME = URL_PREFIX or None
 
 # Base of all generated URIs (ADR-0002). Production: https://www.w3id.org/conserfairy/
 BASE_URI = env("BASE_URI", default="" if IS_PRODUCTION else "http://127.0.0.1:8000/id/")
@@ -166,7 +175,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = f"{URL_PREFIX}/static/"
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 # WhiteNoise serves admin/static files from STATIC_ROOT (filled by collectstatic in the image).
 STORAGES = {
@@ -196,6 +205,11 @@ CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS")
 # Cookie security
 # The Vite dev proxy makes requests appear same-origin, so relaxed cookie
 # settings are only safe in development. Production enforces HTTPS-only cookies.
+# Own cookie names, limited to our path (WP-105): other apps on the same host neither receive ours nor shadow them with theirs.
+SESSION_COOKIE_NAME = "conserfairy_sessionid"
+CSRF_COOKIE_NAME = "conserfairy_csrftoken"
+SESSION_COOKIE_PATH = f"{URL_PREFIX}/"
+CSRF_COOKIE_PATH = f"{URL_PREFIX}/"
 CSRF_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_HTTPONLY = False
 SESSION_COOKIE_SAMESITE = "Lax"

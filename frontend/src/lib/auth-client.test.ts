@@ -1,9 +1,9 @@
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import {
   getAllauthByClientV1AuthSession,
   postAllauthByClientV1AuthProviderSignup,
 } from "@/api/allauth/sdk.gen"
-import { completeProviderSignup, getSession } from "@/lib/auth-client"
+import { authCallbackUrl, completeProviderSignup, getSession, redirectToProvider } from "@/lib/auth-client"
 
 vi.mock("@/api/allauth/sdk.gen", () => ({
   getAllauthByClientV1AuthSession: vi.fn(),
@@ -41,5 +41,25 @@ describe("completeProviderSignup", () => {
       response: new Response(null, { status: status === 200 ? 200 : status }),
     } as never)
     expect(await completeProviderSignup()).toBe(ok)
+  })
+})
+
+describe("provider redirect under the path prefix (WP-105)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    document.body.innerHTML = ""
+  })
+
+  it.each([
+    ["/", "/_allauth/browser/v1/auth/provider/redirect", "/auth/callback"],
+    ["/conserfairy/", "/conserfairy/_allauth/browser/v1/auth/provider/redirect", "/conserfairy/auth/callback"],
+  ])("BASE_URL %s posts to %s", (base, action, callback) => {
+    vi.stubEnv("BASE_URL", base)
+    const submit = vi.spyOn(HTMLFormElement.prototype, "submit").mockImplementation(() => {})
+    redirectToProvider("orcid", authCallbackUrl())
+    const form = document.querySelector("form")!
+    expect(new URL(form.action).pathname).toBe(action)
+    expect((form.elements.namedItem("callback_url") as HTMLInputElement).value).toBe(`${window.location.origin}${callback}`)
+    expect(submit).toHaveBeenCalled()
   })
 })

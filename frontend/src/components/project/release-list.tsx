@@ -8,10 +8,11 @@ import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { toProblem } from "@/lib/api-errors"
 import { linkedDataDownloads, releaseExportUrl } from "@/lib/export-urls"
+import { appPath } from "@/lib/paths"
 
 /** Download URL of a release snapshot (JSON, `GET /api/projects/{slug}/releases/{version}`); a plain link, not a fetch. */
 function releaseUrl(slug: string, version: string): string {
-  return `/api/projects/${encodeURIComponent(slug)}/releases/${encodeURIComponent(version)}`
+  return appPath(`/api/projects/${encodeURIComponent(slug)}/releases/${encodeURIComponent(version)}`)
 }
 
 /** The published versions of a project with "Publish version" for editors and owners (WP-022); one download menu each. */

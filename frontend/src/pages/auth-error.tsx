@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { redirectToProvider, AUTH_CALLBACK_URL } from '@/lib/auth-client'
+import { redirectToProvider, authCallbackUrl } from '@/lib/auth-client'
 
 type ErrorKey = 'network' | 'signupFailed' | 'unknown'
 
@@ -27,7 +27,7 @@ export function AuthErrorPage() {
   const message = useErrorMessage(searchParams)
 
   const handleRetry = () => {
-    redirectToProvider('orcid', AUTH_CALLBACK_URL)
+    redirectToProvider('orcid', authCallbackUrl())
   }
 
   return (

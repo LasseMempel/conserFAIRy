@@ -8,11 +8,14 @@ import {
   postAllauthByClientV1AuthProviderSignup,
 } from "@/api/allauth/sdk.gen"
 import { getCsrfToken } from "@/lib/api-client"
+import { appPath } from "@/lib/paths"
 
 const BROWSER = { path: { client: "browser" as const } }
 
-/** Absolute URL the provider should redirect back to after OAuth. */
-export const AUTH_CALLBACK_URL = `${window.location.origin}/auth/callback`
+/** Absolute URL the provider should redirect back to after OAuth (the SPA's callback page under the path prefix). */
+export function authCallbackUrl(): string {
+  return `${window.location.origin}${appPath("/auth/callback")}`
+}
 
 export interface SessionUser {
   id: string
@@ -56,7 +59,7 @@ export async function completeProviderSignup(): Promise<boolean> {
 export function redirectToProvider(providerId: string, callbackUrl: string): void {
   const form = document.createElement("form")
   form.method = "POST"
-  form.action = "/_allauth/browser/v1/auth/provider/redirect"
+  form.action = appPath("/_allauth/browser/v1/auth/provider/redirect")
   form.style.display = "none"
   const fields: Record<string, string> = {
     provider: providerId,
