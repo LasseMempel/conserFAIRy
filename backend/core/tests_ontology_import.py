@@ -193,11 +193,12 @@ class TestModes:
         crm = Project.objects.create(slug="crm", kind="ontology", origin="frozen", uri=CRM.rstrip("/"),
                                      title={"en": "CRM"}, visibility="private")
         Membership.objects.create(project=crm, user=users["owner"], role="owner")
+        base = ReleaseService().create_base(crm, "7.1")
         _, hidden = run(users["other"], "frozen", dry_run=True)
         assert hidden["imports"][0]["status"] == "unresolved"  # a private project of others is not revealed
         project, report = run(users["owner"], "frozen")
-        assert report["imports"] == [{"iri": CRM, "status": "resolved", "project": "crm"}]
-        assert list(project.imports.all()) == [crm]
+        assert report["imports"] == [{"iri": CRM, "status": "resolved", "project": "crm", "version": "7.1"}]
+        assert list(project.imports.all()) == [base]  # a release, not the project (ADR-0025 B3)
 
 
 # --- API ------------------------------------------------------------------------------------------

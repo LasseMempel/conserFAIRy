@@ -130,6 +130,7 @@ export type {
   HealthOut,
   HealthResponse,
   HealthResponses,
+  ImportedRelease,
   ImportOntologyData,
   ImportOntologyResponse,
   ImportOntologyResponses,

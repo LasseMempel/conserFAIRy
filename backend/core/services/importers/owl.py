@@ -17,7 +17,7 @@ CLASS_TYPES = {OWL.Class, RDFS.Class}
 PROPERTY_TYPES = {OWL.ObjectProperty, OWL.DatatypeProperty, RDF.Property}
 # Read by the importer itself: neither stored as data nor reported as unknown.
 HANDLED_ELEMENT = {RDF.type, OWL.deprecated, DCTERMS.isReplacedBy}
-HANDLED_ONTOLOGY = {RDF.type, OWL.imports, OWL.versionInfo, DCTERMS.rights, VANN.preferredNamespaceUri, RDFS.label, DC.title}
+HANDLED_ONTOLOGY = {RDF.type, OWL.imports, OWL.versionInfo, OWL.versionIRI, DCTERMS.rights, VANN.preferredNamespaceUri, RDFS.label, DC.title}
 # Predicates of axioms the app does not model (ADR-0014): ignored and counted.
 AXIOMS = {OWL.equivalentClass, OWL.disjointWith, OWL.disjointUnionOf, OWL.complementOf, OWL.unionOf, OWL.intersectionOf,
           OWL.oneOf, OWL.hasKey, OWL.inverseOf, OWL.equivalentProperty, OWL.propertyDisjointWith, OWL.propertyChainAxiom}
@@ -45,12 +45,14 @@ class OwlMapper(RdfMapper):
                 self.ignored[compact(str(predicate))] += 1
         deprecations = self.deprecations()
         version = self.version(ontology, required=self.release)
+        version_iri = self.version_iri(ontology, required=self.release)
         if self.errors:
             raise Invalid("Import rejected.", self.errors[:MAX_LISTED])
         namespace = self.detected_namespace(ontology)
         imports = sorted(str(o) for o in self.graph.objects(ontology, OWL.imports) if isinstance(o, URIRef))
-        report = self._report(ontology, items, deprecations, version, namespace, imports)
-        return MappedImport(str(ontology), header, items, deprecations, version, namespace, report, imports)
+        report = self._report(ontology, items, deprecations, version, namespace, imports) | {"version_iri": version_iri}
+        return MappedImport(str(ontology), header, items, deprecations, version, namespace, report, imports,
+                            version_iri=version_iri)
 
     # --- elements ----------------------------------------------------------------
     def _element_types(self) -> dict[URIRef, str]:

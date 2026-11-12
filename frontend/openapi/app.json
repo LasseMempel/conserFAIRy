@@ -3153,6 +3153,43 @@
         "title": "ProjectCreate",
         "type": "object"
       },
+      "ImportedRelease": {
+        "properties": {
+          "project": {
+            "title": "Project",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          },
+          "title": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Title",
+            "type": "object"
+          },
+          "version_iri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version Iri"
+          }
+        },
+        "required": [
+          "project",
+          "version",
+          "title"
+        ],
+        "title": "ImportedRelease",
+        "type": "object"
+      },
       "PinnedRef": {
         "properties": {
           "project": {
@@ -3314,6 +3351,26 @@
               }
             ],
             "description": "Documentation projects: the pinned profile release (WP-024)"
+          },
+          "version_iri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Version IRI of the latest release (ADR-0025 B2)",
+            "title": "Version Iri"
+          },
+          "imports": {
+            "description": "Ontologies: the releases it builds on, of projects the caller can read",
+            "items": {
+              "$ref": "#/components/schemas/ImportedRelease"
+            },
+            "title": "Imports",
+            "type": "array"
           }
         },
         "required": [
@@ -4076,6 +4133,18 @@
             ],
             "description": "Display name of the creator",
             "title": "Created By"
+          },
+          "version_iri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Computed for conserFAIRy projects, the file's owl:versionIRI otherwise (ADR-0025 B2)",
+            "title": "Version Iri"
           }
         },
         "required": [

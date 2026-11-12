@@ -7,6 +7,7 @@ from ninja.security import SessionAuth
 
 from core.models import Release
 from core.schemas.releases import VERSION_PATTERN, ReleaseIn, ReleaseOut
+from core.services.identifiers import UriBuilder
 from core.services.projects import ProjectService
 from core.services.releases import ReleaseService
 from core.services.users import UserDirectory
@@ -17,7 +18,8 @@ router = Router(tags=["releases"])
 
 def _out(release: Release) -> dict:
     creator = UserDirectory().display_name(release.created_by) if release.created_by else None
-    return {"version": release.version, "created_at": release.created_at, "created_by": creator}
+    return {"version": release.version, "created_at": release.created_at, "created_by": creator,
+            "version_iri": UriBuilder().version_uri(release)}
 
 
 @router.get("/{slug}/releases", response=list[ReleaseOut], auth=None)

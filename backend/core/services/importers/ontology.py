@@ -4,7 +4,7 @@ from typing import Literal
 from django.contrib.auth.models import AnonymousUser
 from rdflib import Graph
 
-from core.models import Project
+from core.models import Project, Release
 from core.permissions import ProjectPermissions
 from core.services.identifiers import UriBuilder, same_iri
 from core.services.importers.base import ProjectImportService
@@ -20,21 +20,34 @@ class OntologyImportService(ProjectImportService):
 
     def __init__(self, user=None):
         super().__init__(user)
-        self.resolved: list[Project] = []
+        self.resolved: list[Release] = []
 
     def map(self, graph: Graph, mode: str) -> MappedImport:
         return OwlMapper(graph, release=mode != Project.Origin.REUSED).map()
 
     def prepare(self, result: MappedImport) -> None:
-        """`owl:imports` → ontology projects with that IRI the user may see (never fetched; no existence leak)."""
+        """`owl:imports` → a release of an ontology project the user may see (never fetched; no existence leak), at most one
+        release per project (ADR-0025 B3): a version IRI names that release; a project URI the latest release, unless a version
+        IRI of the same project already chose one."""
         visible = ProjectPermissions.visible_projects(self.user or AnonymousUser()).filter(kind=Project.Kind.ONTOLOGY)
+        releases = list(Release.objects.filter(project__in=visible).select_related("project").order_by("project__slug", "created_at"))
         uris = UriBuilder()
-        candidates = [(uris.project_uri(p), p) for p in visible]
-        for entry in result.report["imports"]:
-            match = next((p for uri, p in candidates if same_iri(uri, entry["iri"])), None)
-            if match is not None:
-                entry.update(status="resolved", project=match.slug)
-                self.resolved.append(match)
+        entries = result.report["imports"]
+        exact = {e["iri"]: next((r for r in releases if (v := uris.version_uri(r)) and same_iri(v, e["iri"])), None) for e in entries}
+        chosen = {r.project_id: r for r in exact.values() if r is not None}
+        for entry in entries:
+            release = exact[entry["iri"]] or self._latest(entry["iri"], releases, uris)
+            if release is None:
+                continue
+            release = chosen.setdefault(release.project_id, release)
+            entry.update(status="resolved", project=release.project.slug, version=release.version)
+        self.resolved = list(chosen.values())
+
+    @staticmethod
+    def _latest(iri: str, releases: list[Release], uris: UriBuilder) -> Release | None:
+        """The latest release of the first project (by slug) with that project URI."""
+        matching = [r for r in releases if same_iri(uris.project_uri(r.project), iri)]
+        return [r for r in matching if r.project_id == matching[0].project_id][-1] if matching else None
 
     def after_create(self, project: Project, result: MappedImport) -> None:
         project.imports.set(self.resolved)

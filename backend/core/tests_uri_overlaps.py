@@ -168,7 +168,7 @@ class TestResolution:
         child = {"label": {"en": "C"}, "subClassOf": [{"uri": CLASS_A}]}
         unresolved = ResourceService(mine, users["owner"]).create("owl:Class", None, child)
         assert ResourceLink.objects.get(source=unresolved).target is None
-        mine.imports.add(first)
+        mine.imports.add(first.releases.get())  # imports name a release (ADR-0025 B3)
         resolved = ResourceService(mine, users["owner"]).create("owl:Class", None, child)
         assert ResourceLink.objects.get(source=resolved).target.project == first
 

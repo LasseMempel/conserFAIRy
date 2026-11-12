@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
+import { Link } from "react-router-dom"
 import type { ProjectDetailOut } from "@/api/app/types.gen"
 import { ImportReport, ImportSummary } from "@/components/imports/import-report"
 import { MakeCopyDialog } from "@/components/project/make-copy-dialog"
@@ -31,6 +32,24 @@ function ProfileIntro({ project }: { project: ProjectDetailOut }) {
   )
 }
 
+/** Data models: the published versions of other data models this one builds on (ADR-0025 B3), by title and version. */
+function BuildsOn({ project }: { project: ProjectDetailOut }) {
+  const { t } = useTranslation()
+  if (!project.imports?.length) return null
+  return (
+    <Row label={t("overview.buildsOn")}>
+      <ul className="grid gap-1">
+        {project.imports.map((release) => (
+          <li key={release.project}>
+            <Link className="underline" to={`/p/${release.project}`}><LangText value={release.title} /></Link>
+            {" "}<span className="text-muted-foreground">{t("overview.versionOf", { version: release.version })}</span>
+          </li>
+        ))}
+      </ul>
+    </Row>
+  )
+}
+
 /**
  * The project's plain facts first (description, license, languages); web address, namespace, short name and the full import report
  * in the technical details (ADR-0023 A3). Documentation shows its form version, profiles their main action.
@@ -49,10 +68,12 @@ export function ProjectOverview({ project }: { project: ProjectDetailOut }) {
         </Row>
         <Row label={t("project.license")}>{project.license ? <ExternalLink href={project.license}>{licenseName(project.license)}</ExternalLink> : t("common.none")}</Row>
         <Row label={t("project.languages")}>{languages.join(", ")}</Row>
+        <BuildsOn project={project} />
       </dl>
       <TechnicalDetails rows={[
         { label: t("project.uri"), value: project.effective_uri, copy: project.effective_uri, mono: true },
         { label: t("project.namespace"), value: project.effective_namespace, copy: project.effective_namespace, mono: true },
+        { label: t("project.versionUri"), value: project.version_iri, copy: project.version_iri ?? undefined, mono: true },
         { label: t("project.slug"), value: project.slug, mono: true },
         { label: t("project.created"), value: new Date(project.created_at).toLocaleString(i18n.language) },
       ]}>

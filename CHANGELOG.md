@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-095: Version web addresses; a data model builds on one published version (2026-11-12)
+- Every published version of a conserFAIRy project has its own web address (`…/<short name>/version/<version>`); imported files keep
+  their `owl:versionIRI`. Shown in the technical details of the overview and in the versions API.
+- A data model that builds on another one now names the published version it builds on; the overview lists it under "Builds on".
+  `owl:imports` in an imported file point to that exact version, or to the latest one if only the data model's address is given.
+- Existing "builds on" links of development databases are dropped by the migration.
+
 ### WP-074: Browser copies keep their base version (2026-11-12)
 - The form designer no longer overwrites a colleague's save: an unchanged copy switches to the newest version with a short note;
   a changed copy meets the existing "changed by someone else" dialog on save.

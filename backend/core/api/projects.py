@@ -18,6 +18,7 @@ from core.schemas.projects import (
 )
 from core.services.identifiers import UriBuilder
 from core.services.projects import MembershipService, ProjectService
+from core.services.releases import ReleaseService
 from core.services.uri_overlaps import UriOverlapService
 
 # Unsafe methods require a session and a valid CSRF token; reads are open (permissions decide).
@@ -25,7 +26,7 @@ session = SessionAuth()
 router = Router(tags=["projects"])
 
 
-COMPUTED = {"role", "member", "effective_namespace", "effective_uri", "pinned_profile", "warnings"}
+COMPUTED = {"role", "member", "effective_namespace", "effective_uri", "pinned_profile", "warnings", "version_iri", "imports"}
 
 
 def project_out(project: Project, role: str | None, schema: type[ProjectOut] = ProjectOut, member: bool = False) -> dict:
@@ -58,7 +59,12 @@ def get_project(request: HttpRequest, slug: str):
     project, perms = ProjectService(request.user).get(slug)
     pinned = project.pinned_profile_release
     profile = pinned and {"project": pinned.project.slug, "version": pinned.version, "title": pinned.project.title}
-    return {**project_out(project, perms.role, ProjectDetailOut, member=perms.member), "pinned_profile": profile}
+    uris, releases = UriBuilder(), ReleaseService(request.user)
+    latest = releases.latest(project)
+    imports = [{"project": r.project.slug, "version": r.version, "title": r.project.title, "version_iri": uris.version_uri(r)}
+               for r in releases.imported(project)]
+    return {**project_out(project, perms.role, ProjectDetailOut, member=perms.member), "pinned_profile": profile,
+            "version_iri": latest and uris.version_uri(latest), "imports": imports}
 
 
 @router.patch("/{slug}", response=ProjectWriteOut, auth=session)

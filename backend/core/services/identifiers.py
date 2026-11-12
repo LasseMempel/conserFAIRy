@@ -4,7 +4,7 @@ import re
 
 from django.conf import settings
 
-from core.models import Project, Resource
+from core.models import Project, Release, Resource
 from core.services.errors import Conflict, Invalid
 
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -78,6 +78,17 @@ class UriBuilder:
             return project.uri
         namespace = self.project_namespace(project)
         return namespace[:-1] if namespace.endswith(("/", "#")) else namespace
+
+    def is_platform(self, project: Project) -> bool:
+        """The project's URI is in the conserFAIRy namespace (minted here, not kept from a file or an own namespace)."""
+        return self.project_uri(project).startswith(self.base_uri)
+
+    def version_uri(self, release: Release) -> str | None:
+        """Platform projects: `…/<slug>/version/<version>` (computed, ADR-0025 B2); foreign ones: the file's stored
+        owl:versionIRI, else None. Slug and version are fixed once released and URL-safe (Q25)."""
+        if self.is_platform(release.project):
+            return f"{self.conserfairy_namespace(release.project)}version/{release.version}"
+        return release.version_iri
 
     def resource_uri(self, resource: Resource) -> str | None:
         if resource.local_id is None:

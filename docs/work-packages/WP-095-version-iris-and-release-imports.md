@@ -1,6 +1,6 @@
 # WP-095: Version IRIs for releases; building on an ontology means building on one release
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-013, WP-015, WP-016   ·   Size: M (one commit series)
 
@@ -26,11 +26,11 @@ on another one names the release it builds on (ADR-0025 B2, B3).
 ## Acceptance criteria
 - A release of a platform project answers its computed version IRI; a frozen import of a file with `owl:versionIRI` keeps it.
 - An ontology importing `<…/kur/version/0.1>` is linked to that release, one importing the project URI to the latest release.
-- Existing `imports` rows survive the migration.
+- Existing `imports` rows are dropped by the migration (B3 detail: dev databases are reset).
 
 ## Tests required
 `UriBuilder` (platform, foreign, none); importer reads the version IRI; `imports` resolution (version IRI, project URI, unreadable
-project not resolved); migration test; API shows the version IRI.
+project not resolved); API shows the version IRI.
 
 ## Out of scope
 Exports with `rdfs:isDefinedBy` (WP-096 writes the reference, the RDF export is WP-047); upgrading to a newer release (WP-099); the

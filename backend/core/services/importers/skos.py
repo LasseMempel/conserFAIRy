@@ -13,7 +13,7 @@ from core.services.importers.mapping import MAX_LISTED, VANN, MappedImport, RdfM
 
 # Read by the importer itself (or derived, ADR-0011): neither stored as data nor reported as unknown.
 HANDLED_CONCEPT = {RDF.type, SKOS.inScheme, SKOS.topConceptOf, SKOS.narrower, OWL.deprecated, DCTERMS.isReplacedBy}
-HANDLED_SCHEME = {RDF.type, SKOS.hasTopConcept, VANN.preferredNamespaceUri, OWL.versionInfo, DCTERMS.rights}
+HANDLED_SCHEME = {RDF.type, SKOS.hasTopConcept, VANN.preferredNamespaceUri, OWL.versionInfo, OWL.versionIRI, DCTERMS.rights}
 
 
 class SkosMapper(RdfMapper):
@@ -30,11 +30,12 @@ class SkosMapper(RdfMapper):
                 self.errors.append(f"{lid}: no skos:prefLabel")
         deprecations = self.deprecations()
         version = self.version(scheme)
+        version_iri = self.version_iri(scheme)
         if self.errors:
             raise Invalid("Import rejected.", self.errors[:MAX_LISTED])
         namespace = self.detected_namespace(scheme)
-        report = self._report(scheme, items, deprecations, version, namespace)
-        return MappedImport(str(scheme), scheme_data, items, deprecations, version, namespace, report)
+        report = self._report(scheme, items, deprecations, version, namespace) | {"version_iri": version_iri}
+        return MappedImport(str(scheme), scheme_data, items, deprecations, version, namespace, report, version_iri=version_iri)
 
     def _parents_from_narrower(self, data_by_id: dict[str, dict]) -> None:
         """A hierarchy given only as skos:narrower becomes broader; contradictions are errors."""

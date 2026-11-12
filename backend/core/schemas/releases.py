@@ -19,3 +19,4 @@ class ReleaseOut(Schema):
     version: str
     created_at: datetime
     created_by: str | None = Field(description="Display name of the creator")
+    version_iri: str | None = Field(None, description="Computed for conserFAIRy projects, the file's owl:versionIRI otherwise (ADR-0025 B2)")

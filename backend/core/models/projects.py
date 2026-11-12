@@ -50,7 +50,8 @@ class Project(models.Model):
     rights_confirmed_at = models.DateTimeField(null=True, blank=True)
     metadata = models.JSONField(default=dict, blank=True)
     revision = models.PositiveIntegerField(default=0)
-    imports = models.ManyToManyField("self", symmetrical=False, blank=True, related_name="imported_by")
+    # Ontologies: the releases of other ontology projects this one builds on, at most one per project (ADR-0025 B3).
+    imports = models.ManyToManyField("core.Release", blank=True, related_name="imported_by")
     import_report = models.JSONField(null=True, blank=True)
     binding_overrides = models.JSONField(default=dict, blank=True)
     # Documentation projects: the profile release their records follow (ADR-0019).

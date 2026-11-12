@@ -6,6 +6,7 @@ export const REPORT_KEYS = [
   "properties_without_range", "profile", "root_class", "fields", "sections", "groups", "bindings", "unsupported", "location",
   "notes", "literals_without_language", "mode", "ontology_project", "ontology_version", "properties_outside_ontology",
   "bindings_without_source", "scheme_uri", "warnings", "code", "project", "title", "uri", "namespace", "elements",
+  "version_iri",
 ] as const
 
 export type ReportKey = (typeof REPORT_KEYS)[number]

@@ -199,7 +199,8 @@
       "title": "Titel",
       "uri": "Gleiche URI",
       "namespace": "Gleicher Namensraum",
-      "elements": "Gemeinsame Element-URIs"
+      "elements": "Gemeinsame Element-URIs",
+      "version_iri": "Webadresse der Version"
     }
   },
   "project": {
@@ -231,7 +232,8 @@
     "menu": "Weitere Aktionen",
     "copyAddress": "Webadresse kopieren",
     "deleteMenu": "Projekt löschen…",
-    "slug": "Kurzname"
+    "slug": "Kurzname",
+    "versionUri": "Webadresse der neuesten Version"
   },
   "notFound": {
     "title": "Nicht gefunden",
@@ -622,7 +624,9 @@
   "overview": {
     "noDescription": "Noch keine Beschreibung.",
     "profileFixed": "Dieses Formular ist festgeschrieben. Um Felder hinzuzufügen oder zu ändern, legen Sie eine eigene Kopie an.",
-    "profileOwn": "Sie ändern dieses Formular im Bereich „Formular“. Mit einer Kopie können Sie eine Variante getrennt ausprobieren."
+    "profileOwn": "Sie ändern dieses Formular im Bereich „Formular“. Mit einer Kopie können Sie eine Variante getrennt ausprobieren.",
+    "buildsOn": "Baut auf",
+    "versionOf": "Version {{version}}"
   },
   "completeness": {
     "title": "Vollständigkeitsprüfung",

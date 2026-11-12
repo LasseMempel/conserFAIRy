@@ -383,6 +383,30 @@ export type ProjectCreate = {
 }
 
 /**
+ * ImportedRelease
+ */
+export type ImportedRelease = {
+  /**
+   * Project
+   */
+  project: string
+  /**
+   * Version
+   */
+  version: string
+  /**
+   * Title
+   */
+  title: {
+    [key: string]: string
+  }
+  /**
+   * Version Iri
+   */
+  version_iri?: string | null
+}
+
+/**
  * PinnedRef
  */
 export type PinnedRef = {
@@ -496,6 +520,18 @@ export type ProjectDetailOut = {
    * Documentation projects: the pinned profile release (WP-024)
    */
   pinned_profile?: PinnedRef | null
+  /**
+   * Version Iri
+   *
+   * Version IRI of the latest release (ADR-0025 B2)
+   */
+  version_iri?: string | null
+  /**
+   * Imports
+   *
+   * Ontologies: the releases it builds on, of projects the caller can read
+   */
+  imports?: Array<ImportedRelease>
 }
 
 /**
@@ -827,6 +863,12 @@ export type ReleaseOut = {
    * Display name of the creator
    */
   created_by: string | null
+  /**
+   * Version Iri
+   *
+   * Computed for conserFAIRy projects, the file's owl:versionIRI otherwise (ADR-0025 B2)
+   */
+  version_iri?: string | null
 }
 
 /**

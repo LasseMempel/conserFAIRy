@@ -15,6 +15,7 @@ from rdflib.namespace import DCTERMS, OWL
 from core.schemas.registry import PropertyInfo, registry
 from core.schemas.releases import VERSION_PATTERN
 from core.services.errors import Invalid
+from core.services.identifiers import is_valid_iri
 
 VANN = Namespace("http://purl.org/vocab/vann/")
 ORCID_URI = re.compile(r"https?://(?:sandbox\.)?orcid\.org/(\d{4}-\d{4}-\d{4}-\d{3}[\dX])")
@@ -35,6 +36,7 @@ class MappedImport:
     detected_namespace: str | None
     report: dict
     imports: list[str] = field(default_factory=list)  # owl:imports IRIs (never fetched)
+    version_iri: str | None = None  # owl:versionIRI of the scheme/ontology (ADR-0025 B2)
     extra: dict = field(default_factory=dict)  # importer-specific content (e.g. profile fields)
 
 
@@ -146,6 +148,17 @@ class RdfMapper:
             self.errors.append(f"{subject} owl:versionInfo {version[:60]!r}: a release version is 1-50 letters, digits, '.' "
                                "or '-' (Q25)")
         return version
+
+    def version_iri(self, subject: URIRef, required: bool = True) -> str | None:
+        """owl:versionIRI, kept on the base release; anything but one IRI is rejected when a base release is made."""
+        values = list(self.graph.objects(subject, OWL.versionIRI))
+        if not values:
+            return None
+        if len(values) == 1 and isinstance(values[0], URIRef) and is_valid_iri(str(values[0])):
+            return str(values[0])
+        if required:
+            self.errors.append(f"{subject} owl:versionIRI: exactly one IRI is allowed")
+        return None
 
     def detected_namespace(self, subject: URIRef) -> str | None:
         """vann:preferredNamespaceUri, else the longest common prefix of the element URIs up to the last '/' or '#'."""

@@ -26,6 +26,8 @@ views (technical terms, each with a one-line explanation where first shown). "Pa
 | derive | make my own copy / eigene Kopie anlegen | = | derive / ableiten |
 | slug | short name / Kurzname (hint: "part of the web address" / „Teil der Webadresse") | = | slug / Slug |
 | URI / IRI | web address / Webadresse | = (secondary line) | URI / URI |
+| version IRI | web address of the version / Webadresse der Version (technical details only) | = | version IRI / Versions-IRI |
+| ontology imports | builds on / baut auf (with the version) | = | owl:imports |
 | namespace | – (under "Advanced") web address prefix / Adress-Präfix | = | namespace / Namensraum |
 | origin `new` | (no badge) | (no badge) | created in the app / in der App angelegt |
 | origin `frozen` | fixed (read-only) / festgeschrieben (nur lesen) | = | frozen / eingefroren |

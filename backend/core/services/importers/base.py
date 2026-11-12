@@ -58,7 +58,7 @@ class ProjectImportService:
                 ResourceService(project, self.user).bulk_create(result.items, result.deprecations)
                 self.after_create(project, result)
                 if mode != Project.Origin.REUSED:  # reused work is a draft of a new work (ADR-0020)
-                    ReleaseService(self.user).create_base(project, result.version)
+                    ReleaseService(self.user).create_base(project, result.version, result.version_iri)
                 if dry_run:
                     raise _DryRun
         except _DryRun:

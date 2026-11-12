@@ -114,9 +114,19 @@ class PinnedRef(Schema):
     title: dict[str, str]
 
 
+class ImportedRelease(Schema):
+    project: str
+    version: str
+    title: dict[str, str]
+    version_iri: str | None = None
+
+
 class ProjectDetailOut(ProjectOut):
     import_report: dict | None = Field(None, description="Report of the file import that created the project; null if created in the app")
     pinned_profile: PinnedRef | None = Field(None, description="Documentation projects: the pinned profile release (WP-024)")
+    version_iri: str | None = Field(None, description="Version IRI of the latest release (ADR-0025 B2)")
+    imports: list[ImportedRelease] = Field(default_factory=list,
+                                           description="Ontologies: the releases it builds on, of projects the caller can read")
 
 
 class MemberIn(Schema):

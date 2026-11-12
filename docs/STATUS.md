@@ -19,6 +19,9 @@ History goes to `CHANGELOG.md`. Update after every work package; replace lines i
   can read (`ProjectConnections`) → single public match. Deletes detach links from other projects (`target` empty, `target_uri` kept);
   only same-project referrers block. Seeds also skip a file whose project URI an ownerless project already holds.
 - Releases (`ReleaseService`): immutable snapshots; a release freezes slug and published resources; `frozen` projects refuse writes.
+  Version IRIs (`UriBuilder.version_uri`): computed `…/<slug>/version/<v>` for platform projects, the file's `owl:versionIRI`
+  (`Release.version_iri`) for foreign ones. `Project.imports` names releases (one per imported project); `owl:imports` resolve by
+  version IRI, else to the latest release; project detail shows `version_iri` and the readable `imports`.
 - Imports (`services/importers/`): `RdfReader` (safe parsing, size limit, no network), `SkosMapper`, `OwlMapper`, `ShaclProfileMapper`;
   `ProjectImportService` subclasses with dry run; strict per Q27. `POST /api/projects/import/{vocabulary,ontology,profile}`.
 - Profiles (`ProfileService`, `ProfileTree`, `ProfileSchemaBuilder`, `RecordValidator`, `exporters/shacl.py` round trip): JSON Schema +

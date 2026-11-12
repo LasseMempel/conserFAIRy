@@ -199,7 +199,8 @@
       "title": "Title",
       "uri": "Same URI",
       "namespace": "Same namespace",
-      "elements": "Shared element URIs"
+      "elements": "Shared element URIs",
+      "version_iri": "Version web address"
     }
   },
   "project": {
@@ -231,7 +232,8 @@
     "menu": "More actions",
     "copyAddress": "Copy web address",
     "deleteMenu": "Delete project…",
-    "slug": "Short name"
+    "slug": "Short name",
+    "versionUri": "Web address of the latest version"
   },
   "notFound": {
     "title": "Not found",
@@ -622,7 +624,9 @@
   "overview": {
     "noDescription": "No description yet.",
     "profileFixed": "This form is fixed. To add or change fields, make your own copy.",
-    "profileOwn": "You change this form in the Form tab. A copy lets you try a variant separately."
+    "profileOwn": "You change this form in the Form tab. A copy lets you try a variant separately.",
+    "buildsOn": "Builds on",
+    "versionOf": "version {{version}}"
   },
   "completeness": {
     "title": "Completeness check",

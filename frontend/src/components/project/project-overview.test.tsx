@@ -40,4 +40,16 @@ describe("ProjectOverview (tier 1)", () => {
     await userEvent.click(screen.getByRole("button", { name: "Technical details" }))
     expect(screen.getByText("Import report")).toBeInTheDocument()
   })
+
+  it("data model: names the published versions it builds on; version web address only in the technical details (WP-095)", async () => {
+    const project = projectFixture({ kind: "ontology", version_iri: "https://www.w3id.org/conserfairy/onto/version/2",
+      imports: [{ project: "kur", version: "0.2", title: { en: "KuR data model" }, version_iri: "https://www.w3id.org/conserfairy/kur/version/0.2" }] })
+    const { container } = renderWithProviders(<ProjectOverview project={project} />)
+    expect(screen.getByText("Builds on")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "KuR data model" })).toHaveAttribute("href", "/p/kur")
+    expect(screen.getByText("version 0.2")).toBeInTheDocument()
+    expect(container).not.toHaveTextContent(TECHNICAL)
+    await userEvent.click(screen.getByRole("button", { name: "Technical details" }))
+    expect(screen.getByText("https://www.w3id.org/conserfairy/onto/version/2")).toBeInTheDocument()
+  })
 })

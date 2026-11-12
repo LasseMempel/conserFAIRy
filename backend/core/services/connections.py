@@ -22,7 +22,7 @@ class ProjectConnections:
     def _candidates(self) -> set[int]:
         kind = self.project.kind
         if kind == Project.Kind.ONTOLOGY:
-            return set(self.project.imports.values_list("pk", flat=True))
+            return set(self.project.imports.values_list("project_id", flat=True))
         if kind == Project.Kind.PROFILE:
             profile = Profile.objects.filter(project=self.project).only("fields").first()
             return self._bound(profile.fields) if profile else set()
