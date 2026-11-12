@@ -1,6 +1,6 @@
 # WP-100: A documentation project moves to a newer form version where paths stayed the same
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-024, WP-075   ·   Size: S (one commit series)
 

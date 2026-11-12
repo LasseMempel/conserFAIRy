@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-100: Check records before moving to a newer form version (2026-11-12)
+- "Change form version" first checks every record: how many fit, which ones hold fields the new version no longer has (named by
+  their current field labels), and which new required fields will mark records as incomplete. Switching is possible only when every
+  record fits; nothing changes before that.
+- `PUT /api/projects/{slug}/profile/pin` takes `dry_run` and returns the report (`RecordFit`, `services/record_fit.py`); a refused
+  pin carries the same report.
+
 ### WP-106: Release images and the production stack (2026-11-12)
 - A version tag (`v0.1.0`) runs the tests and then publishes the backend and web images to ghcr.io; a manual run builds them
   without publishing. The web image is the LEIZA/NFDI4Objects instance under `/conserfairy`.

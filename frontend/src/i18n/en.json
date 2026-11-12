@@ -456,13 +456,27 @@
     "pin": "Choose form",
     "change": "Change form version",
     "title": "Choose the form version",
-    "description": "Records are filled in with this form. When you switch, all existing records are checked: nothing is deleted, and if a record does not fit the new version, the switch is refused and the record is named.",
+    "description": "Records are filled in with this form. Before you switch, all existing records are checked: nothing is deleted, and you can switch only when every record fits the new version.",
     "profile": "Form",
     "version": "Version",
     "submit": "Use this version",
     "noProfiles": "No form with a published version is available to you.",
     "noReleases": "This form has no published version yet.",
-    "versionSuffix": ", version {{version}}"
+    "versionSuffix": ", version {{version}}",
+    "check": "Check records",
+    "report": {
+      "title": "Check result",
+      "empty": "There are no records yet.",
+      "summary": "{{fitting}} of {{total}} records fit this version.",
+      "notFitting": "These records hold fields that the new version no longer has:",
+      "untitled": "Untitled record",
+      "more_one": "and {{count}} more record",
+      "more_other": "and {{count}} more records",
+      "unchanged": "Nothing has been changed. Edit these records or choose another version.",
+      "newRequired": "New required fields:",
+      "willWarn_one": "{{count}} record will be marked as incomplete",
+      "willWarn_other": "{{count}} records will be marked as incomplete"
+    }
   },
   "exports": {
     "download": "Download",

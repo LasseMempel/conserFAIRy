@@ -151,6 +151,60 @@ class TestPin:
         assert [i["path"] for i in Resource.objects.get(local_id=record.local_id).issues] == [f"/{PART}"]
 
 
+class TestDryRun:
+    """WP-100: the report before a re-pin; nothing changes in a dry run."""
+
+    def test_removed_field_lists_record_and_field(self, setup):
+        users, doc = setup
+        kept, named = service(setup).create({}), service(setup).create({NAME: "keeps a name"})
+        release_without_name(users)
+        release, report = ProfileService(users["owner"]).pin(doc, "prof", "2", dry_run=True)
+        assert release.version == "2"
+        assert report.as_dict()["fitting"] == 1 and report.not_fitting_total == 1
+        assert report.not_fitting == [{"id": named.local_id, "label": "keeps a name", "fields": [{"en": "Name", "de": "Name"}],
+                                       "errors": report.not_fitting[0]["errors"]}]
+        doc.refresh_from_db()
+        assert doc.pinned_profile_release.version == "0.1"
+        assert Resource.objects.get(local_id=kept.local_id).issues == kept.issues
+
+    def test_added_mandatory_field_fits_and_is_counted(self, setup):
+        users, doc = setup
+        service(setup).create({})
+        release_without_name(users)
+        ProfileService(users["owner"]).pin(doc, "prof", "2")
+        prof = Project.objects.get(slug="prof")
+        ProfileService(users["owner"]).update(prof, ReleaseService.get(prof, "0.1").snapshot["profile"]["fields"],
+                                              ProfileService.get(prof).groups)
+        ReleaseService(users["owner"]).create(prof, "3")
+        doc.refresh_from_db()
+        _, report = ProfileService(users["owner"]).pin(doc, "prof", "3", dry_run=True)
+        assert report.fits and report.as_dict()["fitting"] == 1
+        assert report.new_required == [{"label": {"en": "Name", "de": "Name"}, "records": 1}]
+        _, report = ProfileService(users["owner"]).pin(doc, "prof", "3")
+        doc.refresh_from_db()
+        assert doc.pinned_profile_release.version == "3"
+
+    def test_refusal_carries_the_report(self, setup):
+        users, doc = setup
+        service(setup).create({NAME: "keeps a name"})
+        release_without_name(users)
+        with pytest.raises(Conflict) as exc:
+            ProfileService(users["owner"]).pin(doc, "prof", "2")
+        assert exc.value.extra["report"]["not_fitting_total"] == 1
+
+    @pytest.mark.parametrize("actor,expected", [("anonymous", 401), ("other", 404), ("editor", 403), ("owner", 200)])
+    def test_api_dry_run(self, setup, actor, expected):
+        users, _ = setup
+        service(setup).create({NAME: "keeps a name"})
+        release_without_name(users)
+        response = call(client_for(actor, users), "put", "/api/projects/doc/profile/pin",
+                        {"profile": "prof", "version": "2", "dry_run": True})
+        assert response.status_code == expected
+        if expected == 200:
+            assert response.json()["report"]["not_fitting_total"] == 1
+            assert Project.objects.get(slug="doc").pinned_profile_release.version == "0.1"
+
+
 # --- API -----------------------------------------------------------------------------------------------
 READERS = [("anonymous", 404), ("other", 404), ("viewer", 200), ("owner", 200)]
 WRITERS = [("anonymous", 401), ("other", 404), ("viewer", 403), ("contributor", 403), ("editor", None), ("owner", None)]

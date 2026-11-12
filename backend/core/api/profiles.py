@@ -6,7 +6,7 @@ from ninja import Router, Status
 from ninja.security import SessionAuth
 
 from core.api.projects import project_out
-from core.schemas.profiles import DeriveIn, PinIn, ProfileOut, ProfileUpdate, ReleaseRef
+from core.schemas.profiles import DeriveIn, PinIn, PinOut, ProfileOut, ProfileUpdate
 from core.schemas.projects import ProjectOut
 from core.services.exporters.shacl import ShaclProfileWriter
 from core.services.profile_schema import SCHEMA_VERSION, ProfileSchemaBuilder
@@ -68,11 +68,12 @@ def derive_profile(request: HttpRequest, slug: str, payload: DeriveIn):
     return Status(201, project_out(project, "owner", member=True))
 
 
-@router.put("/{slug}/profile/pin", response=ReleaseRef, auth=session)
+@router.put("/{slug}/profile/pin", response=PinOut, auth=session)
 def pin_profile(request: HttpRequest, slug: str, payload: PinIn):
-    """Owners of a documentation project pin a release of a profile they can see (private profiles of others: 404)."""
+    """Owners of a documentation project pin a release of a profile they can see (private profiles of others: 404).
+    `dry_run` reports which records fit and changes nothing (WP-100); a real pin refuses while any record does not fit (409)."""
     projects = ProjectService(request.user)
     project, perms = projects.get(slug)
     projects.require(perms.can_manage())
-    release = ProfileService(request.user).pin(project, payload.profile, payload.version)
-    return {"project": payload.profile, "version": release.version}
+    release, report = ProfileService(request.user).pin(project, payload.profile, payload.version, payload.dry_run)
+    return {"project": payload.profile, "version": release.version, "report": report.as_dict()}

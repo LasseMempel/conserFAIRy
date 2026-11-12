@@ -1094,6 +1094,7 @@ export const deriveProfileMutation = (
  * Pin Profile
  *
  * Owners of a documentation project pin a release of a profile they can see (private profiles of others: 404).
+ * `dry_run` reports which records fit and changes nothing (WP-100); a real pin refuses while any record does not fit (409).
  */
 export const pinProfileMutation = (
   options?: Partial<Options<PinProfileData>>

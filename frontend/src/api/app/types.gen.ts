@@ -980,6 +980,95 @@ export type DeriveIn = {
 }
 
 /**
+ * FitReportOut
+ */
+export type FitReportOut = {
+  /**
+   * Total
+   */
+  total: number
+  /**
+   * Fitting
+   */
+  fitting: number
+  /**
+   * Not Fitting
+   *
+   * At most 100
+   */
+  not_fitting: Array<RecordMisfit>
+  /**
+   * Not Fitting Total
+   */
+  not_fitting_total: number
+  /**
+   * New Required
+   */
+  new_required: Array<NewRequiredField>
+}
+
+/**
+ * NewRequiredField
+ */
+export type NewRequiredField = {
+  /**
+   * Label
+   */
+  label: {
+    [key: string]: string
+  }
+  /**
+   * Records
+   *
+   * Records that would get a warning for this field
+   */
+  records: number
+}
+
+/**
+ * PinOut
+ */
+export type PinOut = {
+  /**
+   * Project
+   */
+  project: string
+  /**
+   * Version
+   */
+  version: string
+  report: FitReportOut
+}
+
+/**
+ * RecordMisfit
+ */
+export type RecordMisfit = {
+  /**
+   * Id
+   */
+  id: string
+  /**
+   * Label
+   */
+  label: string | null
+  /**
+   * Fields
+   *
+   * Fields of the current form version that the new one no longer has
+   */
+  fields: Array<{
+    [key: string]: string
+  }>
+  /**
+   * Errors
+   *
+   * Technical structure errors (shown on demand)
+   */
+  errors: Array<string>
+}
+
+/**
  * PinIn
  */
 export type PinIn = {
@@ -993,6 +1082,12 @@ export type PinIn = {
    * Version
    */
   version: string
+  /**
+   * Dry Run
+   *
+   * Only report which records fit (WP-100); nothing changes
+   */
+  dry_run?: boolean
 }
 
 /**
@@ -2112,7 +2207,7 @@ export type PinProfileResponses = {
   /**
    * OK
    */
-  200: ReleaseRef
+  200: PinOut
 }
 
 export type PinProfileResponse = PinProfileResponses[keyof PinProfileResponses]

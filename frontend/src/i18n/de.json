@@ -456,13 +456,27 @@
     "pin": "Formular wählen",
     "change": "Formularversion wechseln",
     "title": "Formularversion wählen",
-    "description": "Datensätze werden mit diesem Formular ausgefüllt. Beim Wechsel werden alle vorhandenen Datensätze geprüft: Nichts wird gelöscht, und passt ein Datensatz nicht zur neuen Version, wird der Wechsel abgelehnt und der Datensatz genannt.",
+    "description": "Datensätze werden mit diesem Formular ausgefüllt. Vor dem Wechsel werden alle vorhandenen Datensätze geprüft: Es wird nichts gelöscht, und wechseln können Sie erst, wenn jeder Datensatz zur neuen Version passt.",
     "profile": "Formular",
     "version": "Version",
     "submit": "Diese Version verwenden",
     "noProfiles": "Ihnen steht kein Formular mit veröffentlichter Version zur Verfügung.",
     "noReleases": "Dieses Formular hat noch keine veröffentlichte Version.",
-    "versionSuffix": ", Version {{version}}"
+    "versionSuffix": ", Version {{version}}",
+    "check": "Datensätze prüfen",
+    "report": {
+      "title": "Prüfergebnis",
+      "empty": "Es gibt noch keine Datensätze.",
+      "summary": "{{fitting}} von {{total}} Datensätzen passen zu dieser Version.",
+      "notFitting": "Diese Datensätze enthalten Felder, die es in der neuen Version nicht mehr gibt:",
+      "untitled": "Datensatz ohne Titel",
+      "more_one": "und {{count}} weiterer Datensatz",
+      "more_other": "und {{count}} weitere Datensätze",
+      "unchanged": "Es wurde nichts geändert. Bearbeiten Sie diese Datensätze oder wählen Sie eine andere Version.",
+      "newRequired": "Neue Pflichtfelder:",
+      "willWarn_one": "{{count}} Datensatz wird als unvollständig markiert",
+      "willWarn_other": "{{count}} Datensätze werden als unvollständig markiert"
+    }
   },
   "exports": {
     "download": "Herunterladen",

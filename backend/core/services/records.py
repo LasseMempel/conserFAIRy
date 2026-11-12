@@ -16,6 +16,7 @@ from core.models import Project, Release, Resource
 from core.schemas.fields import clean_text
 from core.services.errors import Conflict, Invalid, NotFound
 from core.services.profile_tree import ProfileTree, TreeNode
+from core.services.record_fit import FitReport, RecordFit
 from core.services.record_validation import RecordValidator
 from core.services.releases import ReleaseService
 from core.services.users import UserDirectory
@@ -186,23 +187,27 @@ class RecordService:
         record.delete()
         self._bump_revision()
 
-    def revalidate(self, release: Release) -> None:
-        """Before a (re-)pin (D3): every record must fit the structure of `release`; then the stored issues are recomputed and the
-        type follows the new root class (Q57). Record data is never changed. Callers run this inside the pin transaction, holding
-        the project lock."""
+    def revalidate(self, release: Release, dry_run: bool = False) -> FitReport:
+        """Before a (re-)pin (D3, WP-100): which records fit the structure of `release`. Unless `dry_run`, every record must fit
+        (409 naming them, nothing changes); then the stored issues are recomputed and the type follows the new root class (Q57).
+        Record data is never changed. Callers run this inside the pin transaction, holding the project lock."""
         profile = PinnedProfile.of(release)
-        validator, keys = self._validator(profile), self.label_keys()  # labels as the users know them: the current pin
-        records, failed = list(Resource.objects.filter(project=self.project).order_by("local_id")), []
-        for record in records:
-            record.type = profile.root_class
-            try:
-                record.issues = validator.check(record.data)
-            except Invalid as exc:
-                first = exc.errors[0] if exc.errors else exc.message
-                failed.append(f"{record.local_id} ({self.label(record, keys) or '-'}): {first}")
-        if failed:
-            raise Conflict("Some records do not fit the structure of this profile release.", failed[:100])
+        current = self.project.pinned_profile_release
+        old_fields = PinnedProfile.of(current).fields if current else None
+        keys = self.label_keys()  # labels as the users know them: the current pin
+        records = list(Resource.objects.filter(project=self.project).order_by("local_id"))
+        fit = RecordFit(profile.fields, profile.groups, old_fields, self.user)
+        report, issues = fit.check(records, lambda record: self.label(record, keys))
+        if dry_run:
+            return report
+        if not report.fits:
+            failed = [f"{e['id']} ({e['label'] or '-'}): {e['errors'][0]}"
+                      for e in report.not_fitting]
+            raise Conflict("Some records do not fit the structure of this profile release.", failed, extra={"report": report.as_dict()})
+        for record, found in zip(records, issues, strict=True):
+            record.type, record.issues = profile.root_class, found
         Resource.objects.bulk_update(records, ["type", "issues"], batch_size=500)
+        return report
 
     # --- identifier suggestions (D4) ---------------------------------------
     def identifiers(self, class_iri: str, term: str) -> list[str]:

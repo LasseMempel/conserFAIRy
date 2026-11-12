@@ -127,22 +127,45 @@ describe("RecordEditor", () => {
 })
 
 describe("PinnedProfile", () => {
-  it("owners choose the form version in plain words; records that do not fit are listed", async () => {
+  const REPORT = { total: 2, fitting: 1, not_fitting_total: 1, new_required: [{ label: { en: "Date" }, records: 1 }],
+    not_fitting: [{ id: ID, label: "A", fields: [{ en: "Name" }], errors: ["/name: additional property"] }] }
+
+  async function chooseVersion() {
     vi.mocked(listProjects).mockResolvedValue({ data: [projectFixture({ slug: "kur-standard", kind: "profile", title: { en: "KuR profile" } })] } as never)
     vi.mocked(listReleases).mockResolvedValue({ data: [{ version: "0.2", created_at: "2026-11-10T10:00:00Z", created_by: null }] } as never)
-    vi.mocked(pinProfile).mockRejectedValue({ detail: "Some records do not fit the structure of this profile release.", errors: [`${ID} (A): /: x`] })
     renderWithProviders(<PinnedProfile project={doc({ role: "owner", pinned_profile: null })} />)
     fireEvent.click(screen.getByRole("button", { name: "Choose form" }))
     const dialog = screen.getByRole("dialog", { name: "Choose the form version" })
-    expect(dialog).not.toHaveTextContent(/pin|profile|release|slug|https?:/i)
     fireEvent.pointerDown(screen.getByRole("combobox", { name: "Form" }), { button: 0, ctrlKey: false, pointerType: "mouse" })
     fireEvent.click(await screen.findByRole("option", { name: "KuR profile" }))
     fireEvent.pointerDown(screen.getByRole("combobox", { name: "Version" }), { button: 0, ctrlKey: false, pointerType: "mouse" })
     fireEvent.click(await screen.findByRole("option", { name: "0.2" }))
-    fireEvent.click(screen.getByRole("button", { name: "Use this version" }))
+    fireEvent.click(screen.getByRole("button", { name: "Check records" }))
     await waitFor(() => expect(pinProfile).toHaveBeenCalled())
-    expect(vi.mocked(pinProfile).mock.calls[0][0]).toMatchObject({ path: { slug: "doc" }, body: { profile: "kur-standard", version: "0.2" } })
-    expect(await screen.findByText(`${ID} (A): /: x`)).toBeInTheDocument()
+    expect(vi.mocked(pinProfile).mock.calls[0][0]).toMatchObject({ path: { slug: "doc" }, body: { profile: "kur-standard", version: "0.2", dry_run: true } })
+    return dialog
+  }
+
+  it("the check lists records that do not fit by field label, in plain words; switching stays disabled", async () => {
+    vi.mocked(pinProfile).mockResolvedValue({ data: { project: "kur-standard", version: "0.2", report: REPORT } } as never)
+    const dialog = await chooseVersion()
+    const report = await within(dialog).findByRole("region", { name: "Check result" })
+    expect(report).toHaveTextContent("1 of 2 records fit this version.")
+    expect(report).toHaveTextContent("A: Name")
+    expect(report).toHaveTextContent("Date: 1 record will be marked as incomplete")
+    expect(report).not.toHaveTextContent(/additional property|pin|profile|release|slug|https?:/i)
+    expect(within(dialog).getByRole("button", { name: "Use this version" })).toBeDisabled()
+  })
+
+  it("when every record fits, the second step switches the version", async () => {
+    vi.mocked(pinProfile).mockResolvedValue({ data: { project: "kur-standard", version: "0.2",
+      report: { ...REPORT, fitting: 2, not_fitting_total: 0, not_fitting: [] } } } as never)
+    const dialog = await chooseVersion()
+    const use = await within(dialog).findByRole("button", { name: "Use this version" })
+    expect(use).toBeEnabled()
+    fireEvent.click(use)
+    await waitFor(() => expect(pinProfile).toHaveBeenCalledTimes(2))
+    expect(vi.mocked(pinProfile).mock.calls[1][0].body).toEqual({ profile: "kur-standard", version: "0.2" })
   })
 
   it("non-owners see the pinned profile only", () => {

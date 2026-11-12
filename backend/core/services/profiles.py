@@ -7,6 +7,7 @@ from core.models import Profile, Project, Release
 from core.schemas.profiles import WIDGETS_BY_KIND, ProfileContent
 from core.services.errors import Conflict, Invalid, NotFound
 from core.services.projects import ProjectService
+from core.services.record_fit import FitReport
 from core.services.records import RecordService
 from core.services.releases import ReleaseService
 from core.services.sources.service import VocabularySourceService
@@ -96,18 +97,21 @@ class ProfileService:
         return project
 
     @transaction.atomic
-    def pin(self, documentation: Project, profile_slug: str, version: str) -> Release:
+    def pin(self, documentation: Project, profile_slug: str, version: str, dry_run: bool = False) -> tuple[Release, FitReport]:
         """Pin a profile release the user can see (public profiles: any logged-in user; private ones: members only).
-        Existing records must fit its structure (409 listing them, nothing changes); their issues are recomputed (WP-024 D3)."""
+        Existing records must fit its structure (409 listing them, nothing changes); their issues are recomputed (WP-024 D3).
+        `dry_run` only returns the report of which records fit (WP-100)."""
         if documentation.kind != Project.Kind.DOCUMENTATION:
             raise Invalid("Only documentation projects pin a profile.")
         profile_project, _ = ProjectService(self.user).get(profile_slug)  # 404 for private profiles of others
         self.get(profile_project)
         release = ReleaseService.get(profile_project, version)
         locked = Project.objects.select_for_update().get(pk=documentation.pk)  # waits for running record writes (ADR-0024 A4)
-        RecordService(locked, self.user).revalidate(release)
+        report = RecordService(locked, self.user).revalidate(release, dry_run)
+        if dry_run:
+            return release, report
         locked.pinned_profile_release = release
         locked.revision = F("revision") + 1
         locked.save(update_fields=["pinned_profile_release", "revision", "updated_at"])
         documentation.refresh_from_db()
-        return release
+        return release, report

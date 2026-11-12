@@ -1526,13 +1526,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ReleaseRef"
+                  "$ref": "#/components/schemas/PinOut"
                 }
               }
             }
           }
         },
-        "description": "Owners of a documentation project pin a release of a profile they can see (private profiles of others: 404).",
+        "description": "Owners of a documentation project pin a release of a profile they can see (private profiles of others: 404).\n`dry_run` reports which records fit and changes nothing (WP-100); a real pin refuses while any record does not fit (409).",
         "tags": [
           "profiles"
         ],
@@ -4322,6 +4322,138 @@
         "title": "DeriveIn",
         "type": "object"
       },
+      "FitReportOut": {
+        "properties": {
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "fitting": {
+            "title": "Fitting",
+            "type": "integer"
+          },
+          "not_fitting": {
+            "description": "At most 100",
+            "items": {
+              "$ref": "#/components/schemas/RecordMisfit"
+            },
+            "title": "Not Fitting",
+            "type": "array"
+          },
+          "not_fitting_total": {
+            "title": "Not Fitting Total",
+            "type": "integer"
+          },
+          "new_required": {
+            "items": {
+              "$ref": "#/components/schemas/NewRequiredField"
+            },
+            "title": "New Required",
+            "type": "array"
+          }
+        },
+        "required": [
+          "total",
+          "fitting",
+          "not_fitting",
+          "not_fitting_total",
+          "new_required"
+        ],
+        "title": "FitReportOut",
+        "type": "object"
+      },
+      "NewRequiredField": {
+        "properties": {
+          "label": {
+            "additionalProperties": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "title": "Label",
+            "type": "object"
+          },
+          "records": {
+            "description": "Records that would get a warning for this field",
+            "title": "Records",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "records"
+        ],
+        "title": "NewRequiredField",
+        "type": "object"
+      },
+      "PinOut": {
+        "properties": {
+          "project": {
+            "title": "Project",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          },
+          "report": {
+            "$ref": "#/components/schemas/FitReportOut"
+          }
+        },
+        "required": [
+          "project",
+          "version",
+          "report"
+        ],
+        "title": "PinOut",
+        "type": "object"
+      },
+      "RecordMisfit": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "fields": {
+            "description": "Fields of the current form version that the new one no longer has",
+            "items": {
+              "additionalProperties": {
+                "maxLength": 500,
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "errors": {
+            "description": "Technical structure errors (shown on demand)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Errors",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "fields",
+          "errors"
+        ],
+        "title": "RecordMisfit",
+        "type": "object"
+      },
       "PinIn": {
         "properties": {
           "profile": {
@@ -4334,6 +4466,12 @@
             "maxLength": 50,
             "title": "Version",
             "type": "string"
+          },
+          "dry_run": {
+            "default": false,
+            "description": "Only report which records fit (WP-100); nothing changes",
+            "title": "Dry Run",
+            "type": "boolean"
           }
         },
         "required": [

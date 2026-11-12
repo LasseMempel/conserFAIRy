@@ -291,7 +291,7 @@ class TestProfileService:
         assert (copy.origin, copy.visibility, copy.memberships.get().user) == ("new", "private", users["viewer"])
         assert derived.derived_from == source.releases.get() and derived.fields == Profile.objects.get(project=source).fields
         documentation = Project.objects.create(slug="doc", kind="documentation", title={"en": "d"})
-        assert ProfileService(users["other"]).pin(documentation, "prof", "0.1").version == "0.1"
+        assert ProfileService(users["other"]).pin(documentation, "prof", "0.1")[0].version == "0.1"
         with pytest.raises(NotFound):  # the derived copy is private to its owner
             ProfileService(users["other"]).pin(documentation, "my-prof", "0.1")
         with pytest.raises(Invalid, match="documentation"):

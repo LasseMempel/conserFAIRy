@@ -212,3 +212,28 @@ class DeriveIn(Schema):
 class PinIn(Schema):
     profile: str = Field(max_length=40, description="Slug of the profile project")
     version: str = Field(max_length=50)
+    dry_run: bool = Field(False, description="Only report which records fit (WP-100); nothing changes")
+
+
+class RecordMisfit(Schema):
+    id: str
+    label: str | None
+    fields: list[LangMap] = Field(description="Fields of the current form version that the new one no longer has")
+    errors: list[str] = Field(description="Technical structure errors (shown on demand)")
+
+
+class NewRequiredField(Schema):
+    label: LangMap
+    records: int = Field(description="Records that would get a warning for this field")
+
+
+class FitReportOut(Schema):
+    total: int
+    fitting: int
+    not_fitting: list[RecordMisfit] = Field(description="At most 100")
+    not_fitting_total: int
+    new_required: list[NewRequiredField]
+
+
+class PinOut(ReleaseRef):
+    report: FitReportOut

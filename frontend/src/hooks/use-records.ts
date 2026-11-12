@@ -101,7 +101,8 @@ export function staleCurrent(error: unknown): Pick<RecordOut, "data" | "updated_
 export function usePinProfile(slug: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (body: { profile: string; version: string }) => (await pinProfile({ path: { slug }, body, throwOnError: true })).data,
-    onSuccess: () => invalidateRecords(queryClient, slug),
+    mutationFn: async (body: { profile: string; version: string; dry_run?: boolean }) =>
+      (await pinProfile({ path: { slug }, body, throwOnError: true })).data,
+    onSuccess: (_, body) => body.dry_run ? undefined : invalidateRecords(queryClient, slug),
   })
 }
