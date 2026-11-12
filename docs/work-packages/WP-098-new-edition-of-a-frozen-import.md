@@ -1,6 +1,6 @@
 # WP-098: A newer edition of an imported file becomes a new release of the same project
 
-Status: draft
+Status: ready
 
 Tier: strong+review   ·   Depends on: WP-014, WP-015, WP-095   ·   Size: M (one commit series)
 
@@ -13,10 +13,13 @@ of what is added, changed and removed; nobody needs a second project for a new v
 `backend/core/services/importers/base.py`; `backend/core/services/releases.py`; `frontend/src/components/imports/import-flow.tsx`.
 
 ## Tasks
-1. `ProjectImportService.run_edition(project, content, filename, dry_run)`: same parser and mapper; the file's scheme/ontology URI must
-   equal the project's; its version must be new.
-2. Diff against the latest release: added, changed (data differs), removed. Removed entries become deprecated ("not in edition X"),
-   never deleted. One transaction, bulk writes; the new release is created at the end.
+1. `ProjectImportService.run_edition(project, content, filename, version, dry_run)`: same parser and mapper; the file's scheme/ontology
+   URI must equal the project's; its version must be new. A file without `owl:versionInfo` needs `version` from the upload (prefilled
+   from the file when it has one; decision 3).
+2. Diff against the latest release: added, changed (data differs), removed. Removed entries become deprecated without a note (the
+   domain model stores no reason; the report and the release diff show it), never deleted; a deprecated entry that is back in the
+   edition becomes active again. Title, description, license and publisher come from the edition; a new provenance entry is appended;
+   `import_report` is replaced. One transaction, bulk writes; the new release is created at the end.
 3. API `POST /api/projects/{slug}/import/edition` (owner only, frozen projects only, B5 detail); report with counts and samples.
 4. Frontend: "Upload newer edition" in the project's versions tab, the dry-run step of `ImportFlow` reused, plain summary (ADR-0023).
 5. `docs/STATUS.md`, `CHANGELOG.md`.
@@ -24,6 +27,7 @@ of what is added, changed and removed; nobody needs a second project for a new v
 ## Acceptance criteria
 - The thesaurus seed with three concepts changed, one added and one removed gives a report with exactly those, and after the import a
   release 2 in which the removed concept is deprecated.
+- A concept deprecated by an earlier edition and present again is active in the new release.
 - A file with another scheme URI or the same version is refused; a non-owner gets 403/404 as for other owner actions.
 
 ## Tests required
@@ -35,6 +39,10 @@ Continued projects; editions of profiles; automatic upgrades of projects that us
 
 ## Review focus
 Same parser safety as the import (ADR-0018); nothing published is deleted; the report names no unreadable project.
+
+## Decisions (human, 2026-11-12)
+1. Removed entries are deprecated without a note. 2. A removed entry that returns is reactivated. 3. A file without a version asks for
+one in the upload. 4. Project metadata from the edition, provenance appended, `import_report` replaced. 5. Owner only.
 
 ## Human steps
 None (B5 detail decided: frozen only).

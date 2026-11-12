@@ -110,7 +110,7 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 
 ## URIs, versions and organisations (ADR-0025, ADR-0026; proposed 2026-11-12)
 One defining project per conserFAIRy URI, releases as versions with opt-in upgrades, organisations with their own namespace.
-Batches: E = 095–097, F = 098–100, G = 101–102. Order (Q78, changed 2026-11-12 with Q3): review of A and E, audit B, C, D, then batch H (production), then F, G.
+Batches: E = 095–097, F = 098–100, G = 101–102; 110 after F. Order (Q78, changed 2026-11-12 with Q3): review of A and E, audit B, C, D, then batch H (production), then F, G.
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
@@ -118,8 +118,9 @@ Batches: E = 095–097, F = 098–100, G = 101–102. Order (Q78, changed 2026-1
 | 096 | A conserFAIRy URI is defined by one project: imports refuse kept platform URIs, reused ontology elements reference a release, links resolve to the defining project | strong+review | 072, 095 |
 | 097 | Other projects see a vocabulary's released concepts only; unpublished vocabularies not offered | strong | 018, 023 |
 | 098 | Newer edition of a frozen import as a new release of the same project (diff report, removed → deprecated; Q51) | strong+review | 014, 015, 095 |
-| 099 | Profile on a newer data model release, reusing ontology on a newer base release (compatibility report) | strong | 022, 095 |
+| 099 | Profile on a newer data model release (compatibility report; Q80 compare by URI) | strong | 022, 095 |
 | 100 | Documentation on a newer form release where paths stayed the same (dry-run report; first answer to Q43) | strong | 024, 075 |
+| 110 | Reusing ontology on a newer base release (compatibility report, reused copies updated; split from 099) | strong | 099 |
 | 101 | Organisations created by site admins, members by ORCID iD, memberships with `source` (federation later) | strong+review | 010, 045 |
 | 102 | Projects in an organisation's namespace (`BASE_URI/segment/slug/`), organisation admins as owners | strong+review | 096, 101 |
 | 103 | BACKLOG: organisations as record values: source of registered organisations, ROR/Wikidata lookup (outbound) | strong+review | 101 |
