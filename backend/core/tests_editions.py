@@ -75,6 +75,14 @@ class TestDiff:
         report = edition(voc, vocabulary("3", {"a": "A", "b": "B", "c": "C"}))["edition"]
         assert report["reactivated"]["total"] == 1 and status("c") == "active"
 
+    def test_an_edition_bumps_the_revision(self, voc):
+        """The tree ETag is built from `Project.revision` (ADR-0015); a stale one would hide the edition from cached clients."""
+        before = Project.objects.get(slug="voc").revision
+        edition(voc, vocabulary("2", {"a": "A"}), dry_run=True)
+        assert Project.objects.get(slug="voc").revision == before
+        edition(voc, vocabulary("2", {"a": "A"}))
+        assert Project.objects.get(slug="voc").revision > before
+
     def test_metadata_and_provenance_follow_the_edition(self, voc):
         content = vocabulary("2", {"a": "A"}).replace(b'"Voc"@en', b'"Voc 2"@en')
         edition(voc, content)

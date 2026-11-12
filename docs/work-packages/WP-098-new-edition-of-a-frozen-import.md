@@ -1,6 +1,6 @@
 # WP-098: A newer edition of an imported file becomes a new release of the same project
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-014, WP-015, WP-095   ·   Size: M (one commit series)
 
@@ -46,3 +46,18 @@ one in the upload. 4. Project metadata from the edition, provenance appended, `i
 
 ## Human steps
 None (B5 detail decided: frozen only).
+
+## Review
+2026-11-12, Claude Opus 5.5 (fresh session), diff `reviewed..HEAD` limited to WP-098 (b6bd274); `make test` passes.
+
+1. **Revision not bumped (fixed).** `EditionWriter` (`backend/core/services/editions.py`) wrote resources and links in bulk but never
+   increased `Project.revision`, so `GET …/resources/tree` (`backend/core/api/resources.py:87`, ETag from the revision, ADR-0015) kept
+   answering 304 to clients that had cached the earlier edition. Fix: bump the revision after the links are written
+   (`editions.py:89`); test `TestDiff::test_an_edition_bumps_the_revision` (fails on the old code; a dry run leaves the revision alone).
+2. Checked without findings: same `RdfReader` (size limit before reading, no network, `no_network` fixture); nothing is deleted
+   (missing entries → deprecated, older release snapshots unchanged, tested); owner only via `ProjectService.get` + `can_manage`
+   (401/404/403/403/200 tested); scheme refusal names only the project's own URI; `owl:imports` resolve only to visible projects;
+   report keys and UI strings in de + en, technical report behind `TechnicalDetails`, no-technical-text test; one primary button on
+   the versions tab (publish and edition are exclusive); file sizes within limits; no new dependency.
+
+Verdict: **pass**.

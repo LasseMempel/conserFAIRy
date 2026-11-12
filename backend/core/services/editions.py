@@ -7,6 +7,7 @@ The caller holds the project lock and makes the release.
 """
 from dataclasses import dataclass, field
 
+from django.db.models import F
 from django.utils import timezone
 
 from core.models import Project, Resource, ResourceLink
@@ -85,3 +86,4 @@ class EditionWriter:
         if errors:
             raise Invalid("Import rejected.", errors[:200])
         ResourceLink.objects.bulk_create(links, batch_size=5000)
+        Project.objects.filter(pk=self.project.pk).update(revision=F("revision") + 1)  # tree ETags (ADR-0015)
