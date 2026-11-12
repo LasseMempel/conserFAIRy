@@ -157,13 +157,10 @@ class ResourceService:
         resource.delete()
         self._bump_revision()
 
-    @transaction.atomic
-    def bulk_create(self, items: list[tuple[str, str, dict]], deprecations: dict[str, dict | None] | None = None) -> int:
-        """Create many resources at once (importers). Parents may appear in any order within the batch.
-
-        deprecations: local_id → replaced_by reference (or None) for resources imported as deprecated (ADR-0020).
-        """
-        self._require_resources()
+    def clean_batch(self, items: list[tuple[str, str, dict]], deprecations: dict[str, dict | None] | None = None,
+                    fresh: bool = True) -> tuple[list[tuple[str, str, dict]], dict[str, dict | None]]:
+        """Validate a batch of (type, local_id, data) as importers hand it over: data, replacement refs (ADR-0018), notations,
+        unique ids (`fresh`: also not yet in the project) and hierarchy cycles within the batch. Raises Invalid with all errors."""
         deprecations = dict(deprecations or {})
         cleaned, errors = [], []
         for type_iri, local_id, data in items:
@@ -185,11 +182,22 @@ class ResourceService:
             except Invalid as exc:
                 errors += exc.errors
         ids = [lid for _, lid, _ in cleaned]
-        if len(set(ids)) != len(ids) or Resource.objects.filter(project=self.project, local_id__in=ids).exists():
+        if len(set(ids)) != len(ids) or (fresh and Resource.objects.filter(project=self.project, local_id__in=ids).exists()):
             errors.append("duplicate local ids in the batch or in the project")
         errors += self._batch_cycles(cleaned)
         if errors:
             raise Invalid("Import rejected.", errors[:200])
+        return cleaned, deprecations
+
+    @transaction.atomic
+    def bulk_create(self, items: list[tuple[str, str, dict]], deprecations: dict[str, dict | None] | None = None) -> int:
+        """Create many resources at once (importers). Parents may appear in any order within the batch.
+
+        deprecations: local_id → replaced_by reference (or None) for resources imported as deprecated (ADR-0020).
+        """
+        self._require_resources()
+        cleaned, deprecations = self.clean_batch(items, deprecations)
+        errors: list[str] = []
         resources = Resource.objects.bulk_create(
             [Resource(project=self.project, type=t, local_id=lid, data=d, created_by=self.user,
                       status=Resource.Status.DEPRECATED if lid in deprecations else Resource.Status.ACTIVE,

@@ -319,6 +319,84 @@
         ]
       }
     },
+    "/api/projects/{slug}/import/edition": {
+      "post": {
+        "operationId": "import_edition",
+        "summary": "Import Edition",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditionOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "Owners of a frozen vocabulary or ontology upload its newer edition as a new release (WP-098); `dry_run` only reports.",
+        "tags": [
+          "imports"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "title": "MultiPartBodyParams",
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "anyOf": [
+                      {
+                        "maxLength": 50,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Version of the edition; required when the file states none",
+                    "title": "Version"
+                  },
+                  "dry_run": {
+                    "default": false,
+                    "description": "Only return the report of what is added, changed and removed; nothing is stored",
+                    "title": "Dry Run",
+                    "type": "boolean"
+                  },
+                  "file": {
+                    "format": "binary",
+                    "title": "File",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
     "/api/projects": {
       "get": {
         "operationId": "list_projects",
@@ -2900,6 +2978,46 @@
           "mode"
         ],
         "title": "ProfileImportIn",
+        "type": "object"
+      },
+      "EditionOut": {
+        "properties": {
+          "report": {
+            "additionalProperties": true,
+            "description": "Import report plus `edition`: version, added/changed/reactivated/removed (total, samples), unchanged",
+            "title": "Report",
+            "type": "object"
+          }
+        },
+        "required": [
+          "report"
+        ],
+        "title": "EditionOut",
+        "type": "object"
+      },
+      "EditionImportIn": {
+        "properties": {
+          "version": {
+            "anyOf": [
+              {
+                "maxLength": 50,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Version of the edition; required when the file states none",
+            "title": "Version"
+          },
+          "dry_run": {
+            "default": false,
+            "description": "Only return the report of what is added, changed and removed; nothing is stored",
+            "title": "Dry Run",
+            "type": "boolean"
+          }
+        },
+        "title": "EditionImportIn",
         "type": "object"
       },
       "ProjectWriteOut": {

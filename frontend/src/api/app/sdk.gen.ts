@@ -58,6 +58,8 @@ import type {
   GetSchemeResponses,
   HealthData,
   HealthResponses,
+  ImportEditionData,
+  ImportEditionResponses,
   ImportOntologyData,
   ImportOntologyResponses,
   ImportProfileData,
@@ -223,6 +225,35 @@ export const importProfile = <ThrowOnError extends boolean = false>(
       },
     ],
     url: "/api/projects/import/profile",
+    ...options,
+    headers: {
+      "Content-Type": null,
+      ...options.headers,
+    },
+  })
+
+/**
+ * Import Edition
+ *
+ * Owners of a frozen vocabulary or ontology upload its newer edition as a new release (WP-098); `dry_run` only reports.
+ */
+export const importEdition = <ThrowOnError extends boolean = false>(
+  options: Options<ImportEditionData, ThrowOnError>
+): RequestResult<ImportEditionResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).post<
+    ImportEditionResponses,
+    unknown,
+    ThrowOnError
+  >({
+    ...formDataBodySerializer,
+    security: [
+      {
+        in: "cookie",
+        name: "conserfairy_sessionid",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/projects/{slug}/import/edition",
     ...options,
     headers: {
       "Content-Type": null,

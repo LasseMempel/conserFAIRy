@@ -205,6 +205,38 @@ export type ProfileImportIn = {
 }
 
 /**
+ * EditionOut
+ */
+export type EditionOut = {
+  /**
+   * Report
+   *
+   * Import report plus `edition`: version, added/changed/reactivated/removed (total, samples), unchanged
+   */
+  report: {
+    [key: string]: unknown
+  }
+}
+
+/**
+ * EditionImportIn
+ */
+export type EditionImportIn = {
+  /**
+   * Version
+   *
+   * Version of the edition; required when the file states none
+   */
+  version?: string | null
+  /**
+   * Dry Run
+   *
+   * Only return the report of what is added, changed and removed; nothing is stored
+   */
+  dry_run?: boolean
+}
+
+/**
  * ProjectWriteOut
  */
 export type ProjectWriteOut = {
@@ -1639,6 +1671,48 @@ export type ImportProfileResponses = {
 
 export type ImportProfileResponse =
   ImportProfileResponses[keyof ImportProfileResponses]
+
+export type ImportEditionData = {
+  /**
+   * MultiPartBodyParams
+   */
+  body: {
+    /**
+     * Version
+     *
+     * Version of the edition; required when the file states none
+     */
+    version?: string | null
+    /**
+     * Dry Run
+     *
+     * Only return the report of what is added, changed and removed; nothing is stored
+     */
+    dry_run?: boolean
+    /**
+     * File
+     */
+    file: Blob | File
+  }
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/import/edition"
+}
+
+export type ImportEditionResponses = {
+  /**
+   * OK
+   */
+  200: EditionOut
+}
+
+export type ImportEditionResponse =
+  ImportEditionResponses[keyof ImportEditionResponses]
 
 export type ListProjectsData = {
   body?: never

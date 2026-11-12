@@ -22,7 +22,7 @@ PLATFORM_KEPT = ("These web addresses belong to conserFAIRy and are defined by t
                  "edition, publish a new version of that project; to build on it, import the file as \"reused\".")
 
 
-class _DryRun(Exception):
+class DryRun(Exception):
     """Rolls back a complete import so a dry run reports exactly what a real import would do."""
 
 
@@ -52,7 +52,7 @@ class ProjectImportService:
         result.report["mode"] = mode
         if Project.objects.filter(slug=slug).exists():
             raise Conflict(f"Slug {slug!r} is already taken.", field="slug")
-        self._refuse_platform_uris(result, mode)
+        self.refuse_platform_uris(result, mode)
         self.prepare(result)
         data = self._project_data(result, slug, mode, self._namespace(result, mode, namespace), visibility)
         warnings = self._overlaps(result, mode, data["namespace"])
@@ -64,8 +64,8 @@ class ProjectImportService:
                 if mode != Project.Origin.REUSED:  # reused work is a draft of a new work (ADR-0020)
                     ReleaseService(self.user).create_base(project, result.version, result.version_iri)
                 if dry_run:
-                    raise _DryRun
-        except _DryRun:
+                    raise DryRun
+        except DryRun:
             return None, {**result.report, "warnings": warnings}
         return project, {**result.report, "warnings": warnings}
 
@@ -78,7 +78,7 @@ class ProjectImportService:
         return [result.source_uri, *([result.version_iri] if result.version_iri else []),
                 *(local_id for _, local_id, _ in result.items)]
 
-    def _refuse_platform_uris(self, result: MappedImport, mode: str) -> None:
+    def refuse_platform_uris(self, result: MappedImport, mode: str) -> None:
         """A conserFAIRy URI is defined by one project only (ADR-0025 B1); the message names no project (no existence leak)."""
         uris = UriBuilder()
         kept = [uri for uri in self.kept_uris(result, mode) if uris.is_platform_uri(uri)]
@@ -109,17 +109,24 @@ class ProjectImportService:
         except ValidationError as exc:
             raise Invalid("Invalid namespace.", [e["msg"] for e in exc.errors()], field="namespace") from None
 
+    def languages(self, result: MappedImport) -> list[str]:
+        found = sorted({lang for _, _, d in result.items for lang in d.get(self.label_field, {}) if lang != "und"})
+        return found[:MAX_LANGUAGES] or ["de", "en"]
+
+    @staticmethod
+    def provenance(result: MappedImport, title: str) -> dict:
+        """The provenance entry of one imported file (ADR-0009); an edition appends one (WP-098)."""
+        publisher = "; ".join(agent["name"] for agent in result.header.get("publisher", []))
+        return {"source_uri": result.source_uri, "title": title, "license": result.report["license"]["found"],
+                "attribution": publisher, "retrieved_at": datetime.now(UTC).isoformat()}
+
     def _project_data(self, result: MappedImport, slug: str, mode: str, namespace: str | None, visibility: str) -> dict:
         fields = ConceptSchemeService.project_fields(result.header)
-        languages = sorted({lang for _, _, d in result.items for lang in d.get(self.label_field, {}) if lang != "und"})
-        title = next(iter(fields["title"].values()), slug)
-        publisher = "; ".join(agent["name"] for agent in result.header.get("publisher", []))
-        provenance = {"source_uri": result.source_uri, "title": title, "license": result.report["license"]["found"],
-                      "attribution": publisher, "retrieved_at": datetime.now(UTC).isoformat()}
+        provenance = self.provenance(result, next(iter(fields["title"].values()), slug))
         return {
             "slug": slug, "kind": self.kind, "origin": mode, "namespace": namespace, "visibility": visibility,
             # reused: the project gets a new URI (derived from the namespace); otherwise the file's IRI is kept
             "uri": None if mode == Project.Origin.REUSED else result.source_uri,
-            "languages": languages[:MAX_LANGUAGES] or ["de", "en"], "provenance": [provenance],
+            "languages": self.languages(result), "provenance": [provenance],
             "import_report": result.report, **fields,
         }

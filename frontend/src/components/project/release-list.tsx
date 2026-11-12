@@ -4,6 +4,7 @@ import { listReleasesOptions } from "@/api/app/@tanstack/react-query.gen"
 import { ProblemAlert } from "@/components/problem-alert"
 import { DownloadMenu } from "@/components/download-menu"
 import { PublishVersionDialog } from "@/components/project/publish-version-dialog"
+import { EditionDialog } from "@/components/imports/edition-dialog"
 import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { toProblem } from "@/lib/api-errors"
@@ -15,14 +16,17 @@ function releaseUrl(slug: string, version: string): string {
   return appPath(`/api/projects/${encodeURIComponent(slug)}/releases/${encodeURIComponent(version)}`)
 }
 
-/** The published versions of a project with "Publish version" for editors and owners (WP-022); one download menu each. */
-export function ReleaseList({ slug, kind, canPublish = false }: { slug: string; kind?: string; canPublish?: boolean }) {
+/** The published versions of a project with "Publish version" for editors and owners (WP-022), or "Upload newer edition" for
+ * owners of a frozen vocabulary or ontology (WP-098); one download menu each. */
+export function ReleaseList({ slug, kind, canPublish = false, canUploadEdition = false }:
+  { slug: string; kind?: string; canPublish?: boolean; canUploadEdition?: boolean }) {
   const { t } = useTranslation()
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-semibold">{t("project.tab.releases")}</h2>
         {canPublish && <PublishVersionDialog slug={slug} />}
+        {canUploadEdition && (kind === "vocabulary" || kind === "ontology") && <EditionDialog slug={slug} kind={kind} />}
       </div>
       <ReleaseTable slug={slug} kind={kind} />
     </div>

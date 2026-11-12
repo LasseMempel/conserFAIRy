@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-098: A newer edition of an imported file becomes a new version (2026-11-12)
+- Owners of a vocabulary or ontology imported as read-only upload its newer edition on the versions tab. A check shows how many
+  entries are new, changed, no longer included, included again or unchanged; adding it creates a new version of the same project.
+  Entries no longer in the file are kept and marked as outdated; earlier versions stay as they were.
+- `POST /api/projects/{slug}/import/edition` (owner, frozen projects only; `version` required when the file states none; `dry_run`).
+  Same reader and mapper as the import; `EditionWriter` (`services/editions.py`) applies the diff, `EditionImportService`
+  (`services/importers/edition.py`) updates title, description, license and metadata from the file and appends a provenance entry.
+- `ResourceService.clean_batch` holds the batch validation shared by imports and editions.
+
 ### WP-099: A form moves to a newer version of its data model (2026-11-12)
 - The form designer says when a newer version of the data model is available. "Check form" lists what the newer version no longer
   has (by class and field names; this blocks) and what it marks as outdated (this only warns); then the form can move to it. Form

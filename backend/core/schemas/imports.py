@@ -32,3 +32,12 @@ class ProfileImportIn(_ImportIn):
 class ImportOut(Schema):
     project: ProjectOut | None = Field(description="null for a dry run")
     report: dict
+
+
+class EditionImportIn(Schema):
+    version: str | None = Field(None, max_length=50, description="Version of the edition; required when the file states none")
+    dry_run: bool = Field(False, description="Only return the report of what is added, changed and removed; nothing is stored")
+
+
+class EditionOut(Schema):
+    report: dict = Field(description="Import report plus `edition`: version, added/changed/reactivated/removed (total, samples), unchanged")

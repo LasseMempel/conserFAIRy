@@ -200,7 +200,17 @@
       "uri": "Same URI",
       "namespace": "Same namespace",
       "elements": "Shared element URIs",
-      "version_iri": "Version web address"
+      "version_iri": "Version web address",
+      "edition": "Newer edition",
+      "added": "New",
+      "changed": "Changed",
+      "reactivated": "Included again",
+      "removed": "No longer included",
+      "unchanged": "Unchanged",
+      "samples": "Examples",
+      "total": "Total",
+      "id": "Identifier",
+      "label": "Name"
     }
   },
   "project": {
@@ -714,5 +724,17 @@
     "elements_one": "{{count}} entry with the same web address",
     "elements_other": "{{count}} entries with the same web address",
     "open": "Open project"
+  },
+  "edition": {
+    "open": "Upload newer edition",
+    "title": "Upload a newer edition",
+    "description": "The file replaces the content of this project and becomes a new version. Earlier versions stay as they are. Entries that are no longer in the file are kept and marked as outdated.",
+    "version": "Version of the edition",
+    "versionHint": "Leave empty to use the version stated in the file.",
+    "summary": "Version {{version}}: {{added}} new, {{changed}} changed, {{removed}} no longer included, {{reactivated}} included again, {{unchanged}} unchanged.",
+    "removedNote": "Entries that are no longer included are kept and marked as outdated; nothing is deleted.",
+    "newOnes": "New:",
+    "removedOnes": "No longer included:",
+    "import": "Add as new version"
   }
 }

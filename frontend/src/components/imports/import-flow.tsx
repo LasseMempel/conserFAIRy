@@ -18,7 +18,7 @@ import { isValidSlug, slugFromFileName } from "@/lib/slug"
 type Visibility = "private" | "public"
 type Imported = ImportOut & { project: NonNullable<ImportOut["project"]> }
 
-function FileField({ kind, onFile }: { kind: ImportKind; onFile: (file: File | null) => void }) {
+export function FileField({ kind, onFile }: { kind: ImportKind; onFile: (file: File | null) => void }) {
   const { t } = useTranslation()
   return (
     <div className="grid gap-1">

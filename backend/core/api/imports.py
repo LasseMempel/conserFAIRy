@@ -5,9 +5,11 @@ from ninja import File, Form, Router, Status, UploadedFile
 from ninja.security import SessionAuth
 
 from core.api.projects import project_out
-from core.schemas.imports import ImportOut, OntologyImportIn, ProfileImportIn, VocabularyImportIn
+from core.schemas.imports import EditionImportIn, EditionOut, ImportOut, OntologyImportIn, ProfileImportIn, VocabularyImportIn
 from core.services.errors import TooLarge
+from core.services.projects import ProjectService
 from core.services.importers.base import ProjectImportService
+from core.services.importers.edition import EditionImportService
 from core.services.importers.ontology import OntologyImportService
 from core.services.importers.profile import ProfileImportService
 from core.services.importers.vocabulary import VocabularyImportService
@@ -16,9 +18,13 @@ session = SessionAuth()
 router = Router(tags=["imports"])
 
 
-def _run(service: ProjectImportService, payload, file: UploadedFile):
+def _limit(file: UploadedFile) -> None:
     if file.size > settings.UPLOAD_MAX_BYTES:  # before reading the file into memory
         raise TooLarge(f"The file is larger than {settings.UPLOAD_MAX_BYTES // (1024 * 1024)} MB.")
+
+
+def _run(service: ProjectImportService, payload, file: UploadedFile):
+    _limit(file)
     project, report = service.run(file.read(), file.name or "", payload.slug, payload.mode, getattr(payload, "namespace", None),
                                   payload.visibility, payload.dry_run)
     if project is None:
@@ -42,3 +48,14 @@ def import_ontology(request: HttpRequest, payload: Form[OntologyImportIn], file:
 def import_profile(request: HttpRequest, payload: Form[ProfileImportIn], file: File[UploadedFile]):
     """A SHACL profile file; its ontology must be in the app and visible to the user (Q33). The creator becomes owner."""
     return _run(ProfileImportService(request.user), payload, file)
+
+
+@router.post("/{slug}/import/edition", response=EditionOut, auth=session)
+def import_edition(request: HttpRequest, slug: str, payload: Form[EditionImportIn], file: File[UploadedFile]):
+    """Owners of a frozen vocabulary or ontology upload its newer edition as a new release (WP-098); `dry_run` only reports."""
+    projects = ProjectService(request.user)
+    project, perms = projects.get(slug)
+    projects.require(perms.can_manage())
+    _limit(file)
+    report = EditionImportService(request.user).run(project, file.read(), file.name or "", payload.version, payload.dry_run)
+    return {"report": report}

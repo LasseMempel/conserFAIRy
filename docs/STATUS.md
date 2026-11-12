@@ -28,6 +28,8 @@ History goes to `CHANGELOG.md`. Update after every work package; replace lines i
   version IRI, else to the latest release; project detail shows `version_iri` and the readable `imports`.
 - Imports (`services/importers/`): `RdfReader` (safe parsing, size limit, no network), `SkosMapper`, `OwlMapper`, `ShaclProfileMapper`;
   `ProjectImportService` subclasses with dry run; strict per Q27. `POST /api/projects/import/{vocabulary,ontology,profile}`.
+  Newer editions of frozen vocabularies/ontologies (WP-098): `EditionImportService` + `EditionWriter` (diff by local id; removed →
+  deprecated, returning → active), `POST /api/projects/{slug}/import/edition` (owner), new release via `create_base`.
 - Profiles (`ProfileService`, `ProfileTree`, `ProfileSchemaBuilder`, `RecordValidator`, `exporters/shacl.py` round trip): JSON Schema +
   UI schema per profile; `PUT` needs `revision` (409 + `current`). Moving to a newer ontology release: `use_ontology_release`
   with `UpgradeCheck` (`services/upgrades.py`; missing blocks, deprecated warns; WP-099). Snapshots are compared by URI only

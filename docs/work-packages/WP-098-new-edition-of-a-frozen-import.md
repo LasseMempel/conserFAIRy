@@ -1,6 +1,6 @@
 # WP-098: A newer edition of an imported file becomes a new release of the same project
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-014, WP-015, WP-095   ·   Size: M (one commit series)
 

@@ -34,6 +34,7 @@ import {
   getResource,
   getScheme,
   health,
+  importEdition,
   importOntology,
   importProfile,
   importVocabulary,
@@ -109,6 +110,8 @@ import type {
   GetSchemeResponse,
   HealthData,
   HealthResponse,
+  ImportEditionData,
+  ImportEditionResponse,
   ImportOntologyData,
   ImportOntologyResponse,
   ImportProfileData,
@@ -306,6 +309,35 @@ export const importProfileMutation = (
   > = {
     mutationFn: async (fnOptions) => {
       const { data } = await importProfile({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
+
+/**
+ * Import Edition
+ *
+ * Owners of a frozen vocabulary or ontology upload its newer edition as a new release (WP-098); `dry_run` only reports.
+ */
+export const importEditionMutation = (
+  options?: Partial<Options<ImportEditionData>>
+): UseMutationOptions<
+  ImportEditionResponse,
+  DefaultError,
+  Options<ImportEditionData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    ImportEditionResponse,
+    DefaultError,
+    Options<ImportEditionData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await importEdition({
         ...options,
         ...fnOptions,
         throwOnError: true,

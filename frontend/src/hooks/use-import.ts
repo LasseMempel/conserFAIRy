@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { importOntology, importProfile, importVocabulary } from "@/api/app/sdk.gen"
+import { getProjectQueryKey, listReleasesQueryKey } from "@/api/app/@tanstack/react-query.gen"
+import { importEdition, importOntology, importProfile, importVocabulary } from "@/api/app/sdk.gen"
 import type { ImportOut } from "@/api/app/types.gen"
 import { invalidateProjects } from "@/hooks/use-projects"
 
@@ -36,6 +37,23 @@ export function useImport() {
     mutationFn: send,
     onSuccess: (result) => {
       if (result.project) return invalidateProjects(queryClient)
+    },
+  })
+}
+
+/** A newer edition of a frozen vocabulary or ontology (WP-098): a dry run reports what changes; a real one adds a release. */
+export function useEdition(slug: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (request: { file: File; version?: string; dryRun: boolean }) =>
+      (await importEdition({ path: { slug }, body: { file: request.file, version: request.version?.trim() || undefined,
+        dry_run: request.dryRun }, throwOnError: true })).data,
+    onSuccess: (_, request) => {
+      if (request.dryRun) return
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: listReleasesQueryKey({ path: { slug } }) }),
+        queryClient.invalidateQueries({ queryKey: getProjectQueryKey({ path: { slug } }) }),
+      ])
     },
   })
 }

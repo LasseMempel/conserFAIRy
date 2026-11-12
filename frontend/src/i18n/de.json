@@ -200,7 +200,17 @@
       "uri": "Gleiche URI",
       "namespace": "Gleicher Namensraum",
       "elements": "Gemeinsame Element-URIs",
-      "version_iri": "Webadresse der Version"
+      "version_iri": "Webadresse der Version",
+      "edition": "Neuere Ausgabe",
+      "added": "Neu",
+      "changed": "Geändert",
+      "reactivated": "Wieder enthalten",
+      "removed": "Nicht mehr enthalten",
+      "unchanged": "Unverändert",
+      "samples": "Beispiele",
+      "total": "Gesamt",
+      "id": "Kennung",
+      "label": "Name"
     }
   },
   "project": {
@@ -714,5 +724,17 @@
     "elements_one": "{{count}} Eintrag mit gleicher Webadresse",
     "elements_other": "{{count}} Einträge mit gleicher Webadresse",
     "open": "Projekt öffnen"
+  },
+  "edition": {
+    "open": "Neuere Ausgabe hochladen",
+    "title": "Eine neuere Ausgabe hochladen",
+    "description": "Die Datei ersetzt den Inhalt dieses Projekts und wird zu einer neuen Version. Frühere Versionen bleiben unverändert. Einträge, die nicht mehr in der Datei stehen, bleiben erhalten und werden als veraltet markiert.",
+    "version": "Version der Ausgabe",
+    "versionHint": "Leer lassen, um die Version aus der Datei zu verwenden.",
+    "summary": "Version {{version}}: {{added}} neu, {{changed}} geändert, {{removed}} nicht mehr enthalten, {{reactivated}} wieder enthalten, {{unchanged}} unverändert.",
+    "removedNote": "Nicht mehr enthaltene Einträge bleiben erhalten und werden als veraltet markiert; es wird nichts gelöscht.",
+    "newOnes": "Neu:",
+    "removedOnes": "Nicht mehr enthalten:",
+    "import": "Als neue Version hinzufügen"
   }
 }
