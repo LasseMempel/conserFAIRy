@@ -1,6 +1,6 @@
 # WP-107: Make a site admin by ORCID iD
 
-Status: ready
+Status: review
 
 Tier: strong + review (roles)   ·   Depends on: WP-005   ·   Size: S
 

@@ -65,12 +65,20 @@ All four are public and have no owner; site admins manage them. Running `make de
 database: `make db-reset` (all local data is lost), then `make demo`.
 
 ## 5. Site admins
-Site admins can see and manage every project (open question Q4). Create two or three per installation:
+Site admins can see and manage every project (Q4); two or three per installation are recommended. A site admin is an ORCID account
+promoted on the server: the person signs in once with ORCID, then (WP-107)
+```sh
+cd backend && uv run python manage.py make_site_admin 0000-0002-1825-0097             # dev
+docker compose exec backend python manage.py make_site_admin 0000-0002-1825-0097      # stack
+docker compose -f docker-compose.prod.yml exec backend python manage.py make_site_admin 0000-0002-1825-0097   # production
+```
+`--revoke` takes the rights back; the last site admin cannot be revoked. Running it again changes nothing.
+As a fallback for the Django admin (`/admin/`, password login, no ORCID), `createsuperuser` still works:
 ```sh
 cd backend && uv run python manage.py createsuperuser                      # dev
 docker compose exec backend python manage.py createsuperuser               # stack
 ```
-They sign in to the Django admin at `/admin/`; in the app everybody signs in with ORCID.
+In the app everybody signs in with ORCID.
 
 ## 6. This installation's look (theme, logos, recommended form)
 Set in the root `.env` and applied when the frontend is built (`make dev` reads it on start, the stack on `make up`):

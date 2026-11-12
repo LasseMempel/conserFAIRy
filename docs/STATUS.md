@@ -39,6 +39,8 @@ History goes to `CHANGELOG.md`. Update after every work package; replace lines i
   `BindingChecker`; `InternalAdapter` offers the current vocabulary limited to concepts in its latest release (ADR-0025 B4; snapshot
   unnested in PostgreSQL), so other projects never see unreleased concepts; `SourceOut.published`, `by_scheme` prefers published copies; `/api/sources/…`; a profile save stores `source` on bindings whose scheme several usable sources share. Remote adapters
   not built yet.
+- Site admins (WP-107): `manage.py make_site_admin <orcid> [--revoke]` (superuser + staff; existing ORCID account only, never the
+  last active superuser); `createsuperuser` stays the fallback.
 - Seeds and demo: `manage.py seed_vocabulary|seed_ontology|seed_profile|seed_demo` (`core/management/seed.py`), `make demo`, `docs/demo.md`.
 - Path prefix (WP-105): `URL_PREFIX` (empty or `/[a-z0-9-]+`) → `FORCE_SCRIPT_NAME`, `STATIC_URL`, cookie paths; cookies are
   `conserfairy_sessionid` / `conserfairy_csrftoken`. The web server strips the prefix before proxying.

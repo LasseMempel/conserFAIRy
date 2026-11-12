@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-107: Make a site admin by ORCID iD (2026-11-12)
+- `manage.py make_site_admin <ORCID iD>` makes the account of someone who signed in once with ORCID a site admin; `--revoke`
+  takes it back, but never from the last site admin. `docs/install.md § 5` lists the commands for dev, stack and production.
+
 ### WP-105: The app under a path prefix (2026-11-12)
 - `URL_PREFIX=/conserfairy` runs the whole app under that path (app, API, sign-in with the ORCID callback, Django admin, static
   files); nothing answers outside it, and `/conserfairy` redirects to `/conserfairy/`. Empty (the default) keeps the app at `/`.
