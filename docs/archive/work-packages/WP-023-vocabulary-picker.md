@@ -10,7 +10,7 @@ roots, path of the chosen concept, manual URI entry and free text. WP-024 plugs 
 
 ## Read first
 `docs/adr/0008-vocabulary-sources-and-bindings.md` § Decision (Value shape, Bindings, Value display, Picker); `docs/adr/0021-free-text-concept-values.md`
-§ Decision; `docs/domain-model.md` § Profiles and records (bindings), § Resource data format (concept values); `docs/spikes/wp-019.md` § Recommendation;
+§ Decision; `docs/domain-model.md` § Profiles and records (bindings), § Resource data format (concept values); `docs/archive/spikes/wp-019.md` § Recommendation;
 `frontend/src/spikes/form/ConceptPicker.tsx` (slot props); `backend/core/api/sources.py` (operations and parameters); WP-020 `components/values/`.
 
 ## Tasks

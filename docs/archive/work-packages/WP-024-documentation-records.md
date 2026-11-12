@@ -12,7 +12,7 @@ badges in the record list and as hints in the form (ADR-0017). The form shows th
 ## Read first
 `docs/adr/0003-ontology-profile-record.md` § Decision; `docs/adr/0017-record-validation-warn-not-block.md`; `docs/adr/0021-free-text-concept-values.md`
 § Decision; `docs/adr/0022-inline-depth.md`; `docs/domain-model.md` § Resources and links (`Resource`), § Resource data format, § Profiles and records,
-§ Roles and permissions, § Identifiers (records); `docs/spikes/wp-019.md` § Recommendation; `frontend/src/spikes/form/` (prototype B);
+§ Roles and permissions, § Identifiers (records); `docs/archive/spikes/wp-019.md` § Recommendation; `frontend/src/spikes/form/` (prototype B);
 `backend/core/services/profile_schema.py`, `record_validation.py`, `profiles.py` (`pin`), `resources.py` (write path, revision),
 `sources/internal.py` (pg_trgm search as a pattern); `frontend/src/components/vocabulary-picker/` (props, `types.ts`);
 `frontend/src/components/project/project-tabs.ts`.

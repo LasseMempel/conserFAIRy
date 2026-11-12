@@ -15,7 +15,7 @@ A written decision (Q8, ADR-0003 open point) backed by a working prototype, earl
    objects, `reference` field with "create new" dialog stub, concept field with a picker slot (stub returning fixed `ConceptRef`s), unit + number, date.
 2. Prototype A: `@rjsf/core` + `@rjsf/shadcn` (or custom widgets), ajv8 with both schemas (errors block, warnings as hints).
    Prototype B: a small own renderer over the same schemas with shadcn components and react-hook-form.
-3. Compare in `docs/spikes/wp-019.md`: lines of code, how custom widgets plug in, warning display, i18n of labels/messages, bundle size, accessibility.
+3. Compare in `docs/archive/spikes/wp-019.md`: lines of code, how custom widgets plug in, warning display, i18n of labels/messages, bundle size, accessibility.
 4. Recommend one; the losing prototype is deleted before the package ends.
 
 ## Acceptance criteria

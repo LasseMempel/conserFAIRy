@@ -10,7 +10,7 @@ footer with license, institution, authors and legal links. The app follows the s
 The "A service of NFDI4Objects" line and the server status dot are gone; the sidebar shows the app name larger, without tagline.
 
 ## Read first
-`docs/design/README.md` § Logos and layout; `docs/work-packages/WP-028-instance-theme.md` § Layout, § Decisions;
+`docs/design/README.md` § Logos and layout; `docs/archive/work-packages/WP-028-instance-theme.md` § Layout, § Decisions;
 `frontend/src/themes/index.ts`; `frontend/src/components/theme-provider.tsx`, `site-header.tsx`, `app-footer.tsx`, `branding.tsx`,
 `app-sidebar.tsx`, `backend-status.tsx`; `frontend/src/layouts/AppLayout.tsx`, `AuthLayout.tsx`.
 

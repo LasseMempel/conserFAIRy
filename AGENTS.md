@@ -10,23 +10,32 @@ conservation work with shacl-shape driven forms (FAIR data, LOD export). Monorep
 3. `docs/adr/README.md` (one line per decision). Open a full ADR only if the package lists it or the index line is not enough.
 4. `docs/STATUS.md` (one page, what exists today).
 
-Do not read `CHANGELOG.md` (only prepend your entry), `docs/reference/` (unless listed), `docs/archive/` (decided questions, finished
-roadmap phases; open a row only when a package cites its ID) or the whole domain model.
+Do not read `CHANGELOG.md` (only prepend your entry), `docs/reference/` (unless listed), `docs/backlog.md` (ideas without a roadmap row),
+`docs/archive/` (finished packages, roadmap rows and decided questions; open one only when a package cites its ID) or the whole domain model.
 `docs/domain-model.md` is the only place where entities and fields are defined: never invent one; if you need one, stop and add it to `docs/open-questions.md`.
 Accepted ADRs are not re-opened; if one blocks you, stop and say so.
 
 ## Batch cycle
 Work runs in batches the human starts. One batch = a handful of packages that fit together.
-1. **Prepare** (human asks for the next batch): pick the next packages from the roadmap, write or update their files (draft), and give the
+1. **Prepare** (human asks for the next batch): take the first line of `docs/roadmap.md` § Order of the next batches (the only place the
+   order is written; propose changes to it, never skip it silently), write or update its package files (draft), and give the
    human **one list** of every decision and input they need, each with a recommendation. Do not implement yet.
+   A package is size S or M (about 800 changed hand-written lines incl. tests); split anything larger by seam (API, UI, follow-up)
+   before asking for approval. Tier `+review` is not a judgment call: see § Security-sensitive areas.
 2. **Approve:** write the human's answers into the packages, `docs/open-questions.md` (and ADRs if a decision is architectural); move
-   decided rows to `docs/archive/decided-questions.md`, and roadmap rows of a finished phase to `docs/archive/roadmap-<phase>.md`. Set
+   decided rows to `docs/archive/decided-questions.md`; move the previous batch's `done` package files to `docs/archive/work-packages/`,
+   their roadmap rows to `docs/archive/roadmap-<period>.md`, and its line out of the batch queue (`make next` checks). Set
    `Status: ready` only when the human told you to or agreed when you asked explicitly. Never set `ready` on your own judgment.
 3. **Implement:** run `make next`; work only on packages under "Delegable now" (`Status: ready`, all dependencies `review` or `done`), one
    after another in dependency order, one commit series each. Never start a roadmap row without a file or with `Status: draft`.
    Per package: `make test` passes → `Status: review` if the tier contains `review`, otherwise `done`; update `docs/STATUS.md`; prepend a
    `CHANGELOG.md` entry; then continue with the next ready package of the batch. Report when the batch is finished or you are blocked.
+   Start every package with a fresh context (new session or `/clear`): the package file and its "Read first" are the whole briefing.
+   While working, run only the suite of the side you change (`backend/scripts/test.sh`, `frontend/scripts/test.sh`, or one test file);
+   run `make test` once, before the status change.
 4. **Review:** the `review`-tier packages of the batch are reviewed together (`docs/review-checklist.md`) in a fresh session.
+   A finding the reviewer leaves open becomes a row in `docs/open-questions.md` or the roadmap backlog; a note that lives only in the
+   package file is lost. Before a deployment, and after every third batch, the human starts a seam audit (pattern: `docs/audit/`).
 If nothing is delegable, **stop** and say which packages need to be written or approved (that is step 1).
 
 ## Commands
@@ -68,6 +77,10 @@ If nothing is delegable, **stop** and say which packages need to be written or a
 
 ## Security-sensitive areas (tier `review`; run `docs/review-checklist.md`)
 Auth, permissions/roles, `settings.py` security, file upload/import parsers, rendering of user-supplied text, outbound requests to external sources.
+As paths (`scripts/wp_status.py` fails when commits of a package without `review` in its tier touch them): `backend/users/`,
+`backend/core/permissions.py`, `backend/core/api/`, `backend/core/services/importers/`, `backend/core/services/links.py`,
+`backend/djangoproject/settings.py`, `frontend/src/lib/urls.ts`, `frontend/src/lib/api-client.ts`, `frontend/nginx.conf`.
+A package that adds or changes an endpoint is therefore always `+review`.
 
 ## Workflow
 - Trunk-based: commit to `master`. One work package = one commit series. Use a branch only for spikes or risky experiments.

@@ -5,8 +5,8 @@ Do a batch at least before any deployment and before starting a package that cha
 
 ## Context for the reviewer (keep it small)
 Read only: this file, the work package, `docs/adr/README.md`, ADRs the package lists, and the diff:
-`git diff reviewed..HEAD -- . ':!frontend/src/api' ':!*/migrations/*' ':!package-lock.json' ':!uv.lock'`.
-Do not read the whole codebase; open a file only to check a specific finding.
+`git diff reviewed..HEAD -- . ':!frontend/src/api' ':!frontend/openapi' ':!frontend/src/test/fixtures' ':!*/migrations/*' ':!package-lock.json' ':!uv.lock'`.
+Do not read the whole codebase; open a file only to check a specific finding or a seam (check 11).
 
 ## Checks
 1. **Scope:** every task done; nothing outside the package (extra features, refactors of unrelated files, new dependencies not named in the summary).
@@ -22,9 +22,17 @@ Do not read the whole codebase; open a file only to check a specific finding.
 9. **UI text (ADR-0023):** new strings follow `docs/design/ui-glossary.md` (de + en); tier-1 screens show no web addresses,
    CURIEs or CRM codes in the default view and have the no-technical-text test; at most one primary button per page.
 10. **Docs:** `docs/STATUS.md` updated (still ≤ 1 page), `CHANGELOG.md` entry, open questions added where the agent guessed.
+11. **Seams:** for every service method or stored shape the diff changes, grep its other readers and writers (`rg "<name>"`), open
+    them, and state in the review which ones you looked at. Ask of each write path: what if a second request changes the same row,
+    the pin, or the revision between read and write (lock or compared revision)? Ask of each cached value in the frontend (query
+    data, component state, `localStorage`): what makes it stale, and is the version it was based on sent back with the write?
+12. **Two reports, one truth:** when the diff touches `ProfileTree`, the schema builder, `RecordValidator`, the RDF writer or the
+    SHACL writer, add the new construct to the matrix in `core/tests_audit.py` (same record: stored issues vs. SHACL results).
 
 ## Result
 Write findings into the package file under `## Review` (date, reviewer, findings with file:line, verdict).
+A finding that is left open (accepted, deferred, "note") is copied as a row to `docs/open-questions.md` or the roadmap backlog in the
+same session, with the package id; the review names that row.
 Verdict `pass` → set `Status: done`. Verdict `changes`:
 - **Small findings** (local fix, a few lines per finding): the reviewer fixes them in the same session, each with a test that fails on the
   old code, notes the fix under the finding, and sets `pass`. No separate re-review.

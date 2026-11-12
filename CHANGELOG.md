@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-083: Workflow rules from audit 2026-11, roadmap cleanup (2026-11-13)
+- The audit's workflow proposal applies: packages S or M only, a "Seams" section in the template, fresh context per package, narrow
+  test runs, open review notes become rows, a seam audit every third batch, tier `review` by path (`scripts/wp_status.py`).
+- `make next` also checks the batch queue (roadmap § Order of the next batches), open questions waiting only for finished packages,
+  and the length of `docs/STATUS.md`; it reads finished package files from `docs/archive/work-packages/`.
+- Roadmap holds open rows only; finished rows in `docs/archive/roadmap-2026-11.md`, backlog ideas and Q60–Q73 in `docs/backlog.md`,
+  spikes in `docs/archive/spikes/`.
+
 ### WP-098: A newer edition of an imported file becomes a new version (2026-11-12)
 - Owners of a vocabulary or ontology imported as read-only upload its newer edition on the versions tab. A check shows how many
   entries are new, changed, no longer included, included again or unchanged; adding it creates a new version of the same project.
