@@ -37,4 +37,4 @@ Continued projects; editions of profiles; automatic upgrades of projects that us
 Same parser safety as the import (ADR-0018); nothing published is deleted; the report names no unreadable project.
 
 ## Human steps
-Decide the B5 detail (frozen only).
+None (B5 detail decided: frozen only).

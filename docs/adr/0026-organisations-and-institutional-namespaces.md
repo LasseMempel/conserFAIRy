@@ -1,6 +1,6 @@
 # ADR-0026: Organisations own institutional namespaces; site admins verify them
 
-Status: proposed (2026-11-12). Discussed with the human 2026-11-12; open points C5–C11 below. Extends ADR-0002 (URI pattern) and
+Status: proposed (2026-11-12). Discussed with the human 2026-11-12; C6–C11 decided the same day; C5 open below. Extends ADR-0002 (URI pattern) and
 ADR-0005 (roles); builds on ADR-0025 (one defining project per platform URI).
 
 ## Context
@@ -27,22 +27,22 @@ needs a federation registration and SAML/OIDC; it should be possible later witho
   Its namespace is `BASE_URI + segment + "/" + slug + "/"`. Slugs stay globally unique, so app routes (`/p/:slug`) do not change.
   A released personal project reaches an organisation only by reuse (new project URI; vocabularies re-mint, ontologies reference,
   ADR-0025); the personal project can then be deprecated in favour of the new one. Personal projects keep `BASE_URI + slug + "/"`.
+- **C6 Creating projects:** any member of the organisation.
+- **C7 Creating organisations:** a management command (`manage.py create_organisation`) for the first organisations; an in-app
+  site-admin page later (`/admin/` becomes non-public, WP-081).
+- **C8 Segments:** the slug pattern; segments and project slugs are reserved against each other (no project `leiza` next to the
+  organisation `leiza`); a segment is fixed once a project of the organisation has a release.
+- **C9 Visibility:** the list of organisations (name, identifiers, public projects) is public; membership does not make private
+  projects visible.
+- **C10 Leaving:** removing a member ends their organisation role only; their project roles stay until a project owner removes them
+  (as today). The last organisation admin cannot leave (as the last project owner, WP-010).
+- **C11 Organisations as values in records** (e.g. "carried out by"): later (WP-103), as a vocabulary source of registered
+  organisations plus remote ROR/Wikidata lookups (outbound requests, review tier).
 
 ## Open (decide before the packages become ready)
 - **C5 Rights from the organisation.** Recommended: organisation admins are owners of every project of their organisation (an
   institution must not lose access when an employee leaves); plain members get no project rights from the organisation; project roles
   decide everything else. Alternative: no implicit rights at all.
-- **C6 Who may create projects in an organisation.** Recommended: any member. Alternative: organisation admins only.
-- **C7 How site admins create organisations.** Recommended: a management command (`manage.py create_organisation`) for the first
-  organisations; an in-app site-admin page later. (`/admin/` is going to be non-public, WP-081.)
-- **C8 Segment rules.** Recommended: the slug pattern; segments and project slugs are reserved against each other (no project `leiza`
-  next to the organisation `leiza`); a segment is fixed once a project of the organisation has a release.
-- **C9 Visibility.** Recommended: the list of organisations (name, identifiers, public projects) is public; organisation membership does
-  not make private projects visible (C5 covers admins).
-- **C10 Leaving.** Recommended: removing a member ends their organisation role only; their project roles stay until a project owner
-  removes them (as today). The last organisation admin cannot leave (as the last project owner, WP-010).
-- **C11 Organisations as values in records** (e.g. "carried out by"): recommended later, as a vocabulary source of registered
-  organisations plus remote ROR/Wikidata lookups (outbound requests, review tier); not part of the first packages.
 
 ## Why / options
 - *Self-service organisations:* anyone could claim `leiza`; no proof of affiliation with ORCID alone.

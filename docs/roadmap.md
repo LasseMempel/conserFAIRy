@@ -99,7 +99,7 @@ Batch A is WP-072, 074, 075 (above). Suggested batches: B = 076–079, C = 080�
 
 ## URIs, versions and organisations (ADR-0025, ADR-0026; proposed 2026-11-12)
 One defining project per conserFAIRy URI, releases as versions with opt-in upgrades, organisations with their own namespace.
-Suggested batches: E = 095–097, F = 098–100, G = 101–102.
+Batches: E = 095–097, F = 098–100, G = 101–102. Order (Q78): E, audit B, F, G, audit C, audit D.
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|

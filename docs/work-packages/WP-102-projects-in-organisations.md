@@ -38,4 +38,4 @@ Moving existing projects (not planned, C4); reuse of a personal project into an 
 `parse` and permission checks for every URI and project path; the implicit owner right does not leak to members or other organisations.
 
 ## Human steps
-Decide ADR-0026 C5, C6, C8.
+Decide ADR-0026 C5 (Q75).

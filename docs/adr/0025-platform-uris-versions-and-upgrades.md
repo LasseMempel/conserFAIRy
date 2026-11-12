@@ -1,6 +1,7 @@
 # ADR-0025: One defining project per platform URI; releases as versions; opt-in upgrades
 
-Status: proposed (2026-11-12). Discussed with the human 2026-11-12 (after WP-072); open points B2–B7 below. Extends ADR-0002, ADR-0004,
+Status: proposed (2026-11-12). Discussed with the human 2026-11-12 (after WP-072); B2 path, B4 unreleased, B5 frozen-only and B1 refusal details decided the same day;
+open: B3 and B4 details below. Extends ADR-0002, ADR-0004,
 ADR-0014 and ADR-0020; replaces nothing of them.
 
 ## Context
@@ -53,22 +54,18 @@ lets you remove what you do not need and add your own); a released personal proj
 - **B6 Vocabularies are the exception to B5:** a binding names the vocabulary, not a version, and follows its latest release (B4).
   Stored values keep their URI and label; a value whose concept was deprecated in a later release gets the existing warning.
 - **B7 Removing a reused element** (ADR-0020) stays possible at any time; the next release of the reusing project does not contain it.
+- **Details (human, 2026-11-12):** platform version IRIs are `BASE_URI + slug + "/version/" + version` (a 6-character notation can
+  look like a version, e.g. `ABC234`); a vocabulary without any release is not offered to other projects (the binding editor says "not
+  published yet"); newer editions (B5) only for **frozen** projects in the first package; a reused ontology element under `BASE_URI`
+  that no readable release defines is refused without saying whether a private project holds it.
 - **B8 No "own copy" of a conserFAIRy ontology.** Reuse plus own elements covers it; a changed definition is an own class with an own
   URI and a "derived from" link.
 
 ## Open (decide before the packages become ready)
-- **B2 detail**: path of platform version IRIs: `BASE_URI + slug + "/version/" + version`. *Recommended* (a 6-character notation can
-  look like a version, e.g. `ABC234`, so `BASE_URI + slug + "/" + version` would collide). Alternative: `…/<slug>/v<version>`.
 - **B3 detail**: existing `imports` rows (dev databases only) move to the latest release of the imported project. *Recommended.*
 - **B4 detail**: offered = concepts contained in the latest release and not deprecated, labels from the working copy (URIs are what
   records store; labels rarely change). *Recommended*, simpler and as fast as today. Alternative: search the release snapshot itself
   (exact, but the snapshot is JSON and the pg_trgm search works on rows).
-- **B4 detail**: a vocabulary without any release (a new native vocabulary) is not offered to other projects; the binding editor says
-  "not published yet". *Recommended.*
-- **B5 detail**: a newer edition only for **frozen** projects in the first package. *Recommended*; continued projects are the user's own
-  work and get new versions by editing.
-- **B1 detail**: a reused ontology element under `BASE_URI` that no readable release defines (forged, or private) is refused, without
-  saying whether a private project holds it. *Recommended.*
 
 ## Why / options
 - *Keep WP-072 for every namespace (warn only):* fine for foreign namespaces, which nobody here controls. For the own namespace it

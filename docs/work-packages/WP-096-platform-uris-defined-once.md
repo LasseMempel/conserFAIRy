@@ -43,4 +43,4 @@ Every importer path checks kept URIs (scheme, ontology, elements, deprecations' 
 project; `parse` cannot be tricked by `BASE_URI` look-alikes (case, `..`, encoded slashes, other ports).
 
 ## Human steps
-Decide ADR-0025 B1 detail.
+None (B1 detail decided).
