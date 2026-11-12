@@ -2,8 +2,6 @@
 from collections.abc import Callable
 from functools import cached_property
 
-from django.db.models import Q
-
 from core.models import Project, Resource, ResourceLink
 from core.schemas.registry import expand, registry
 from core.schemas.skos import BROADER
@@ -22,8 +20,6 @@ class LinkBuilder:
     connected projects the writer can read (`ProjectConnections`), else (3) the single match among public projects; anything
     else stays an unresolved link (`target` empty, `target_uri` kept). A private project never becomes the target otherwise."""
 
-    MAX_MATCHES = 20
-
     def __init__(self, project: Project, resolve_local: Resolver, user=None):
         self.project = project
         self.resolve_local = resolve_local
@@ -40,13 +36,12 @@ class LinkBuilder:
         same = self.resolve_local(uri)
         if same is not None:
             return same
-        matches = list(Resource.objects.filter(local_id=uri).exclude(project=self.project)
-                       .filter(Q(project__in=self.connected) | Q(project__visibility=Project.Visibility.PUBLIC))
-                       .select_related("project")[:self.MAX_MATCHES])
-        connected = [r for r in matches if r.project_id in self.connected]
+        others = Resource.objects.filter(local_id=uri).exclude(project=self.project)
+        # One query per step, at most two rows each: "single match" needs no more, and public copies never crowd out a connected one.
+        connected = list(others.filter(project__in=self.connected)[:2]) if self.connected else []
         if connected:
             return connected[0] if len(connected) == 1 else None
-        public = [r for r in matches if r.project.visibility == Project.Visibility.PUBLIC]
+        public = list(others.filter(project__visibility=Project.Visibility.PUBLIC)[:2])
         return public[0] if len(public) == 1 else None
 
     def _defining(self, uri: str) -> Resource | None:

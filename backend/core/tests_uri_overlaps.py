@@ -152,6 +152,19 @@ class TestResolution:
                                                       bindings=[{"source": source, "scheme": SCHEME}])], slug="bound")
         assert resolve(bound, users["owner"], CONCEPT).project == second
 
+    def test_many_public_copies_do_not_hide_the_connected_one(self, world, ontology):  # noqa: F811
+        """Review 2026-11-12: public copies created first must not crowd the connected match out of a capped query."""
+        users, _ = world
+        for n in range(25):
+            copy = Project.objects.create(slug=f"squat-{n}", kind=Project.Kind.VOCABULARY, title={"en": "s"},
+                                          visibility=Project.Visibility.PUBLIC)
+            copy.resources.create(type="skos:Concept", local_id=CONCEPT, data={})
+        bound_copy = vocabulary(users["owner"], "bound-copy")
+        source = VocabularySource.objects.get(project=bound_copy).pk
+        doc = documentation(users, ontology, [field([step(EX + "type")], "concept", "picker", "Type",
+                                                    bindings=[{"source": source, "scheme": SCHEME}])])
+        assert resolve(doc, users["owner"], CONCEPT).project == bound_copy
+
     def test_binding_to_an_unreadable_source_does_not_connect(self, world, ontology):  # noqa: F811
         users, _ = world
         public = vocabulary(users["owner"], "public-copy")

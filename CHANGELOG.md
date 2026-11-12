@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Batch review WP-075, WP-072, WP-074, WP-096 (2026-11-12)
+- Links to a web address that several projects use find the copy a project is connected to even when many public copies exist.
+
 ### WP-096: A conserFAIRy web address is defined by one project only (2026-11-12)
 - Importing a file that carries conserFAIRy web addresses as a fixed or continued project is refused: a newer edition of a
   conserFAIRy project is a new published version of it, not a second project. The message names no project.
