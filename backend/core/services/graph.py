@@ -89,6 +89,13 @@ class GraphService:
         links = links.filter(target=resource) if resource is not None else links.filter(target_uri=uri)
         return Resource.objects.filter(pk__in=links.values("source_id")).exclude(pk=getattr(resource, "pk", None))
 
+    @staticmethod
+    def detach_foreign_links(project: Project, resource: Resource | None = None) -> int:
+        """Links from other projects to `resource` (or to any resource of `project`) lose their target and keep `target_uri`:
+        they become unresolved `{uri}` links, the data of the linking resources is unchanged (WP-072 D9)."""
+        links = ResourceLink.objects.filter(target=resource) if resource is not None else ResourceLink.objects.filter(target__project=project)
+        return links.exclude(source__project=project).update(target=None)
+
     def project_tree(self, project: Project, type_iri: str, label_field: str = "prefLabel") -> list[dict]:
         """All nodes of one type in a single query: local_id, label map, parent local_id (None for roots and for parents
         outside the project), status. A node with several parents in the project (multi-valued `subClassOf`) has one row per parent."""

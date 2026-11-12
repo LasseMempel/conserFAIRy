@@ -13,17 +13,19 @@ from core.schemas.projects import (
     ProjectDetailOut,
     ProjectOut,
     ProjectUpdate,
+    ProjectWriteOut,
     RoleIn,
 )
 from core.services.identifiers import UriBuilder
 from core.services.projects import MembershipService, ProjectService
+from core.services.uri_overlaps import UriOverlapService
 
 # Unsafe methods require a session and a valid CSRF token; reads are open (permissions decide).
 session = SessionAuth()
 router = Router(tags=["projects"])
 
 
-COMPUTED = {"role", "member", "effective_namespace", "effective_uri", "pinned_profile"}
+COMPUTED = {"role", "member", "effective_namespace", "effective_uri", "pinned_profile", "warnings"}
 
 
 def project_out(project: Project, role: str | None, schema: type[ProjectOut] = ProjectOut, member: bool = False) -> dict:
@@ -44,10 +46,11 @@ def list_projects(request: HttpRequest, kind: Kind | None = None):
     return [project_out(p.project, p.role, member=p.member) for p in perms]
 
 
-@router.post("", response={201: ProjectOut}, auth=session)
+@router.post("", response={201: ProjectWriteOut}, auth=session)
 def create_project(request: HttpRequest, payload: ProjectCreate):
     project = ProjectService(request.user).create(payload.model_dump())
-    return Status(201, project_out(project, "owner", member=True))
+    warnings = UriOverlapService(request.user).for_project(project)
+    return Status(201, {**project_out(project, "owner", ProjectWriteOut, member=True), "warnings": warnings})
 
 
 @router.get("/{slug}", response=ProjectDetailOut, auth=None)
@@ -58,12 +61,14 @@ def get_project(request: HttpRequest, slug: str):
     return {**project_out(project, perms.role, ProjectDetailOut, member=perms.member), "pinned_profile": profile}
 
 
-@router.patch("/{slug}", response=ProjectOut, auth=session)
+@router.patch("/{slug}", response=ProjectWriteOut, auth=session)
 def update_project(request: HttpRequest, slug: str, payload: ProjectUpdate):
     service = ProjectService(request.user)
-    project = service.update(slug, payload.model_dump(exclude_unset=True, exclude_none=True))
+    changes = payload.model_dump(exclude_unset=True, exclude_none=True)
+    project = service.update(slug, changes)
     perms = service.permissions(project)
-    return project_out(project, perms.role, member=perms.member)
+    warnings = UriOverlapService(request.user).for_project(project) if {"namespace", "uri"} & changes.keys() else []
+    return {**project_out(project, perms.role, ProjectWriteOut, member=perms.member), "warnings": warnings}
 
 
 @router.delete("/{slug}", response={204: None}, auth=session)

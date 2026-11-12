@@ -192,7 +192,14 @@
       "ontology_version": "Ontologie-Version",
       "properties_outside_ontology": "Eigenschaften außerhalb der Ontologie",
       "bindings_without_source": "Bindungen ohne Quelle",
-      "scheme_uri": "Schema-URI"
+      "scheme_uri": "Schema-URI",
+      "warnings": "Warnungen",
+      "code": "Art",
+      "project": "Projekt",
+      "title": "Titel",
+      "uri": "Gleiche URI",
+      "namespace": "Gleicher Namensraum",
+      "elements": "Gemeinsame Element-URIs"
     }
   },
   "project": {
@@ -662,5 +669,14 @@
     "imprint": "Impressum",
     "privacy": "Datenschutz",
     "source": "Quellcode"
+  },
+  "uriOverlap": {
+    "title": "Ein anderes Projekt verwendet bereits diese Webadressen",
+    "hint": "Sie können trotzdem fortfahren. Verweise auf diese Webadressen können zum anderen Projekt führen.",
+    "uri": "gleiche Webadresse",
+    "namespace": "gleiches Adress-Präfix",
+    "elements_one": "{{count}} Eintrag mit gleicher Webadresse",
+    "elements_other": "{{count}} Einträge mit gleicher Webadresse",
+    "open": "Projekt öffnen"
   }
 }

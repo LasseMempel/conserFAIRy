@@ -1,9 +1,13 @@
 """Extract references from resource data into ResourceLink rows (ADR-0015)."""
 from collections.abc import Callable
+from functools import cached_property
+
+from django.db.models import Q
 
 from core.models import Project, Resource, ResourceLink
 from core.schemas.registry import expand, registry
 from core.schemas.skos import BROADER
+from core.services.connections import ProjectConnections
 from core.services.identifiers import is_absolute_uri
 
 Resolver = Callable[[str], Resource | None]
@@ -11,18 +15,35 @@ IS_REPLACED_BY = expand("dcterms:isReplacedBy")
 
 
 class LinkBuilder:
-    """Turns `{"ref"}`/`{"uri"}` values into unsaved ResourceLink rows and reports unknown references."""
+    """Turns `{"ref"}`/`{"uri"}` values into unsaved ResourceLink rows and reports unknown references.
 
-    def __init__(self, project: Project, resolve_local: Resolver):
+    URIs are not unique across projects (WP-072). A `{uri}` resolves to (1) this project, else (2) the single match among the
+    connected projects the writer can read (`ProjectConnections`), else (3) the single match among public projects; anything
+    else stays an unresolved link (`target` empty, `target_uri` kept). A private project never becomes the target otherwise."""
+
+    MAX_MATCHES = 20
+
+    def __init__(self, project: Project, resolve_local: Resolver, user=None):
         self.project = project
         self.resolve_local = resolve_local
+        self.user = user
+
+    @cached_property
+    def connected(self) -> set[int]:
+        return ProjectConnections(self.project, self.user).project_ids()
 
     def resolve_uri(self, uri: str) -> Resource | None:
         same = self.resolve_local(uri)
         if same is not None:
             return same
-        matches = list(Resource.objects.filter(local_id=uri).exclude(project=self.project)[:2])
-        return matches[0] if len(matches) == 1 else None
+        matches = list(Resource.objects.filter(local_id=uri).exclude(project=self.project)
+                       .filter(Q(project__in=self.connected) | Q(project__visibility=Project.Visibility.PUBLIC))
+                       .select_related("project")[:self.MAX_MATCHES])
+        connected = [r for r in matches if r.project_id in self.connected]
+        if connected:
+            return connected[0] if len(connected) == 1 else None
+        public = [r for r in matches if r.project.visibility == Project.Visibility.PUBLIC]
+        return public[0] if len(public) == 1 else None
 
     @staticmethod
     def _values(source: Resource, data: dict):

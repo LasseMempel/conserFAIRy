@@ -377,7 +377,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProjectOut"
+                  "$ref": "#/components/schemas/ProjectWriteOut"
                 }
               }
             }
@@ -454,7 +454,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProjectOut"
+                  "$ref": "#/components/schemas/ProjectWriteOut"
                 }
               }
             }
@@ -2852,6 +2852,194 @@
           "mode"
         ],
         "title": "ProfileImportIn",
+        "type": "object"
+      },
+      "ProjectWriteOut": {
+        "properties": {
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "title": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Title",
+            "type": "object"
+          },
+          "description": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Description",
+            "type": "object"
+          },
+          "visibility": {
+            "title": "Visibility",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "license": {
+            "title": "License",
+            "type": "string"
+          },
+          "namespace": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Stored own/original namespace; null = conserFAIRy namespace",
+            "title": "Namespace"
+          },
+          "uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Stored project URI; null = derived",
+            "title": "Uri"
+          },
+          "effective_namespace": {
+            "title": "Effective Namespace",
+            "type": "string"
+          },
+          "effective_uri": {
+            "title": "Effective Uri",
+            "type": "string"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "owner",
+                  "editor",
+                  "contributor",
+                  "viewer"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "member": {
+            "default": false,
+            "description": "The caller is a member (own projects); site-admin rights and public access do not count",
+            "title": "Member",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "warnings": {
+            "description": "Readable projects that already use the namespace or URI",
+            "items": {
+              "$ref": "#/components/schemas/UriOverlapOut"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "slug",
+          "kind",
+          "origin",
+          "title",
+          "description",
+          "visibility",
+          "status",
+          "languages",
+          "license",
+          "namespace",
+          "uri",
+          "effective_namespace",
+          "effective_uri",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ProjectWriteOut",
+        "type": "object"
+      },
+      "UriOverlapOut": {
+        "description": "Another project the caller can read already uses these URIs (WP-072): a warning, the write went through.",
+        "properties": {
+          "code": {
+            "const": "uri_overlap",
+            "default": "uri_overlap",
+            "title": "Code",
+            "type": "string"
+          },
+          "project": {
+            "description": "Slug of the other project",
+            "title": "Project",
+            "type": "string"
+          },
+          "title": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Title",
+            "type": "object"
+          },
+          "uri": {
+            "description": "Same project URI",
+            "title": "Uri",
+            "type": "boolean"
+          },
+          "namespace": {
+            "description": "Same namespace: minted URIs can collide",
+            "title": "Namespace",
+            "type": "boolean"
+          },
+          "elements": {
+            "description": "Number of element URIs both projects hold",
+            "title": "Elements",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project",
+          "title",
+          "uri",
+          "namespace",
+          "elements"
+        ],
+        "title": "UriOverlapOut",
         "type": "object"
       },
       "ProjectCreate": {

@@ -182,6 +182,7 @@ export type {
   ProjectDetailOut,
   ProjectOut,
   ProjectUpdate,
+  ProjectWriteOut,
   PropertyOut,
   RecordIdentifiersData,
   RecordIdentifiersResponse,
@@ -240,5 +241,6 @@ export type {
   UpdateSchemeData,
   UpdateSchemeResponse,
   UpdateSchemeResponses,
+  UriOverlapOut,
   VocabularyImportIn,
 } from "./types.gen"

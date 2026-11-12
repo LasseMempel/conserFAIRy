@@ -9,6 +9,7 @@ from core.services.errors import Conflict, Invalid, NotFound
 from core.services.projects import ProjectService
 from core.services.records import RecordService
 from core.services.releases import ReleaseService
+from core.services.sources.service import VocabularySourceService
 
 
 def _format(error: dict) -> str:
@@ -65,6 +66,7 @@ class ProfileService:
         if revision is not None and revision != project.revision:
             raise Conflict("This profile was changed by someone else.", extra={"current": self.describe(profile)})
         content = self.validate(fields, groups)
+        VocabularySourceService(self.user).fix_ambiguous(content["fields"])
         profile.fields, profile.groups = content["fields"], content["groups"]
         profile.save(update_fields=["fields", "groups", "updated_at"])
         Project.objects.filter(pk=project.pk).update(revision=F("revision") + 1)

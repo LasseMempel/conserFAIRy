@@ -150,7 +150,7 @@ class TestModes:
         users, _ = world
         project, report = run(users["other"], "frozen")
         assert (project.kind, project.origin, project.uri, project.namespace) == ("ontology", "frozen", "https://example.org/onto", None)
-        assert project.releases.get().version == "0.1" and project.import_report == report
+        assert project.releases.get().version == "0.1" and {**project.import_report, "warnings": []} == report
         assert project.title == {"en": "Test ontology"} and project.languages == ["de", "en"]
         with pytest.raises(Conflict, match="read-only"):
             ResourceService(project).update(EX + "Thing", {})

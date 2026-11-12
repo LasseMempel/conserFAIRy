@@ -82,6 +82,20 @@ describe("ImportFlow", () => {
     expect(body(importOntology, 1).dry_run).toBe(false)
   })
 
+  it("names readable projects that already use the web addresses in plain words; the import stays possible (WP-072)", async () => {
+    const warnings = [{ code: "uri_overlap", project: "thesaurus", title: { en: "Conservation thesaurus" }, uri: true, namespace: false,
+      elements: 1024 }]
+    vi.mocked(importOntology).mockResolvedValue({ data: { project: null, report: { ...REPORT, warnings } } } as never)
+    setup()
+    fireEvent.click(screen.getByRole("button", { name: "Check file" }))
+    const report = await screen.findByRole("region", { name: "Import report" })
+    expect(report).toHaveTextContent("Another project already uses these web addresses")
+    expect(screen.getByRole("link", { name: "Conservation thesaurus" })).toHaveAttribute("href", "/p/thesaurus")
+    expect(report).toHaveTextContent("same web address, 1024 entries with the same web address")
+    expect(screen.getByText("Ready to import: 30 classes and 0 properties").parentElement).not.toHaveTextContent(/URI|[Nn]amespace|https?:/)
+    expect(screen.getByRole("button", { name: "Import" })).toBeEnabled()
+  })
+
   it("fills the detected namespace for continued imports and requires a new check after a change", async () => {
     vi.mocked(importOntology).mockResolvedValue({ data: { project: null, report: REPORT } } as never)
     setup()

@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from "react"
 import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router-dom"
+import type { ProjectWriteOut } from "@/api/app/types.gen"
 import { ChoiceGroup } from "@/components/choice-group"
 import { ProblemAlert } from "@/components/problem-alert"
 import { FormVersionField } from "@/components/projects/form-version-field"
+import { UriOverlapNotice } from "@/components/projects/uri-overlap-notice"
 import { Advanced } from "@/components/technical-details"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
@@ -12,6 +14,7 @@ import { Label } from "@/components/ui/label"
 import { KINDS, useCreateProject, type FormVersion, type Kind } from "@/hooks/use-projects"
 import { needsAlert, toProblem, withoutFields } from "@/lib/api-errors"
 import { isValidSlug, slugFromTitle } from "@/lib/slug"
+import { overlapsOf } from "@/lib/uri-overlaps"
 
 type Lang = "de" | "en"
 type Draft = {
@@ -67,6 +70,7 @@ export function CreateProjectDialog() {
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<Draft>(EMPTY)
   const [advanced, setAdvanced] = useState(false)
+  const [created, setCreated] = useState<Pick<ProjectWriteOut, "slug" | "warnings"> | null>(null)
   const mutation = useCreateProject()
   const problem = mutation.error ? withoutFields(toProblem(mutation.error), FIELDS_AT_INPUTS) : null
   const set = (patch: Partial<Draft>) => setDraft((current) => ({ ...current, ...patch }))
@@ -78,18 +82,26 @@ export function CreateProjectDialog() {
   const hasTitle = Boolean(draft.title.de.trim() || draft.title.en.trim())
   const ready = isValidSlug(draft.slug) && hasTitle
   // Opens by itself when the short name needs attention (no usable title-based name, or an error).
+  const openProject = (slug: string) => {
+    setOpen(false)
+    setDraft(EMPTY)
+    setCreated(null)
+    navigate(`/p/${slug}`)
+  }
+  // Another project already uses the web address prefix (WP-072): the project exists; say so before opening it.
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    if (created) return openProject(created.slug)
     mutation.mutate(toBody(draft), {
-      onSuccess: (project) => {
-        setOpen(false)
-        setDraft(EMPTY)
-        navigate(`/p/${project.slug}`)
-      },
+      onSuccess: (project) => (overlapsOf(project.warnings).length ? setCreated(project) : openProject(project.slug)),
     })
   }
   return (
-    <Dialog open={open} onOpenChange={(next) => { setOpen(next); mutation.reset() }}>
+    <Dialog open={open} onOpenChange={(next) => {
+      if (!next && created) return openProject(created.slug)
+      setOpen(next)
+      mutation.reset()
+    }}>
       <DialogTrigger asChild>
         <Button>{t("projects.create")}</Button>
       </DialogTrigger>
@@ -111,10 +123,13 @@ export function CreateProjectDialog() {
               hint={t("projects.ownNamespaceHint")} onChange={(namespace) => set({ namespace })} />
           </Advanced>
           {problem && needsAlert(problem) && <ProblemAlert problem={problem} />}
+          {created && <UriOverlapNotice warnings={created.warnings} />}
           <DialogFooter>
-            <Button type="submit" disabled={!ready || mutation.isPending}>
-              {draft.kind === "documentation" ? t("create.submitDocumentation") : t("projects.createSubmit")}
-            </Button>
+            {created ? <Button type="submit">{t("uriOverlap.open")}</Button> : (
+              <Button type="submit" disabled={!ready || mutation.isPending}>
+                {draft.kind === "documentation" ? t("create.submitDocumentation") : t("projects.createSubmit")}
+              </Button>
+            )}
           </DialogFooter>
         </form>
       </DialogContent>

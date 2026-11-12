@@ -119,7 +119,7 @@ class TestLinks:
         assert exc.value.errors == ["CCCCCC"]
 
     def test_uri_reference_resolves_to_unique_resource_of_another_project(self, base, db):
-        frozen = Project.objects.create(slug="getty", kind="vocabulary", origin="frozen", title={"en": "g"})
+        frozen = Project.objects.create(slug="getty", kind="vocabulary", origin="frozen", title={"en": "g"}, visibility="public")
         ResourceService(frozen).bulk_create([("skos:Concept", "http://vocab.getty.edu/aat/1", concept("aat"))])
         created = base.create("skos:Concept", "CCCCCC", concept("c", closeMatch=[{"uri": "http://vocab.getty.edu/aat/1"}]))
         assert links_of(created) == {(CLOSE, "http://vocab.getty.edu/aat/1", "http://vocab.getty.edu/aat/1")}

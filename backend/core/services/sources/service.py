@@ -38,11 +38,24 @@ class VocabularySourceService:
             raise NotFound(f"No adapter for {source.kind!r} sources yet.")
         return adapter(source)
 
-    def by_scheme(self, scheme: str) -> VocabularySource | None:
-        """The source a binding without `source` uses (Q33): a usable source whose scheme URI matches, internal ones first."""
+    def matching(self, scheme: str) -> "list[VocabularySource]":
+        """Usable sources whose scheme URI is `scheme`, internal ones first, then oldest. URIs are not unique across projects
+        (WP-072): several copies of one vocabulary can match."""
         uris = UriBuilder()
         candidates = sorted(self.list(), key=lambda s: (s.kind != VocabularySource.Kind.INTERNAL, s.pk))
-        return next((s for s in candidates if (uris.project_uri(s.project) if s.project else s.scheme_uri) == scheme), None)
+        return [s for s in candidates if (uris.project_uri(s.project) if s.project else s.scheme_uri) == scheme]
+
+    def by_scheme(self, scheme: str) -> VocabularySource | None:
+        """The source a binding without `source` uses (Q33): the first of `matching`."""
+        return next(iter(self.matching(scheme)), None)
+
+    def fix_ambiguous(self, fields: "list[dict]") -> None:
+        """WP-072 D6: a binding without `source` whose scheme several usable sources share gets the one `by_scheme` would pick,
+        so the choice is visible in the profile and does not change when another copy appears. Changes `fields` in place."""
+        for binding in (b for f in fields for b in f.get("bindings") or [] if b.get("source") is None):
+            matches = self.matching(binding["scheme"])
+            if len(matches) > 1:
+                binding["source"] = matches[0].pk
 
     @staticmethod
     def describe(source: VocabularySource) -> dict:

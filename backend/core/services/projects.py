@@ -5,6 +5,7 @@ from django.db.models import Q
 from core.models import Membership, Project, Resource
 from core.permissions import ProjectPermissions
 from core.services.errors import Conflict, Forbidden, NotFound
+from core.services.graph import GraphService
 from core.services.sources.service import VocabularySourceService
 from core.services.users import UserDirectory
 
@@ -92,6 +93,7 @@ class ProjectService:
         self.require(perms.can_delete())
         if project.status == Project.Status.RELEASED:
             raise Conflict("A released project cannot be deleted; deprecate its resources instead.")
+        GraphService.detach_foreign_links(project)  # links from other projects never block a delete (WP-072 D9)
         project.delete()
 
 

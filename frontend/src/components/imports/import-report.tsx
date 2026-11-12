@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import { TriangleAlertIcon } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { ExternalLink } from "@/components/values/external-link"
+import { UriOverlapNotice } from "@/components/projects/uri-overlap-notice"
 import { isReportKey, LIST_LIMIT, TOTAL_SUFFIX } from "@/components/imports/report-keys"
 import { licenseName } from "@/lib/licenses"
 import { safeHttpUrl } from "@/lib/urls"
@@ -122,6 +123,7 @@ export function ImportSummary({ report, done = false }: { report: Report; done?:
       {license && (license.found
         ? <p className="text-muted-foreground">{t("importSummary.license")} <ExternalLink href={license.found}>{licenseName(license.found)}</ExternalLink></p>
         : <p className="text-muted-foreground">{t("importSummary.noLicense")}</p>)}
+      <UriOverlapNotice warnings={report.warnings} />
     </div>
   )
 }

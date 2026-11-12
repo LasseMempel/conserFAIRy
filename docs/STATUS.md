@@ -14,6 +14,10 @@ History goes to `CHANGELOG.md`. Update after every work package; replace lines i
 - Resources (`ResourceService`, `LinkBuilder`, `GraphService` = all graph traversal, recursive CTEs): `Resource`/`ResourceLink`; hierarchies
   kept acyclic; URIs computed per resource (`services/identifiers.py`: `NotationGenerator`, `UriBuilder`, `BASE_URI`). Deprecation via
   `replaced_by`. Concept scheme = `ConceptScheme` (`services/schemes.py`), never a `Resource`.
+- Same URIs in several projects (WP-072): `UriOverlapService` warns (readable projects only; import report `warnings`, never stored in
+  `import_report`; `ProjectWriteOut.warnings` on create/update). `LinkBuilder.resolve_uri`: same project → connected projects the writer
+  can read (`ProjectConnections`) → single public match. Deletes detach links from other projects (`target` empty, `target_uri` kept);
+  only same-project referrers block. Seeds also skip a file whose project URI an ownerless project already holds.
 - Releases (`ReleaseService`): immutable snapshots; a release freezes slug and published resources; `frozen` projects refuse writes.
 - Imports (`services/importers/`): `RdfReader` (safe parsing, size limit, no network), `SkosMapper`, `OwlMapper`, `ShaclProfileMapper`;
   `ProjectImportService` subclasses with dry run; strict per Q27. `POST /api/projects/import/{vocabulary,ontology,profile}`.
@@ -25,7 +29,8 @@ History goes to `CHANGELOG.md`. Update after every work package; replace lines i
   writes to documentation projects (404). No `ResourceLink` rows for records yet (WP-042).
   Exports (`exporters/records.py`, `RecordExportService`): Turtle/JSON-LD, pyshacl report against the pinned shapes.
 - Vocabulary sources (`services/sources/`): `VocabularySource` (an `internal` row per vocabulary project), `InternalAdapter`,
-  `BindingChecker`; `/api/sources/…`. Remote adapters not built yet.
+  `BindingChecker`; `/api/sources/…`; a profile save stores `source` on bindings whose scheme several usable sources share. Remote adapters
+  not built yet.
 - Seeds and demo: `manage.py seed_vocabulary|seed_ontology|seed_profile|seed_demo` (`core/management/seed.py`), `make demo`, `docs/demo.md`.
 - Raw SQL only in `GraphService` and pg_trgm search helpers. Unused dependency: `pyoxigraph`.
 

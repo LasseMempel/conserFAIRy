@@ -1,6 +1,6 @@
 # WP-072: Same URIs in several projects: warn on import, resolve links safely
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-014, WP-015, WP-016, WP-027   ·   Size: M (one commit series)
 

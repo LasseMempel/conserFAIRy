@@ -190,7 +190,7 @@ class TestModes:
         users, _ = world
         project, report = self.run(users["other"], "frozen")
         assert (project.origin, project.status, project.namespace, project.uri) == ("frozen", "released", None, EX + "scheme")
-        assert project.import_report == report and project.releases.get().version == "1"
+        assert {**project.import_report, "warnings": []} == report and project.releases.get().version == "1"
         assert project.provenance[0]["source_uri"] == EX + "scheme" and project.memberships.get().role == "owner"
         with pytest.raises(Conflict, match="read-only"):
             ResourceService(project).create("skos:Concept", None, {"prefLabel": {"de": "neu"}})
@@ -199,7 +199,7 @@ class TestModes:
         users, _ = world
         project, report = self.run(users["other"], "frozen")
         client = client_for("other", users)
-        assert client.get(f"/api/projects/{project.slug}").json()["import_report"] == report
+        assert client.get(f"/api/projects/{project.slug}").json()["import_report"] == {k: v for k, v in report.items() if k != "warnings"}
         listed = next(p for p in client.get("/api/projects").json() if p["slug"] == project.slug)
         assert "import_report" not in listed
 

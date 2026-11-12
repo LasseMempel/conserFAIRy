@@ -205,6 +205,138 @@ export type ProfileImportIn = {
 }
 
 /**
+ * ProjectWriteOut
+ */
+export type ProjectWriteOut = {
+  /**
+   * Slug
+   */
+  slug: string
+  /**
+   * Kind
+   */
+  kind: string
+  /**
+   * Origin
+   */
+  origin: string
+  /**
+   * Title
+   */
+  title: {
+    [key: string]: string
+  }
+  /**
+   * Description
+   */
+  description: {
+    [key: string]: string
+  }
+  /**
+   * Visibility
+   */
+  visibility: string
+  /**
+   * Status
+   */
+  status: string
+  /**
+   * Languages
+   */
+  languages: Array<string>
+  /**
+   * License
+   */
+  license: string
+  /**
+   * Namespace
+   *
+   * Stored own/original namespace; null = conserFAIRy namespace
+   */
+  namespace: string | null
+  /**
+   * Uri
+   *
+   * Stored project URI; null = derived
+   */
+  uri: string | null
+  /**
+   * Effective Namespace
+   */
+  effective_namespace: string
+  /**
+   * Effective Uri
+   */
+  effective_uri: string
+  /**
+   * Role
+   */
+  role?: "owner" | "editor" | "contributor" | "viewer" | null
+  /**
+   * Member
+   *
+   * The caller is a member (own projects); site-admin rights and public access do not count
+   */
+  member?: boolean
+  /**
+   * Created At
+   */
+  created_at: string
+  /**
+   * Updated At
+   */
+  updated_at: string
+  /**
+   * Warnings
+   *
+   * Readable projects that already use the namespace or URI
+   */
+  warnings?: Array<UriOverlapOut>
+}
+
+/**
+ * UriOverlapOut
+ *
+ * Another project the caller can read already uses these URIs (WP-072): a warning, the write went through.
+ */
+export type UriOverlapOut = {
+  /**
+   * Code
+   */
+  code?: "uri_overlap"
+  /**
+   * Project
+   *
+   * Slug of the other project
+   */
+  project: string
+  /**
+   * Title
+   */
+  title: {
+    [key: string]: string
+  }
+  /**
+   * Uri
+   *
+   * Same project URI
+   */
+  uri: boolean
+  /**
+   * Namespace
+   *
+   * Same namespace: minted URIs can collide
+   */
+  namespace: boolean
+  /**
+   * Elements
+   *
+   * Number of element URIs both projects hold
+   */
+  elements: number
+}
+
+/**
  * ProjectCreate
  */
 export type ProjectCreate = {
@@ -1309,7 +1441,7 @@ export type CreateProjectResponses = {
   /**
    * Created
    */
-  201: ProjectOut
+  201: ProjectWriteOut
 }
 
 export type CreateProjectResponse =
@@ -1374,7 +1506,7 @@ export type UpdateProjectResponses = {
   /**
    * OK
    */
-  200: ProjectOut
+  200: ProjectWriteOut
 }
 
 export type UpdateProjectResponse =

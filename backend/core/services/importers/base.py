@@ -14,6 +14,7 @@ from core.services.projects import ProjectService
 from core.services.releases import ReleaseService
 from core.services.resources import ResourceService
 from core.services.schemes import ConceptSchemeService
+from core.services.uri_overlaps import UriOverlapService
 
 MAX_LANGUAGES = 20
 
@@ -50,6 +51,7 @@ class ProjectImportService:
             raise Conflict(f"Slug {slug!r} is already taken.", field="slug")
         self.prepare(result)
         data = self._project_data(result, slug, mode, self._namespace(result, mode, namespace), visibility)
+        warnings = self._overlaps(result, mode, data["namespace"])
         try:
             with transaction.atomic():
                 project = ProjectService(self.user).create(data)
@@ -60,8 +62,18 @@ class ProjectImportService:
                 if dry_run:
                     raise _DryRun
         except _DryRun:
-            return None, result.report
-        return project, result.report
+            return None, {**result.report, "warnings": warnings}
+        return project, {**result.report, "warnings": warnings}
+
+    def _overlaps(self, result: MappedImport, mode: str, namespace: str | None) -> list[dict]:
+        """Readable projects that already use the file's URIs (WP-072): returned with the report, never stored in
+        `import_report`, which other readers of the new project see (they may not be able to read those projects).
+        Reused ontologies keep element URIs on purpose; their project URI is new (ADR-0020)."""
+        reused = mode == Project.Origin.REUSED
+        overlaps = UriOverlapService(self.user).overlaps(
+            uri=None if reused else result.source_uri, namespace=namespace,
+            element_uris=() if reused else [local_id for _, local_id, _ in result.items])
+        return [{"code": "uri_overlap", **entry} for entry in overlaps]
 
     def _namespace(self, result: MappedImport, mode: str, given: str | None) -> str | None:
         """frozen: none (mints nothing); continued: confirmed or detected original namespace; reused: own or conserFAIRy (None)."""

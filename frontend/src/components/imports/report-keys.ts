@@ -5,7 +5,7 @@ export const REPORT_KEYS = [
   "rdfs_terms", "imports", "iri", "status", "external_terms", "ignored_axioms", "ignored_subjects", "properties_without_domain",
   "properties_without_range", "profile", "root_class", "fields", "sections", "groups", "bindings", "unsupported", "location",
   "notes", "literals_without_language", "mode", "ontology_project", "ontology_version", "properties_outside_ontology",
-  "bindings_without_source", "scheme_uri",
+  "bindings_without_source", "scheme_uri", "warnings", "code", "project", "title", "uri", "namespace", "elements",
 ] as const
 
 export type ReportKey = (typeof REPORT_KEYS)[number]

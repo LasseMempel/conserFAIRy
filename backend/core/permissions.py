@@ -55,7 +55,8 @@ class ProjectPermissions:
 
     @staticmethod
     def visible_projects(user):
-        """Queryset of projects the user may see in lists."""
+        """Queryset of projects the user may see in lists (`None`: anonymous, e.g. seed commands)."""
+        user = user or AnonymousUser()
         if user.is_authenticated and user.is_superuser:
             return Project.objects.all()
         public = Project.objects.filter(visibility=Project.Visibility.PUBLIC)

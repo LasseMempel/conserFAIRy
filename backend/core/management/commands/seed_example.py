@@ -27,6 +27,9 @@ class Command(BaseCommand):
         if Project.objects.filter(slug=meta["slug"]).exists():
             self.stdout.write(f"Project {meta['slug']!r} exists; nothing to do.")
             return
+        if not Project.objects.filter(slug=meta["form"]["project"]).exists():  # the seed was loaded under another short name
+            self.stdout.write(f"Form {meta['form']['project']!r} is not loaded under this name; nothing to do.")
+            return
         try:
             with transaction.atomic():
                 project = ProjectService(None).create({

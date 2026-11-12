@@ -55,6 +55,19 @@ describe("CreateProjectDialog", () => {
     expect(submit).toBeEnabled()
   })
 
+  it("says when another project already uses the web address prefix, then opens the new project (WP-072)", async () => {
+    const warnings = [{ code: "uri_overlap", project: "taken", title: { en: "Taken project" }, uri: false, namespace: true, elements: 0 }]
+    vi.mocked(createProject).mockResolvedValue({ data: { ...projectFixture({ slug: "my-voc" }), warnings } } as never)
+    open()
+    fill("V", "my-voc")
+    fireEvent.click(screen.getByRole("button", { name: "Create and start documenting" }))
+    const dialog = await screen.findByRole("dialog")
+    await waitFor(() => expect(dialog).toHaveTextContent("Another project already uses these web addresses"))
+    expect(dialog).toHaveTextContent("Taken project: same web address prefix")
+    fireEvent.click(screen.getByRole("button", { name: "Open project" }))
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  })
+
   it("sends the chosen kind and title", async () => {
     vi.mocked(createProject).mockResolvedValue({ data: projectFixture({ slug: "my-voc", kind: "vocabulary" }) } as never)
     open()

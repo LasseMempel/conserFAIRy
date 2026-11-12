@@ -124,6 +124,9 @@ A release freezes a project (all active and deprecated resources) as JSON with a
 - `frozen` and `continued` imports keep URIs (`local_id` = full URI) and notations (any value); new elements of a `continued` project are minted.
 - `reused` vocabularies mint new notations and add the original as `skos:exactMatch`; `reused` ontologies keep element URIs and get a new ontology URI (ADR-0002, ADR-0009, ADR-0020).
 - Every resource has an app route (notation or URL-encoded `local_id`); only the conserFAIRy namespace is served by the resolver.
+- URIs are not unique across projects (anyone can import a file with someone else's URIs; overlaps only warn, WP-072). A `{uri}` link
+  resolves to the same project, else the single match among connected projects the writer can read (ontology `imports`, vocabularies
+  bound in the profile or the pinned profile release), else the single match among public projects; otherwise `target` stays empty.
 
 ## § Graph queries (ADR-0015)
 Hierarchy, cycle checks, ancestors, children and where-used are answered by `GraphService` over `ResourceLink` (recursive CTE for single nodes,

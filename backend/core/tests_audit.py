@@ -187,7 +187,6 @@ def linked_by_a_stranger(world):
     return users, project, linking
 
 
-@audit(8)
 def test_project_delete_survives_links_from_other_projects(linked_by_a_stranger):
     """`ResourceLink.target` is RESTRICT and `LinkBuilder.resolve_uri` links across projects: `DELETE /projects/{slug}` raises
     RestrictedError (HTTP 500), so any user can make someone else's unreleased project undeletable."""
@@ -195,7 +194,6 @@ def test_project_delete_survives_links_from_other_projects(linked_by_a_stranger)
     assert client_for("owner", users).delete("/api/projects/reused-onto").status_code in (204, 409)
 
 
-@audit(8)
 def test_resource_delete_does_not_name_resources_of_hidden_projects(linked_by_a_stranger):
     """The 409 of a blocked delete lists the local ids of the referrers, here one of a private project the owner cannot see."""
     users, project, linking = linked_by_a_stranger

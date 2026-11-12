@@ -3,13 +3,14 @@ from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
 
-from core.models import Project
+from core.models import Membership, Project
 from core.services.errors import ServiceError
 from core.services.importers.base import ProjectImportService
+from core.services.importers.rdf import RdfReader
 
 
 class SeedCommand(BaseCommand):
-    """Subclasses set `service`, `modes` and `summary`. Idempotent: an existing slug is left alone."""
+    """Subclasses set `service`, `modes` and `summary`. Idempotent: an existing slug or seed of the same file is left alone."""
 
     service: type[ProjectImportService]
     modes: tuple[str, ...]
@@ -24,13 +25,29 @@ class SeedCommand(BaseCommand):
         parser.add_argument("--namespace", default=None)
         parser.add_argument("--visibility", choices=["public", "private"], default="public")  # seeds are public (Q18)
 
+    def seeded_as(self, content: bytes, filename: str, mode: str) -> Project | None:
+        """A seed (project without owner) that already holds the file's project URI (WP-072 D7). Projects with an owner never
+        stop a seed: anyone can import a file with someone else's URI."""
+        uri = self.service().map(RdfReader().read(content, filename), mode).source_uri
+        if not uri:
+            return None
+        return Project.objects.filter(uri=uri).exclude(memberships__role=Membership.Role.OWNER).order_by("pk").first()
+
     def handle(self, file: str, slug: str, mode: str, namespace: str | None, visibility: str, **options):
+        path = Path(file)
+        try:
+            content = path.read_bytes()
+            existing = self.seeded_as(content, path.name, mode)
+        except ServiceError as exc:
+            raise CommandError("\n".join([exc.message, *exc.errors])) from None
+        if existing is not None:
+            self.stdout.write(f"{path.name} is already seeded as {existing.slug!r}; nothing to do.")
+            return
         if Project.objects.filter(slug=slug).exists():
             self.stdout.write(f"Project {slug!r} exists; nothing to do.")
             return
-        path = Path(file)
         try:
-            _, report = self.service().run(path.read_bytes(), path.name, slug, mode, namespace, visibility)
+            _, report = self.service().run(content, path.name, slug, mode, namespace, visibility)
         except ServiceError as exc:
             raise CommandError("\n".join([exc.message, *exc.errors])) from None
         self.stdout.write(f"Imported {self.summary(report)} into {slug!r} ({mode}, version {report['version']}).")

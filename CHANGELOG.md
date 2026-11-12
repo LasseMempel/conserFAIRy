@@ -5,6 +5,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-072: Same web addresses in several projects (2026-11-12)
+- Importing a file or setting an own web address prefix now says when another project you can see already uses the same web
+  addresses (with a link to it). It is only a note: the import or save goes through. Projects you cannot see are never mentioned.
+- Links to a web address that several projects hold now point to a predictable place: the own project, then projects it is
+  connected to (imported data models, vocabularies of the form), then a single public project. Private projects of others are never
+  linked to; before, a private copy could break links of public projects.
+- A project or entry that other projects link to can be deleted again: their links stay as plain web addresses. The message for a
+  blocked delete names entries of the same project only.
+- The form designer keeps the vocabulary you picked when copies of it exist. Seeds and `make demo` load nothing new when the same
+  files are already seeded under other short names.
+
 ### WP-075: Record writes and pin under one lock (2026-11-12)
 - Saving or deleting a record and re-pinning a form now run one after another: a record saved while the form changes is checked
   against the new form (before, it could be stored against the old one and then block every later re-pin).

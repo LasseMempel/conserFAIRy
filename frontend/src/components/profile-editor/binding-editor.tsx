@@ -6,7 +6,7 @@ import { getConceptOptions } from "@/api/app/@tanstack/react-query.gen"
 import type { SourceOut } from "@/api/app/types.gen"
 import { useDesigner } from "@/components/profile-editor/designer-context"
 import { VocabularyPicker } from "@/components/vocabulary-picker/vocabulary-picker"
-import { isFreeText, type Binding } from "@/components/vocabulary-picker/types"
+import { isFreeText, sameIri, type Binding } from "@/components/vocabulary-picker/types"
 import { resolveBindings } from "@/components/vocabulary-picker/use-binding-sources"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -21,7 +21,10 @@ function TermName({ source, uri }: { source: SourceOut | null; uri: string }) {
   return <span title={uri}>{pickLang(concept.data?.labels, i18n.language)?.text ?? t("designer.unnamed")}</span>
 }
 
-/** "Terms from [vocabulary] starting at [terms]" for one binding (ADR-0008); the scheme is stored, not the local source id. */
+/**
+ * "Terms from [vocabulary] starting at [terms]" for one binding (ADR-0008). The scheme is stored; the local source id only when
+ * several vocabularies share the scheme (copies, WP-072 D6), so the picked one stays picked.
+ */
 function BindingRow({ binding, onChange, onRemove, disabled }: {
   binding: Binding; onChange: (next: Binding) => void; onRemove: () => void; disabled: boolean
 }) {
@@ -39,7 +42,9 @@ function BindingRow({ binding, onChange, onRemove, disabled }: {
           <Select value={source ? String(source.id) : ""} disabled={disabled}
             onValueChange={(next) => {
               const picked = usable.find((s) => String(s.id) === next)
-              if (picked?.scheme_uri) onChange({ ...binding, source: null, scheme: picked.scheme_uri, roots: [] })
+              if (!picked?.scheme_uri) return
+              const shared = usable.filter((s) => sameIri(s.scheme_uri, picked.scheme_uri)).length > 1
+              onChange({ ...binding, source: shared ? picked.id : null, scheme: picked.scheme_uri, roots: [] })
             }}>
             <SelectTrigger id={`${id}-source`} className="min-w-0 flex-1"><SelectValue placeholder={t("designer.chooseVocabulary")} /></SelectTrigger>
             <SelectContent>

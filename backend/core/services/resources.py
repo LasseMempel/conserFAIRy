@@ -54,7 +54,7 @@ class ResourceService:
         return resolve
 
     def _write_links(self, resource: Resource, data: dict, batch: dict[str, Resource] | None = None) -> None:
-        links, errors = LinkBuilder(self.project, self._local_resolver(batch)).build(resource, data)
+        links, errors = LinkBuilder(self.project, self._local_resolver(batch), self.user).build(resource, data)
         if errors:
             raise Invalid("Invalid references.", errors)
         hierarchy = registry.hierarchy_property(resource.type)
@@ -149,9 +149,11 @@ class ResourceService:
         resource = self.get(local_id)
         if not self._foreign(local_id) and ReleaseService.contains(self.project, local_id):
             raise Conflict("This resource is part of a release; deprecate it instead.")
-        referrers = list(GraphService.referrers(resource).values_list("local_id", flat=True)[:50])
+        # Only referrers of this project block and are named: other projects' links are detached (WP-072 D9, D10).
+        referrers = list(GraphService.referrers(resource).filter(project=self.project).values_list("local_id", flat=True)[:50])
         if referrers:
             raise Conflict("Other resources still reference this one; deprecate it instead.", referrers)
+        GraphService.detach_foreign_links(self.project, resource)
         resource.delete()
         self._bump_revision()
 
@@ -195,7 +197,7 @@ class ResourceService:
             batch_size=2000,
         )
         batch = {r.local_id: r for r in resources}
-        builder = LinkBuilder(self.project, self._local_resolver(batch))
+        builder = LinkBuilder(self.project, self._local_resolver(batch), self.user)
         links = []
         for resource in resources:
             built, link_errors = builder.build(resource, resource.data)

@@ -93,6 +93,21 @@ class ProjectOut(Schema):
     updated_at: datetime
 
 
+class UriOverlapOut(Schema):
+    """Another project the caller can read already uses these URIs (WP-072): a warning, the write went through."""
+
+    code: Literal["uri_overlap"] = "uri_overlap"
+    project: str = Field(description="Slug of the other project")
+    title: dict[str, str]
+    uri: bool = Field(description="Same project URI")
+    namespace: bool = Field(description="Same namespace: minted URIs can collide")
+    elements: int = Field(description="Number of element URIs both projects hold")
+
+
+class ProjectWriteOut(ProjectOut):
+    warnings: list[UriOverlapOut] = Field(default_factory=list, description="Readable projects that already use the namespace or URI")
+
+
 class PinnedRef(Schema):
     project: str
     version: str
