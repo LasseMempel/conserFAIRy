@@ -1,6 +1,6 @@
 # WP-105: The app under a path prefix (`/conserfairy`)
 
-Status: review
+Status: done
 
 Tier: strong + review (auth callbacks, cookies, settings)   ·   Depends on: WP-002, WP-004   ·   Size: M
 
@@ -50,3 +50,18 @@ through the prefix redirect, allauth callback URLs match the ORCID registration 
 
 ## Human steps
 Register the sandbox redirect URI with the prefix to test step 4 of the acceptance criteria.
+
+## Review
+2026-11-12 · Claude Opus 5.5 (batch H) · `make test` green.
+- Checked in the web image built with `URL_PREFIX=/conserfairy`: `/` and `/index.html` → 404, `/conserfairy` → 301 to the fixed path
+  `/conserfairy/` (`absolute_redirect off`, no open redirect), deep links → 200, `/conserfairyx` → 404.
+- CSRF: cookie `conserfairy_csrftoken` and `getCsrfToken()` agree, header unchanged (`X-CSRFToken`); another app's `csrftoken` is
+  ignored (test). Cookie paths are `${URL_PREFIX}/`.
+- The ORCID callback `reverse()` and the provider redirect's `redirect_uri` carry the prefix (tests). WhiteNoise strips
+  `FORCE_SCRIPT_NAME` from `STATIC_URL` itself, so admin styles are served under the prefix.
+- Note (no change): with the `rewrite`, nginx forwards the normalised URI instead of the raw one (`%2F` decoded, slashes merged).
+  This does not matter today because URI-shaped ids travel in query parameters (`/resources/item?…`). New path parameters must not
+  carry URIs.
+- Note (no change): `Host $http_host` passes the client's host and port; Django's `ALLOWED_HOSTS` remains the check.
+
+Verdict: **pass**.

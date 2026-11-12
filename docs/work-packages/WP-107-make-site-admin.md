@@ -1,6 +1,6 @@
 # WP-107: Make a site admin by ORCID iD
 
-Status: review
+Status: done
 
 Tier: strong + review (roles)   ·   Depends on: WP-005   ·   Size: S
 
@@ -32,3 +32,12 @@ No way to promote by anything other than an exact, valid ORCID iD; revoke cannot
 
 ## Human steps
 None.
+
+## Review
+2026-11-12 · Claude Opus 5.5 (batch H) · `make test` green.
+- Only `re.fullmatch(ORCID_REGEX, …)` + exact `orcid=` lookup selects an account; malformed iDs (incl. trailing space, lowercase x) are
+  refused before any query. Revoke locks all superuser rows and counts only other *active* superusers, so the instance cannot be
+  locked out; the `createsuperuser` fallback counts.
+- Note (no change): promoting a deactivated account succeeds without a hint, although that person cannot sign in.
+
+Verdict: **pass**.

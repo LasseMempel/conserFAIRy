@@ -1,6 +1,6 @@
 # WP-081: Deployment hardening
 
-Status: review
+Status: done
 
 Tier: strong + review (settings security, headers, admin)   ·   Depends on: WP-002   ·   Size: S
 
@@ -48,3 +48,14 @@ widened key check.
 
 ## Human steps
 None.
+
+## Review
+2026-11-12 · Claude Opus 5.5 (batch H: WP-081, 105, 106, 107; diff `reviewed..9c738b3`) · `make test` green.
+- CSP checked in the built web image (`curl -I` on `/conserfairy/`, `/conserfairy/assets/*.js`): header present in every location,
+  `script-src` only adds `'unsafe-eval'` (Q83, removed by WP-109), no `'unsafe-inline'` for scripts. No `data:` images or fonts in the
+  build. The Django admin templates contain no inline scripts or `on*=` handlers, so the admin works under `script-src 'self'`.
+- `settings.py`: the production block is unchanged; the key check is only widened (`IS_PRODUCTION or not DEBUG`). Tests cover
+  refusal outside `DEBUG`, acceptance in `DEBUG` and the spec route (200/404).
+- Not checked by the reviewer: ORCID sandbox login in the browser (needs the registered redirect URI, human step).
+
+Verdict: **pass**.

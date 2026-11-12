@@ -1,6 +1,6 @@
 # WP-106: Release images and the production stack
 
-Status: review
+Status: done
 
 Tier: strong + review (CI credentials, production config)   ·   Depends on: WP-081, WP-105   ·   Size: M
 
@@ -61,3 +61,18 @@ push, port binding, `.env.production.example` contains no real secrets.
 ## Human steps
 After the first release, set both ghcr packages to public; push the tag `v0.1.0` (upstream, AGENTS.md); register
 the production ORCID client at orcid.org; send the admin `docker-compose.prod.yml`, `.env.production.example` and the install section.
+
+## Review
+2026-11-12 · Claude Opus 5.5 (batch H) · `make test` green.
+- Backend image built locally from the repo root: no `.env*` or SQLite files, no secret in `env` or `docker history`; `/fixtures`
+  holds `seeds` and `examples` only (`Dockerfile.dockerignore`).
+- `release.yml`: workflow `contents: read`; `packages: write` only in the `images` job, which pushes only on a `v*` tag; the tests
+  (`ci.yml` via `workflow_call`) gate it; build args carry no secrets. Actions are pinned by major version tag (as in `ci.yml`), not by
+  commit SHA; acceptable for now.
+- `docker-compose.prod.yml`: images only, `web` on `127.0.0.1:8080`, db unpublished, log rotation (Q84 open, size-based).
+  `.env.production.example` has empty secrets only.
+- Note (no change): `test_seed_demo_without_fixtures_in_the_fixtures_dir_fails` accepts `CommandError` or `FileNotFoundError`, so it
+  only shows that the command fails, not that the message is clear.
+- Not checked by the reviewer: the `workflow_dispatch` run on GitHub (needs a push, human).
+
+Verdict: **pass**.
