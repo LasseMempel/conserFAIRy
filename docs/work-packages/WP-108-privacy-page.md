@@ -1,0 +1,51 @@
+# WP-108: Privacy page and data minimisation
+
+Status: draft
+
+Tier: strong + review (login adapter, rendering of legal text)   ·   Depends on: WP-005, WP-073   ·   Size: M
+
+## Goal
+The app has its own privacy page (de + en) at `/privacy`, reachable without signing in, linked from the footer and the login page.
+The ORCID login keeps only the iD, the name and the optional email; the rest of the public ORCID record is no longer stored. Q6.
+
+## Read first
+`docs/archive/decided-questions.md § Q6`, `docs/adr/0018-*.md`, `docs/adr/0023-*.md`, `backend/users/adapters.py`,
+`frontend/src/themes/index.ts` (credits), `frontend/src/components/app-footer.tsx`, `frontend/src/App.tsx`, the login page component.
+
+## Tasks
+1. `users/adapters.py`: after `_sync`, reduce `sociallogin.account.extra_data` to `orcid-identifier` and `person.name` (allauth fetches
+   the whole public record, `/v3.0/<iD>/record`; `get_profile_url` needs `orcid-identifier`). Data migration in `users` trims existing
+   `SocialAccount.extra_data` rows the same way.
+2. Privacy text per theme, as structured data, not HTML: `frontend/src/themes/<theme>/privacy.{de,en}.json` (sections of heading, plain
+   paragraphs, lists and links as `{label, href}`), plus `approvedOn` (date or `null`). Content for `nfdi4objects` from the fact list in
+   § Q6: controller (LEIZA, contact of the data protection officer), account data, ORCID sign-in (ORCID Inc., USA; scope
+   `/authenticate`), visibility of names in member lists, authorship of created content (anonymous after deletion), cookies (session and
+   CSRF only, necessary), browser storage (theme, view preferences, unsaved drafts; never sent), no third parties in the browser,
+   server-side requests to vocabulary sources, server logs and their retention (14 days, WP-106), personal data typed into records, how
+   to request access or deletion (site admins), rights under GDPR. Legal basis and DPO contact as placeholders for the DPO.
+3. `src/pages/PrivacyPage.tsx` at `/privacy` (public, no login), rendered by a component that only maps the JSON to elements (no
+   `dangerouslySetInnerHTML`); while `approvedOn` is `null` the page shows "Draft — not yet approved". Themes without a privacy text keep
+   the external `credits.privacy` link (neutral theme: none).
+4. Footer: the privacy link goes to `/privacy` when the theme has a text; the imprint stays the LEIZA link (P1). Login page: one line
+   "Sign-in with ORCID — privacy notice" with the link (P6). UI strings through i18n.
+5. `docs/install.md`: where the privacy text lives and that a new instance needs its own approved text.
+
+## Acceptance criteria
+- After an ORCID login the stored `extra_data` holds only `orcid-identifier` and `person.name`; the display name still syncs.
+- `/privacy` loads signed out in de and en; footer and login page link to it; the draft note shows until `approvedOn` is set.
+- Neutral theme: no `/privacy` link unless `credits.privacy` is set.
+
+## Tests required
+Adapter test (extra_data trimmed, name synced), migration test on an existing row; page renders both languages, links are plain anchors,
+draft note on/off; footer and login link per theme; no-technical-text test for the page (ADR-0023).
+
+## Out of scope
+Self-service account deletion (later), cookie banner (none needed if the DPO confirms), the imprint (LEIZA's).
+
+## Review focus
+No HTML injection path from the JSON; `extra_data` trimming cannot break login or the ORCID iD check; migration is reversible or
+harmless.
+
+## Human steps
+Send the drafted text to the LEIZA data protection officer; fill in legal basis and contact; set `approvedOn` once approved — before the
+production launch.

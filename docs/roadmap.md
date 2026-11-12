@@ -51,13 +51,14 @@ Batch A is WP-072, 074, 075 (above). Suggested batches: B = 076–079, C = 080�
 | 094 | Adding fields in the form designer from the data model's classes and properties; until then an explaining line (audit 03 § W-1; Q55; split before approval) | strong+review | 022 |
 
 ## Production deployment (Q3, 2026-11-12)
-The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images from ghcr.io. Batch H = 081 (row above), 105, 106, 107; ready, but implemented only after audit batches B–D (order in § URIs, versions and organisations).
+The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images from ghcr.io. Batch H = 081 (row above), 105, 106, 107, 108; ready, but implemented only after audit batches B–D (order in § URIs, versions and organisations).
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
 | 105 | The app under a path prefix (`URL_PREFIX=/conserfairy`): SPA, API, allauth/ORCID callback, admin, static, cookie paths and names | strong+review | 002, 004 |
 | 106 | Release images built by GitHub Actions on version tags (ghcr.io), `docker-compose.prod.yml`, `.env.production.example`, seeds in the image, logos committed, production install docs | strong+review | 081, 105 |
 | 107 | `make_site_admin <orcid>` management command (promote, revoke, never the last superuser) | strong+review | 005 |
+| 108 | Privacy page in the app (de + en, approved by the LEIZA data protection officer), login-page note, ORCID login stores only iD and name (Q6) | strong+review | 005, 073 |
 
 ## Post-MVP · Phase 3 — Native vocabularies (to ~May 2027)
 | WP | Title | Tier | Depends |

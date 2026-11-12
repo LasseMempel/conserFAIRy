@@ -26,7 +26,8 @@ and NFDI4Objects logos, prefix `/conserfairy`); generic images come later. Q3.
    `.dockerignore` keeps everything else out) and `fixtures/examples/`; `seed_demo` loads all of it, including the invented
    example project (internal demos first, real users later; Q3).
 4. `docker-compose.prod.yml`: `image:` with `${CONSERFAIRY_VERSION}` instead of `build:`; `web` published on `127.0.0.1:8080` only
-   (closes WP-002 review note 3); no fixtures mount; db without published port; `restart: unless-stopped`.
+   (closes WP-002 review note 3); no fixtures mount; db without published port; `restart: unless-stopped`; Docker log rotation for every service
+   (`json-file`, about 14 days, Q6 P5).
 5. `.env.production.example`: every production value for `tools.leiza.de` (`ENVIRONMENT=production`, `DEBUG=False`, `ALLOWED_HOSTS`,
    `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS`, `FRONTEND_BASE_URL=https://tools.leiza.de/conserfairy`, `URL_PREFIX=/conserfairy`,
    `BASE_URI=https://www.w3id.org/conserfairy/`, `ORCID_BASE_DOMAIN=orcid.org`, `CONSERFAIRY_VERSION`), secrets as empty placeholders

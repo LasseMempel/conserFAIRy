@@ -6,7 +6,6 @@ When a question is decided, move its row to `docs/archive/decided-questions.md` 
 | ID | Question | Status | Needed for |
 |---|---|---|---|
 | Q5 | Public contributions: rate limiting/abuse handling for logged-in contributors on public projects. | open | WP-050 |
-| Q6 | Legal pages: imprint and privacy notice (ORCID login, stored email). | open | before public launch |
 | Q10 | Getty SPARQL adapter: latency, rate limits, mapping of Getty's SKOS-XL/GVP model to `ConceptRef`, lazy tree loading, branch search. | spike | WP-061 |
 | Q13 | Who may register vocabulary sources? MVP: admins only. Revisit if project owners need their own SPARQL/JSKOS endpoints. | open | WP-060 |
 | Q14 | Which licenses count as open (definitions may be copied, no publish confirmation needed)? Can adapters read license info reliably (Getty ODC-By, DANTE per vocabulary)? Attribution text format in exports (ADR-0009). | open | WP-062 |
