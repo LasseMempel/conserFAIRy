@@ -134,7 +134,6 @@ def test_free_text_in_an_optional_concept_field_only_warns(world, ontology):  # 
 
 
 # --- task 1: releases × pinning × records ---------------------------------------------------------------------------
-@audit(5)
 def test_record_write_racing_a_re_pin_is_checked_against_the_new_release(world, ontology):  # noqa: F811
     """`RecordService` validates against the pin its `Project` instance was loaded with and takes no lock; `pin` does not lock
     either. A write that overlaps a re-pin stores a record that does not fit the pinned structure and blocks every later re-pin."""
@@ -149,7 +148,6 @@ def test_record_write_racing_a_re_pin_is_checked_against_the_new_release(world, 
         in_flight.create({"name": "x"})
 
 
-@audit(6)
 def test_re_pin_to_another_root_class_updates_the_record_type(world, ontology):  # noqa: F811
     """`Resource.type` keeps the old root class: the list filter by class misses the record, the export types it with the new one."""
     users, _ = world
@@ -164,7 +162,6 @@ def test_re_pin_to_another_root_class_updates_the_record_type(world, ontology): 
     assert record.type == EX + "Part"
 
 
-@audit(7)
 def test_resources_api_refuses_documentation_projects(setup):  # noqa: F811
     """`POST /resources` stores a `skos:Concept` row in a documentation project: it shows up as a record, is exported as one and
     makes every later (re-)pin fail ("Additional properties are not allowed ('prefLabel' …)")."""

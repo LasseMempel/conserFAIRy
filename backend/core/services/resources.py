@@ -70,8 +70,14 @@ class ResourceService:
         Project.objects.filter(pk=self.project.pk).update(revision=F("revision") + 1)
 
     # --- writes ------------------------------------------------------------
+    def _require_resources(self) -> None:
+        """Documentation projects hold records only, written through RecordService; reads stay (WP-075 D3)."""
+        if self.project.kind == Project.Kind.DOCUMENTATION:
+            raise NotFound("Documentation projects hold records only.")
+
     def _require_writable(self) -> None:
         """Frozen projects are read-only for everyone (ADR-0020); importers fill them through bulk_create."""
+        self._require_resources()
         if self.project.origin == Project.Origin.FROZEN:
             raise Conflict("Frozen projects are read-only.")
 
@@ -155,6 +161,7 @@ class ResourceService:
 
         deprecations: local_id → replaced_by reference (or None) for resources imported as deprecated (ADR-0020).
         """
+        self._require_resources()
         deprecations = dict(deprecations or {})
         cleaned, errors = [], []
         for type_iri, local_id, data in items:

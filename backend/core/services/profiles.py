@@ -102,9 +102,10 @@ class ProfileService:
         profile_project, _ = ProjectService(self.user).get(profile_slug)  # 404 for private profiles of others
         self.get(profile_project)
         release = ReleaseService.get(profile_project, version)
-        RecordService(documentation, self.user).revalidate(release)
-        documentation.pinned_profile_release = release
-        documentation.revision = F("revision") + 1
-        documentation.save(update_fields=["pinned_profile_release", "revision", "updated_at"])
+        locked = Project.objects.select_for_update().get(pk=documentation.pk)  # waits for running record writes (ADR-0024 A4)
+        RecordService(locked, self.user).revalidate(release)
+        locked.pinned_profile_release = release
+        locked.revision = F("revision") + 1
+        locked.save(update_fields=["pinned_profile_release", "revision", "updated_at"])
         documentation.refresh_from_db()
         return release

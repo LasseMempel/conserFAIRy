@@ -1,4 +1,4 @@
-# STATUS (2026-11-11)
+# STATUS (2026-11-12)
 
 Present tense, one page max (~900 words): **where things live and which rules hold**, not how they work — read the code for that.
 History goes to `CHANGELOG.md`. Update after every work package; replace lines instead of appending clauses.
@@ -20,7 +20,9 @@ History goes to `CHANGELOG.md`. Update after every work package; replace lines i
 - Profiles (`ProfileService`, `ProfileTree`, `ProfileSchemaBuilder`, `RecordValidator`, `exporters/shacl.py` round trip): JSON Schema +
   UI schema per profile; `PUT` needs `revision` (409 + `current`). Documentation projects pin a profile release.
 - Records (`RecordService`): `Resource` rows of documentation projects, validated against the **pinned release**; optimistic lock (409);
-  references `{ref}`/`{uri}`/`{identifier}`; re-pin revalidates or refuses. No `ResourceLink` rows for records yet (WP-042).
+  references `{ref}`/`{uri}`/`{identifier}`; re-pin revalidates or refuses and sets the new root class as `type`. Record writes and
+  `pin` lock the `Project` row first and read the pin from it (ADR-0024 A4; lock order project → record). `ResourceService` refuses
+  writes to documentation projects (404). No `ResourceLink` rows for records yet (WP-042).
   Exports (`exporters/records.py`, `RecordExportService`): Turtle/JSON-LD, pyshacl report against the pinned shapes.
 - Vocabulary sources (`services/sources/`): `VocabularySource` (an `internal` row per vocabulary project), `InternalAdapter`,
   `BindingChecker`; `/api/sources/…`. Remote adapters not built yet.

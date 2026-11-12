@@ -1,6 +1,6 @@
 # WP-075: Record writes and pin under one lock; record type follows the pin; resources API refuses documentation projects
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-024   ·   Size: S (one commit series)
 

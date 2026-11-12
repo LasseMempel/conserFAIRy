@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-075: Record writes and pin under one lock (2026-11-12)
+- Saving or deleting a record and re-pinning a form now run one after another: a record saved while the form changes is checked
+  against the new form (before, it could be stored against the old one and then block every later re-pin).
+- After a re-pin to a form with another record type, every record takes the new type (list filter, API and export agree; Q57).
+- The generic resources API no longer writes into documentation projects (404); records are changed only through the records API.
+
 ### Docs: leaner agent context (2026-11-11)
 - `docs/STATUS.md` condensed from ~2,200 to ~600 words (where things live and which rules hold; details stay in the code).
 - Decided questions moved to `docs/archive/decided-questions.md` (37 rows), finished MVP roadmap phases to `docs/archive/roadmap-mvp.md`;

@@ -2,7 +2,8 @@
 
 A record is a `Resource` row: `type` = the profile's root class, `local_id` = UUID4, `data` = nested JSON keyed by the profile's path
 steps (`ProfileTree`), `issues` = stored conformance findings. Every write is checked against the **pinned** profile release: structure
-errors reject it, conformance problems are stored. Authorization is done by the caller (core/api/records.py).
+errors reject it, conformance problems are stored. Writes lock the project row first and read the pin from it (ADR-0024 A4), so a
+write and a re-pin run one after another. Authorization is done by the caller (core/api/records.py).
 """
 import uuid
 from dataclasses import dataclass
@@ -88,6 +89,11 @@ class RecordService:
         self.user = user if getattr(user, "is_authenticated", False) else None
 
     # --- profile -----------------------------------------------------------
+    def _lock(self) -> None:
+        """ADR-0024 A4: the first statement of every write. The pin is read from the locked row, never from the instance the
+        caller loaded before the transaction (a re-pin may have committed in between)."""
+        self.project = Project.objects.select_for_update().get(pk=self.project.pk)
+
     def profile(self) -> PinnedProfile:
         release = self.project.pinned_profile_release
         if release is None:
@@ -145,6 +151,7 @@ class RecordService:
 
     @transaction.atomic
     def create(self, data: dict) -> Resource:
+        self._lock()
         profile = self.profile()
         issues = self._check(profile, data)
         record = Resource.objects.create(project=self.project, type=profile.root_class, local_id=str(uuid.uuid4()),
@@ -154,7 +161,9 @@ class RecordService:
 
     @transaction.atomic
     def update(self, record_id: str, data: dict, loaded_at: datetime) -> Resource:
-        """Optimistic lock (D7): a record changed since `loaded_at` answers 409 with the current version for a client-side merge."""
+        """Optimistic lock (D7): a record changed since `loaded_at` answers 409 with the current version for a client-side merge.
+        Lock order: project row, then record row (as every other path that locks both)."""
+        self._lock()
         profile = self.profile()
         record = Resource.objects.select_for_update().filter(project=self.project, local_id=record_id).first()
         if record is None:
@@ -170,6 +179,7 @@ class RecordService:
 
     @transaction.atomic
     def delete(self, record_id: str) -> None:
+        self._lock()
         record = self.get(record_id)
         if ReleaseService.contains(self.project, record_id):
             raise Conflict("This record is part of a release and cannot be deleted.")
@@ -177,12 +187,14 @@ class RecordService:
         self._bump_revision()
 
     def revalidate(self, release: Release) -> None:
-        """Before a (re-)pin (D3): every record must fit the structure of `release`; then the stored issues are recomputed.
-        Record data is never changed. Callers run this inside the pin transaction."""
+        """Before a (re-)pin (D3): every record must fit the structure of `release`; then the stored issues are recomputed and the
+        type follows the new root class (Q57). Record data is never changed. Callers run this inside the pin transaction, holding
+        the project lock."""
         profile = PinnedProfile.of(release)
         validator, keys = self._validator(profile), self.label_keys()  # labels as the users know them: the current pin
         records, failed = list(Resource.objects.filter(project=self.project).order_by("local_id")), []
         for record in records:
+            record.type = profile.root_class
             try:
                 record.issues = validator.check(record.data)
             except Invalid as exc:
@@ -190,7 +202,7 @@ class RecordService:
                 failed.append(f"{record.local_id} ({self.label(record, keys) or '-'}): {first}")
         if failed:
             raise Conflict("Some records do not fit the structure of this profile release.", failed[:100])
-        Resource.objects.bulk_update(records, ["issues"], batch_size=500)
+        Resource.objects.bulk_update(records, ["type", "issues"], batch_size=500)
 
     # --- identifier suggestions (D4) ---------------------------------------
     def identifiers(self, class_iri: str, term: str) -> list[str]:
