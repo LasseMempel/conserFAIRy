@@ -13,7 +13,24 @@ Targets: MVP running locally (Docker Compose) by ~March 2027; prototype with nat
 **Tier** = model class. `cheap` = clear spec, local change. `strong` = multi-file design or tricky logic.
 `review` = after implementation, a stronger model or a human runs `docs/review-checklist.md` before `done`.
 
-## MVP follow-ups
+## Order of the next batches (human, 2026-11-12)
+Replaces the order notes in the sections below. Editing comes before audit C/D and organisations.
+1. **B′ (before go-live):** 077, 080, 078; 108 once the data protection officer has approved.
+2. **Editing 1:** 111, 040, 094, 112 (094 and 112 need Q55).
+3. **Editing 2:** 033, 054, 053, 032 (032 needs Q38).
+4. Then 076, the rest of audit B–D, organisations (101, 102), 110, Phase 3.
+
+## Editing (human, 2026-11-12)
+Vocabularies, ontologies and forms become editable. Paths: vocabularies in the detail view, tree (hierarchy) and table;
+ontologies in the detail view and a graph view (drag and drop); forms in the form designer, incl. starting a new one.
+One edit form generated from the property registry (ADR-0012, ADR-0016) serves concepts, classes and properties.
+
+| WP | Title | Tier | Depends |
+|---|---|---|---|
+| 111 | Edit in the detail view: one form from the property registry for concepts, classes and properties of editable projects (create, edit, change parent, deprecate with replacement, delete while unreleased); writes carry the resource's base version (ADR-0024; `PUT …/resources/item` has no lock yet); absorbs 035 and 037; Q81, Q82 decided before approval | strong+review | 021, 078 |
+| 112 | Start a new form: choose the data model release and what is documented, title and license, then straight into the form designer (an empty profile project gets its `Profile` row) | strong+review | 022, 094 |
+
+
 Phases 0–2 are done (2026-11-10); their rows are in `docs/archive/roadmap-mvp.md`.
 
 | WP | Title | Tier | Depends |
@@ -26,7 +43,7 @@ Phases 0–2 are done (2026-11-10); their rows are in `docs/archive/roadmap-mvp.
 Every finding of `docs/audit/2026-11/` is one of these rows, an open question, or listed as "no action" in the audit README
 (§ Where each finding went). A package cites the audit sections it needs; nobody reads the audit as a whole. A finding with a
 reproducing test is fixed when its `AUDIT-n` marker (`core/tests_audit.py`, `src/test/audit.test.tsx`) is removed and the test passes.
-Batch A is WP-072, 074, 075 (above). Suggested batches: B = 076–079, C = 080–086, D = 087–093.
+Batch A is WP-072, 074, 075 (above). Order: § Order of the next batches.
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
@@ -51,7 +68,7 @@ Batch A is WP-072, 074, 075 (above). Suggested batches: B = 076–079, C = 080�
 | 094 | Adding fields in the form designer from the data model's classes and properties; until then an explaining line (audit 03 § W-1; Q55; split before approval) | strong+review | 022 |
 
 ## Production deployment (Q3, 2026-11-12)
-The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images from ghcr.io. Batch H = 081 (row above), 105, 106, 107, 108; ready, but implemented only after audit batches B–D (order in § URIs, versions and organisations).
+The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images from ghcr.io. Batch H = 081 (row above), 105, 106, 107 (done); 108 waits for the data protection officer.
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
@@ -66,15 +83,13 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 |---|---|---|---|
 | 030 | Vocabulary CSV import into native projects, staging state, validation report (ADR-0007) | strong+review | 012, 013 |
 | 031 | Vocabulary validation report endpoint (duplicates, parents, cycles, orphans) | cheap | 011 |
-| 032 | Concept table editing: column picker by namespace, language switch + second language column, filters (ADR-0012) | cheap | 021 |
-| 033 | Tree editing: "move to…" dialog, drag & drop | strong | 032 |
+| 032 | Concept table editing: cells use the 111 editor, column picker by namespace, language switch + second language column, filters (ADR-0012; Q38) | cheap | 021, 111 |
+| 033 | Tree editing for concepts and classes (hierarchy only): "move to…" dialog, drag & drop | strong | 111 |
 | 034 | Sunburst view | cheap | 021 |
-| 035 | Concept detail view (routed) with properties and derived `narrower` list | cheap | 021 |
 | 036 | SKOS export (Turtle, JSON-LD) and CSV export | cheap | 011 |
-| 037 | Deprecation workflow (UI + API; replacement internal or external URI) | cheap | 013 |
 | 038 | Public resolver: URI routes, content negotiation for the conserFAIRy namespace (ADR-0020); w3id `conserfairy/*` redirects to `<app>/id/*` (Q3) | strong | 012, 036 |
 | 039 | Vocabulary import in mode `reused` (re-mint notations, new scheme URI, `exactMatch`; conserFAIRy or own namespace) | strong+review | 014, 030 |
-| 040 | Concept scheme / project metadata editor (view + edit via the `ConceptScheme` model) and RDF header generation (ADR-0011) | cheap | 027, 036 |
+| 040 | Concept scheme and ontology header editor (view + edit via `ConceptScheme` / `OntologyHeader`; the RDF header is part of 036, ADR-0011) | cheap | 027 |
 | 041 | Record CSV export and CSV template from profile | cheap | 025 |
 | 042 | Graph view of a record project (React Flow); writes `ResourceLink` rows for records (references, concepts) so where-used works | cheap | 024 |
 | 043 | Staged table import: invalid rows with cell errors, re-mint all | strong | 030, 032 |
@@ -89,8 +104,8 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 | 050 | `Annotation`: comment threads, API and UI (ADR-0013, ADR-0018) | strong+review | 010, 011 |
 | 051 | Change suggestions (patch, accept/reject closes thread) | strong+review | 050 |
 | 052 | Discussion view: project-wide threads, open/closed filter | cheap | 051 |
-| 053 | Ontology extension (own subclasses/properties, hide/relabel in profile) | strong | 022, 051 |
-| 054 | Ontology graph view (React Flow), edit relations of own extension elements | strong | 021, 053 |
+| 053 | Extending a frozen ontology (own subclasses/properties in a `reused`/extension project, hide/relabel in profile) | strong | 022, 111 |
+| 054 | Ontology graph view (React Flow, new dependency): classes and properties as nodes and edges, drag to connect (subclass, domain, range) for editable elements, frozen ones read-only | strong | 111 |
 
 ## Post-MVP · Phase 5 — External sources (to ~Oct 2027)
 | WP | Title | Tier | Depends |
@@ -110,7 +125,7 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 
 ## URIs, versions and organisations (ADR-0025, ADR-0026; proposed 2026-11-12)
 One defining project per conserFAIRy URI, releases as versions with opt-in upgrades, organisations with their own namespace.
-Batches: E = 095–097, F = 098–100, G = 101–102; 110 after F. Order (Q78, changed 2026-11-12 with Q3): review of A and E, audit B, C, D, then batch H (production), then F, G.
+Batches: E = 095–097, F = 098–100 (done), G = 101–102; 110 after F. Order: § Order of the next batches.
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
