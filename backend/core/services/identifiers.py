@@ -1,6 +1,8 @@
 """Notations and URIs (ADR-0002, docs/domain-model.md § Identifiers)."""
+import posixpath
 import random
 import re
+from urllib.parse import unquote, urlsplit
 
 from django.conf import settings
 
@@ -11,6 +13,7 @@ ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 LENGTH = 6
 STRICT = re.compile(rf"^[{ALPHABET}]{{{LENGTH}}}$")
 LEGACY = re.compile(r"^[A-Za-z0-9._~-]{1,100}$")
+DEFAULT_PORTS = {"http": 80, "https": 443}
 
 
 class NotationGenerator:
@@ -59,11 +62,50 @@ def same_iri(a: str, b: str) -> bool:
     return a.rstrip("/#") == b.rstrip("/#")
 
 
+def _authority(uri: str) -> tuple[str, str, int | None] | None:
+    """(scheme, host, port) with default ports dropped; None for anything but a well-formed http(s) URI."""
+    try:
+        parts = urlsplit(uri)
+        port = parts.port
+    except ValueError:
+        return None
+    scheme = parts.scheme.lower()
+    if scheme not in DEFAULT_PORTS or not parts.hostname:
+        return None
+    return scheme, parts.hostname.rstrip("."), None if port == DEFAULT_PORTS[scheme] else port
+
+
 class UriBuilder:
     """URIs per resource, never per project mode (ADR-0020)."""
 
     def __init__(self, base_uri: str | None = None):
         self.base_uri = base_uri or settings.BASE_URI
+
+    def platform_path(self, uri: str) -> str | None:
+        """The path below `BASE_URI` if `uri` is in the conserFAIRy namespace, else None. Look-alikes count as inside (ADR-0025
+        B1: refusing too much is safe, defining twice is not): http or https, host case, a trailing dot, default ports,
+        percent-encoding, dot segments and the case of the base path are all normalised."""
+        mine, base = _authority(uri), _authority(self.base_uri)
+        if mine is None or base is None or mine[1:] != base[1:]:
+            return None
+        path = posixpath.normpath("/" + unquote(urlsplit(uri).path).lstrip("/"))
+        prefix = urlsplit(self.base_uri).path.rstrip("/").lower()
+        if path.lower() == prefix:
+            return ""
+        return path[len(prefix) + 1:] if path.lower().startswith(prefix + "/") else None
+
+    def is_platform_uri(self, uri: str) -> bool:
+        return self.platform_path(uri) is not None
+
+    def parse(self, uri: str) -> tuple[str, str] | None:
+        """`BASE_URI + slug + "/" + local id` → (slug, local id); None for every other URI, also for platform URIs of any other
+        shape (project URIs, version IRIs, queries, fragments). Organisation segments follow in WP-102."""
+        path = self.platform_path(uri)
+        parts = urlsplit(uri)
+        if not path or parts.query or parts.fragment:
+            return None
+        segments = path.split("/")
+        return (segments[0], segments[1]) if len(segments) == 2 and all(segments) else None
 
     def conserfairy_namespace(self, project: Project) -> str:
         return f"{self.base_uri}{project.slug}/"
@@ -81,7 +123,7 @@ class UriBuilder:
 
     def is_platform(self, project: Project) -> bool:
         """The project's URI is in the conserFAIRy namespace (minted here, not kept from a file or an own namespace)."""
-        return self.project_uri(project).startswith(self.base_uri)
+        return self.is_platform_uri(self.project_uri(project))
 
     def version_uri(self, release: Release) -> str | None:
         """Platform projects: `…/<slug>/version/<version>` (computed, ADR-0025 B2); foreign ones: the file's stored

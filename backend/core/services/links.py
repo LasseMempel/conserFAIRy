@@ -8,7 +8,8 @@ from core.models import Project, Resource, ResourceLink
 from core.schemas.registry import expand, registry
 from core.schemas.skos import BROADER
 from core.services.connections import ProjectConnections
-from core.services.identifiers import is_absolute_uri
+from core.permissions import ProjectPermissions
+from core.services.identifiers import UriBuilder, is_absolute_uri
 
 Resolver = Callable[[str], Resource | None]
 IS_REPLACED_BY = expand("dcterms:isReplacedBy")
@@ -27,12 +28,15 @@ class LinkBuilder:
         self.project = project
         self.resolve_local = resolve_local
         self.user = user
+        self.uris = UriBuilder()
 
     @cached_property
     def connected(self) -> set[int]:
         return ProjectConnections(self.project, self.user).project_ids()
 
     def resolve_uri(self, uri: str) -> Resource | None:
+        if self.uris.is_platform_uri(uri):
+            return self._defining(uri)
         same = self.resolve_local(uri)
         if same is not None:
             return same
@@ -44,6 +48,19 @@ class LinkBuilder:
             return connected[0] if len(connected) == 1 else None
         public = [r for r in matches if r.project.visibility == Project.Visibility.PUBLIC]
         return public[0] if len(public) == 1 else None
+
+    def _defining(self, uri: str) -> Resource | None:
+        """A conserFAIRy URI resolves to the project that defines it (ADR-0025 B1), if the writer can read it; never to a project
+        that reuses it."""
+        parsed = self.uris.parse(uri)
+        if parsed is None:
+            return None
+        slug, local_id = parsed
+        if slug == self.project.slug and self.project.namespace is None:
+            return self.resolve_local(local_id)
+        visible = ProjectPermissions.visible_projects(self.user).filter(slug=slug, namespace__isnull=True)
+        return (Resource.objects.filter(project__in=visible, local_id=local_id).select_related("project")
+                .filter(project__uri__isnull=True).first())
 
     @staticmethod
     def _values(source: Resource, data: dict):

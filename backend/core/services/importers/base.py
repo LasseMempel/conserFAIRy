@@ -8,7 +8,8 @@ from rdflib import Graph
 from core.models import Project
 from core.schemas.projects import Namespace
 from core.services.errors import Conflict, Invalid
-from core.services.importers.mapping import MappedImport
+from core.services.identifiers import UriBuilder
+from core.services.importers.mapping import MAX_LISTED, MappedImport
 from core.services.importers.rdf import RdfReader
 from core.services.projects import ProjectService
 from core.services.releases import ReleaseService
@@ -17,6 +18,8 @@ from core.services.schemes import ConceptSchemeService
 from core.services.uri_overlaps import UriOverlapService
 
 MAX_LANGUAGES = 20
+PLATFORM_KEPT = ("These web addresses belong to conserFAIRy and are defined by the project that published them. To bring in a newer "
+                 "edition, publish a new version of that project; to build on it, import the file as \"reused\".")
 
 
 class _DryRun(Exception):
@@ -49,6 +52,7 @@ class ProjectImportService:
         result.report["mode"] = mode
         if Project.objects.filter(slug=slug).exists():
             raise Conflict(f"Slug {slug!r} is already taken.", field="slug")
+        self._refuse_platform_uris(result, mode)
         self.prepare(result)
         data = self._project_data(result, slug, mode, self._namespace(result, mode, namespace), visibility)
         warnings = self._overlaps(result, mode, data["namespace"])
@@ -64,6 +68,22 @@ class ProjectImportService:
         except _DryRun:
             return None, {**result.report, "warnings": warnings}
         return project, {**result.report, "warnings": warnings}
+
+    @staticmethod
+    def kept_uris(result: MappedImport, mode: str) -> list[str]:
+        """URIs the new project would define: scheme/ontology/profile URI and version IRI, plus the element URIs unless the
+        mode mints new ones or only references them (reused, ADR-0020; reused ontology elements: `OntologyImportService`)."""
+        if mode == Project.Origin.REUSED:
+            return []
+        return [result.source_uri, *([result.version_iri] if result.version_iri else []),
+                *(local_id for _, local_id, _ in result.items)]
+
+    def _refuse_platform_uris(self, result: MappedImport, mode: str) -> None:
+        """A conserFAIRy URI is defined by one project only (ADR-0025 B1); the message names no project (no existence leak)."""
+        uris = UriBuilder()
+        kept = [uri for uri in self.kept_uris(result, mode) if uris.is_platform_uri(uri)]
+        if kept:
+            raise Invalid(PLATFORM_KEPT, kept[:MAX_LISTED])
 
     def _overlaps(self, result: MappedImport, mode: str, namespace: str | None) -> list[dict]:
         """Readable projects that already use the file's URIs (WP-072): returned with the report, never stored in

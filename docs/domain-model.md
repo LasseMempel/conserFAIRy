@@ -127,7 +127,10 @@ A release freezes a project (all active and deprecated resources) as JSON with a
   `Release.version_iri`, else none. `owl:imports` resolve to the release with that version IRI, else the latest release of the first
   readable ontology project with that URI.
 - Every resource has an app route (notation or URL-encoded `local_id`); only the conserFAIRy namespace is served by the resolver.
-- URIs are not unique across projects (anyone can import a file with someone else's URIs; overlaps only warn, WP-072). A `{uri}` link
+- A URI under `BASE_URI` is defined by one project only (ADR-0025 B1): frozen and continued imports refuse kept platform URIs (scheme,
+  ontology, version IRI, elements); reused ontology elements under `BASE_URI` must be in a readable release of the defining project,
+  which is added to `imports`. A `{uri}` link to a platform URI resolves to the defining project (if readable), never to a reusing one.
+- Foreign URIs are not unique across projects (anyone can import a file with someone else's URIs; overlaps only warn, WP-072). A `{uri}` link
   resolves to the same project, else the single match among connected projects the writer can read (ontology `imports`, vocabularies
   bound in the profile or the pinned profile release), else the single match among public projects; otherwise `target` stays empty.
 

@@ -6,12 +6,16 @@ from rdflib import Graph
 
 from core.models import Project, Release
 from core.permissions import ProjectPermissions
+from core.services.errors import Invalid
 from core.services.identifiers import UriBuilder, same_iri
 from core.services.importers.base import ProjectImportService
-from core.services.importers.mapping import MappedImport
+from core.services.importers.mapping import MAX_LISTED, MappedImport
 from core.services.importers.owl import OwlMapper
+from core.services.releases import ReleaseService
 
 Mode = Literal["frozen", "continued", "reused"]
+PLATFORM_REFERENCE = ("These conserFAIRy web addresses are not in a published version you can read. Reuse builds on published "
+                      "versions only: ask the project to publish a version, or leave these elements out.")
 
 
 class OntologyImportService(ProjectImportService):
@@ -41,7 +45,37 @@ class OntologyImportService(ProjectImportService):
                 continue
             release = chosen.setdefault(release.project_id, release)
             entry.update(status="resolved", project=release.project.slug, version=release.version)
+        if result.report["mode"] == Project.Origin.REUSED:
+            self._reference_platform_elements(result, visible, chosen)
         self.resolved = list(chosen.values())
+
+    @staticmethod
+    def _reference_platform_elements(result: MappedImport, visible, chosen: dict[int, Release]) -> None:
+        """Reused elements under BASE_URI are references to one release of the project that defines them (ADR-0025 B1, B3):
+        the release `owl:imports` chose for that project, else its latest. Anything else is refused with the same message
+        whether a private project holds the element or nobody does (no existence leak)."""
+        uris = UriBuilder()
+        wanted: dict[str, dict[str, str]] = {}  # slug → local id → element URI
+        refused = []
+        for _, uri, _ in result.items:
+            if not uris.is_platform_uri(uri):
+                continue
+            parsed = uris.parse(uri)
+            if parsed is None:
+                refused.append(uri)
+            else:
+                wanted.setdefault(parsed[0], {})[parsed[1]] = uri
+        defining = {p.slug: p for p in visible.filter(slug__in=wanted, namespace__isnull=True) if uris.is_platform(p)}
+        for slug, elements in wanted.items():
+            project = defining.get(slug)
+            release = project and (chosen.get(project.pk) or ReleaseService.latest(project))
+            released = set(ReleaseService.local_ids(Release.objects.filter(pk=release.pk)).values_list("local_id", flat=True)) \
+                if release else set()
+            refused += [uri for local_id, uri in elements.items() if local_id not in released]
+            if release and not refused:
+                chosen.setdefault(project.pk, release)
+        if refused:
+            raise Invalid(PLATFORM_REFERENCE, sorted(refused)[:MAX_LISTED])
 
     @staticmethod
     def _latest(iri: str, releases: list[Release], uris: UriBuilder) -> Release | None:

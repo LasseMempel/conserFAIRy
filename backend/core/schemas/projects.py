@@ -3,11 +3,11 @@ import re
 from datetime import datetime
 from typing import Annotated, Literal
 
-from django.conf import settings
 from pydantic import AfterValidator, Field
 from ninja import Schema
 
 from core.schemas.fields import HttpUri, LangMap, LangTag, LongLangMap, Orcid
+from core.services.identifiers import UriBuilder
 
 SLUG_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 # Path segments the app or the URI scheme already uses (ADR-0002); never valid as a project slug.
@@ -34,7 +34,7 @@ Slug = Annotated[str, AfterValidator(_check_slug)]
 
 def _not_platform_uri(value: str) -> str:
     """The conserFAIRy namespace is derived from the slug, never stored; storing it would let a project claim another one's URIs."""
-    if value.startswith(settings.BASE_URI):
+    if UriBuilder().is_platform_uri(value):
         raise ValueError("URIs under the conserFAIRy base URI are derived from the slug; leave the field empty")
     return value
 

@@ -14,7 +14,11 @@ History goes to `CHANGELOG.md`. Update after every work package; replace lines i
 - Resources (`ResourceService`, `LinkBuilder`, `GraphService` = all graph traversal, recursive CTEs): `Resource`/`ResourceLink`; hierarchies
   kept acyclic; URIs computed per resource (`services/identifiers.py`: `NotationGenerator`, `UriBuilder`, `BASE_URI`). Deprecation via
   `replaced_by`. Concept scheme = `ConceptScheme` (`services/schemes.py`), never a `Resource`.
-- Same URIs in several projects (WP-072): `UriOverlapService` warns (readable projects only; import report `warnings`, never stored in
+- Platform URIs (WP-096, ADR-0025 B1): `UriBuilder.platform_path`/`is_platform_uri`/`parse` (look-alikes normalised: scheme,
+  host case, default ports, percent-encoding, dot segments) guard input (`_not_platform_uri`) and imports: frozen/continued refuse kept
+  platform URIs; reused ontology elements under `BASE_URI` need a readable release of the defining project (added to `imports`);
+  refusals name no project. `LinkBuilder` resolves platform URIs to the defining project only.
+- Same foreign URIs in several projects (WP-072): `UriOverlapService` warns (readable projects only; import report `warnings`, never stored in
   `import_report`; `ProjectWriteOut.warnings` on create/update). `LinkBuilder.resolve_uri`: same project → connected projects the writer
   can read (`ProjectConnections`) → single public match. Deletes detach links from other projects (`target` empty, `target_uri` kept);
   only same-project referrers block. Seeds also skip a file whose project URI an ownerless project already holds.

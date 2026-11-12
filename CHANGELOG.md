@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-096: A conserFAIRy web address is defined by one project only (2026-11-12)
+- Importing a file that carries conserFAIRy web addresses as a fixed or continued project is refused: a newer edition of a
+  conserFAIRy project is a new published version of it, not a second project. The message names no project.
+- Reusing a conserFAIRy data model keeps its element addresses as references to one published version of the original, which the
+  new data model then builds on; elements no readable published version contains are refused.
+- Links to conserFAIRy web addresses lead to the project that defines them, never to a copy that reuses them. Look-alike spellings of
+  the conserFAIRy address (http/https, upper case, encoded slashes, `..`, default ports) count as conserFAIRy addresses.
+
 ### WP-097: Forms find only published terms of a vocabulary (2026-11-12)
 - Forms and form bindings of other projects find a vocabulary's terms only once they are in a published version; labels and
   deprecations stay current. Terms added since the last version appear with the next one.

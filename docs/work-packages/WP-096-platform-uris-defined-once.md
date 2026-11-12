@@ -1,6 +1,6 @@
 # WP-096: A conserFAIRy URI is defined by one project only
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-072, WP-095   ·   Size: M (one commit series)
 
