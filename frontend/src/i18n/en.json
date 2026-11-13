@@ -164,6 +164,9 @@
       "string_too_long": "The text is too long (at most {{max_length}} characters).",
       "string_pattern_mismatch": "The value does not have the expected form.",
       "extra_forbidden": "A value is not allowed here."
+    },
+    "throttle": {
+      "too_many": "Too many requests in a short time. Please try again in {{minutes}} min."
     }
   },
   "projects": {

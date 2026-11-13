@@ -830,6 +830,7 @@
             "name": "limit",
             "schema": {
               "default": 100,
+              "maximum": 500,
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
@@ -1738,6 +1739,7 @@
             "name": "limit",
             "schema": {
               "default": 100,
+              "maximum": 500,
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
@@ -3771,6 +3773,7 @@
         "properties": {
           "limit": {
             "default": 100,
+            "maximum": 500,
             "minimum": 1,
             "title": "Limit",
             "type": "integer"

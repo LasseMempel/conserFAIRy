@@ -48,7 +48,7 @@ tested:
 # WP-057: never the dev database: <db>_e2e is recreated per run (kept afterwards for debugging) and Playwright starts its own servers.
 e2e: ensure-db
 	@set -e; url=$$(cd backend && E2E=1 uv run python manage.py e2e_database); \
-	  (cd backend && DATABASE_URL=$$url uv run python manage.py migrate --noinput -v0); \
+	  (cd backend && DATABASE_URL=$$url uv run python manage.py migrate --noinput -v0 && DATABASE_URL=$$url uv run python manage.py createcachetable); \
 	  cd frontend && E2E_DATABASE_URL=$$url npx playwright test
 
 # WP-026: thesaurus, KuR data model, KuR form and the invented example project (idempotent). STACK=1 runs it in the Docker stack,

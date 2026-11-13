@@ -1,5 +1,8 @@
+import math
+
 from django.http import HttpRequest
 from ninja import NinjaAPI
+from ninja.errors import Throttled
 from ninja.operation import Operation
 
 from core.api.exports import router as exports_router
@@ -13,7 +16,8 @@ from core.api.resources import router as resources_router
 from core.api.schemes import router as schemes_router
 from core.api.sources import router as sources_router
 from core.schemas.system import HealthOut
-from core.services.errors import ServiceError
+from core.services.errors import ServiceError, TooManyRequests
+
 
 class ConserFairyAPI(NinjaAPI):
     def get_openapi_operation_id(self, operation: Operation) -> str:
@@ -37,6 +41,17 @@ api.add_router("/sources", sources_router)
 @api.exception_handler(ServiceError)
 def service_error(request: HttpRequest, exc: ServiceError):
     return api.create_response(request, exc.body(), status=exc.status)
+
+
+@api.exception_handler(Throttled)
+def throttled(request: HttpRequest, exc: Throttled):
+    """429 in the service-error shape (WP-080), with the wait in whole minutes for the UI and in seconds in `Retry-After`."""
+    seconds = max(1, math.ceil(exc.wait or 60))
+    minutes = math.ceil(seconds / 60)
+    error = TooManyRequests(f"Too many requests; try again in {minutes} min.", code="throttle.too_many", params={"minutes": minutes})
+    response = service_error(request, error)
+    response["Retry-After"] = str(seconds)
+    return response
 
 
 @api.get("/health", response=HealthOut, auth=None)

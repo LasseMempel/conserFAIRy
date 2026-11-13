@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Waits for PostgreSQL, runs Django's deploy checks, applies migrations, collects static files, then starts the given command.
+# Waits for PostgreSQL, runs Django's deploy checks, applies migrations, creates the cache table, collects static files, then starts the given command.
 set -eu
 
 attempt=0
@@ -27,5 +27,7 @@ else
 fi
 
 python manage.py migrate --noinput
+# Cache table of the database cache (throttles, report cache; WP-080 D4); idempotent.
+python manage.py createcachetable
 python manage.py collectstatic --noinput
 exec "$@"

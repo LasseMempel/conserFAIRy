@@ -26,8 +26,9 @@ server {
     # Redirects carry paths only (no host or port from the request): behind the LEIZA Apache the client sees its own host.
     absolute_redirect off;
 
-    # Upload limit for vocabulary/ontology/profile files (ADR-0018).
-    client_max_body_size 50m;
+    # Upload limit for vocabulary/ontology/profile files (ADR-0018): above UPLOAD_MAX_BYTES (10 MB, WP-080), so a larger file
+    # reaches Django and gets its translated 413 instead of nginx's HTML page (checked by core/tests_limits.py).
+    client_max_body_size 12m;
 
     add_header X-Content-Type-Options nosniff always;
     add_header Referrer-Policy same-origin always;

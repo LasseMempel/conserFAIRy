@@ -16,4 +16,6 @@ if [[ ! -d .venv ]]; then
     exit 1
 fi
 
+# Cache table of the database cache (WP-080); idempotent, so existing dev databases get it too.
+.venv/bin/python manage.py createcachetable
 exec .venv/bin/python manage.py runserver 127.0.0.1:8000

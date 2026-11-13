@@ -226,8 +226,19 @@ if IS_PRODUCTION:
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_REFERRER_POLICY = "same-origin"
 
-# Upload limit for vocabulary/ontology/profile files (ADR-0018; nginx client_max_body_size is 50m).
-UPLOAD_MAX_BYTES = env.int("UPLOAD_MAX_BYTES", default=50 * 1024 * 1024)
+# Upload limit for vocabulary/ontology/profile files (ADR-0018, WP-080 D1): what one request parses within Gunicorn's 60 s timeout,
+# twice with the dry run. nginx client_max_body_size (12m) and Apache's LimitRequestBody must stay above it, or users get the
+# proxy's HTML 413 instead of our message. The import dialog checks the same limit before uploading (frontend/src/lib/limits.ts).
+UPLOAD_MAX_BYTES = env.int("UPLOAD_MAX_BYTES", default=10 * 1024 * 1024)
+
+# Shared by all Gunicorn workers (throttles, report cache; WP-080 D4): the database cache. `createcachetable` runs in the
+# entrypoint, in backend/scripts/dev.sh and in the test setup. Other backends: CACHE_URL as django-environ reads it.
+CACHES = {"default": env.cache("CACHE_URL", default="dbcache://django_cache")}
+
+# django-ninja: list pages have a maximum size (audit S-7); throttles identify a client by the address our outermost proxy saw
+# (WP-080 D5): production 2 (Apache → nginx), 0 = REMOTE_ADDR. Never unset: ninja would then key on the whole, forgeable header.
+NINJA_PAGINATION_MAX_LIMIT = 500
+NINJA_NUM_PROXIES = env.int("NINJA_NUM_PROXIES", default=0)
 
 # Seeds and example data for `manage.py seed_demo` (WP-026): the repository's `fixtures/`; the Docker stack mounts it at /fixtures.
 FIXTURES_DIR = Path(env.str("FIXTURES_DIR", default=str(BASE_DIR.parent / "fixtures")))

@@ -29,6 +29,7 @@ RUN useradd --system --uid 10001 --home-dir /app app \
     && chmod +x /app/docker-entrypoint.sh
 
 USER app
+# Timeout 60 s: an import of a file at UPLOAD_MAX_BYTES (10 MB) fits (WP-080 D1).
 EXPOSE 8000
 ENTRYPOINT ["/app/docker-entrypoint.sh"]
-CMD ["gunicorn", "djangoproject.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]
+CMD ["gunicorn", "djangoproject.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--timeout", "60", "--access-logfile", "-"]

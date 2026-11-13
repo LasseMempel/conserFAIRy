@@ -13,8 +13,8 @@ import { toProblem } from "@/lib/api-errors"
 import { isForeign } from "@/lib/resources"
 import { labelOf } from "@/lib/tree"
 
-/** Ontologies have a few hundred properties at most; one page per kind. */
-const LIMIT = 1000
+/** Ontologies have a few hundred properties at most; one page per kind, at the server's page cap (WP-080). */
+const LIMIT = 500
 const TYPES = [OBJECT_PROPERTY, DATATYPE_PROPERTY, CLASS]
 
 function Row({ project, property, refs }: { project: ProjectOut; property: ResourceOut; refs: RefHandler }) {

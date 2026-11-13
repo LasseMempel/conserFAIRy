@@ -1,8 +1,11 @@
 """Record export and SHACL report (WP-025, ADR-0010): RDF of one record, of all records, or of a release snapshot, and its
 validation against the shapes of the profile release the records follow. A Violation never blocks anything; the report is computed
-on demand and never stored (D4). Authorization by the caller (read permission, core/api/exports.py)."""
+on demand and never stored (D4), only cached (`cached`, WP-080). Authorization by the caller (read permission, core/api/exports.py)."""
+import hashlib
+from collections.abc import Callable
 from dataclasses import dataclass
 
+from django.core.cache import cache
 from pyshacl import validate
 from rdflib import RDF, BNode, Graph, URIRef
 from rdflib.namespace import SH
@@ -11,11 +14,13 @@ from core.models import Project, Release, Resource
 from core.services.errors import Conflict
 from core.services.exporters.records import RecordRdfWriter
 from core.services.exporters.shacl import ProfileSource, ShaclProfileWriter
+from core.services.identifiers import UriBuilder
 from core.services.importers.shacl import CFY
 from core.services.records import RecordService
 from core.services.releases import ReleaseService
 
 SEVERITY = {SH.Violation: "violation", SH.Warning: "warning", SH.Info: "info"}
+CACHE_SECONDS = 600  # WP-080 D3
 
 
 @dataclass
@@ -29,6 +34,19 @@ class RecordExportService:
     def __init__(self, project: Project, user=None):
         self.records = RecordService(project, user)  # 404 for projects without records
         self.project = project
+
+    # --- cache -------------------------------------------------------------------------------------
+    def cache_key(self, kind: str, fmt: str) -> str:
+        """Every input of the project-wide export and report: records (`revision`, bumped by every record write and re-pin), the
+        pinned profile release (immutable), the project's metadata in the header (`updated_at`) and its URI (namespace, prefix)."""
+        p = self.project
+        parts = (p.pk, p.slug, p.revision, p.pinned_profile_release_id, p.updated_at.isoformat(), UriBuilder().project_uri(p), kind, fmt)
+        return "record-export:" + hashlib.sha256(repr(parts).encode()).hexdigest()
+
+    def cached(self, kind: str, fmt: str, build: Callable[[], object]):
+        """`build()` once per key for 10 minutes, in the cache shared by all workers. The caller has checked read permission on
+        this project already (the service is built from `ProjectService.get`), so a cached body is never served past it."""
+        return cache.get_or_set(self.cache_key(kind, fmt), build, CACHE_SECONDS)
 
     # --- graphs ------------------------------------------------------------------------------------
     def record(self, record_id: str) -> RecordRdfWriter:

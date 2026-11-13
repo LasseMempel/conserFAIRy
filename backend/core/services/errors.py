@@ -96,3 +96,7 @@ class Invalid(ServiceError):
 
 class TooLarge(ServiceError):
     status = 413
+
+
+class TooManyRequests(ServiceError):
+    status = 429

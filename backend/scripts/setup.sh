@@ -26,5 +26,6 @@ uv sync
 
 echo "==> Applying database migrations..."
 .venv/bin/python manage.py migrate
+.venv/bin/python manage.py createcachetable
 
 echo "==> Backend setup complete. Start it with: ./scripts/dev.sh"
