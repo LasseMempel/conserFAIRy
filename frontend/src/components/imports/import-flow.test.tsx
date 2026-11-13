@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { importOntology, importProfile, importVocabulary } from "@/api/app/sdk.gen"
 import { ImportFlow } from "@/components/imports/import-flow"
+import i18n from "@/i18n"
 import type { ImportKind } from "@/hooks/use-import"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
@@ -116,6 +117,45 @@ describe("ImportFlow", () => {
     const alert = await screen.findByRole("alert")
     expect(alert).toHaveTextContent("Import the ontology first.")
     expect(alert).toHaveTextContent("No ontology project with the IRI x")
+  })
+
+  it("offers only the formats of the kind and says what such a file is (W-4)", () => {
+    renderWithProviders(<ImportFlow kind="vocabulary" onImported={vi.fn()} />)
+    expect(screen.getByLabelText("File")).toHaveAttribute("accept", ".ttl,.jsonld,.rdf,.xml,.owl")
+    expect(screen.getByText(/as thesaurus projects publish it/)).toBeInTheDocument()
+    expect(screen.getByText(/list of terms in a spreadsheet/)).toBeInTheDocument()
+  })
+
+  it("explains a refused file type in a translated sentence (W-3)", async () => {
+    vi.mocked(importVocabulary).mockRejectedValue({ detail: "Unsupported file type.", code: "import.file_type",
+      params: { allowed: ".json, .jsonld, .owl, .rdf, .ttl, .xml" }, errors: ["Use one of: .json, .jsonld, .owl, .rdf, .ttl, .xml."],
+      items: [{ code: "import.file_type_hint", params: { allowed: ".json, .jsonld, .owl, .rdf, .ttl, .xml" },
+        text: "Use one of: .json, .jsonld, .owl, .rdf, .ttl, .xml." }] })
+    await i18n.changeLanguage("de")
+    renderWithProviders(<ImportFlow kind="vocabulary" onImported={vi.fn()} />)
+    fireEvent.change(screen.getByLabelText("Datei"), { target: { files: [new File(["a,b"], "begriffe.csv")] } })
+    fireEvent.click(screen.getByRole("button", { name: "Datei prüfen" }))
+    const alert = await screen.findByRole("alert")
+    expect(alert).toHaveTextContent("Diese Art von Datei kann hier nicht importiert werden.")
+    expect(alert).toHaveTextContent("Wählen Sie eine Datei mit der Endung .json, .jsonld, .owl, .rdf, .ttl, .xml.")
+    expect(alert).not.toHaveTextContent(/Unsupported|Use one of/)
+  })
+
+  it("names the term and the language of a duplicate preferred term; the web address only in the technical details (W-3)", async () => {
+    const text = "https://example.org/hausliste/c prefLabel: more than one value in language 'de'"
+    vi.mocked(importVocabulary).mockRejectedValue({ detail: "Import rejected.", code: "import.rejected", params: {}, errors: [text],
+      items: [{ code: "skos.pref_label_twice", params: { label: { de: "Riss" }, lang: "de" }, text }] })
+    await i18n.changeLanguage("de")
+    renderWithProviders(<ImportFlow kind="vocabulary" onImported={vi.fn()} />)
+    fireEvent.change(screen.getByLabelText("Datei"), { target: { files: [new File(["x"], "hausliste.ttl")] } })
+    fireEvent.click(screen.getByRole("button", { name: "Datei prüfen" }))
+    const alert = await screen.findByRole("alert")
+    expect(alert).toHaveTextContent("Der Begriff „Riss“ hat zwei Vorzugsbenennungen auf Deutsch.")
+    for (const part of [alert.querySelector("[data-slot=alert-title]"), ...alert.querySelectorAll("li")]) {
+      expect(part).not.toHaveTextContent(/https?:|\b[a-z]+:[A-Z]\w+|prefLabel/) // no web address or CURIE (ADR-0023)
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Technische Details" }))
+    expect(alert).toHaveTextContent(text)
   })
 
   it("shows a generic message for non-JSON errors (e.g. 413 from a proxy)", async () => {

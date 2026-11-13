@@ -116,12 +116,13 @@ export function ImportSummary({ report, done = false }: { report: Report; done?:
   const { t } = useTranslation()
   const notes = NOTE_KEYS.reduce((sum, key) => sum + count(report[key], report[key + TOTAL_SUFFIX]), 0)
   const license = report.license as { found?: string } | undefined
+  const found = license?.found && license.found !== "unknown" ? license.found : null // the importer reports a missing license as "unknown"
   const what = [contentLine(report, t), notes ? t("importSummary.notes", { count: notes }) : ""].filter(Boolean).join(", ")
   return (
     <div className="grid gap-1 rounded-md border bg-card p-3 text-sm">
       <p className="font-medium">{t(done ? "importSummary.done" : "importSummary.ready", { what })}</p>
-      {license && (license.found
-        ? <p className="text-muted-foreground">{t("importSummary.license")} <ExternalLink href={license.found}>{licenseName(license.found)}</ExternalLink></p>
+      {license && (found
+        ? <p className="text-muted-foreground">{t("importSummary.license")} <ExternalLink href={found}>{licenseName(found)}</ExternalLink></p>
         : <p className="text-muted-foreground">{t("importSummary.noLicense")}</p>)}
       <UriOverlapNotice warnings={report.warnings} />
     </div>

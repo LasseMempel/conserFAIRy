@@ -59,7 +59,112 @@
     "fallbackLanguage": "Angezeigt in {{lang}}: kein Wert in der gewählten Sprache"
   },
   "errors": {
-    "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
+    "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
+    "about": "„{{subject}}“: {{text}}",
+    "import": {
+      "rejected": "Die Datei wurde nicht importiert. Bitte korrigieren Sie diese Punkte in der Datei und versuchen Sie es erneut:",
+      "file_type": "Diese Art von Datei kann hier nicht importiert werden.",
+      "file_type_hint": "Wählen Sie eine Datei mit der Endung {{allowed}}.",
+      "too_large": "Die Datei ist größer als {{max_mb}} MB.",
+      "unreadable": "Die Datei konnte nicht gelesen werden.",
+      "unreadable_hint": "Prüfen Sie, ob die Datei vollständig ist und ihre Endung zum Inhalt passt.",
+      "remote_context": "Die Datei verweist auf eine Beschreibung im Internet; conserFAIRy lädt nie Dateien aus dem Internet.",
+      "remote_context_hint": "Bitten Sie die Herausgeber der Datei um eine Fassung, die alles selbst enthält.",
+      "element": "„{{label}}“",
+      "literal_not_iri": "„{{label}}“ enthält einfachen Text, wo eine Webadresse nötig ist.",
+      "blank_node": "„{{label}}“ hat einen Wert ohne eigene Webadresse.",
+      "iri_not_literal": "„{{label}}“ enthält eine Webadresse, wo Text nötig ist.",
+      "language_twice": "„{{label}}“ hat zwei verschiedene Werte auf {{language}}, erlaubt ist nur einer.",
+      "value_twice": "„{{label}}“ hat mehrere Werte, erlaubt ist nur einer.",
+      "version_invalid": "Die Version „{{version}}“ ist nicht verwendbar: erlaubt sind 1–50 Buchstaben, Ziffern, Punkte oder Bindestriche.",
+      "version_iri_invalid": "Die Datei nennt mehr als eine Webadresse für ihre Version oder eine ungültige.",
+      "replaces_itself": "„{{label}}“ ist als durch sich selbst ersetzt markiert.",
+      "duplicate_ids": "Einige Einträge kommen doppelt vor oder sind in diesem Projekt schon vorhanden.",
+      "scheme_missing": "Diese Datei enthält kein Vokabular.",
+      "scheme_several": "Diese Datei enthält mehr als ein Vokabular; importieren Sie sie einzeln.",
+      "ontology_missing": "Diese Datei enthält kein Datenmodell.",
+      "ontology_several": "Diese Datei enthält mehr als ein Datenmodell; importieren Sie sie einzeln.",
+      "profile_missing": "Diese Datei enthält kein Formular.",
+      "profile_several": "Diese Datei enthält mehr als ein Formular; importieren Sie sie einzeln.",
+      "platform_uris_kept": "Diese Einträge gehören bereits zu einem Projekt in conserFAIRy. Veröffentlichen Sie eine neue Version dieses Projekts oder importieren Sie die Datei als eigene Kopie.",
+      "platform_uris_unreleased": "Diese Einträge stammen aus einem conserFAIRy-Projekt, das sie nicht in einer für Sie sichtbaren Version veröffentlicht hat. Bitten Sie das Projekt, eine Version zu veröffentlichen, oder lassen Sie sie weg.",
+      "namespace_missing": "In der Datei wurde kein Adress-Präfix gefunden.",
+      "namespace_hint": "Geben Sie das Präfix für neue Einträge an (es endet auf „/“ oder „#“).",
+      "namespace_invalid": "Dieses Adress-Präfix ist nicht verwendbar.",
+      "ontology_first": "Importieren Sie zuerst das Datenmodell dieses Formulars.",
+      "ontology_not_available": "Das Datenmodell, auf dem dieses Formular aufbaut, ist nicht in conserFAIRy oder für Sie nicht sichtbar.",
+      "ontology_unreleased": "Das Datenmodell dieses Formulars hat noch keine veröffentlichte Version.",
+      "ontology_publish_first": "Veröffentlichen Sie zuerst eine Version von „{{title}}“; Formulare bauen auf veröffentlichten Versionen auf."
+    },
+    "edition": {
+      "wrong_kind": "Nur Vokabulare und Datenmodelle erhalten neuere Ausgaben.",
+      "not_frozen": "Nur unverändert übernommene (nur lesbare) Projekte erhalten neuere Ausgaben; veröffentlichen Sie stattdessen eine neue Version.",
+      "other_subject": "Diese Datei beschreibt etwas anderes.",
+      "other_subject_hint": "Wählen Sie die Datei einer neueren Ausgabe dieses Projekts.",
+      "version_missing": "Diese Datei hat keine Version.",
+      "version_hint": "Geben Sie die Version dieser Ausgabe an.",
+      "version_exists": "Die Version „{{version}}“ gibt es schon."
+    },
+    "skos": {
+      "pref_label_twice": "Der Begriff „{{label}}“ hat zwei Vorzugsbenennungen auf {{language}}.",
+      "pref_label_missing": "Der Begriff „{{label}}“ hat keine Vorzugsbenennung.",
+      "several_parents": "Der Begriff „{{label}}“ hat {{parents}} Oberbegriffe; möglich ist nur einer.",
+      "concept_blank": "Ein Begriff hat keine eigene Webadresse."
+    },
+    "owl": {
+      "class_and_property": "„{{label}}“ ist zugleich als Klasse und als Eigenschaft beschrieben.",
+      "two_property_kinds": "„{{label}}“ ist zugleich als Beziehung und als Wert beschrieben."
+    },
+    "shacl": {
+      "ontology_missing": "Das Formular gibt nicht an, auf welchem Datenmodell es aufbaut.",
+      "root_missing": "Das Formular gibt nicht an, was es beschreibt.",
+      "path_too_long": "Ein Feld ist mehr als {{max}} Stufen tief verschachtelt.",
+      "too_many_shapes": "Das Formular ist zu groß: seine Abschnitte ergeben mehr als {{max}} Felder.",
+      "binding_without_scheme": "Beim Vokabular eines Feldes fehlt die Angabe, welches Vokabular es ist.",
+      "list_loop": "Eine Auswahlliste führt im Kreis.",
+      "not_integer": "„{{label}}“: „{{value}}“ ist keine ganze Zahl."
+    },
+    "resource": {
+      "invalid": "Der Eintrag konnte nicht gespeichert werden.",
+      "unknown_type": "Diese Art von Eintrag ist nicht bekannt.",
+      "not_found": "Dieser Eintrag wurde nicht gefunden.",
+      "references": "Einige Verknüpfungen dieses Eintrags sind ungültig.",
+      "hierarchy": "Der Eintrag würde unter sich selbst stehen.",
+      "cycle": "„{{label}}“ würde unter sich selbst stehen.",
+      "records_only": "Dokumentationsprojekte enthalten nur Datensätze.",
+      "notation": "Der Code passt nicht zum Eintrag.",
+      "notation_mismatch": "Der Code muss gleich der Kennung des Eintrags sein.",
+      "exists": "Ein Eintrag mit dieser Kennung existiert bereits.",
+      "reused_read_only": "Aus einem anderen Projekt übernommene Einträge können hier nicht geändert werden; legen Sie stattdessen eigene an.",
+      "reused_not_deprecated": "Aus einem anderen Projekt übernommene Einträge können nicht als nicht mehr verwendet markiert werden; entfernen Sie sie stattdessen.",
+      "id_fixed": "Die Kennung kann nicht mehr geändert werden, sobald der Eintrag existiert.",
+      "notation_fixed": "Der Code kann nicht mehr geändert werden, sobald der Eintrag existiert.",
+      "replacement": "Dieser Ersatz ist nicht verwendbar.",
+      "released": "Dieser Eintrag ist Teil einer veröffentlichten Version; markieren Sie ihn stattdessen als nicht mehr verwendet.",
+      "referenced": "Andere Einträge verweisen noch auf diesen; markieren Sie ihn stattdessen als nicht mehr verwendet."
+    },
+    "scheme": {
+      "invalid": "Die Beschreibung des Vokabulars konnte nicht gespeichert werden.",
+      "not_vocabulary": "Nur Vokabulare haben diese Beschreibung."
+    },
+    "project": {
+      "frozen": "Dieses Projekt ist festgeschrieben (nur lesen).",
+      "slug_taken": "Der Kurzname „{{slug}}“ ist bereits vergeben."
+    },
+    "text": {
+      "control_characters": "Der Text enthält Steuerzeichen.",
+      "invisible_characters": "Der Text enthält unsichtbare Zeichen (etwa Schreibrichtungszeichen oder Leerzeichen ohne Breite).",
+      "language_tag": "„{{tag}}“ ist kein gültiges Sprachkürzel.",
+      "http_uri": "„{{value}}“ ist keine Webadresse, die mit http oder https beginnt.",
+      "one_language": "Bitte geben Sie einen Wert in mindestens einer Sprache an.",
+      "reference": "Eine Verknüpfung braucht genau ein Ziel."
+    },
+    "validation": {
+      "missing": "Ein Pflichtwert fehlt.",
+      "string_too_long": "Der Text ist zu lang (höchstens {{max_length}} Zeichen).",
+      "string_pattern_mismatch": "Der Wert hat nicht die erwartete Form.",
+      "extra_forbidden": "Ein Wert ist hier nicht erlaubt."
+    }
   },
   "projects": {
     "heading": "Projekte",
@@ -115,7 +220,11 @@
   "imports": {
     "description": "Prüfen Sie die Datei zuerst: Sie sehen, was importiert würde. Gespeichert wird erst beim Import.",
     "file": "Datei",
-    "fileHint": "Die erhaltene Datei (.ttl, .jsonld oder .rdf).",
+    "fileHint": {
+      "vocabulary": "Eine Vokabulardatei, wie Thesaurus-Projekte sie veröffentlichen oder Vokabular-Software sie exportiert (Endung .ttl, .jsonld, .rdf, .xml oder .owl).",
+      "ontology": "Eine Datenmodell-Datei, wie ihre Herausgeber sie veröffentlichen oder Modellierungs-Software sie exportiert (Endung .ttl, .owl, .rdf, .xml oder .jsonld).",
+      "profile": "Eine Formulardatei, wie conserFAIRy sie herunterlädt oder eine andere Einrichtung sie weitergibt (Endung .ttl, .jsonld, .rdf oder .xml)."
+    },
     "namespace": "Adress-Präfix für neue Einträge",
     "namespacePlaceholder": "https://example.org/terms/",
     "namespaceDetected": "In der Datei gefunden: {{namespace}}",
@@ -146,7 +255,8 @@
       "profile": "Formular importieren"
     },
     "fullReport": "Vollständiger Importbericht",
-    "menu": "Aus Datei importieren"
+    "menu": "Aus Datei importieren",
+    "termList": "Sie haben eine Begriffsliste in einer Tabelle? Der Import solcher Listen kommt später; legen Sie bis dahin ein neues Vokabular an und tragen Sie die Begriffe dort ein."
   },
   "importReport": {
     "more": "… und {{count}} weitere",

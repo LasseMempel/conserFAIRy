@@ -16,6 +16,10 @@ import { needsAlert, toProblem, withoutFields } from "@/lib/api-errors"
 import { isValidSlug, slugFromFileName } from "@/lib/slug"
 
 type Visibility = "private" | "public"
+/** File endings the chooser offers per kind (W-4); the server accepts the same formats and says so for any other file. */
+const ACCEPT: Record<ImportKind, string> = {
+  vocabulary: ".ttl,.jsonld,.rdf,.xml,.owl", ontology: ".ttl,.jsonld,.rdf,.xml,.owl", profile: ".ttl,.jsonld,.rdf,.xml",
+}
 type Imported = ImportOut & { project: NonNullable<ImportOut["project"]> }
 
 export function FileField({ kind, onFile }: { kind: ImportKind; onFile: (file: File | null) => void }) {
@@ -23,9 +27,10 @@ export function FileField({ kind, onFile }: { kind: ImportKind; onFile: (file: F
   return (
     <div className="grid gap-1">
       <Label htmlFor={`import-file-${kind}`}>{t("imports.file")}</Label>
-      <Input id={`import-file-${kind}`} type="file" accept=".ttl,.jsonld,.json,.rdf,.owl,.xml"
+      <Input id={`import-file-${kind}`} type="file" accept={ACCEPT[kind]}
         onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
-      <p className="text-xs text-muted-foreground">{t("imports.fileHint")}</p>
+      <p className="text-xs text-muted-foreground">{t(`imports.fileHint.${kind}`)}</p>
+      {kind === "vocabulary" && <p className="text-xs text-muted-foreground">{t("imports.termList")}</p>}
     </div>
   )
 }

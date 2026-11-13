@@ -59,7 +59,112 @@
     "fallbackLanguage": "Shown in {{lang}}: no value in the selected language"
   },
   "errors": {
-    "generic": "Something went wrong. Please try again."
+    "generic": "Something went wrong. Please try again.",
+    "about": "“{{subject}}”: {{text}}",
+    "import": {
+      "rejected": "The file was not imported. Please correct these points in the file and try again:",
+      "file_type": "This kind of file cannot be imported here.",
+      "file_type_hint": "Choose a file ending in {{allowed}}.",
+      "too_large": "The file is larger than {{max_mb}} MB.",
+      "unreadable": "The file could not be read.",
+      "unreadable_hint": "Check that the file is complete and that its ending matches its content.",
+      "remote_context": "The file refers to a description on the internet; conserFAIRy never loads files from the internet.",
+      "remote_context_hint": "Ask whoever made the file for a version that contains everything itself.",
+      "element": "“{{label}}”",
+      "literal_not_iri": "“{{label}}” has plain text where a web address is required.",
+      "blank_node": "“{{label}}” has a value without a web address of its own.",
+      "iri_not_literal": "“{{label}}” has a web address where text is required.",
+      "language_twice": "“{{label}}” has two different values in {{language}} where only one is allowed.",
+      "value_twice": "“{{label}}” has more than one value where only one is allowed.",
+      "version_invalid": "The version “{{version}}” cannot be used: use 1–50 letters, digits, dots or hyphens.",
+      "version_iri_invalid": "The file gives more than one web address for its version, or one that is not valid.",
+      "replaces_itself": "“{{label}}” is marked as replaced by itself.",
+      "duplicate_ids": "Some entries appear twice or already exist in this project.",
+      "scheme_missing": "This file does not contain a vocabulary.",
+      "scheme_several": "This file contains more than one vocabulary; import them one at a time.",
+      "ontology_missing": "This file does not contain a data model.",
+      "ontology_several": "This file contains more than one data model; import them one at a time.",
+      "profile_missing": "This file does not contain a form.",
+      "profile_several": "This file contains more than one form; import them one at a time.",
+      "platform_uris_kept": "These entries already belong to a project in conserFAIRy. Publish a new version of that project, or import the file as your own copy.",
+      "platform_uris_unreleased": "These entries come from a conserFAIRy project that has not published them in a version you can see. Ask the project to publish a version, or leave them out.",
+      "namespace_missing": "No web address prefix was found in the file.",
+      "namespace_hint": "Enter the prefix for new entries (it ends with “/” or “#”).",
+      "namespace_invalid": "This web address prefix cannot be used.",
+      "ontology_first": "Import the data model of this form first.",
+      "ontology_not_available": "The data model this form is built on is not in conserFAIRy or not visible to you.",
+      "ontology_unreleased": "The data model of this form has no published version yet.",
+      "ontology_publish_first": "Publish a version of “{{title}}” first; forms are built on published versions."
+    },
+    "edition": {
+      "wrong_kind": "Only vocabularies and data models receive newer editions.",
+      "not_frozen": "Only projects kept as imported (read-only) receive newer editions; publish a new version instead.",
+      "other_subject": "This file describes something else.",
+      "other_subject_hint": "Choose the file of a newer edition of this project.",
+      "version_missing": "This file has no version.",
+      "version_hint": "Enter the version of this edition.",
+      "version_exists": "Version “{{version}}” already exists."
+    },
+    "skos": {
+      "pref_label_twice": "The term “{{label}}” has two preferred terms in {{language}}.",
+      "pref_label_missing": "The term “{{label}}” has no preferred term.",
+      "several_parents": "The term “{{label}}” has {{parents}} broader terms; only one is possible.",
+      "concept_blank": "A term has no web address of its own."
+    },
+    "owl": {
+      "class_and_property": "“{{label}}” is described both as a class and as a property.",
+      "two_property_kinds": "“{{label}}” is described both as a relation and as a value."
+    },
+    "shacl": {
+      "ontology_missing": "The form does not say which data model it is built on.",
+      "root_missing": "The form does not say what kind of thing it describes.",
+      "path_too_long": "A field is nested more than {{max}} steps deep.",
+      "too_many_shapes": "The form is too large: its sections add up to more than {{max}} fields.",
+      "binding_without_scheme": "A field’s vocabulary does not say which vocabulary it is.",
+      "list_loop": "A list of choices loops back on itself.",
+      "not_integer": "“{{label}}”: “{{value}}” is not a whole number."
+    },
+    "resource": {
+      "invalid": "The entry could not be saved.",
+      "unknown_type": "This kind of entry is not known.",
+      "not_found": "This entry was not found.",
+      "references": "Some links of this entry are not valid.",
+      "hierarchy": "The entry would end up below itself.",
+      "cycle": "“{{label}}” would end up below itself.",
+      "records_only": "Documentation projects hold records only.",
+      "notation": "The code does not match the entry.",
+      "notation_mismatch": "The code must be the same as the entry’s identifier.",
+      "exists": "An entry with this identifier already exists.",
+      "reused_read_only": "Entries taken over from another project cannot be changed here; add your own instead.",
+      "reused_not_deprecated": "Entries taken over from another project cannot be marked as no longer in use; remove them instead.",
+      "id_fixed": "The identifier cannot be changed once the entry exists.",
+      "notation_fixed": "The code cannot be changed once the entry exists.",
+      "replacement": "This replacement cannot be used.",
+      "released": "This entry is part of a published version; mark it as no longer in use instead.",
+      "referenced": "Other entries still refer to this one; mark it as no longer in use instead."
+    },
+    "scheme": {
+      "invalid": "The description of the vocabulary could not be saved.",
+      "not_vocabulary": "Only vocabularies have this description."
+    },
+    "project": {
+      "frozen": "This project is fixed (read-only).",
+      "slug_taken": "The short name “{{slug}}” is already taken."
+    },
+    "text": {
+      "control_characters": "The text contains control characters.",
+      "invisible_characters": "The text contains invisible characters (such as text direction marks or zero-width spaces).",
+      "language_tag": "“{{tag}}” is not a valid language code.",
+      "http_uri": "“{{value}}” is not a web address starting with http or https.",
+      "one_language": "Please enter a value in at least one language.",
+      "reference": "A link needs exactly one target."
+    },
+    "validation": {
+      "missing": "A required value is missing.",
+      "string_too_long": "The text is too long (at most {{max_length}} characters).",
+      "string_pattern_mismatch": "The value does not have the expected form.",
+      "extra_forbidden": "A value is not allowed here."
+    }
   },
   "projects": {
     "heading": "Projects",
@@ -115,7 +220,11 @@
   "imports": {
     "description": "Check the file first: you see what would be imported. Nothing is stored until you import.",
     "file": "File",
-    "fileHint": "The file you received (.ttl, .jsonld or .rdf).",
+    "fileHint": {
+      "vocabulary": "A vocabulary file, as thesaurus projects publish it or vocabulary software exports it (ending .ttl, .jsonld, .rdf, .xml or .owl).",
+      "ontology": "A data model file, as its maintainers publish it or modelling software exports it (ending .ttl, .owl, .rdf, .xml or .jsonld).",
+      "profile": "A form file, as conserFAIRy downloads it or another institution shares it (ending .ttl, .jsonld, .rdf or .xml)."
+    },
     "namespace": "Web address prefix for new entries",
     "namespacePlaceholder": "https://example.org/terms/",
     "namespaceDetected": "Found in the file: {{namespace}}",
@@ -146,7 +255,8 @@
       "profile": "Import a form"
     },
     "fullReport": "Full import report",
-    "menu": "Import from file"
+    "menu": "Import from file",
+    "termList": "Do you have a list of terms in a spreadsheet? Importing such lists will come later; until then, create a new vocabulary and add the terms there."
   },
   "importReport": {
     "more": "… and {{count}} more",

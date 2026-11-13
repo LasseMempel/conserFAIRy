@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
-import { ImportReport } from "@/components/imports/import-report"
+import { ImportReport, ImportSummary } from "@/components/imports/import-report"
 import { renderWithProviders } from "@/test/render"
 
 describe("ImportReport", () => {
@@ -37,5 +37,12 @@ describe("ImportReport", () => {
   it("shows empty values as none", () => {
     renderWithProviders(<ImportReport report={{ unsupported: [], notes: {} }} />)
     expect(screen.getAllByText("—")).toHaveLength(2)
+  })
+
+  it("says in plain words that the file names no license (W-3: no raw \"unknown\")", () => {
+    renderWithProviders(<ImportSummary report={{ concepts: 3, license: { found: "unknown", warning: "Check." } }} />)
+    expect(screen.getByText(/No license found in the file/)).toBeInTheDocument()
+    expect(screen.queryByText("unknown")).toBeNull()
+    expect(screen.queryByRole("link")).toBeNull()
   })
 })
