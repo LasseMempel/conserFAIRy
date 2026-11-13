@@ -83,6 +83,9 @@ Decided (human, 2026-11-13):
    `ResourceService.describe` (`_out`), `label_text` (`internal.py:80`), `frontend/src/hooks/use-resources.ts` (`useResourcePage`
    passes the new parameters; `useAllResources` unchanged). No write path in this package.
 
+5. Note (not WP-117): the full suite hung intermittently in `test_seed_thesaurus_search_speed_and_full_path` (released-concept
+   lookup without table statistics). The test now runs `ANALYZE` after seeding; the production side is Q101.
+
 Verdict: **pass** (finding 1 fixed in the review session; 2–3 are open question Q99, the ancestor CTE is Q100).
 
 ## Human steps

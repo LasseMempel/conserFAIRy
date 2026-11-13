@@ -2,6 +2,7 @@
 import time
 
 import pytest
+from django.db import connection
 
 from core.models import Project, Resource, VocabularySource
 from core.schemas.skos import BROADER, CONCEPT
@@ -181,6 +182,8 @@ def test_seed_thesaurus_search_speed_and_full_path(db):
     from django.core.management import call_command
 
     call_command("seed_vocabulary", "../fixtures/seeds/conservationthesaurus.ttl", slug="thesaurus")
+    with connection.cursor() as cursor:  # fresh rows without statistics can pick a plan that never ends (Q101)
+        cursor.execute("ANALYZE core_resource, core_resourcelink, core_release")
     project = Project.objects.get(slug="thesaurus")
     source = adapter(project.source)
     source.search("Korrosion", [], "de", 20)  # warm up
