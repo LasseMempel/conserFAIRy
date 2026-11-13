@@ -199,6 +199,10 @@
     },
     "profile": {
       "not_profile": "Nur Formulare haben Felder.",
+      "missing": "Dieses Formular wurde noch nicht angelegt.",
+      "exists": "Dieses Formular wurde bereits angelegt.",
+      "root_class_unknown": "Wählen Sie aus dieser Version des Datenmodells, was das Formular dokumentiert.",
+      "empty": "Fügen Sie mindestens ein Feld hinzu, bevor Sie eine Version dieses Formulars veröffentlichen.",
       "ontology_kind": "Ein Formular baut auf einer veröffentlichten Version eines Datenmodells auf.",
       "invalid": "Das Formular konnte nicht gespeichert werden.",
       "root_class": "Das Formular muss angeben, welche Art von Ding es beschreibt.",

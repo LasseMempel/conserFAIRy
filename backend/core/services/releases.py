@@ -67,6 +67,8 @@ class ReleaseService:
         """A release made by an editor/owner. Frozen projects only have their base release (read-only, ADR-0020)."""
         if project.origin == Project.Origin.FROZEN:
             raise Conflict("Frozen projects are read-only; their base release is created on import.", code="release.frozen")
+        if project.kind == Project.Kind.PROFILE and not Profile.objects.filter(project=project).exclude(fields=[]).exists():
+            raise Conflict("A form needs at least one field before a version is published.", code="profile.empty")  # WP-112 D3
         return self._create(project, version)
 
     def create_base(self, project: Project, version: str = "1", version_iri: str | None = None) -> Release:

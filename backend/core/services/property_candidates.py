@@ -1,4 +1,5 @@
-"""Properties a form section may add as fields (WP-094, Q55 option A): read from the snapshot of the profile's data model release.
+"""Classes a form can document (WP-112) and properties a form section may add as fields (WP-094, Q55 option A): read from the
+snapshot of a data model release.
 
 A property fits a class when its `domain` is the class; with `inherited`, also when the domain is one of the class's superclasses
 inside the release, or when it has no domain (D3). Deprecated properties are left out. The suggested value kind follows D2:
@@ -18,6 +19,17 @@ class PropertyCandidates:
     def __init__(self, release: Release):
         self.namespace = ReleaseService.namespace(release)
         self.rows = ReleaseService.resources_by_uri(release)
+
+    def classes(self) -> list[dict]:
+        """The release's own classes (not deprecated), by label: what a new form can document (WP-112)."""
+        found = [(uri, row) for uri, row in self.rows.items() if self.is_class(uri)]
+        found.sort(key=lambda item: self._sort_label(*item))
+        return [{"uri": uri, "label": (row.get("data") or {}).get("label") or {}, "definition": self._definition(row.get("data") or {})}
+                for uri, row in found[:MAX_CANDIDATES]]
+
+    def is_class(self, uri: str) -> bool:
+        row = self.rows.get(uri)
+        return row is not None and row["type"] == OWL_CLASS and row.get("status") != "deprecated"
 
     def for_class(self, class_uri: str, inherited: bool = False) -> list[dict]:
         """The fitting properties: domain = the class first, then the inherited ones (superclasses nearest first, no domain last);
@@ -73,10 +85,15 @@ class PropertyCandidates:
         datatype = row["type"] == DATATYPE_PROPERTY
         range_uri = self._uri(data.get("range"))
         value_kind, field_datatype = (self.value_kind(range_uri) if datatype else (None, None))
-        comment = {lang: values[0] for lang, values in (data.get("comment") or {}).items() if values}
-        return {"uri": uri, "label": data.get("label") or {}, "definition": data.get("definition") or comment,
+        return {"uri": uri, "label": data.get("label") or {}, "definition": self._definition(data),
                 "kind": "datatype" if datatype else "object", "range": range_uri, "value_kind": value_kind,
                 "datatype": field_datatype, "inherited": inherited, "range_label": self._label(range_uri)}
+
+    @staticmethod
+    def _definition(data: dict) -> dict:
+        """The definition, else the first comment per language."""
+        comment = {lang: values[0] for lang, values in (data.get("comment") or {}).items() if values}
+        return data.get("definition") or comment
 
     def _label(self, uri: str | None) -> dict:
         row = self.rows.get(uri) if uri else None

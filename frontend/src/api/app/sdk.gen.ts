@@ -100,6 +100,8 @@ import type {
   RecordsShaclResponses,
   RegistryPropertiesData,
   RegistryPropertiesResponses,
+  ReleaseClassesData,
+  ReleaseClassesResponses,
   RemoveMemberData,
   RemoveMemberResponses,
   ResourceTreeData,
@@ -108,6 +110,8 @@ import type {
   SearchConceptsResponses,
   SourceRootsData,
   SourceRootsResponses,
+  StartProfileData,
+  StartProfileResponses,
   UpdateOntologyHeaderData,
   UpdateOntologyHeaderResponses,
   UpdateProfileData,
@@ -700,6 +704,20 @@ export const getRelease = <ThrowOnError extends boolean = false>(
   })
 
 /**
+ * Release Classes
+ *
+ * Readers of the project: the classes of one of its releases, by label (WP-112: what a new form can document).
+ */
+export const releaseClasses = <ThrowOnError extends boolean = false>(
+  options: Options<ReleaseClassesData, ThrowOnError>
+): RequestResult<ReleaseClassesResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<
+    ReleaseClassesResponses,
+    unknown,
+    ThrowOnError
+  >({ url: "/api/projects/{slug}/releases/{version}/classes", ...options })
+
+/**
  * Get Profile
  */
 export const getProfile = <ThrowOnError extends boolean = false>(
@@ -709,6 +727,33 @@ export const getProfile = <ThrowOnError extends boolean = false>(
     url: "/api/projects/{slug}/profile",
     ...options,
   })
+
+/**
+ * Start Profile
+ *
+ * Editors start the empty form of a profile project that has none (WP-112); the data model release must be readable for
+ * them and contain the class. A second start answers 409 `profile.exists`.
+ */
+export const startProfile = <ThrowOnError extends boolean = false>(
+  options: Options<StartProfileData, ThrowOnError>
+): RequestResult<StartProfileResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).post<StartProfileResponses, unknown, ThrowOnError>(
+    {
+      security: [
+        {
+          in: "cookie",
+          name: "conserfairy_sessionid",
+          type: "apiKey",
+        },
+      ],
+      url: "/api/projects/{slug}/profile",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...options.headers,
+      },
+    }
+  )
 
 /**
  * Update Profile

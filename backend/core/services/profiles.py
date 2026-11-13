@@ -31,8 +31,10 @@ class ProfileService:
     @staticmethod
     def get(project: Project) -> Profile:
         profile = Profile.objects.filter(project=project).select_related("ontology_release__project", "derived_from__project").first()
-        if project.kind != Project.Kind.PROFILE or profile is None:
+        if project.kind != Project.Kind.PROFILE:
             raise NotFound("Only profile projects have a profile.", code="profile.not_profile")
+        if profile is None:  # created before WP-112 or an interrupted start: the designer offers `start`
+            raise NotFound("This form has not been started yet.", code="profile.missing")
         return profile
 
     @staticmethod
@@ -53,12 +55,37 @@ class ProfileService:
         return PropertyCandidates(release).for_class(class_uri, inherited)
 
     @transaction.atomic
+    def start(self, project: Project, ontology_slug: str, version: str, root_class: str) -> Profile:
+        """An empty form of a profile project without one (WP-112): documents `root_class`, a class of a data model release the
+        user can read (private data models of others: 404, no hint that they exist). Once per project (409 `profile.exists`)."""
+        if project.kind != Project.Kind.PROFILE:
+            raise Invalid("Only profile projects have a profile.", code="profile.not_profile")
+        locked = Project.objects.select_for_update().get(pk=project.pk)  # two starts at once: the second one sees the first
+        if Profile.objects.filter(project=locked).exists():
+            raise Conflict("This form has already been started.", code="profile.exists")
+        ontology, _ = ProjectService(self.user).get(ontology_slug)
+        release = ReleaseService.get(ontology, version)
+        self._require_ontology(release)
+        if not PropertyCandidates(release).is_class(root_class):
+            raise Invalid("Choose what the form documents from this version of the data model.", field="root_class",
+                          code="profile.root_class_unknown")
+        profile = self.create(locked, release, root_class, [], [])
+        Project.objects.filter(pk=locked.pk).update(revision=F("revision") + 1)
+        locked.refresh_from_db(fields=["revision"])
+        profile.project = locked
+        return profile
+
+    @staticmethod
+    def _require_ontology(release: Release) -> None:
+        if release.project.kind != Project.Kind.ONTOLOGY:
+            raise Invalid("A profile references a release of an ontology project.", code="profile.ontology_kind")
+
+    @transaction.atomic
     def create(self, project: Project, ontology_release: Release, root_class: str, fields: list, groups: list,
                derived_from: Release | None = None) -> Profile:
         if project.kind != Project.Kind.PROFILE:
             raise Invalid("Only profile projects have a profile.", code="profile.not_profile")
-        if ontology_release.project.kind != Project.Kind.ONTOLOGY:
-            raise Invalid("A profile references a release of an ontology project.", code="profile.ontology_kind")
+        self._require_ontology(ontology_release)
         try:
             TypeAdapter(HttpUri).validate_python(root_class)
         except ValidationError:

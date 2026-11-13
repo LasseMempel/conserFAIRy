@@ -1024,6 +1024,30 @@ export type ReleaseIn = {
 }
 
 /**
+ * ReleaseClassOut
+ *
+ * A class of a data model release (WP-112): what a new form can document; `label`/`definition` are content, `uri` technical.
+ */
+export type ReleaseClassOut = {
+  /**
+   * Uri
+   */
+  uri: string
+  /**
+   * Label
+   */
+  label: {
+    [key: string]: string
+  }
+  /**
+   * Definition
+   */
+  definition: {
+    [key: string]: string
+  }
+}
+
+/**
  * ProfileOut
  */
 export type ProfileOut = {
@@ -1073,6 +1097,30 @@ export type ReleaseRef = {
    * Version
    */
   version: string
+}
+
+/**
+ * ProfileStartIn
+ *
+ * An empty form (WP-112): the data model release it builds on and the class it documents.
+ */
+export type ProfileStartIn = {
+  /**
+   * Ontology
+   *
+   * Slug of the ontology project
+   */
+  ontology: string
+  /**
+   * Version
+   */
+  version: string
+  /**
+   * Root Class
+   *
+   * A class of that release
+   */
+  root_class: string
 }
 
 /**
@@ -2459,6 +2507,34 @@ export type GetReleaseResponses = {
 
 export type GetReleaseResponse = GetReleaseResponses[keyof GetReleaseResponses]
 
+export type ReleaseClassesData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+    /**
+     * Version
+     */
+    version: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/releases/{version}/classes"
+}
+
+export type ReleaseClassesResponses = {
+  /**
+   * Response
+   *
+   * OK
+   */
+  200: Array<ReleaseClassOut>
+}
+
+export type ReleaseClassesResponse =
+  ReleaseClassesResponses[keyof ReleaseClassesResponses]
+
 export type GetProfileData = {
   body?: never
   path: {
@@ -2479,6 +2555,28 @@ export type GetProfileResponses = {
 }
 
 export type GetProfileResponse = GetProfileResponses[keyof GetProfileResponses]
+
+export type StartProfileData = {
+  body: ProfileStartIn
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/profile"
+}
+
+export type StartProfileResponses = {
+  /**
+   * Created
+   */
+  201: ProfileOut
+}
+
+export type StartProfileResponse =
+  StartProfileResponses[keyof StartProfileResponses]
 
 export type UpdateProfileData = {
   body: ProfileUpdate

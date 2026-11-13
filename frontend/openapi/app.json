@@ -1453,6 +1453,53 @@
         ]
       }
     },
+    "/api/projects/{slug}/releases/{version}/classes": {
+      "get": {
+        "operationId": "release_classes",
+        "summary": "Release Classes",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,49}$",
+              "title": "Version",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReleaseClassOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            }
+          }
+        },
+        "description": "Readers of the project: the classes of one of its releases, by label (WP-112: what a new form can document).",
+        "tags": [
+          "releases"
+        ]
+      }
+    },
     "/api/projects/{slug}/profile": {
       "get": {
         "operationId": "get_profile",
@@ -1482,6 +1529,52 @@
         },
         "tags": [
           "profiles"
+        ]
+      },
+      "post": {
+        "operationId": "start_profile",
+        "summary": "Start Profile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "Editors start the empty form of a profile project that has none (WP-112); the data model release must be readable for\nthem and contain the class. A second start answers 409 `profile.exists`.",
+        "tags": [
+          "profiles"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileStartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
         ]
       },
       "put": {
@@ -4750,6 +4843,37 @@
         "title": "ReleaseIn",
         "type": "object"
       },
+      "ReleaseClassOut": {
+        "description": "A class of a data model release (WP-112): what a new form can document; `label`/`definition` are content, `uri` technical.",
+        "properties": {
+          "uri": {
+            "title": "Uri",
+            "type": "string"
+          },
+          "label": {
+            "additionalProperties": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "title": "Label",
+            "type": "object"
+          },
+          "definition": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Definition",
+            "type": "object"
+          }
+        },
+        "required": [
+          "uri",
+          "label",
+          "definition"
+        ],
+        "title": "ReleaseClassOut",
+        "type": "object"
+      },
       "ProfileOut": {
         "properties": {
           "revision": {
@@ -4829,6 +4953,40 @@
           "version"
         ],
         "title": "ReleaseRef",
+        "type": "object"
+      },
+      "ProfileStartIn": {
+        "description": "An empty form (WP-112): the data model release it builds on and the class it documents.",
+        "properties": {
+          "ontology": {
+            "description": "Slug of the ontology project",
+            "maxLength": 40,
+            "title": "Ontology",
+            "type": "string"
+          },
+          "version": {
+            "examples": [
+              "1",
+              "2.1",
+              "2026-11"
+            ],
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,49}$",
+            "title": "Version",
+            "type": "string"
+          },
+          "root_class": {
+            "description": "A class of that release",
+            "maxLength": 2000,
+            "title": "Root Class",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ontology",
+          "version",
+          "root_class"
+        ],
+        "title": "ProfileStartIn",
         "type": "object"
       },
       "ProfileUpdate": {

@@ -56,10 +56,12 @@ import {
   recordShacl,
   recordsShacl,
   registryProperties,
+  releaseClasses,
   removeMember,
   resourceTree,
   searchConcepts,
   sourceRoots,
+  startProfile,
   updateOntologyHeader,
   updateProfile,
   updateProject,
@@ -154,6 +156,8 @@ import type {
   RecordsShaclResponse,
   RegistryPropertiesData,
   RegistryPropertiesResponse,
+  ReleaseClassesData,
+  ReleaseClassesResponse,
   RemoveMemberData,
   RemoveMemberResponse,
   ResourceTreeData,
@@ -162,6 +166,8 @@ import type {
   SearchConceptsResponse,
   SourceRootsData,
   SourceRootsResponse,
+  StartProfileData,
+  StartProfileResponse,
   UpdateOntologyHeaderData,
   UpdateOntologyHeaderResponse,
   UpdateProfileData,
@@ -1052,6 +1058,33 @@ export const getReleaseOptions = (options: Options<GetReleaseData>) =>
     queryKey: getReleaseQueryKey(options),
   })
 
+export const releaseClassesQueryKey = (options: Options<ReleaseClassesData>) =>
+  createQueryKey("releaseClasses", options)
+
+/**
+ * Release Classes
+ *
+ * Readers of the project: the classes of one of its releases, by label (WP-112: what a new form can document).
+ */
+export const releaseClassesOptions = (options: Options<ReleaseClassesData>) =>
+  queryOptions<
+    ReleaseClassesResponse,
+    DefaultError,
+    ReleaseClassesResponse,
+    ReturnType<typeof releaseClassesQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await releaseClasses({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: releaseClassesQueryKey(options),
+  })
+
 export const getProfileQueryKey = (options: Options<GetProfileData>) =>
   createQueryKey("getProfile", options)
 
@@ -1076,6 +1109,36 @@ export const getProfileOptions = (options: Options<GetProfileData>) =>
     },
     queryKey: getProfileQueryKey(options),
   })
+
+/**
+ * Start Profile
+ *
+ * Editors start the empty form of a profile project that has none (WP-112); the data model release must be readable for
+ * them and contain the class. A second start answers 409 `profile.exists`.
+ */
+export const startProfileMutation = (
+  options?: Partial<Options<StartProfileData>>
+): UseMutationOptions<
+  StartProfileResponse,
+  DefaultError,
+  Options<StartProfileData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    StartProfileResponse,
+    DefaultError,
+    Options<StartProfileData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await startProfile({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
 
 /**
  * Update Profile

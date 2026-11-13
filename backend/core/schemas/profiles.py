@@ -10,6 +10,7 @@ from core.schemas.fields import HttpUri, LangMap, LongLangMap, SafeText
 from core.schemas.owl import OntologyHeader
 from core.schemas.projects import Slug
 from core.schemas.registry import expand, registry
+from core.schemas.releases import Version
 
 Obligation = Literal["mandatory", "conditional", "recommended", "optional"]
 ValueKind = Literal["text", "number", "date", "uri", "text_or_uri", "concept", "entity"]
@@ -210,6 +211,14 @@ class PropertyCandidateOut(Schema):
     value_kind: ValueKind | None = Field(None, description="Suggested value kind of a datatype property (D2); null: object property")
     datatype: str | None = None
     inherited: bool = Field(description="Fits through a more general class or has no domain")
+
+
+class ProfileStartIn(Schema):
+    """An empty form (WP-112): the data model release it builds on and the class it documents."""
+
+    ontology: str = Field(max_length=40, description="Slug of the ontology project")
+    version: Version
+    root_class: HttpUri = Field(description="A class of that release")
 
 
 class ProfileUpdate(Schema):

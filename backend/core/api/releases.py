@@ -6,9 +6,10 @@ from ninja import Path, Router, Status
 from ninja.security import SessionAuth
 
 from core.models import Release
-from core.schemas.releases import VERSION_PATTERN, ReleaseIn, ReleaseOut
+from core.schemas.releases import VERSION_PATTERN, ReleaseClassOut, ReleaseIn, ReleaseOut
 from core.services.identifiers import UriBuilder
 from core.services.projects import ProjectService
+from core.services.property_candidates import PropertyCandidates
 from core.services.releases import ReleaseService
 from core.services.users import UserDirectory
 
@@ -45,3 +46,10 @@ def get_release(request: HttpRequest, slug: str, version: str = Path(..., patter
     # slug and version are validated patterns, so the file name needs no further encoding.
     disposition = f'attachment; filename="{project.slug}-{release.version}.json"'
     return HttpResponse(body, content_type="application/json", headers={"Content-Disposition": disposition})
+
+
+@router.get("/{slug}/releases/{version}/classes", response=list[ReleaseClassOut], auth=None)
+def release_classes(request: HttpRequest, slug: str, version: str = Path(..., pattern=rf"^{VERSION_PATTERN.pattern}$")):
+    """Readers of the project: the classes of one of its releases, by label (WP-112: what a new form can document)."""
+    project, _ = ProjectService(request.user).get(slug)
+    return PropertyCandidates(ReleaseService.get(project, version)).classes()

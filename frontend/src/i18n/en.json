@@ -199,6 +199,10 @@
     },
     "profile": {
       "not_profile": "Only forms have fields.",
+      "missing": "This form has not been started yet.",
+      "exists": "This form has already been started.",
+      "root_class_unknown": "Choose what the form documents from this version of the data model.",
+      "empty": "Add at least one field before publishing a version of this form.",
       "ontology_kind": "A form is built on a published version of a data model.",
       "invalid": "The form could not be saved.",
       "root_class": "The form must say which kind of thing it describes.",

@@ -7,8 +7,8 @@ from ninja.security import SessionAuth
 
 from core.api.projects import project_out
 from core.schemas.fields import HttpUri
-from core.schemas.profiles import (DeriveIn, OntologyMoveIn, OntologyMoveOut, PinIn, PinOut, ProfileOut, ProfileUpdate,
-                                   PropertyCandidateOut)
+from core.schemas.profiles import (DeriveIn, OntologyMoveIn, OntologyMoveOut, PinIn, PinOut, ProfileOut, ProfileStartIn,
+                                   ProfileUpdate, PropertyCandidateOut)
 from core.schemas.projects import ProjectOut
 from core.services.exporters.shacl import ShaclProfileWriter
 from core.services.profile_schema import SCHEMA_VERSION, ProfileSchemaBuilder
@@ -59,6 +59,17 @@ def profile_shapes(request: HttpRequest, slug: str):
         return Status(304, None)
     return HttpResponse(ShaclProfileWriter(profile).write(), content_type="text/turtle; charset=utf-8",
                         headers={"ETag": etag, "Content-Disposition": f'attachment; filename="{slug}-shapes.ttl"'})
+
+
+@router.post("/{slug}/profile", response={201: ProfileOut}, auth=session)
+def start_profile(request: HttpRequest, slug: str, payload: ProfileStartIn):
+    """Editors start the empty form of a profile project that has none (WP-112); the data model release must be readable for
+    them and contain the class. A second start answers 409 `profile.exists`."""
+    projects = ProjectService(request.user)
+    project, perms = projects.get(slug)
+    projects.require(perms.can_edit())
+    profile = ProfileService(request.user).start(project, payload.ontology, payload.version, payload.root_class)
+    return Status(201, ProfileService.describe(profile))
 
 
 @router.put("/{slug}/profile", response=ProfileOut, auth=session)
