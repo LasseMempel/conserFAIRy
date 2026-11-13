@@ -14,13 +14,13 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
   (ADR-0020); namespace/URI owner-editable until the first release. Last owner cannot leave.
 - Resources (`ResourceService`, `LinkBuilder`, `GraphService` = all graph traversal, recursive CTEs): `Resource`/`ResourceLink`; hierarchies
   kept acyclic; URIs per resource (`services/identifiers.py`). Deprecation via `replaced_by`. Edit/deprecate send `updated_at` (409).
+  List filters: `ResourceQuery` (WP-117).
   Headers (`ProjectHeaderService`): stored on `Project`, never a `Resource`; `…/scheme`, `…/header` send `revision`.
 - Platform URIs (WP-096, ADR-0025 B1): `UriBuilder.platform_path`/`is_platform_uri`/`parse` (look-alikes normalised) guard input and
   imports: frozen/continued refuse kept platform URIs; reused ontology elements need a readable release of the defining project;
   refusals name no project. `LinkBuilder` resolves platform URIs to the defining project only (others: its latest release, Q82).
-- Same foreign URIs in several projects (WP-072): `UriOverlapService` warns (never stored).
-  `LinkBuilder.resolve_uri`: same project → connected readable projects → single public match. Deletes detach
-  links from other projects (`target_uri` kept); only same-project referrers block.
+- Same foreign URIs in several projects (WP-072): `UriOverlapService` warns. `LinkBuilder.resolve_uri`: same project →
+  connected readable projects → single public match. Deletes detach other projects' links; only own referrers block.
 - Releases (`ReleaseService`): immutable snapshots; a release freezes slug and published resources; `frozen` projects refuse writes.
   Version IRIs (`UriBuilder.version_uri`): computed `…/<slug>/version/<v>` for platform projects, the file's `owl:versionIRI`
   (`Release.version_iri`) for foreign ones. `Project.imports`: one release per imported project (file import: by version IRI, else latest; in the app:

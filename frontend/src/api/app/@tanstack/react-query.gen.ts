@@ -617,6 +617,9 @@ export const listResourcesQueryKey = (options: Options<ListResourcesData>) =>
 
 /**
  * List Resources
+ *
+ * `sort`: `code` or a stored property of `type` (`-` descending; language maps by `lang`, else any language).
+ * `missing`: a property without a value. `under`: all entries below one (the entry excluded). `q`: label or code.
  */
 export const listResourcesOptions = (options: Options<ListResourcesData>) =>
   queryOptions<
@@ -678,6 +681,9 @@ export const listResourcesInfiniteQueryKey = (
 
 /**
  * List Resources
+ *
+ * `sort`: `code` or a stored property of `type` (`-` descending; language maps by `lang`, else any language).
+ * `missing`: a property without a value. `under`: all entries below one (the entry excluded). `q`: label or code.
  */
 export const listResourcesInfiniteOptions = (
   options: Options<ListResourcesData>

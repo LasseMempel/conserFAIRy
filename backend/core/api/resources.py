@@ -1,10 +1,11 @@
 """Resource endpoints under /api/projects/{slug}/resources (WP-011). local_id is a query parameter (it may be a URI)."""
+from typing import Literal
+
 from django.http import HttpRequest, JsonResponse
 from ninja import Query, Router, Status
 from ninja.pagination import LimitOffsetPagination, paginate
 from ninja.security import SessionAuth
 
-from core.models import Resource
 from core.schemas.fields import LANG_TAG, LocalId
 from core.schemas.registry import compact, expand, registry
 from core.schemas.resources import (
@@ -16,9 +17,10 @@ from core.schemas.resources import (
     TreeNode,
 )
 from core.schemas.skos import BROADER
-from core.services.errors import Invalid, NotFound
+from core.services.errors import NotFound
 from core.services.graph import GraphService
 from core.services.projects import ProjectService
+from core.services.resource_query import ResourceQuery
 from core.services.resources import ResourceService
 
 session = SessionAuth()
@@ -42,30 +44,38 @@ def _label(labels: dict, lang: str) -> str | None:
     return labels.get(lang) or next(iter(labels.values()), None)
 
 
+_NAME = r"^[A-Za-z][A-Za-z0-9_]*$"
+
+
 @router.get("/{slug}/resources", response=list[ResourceOut], auth=None)
 @paginate(LimitOffsetPagination)
-def list_resources(request: HttpRequest, slug: str, type: str | None = None, parent: str | None = None,
-                   q: str | None = Query(None, max_length=200)):
-    project = _project(request, slug)
-    resources = Resource.objects.filter(project=project).select_related("project").order_by("local_id")
-    if type:
-        resources = resources.filter(type=expand(type))
+def list_resources(request: HttpRequest, slug: str, type: str | None = Query(None, max_length=200),
+                   parent: LocalId | None = None, q: str | None = Query(None, max_length=200),
+                   sort: str | None = Query(None, max_length=200, pattern=r"^-?" + _NAME[1:]),
+                   lang: str = Query("de", pattern=LANG_TAG.pattern),
+                   missing: str | None = Query(None, max_length=200, pattern=_NAME),
+                   status: Literal["active", "deprecated"] | None = None, under: LocalId | None = None):
+    """`sort`: `code` or a stored property of `type` (`-` descending; language maps by `lang`, else any language).
+    `missing`: a property without a value. `under`: all entries below one (the entry excluded). `q`: label or code."""
+    query = ResourceQuery(_project(request, slug), type)
     if parent:
-        children = GraphService(BROADER).children(ResourceService(project).get(parent))
-        resources = resources.filter(pk__in=children.values("pk"))
+        query.children_of(parent, BROADER)
+    if under:
+        query.under(under)
     if q:
-        resources = resources.filter(data__prefLabel__icontains=q)
-    return [_out(r) for r in resources]
+        query.search(q)
+    if status:
+        query.status(status)
+    if missing:
+        query.missing(missing)
+    if sort:
+        query.sort(sort, lang)
+    return query.page()
 
 
 def _hierarchy(type_curie: str) -> tuple[str, str, str]:
     """(type IRI, hierarchy property IRI, label field) of a type with a hierarchy; 422 otherwise."""
-    try:
-        prop = registry.hierarchy_property(type_curie)
-    except KeyError:
-        prop = None
-    if prop is None:
-        raise Invalid(f"No hierarchy for type {type_curie!r}.", ["Use skos:Concept, owl:Class, owl:ObjectProperty or owl:DatatypeProperty."])
+    prop = ResourceQuery.hierarchy(type_curie)
     type_iri = expand(type_curie)
     return type_iri, expand(prop.iri), registry.label_property(type_iri)
 

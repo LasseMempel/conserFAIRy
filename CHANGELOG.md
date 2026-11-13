@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-117: Sort and filter the resource list (API) (2026-11-13)
+- `GET /api/projects/{slug}/resources` takes `sort` (`code` or a stored registry property of `type`, `-` descending; language maps
+  by `lang`, else any language; empty values last; `local_id` breaks ties), `lang`, `missing` (absent or empty), `status`, `under`
+  (all entries below one, via `GraphService.descendant_ids`, capped at 50 levels). Property names come only from the registry;
+  unknown ones answer 422 `resource.unknown_property` (`resource.no_hierarchy`, `resource.unknown_type`; de/en texts).
+- `q` matches the type's label property (`label` for classes and properties, `prefLabel` without a type; trigram expression of WP-018)
+  or the start of the code (Q89 decided).
+- Filter building moved to `services/resource_query.py` (`ResourceQuery`); the list pages in SQL and describes only the page
+  (before: every row of the project). `GET …/resources/tree` errors now carry `resource.no_hierarchy`. Regenerated API client.
+
 ### WP-119: Build on another ontology in the app (UI) (2026-11-13)
 - Create dialog (data model): "Start empty" or "Build on an existing data model" with data model and version (newest preselected);
   sends `builds_on`. The data model/version selects are shared with the form base field (`ReleasePicker`, `useReleaseChoice`).

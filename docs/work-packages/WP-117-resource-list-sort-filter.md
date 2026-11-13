@@ -1,6 +1,6 @@
 # WP-117: Sort and filter the resource list (API for the concept table)
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-021, WP-111   ·   Size: S (one commit series)
 

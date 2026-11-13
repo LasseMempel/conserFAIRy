@@ -2179,6 +2179,26 @@ export type ListResourcesData = {
      */
     q?: string | null
     /**
+     * Sort
+     */
+    sort?: string | null
+    /**
+     * Lang
+     */
+    lang?: string
+    /**
+     * Missing
+     */
+    missing?: string | null
+    /**
+     * Status
+     */
+    status?: "active" | "deprecated" | null
+    /**
+     * Under
+     */
+    under?: string | null
+    /**
      * Limit
      */
     limit?: number
