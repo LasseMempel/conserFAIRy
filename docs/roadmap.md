@@ -62,7 +62,7 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 | 117 | Resource list sorts and filters server-side (`sort`, `lang`, `missing`, `status`, `under`; `q` on the type's label, Q89); API for 032 | strong+review | 021, 111 |
 | 032 | Concept table editing: cells use the 114 editor, column picker by registry group, sort, filters, second language column, view kept per project (ADR-0012; Q38) | strong | 114, 117 |
 | 033 | Tree editing for concepts and classes (hierarchy only): "move to…" dialog, drag & drop (undo: WP-049) | strong | 114 |
-| 121 | Class tree shows `subClassOf` parents outside the project (external superclasses as nodes); moves then act on all visible parents (Q94) | strong | 033 |
+| 121 | Class tree shows `subClassOf` parents outside the project (external superclasses as read-only nodes, droppable; label: resolved from readable/imported projects, else readable local name with an "outside" badge, else generic "external class"; address only in `TechnicalDetails`; no web fetch; human 2026-11-13); moves then act on all visible parents (Q94) | strong | 033 |
 | 034 | Sunburst view | cheap | 021 |
 | 036 | SKOS export (Turtle, JSON-LD) and CSV export | cheap | 011 |
 | 038 | Public resolver: URI routes, content negotiation for the conserFAIRy namespace (ADR-0020); w3id `conserfairy/*` redirects to `<app>/id/*` (Q3) | strong | 012, 036 |
