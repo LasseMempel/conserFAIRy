@@ -14,7 +14,7 @@ from django.db.models import F
 
 from core.models import Project, Release, Resource
 from core.schemas.fields import clean_text
-from core.services.errors import Conflict, Invalid, NotFound
+from core.services.errors import Conflict, ErrorItem, Invalid, NotFound
 from core.services.profile_tree import ProfileTree, TreeNode
 from core.services.record_fit import FitReport, RecordFit
 from core.services.record_validation import RecordValidator
@@ -43,7 +43,7 @@ class PinnedProfile:
     def of(cls, release: Release) -> "PinnedProfile":
         content = release.snapshot.get("profile")
         if content is None:
-            raise Conflict("This release has no profile.")
+            raise Conflict("This release has no profile.", code="release.no_profile")
         return cls(release, content["root_class"], content["fields"], content["groups"])
 
     def tree(self) -> ProfileTree:
@@ -72,7 +72,8 @@ def _check_text(value, at: str = "") -> None:
         try:
             clean_text(value)
         except ValueError as exc:
-            raise Invalid("Invalid record data.", [f"{at or '/'}: {exc}"]) from None
+            item = ErrorItem(f"{at or '/'}: {exc}", getattr(exc, "type", None), {"field": at or "/", **(getattr(exc, "context", None) or {})})
+            raise Invalid("Invalid record data.", [item], code="record.invalid") from None
     elif isinstance(value, dict):
         for key, item in value.items():
             _check_text(key, at)
@@ -85,7 +86,7 @@ def _check_text(value, at: str = "") -> None:
 class RecordService:
     def __init__(self, project: Project, user=None):
         if project.kind != Project.Kind.DOCUMENTATION:
-            raise NotFound("Only documentation projects have records.")
+            raise NotFound("Only documentation projects have records.", code="record.not_documentation")
         self.project = project
         self.user = user if getattr(user, "is_authenticated", False) else None
 
@@ -98,7 +99,7 @@ class RecordService:
     def profile(self) -> PinnedProfile:
         release = self.project.pinned_profile_release
         if release is None:
-            raise Conflict("Pin a profile release before documenting records.")
+            raise Conflict("Pin a profile release before documenting records.", code="record.no_pin")
         return PinnedProfile.of(release)
 
     def _validator(self, profile: PinnedProfile) -> RecordValidator:
@@ -120,7 +121,7 @@ class RecordService:
     def get(self, record_id: str) -> Resource:
         record = Resource.objects.filter(project=self.project, local_id=record_id).select_related("created_by").first()
         if record is None:
-            raise NotFound("Record not found.")
+            raise NotFound("Record not found.", code="record.not_found")
         return record
 
     @staticmethod
@@ -168,10 +169,10 @@ class RecordService:
         profile = self.profile()
         record = Resource.objects.select_for_update().filter(project=self.project, local_id=record_id).first()
         if record is None:
-            raise NotFound("Record not found.")
+            raise NotFound("Record not found.", code="record.not_found")
         if _millis(record.updated_at) != _millis(loaded_at):
             current = {"data": record.data, "updated_at": record.updated_at}
-            raise Conflict("This record was changed by someone else.", extra={"current": current})
+            raise Conflict("This record was changed by someone else.", extra={"current": current}, code="record.stale")
         record.issues = self._check(profile, data)
         record.data = data
         record.save(update_fields=["data", "issues", "updated_at"])
@@ -183,7 +184,7 @@ class RecordService:
         self._lock()
         record = self.get(record_id)
         if ReleaseService.contains(self.project, record_id):
-            raise Conflict("This record is part of a release and cannot be deleted.")
+            raise Conflict("This record is part of a release and cannot be deleted.", code="record.released")
         record.delete()
         self._bump_revision()
 
@@ -201,9 +202,10 @@ class RecordService:
         if dry_run:
             return report
         if not report.fits:
-            failed = [f"{e['id']} ({e['label'] or '-'}): {e['errors'][0]}"
+            failed = [ErrorItem(f"{e['id']} ({e['label'] or '-'}): {e['errors'][0]}", "record.does_not_fit", {"label": e["label"] or e["id"]})
                       for e in report.not_fitting]
-            raise Conflict("Some records do not fit the structure of this profile release.", failed, extra={"report": report.as_dict()})
+            raise Conflict("Some records do not fit the structure of this profile release.", failed, extra={"report": report.as_dict()},
+                           code="record.not_fitting")
         for record, found in zip(records, issues, strict=True):
             record.type, record.issues = profile.root_class, found
         Resource.objects.bulk_update(records, ["type", "issues"], batch_size=500)

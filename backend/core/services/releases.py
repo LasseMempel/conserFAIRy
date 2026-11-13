@@ -43,20 +43,22 @@ class ReleaseService:
     @staticmethod
     def _check_version(version: str) -> None:
         if not VERSION_PATTERN.fullmatch(version):
-            raise Invalid("Invalid version.", ["version: 1-50 letters, digits, '.' or '-', starting with a letter or digit"])
+            raise Invalid("Invalid version.", ["version: 1-50 letters, digits, '.' or '-', starting with a letter or digit"],
+                          field="version", code="release.version_invalid", params={"version": version[:60]})
 
     @transaction.atomic
     def _create(self, project: Project, version: str, version_iri: str | None = None) -> Release:
         self._check_version(version)
         locked = Project.objects.select_for_update().get(pk=project.pk)  # one release at a time per project
         if locked.status == Project.Status.STAGING:
-            raise Conflict("A staging project needs its first commit before a release.")
+            raise Conflict("A staging project needs its first commit before a release.", code="release.staging")
         try:
             with transaction.atomic():
                 release = Release.objects.create(project=locked, version=version, snapshot=self.snapshot(locked),
                                                  version_iri=version_iri, created_by=self.user)
         except IntegrityError as exc:
-            raise Conflict(f"Version {version!r} already exists.") from exc
+            raise Conflict(f"Version {version!r} already exists.", field="version", code="release.version_exists",
+                           params={"version": version}) from exc
         Project.objects.filter(pk=project.pk).update(status=Project.Status.RELEASED)
         project.status = Project.Status.RELEASED
         return release
@@ -64,7 +66,7 @@ class ReleaseService:
     def create(self, project: Project, version: str) -> Release:
         """A release made by an editor/owner. Frozen projects only have their base release (read-only, ADR-0020)."""
         if project.origin == Project.Origin.FROZEN:
-            raise Conflict("Frozen projects are read-only; their base release is created on import.")
+            raise Conflict("Frozen projects are read-only; their base release is created on import.", code="release.frozen")
         return self._create(project, version)
 
     def create_base(self, project: Project, version: str = "1", version_iri: str | None = None) -> Release:
@@ -76,7 +78,7 @@ class ReleaseService:
     def get(project: Project, version: str) -> Release:
         release = Release.objects.filter(project=project, version=version).first()
         if release is None:
-            raise NotFound("Release not found.")
+            raise NotFound("Release not found.", code="release.not_found")
         return release
 
     @staticmethod

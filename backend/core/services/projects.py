@@ -27,12 +27,12 @@ class ProjectService:
         project = Project.objects.filter(slug=slug).first()
         perms = self.permissions(project) if project else None
         if perms is None or not perms.can_view():
-            raise NotFound("Project not found.")
+            raise NotFound("Project not found.", code="project.not_found")
         return project, perms
 
     def require(self, allowed: bool) -> None:
         if not allowed:
-            raise Forbidden("You do not have permission for this action.")
+            raise Forbidden("You do not have permission for this action.", code="project.forbidden")
 
     def list(self, kind: str | None = None):
         projects = ProjectPermissions.visible_projects(self.user)
@@ -48,10 +48,15 @@ class ProjectService:
         """Q24: namespace and uri change only until the first release; the namespace also not once minted URIs exist."""
         changed = [f for f in URI_FIELDS if f in changes and changes[f] != getattr(project, f)]
         if changed and project.status == Project.Status.RELEASED:
-            raise Conflict("The namespace and project URI cannot change after the first release.")
+            raise Conflict("The namespace and project URI cannot change after the first release.", code="project.uri_fixed")
         minted = Resource.objects.filter(project=project, local_id__isnull=False).exclude(KEPT_URI)
         if "namespace" in changed and minted.exists():
-            raise Conflict("The namespace cannot change once the project has resources with minted URIs.", field="namespace")
+            raise Conflict("The namespace cannot change once the project has resources with minted URIs.", field="namespace",
+                           code="project.namespace_fixed")
+
+    @staticmethod
+    def _slug_taken(slug: str) -> Conflict:
+        return Conflict(f"Slug {slug!r} is already taken.", field="slug", code="project.slug_taken", params={"slug": slug})
 
     @transaction.atomic
     def create(self, data: dict) -> Project:
@@ -60,7 +65,7 @@ class ProjectService:
             with transaction.atomic():
                 project = Project.objects.create(**data)
         except IntegrityError as exc:
-            raise Conflict(f"Slug {data['slug']!r} is already taken.", field="slug") from exc
+            raise self._slug_taken(data["slug"]) from exc
         if getattr(self.user, "is_authenticated", False):  # seed commands create projects without an owner (Q4)
             Membership.objects.create(project=project, user=self.user, role=Role.OWNER)
         VocabularySourceService.ensure_internal(project)
@@ -75,16 +80,16 @@ class ProjectService:
         new_slug = changes.get("slug")
         if new_slug and new_slug != project.slug:
             if project.status == Project.Status.RELEASED:
-                raise Conflict("The slug cannot change after the first release.", field="slug")
+                raise Conflict("The slug cannot change after the first release.", field="slug", code="project.slug_fixed")
             if Project.objects.filter(slug=new_slug).exists():
-                raise Conflict(f"Slug {new_slug!r} is already taken.", field="slug")
+                raise self._slug_taken(new_slug)
         for field, value in changes.items():
             setattr(project, field, value)
         try:
             with transaction.atomic():
                 project.save()
         except IntegrityError as exc:
-            raise Conflict(f"Slug {project.slug!r} is already taken.", field="slug") from exc
+            raise self._slug_taken(project.slug) from exc
         return project
 
     @transaction.atomic
@@ -92,7 +97,7 @@ class ProjectService:
         project, perms = self.get(slug)
         self.require(perms.can_delete())
         if project.status == Project.Status.RELEASED:
-            raise Conflict("A released project cannot be deleted; deprecate its resources instead.")
+            raise Conflict("A released project cannot be deleted; deprecate its resources instead.", code="project.released")
         GraphService.detach_foreign_links(project)  # links from other projects never block a delete (WP-072 D9)
         project.delete()
 
@@ -123,14 +128,14 @@ class MembershipService:
         user = self.directory.by_orcid(orcid)
         membership = Membership.objects.filter(project=project, user=user).first()
         if membership is None:
-            raise NotFound("This person is not a member of the project.")
+            raise NotFound("This person is not a member of the project.", code="member.not_found")
         return membership
 
     def _ensure_other_owner(self, project: Project, membership: Membership) -> None:
         """Callers hold the project lock from _managed_project, so the count cannot change underneath."""
         owners = Membership.objects.filter(project=project, role=Role.OWNER)
         if membership.role == Role.OWNER and not owners.exclude(pk=membership.pk).exists():
-            raise Conflict("A project must keep at least one owner.")
+            raise Conflict("A project must keep at least one owner.", code="member.last_owner")
 
     @transaction.atomic
     def add(self, slug: str, orcid: str, role: str) -> Membership:
@@ -138,7 +143,7 @@ class MembershipService:
         user = self.directory.by_orcid(orcid)
         membership, created = Membership.objects.get_or_create(project=project, user=user, defaults={"role": role})
         if not created:
-            raise Conflict("This person is already a member.")
+            raise Conflict("This person is already a member.", code="member.exists")
         return membership
 
     @transaction.atomic

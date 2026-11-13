@@ -8,7 +8,7 @@ class UserDirectory:
     def by_orcid(self, orcid: str):
         user = get_user_model().objects.filter(orcid=orcid).first()
         if user is None:
-            raise NotFound("No user with this ORCID iD. The person must log in to conserFAIRy once.")
+            raise NotFound("No user with this ORCID iD. The person must log in to conserFAIRy once.", code="member.unknown_orcid")
         return user
 
     @staticmethod

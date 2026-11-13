@@ -35,11 +35,12 @@ class ErrorItem:
         return {"code": self.code, "params": self.params, "text": self.text}
 
     @classmethod
-    def from_validation(cls, exc: ValidationError) -> list["ErrorItem"]:
-        """Pydantic errors as items: `CodedValueError` keeps its code and params, common types get `validation.*` codes."""
+    def from_validation(cls, exc: ValidationError, root: str = "data") -> list["ErrorItem"]:
+        """Pydantic errors as items: `CodedValueError` keeps its code and params, common types get `validation.*` codes.
+        `root`: the location of errors about the whole value."""
         items = []
         for error in exc.errors(include_url=False):
-            location = ".".join(str(part) for part in error["loc"]) or "data"
+            location = ".".join(str(part) for part in error["loc"]) or root
             kind = error["type"]
             code = kind if "." in kind else PYDANTIC_CODES.get(kind)
             context = error.get("ctx", {}) if code else {}

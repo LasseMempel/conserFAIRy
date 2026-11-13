@@ -5,6 +5,7 @@ from typing import Literal
 from ninja import Schema
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator, model_validator
 
+from core.schemas.errors import CodedValueError
 from core.schemas.fields import HttpUri, LangMap, LongLangMap, SafeText
 from core.schemas.owl import OntologyHeader
 from core.schemas.projects import Slug
@@ -115,21 +116,21 @@ class ProfileField(BaseModel):
         if self.datatype is None and self.value_kind in DEFAULT_DATATYPE:  # canonical form: lossless SHACL round trip
             self.datatype = DEFAULT_DATATYPE[self.value_kind]
         if self.repeat_at is not None and self.repeat_at >= len(self.path):
-            raise ValueError("repeat_at must point to a step of the path")
+            raise CodedValueError("profile.repeat_at", "repeat_at must point to a step of the path")
         if self.value_kind == "entity" and (self.nesting is None or self.target_class is None):
-            raise ValueError("entity fields need nesting and target_class")
+            raise CodedValueError("profile.entity_nesting", "entity fields need nesting and target_class")
         if self.value_kind != "entity" and self.nesting is not None:
-            raise ValueError("only entity fields have a nesting")
+            raise CodedValueError("profile.nesting_not_entity", "only entity fields have a nesting")
         if self.bindings and self.value_kind != "concept":
-            raise ValueError("only concept fields have bindings")
+            raise CodedValueError("profile.bindings_not_concept", "only concept fields have bindings")
         if self.options and self.value_kind in ("entity", "text_or_uri"):
-            raise ValueError("entity and text-or-URI fields have no options")
+            raise CodedValueError("profile.options_not_allowed", "entity and text-or-URI fields have no options")
         if self.value_kind in IRI_OPTIONS:
             for option in self.options:
                 _HTTP_URI.validate_python(option.value)
         problem = widget_problem(self.value_kind, self.widget, self.datatype, bool(self.options))
         if problem:
-            raise ValueError(problem)
+            raise CodedValueError("profile.widget", problem)
         return self
 
 
@@ -157,13 +158,13 @@ class ProfileContent(BaseModel):
     def consistent(self):
         group_ids = [g.id for g in self.groups]
         if len(set(group_ids)) != len(group_ids):
-            raise ValueError("group ids must be unique")
+            raise CodedValueError("profile.group_ids_twice", "group ids must be unique")
         keys = [path_key(f.path) for f in self.fields]
         if len(set(keys)) != len(keys):
-            raise ValueError("one field per path: duplicate paths")
+            raise CodedValueError("profile.paths_twice", "one field per path: duplicate paths")
         unknown = {f.group for f in self.fields if f.group and f.group not in group_ids}
         if unknown:
-            raise ValueError(f"unknown groups: {sorted(unknown)[:5]}")
+            raise CodedValueError("profile.unknown_groups", "unknown groups: {groups}", {"groups": sorted(unknown)[:5]})
         return self
 
     def dump(self) -> dict:

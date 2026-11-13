@@ -7,7 +7,7 @@ from urllib.parse import unquote, urlsplit
 from django.conf import settings
 
 from core.models import Project, Release, Resource
-from core.services.errors import Conflict, Invalid
+from core.services.errors import Conflict, ErrorItem, Invalid
 
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 LENGTH = 6
@@ -33,14 +33,16 @@ class NotationGenerator:
                 continue
             if not Resource.objects.filter(project=project, local_id=candidate).exists():
                 return candidate
-        raise Conflict(f"Could not find a free notation after {self.MAX_ATTEMPTS} attempts.")
+        raise Conflict(f"Could not find a free notation after {self.MAX_ATTEMPTS} attempts.", code="resource.notation_exhausted")
 
     @staticmethod
     def validate(notation: str, allow_legacy: bool = False) -> str:
         if STRICT.fullmatch(notation) or (allow_legacy and LEGACY.fullmatch(notation)):
             return notation
         rule = f"{LENGTH} characters from {ALPHABET}"
-        raise Invalid("Invalid notation.", [f"notation: {notation!r} must be {rule}"])
+        item = ErrorItem(f"notation: {notation!r} must be {rule}", "resource.notation_rule",
+                         {"notation": notation[:100], "length": LENGTH, "alphabet": ALPHABET})
+        raise Invalid("Invalid notation.", [item], code="resource.notation_invalid")
 
 
 def is_absolute_uri(value: str) -> bool:

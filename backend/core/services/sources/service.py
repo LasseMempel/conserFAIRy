@@ -33,14 +33,14 @@ class VocabularySourceService:
         """A source the user may use; anything else is reported as missing (no existence leak)."""
         source = self.list().filter(pk=source_id).first()
         if source is None:
-            raise NotFound("Source not found.")
+            raise NotFound("Source not found.", code="source.not_found")
         return source
 
     def adapter(self, source_id: int) -> VocabularyAdapter:
         source = self.get(source_id)
         adapter = ADAPTERS.get(source.kind)
         if adapter is None:
-            raise NotFound(f"No adapter for {source.kind!r} sources yet.")
+            raise NotFound(f"No adapter for {source.kind!r} sources yet.", code="source.no_adapter")
         return adapter(source)
 
     def matching(self, scheme: str) -> "list[VocabularySource]":

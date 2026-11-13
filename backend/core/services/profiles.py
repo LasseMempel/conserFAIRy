@@ -7,17 +7,13 @@ from core.models import Profile, Project, Release
 from core.permissions import ProjectPermissions
 from core.schemas.fields import HttpUri
 from core.schemas.profiles import WIDGETS_BY_KIND, ProfileContent
-from core.services.errors import Conflict, Invalid, NotFound
+from core.services.errors import Conflict, ErrorItem, Invalid, NotFound
 from core.services.projects import ProjectService
 from core.services.record_fit import FitReport
 from core.services.records import RecordService
 from core.services.releases import ReleaseService
 from core.services.sources.service import VocabularySourceService
 from core.services.upgrades import UpgradeCheck, UpgradeReport
-
-
-def _format(error: dict) -> str:
-    return f"{'.'.join(map(str, error['loc'])) or 'profile'}: {error['msg']}"
 
 
 class ProfileService:
@@ -29,13 +25,13 @@ class ProfileService:
         try:
             return ProfileContent.model_validate({"fields": fields, "groups": groups}).dump()
         except ValidationError as exc:
-            raise Invalid("Invalid profile.", [_format(e) for e in exc.errors()][:200]) from None
+            raise Invalid("Invalid profile.", ErrorItem.from_validation(exc, "profile")[:200], code="profile.invalid") from None
 
     @staticmethod
     def get(project: Project) -> Profile:
         profile = Profile.objects.filter(project=project).select_related("ontology_release__project", "derived_from__project").first()
         if project.kind != Project.Kind.PROFILE or profile is None:
-            raise NotFound("Only profile projects have a profile.")
+            raise NotFound("Only profile projects have a profile.", code="profile.not_profile")
         return profile
 
     @staticmethod
@@ -51,13 +47,14 @@ class ProfileService:
     def create(self, project: Project, ontology_release: Release, root_class: str, fields: list, groups: list,
                derived_from: Release | None = None) -> Profile:
         if project.kind != Project.Kind.PROFILE:
-            raise Invalid("Only profile projects have a profile.")
+            raise Invalid("Only profile projects have a profile.", code="profile.not_profile")
         if ontology_release.project.kind != Project.Kind.ONTOLOGY:
-            raise Invalid("A profile references a release of an ontology project.")
+            raise Invalid("A profile references a release of an ontology project.", code="profile.ontology_kind")
         try:
             TypeAdapter(HttpUri).validate_python(root_class)
         except ValidationError:
-            raise Invalid("Invalid profile.", ["root_class: the root class must be an absolute http(s) IRI"]) from None
+            raise Invalid("Invalid profile.", [ErrorItem("root_class: the root class must be an absolute http(s) IRI", "profile.root_class")],
+                          code="profile.invalid") from None
         content = self.validate(fields, groups)
         return Profile.objects.create(project=project, ontology_release=ontology_release, root_class=root_class,
                                       derived_from=derived_from, **content)
@@ -70,9 +67,10 @@ class ProfileService:
         project = Project.objects.select_for_update().get(pk=project.pk)
         profile = self.get(project)
         if project.origin == Project.Origin.FROZEN:
-            raise Conflict("Frozen projects are read-only; derive a copy to adapt the profile.")
+            raise Conflict("Frozen projects are read-only; derive a copy to adapt the profile.", code="profile.frozen")
         if revision is not None and revision != project.revision:
-            raise Conflict("This profile was changed by someone else.", extra={"current": self.describe(profile)})
+            raise Conflict("This profile was changed by someone else.", extra={"current": self.describe(profile)},
+                           code="profile.stale")
         content = self.validate(fields, groups)
         VocabularySourceService(self.user).fix_ambiguous(content["fields"])
         profile.fields, profile.groups = content["fields"], content["groups"]
@@ -90,22 +88,24 @@ class ProfileService:
         project = Project.objects.select_for_update().get(pk=project.pk)  # ADR-0024: same lock as a profile save
         profile = self.get(project)
         if project.origin == Project.Origin.FROZEN:
-            raise Conflict("Frozen projects are read-only; derive a copy to adapt the profile.")
+            raise Conflict("Frozen projects are read-only; derive a copy to adapt the profile.", code="profile.frozen")
         if revision != project.revision:
-            raise Conflict("This profile was changed by someone else.", extra={"current": self.describe(profile)})
+            raise Conflict("This profile was changed by someone else.", extra={"current": self.describe(profile)},
+                           code="profile.stale")
         current = profile.ontology_release
         if not ProjectPermissions(self.user, current.project).can_view():
-            raise NotFound("Release not found.")  # the data model became private: no hint that it exists
+            raise NotFound("Release not found.", code="release.not_found")  # the data model became private: no hint that it exists
         target = ReleaseService.get(current.project, version)
         if (target.created_at, target.pk) <= (current.created_at, current.pk):
-            raise Invalid("Choose a newer version of the data model.", field="version")
+            raise Invalid("Choose a newer version of the data model.", field="version", code="profile.ontology_not_newer")
         report = UpgradeCheck(current, target).check(UpgradeCheck.profile_uses(profile.root_class, profile.fields))
         if dry_run:
             return profile, report
         if not report.fits:
-            raise Conflict("The newer version of the data model lacks parts this form uses.",
-                           [f"{next(iter(e['label'].values()), e['uri'])}" for e in report.missing][:100],
-                           extra={"report": report.as_dict()})
+            missing = [ErrorItem(next(iter(e["label"].values()), e["uri"]), "profile.missing_element", {"label": e["label"] or e["uri"]})
+                       for e in report.missing[:100]]
+            raise Conflict("The newer version of the data model lacks parts this form uses.", missing, extra={"report": report.as_dict()},
+                           code="profile.ontology_lacks_parts")
         profile.ontology_release = target
         profile.save(update_fields=["ontology_release", "updated_at"])
         Project.objects.filter(pk=project.pk).update(revision=F("revision") + 1)
@@ -120,11 +120,11 @@ class ProfileService:
         release = ReleaseService.get(source, version)
         content = release.snapshot.get("profile")
         if content is None:
-            raise Conflict("This release has no profile.")
+            raise Conflict("This release has no profile.", code="release.no_profile")
         ontology = content["ontology"]
         ontology_release = Release.objects.filter(project__slug=ontology["project"], version=ontology["version"]).first()
         if ontology_release is None:
-            raise Conflict("The ontology release of this profile no longer exists.")
+            raise Conflict("The ontology release of this profile no longer exists.", code="profile.ontology_release_gone")
         project = ProjectService(self.user).create({
             "slug": slug, "kind": Project.Kind.PROFILE, "origin": Project.Origin.NEW, "title": title or source.title,
             "description": source.description, "languages": source.languages, "license": source.license,
@@ -140,7 +140,7 @@ class ProfileService:
         Existing records must fit its structure (409 listing them, nothing changes); their issues are recomputed (WP-024 D3).
         `dry_run` only returns the report of which records fit (WP-100)."""
         if documentation.kind != Project.Kind.DOCUMENTATION:
-            raise Invalid("Only documentation projects pin a profile.")
+            raise Invalid("Only documentation projects pin a profile.", code="profile.pin_documentation_only")
         profile_project, _ = ProjectService(self.user).get(profile_slug)  # 404 for private profiles of others
         self.get(profile_project)
         release = ReleaseService.get(profile_project, version)

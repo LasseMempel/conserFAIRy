@@ -141,7 +141,10 @@
       "notation_fixed": "The code cannot be changed once the entry exists.",
       "replacement": "This replacement cannot be used.",
       "released": "This entry is part of a published version; mark it as no longer in use instead.",
-      "referenced": "Other entries still refer to this one; mark it as no longer in use instead."
+      "referenced": "Other entries still refer to this one; mark it as no longer in use instead.",
+      "notation_exhausted": "No free code was found. Please try again.",
+      "notation_invalid": "This code cannot be used.",
+      "notation_rule": "The code “{{notation}}” must have {{length}} characters from {{alphabet}}."
     },
     "scheme": {
       "invalid": "The description of the vocabulary could not be saved.",
@@ -149,7 +152,17 @@
     },
     "project": {
       "frozen": "This project is fixed (read-only).",
-      "slug_taken": "The short name “{{slug}}” is already taken."
+      "slug_taken": "The short name “{{slug}}” is already taken.",
+      "not_found": "This project was not found, or you cannot see it.",
+      "forbidden": "You are not allowed to do this in this project.",
+      "uri_fixed": "The web address and its prefix cannot change after the first published version.",
+      "namespace_fixed": "The web address prefix cannot change once entries have web addresses under it.",
+      "slug_fixed": "The short name cannot change after the first published version.",
+      "slug_invalid": "Use 3–40 lowercase letters, digits and single hyphens.",
+      "slug_reserved": "The short name “{{slug}}” is reserved; please choose another one.",
+      "platform_uri": "Web addresses of conserFAIRy are made from the short name; leave this field empty.",
+      "namespace_end": "The web address prefix must end with “/” or “#”.",
+      "released": "A project with a published version cannot be deleted; mark its entries as no longer in use instead."
     },
     "text": {
       "control_characters": "The text contains control characters.",
@@ -167,6 +180,59 @@
     },
     "throttle": {
       "too_many": "Too many requests in a short time. Please try again in {{minutes}} min."
+    },
+    "member": {
+      "not_found": "This person is not a member of the project.",
+      "last_owner": "A project needs at least one owner. Make someone else an owner first.",
+      "exists": "This person is already a member.",
+      "unknown_orcid": "Nobody with this ORCID iD has used conserFAIRy yet. The person must log in once."
+    },
+    "release": {
+      "not_found": "This version was not found.",
+      "version_invalid": "“{{version}}” cannot be used as a version: use letters, digits, dots or hyphens, no spaces (for example 1.0).",
+      "version_exists": "Version “{{version}}” already exists. Choose another number.",
+      "staging": "Save the project once before publishing a version.",
+      "frozen": "This project is fixed (read-only); its version comes from the imported file.",
+      "no_profile": "This version contains no form.",
+      "no_pinned_profile": "This version does not say which form version its records use, so it cannot be downloaded as linked data."
+    },
+    "profile": {
+      "not_profile": "Only forms have fields.",
+      "ontology_kind": "A form is built on a published version of a data model.",
+      "invalid": "The form could not be saved.",
+      "root_class": "The form must say which kind of thing it describes.",
+      "frozen": "This form is fixed (read-only). Make your own copy to adapt it.",
+      "stale": "Someone else changed this form in the meantime.",
+      "ontology_not_newer": "Choose a newer version of the data model.",
+      "ontology_lacks_parts": "The newer version of the data model lacks parts this form uses:",
+      "missing_element": "“{{label}}”",
+      "ontology_release_gone": "The data model version of this form no longer exists.",
+      "pin_documentation_only": "Only documentation projects choose a form version.",
+      "repeat_at": "A field is marked as repeatable at a step it does not have.",
+      "entity_nesting": "A field that links to another thing must say how it is shown and what it links to.",
+      "nesting_not_entity": "Only fields that link to another thing can be shown nested.",
+      "bindings_not_concept": "Only fields with terms can have a vocabulary.",
+      "options_not_allowed": "This kind of field cannot have a list of choices.",
+      "widget": "The way of entering a value does not fit this field.",
+      "group_ids_twice": "Two sections have the same identifier.",
+      "paths_twice": "Two fields describe the same value.",
+      "unknown_groups": "Some fields belong to sections that do not exist: {{groups}}."
+    },
+    "record": {
+      "not_documentation": "Only documentation projects have records.",
+      "no_pin": "Choose a form version before documenting records.",
+      "not_found": "This record was not found.",
+      "stale": "Someone else changed this record in the meantime.",
+      "released": "This record is part of a published version and cannot be deleted.",
+      "invalid": "The record cannot be saved:",
+      "structure": "The record does not fit the form and cannot be saved.",
+      "not_fitting": "Some records do not fit this form version:",
+      "does_not_fit": "“{{label}}”"
+    },
+    "source": {
+      "not_found": "This vocabulary was not found, or you cannot see it.",
+      "concept_not_found": "This term was not found in the vocabulary.",
+      "no_adapter": "This kind of vocabulary cannot be searched yet."
     }
   },
   "projects": {
@@ -728,7 +794,8 @@
     "description": "A published version is fixed: it can be used by documentation projects and cannot be changed afterwards.",
     "version": "Version",
     "versionHint": "For example 1.0 or 0.4",
-    "submit": "Publish"
+    "submit": "Publish",
+    "format": "For example 1.0: letters, digits, dots and hyphens, no spaces."
   },
   "copy": {
     "button": "Make my own copy",

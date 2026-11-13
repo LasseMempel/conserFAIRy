@@ -67,7 +67,8 @@ class RecordExportService:
         pinned = release.snapshot.get("pinned_profile")
         profile = pinned and Release.objects.filter(project__slug=pinned["project"], version=pinned["version"]).first()
         if not profile:
-            raise Conflict("This release does not record a pinned profile release; it cannot be exported as RDF.")
+            raise Conflict("This release does not record a pinned profile release; it cannot be exported as RDF.",
+                           code="release.no_pinned_profile")
         writer = RecordRdfWriter(self.project, profile)
         writer.header([writer.add(row["local_id"], row["data"]) for row in release.snapshot["resources"]], version=release.version)
         return writer

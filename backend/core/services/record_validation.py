@@ -40,7 +40,7 @@ class RecordValidator:
         errors = sorted(self.structure.iter_errors(data), key=lambda e: list(e.absolute_path))
         if errors:
             raise Invalid("The record does not match the profile structure.",
-                          [f"{_pointer(e.absolute_path) or '/'}: {e.message[:200]}" for e in errors[:MAX_ERRORS]])
+                          [f"{_pointer(e.absolute_path) or '/'}: {e.message[:200]}" for e in errors[:MAX_ERRORS]], code="record.structure")
         issues: list[dict] = []
         self._walk(self.builder.tree.root, data, [], issues, bindings or {})
         return issues

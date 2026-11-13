@@ -6,6 +6,7 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, Field
 from ninja import Schema
 
+from core.schemas.errors import CodedValueError
 from core.schemas.fields import HttpUri, LangMap, LangTag, LongLangMap, Orcid
 from core.services.identifiers import UriBuilder
 
@@ -23,9 +24,9 @@ Role = Literal["owner", "editor", "contributor", "viewer"]
 
 def _check_slug(value: str) -> str:
     if not 3 <= len(value) <= 40 or not SLUG_PATTERN.fullmatch(value):
-        raise ValueError("slug: 3-40 characters, lowercase letters, digits and single hyphens")
+        raise CodedValueError("project.slug_invalid", "slug: 3-40 characters, lowercase letters, digits and single hyphens")
     if value in RESERVED_SLUGS:
-        raise ValueError(f"slug {value!r} is reserved")
+        raise CodedValueError("project.slug_reserved", "slug '{slug}' is reserved", {"slug": value})
     return value
 
 
@@ -35,13 +36,13 @@ Slug = Annotated[str, AfterValidator(_check_slug)]
 def _not_platform_uri(value: str) -> str:
     """The conserFAIRy namespace is derived from the slug, never stored; storing it would let a project claim another one's URIs."""
     if UriBuilder().is_platform_uri(value):
-        raise ValueError("URIs under the conserFAIRy base URI are derived from the slug; leave the field empty")
+        raise CodedValueError("project.platform_uri", "URIs under the conserFAIRy base URI are derived from the slug; leave the field empty")
     return value
 
 
 def _check_namespace(value: str) -> str:
     if not value.endswith(("/", "#")):
-        raise ValueError("a namespace must end with '/' or '#'")
+        raise CodedValueError("project.namespace_end", "a namespace must end with '/' or '#'")
     return value
 
 

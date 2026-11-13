@@ -141,7 +141,10 @@
       "notation_fixed": "Der Code kann nicht mehr geändert werden, sobald der Eintrag existiert.",
       "replacement": "Dieser Ersatz ist nicht verwendbar.",
       "released": "Dieser Eintrag ist Teil einer veröffentlichten Version; markieren Sie ihn stattdessen als nicht mehr verwendet.",
-      "referenced": "Andere Einträge verweisen noch auf diesen; markieren Sie ihn stattdessen als nicht mehr verwendet."
+      "referenced": "Andere Einträge verweisen noch auf diesen; markieren Sie ihn stattdessen als nicht mehr verwendet.",
+      "notation_exhausted": "Es wurde kein freier Code gefunden. Bitte versuchen Sie es erneut.",
+      "notation_invalid": "Dieser Code kann nicht verwendet werden.",
+      "notation_rule": "Der Code „{{notation}}“ muss aus {{length}} Zeichen aus {{alphabet}} bestehen."
     },
     "scheme": {
       "invalid": "Die Beschreibung des Vokabulars konnte nicht gespeichert werden.",
@@ -149,7 +152,17 @@
     },
     "project": {
       "frozen": "Dieses Projekt ist festgeschrieben (nur lesen).",
-      "slug_taken": "Der Kurzname „{{slug}}“ ist bereits vergeben."
+      "slug_taken": "Der Kurzname „{{slug}}“ ist bereits vergeben.",
+      "not_found": "Dieses Projekt wurde nicht gefunden, oder Sie können es nicht sehen.",
+      "forbidden": "Sie dürfen das in diesem Projekt nicht tun.",
+      "uri_fixed": "Die Webadresse und ihr Präfix können nach der ersten veröffentlichten Version nicht mehr geändert werden.",
+      "namespace_fixed": "Das Adress-Präfix kann nicht mehr geändert werden, sobald Einträge Webadressen darunter haben.",
+      "slug_fixed": "Der Kurzname kann nach der ersten veröffentlichten Version nicht mehr geändert werden.",
+      "slug_invalid": "Verwenden Sie 3–40 Kleinbuchstaben, Ziffern und einzelne Bindestriche.",
+      "slug_reserved": "Der Kurzname „{{slug}}“ ist reserviert; bitte wählen Sie einen anderen.",
+      "platform_uri": "Webadressen von conserFAIRy werden aus dem Kurznamen gebildet; lassen Sie dieses Feld leer.",
+      "namespace_end": "Das Adress-Präfix muss mit „/“ oder „#“ enden.",
+      "released": "Ein Projekt mit veröffentlichter Version kann nicht gelöscht werden; markieren Sie seine Einträge stattdessen als nicht mehr verwendet."
     },
     "text": {
       "control_characters": "Der Text enthält Steuerzeichen.",
@@ -167,6 +180,59 @@
     },
     "throttle": {
       "too_many": "Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es in {{minutes}} Min. erneut."
+    },
+    "member": {
+      "not_found": "Diese Person ist kein Mitglied des Projekts.",
+      "last_owner": "Ein Projekt braucht mindestens eine Eigentümerin oder einen Eigentümer. Machen Sie zuerst jemand anderen dazu.",
+      "exists": "Diese Person ist bereits Mitglied.",
+      "unknown_orcid": "Mit dieser ORCID iD hat noch niemand conserFAIRy genutzt. Die Person muss sich einmal anmelden."
+    },
+    "release": {
+      "not_found": "Diese Version wurde nicht gefunden.",
+      "version_invalid": "„{{version}}“ kann nicht als Version verwendet werden: Buchstaben, Ziffern, Punkte oder Bindestriche, keine Leerzeichen (z. B. 1.0).",
+      "version_exists": "Die Version „{{version}}“ gibt es bereits. Wählen Sie eine andere Nummer.",
+      "staging": "Speichern Sie das Projekt einmal, bevor Sie eine Version veröffentlichen.",
+      "frozen": "Dieses Projekt ist festgeschrieben (nur lesen); seine Version stammt aus der importierten Datei.",
+      "no_profile": "Diese Version enthält kein Formular.",
+      "no_pinned_profile": "Diese Version gibt nicht an, welche Formularversion ihre Datensätze verwenden; sie kann daher nicht als Linked Data heruntergeladen werden."
+    },
+    "profile": {
+      "not_profile": "Nur Formulare haben Felder.",
+      "ontology_kind": "Ein Formular baut auf einer veröffentlichten Version eines Datenmodells auf.",
+      "invalid": "Das Formular konnte nicht gespeichert werden.",
+      "root_class": "Das Formular muss angeben, welche Art von Ding es beschreibt.",
+      "frozen": "Dieses Formular ist festgeschrieben (nur lesen). Legen Sie eine eigene Kopie an, um es anzupassen.",
+      "stale": "Jemand anderes hat dieses Formular inzwischen geändert.",
+      "ontology_not_newer": "Wählen Sie eine neuere Version des Datenmodells.",
+      "ontology_lacks_parts": "Der neueren Version des Datenmodells fehlen Teile, die dieses Formular verwendet:",
+      "missing_element": "„{{label}}“",
+      "ontology_release_gone": "Die Datenmodell-Version dieses Formulars gibt es nicht mehr.",
+      "pin_documentation_only": "Nur Dokumentationsprojekte wählen eine Formularversion.",
+      "repeat_at": "Ein Feld ist an einem Schritt als mehrfach möglich markiert, den es nicht hat.",
+      "entity_nesting": "Ein Feld, das auf ein anderes Ding verweist, muss angeben, wie es angezeigt wird und worauf es verweist.",
+      "nesting_not_entity": "Nur Felder, die auf ein anderes Ding verweisen, können verschachtelt angezeigt werden.",
+      "bindings_not_concept": "Nur Felder mit Begriffen können ein Vokabular haben.",
+      "options_not_allowed": "Diese Art von Feld kann keine Auswahlliste haben.",
+      "widget": "Die Art der Eingabe passt nicht zu diesem Feld.",
+      "group_ids_twice": "Zwei Abschnitte haben dieselbe Kennung.",
+      "paths_twice": "Zwei Felder beschreiben denselben Wert.",
+      "unknown_groups": "Einige Felder gehören zu Abschnitten, die es nicht gibt: {{groups}}."
+    },
+    "record": {
+      "not_documentation": "Nur Dokumentationsprojekte haben Datensätze.",
+      "no_pin": "Wählen Sie eine Formularversion, bevor Sie Datensätze erfassen.",
+      "not_found": "Dieser Datensatz wurde nicht gefunden.",
+      "stale": "Jemand anderes hat diesen Datensatz inzwischen geändert.",
+      "released": "Dieser Datensatz ist Teil einer veröffentlichten Version und kann nicht gelöscht werden.",
+      "invalid": "Der Datensatz kann nicht gespeichert werden:",
+      "structure": "Der Datensatz passt nicht zum Formular und kann nicht gespeichert werden.",
+      "not_fitting": "Einige Datensätze passen nicht zu dieser Formularversion:",
+      "does_not_fit": "„{{label}}“"
+    },
+    "source": {
+      "not_found": "Dieses Vokabular wurde nicht gefunden, oder Sie können es nicht sehen.",
+      "concept_not_found": "Dieser Begriff wurde im Vokabular nicht gefunden.",
+      "no_adapter": "Diese Art von Vokabular kann noch nicht durchsucht werden."
     }
   },
   "projects": {
@@ -728,7 +794,8 @@
     "description": "Eine veröffentlichte Version ist festgeschrieben: Dokumentationsprojekte können sie verwenden, ändern lässt sie sich danach nicht mehr.",
     "version": "Version",
     "versionHint": "Zum Beispiel 1.0 oder 0.4",
-    "submit": "Veröffentlichen"
+    "submit": "Veröffentlichen",
+    "format": "Zum Beispiel 1.0: Buchstaben, Ziffern, Punkte und Bindestriche, keine Leerzeichen."
   },
   "copy": {
     "button": "Eigene Kopie anlegen",

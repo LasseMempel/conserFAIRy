@@ -84,6 +84,6 @@ class EditionWriter:
             links += built
             errors += [f"{resource.local_id}: {e}" for e in link_errors]
         if errors:
-            raise Invalid("Import rejected.", errors[:200])
+            raise Invalid("Import rejected.", errors[:200], code="import.rejected")
         ResourceLink.objects.bulk_create(links, batch_size=5000)
         Project.objects.filter(pk=self.project.pk).update(revision=F("revision") + 1)  # tree ETags (ADR-0015)

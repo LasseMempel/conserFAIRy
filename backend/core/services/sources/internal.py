@@ -48,7 +48,7 @@ class InternalAdapter(VocabularyAdapter):
         local_id = uri if not uri.startswith(self.namespace) else uri.removeprefix(self.namespace)
         resource = self._concepts().filter(local_id__in={uri, local_id}).first()
         if resource is None:
-            raise NotFound("Concept not found in this source.")
+            raise NotFound("Concept not found in this source.", code="source.concept_not_found")
         return resource
 
     def _ref(self, resource: Resource) -> ConceptRef:

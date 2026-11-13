@@ -144,7 +144,8 @@ class TestSlugs:
         response = call(client_for("other", users), "post", "/api/projects",
                         {"slug": "public-vocab", "kind": "vocabulary", "title": {"en": "x"}})
         assert response.status_code == 409
-        assert response.json() == {"detail": "Slug 'public-vocab' is already taken.", "field": "slug"}
+        assert response.json() == {"detail": "Slug 'public-vocab' is already taken.", "field": "slug", "code": "project.slug_taken",
+                                   "params": {"slug": "public-vocab"}}
 
     def test_slug_is_immutable_after_release(self, world):
         users, projects = world

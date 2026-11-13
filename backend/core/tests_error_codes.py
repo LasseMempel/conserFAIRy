@@ -24,7 +24,8 @@ CORE = Path(__file__).resolve().parent
 I18N = CORE.parents[1] / "frontend" / "src" / "i18n"
 # Areas of ADR-0027 codes (WP-113 adds its areas here). A code is any string literal `"<area>.<case>"` in core/ (outside tests):
 # `code="…"`, `CodedValueError("…"`, `ErrorItem(text, "…")`, `self.fail("…", …)`.
-AREAS = ("import", "skos", "owl", "shacl", "text", "resource", "scheme", "project", "edition", "validation", "throttle")
+AREAS = ("import", "skos", "owl", "shacl", "text", "resource", "scheme", "project", "edition", "validation", "throttle", "release",
+         "member", "profile", "record", "source")
 CODE = re.compile(rf'"((?:{"|".join(AREAS)})(?:\.[a-z_]+)+)"')
 
 SKOS = """@prefix skos: <http://www.w3.org/2004/02/skos/core#> . @prefix dcterms: <http://purl.org/dc/terms/> .
@@ -192,12 +193,13 @@ class TestImporterCodes:
         item = next(i for i in error.items if i.code == "text.invisible_characters")
         assert item.params["subject"] == {"de": "Riss‮"} and item.text.startswith("https://example.org/voc/c: prefLabel.de: ")
 
-    def test_a_namespace_without_a_code_keeps_its_text(self, world):
+    def test_a_namespace_item_carries_the_validator_code(self, world):
         users, _ = world
         error = rejected(lambda: VocabularyImportService(users["other"]).run(
             (SKOS + 'ex:c a skos:Concept ; skos:prefLabel "C"@de .').encode(), "v.ttl", "codes", "continued",
             namespace="https://own.org/v"))
-        assert (error.code, error.field) == ("import.namespace_invalid", "namespace") and error.errors == ["Value error, a namespace must end with '/' or '#'"]
+        assert (error.code, error.field) == ("import.namespace_invalid", "namespace") and [(i.code, i.text) for i in error.items] == [
+            ("project.namespace_end", "a namespace must end with '/' or '#'")]
 
 
 def test_every_code_has_a_text_in_both_languages():
