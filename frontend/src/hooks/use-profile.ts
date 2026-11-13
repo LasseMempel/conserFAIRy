@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { createRelease, deriveProfile, moveProfileOntology, updateProfile } from "@/api/app/sdk.gen"
+import { createRelease, deriveProfile, moveProfileOntology, startProfile, updateProfile } from "@/api/app/sdk.gen"
 import {
-  getProfileOptions, getProfileQueryKey, getProjectQueryKey, listReleasesQueryKey, profilePropertiesOptions,
+  getProfileOptions, getProfileQueryKey, getProjectQueryKey, listReleasesQueryKey, profilePropertiesOptions, releaseClassesOptions,
 } from "@/api/app/@tanstack/react-query.gen"
 import type { ProfileOut } from "@/api/app/types.gen"
 import { invalidateProjects } from "@/hooks/use-projects"
@@ -15,6 +15,26 @@ export function useProfile(slug: string) {
 /** Properties of the form's data model that a section of class `cls` may add as fields (WP-094); loaded while `enabled`. */
 export function usePropertyCandidates(slug: string, cls: string, inherited: boolean, enabled: boolean) {
   return useQuery({ ...profilePropertiesOptions({ path: { slug }, query: { class: cls, inherited } }), enabled, staleTime: 5 * 60_000 })
+}
+
+/** The classes of a data model release (WP-112): what a new form can document; loaded once both are chosen. */
+export function useReleaseClasses(slug: string, version: string) {
+  return useQuery({ ...releaseClassesOptions({ path: { slug, version } }), enabled: Boolean(slug && version), staleTime: 5 * 60_000 })
+}
+
+/** What a new form builds on (WP-112): a data model release and the class the form documents. */
+export type FormBase = { ontology: string; version: string; root_class: string }
+
+/** Starts the empty form of a profile project that has none (WP-112); the designer then shows it. */
+export function useStartProfile(slug: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (body: FormBase) => (await startProfile({ path: { slug }, body, throwOnError: true })).data,
+    onSuccess: (profile) => {
+      queryClient.setQueryData(getProfileQueryKey({ path: { slug } }), profile)
+      return queryClient.invalidateQueries({ queryKey: getProjectQueryKey({ path: { slug } }) })
+    },
+  })
 }
 
 export function useSaveProfile(slug: string) {

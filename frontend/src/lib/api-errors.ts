@@ -106,3 +106,9 @@ export function withoutFields(problem: ApiProblem, shown: string[]): ApiProblem 
   }
   return { ...problem, details, fields }
 }
+
+/** The ADR-0027 code of an API error body (`profile.missing`), or null. */
+export function errorCode(error: unknown): string | null {
+  const code = isRecord(error) ? error.code : null
+  return typeof code === "string" && CODE.test(code) ? code : null
+}

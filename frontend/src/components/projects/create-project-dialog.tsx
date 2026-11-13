@@ -4,25 +4,32 @@ import { useNavigate } from "react-router-dom"
 import type { ProjectWriteOut } from "@/api/app/types.gen"
 import { ChoiceGroup } from "@/components/choice-group"
 import { ProblemAlert } from "@/components/problem-alert"
+import { FormBaseField } from "@/components/projects/form-base-field"
 import { FormVersionField } from "@/components/projects/form-version-field"
+import { LicenseField } from "@/components/projects/license-field"
 import { UriOverlapNotice } from "@/components/projects/uri-overlap-notice"
 import { Advanced } from "@/components/technical-details"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import type { FormBase } from "@/hooks/use-profile"
 import { KINDS, useCreateProject, type FormVersion, type Kind } from "@/hooks/use-projects"
 import { needsAlert, toProblem, withoutFields } from "@/lib/api-errors"
+import { COMMON_LICENSES, isLicense } from "@/lib/licenses"
 import { isValidSlug, slugFromTitle } from "@/lib/slug"
 import { overlapsOf } from "@/lib/uri-overlaps"
 
 type Lang = "de" | "en"
 type Draft = {
   kind: Kind; title: Record<Lang, string>; slug: string; slugEdited: boolean; visibility: "private" | "public"; namespace: string
-  form: FormVersion | null
+  form: FormVersion | null; base: FormBase | null; license: string
 }
-const FIELDS_AT_INPUTS = ["slug", "title", "namespace"]
-const EMPTY: Draft = { kind: "documentation", title: { de: "", en: "" }, slug: "", slugEdited: false, visibility: "private", namespace: "", form: null }
+const FIELDS_AT_INPUTS = ["slug", "title", "namespace", "license"]
+const EMPTY: Draft = {
+  kind: "documentation", title: { de: "", en: "" }, slug: "", slugEdited: false, visibility: "private", namespace: "", form: null, base: null,
+  license: COMMON_LICENSES[0],
+}
 
 function TextField({ id, label, value, error, hint, onChange }: {
   id: string; label: string; value: string; error?: string; hint?: string; onChange: (value: string) => void
@@ -39,7 +46,11 @@ function TextField({ id, label, value, error, hint, onChange }: {
 function toBody(draft: Draft) {
   const title = Object.fromEntries(Object.entries(draft.title).map(([lang, text]) => [lang, text.trim()]).filter(([, text]) => text))
   const form = draft.kind === "documentation" && draft.form ? draft.form : undefined
-  return { kind: draft.kind, slug: draft.slug, title, visibility: draft.visibility, namespace: draft.namespace.trim() || undefined, form }
+  const profile = draft.kind === "profile"
+  return {
+    kind: draft.kind, slug: draft.slug, title, visibility: draft.visibility, namespace: draft.namespace.trim() || undefined, form,
+    base: profile && draft.base ? draft.base : undefined, license: profile ? draft.license : undefined,
+  }
 }
 
 /** The title in the UI language, and the other language on request ("Add translation"). */
@@ -61,7 +72,8 @@ function TitleFields({ draft, lang, error, onTitle }: { draft: Draft; lang: Lang
 
 /**
  * Start a project (mode `new`, ADR-0020). Plain choices first (ADR-0023); a documentation project chooses its form version here, so
- * it opens ready to document (WP-071 B5). Short name and web address prefix are under "Advanced"; the short name follows the title.
+ * it opens ready to document (WP-071 B5); a form chooses its data model, what it documents and its license, and opens in the empty
+ * designer (WP-112). Short name and web address prefix are under "Advanced"; the short name follows the title.
  */
 export function CreateProjectDialog() {
   const { t, i18n } = useTranslation()
@@ -80,13 +92,14 @@ export function CreateProjectDialog() {
   })
   const slugError = problem?.fields.slug ?? (draft.slug && !isValidSlug(draft.slug) ? t("projects.slugInvalid") : undefined)
   const hasTitle = Boolean(draft.title.de.trim() || draft.title.en.trim())
-  const ready = isValidSlug(draft.slug) && hasTitle
+  const profile = draft.kind === "profile"
+  const ready = isValidSlug(draft.slug) && hasTitle && (!profile || (Boolean(draft.base) && isLicense(draft.license)))
   // Opens by itself when the short name needs attention (no usable title-based name, or an error).
   const openProject = (slug: string) => {
     setOpen(false)
     setDraft(EMPTY)
     setCreated(null)
-    navigate(`/p/${slug}`)
+    navigate(profile ? `/p/${slug}/form` : `/p/${slug}`)
   }
   // Another project already uses the web address prefix (WP-072): the project exists; say so before opening it.
   const submit = (event: FormEvent) => {
@@ -114,6 +127,8 @@ export function CreateProjectDialog() {
             choices={KINDS.map((kind) => ({ value: kind, label: t(`create.kinds.${kind}`), description: t(`create.kindHints.${kind}`) }))} />
           <TitleFields draft={draft} lang={lang} error={problem?.fields.title} onTitle={onTitle} />
           {draft.kind === "documentation" && <FormVersionField value={draft.form} onChange={(form) => set({ form })} />}
+          {profile && <FormBaseField value={draft.base} onChange={(base) => set({ base })} />}
+          {profile && <LicenseField value={draft.license} error={problem?.fields.license} onChange={(license) => set({ license })} />}
           <ChoiceGroup legend={t("create.visibility")} value={draft.visibility} onChange={(visibility) => set({ visibility })}
             choices={[{ value: "private", label: t("projects.private") }, { value: "public", label: t("projects.public") }]} />
           <Advanced open={advanced || Boolean(slugError) || (hasTitle && !draft.slug)} onOpenChange={setAdvanced}>
@@ -127,7 +142,7 @@ export function CreateProjectDialog() {
           <DialogFooter>
             {created ? <Button type="submit">{t("uriOverlap.open")}</Button> : (
               <Button type="submit" disabled={!ready || mutation.isPending}>
-                {draft.kind === "documentation" ? t("create.submitDocumentation") : t("projects.createSubmit")}
+                {draft.kind === "documentation" ? t("create.submitDocumentation") : profile ? t("create.submitProfile") : t("projects.createSubmit")}
               </Button>
             )}
           </DialogFooter>

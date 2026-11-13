@@ -5,6 +5,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-112: Start a new form (2026-11-13)
+- `POST /api/projects/{slug}/profile` (editors; profile projects without a form): `{ontology, version, root_class}`; the data model
+  must be readable (private ones of others: 404) and the class one of its release (`profile.root_class_unknown`); a second start
+  answers 409 `profile.exists`, other kinds 422 `profile.not_profile`. `ProfileService.start` locks the project row.
+- `GET /api/projects/{slug}/releases/{version}/classes` (readers): classes of a release with label and definition (D1,
+  `PropertyCandidates.classes`/`is_class`). `GET …/profile` answers 404 `profile.missing` for a profile project without a form.
+- Publishing a version of a form without fields is refused (409 `profile.empty`, D3).
+- Frontend: `FormBaseField` (published data models, newest version preselected, "What do you document?" with search and
+  definitions) and `LicenseField` (CC BY 4.0 default, CC BY-SA 4.0, CC0 1.0, other web address; D2) in the create dialog for
+  "Define a form", which then opens `/p/<slug>/form`; the designer shows `StartForm` for a form not started yet; an empty form
+  offers "Add field". `errorCode` in `lib/api-errors.ts`. i18n de + en.
+
 ### WP-094: "Add field" in the form designer (2026-11-13)
 - `PropertyCandidates` (`core/services/property_candidates.py`): properties of the profile's data model release whose domain is a
   class; `inherited` adds superclasses inside the release (nearest first) and properties without a domain (D3); deprecated ones are

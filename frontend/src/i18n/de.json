@@ -943,7 +943,31 @@
     "visibility": "Wer kann es sehen?",
     "formHint": "Die neueste Version ist vorausgewählt. Sie können später auf eine andere Version wechseln.",
     "submitDocumentation": "Anlegen und dokumentieren",
+    "submitProfile": "Anlegen und Felder hinzufügen",
     "recommended": "(empfohlen)"
+  },
+  "formBase": {
+    "dataModel": "Datenmodell",
+    "what": "Was dokumentieren Sie?",
+    "whatHint": "Das Formular beschreibt eine Art von Ding. Seine Felder kommen aus dem Datenmodell.",
+    "search": "Nach Name oder Beschreibung suchen",
+    "noClasses": "Nichts gefunden.",
+    "unnamed": "(ohne Namen)",
+    "noDataModels": "Es gibt noch kein Datenmodell mit einer veröffentlichten Version. Ein Formular baut auf einem auf.",
+    "notStarted": "Dieses Formular wurde noch nicht angelegt. Wer es bearbeiten darf, wählt aus, was es dokumentiert.",
+    "startHint": "Wählen Sie, worauf dieses Formular aufbaut. Danach fügen Sie seine Felder hinzu.",
+    "start": "Formular anlegen"
+  },
+  "license": {
+    "legend": "Lizenz",
+    "other": "Andere Lizenz",
+    "otherAddress": "Webadresse der Lizenz",
+    "invalid": "Geben Sie eine Webadresse ein, die mit https:// oder http:// beginnt.",
+    "hints": {
+      "by": "Andere dürfen es nachnutzen, wenn sie Sie nennen.",
+      "bySa": "Andere dürfen es nachnutzen, wenn sie Sie nennen und ihre Änderungen genauso teilen.",
+      "zero": "Andere dürfen es ohne Bedingungen nachnutzen."
+    }
   },
   "overview": {
     "noDescription": "Noch keine Beschreibung.",

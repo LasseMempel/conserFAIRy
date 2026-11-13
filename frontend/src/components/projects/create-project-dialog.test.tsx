@@ -1,22 +1,36 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { createProject, listProjects, listReleases, pinProfile } from "@/api/app/sdk.gen"
+import { createProject, listProjects, listReleases, pinProfile, releaseClasses, startProfile } from "@/api/app/sdk.gen"
 import { CreateProjectDialog } from "@/components/projects/create-project-dialog"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({ createProject: vi.fn(), listProjects: vi.fn(), listReleases: vi.fn(), pinProfile: vi.fn() }))
+vi.mock("@/api/app/sdk.gen", () => ({
+  createProject: vi.fn(), listProjects: vi.fn(), listReleases: vi.fn(), pinProfile: vi.fn(), releaseClasses: vi.fn(), startProfile: vi.fn(),
+}))
 
 const RELEASES = [
   { version: "0.2", created_at: "2026-11-01T10:00:00Z", created_by: null },
   { version: "0.3", created_at: "2026-11-10T10:00:00Z", created_by: null },
 ]
 
+const KUR = "https://www.w3id.org/conservation/terms/ontology/"
+const DATA_MODELS = [
+  projectFixture({ slug: "draft-model", kind: "ontology", title: { en: "Unpublished model" }, status: "draft" }),
+  projectFixture({ slug: "kur", kind: "ontology", title: { en: "KuR data model" } }),
+]
+const CLASSES = [
+  { uri: KUR + "Eingriff", label: { en: "Intervention" }, definition: {} },
+  { uri: KUR + "Objekt", label: { en: "Object" }, definition: { en: "A thing that is documented" } },
+]
+
 beforeEach(() => {
-  vi.mocked(listProjects).mockResolvedValue({ data: [
+  vi.mocked(listProjects).mockImplementation((options) => Promise.resolve({ data: options?.query?.kind === "ontology" ? DATA_MODELS : [
     projectFixture({ slug: "own-form", kind: "profile", title: { en: "Own form" }, visibility: "private" }),
     projectFixture({ slug: "kur-form", kind: "profile", title: { en: "KuR standard profile" }, visibility: "public" }),
-  ] } as never)
+  ] }) as never)
+  vi.mocked(releaseClasses).mockResolvedValue({ data: CLASSES } as never)
+  vi.mocked(startProfile).mockResolvedValue({ data: {} } as never)
   vi.mocked(listReleases).mockResolvedValue({ data: RELEASES } as never)
   vi.mocked(pinProfile).mockResolvedValue({ data: {} } as never)
 })
@@ -137,5 +151,60 @@ describe("CreateProjectDialog", () => {
     fill("x", "gateway")
     fireEvent.click(screen.getByRole("button", { name: "Create and start documenting" }))
     expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong. Please try again.")
+  })
+
+  describe("define a form (WP-112)", () => {
+    const chooseForm = async () => {
+      fireEvent.click(screen.getByRole("radio", { name: /^Define a form/ }))
+      fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Object form" } })
+      await waitFor(() => expect(screen.getByLabelText("Version")).toHaveTextContent("0.3"))
+    }
+
+    it("chooses the data model, what is documented and the license, then opens the empty designer", async () => {
+      vi.mocked(createProject).mockResolvedValue({ data: projectFixture({ slug: "object-form", kind: "profile" }) } as never)
+      const { router } = renderWithProviders(<CreateProjectDialog />)
+      fireEvent.click(screen.getByRole("button", { name: "New project" }))
+      await chooseForm()
+      expect(screen.getByLabelText("Data model")).toHaveTextContent("KuR data model")
+      expect(screen.getByRole("radio", { name: /^CC BY 4\.0/ })).toBeChecked()
+      const submit = screen.getByRole("button", { name: "Create and add fields" })
+      expect(submit).toBeDisabled()
+      fireEvent.change(screen.getByLabelText("Search by name or description"), { target: { value: "documented" } })
+      expect(screen.queryByRole("button", { name: "Intervention" })).toBeNull()
+      fireEvent.click(await screen.findByRole("button", { name: /^Object/ }))
+      expect(screen.getByRole("button", { name: /^Object/ })).toHaveAttribute("aria-pressed", "true")
+      fireEvent.click(screen.getByRole("radio", { name: /^CC0 1\.0/ }))
+      fireEvent.click(submit)
+      await waitFor(() => expect(startProfile).toHaveBeenCalled())
+      expect(vi.mocked(createProject).mock.calls[0][0].body).toMatchObject({
+        kind: "profile", slug: "object-form", license: "https://creativecommons.org/publicdomain/zero/1.0/" })
+      expect(vi.mocked(startProfile).mock.calls[0][0]).toMatchObject({
+        path: { slug: "object-form" }, body: { ontology: "kur", version: "0.3", root_class: KUR + "Objekt" } })
+      expect(vi.mocked(releaseClasses).mock.calls[0][0]).toMatchObject({ path: { slug: "kur", version: "0.3" } })
+      await waitFor(() => expect(router.state.location.pathname).toBe("/p/object-form/form"))
+    })
+
+    it("offers only published data models and shows no web addresses or class codes (ADR-0023)", async () => {
+      open()
+      await chooseForm()
+      await screen.findByRole("button", { name: /^Object/ })
+      expect(screen.getByRole("dialog")).not.toHaveTextContent(/http|www\.|Eingriff|Objekt|crm:/)
+      fireEvent.pointerDown(screen.getByRole("combobox", { name: "Data model" }), { button: 0, ctrlKey: false, pointerType: "mouse" })
+      expect(await screen.findByRole("option", { name: "KuR data model" })).toBeInTheDocument()
+      expect(screen.queryByRole("option", { name: "Unpublished model" })).toBeNull()
+    })
+
+    it("another license needs a web address", async () => {
+      open()
+      await chooseForm()
+      fireEvent.click(await screen.findByRole("button", { name: /^Object/ }))
+      fireEvent.click(screen.getByRole("radio", { name: "Another license" }))
+      const submit = screen.getByRole("button", { name: "Create and add fields" })
+      expect(submit).toBeDisabled()
+      fireEvent.change(screen.getByLabelText("Web address of the license"), { target: { value: "not a link" } })
+      expect(screen.getByText("Enter a web address starting with https:// or http://.")).toBeInTheDocument()
+      fireEvent.change(screen.getByLabelText("Web address of the license"), { target: { value: "https://example.org/license" } })
+      expect(submit).toBeEnabled()
+    })
   })
 })

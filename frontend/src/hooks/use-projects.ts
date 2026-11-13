@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
-import { createProject, deleteProject, getProject, pinProfile } from "@/api/app/sdk.gen"
+import { createProject, deleteProject, getProject, pinProfile, startProfile } from "@/api/app/sdk.gen"
 import { getProjectQueryKey, listProjectsOptions } from "@/api/app/@tanstack/react-query.gen"
 import type { ListProjectsData, ProjectCreate } from "@/api/app/types.gen"
+import type { FormBase } from "@/hooks/use-profile"
 
 export type Kind = NonNullable<NonNullable<ListProjectsData["query"]>["kind"]>
 // Order of lists and choices: documenting first (ADR-0023).
@@ -39,15 +40,18 @@ export function useProject(slug: string) {
 export type FormVersion = { profile: string; version: string }
 
 /**
- * Create a project; a documentation project can choose its form version in the same step (two API calls). If choosing the form fails,
- * the project still exists and its records page asks for the form again, so the project is returned either way.
+ * Create a project; a documentation project can choose its form version and a form its data model and class in the same step (two
+ * API calls). If the second call fails, the project still exists and its records page or form designer asks again, so the project is
+ * returned either way.
  */
 export function useCreateProject() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({ form, ...body }: ProjectCreate & { form?: FormVersion }) => {
+    mutationFn: async ({ form, base, ...body }: ProjectCreate & { form?: FormVersion; base?: FormBase }) => {
       const project = (await createProject({ body, throwOnError: true })).data
-      if (form) await pinProfile({ path: { slug: project.slug }, body: form }) // errors come back as a value, not thrown
+      // errors come back as a value, not thrown
+      if (form) await pinProfile({ path: { slug: project.slug }, body: form })
+      if (base) await startProfile({ path: { slug: project.slug }, body: base })
       return project
     },
     onSuccess: () => invalidateProjects(queryClient),

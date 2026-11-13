@@ -87,7 +87,9 @@ export class ProfileDraft {
     const known = [...this.groups].sort((a, b) => a.order - b.order)
     const result = known.map((group) => ({ group, fields: top.filter((f) => f.group === group.id) }))
     const rest = top.filter((f) => !known.some((g) => g.id === f.group))
-    return [...result.filter((r) => withEmpty || r.fields.length), ...(rest.length ? [{ group: null, fields: rest }] : [])]
+    const shown = [...result.filter((r) => withEmpty || r.fields.length), ...(rest.length ? [{ group: null, fields: rest }] : [])]
+    // An empty form still offers one section to add the first field to (WP-112).
+    return withEmpty && !shown.length ? [{ group: null, fields: [] }] : shown
   }
 
   /** The path of a new field on `property` inside `section` (null = top level); a section step names the class of its value. */

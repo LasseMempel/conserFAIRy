@@ -943,7 +943,31 @@
     "visibility": "Who can see it?",
     "formHint": "The newest version is preselected. You can switch to another version later.",
     "submitDocumentation": "Create and start documenting",
+    "submitProfile": "Create and add fields",
     "recommended": "(recommended)"
+  },
+  "formBase": {
+    "dataModel": "Data model",
+    "what": "What do you document?",
+    "whatHint": "The form describes one kind of thing. Its fields come from the data model.",
+    "search": "Search by name or description",
+    "noClasses": "Nothing found.",
+    "unnamed": "(no name)",
+    "noDataModels": "No data model with a published version is available yet. A form needs one to build on.",
+    "notStarted": "This form has not been started yet. Someone who may edit it chooses what it documents.",
+    "startHint": "Choose what this form builds on. You then add its fields.",
+    "start": "Start form"
+  },
+  "license": {
+    "legend": "License",
+    "other": "Another license",
+    "otherAddress": "Web address of the license",
+    "invalid": "Enter a web address starting with https:// or http://.",
+    "hints": {
+      "by": "Others may reuse it if they name you.",
+      "bySa": "Others may reuse it if they name you and share their changes the same way.",
+      "zero": "Others may reuse it without conditions."
+    }
   },
   "overview": {
     "noDescription": "No description yet.",

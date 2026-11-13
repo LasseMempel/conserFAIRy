@@ -13,3 +13,19 @@ export function licenseName(url: string): string {
     return url
   }
 }
+
+/** The licenses a new form offers (WP-112 D2), the first is the default; any other license is given by its web address. */
+export const COMMON_LICENSES = [
+  "https://creativecommons.org/licenses/by/4.0/",
+  "https://creativecommons.org/licenses/by-sa/4.0/",
+  "https://creativecommons.org/publicdomain/zero/1.0/",
+] as const
+
+/** Whether `value` is a usable license web address (http or https). */
+export function isLicense(value: string): boolean {
+  try {
+    return ["http:", "https:"].includes(new URL(value).protocol)
+  } catch {
+    return false
+  }
+}

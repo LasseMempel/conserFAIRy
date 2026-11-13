@@ -11,6 +11,7 @@ import { FieldCards } from "@/components/profile-editor/field-card"
 import { FieldSettings } from "@/components/profile-editor/field-settings"
 import { GroupsDialog } from "@/components/profile-editor/groups-dialog"
 import { OntologyUpgrade } from "@/components/profile-editor/ontology-upgrade"
+import { StartForm } from "@/components/profile-editor/start-form"
 import { MakeCopyDialog } from "@/components/project/make-copy-dialog"
 import { SectionNav } from "@/components/section-nav"
 import { UnsavedChangesDialog } from "@/components/unsaved-changes-guard"
@@ -19,7 +20,7 @@ import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { staleProfile, useProfile, useReplaceProfile, useSaveProfile } from "@/hooks/use-profile"
 import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard"
-import { toProblem } from "@/lib/api-errors"
+import { errorCode, toProblem } from "@/lib/api-errors"
 import { pickLang } from "@/lib/lang"
 import { ProfileDraft, type ProfileField, type ProfileGroup } from "@/lib/profile-draft"
 import { canEdit } from "@/lib/roles"
@@ -31,11 +32,13 @@ function copyOf(profile: ProfileOut): Copy {
   return { draft: new ProfileDraft(profile.fields as ProfileField[], profile.groups as ProfileGroup[]), revision: profile.revision }
 }
 
-/** The form designer of a profile project (WP-022): loads the working copy, then hands it to the editor. */
+/** The form designer of a profile project (WP-022): loads the working copy, then hands it to the editor; a project without a form
+ * yet starts one first (WP-112). */
 export function ProfileDesigner({ project }: { project: ProjectDetailOut }) {
   const { t } = useTranslation()
   const profile = useProfile(project.slug)
   if (profile.isLoading) return <Spinner aria-label={t("common.loading")} />
+  if (errorCode(profile.error) === "profile.missing") return <StartForm project={project} />
   if (profile.error || !profile.data) return <ProblemAlert problem={toProblem(profile.error)} />
   return <Designer project={project} profile={profile.data} />
 }

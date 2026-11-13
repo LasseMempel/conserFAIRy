@@ -29,18 +29,18 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
   Newer editions of frozen projects (WP-098): `EditionImportService` + `EditionWriter` (diff by local id; removed → deprecated).
 - Profiles (`ProfileService`, `ProfileTree`, `ProfileSchemaBuilder`, `RecordValidator`, `exporters/shacl.py` round trip): JSON Schema +
   UI schema per profile; `PUT` needs `revision` (409 + `current`). Newer ontology release: `use_ontology_release`
-  + `UpgradeCheck` (`services/upgrades.py`, WP-099; by URI, Q80). Addable fields: `PropertyCandidates` (WP-094).
+  + `UpgradeCheck` (WP-099). Addable fields, release classes: `PropertyCandidates`. `POST …/profile` starts an empty form
+  (WP-112; until then 404 `profile.missing`).
   Documentation projects pin a profile release.
 - Records (`RecordService`): `Resource` rows of documentation projects, validated against the **pinned release**; optimistic lock (409, `BaseVersion`);
   references `{ref}`/`{uri}`/`{identifier}`; re-pin revalidates or refuses, sets the new root class as `type`; `pin(dry_run)` reports
-  which records fit (`RecordFit`, WP-100). Record writes and `pin` lock the `Project` row first (ADR-0024 A4; project → record).
-  `ResourceService` refuses documentation projects (404). No `ResourceLink` rows for records yet (WP-042).
+  fit (WP-100). Record writes and `pin` lock the `Project` row first (ADR-0024 A4).
+  `ResourceService` refuses documentation projects. No `ResourceLink` rows for records (WP-042).
   Exports (`exporters/records.py`, `RecordExportService`): Turtle/JSON-LD, pyshacl report against the pinned shapes.
 - Vocabulary sources (`services/sources/`): `VocabularySource` (an `internal` row per vocabulary project), `InternalAdapter`,
   `BindingChecker`; other projects see only concepts in the latest release (B4, Q81); `by_scheme` prefers published copies; a
   profile save stores `source` on ambiguous bindings. Remote adapters not built yet.
-- Site admins: `manage.py make_site_admin <orcid> [--revoke]` (WP-107; never the last superuser).
-- Seeds: `manage.py seed_*`, `make demo`.
+- Site admins: `manage.py make_site_admin <orcid> [--revoke]` (never the last superuser). Seeds: `manage.py seed_*`, `make demo`.
 - Settings: `URL_PREFIX` → `FORCE_SCRIPT_NAME`, `STATIC_URL`, cookie paths; cookies `conserfairy_*` (WP-105); placeholder
   `SECRET_KEY` refused whenever `DEBUG` is off; allauth spec route only in `DEBUG` (WP-081).
 - Limits (WP-080, `core/api/throttles.py`): uploads 10 MB; imports 30/h per user; anonymous exports 30/min;
@@ -62,7 +62,7 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
   `/privacy` from `<theme>/privacy.*.json` (WP-108).
 - Pages and routes: `/` project list, `/setup` wizard, `/p/:slug/<tab>` (`layouts/ProjectLayout.tsx`,
   `components/project/project-tabs.ts`). Component folders: `projects/`, `imports/` (`ImportFlow`: dry run → report → import),
-  `resources/` + `vocabulary/` + `ontology/` (browsers, `RegistryForm` in `resources/edit/`, deprecate/delete menu), `members/`, `profile-editor/` (form designer, `lib/profile-draft.ts`, `AddFieldDialog`),
+  `resources/` + `vocabulary/` + `ontology/` (browsers, `RegistryForm` in `resources/edit/`, deprecate/delete menu), `members/`, `profile-editor/` (designer, `lib/profile-draft.ts`, `AddFieldDialog`, `StartForm` + `projects/FormBaseField`),
   `record-form/` (own renderer, ADR-0003; ajv), `records/` (list, editor, three-way merge `lib/record-merge.ts`, SHACL report),
   `vocabulary-picker/` (search, tree, manual URI, free text), `values/` (shared value display).
 - Tests: vitest + RTL (`src/test/`); e2e Playwright (`frontend/e2e/`, `make e2e`, own database and CI job).
