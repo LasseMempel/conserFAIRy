@@ -72,6 +72,7 @@ views (technical terms, each with a one-line explanation where first shown). "Pa
 | class | – | class / Klasse — "a kind of thing the data model describes, e.g. an object or an intervention" |
 | property | – | property / Eigenschaft — "a relation or value the data model allows between things" |
 | domain / range | – | applies to / gilt für · value / Wert |
+| element taken from a built-on ontology (WP-119) | – | Take from … / Aus … übernehmen · Remove from this data model / Aus diesem Datenmodell entfernen · "already in this data model" / „bereits in diesem Datenmodell" — "used here as it is in the data model this one builds on; read-only" |
 
 ## Import (tier 1 default path, tier 3 detail)
 | Model term | Tier 1 (en / de) |

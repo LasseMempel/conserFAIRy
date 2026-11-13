@@ -74,7 +74,7 @@ export function useRegistry(type: string) {
 
 /** After a write: trees (ETag-revalidated), table pages, single entries and the header (its revision moved) are refetched; `except`: a deleted
  * entry, whose open panel would otherwise refetch it into a 404 before it closes. */
-function invalidateResources(queryClient: QueryClient, slug: string, except?: string) {
+export function invalidateResources(queryClient: QueryClient, slug: string, except?: string) {
   return queryClient.invalidateQueries({
     predicate: (query) => {
       const key = query.queryKey[0] as { _id?: string; path?: { slug?: string }; query?: { local_id?: string } } | undefined

@@ -970,7 +970,11 @@
     "formHint": "The newest version is preselected. You can switch to another version later.",
     "submitDocumentation": "Create and start documenting",
     "submitProfile": "Create and add fields",
-    "recommended": "(recommended)"
+    "recommended": "(recommended)",
+    "start": "How do you want to start?",
+    "startEmpty": "Start empty",
+    "startBuild": "Build on an existing data model",
+    "startBuildHint": "Use its classes and properties and add your own."
   },
   "formBase": {
     "dataModel": "Data model",
@@ -1123,5 +1127,46 @@
     "refreshed": "Someone else saved this description. You now see the newest version.",
     "unsavedDescription": "Your changes to this description are not saved.",
     "conflictTitle": "Someone else changed this project"
+  },
+  "buildsOn": {
+    "heading": "Builds on",
+    "release": "{{title}} {{version}}",
+    "none": "This data model does not build on another one yet.",
+    "add": "Add another data model",
+    "addFirst": "Build on a data model",
+    "addTitle": "Build on another data model",
+    "addDescription": "You can then take its classes and properties into this data model.",
+    "addSubmit": "Build on it",
+    "model": "Data model",
+    "noModels": "No other data model with a published version is available.",
+    "take": "Take from {{title}}…",
+    "takeTitle": "Take from {{title}} {{version}}",
+    "takeDescription": {
+      "class": "Choose the classes to use here. The classes they belong to come along.",
+      "property": "Choose the properties to use here."
+    },
+    "search": "Search by name or description",
+    "choices": "Classes and properties to choose from",
+    "taken": "already in this data model",
+    "noMatches": "Nothing found.",
+    "takeSubmit_one": "Take {{count}}",
+    "takeSubmit_other": "Take {{count}}",
+    "find": {
+      "hint": {
+        "class": "First look whether a data model this one builds on already has the class you need.",
+        "property": "First look whether a data model this one builds on already has the property you need."
+      },
+      "search": "Search the data models this one builds on",
+      "hits": "Found in the data models this one builds on",
+      "from": "from {{title}}",
+      "own": "Create my own"
+    },
+    "remove": {
+      "menu": "Remove from this data model…",
+      "title": "Remove from this data model?",
+      "description": "It stays in the data model it was taken from; you can take it again later.",
+      "referrers": "Your own entries still use it. Change or remove them first:",
+      "confirm": "Remove"
+    }
   }
 }

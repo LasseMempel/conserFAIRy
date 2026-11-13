@@ -970,7 +970,11 @@
     "formHint": "Die neueste Version ist vorausgewählt. Sie können später auf eine andere Version wechseln.",
     "submitDocumentation": "Anlegen und dokumentieren",
     "submitProfile": "Anlegen und Felder hinzufügen",
-    "recommended": "(empfohlen)"
+    "recommended": "(empfohlen)",
+    "start": "Wie möchten Sie beginnen?",
+    "startEmpty": "Leer beginnen",
+    "startBuild": "Auf einem bestehenden Datenmodell aufbauen",
+    "startBuildHint": "Seine Klassen und Eigenschaften nutzen und eigene ergänzen."
   },
   "formBase": {
     "dataModel": "Datenmodell",
@@ -1123,5 +1127,46 @@
     "refreshed": "Jemand anderes hat diese Beschreibung gespeichert. Sie sehen jetzt die neueste Fassung.",
     "unsavedDescription": "Ihre Änderungen an dieser Beschreibung sind nicht gespeichert.",
     "conflictTitle": "Jemand anderes hat dieses Projekt geändert"
+  },
+  "buildsOn": {
+    "heading": "Baut auf",
+    "release": "{{title}} {{version}}",
+    "none": "Dieses Datenmodell baut noch auf keinem anderen auf.",
+    "add": "Weiteres Datenmodell hinzufügen",
+    "addFirst": "Auf einem Datenmodell aufbauen",
+    "addTitle": "Auf einem weiteren Datenmodell aufbauen",
+    "addDescription": "Danach können Sie seine Klassen und Eigenschaften in dieses Datenmodell übernehmen.",
+    "addSubmit": "Darauf aufbauen",
+    "model": "Datenmodell",
+    "noModels": "Es gibt kein weiteres Datenmodell mit einer veröffentlichten Version.",
+    "take": "Aus {{title}} übernehmen…",
+    "takeTitle": "Aus {{title}} {{version}} übernehmen",
+    "takeDescription": {
+      "class": "Wählen Sie die Klassen, die Sie hier nutzen möchten. Die Klassen, zu denen sie gehören, kommen mit.",
+      "property": "Wählen Sie die Eigenschaften, die Sie hier nutzen möchten."
+    },
+    "search": "Nach Name oder Beschreibung suchen",
+    "choices": "Klassen und Eigenschaften zur Auswahl",
+    "taken": "bereits in diesem Datenmodell",
+    "noMatches": "Nichts gefunden.",
+    "takeSubmit_one": "{{count}} übernehmen",
+    "takeSubmit_other": "{{count}} übernehmen",
+    "find": {
+      "hint": {
+        "class": "Sehen Sie zuerst nach, ob ein Datenmodell, auf dem dieses aufbaut, die Klasse schon hat.",
+        "property": "Sehen Sie zuerst nach, ob ein Datenmodell, auf dem dieses aufbaut, die Eigenschaft schon hat."
+      },
+      "search": "In den Datenmodellen suchen, auf denen dieses aufbaut",
+      "hits": "Gefunden in den Datenmodellen, auf denen dieses aufbaut",
+      "from": "aus {{title}}",
+      "own": "Eigene anlegen"
+    },
+    "remove": {
+      "menu": "Aus diesem Datenmodell entfernen…",
+      "title": "Aus diesem Datenmodell entfernen?",
+      "description": "Es bleibt in dem Datenmodell, aus dem es übernommen wurde; Sie können es später wieder übernehmen.",
+      "referrers": "Eigene Einträge nutzen es noch. Ändern oder entfernen Sie diese zuerst:",
+      "confirm": "Entfernen"
+    }
   }
 }

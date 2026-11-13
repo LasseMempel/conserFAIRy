@@ -1,11 +1,13 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import type { ProjectOut, ResourceOut } from "@/api/app/types.gen"
+import type { ResourceOut } from "@/api/app/types.gen"
+import { FindBeforeCreate } from "@/components/ontology/find-before-create"
 import { ProblemAlert } from "@/components/problem-alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Spinner } from "@/components/ui/spinner"
+import type { FieldContext } from "@/components/resources/edit/field-input"
 import { ResourceForm } from "@/components/resources/edit/resource-form"
 import { PropertyValue, type RefHandler } from "@/components/resources/property-value"
 import { ResourceFields } from "@/components/resources/resource-fields"
@@ -13,9 +15,11 @@ import { ResourceMenu } from "@/components/resources/resource-menu"
 import { CopyButton } from "@/components/values/copy-button"
 import { LangText } from "@/components/values/lang-text"
 import { HIERARCHY, useRegistry, useResource } from "@/hooks/use-resources"
+import { elementKind, useBuiltOn, useReuseSearch, type BuiltOn, type ReusingProject } from "@/hooks/use-reuse"
 import type { NewItem } from "@/hooks/use-selected-item"
 import { toProblem } from "@/lib/api-errors"
 import { isForeign, kindOf, mayEditResource, notationOf } from "@/lib/resources"
+import { canEdit } from "@/lib/roles"
 import { ancestorsOf, labelOf, type Tree } from "@/lib/tree"
 
 function RefList({ ids, refs }: { ids: string[]; refs: RefHandler }) {
@@ -26,7 +30,7 @@ function RefList({ ids, refs }: { ids: string[]; refs: RefHandler }) {
   )
 }
 
-function Body({ project, tree, resource, refs }: { project: ProjectOut; tree?: Tree; resource: ResourceOut; refs: RefHandler }) {
+function Body({ project, tree, resource, refs }: { project: ReusingProject; tree?: Tree; resource: ResourceOut; refs: RefHandler }) {
   const { t } = useTranslation()
   const registry = useRegistry(resource.type)
   const id = resource.local_id ?? ""
@@ -68,7 +72,7 @@ function Body({ project, tree, resource, refs }: { project: ProjectOut; tree?: T
 }
 
 type Props = {
-  project: ProjectOut; tree?: Tree; localId: string | null; onSelect: (localId: string | null) => void
+  project: ReusingProject; tree?: Tree; localId: string | null; onSelect: (localId: string | null) => void
   /** A new entry being written (from the URL, `useSelectedItem`); `onCreate` starts one ("New child here"). */
   creating?: NewItem | null; onCreate?: (item: NewItem) => void
   /** The kinds a new top-level entry may have (object or datatype property). */
@@ -77,7 +81,9 @@ type Props = {
   onDirtyChange?: (localId: string, dirty: boolean) => void
 }
 
-function Existing({ project, tree, localId, onSelect, onCreate, onDirtyChange, refs }: Props & { localId: string; refs: RefHandler }) {
+type Shared = { refs: RefHandler; builtOn: BuiltOn; context: FieldContext }
+
+function Existing({ project, tree, localId, onSelect, onCreate, onDirtyChange, refs, builtOn, context }: Props & Shared & { localId: string }) {
   const { t } = useTranslation()
   const resource = useResource(project.slug, localId)
   const [editing, setEditing] = useState(false)
@@ -85,6 +91,9 @@ function Existing({ project, tree, localId, onSelect, onCreate, onDirtyChange, r
   const loaded = resource.data
   const title = (loaded?.data.prefLabel ?? loaded?.data.label) as Record<string, string> | undefined
   const mayEdit = loaded && mayEditResource(project, localId)
+  // A copy taken from a built-on data model can only be removed again (WP-119); the server refuses while own entries use it.
+  const reusedFrom = loaded && canEdit(project) && isForeign(project, localId)
+    ? builtOn.sourceOf(localId) ?? (builtOn.imports.length === 1 ? builtOn.imports[0].project : null) : null
   return (
     <>
       <SheetHeader>
@@ -99,13 +108,18 @@ function Existing({ project, tree, localId, onSelect, onCreate, onDirtyChange, r
             <ResourceMenu slug={project.slug} resource={loaded} tree={tree} refs={refs} onDeleted={() => onSelect(null)} onMoved={setMoved} />
           </div>
         )}
+        {reusedFrom && loaded && (
+          <div className="flex justify-end">
+            <ResourceMenu slug={project.slug} resource={loaded} refs={refs} onDeleted={() => onSelect(null)} onMoved={setMoved} reusedFrom={reusedFrom} />
+          </div>
+        )}
         {moved && !editing && <p role="status" className="text-sm text-muted-foreground">{moved}</p>}
       </SheetHeader>
       {resource.isLoading && <Spinner aria-label={t("common.loading")} className="mx-4" />}
       {resource.error && <div className="px-4"><ProblemAlert problem={toProblem(resource.error)} /></div>}
       {loaded && editing && (
         <div className="px-4">
-          <ResourceForm slug={project.slug} target={{ resource: loaded }} context={{ languages: project.languages, tree, refs, self: localId }}
+          <ResourceForm slug={project.slug} target={{ resource: loaded }} context={{ ...context, self: localId }}
             onDirtyChange={onDirtyChange && ((dirty) => onDirtyChange(localId, dirty))}
             onDone={(id) => { setEditing(false); setMoved(null); if (id !== localId) onSelect(id) }} />
         </div>
@@ -115,31 +129,49 @@ function Existing({ project, tree, localId, onSelect, onCreate, onDirtyChange, r
   )
 }
 
+/** A new entry: in a data model that builds on others, a new top-level class or property first searches those (D2, WP-119). */
+function NewEntry({ project, writing, types, onSelect, builtOn, taken, context }: Props & {
+  writing: NewItem; builtOn: BuiltOn; taken: (uri: string) => boolean; context: FieldContext
+}) {
+  const { t } = useTranslation()
+  const [own, setOwn] = useState(false)
+  const kind = elementKind(writing.type)
+  const findFirst = !own && kind && !writing.parent && !writing.values && builtOn.elements.some((e) => e.kind === kind)
+  return (
+    <>
+      <SheetHeader>
+        <SheetTitle>{t(`resources.new.${kindOf(writing.type)}`)}</SheetTitle>
+        <SheetDescription className="sr-only">{t("resources.detail")}</SheetDescription>
+      </SheetHeader>
+      <div className="px-4">
+        {findFirst ? (
+          <FindBeforeCreate slug={project.slug} kind={kind} builtOn={builtOn} taken={taken} onFound={onSelect} onOwn={() => setOwn(true)} />
+        ) : (
+          <ResourceForm slug={project.slug} target={writing} types={writing.parent ? undefined : types} context={context} onDone={onSelect} />
+        )}
+      </div>
+    </>
+  )
+}
+
 /**
  * Side panel: the resource's values, path and children first (derived from the tree, never stored); code, web address and type as a
  * secondary line (ADR-0023). Editors switch it to the edit form, or write a new entry in it.
  */
 export function ResourceDetail(props: Props) {
-  const { t } = useTranslation()
-  const { project, tree, localId, onSelect, creating = null, types } = props
+  const { i18n } = useTranslation()
+  const { project, tree, localId, onSelect, creating = null } = props
   const refs: RefHandler = { label: (id) => (tree?.nodes.has(id) ? labelOf(tree, id) : null), open: onSelect }
   const writing = creating && mayEditResource(project, null) ? creating : null
+  const builtOn = useBuiltOn(project)
+  const taken = (uri: string) => tree?.nodes.has(uri) ?? false
+  const reuse = useReuseSearch(project.slug, builtOn, taken, i18n.language)
+  const context: FieldContext = { languages: project.languages, tree, refs, self: null, reuse }
   return (
     <Sheet open={Boolean(localId || writing)} onOpenChange={(open) => !open && onSelect(null)}>
       <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
-        {writing && (
-          <>
-            <SheetHeader>
-              <SheetTitle>{t(`resources.new.${kindOf(writing.type)}`)}</SheetTitle>
-              <SheetDescription className="sr-only">{t("resources.detail")}</SheetDescription>
-            </SheetHeader>
-            <div className="px-4">
-              <ResourceForm slug={project.slug} target={writing} types={writing.parent ? undefined : types}
-                context={{ languages: project.languages, tree, refs, self: null }} onDone={onSelect} />
-            </div>
-          </>
-        )}
-        {!writing && localId && <Existing key={localId} {...props} localId={localId} refs={refs} />}
+        {writing && <NewEntry key={writing.type} {...props} writing={writing} builtOn={builtOn} taken={taken} context={context} />}
+        {!writing && localId && <Existing key={localId} {...props} localId={localId} refs={refs} builtOn={builtOn} context={context} />}
       </SheetContent>
     </Sheet>
   )

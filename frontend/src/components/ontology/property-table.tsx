@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next"
 import type { ProjectOut, ResourceOut } from "@/api/app/types.gen"
+import { BuildsOn } from "@/components/ontology/builds-on"
 import { ProblemAlert } from "@/components/problem-alert"
 import { Badge } from "@/components/ui/badge"
 import { Spinner } from "@/components/ui/spinner"
@@ -9,6 +10,7 @@ import { NewResourceButton } from "@/components/resources/new-resource-button"
 import { ResourceDetail } from "@/components/resources/resource-detail"
 import { LangText } from "@/components/values/lang-text"
 import { CLASS, DATATYPE_PROPERTY, OBJECT_PROPERTY, useAllResources, useMergedTree } from "@/hooks/use-resources"
+import { useBuiltOn, type ReusingProject } from "@/hooks/use-reuse"
 import { useSelectedItem } from "@/hooks/use-selected-item"
 import { toProblem } from "@/lib/api-errors"
 import { isForeign } from "@/lib/resources"
@@ -39,17 +41,19 @@ function Row({ project, property, refs }: { project: ProjectOut; property: Resou
 
 /** Object and datatype properties with domain and range (labels for classes of the project, safe links otherwise); all of them,
  * loaded page by page (WP-116), with their number. */
-export function PropertyTable({ project }: { project: ProjectOut }) {
+export function PropertyTable({ project }: { project: ReusingProject }) {
   const { t, i18n } = useTranslation()
   const [selected, select, creating, create] = useSelectedItem()
   const objects = useAllResources(project.slug, OBJECT_PROPERTY)
   const datatypes = useAllResources(project.slug, DATATYPE_PROPERTY)
   const tree = useMergedTree(project.slug, TYPES, i18n.language.split("-")[0])
+  const builtOn = useBuiltOn(project)
   const refs: RefHandler = { label: (id) => (tree.data?.nodes.has(id) ? labelOf(tree.data, id) : null), open: select }
   const error = objects.error ?? datatypes.error
   const rows = [...(objects.data?.items ?? []), ...(datatypes.data?.items ?? [])]
   return (
     <div className="grid gap-3">
+      <BuildsOn project={project} kind="property" builtOn={builtOn} taken={(uri) => tree.data?.nodes.has(uri) ?? false} />
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground" role="status">
           {objects.data && datatypes.data && t("resources.propertyCount", { count: objects.data.count + datatypes.data.count })}

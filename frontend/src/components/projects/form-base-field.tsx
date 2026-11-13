@@ -1,17 +1,13 @@
 import { useState } from "react"
 import { Check } from "lucide-react"
-import { useQuery } from "@tanstack/react-query"
 import { useTranslation } from "react-i18next"
-import { listReleasesOptions } from "@/api/app/@tanstack/react-query.gen"
 import type { ReleaseClassOut } from "@/api/app/types.gen"
 import { ProblemAlert } from "@/components/problem-alert"
+import { ReleasePicker } from "@/components/projects/release-picker"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Spinner } from "@/components/ui/spinner"
-import { LangText } from "@/components/values/lang-text"
+import { useReleaseChoice } from "@/hooks/use-release-choice"
 import { useReleaseClasses, type FormBase } from "@/hooks/use-profile"
-import { useProjects } from "@/hooks/use-projects"
 import { toProblem } from "@/lib/api-errors"
 import { pickLang } from "@/lib/lang"
 
@@ -21,37 +17,15 @@ import { pickLang } from "@/lib/lang"
  */
 export function FormBaseField({ value, onChange }: { value: FormBase | null; onChange: (value: FormBase | null) => void }) {
   const { t } = useTranslation()
-  const ontologies = useProjects("ontology")
-  const released = (ontologies.data ?? []).filter((p) => p.status === "released")
-  const [model, setModel] = useState(value?.ontology ?? "")
-  const ontology = model || released[0]?.slug || ""
-  const releases = useQuery({ ...listReleasesOptions({ path: { slug: ontology } }), enabled: Boolean(ontology) })
-  const [chosenVersion, setChosenVersion] = useState(value?.version ?? "")
-  const version = chosenVersion || releases.data?.at(-1)?.version || ""
-  if (ontologies.isLoading) return <Spinner aria-label={t("common.loading")} />
-  if (!released.length) return <p className="text-sm text-muted-foreground">{t("formBase.noDataModels")}</p>
+  const choice = useReleaseChoice(value && { project: value.ontology, version: value.version })
+  const { project: ontology, version } = choice
   return (
     <div className="grid gap-3">
-      <div className="grid gap-1">
-        <Label htmlFor="form-base-model">{t("formBase.dataModel")}</Label>
-        <Select value={ontology} onValueChange={(next) => { setModel(next); setChosenVersion(""); onChange(null) }}>
-          <SelectTrigger id="form-base-model"><SelectValue placeholder={t("recordForm.choose")} /></SelectTrigger>
-          <SelectContent>
-            {released.map((p) => <SelectItem key={p.slug} value={p.slug}><LangText value={p.title} /></SelectItem>)}
-          </SelectContent>
-        </Select>
-      </div>
-      <div className="grid gap-1">
-        <Label htmlFor="form-base-version">{t("pin.version")}</Label>
-        <Select value={version} disabled={!releases.data?.length} onValueChange={(next) => { setChosenVersion(next); onChange(null) }}>
-          <SelectTrigger id="form-base-version" className="w-40"><SelectValue placeholder={t("recordForm.choose")} /></SelectTrigger>
-          <SelectContent>
-            {(releases.data ?? []).map((r) => <SelectItem key={r.version} value={r.version}>{r.version}</SelectItem>)}
-          </SelectContent>
-        </Select>
-      </div>
-      <ClassChooser ontology={ontology} version={version} chosen={value?.ontology === ontology && value.version === version ? value.root_class : null}
-        onChoose={(root_class) => onChange({ ontology, version, root_class })} />
+      <ReleasePicker choice={choice} id="form-base" label={t("formBase.dataModel")} empty={t("formBase.noDataModels")} onPick={() => onChange(null)} />
+      {ontology && (
+        <ClassChooser ontology={ontology} version={version} chosen={value?.ontology === ontology && value.version === version ? value.root_class : null}
+          onChoose={(root_class) => onChange({ ontology, version, root_class })} />
+      )}
     </div>
   )
 }

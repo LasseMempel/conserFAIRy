@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from "react"
 import { useTranslation } from "react-i18next"
-import type { ProjectOut } from "@/api/app/types.gen"
+import { BuildsOn } from "@/components/ontology/builds-on"
 import { ProblemAlert } from "@/components/problem-alert"
 import { Spinner } from "@/components/ui/spinner"
 import { NewResourceButton } from "@/components/resources/new-resource-button"
@@ -9,6 +9,7 @@ import { ResourceDetail } from "@/components/resources/resource-detail"
 import { ResourceTree } from "@/components/resources/resource-tree"
 import { ViewSwitch } from "@/components/resources/view-switch"
 import { CLASS, OBJECT_PROPERTY, useResourceTree } from "@/hooks/use-resources"
+import { useBuiltOn, type ReusingProject } from "@/hooks/use-reuse"
 import { useSelectedItem } from "@/hooks/use-selected-item"
 import { useTreeMove } from "@/hooks/use-tree-move"
 import { useView } from "@/hooks/use-view"
@@ -19,7 +20,7 @@ const ClassGraph = lazy(() => import("@/components/ontology/class-graph").then((
 
 /** The class hierarchy (`rdfs:subClassOf` inside the project; classes whose parents are external are roots) as a list or a graph
  * (remembered per project; editors connect classes in it, WP-118), with the detail panel. */
-export function ClassBrowser({ project }: { project: ProjectOut }) {
+export function ClassBrowser({ project }: { project: ReusingProject }) {
   const { t, i18n } = useTranslation()
   const [view, setView] = useView("classes", project.slug)
   const [selected, select, creating, create] = useSelectedItem()
@@ -28,9 +29,11 @@ export function ClassBrowser({ project }: { project: ProjectOut }) {
   const writing = creating?.type === OBJECT_PROPERTY && relation ? { ...creating, values: relation } : creating
   const tree = useResourceTree(project.slug, CLASS, i18n.language.split("-")[0])
   const move = useTreeMove(project, tree.data)
+  const builtOn = useBuiltOn(project)
   const loading = <Spinner aria-label={t("common.loading")} />
   return (
     <div className="grid gap-3">
+      <BuildsOn project={project} kind="class" builtOn={builtOn} taken={(uri) => tree.data?.nodes.has(uri) ?? false} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <ViewSwitch kind="classes" value={view} onChange={setView} />
         <NewResourceButton project={project} type={CLASS} onCreate={create} />

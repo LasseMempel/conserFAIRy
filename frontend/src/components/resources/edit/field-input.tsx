@@ -5,11 +5,13 @@ import { LangInputs } from "@/components/profile-editor/lang-inputs"
 import type { RefHandler } from "@/components/resources/property-value"
 import { AgentListInput, LangListInput, TextListInput } from "@/components/resources/edit/list-inputs"
 import { RefInput } from "@/components/resources/edit/ref-input"
+import type { ReuseSearch } from "@/hooks/use-reuse"
 import type { LangMap } from "@/lib/lang"
 import { isMultiline, type Agent, type FormField, type Ref } from "@/lib/resource-form"
 import type { Tree } from "@/lib/tree"
 
-export type FieldContext = { languages: string[]; tree?: Tree; refs: RefHandler; self: string | null }
+/** `reuse`: the built-on releases a reference may also come from (WP-119). */
+export type FieldContext = { languages: string[]; tree?: Tree; refs: RefHandler; self: string | null; reuse?: ReuseSearch }
 type Props = { field: FormField; label: string; value: unknown; onChange: (next: unknown) => void; error?: string; context: FieldContext }
 
 /** A field of several inputs: its label as legend, the server's error below. */
@@ -51,7 +53,7 @@ export function FieldInput({ field, label, value, onChange, error, context }: Pr
     return (
       <Group label={label} error={error}>
         <RefInput label={label} value={value as Ref | Ref[] | null} multi={field.multi} onChange={onChange} tree={context.tree}
-          refs={context.refs} self={context.self} />
+          refs={context.refs} self={context.self} reuse={context.reuse && { field: field.name, search: context.reuse }} />
       </Group>
     )
   }

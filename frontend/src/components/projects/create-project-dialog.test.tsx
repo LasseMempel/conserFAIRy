@@ -207,4 +207,33 @@ describe("CreateProjectDialog", () => {
       expect(submit).toBeEnabled()
     })
   })
+  describe("a data model (WP-119)", () => {
+    beforeEach(() => vi.mocked(createProject).mockResolvedValue({ data: projectFixture({ slug: "my-model", kind: "ontology" }) } as never))
+    const chooseModel = () => {
+      open()
+      fireEvent.click(screen.getByRole("radio", { name: /^Build a data model/ }))
+      fireEvent.change(screen.getByLabelText("Title"), { target: { value: "My conservation ontology" } })
+    }
+
+    it("starts empty by default and sends nothing to build on", async () => {
+      chooseModel()
+      expect(screen.getByRole("radio", { name: "Start empty" })).toBeChecked()
+      fireEvent.click(screen.getByRole("button", { name: "Create" }))
+      await waitFor(() => expect(createProject).toHaveBeenCalled())
+      expect(vi.mocked(createProject).mock.calls[0][0].body).not.toHaveProperty("builds_on", expect.anything())
+    })
+
+    it("builds on the newest version of a published data model, without web addresses (ADR-0023)", async () => {
+      chooseModel()
+      fireEvent.click(screen.getByRole("radio", { name: /^Build on an existing data model/ }))
+      await waitFor(() => expect(screen.getByRole("combobox", { name: "Version" })).toHaveTextContent("0.3"))
+      expect(screen.getByRole("combobox", { name: "Data model" })).toHaveTextContent("KuR data model")
+      expect(screen.getByRole("dialog")).not.toHaveTextContent(/http|www\.|namespace/i)
+      fireEvent.click(screen.getByRole("button", { name: "Create" }))
+      await waitFor(() => expect(createProject).toHaveBeenCalled())
+      expect(vi.mocked(createProject).mock.calls[0][0].body).toMatchObject({
+        kind: "ontology", slug: "my-conservation-ontology", title: { en: "My conservation ontology" }, builds_on: [{ project: "kur", version: "0.3" }],
+      })
+    })
+  })
 })
