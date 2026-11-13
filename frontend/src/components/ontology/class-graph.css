@@ -1,0 +1,32 @@
+/* React Flow themed through the app's tokens (WP-054): no colors of its own, so every theme and dark mode apply. */
+.cfy-graph.react-flow {
+  --xy-background-color: var(--background);
+  --xy-background-pattern-color: var(--border);
+  --xy-edge-stroke: var(--muted-foreground);
+  --xy-edge-stroke-selected: var(--foreground);
+  --xy-edge-label-background-color: var(--background);
+  --xy-edge-label-color: var(--foreground);
+  --xy-node-background-color: transparent;
+  --xy-node-color: var(--card-foreground);
+  --xy-node-border: none;
+  --xy-node-boxshadow-selected: none;
+  --xy-handle-background-color: var(--muted-foreground);
+  --xy-handle-border-color: var(--background);
+  --xy-controls-button-background-color: var(--card);
+  --xy-controls-button-background-color-hover: var(--accent);
+  --xy-controls-button-color: var(--card-foreground);
+  --xy-controls-button-color-hover: var(--accent-foreground);
+  --xy-controls-button-border-color: var(--border);
+  --xy-controls-box-shadow: none;
+  --xy-attribution-background-color: var(--background);
+  --xy-selection-background-color: var(--accent);
+  --xy-selection-border: 1px dotted var(--ring);
+}
+
+.cfy-graph .react-flow__edge-textbg {
+  fill: var(--background);
+}
+
+.cfy-graph .react-flow__edge-text {
+  fill: var(--foreground);
+}

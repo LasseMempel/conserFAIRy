@@ -487,7 +487,9 @@
     "view": "Ansicht",
     "views": {
       "table": "Tabelle",
-      "tree": "Baum"
+      "tree": "Baum",
+      "list": "Liste",
+      "graph": "Graph"
     },
     "conceptTree": "Begriffshierarchie",
     "classTree": "Klassenhierarchie",
@@ -1026,6 +1028,22 @@
     "hints": {
       "classes": "Eine Klasse ist eine Art von Ding, die das Datenmodell beschreibt, zum Beispiel eine Person, ein Ereignis oder ein Ort.",
       "properties": "Eine Eigenschaft ist eine Beziehung oder ein Wert, den das Datenmodell zwischen Dingen erlaubt, zum Beispiel „wurde erstellt von“ oder „hat Datum“."
+    },
+    "graph": {
+      "label": "Graph der Klassen",
+      "kindOf": "ist eine Art von",
+      "legend": "Legende",
+      "legendKindOf": "ist eine Art von (Unterklasse zu Oberklasse)",
+      "legendRelation": "Beziehung (Objekteigenschaft, von der Domäne zum Wertebereich)",
+      "legendForeign": "Klasse aus einem anderen Datenmodell (wird hier nicht geöffnet)",
+      "showMore": "Mehr um „{{label}}“ zeigen",
+      "moreValues": "+{{count}} weitere",
+      "truncated": "Es werden nur {{count}} Klassen gezeigt. Öffnen Sie eine Klasse oder wählen Sie „Mehr zeigen“, um ihre Umgebung zu sehen.",
+      "empty": "Noch keine Klassen.",
+      "controls": "Zoom",
+      "zoomIn": "Vergrößern",
+      "zoomOut": "Verkleinern",
+      "fitView": "Alles zeigen"
     }
   },
   "colorMode": {

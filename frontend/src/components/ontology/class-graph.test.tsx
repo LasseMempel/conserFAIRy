@@ -1,0 +1,113 @@
+import { fireEvent, screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
+import { getResource, listResources, registryProperties, resourceTree } from "@/api/app/sdk.gen"
+import type { ResourceOut } from "@/api/app/types.gen"
+import { ClassBrowser } from "@/components/ontology/class-browser"
+import { projectFixture } from "@/test/fixtures"
+import { renderWithProviders } from "@/test/render"
+
+vi.mock("@/api/app/sdk.gen", () => ({ getResource: vi.fn(), registryProperties: vi.fn(), resourceTree: vi.fn(), listResources: vi.fn() }))
+
+const resource = (local_id: string, type: string, data: Record<string, unknown>): ResourceOut =>
+  ({ local_id, type, uri: null, status: "active", replaced_by: null, created_at: "", updated_at: "t1", data })
+// Thing > Actor > Person; Thing > Event; Person —carried out→ Event; Event —took place at→ E53_Place (outside the project).
+let classes: { local_id: string; label: string; parent: string | null; status: string }[]
+const objects = [
+  resource("carried", "owl:ObjectProperty", { label: { en: "carried out" }, domain: { ref: "person" }, range: { ref: "event" } }),
+  resource("place", "owl:ObjectProperty", { label: { en: "took place at" }, domain: { ref: "event" }, range: { uri: "http://www.cidoc-crm.org/cidoc-crm/E53_Place" } }),
+]
+const datatypes = [resource("name", "owl:DatatypeProperty", { label: { en: "has name" }, domain: { ref: "person" } })]
+const project = projectFixture({ slug: "onto", origin: "new" })
+
+// jsdom does not lay out SVG; React Flow measures edge labels with getBBox (ResizeObserver is stubbed in `src/test/setup.ts`).
+beforeAll(() => {
+  const svg = SVGElement.prototype as SVGElement & { getBBox?: () => DOMRect }
+  svg.getBBox ??= () => ({ x: 0, y: 0, width: 40, height: 12 }) as DOMRect
+})
+
+beforeEach(() => {
+  classes = [
+    { local_id: "thing", label: "Thing", parent: null, status: "active" }, { local_id: "actor", label: "Actor", parent: "thing", status: "active" },
+    { local_id: "person", label: "Person", parent: "actor", status: "active" }, { local_id: "event", label: "Event", parent: "thing", status: "active" },
+  ]
+  vi.mocked(resourceTree).mockImplementation(async () => ({ data: classes }) as never)
+  vi.mocked(listResources).mockImplementation(async ({ query }) => {
+    const items = query?.type === "owl:ObjectProperty" ? objects : datatypes
+    return { data: { count: items.length, items } } as never
+  })
+  vi.mocked(registryProperties).mockResolvedValue({ data: [] } as never)
+  vi.mocked(getResource).mockImplementation(async ({ query }) =>
+    ({ data: resource(query.local_id, "owl:Class", { label: { en: classes.find((c) => c.local_id === query.local_id)?.label } }) }) as never)
+})
+
+afterEach(() => window.localStorage.clear())
+
+// An open detail panel is modal, so the graph behind it is hidden from the accessibility tree: queries pass `hidden`.
+const hidden = { hidden: true }
+const graph = () => screen.findByRole("region", { name: "Graph of classes", ...hidden })
+const node = async (name: string | RegExp) => within(await graph()).findByRole("button", { name, ...hidden })
+const noNode = async (name: string | RegExp) => within(await graph()).queryByRole("button", { name, ...hidden })
+
+describe("ClassBrowser graph view (WP-054)", () => {
+  it("switches to the graph, remembers it per project and starts at the roots", async () => {
+    const view = renderWithProviders(<ClassBrowser project={project} />)
+    await userEvent.click(await screen.findByRole("button", { name: "Graph" }))
+    expect(window.localStorage.getItem("conserfairy:view:classes:onto")).toBe("graph")
+    expect(await node("Thing")).toBeInTheDocument()
+    expect(await node("Event")).toBeInTheDocument()
+    expect(await noNode("Person")).not.toBeInTheDocument()
+    view.unmount()
+
+    renderWithProviders(<ClassBrowser project={project} />)
+    expect(await graph()).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Graph" })).toHaveAttribute("aria-pressed", "true")
+    expect(screen.queryByRole("tree")).not.toBeInTheDocument()
+  })
+
+  it("starts at the selected class with its parents, children and relations; a node click opens its details", async () => {
+    window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
+    const { router } = renderWithProviders(<ClassBrowser project={project} />, { route: "/?item=person" })
+    const region = await graph()
+    expect(await node("Actor")).toBeInTheDocument()
+    expect(await node("Event")).toBeInTheDocument()
+    expect(within(region).getByText("carried out")).toBeInTheDocument()
+    expect(within(region).getByText("has name")).toBeInTheDocument()
+    expect(await noNode("Thing")).not.toBeInTheDocument()
+
+    fireEvent.click(await node("Event"))
+    expect(router.state.location.search).toBe("?item=event")
+    await waitFor(() => expect(getResource).toHaveBeenCalledWith(expect.objectContaining({ query: { local_id: "event" } })))
+  })
+
+  it("shows foreign targets muted and not selectable, and adds a node's neighbourhood on “show more”", async () => {
+    window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
+    renderWithProviders(<ClassBrowser project={project} />, { route: "/?item=person" })
+    const region = await graph()
+    fireEvent.click(await node("Show more around “Event”"))
+    expect(await node("Thing")).toBeInTheDocument()
+    expect(within(region).getByText("E53_Place")).toBeInTheDocument()
+    expect(await noNode("E53_Place")).not.toBeInTheDocument()
+    expect(await noNode(/Show more around “E53_Place”/)).not.toBeInTheDocument()
+  })
+
+  it("re-renders from the shared caches after a write, without new kinds of requests", async () => {
+    window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
+    const { queryClient } = renderWithProviders(<ClassBrowser project={project} />, { route: "/?item=actor" })
+    expect(await node("Person")).toBeInTheDocument()
+    classes = [...classes, { local_id: "group", label: "Group", parent: "actor", status: "active" }]
+    await queryClient.invalidateQueries()
+    expect(await node("Group")).toBeInTheDocument()
+    const types = vi.mocked(listResources).mock.calls.map(([o]) => o.query?.type)
+    expect(new Set(types)).toEqual(new Set(["owl:ObjectProperty", "owl:DatatypeProperty"]))
+  })
+
+  it("renders at most 150 classes of an ontology with 500", async () => {
+    window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
+    classes = [{ local_id: "root", label: "Root", parent: null, status: "active" },
+      ...Array.from({ length: 499 }, (_, i) => ({ local_id: `c${i}`, label: `Class ${i}`, parent: "root", status: "active" }))]
+    const { container } = renderWithProviders(<ClassBrowser project={project} />)
+    expect(await screen.findByText(/Only 150 classes are shown/)).toBeInTheDocument()
+    expect(container.querySelectorAll(".react-flow__node")).toHaveLength(150)
+  })
+})

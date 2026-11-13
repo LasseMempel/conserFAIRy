@@ -17,5 +17,5 @@ export function renderWithProviders(ui: ReactElement, { route = "/", history = [
       </ThemeProvider>
     </QueryClientProvider>
   )
-  return { ...result, router }
+  return { ...result, router, queryClient }
 }
