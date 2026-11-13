@@ -4015,10 +4015,17 @@
             "additionalProperties": true,
             "title": "Data",
             "type": "object"
+          },
+          "updated_at": {
+            "description": "The `updated_at` the client read; a newer resource answers 409 with `current`",
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
           }
         },
         "required": [
-          "data"
+          "data",
+          "updated_at"
         ],
         "title": "ResourceUpdate",
         "type": "object"
@@ -4035,8 +4042,17 @@
               }
             ],
             "description": "{\"ref\": local_id} in this project, or {\"uri\": …} anywhere else"
+          },
+          "updated_at": {
+            "description": "The `updated_at` the client read; a newer resource answers 409 with `current`",
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
           }
         },
+        "required": [
+          "updated_at"
+        ],
         "title": "DeprecateIn",
         "type": "object"
       },

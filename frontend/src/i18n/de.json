@@ -142,6 +142,7 @@
       "replacement": "Dieser Ersatz ist nicht verwendbar.",
       "released": "Dieser Eintrag ist Teil einer veröffentlichten Version; markieren Sie ihn stattdessen als nicht mehr verwendet.",
       "referenced": "Andere Einträge verweisen noch auf diesen; markieren Sie ihn stattdessen als nicht mehr verwendet.",
+      "stale": "Jemand anderes hat diesen Eintrag inzwischen geändert.",
       "notation_exhausted": "Es wurde kein freier Code gefunden. Bitte versuchen Sie es erneut.",
       "notation_invalid": "Dieser Code kann nicht verwendet werden.",
       "notation_rule": "Der Code „{{notation}}“ muss aus {{length}} Zeichen aus {{alphabet}} bestehen."

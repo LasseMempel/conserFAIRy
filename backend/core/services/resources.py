@@ -2,19 +2,22 @@
 
 Authorization is done by the caller through ProjectPermissions (see core/api/resources.py).
 """
+from datetime import datetime
+
 from django.db import transaction
 from django.db.models import F
 from pydantic import ValidationError
 
 from core.models import Project, Resource, ResourceLink
 from core.schemas.refs import Ref
-from core.schemas.registry import expand, registry
+from core.schemas.registry import compact, expand, registry
 from core.services.errors import Conflict, ErrorItem, Invalid, NotFound
 from core.services.graph import GraphService
-from core.services.identifiers import NotationGenerator, is_absolute_uri
+from core.services.identifiers import NotationGenerator, UriBuilder, is_absolute_uri
 from core.services.links import LinkBuilder
 from core.services.profile_tree import local_name
 from core.services.releases import ReleaseService
+from core.services.versions import BaseVersion
 
 
 def _label(data: dict, local_id: str = "") -> dict | str:
@@ -32,6 +35,27 @@ class ResourceService:
         resource = Resource.objects.filter(project=self.project, local_id=local_id).first()
         if resource is None:
             raise NotFound("Resource not found.", code="resource.not_found")
+        return resource
+
+    @staticmethod
+    def describe(resource: Resource) -> dict:
+        """A resource as the API returns it (`ResourceOut`)."""
+        return {
+            "local_id": resource.local_id, "uri": UriBuilder().resource_uri(resource),
+            "type": compact(resource.type), "status": resource.status,
+            "data": resource.data, "replaced_by": resource.replaced_by,
+            "created_at": resource.created_at, "updated_at": resource.updated_at,
+        }
+
+    def _locked(self, local_id: str, base: datetime | None) -> Resource:
+        """The resource row, locked for this transaction and checked against the `updated_at` the client read (ADR-0024).
+        `base` None: a server-side write without a client copy (the API always sends one)."""
+        resource = Resource.objects.select_for_update().filter(project=self.project, local_id=local_id).first()
+        if resource is None:
+            raise NotFound("Resource not found.", code="resource.not_found")
+        if base is not None and not BaseVersion.matches(resource.updated_at, base):
+            raise Conflict("This entry was changed by someone else.", extra={"current": self.describe(resource)},
+                           code="resource.stale")
         return resource
 
     # --- validation --------------------------------------------------------
@@ -114,12 +138,12 @@ class ResourceService:
         return resource
 
     @transaction.atomic
-    def update(self, local_id: str, data: dict, new_local_id: str | None = None) -> Resource:
+    def update(self, local_id: str, data: dict, new_local_id: str | None = None, *, base: datetime | None = None) -> Resource:
         self._require_writable()
         if self._foreign(local_id):
             raise Conflict("Reused elements are read-only; extend them with own subclasses or properties (ADR-0014).",
                            code="resource.reused_read_only")
-        resource = self.get(local_id)
+        resource = self._locked(local_id, base)
         if new_local_id is not None and new_local_id != local_id:
             raise Conflict("local_id is fixed once the resource exists.", code="resource.id_fixed")
         clean = self.validate(resource.type, data)
@@ -132,12 +156,12 @@ class ResourceService:
         return resource
 
     @transaction.atomic
-    def deprecate(self, local_id: str, replaced_by: dict | None = None) -> Resource:
+    def deprecate(self, local_id: str, replaced_by: dict | None = None, *, base: datetime | None = None) -> Resource:
         """replaced_by: `{"ref": local_id}` (this project) or `{"uri": …}`; mirrored as dcterms:isReplacedBy (ADR-0020)."""
         self._require_writable()
         if self._foreign(local_id):
             raise Conflict("Reused elements are never deprecated; remove them instead (ADR-0020).", code="resource.reused_not_deprecated")
-        resource = self.get(local_id)
+        resource = self._locked(local_id, base)
         if replaced_by and replaced_by.get("ref") == local_id:
             raise Invalid("Invalid replacement.", [ErrorItem("replaced_by: a resource cannot replace itself", "import.replaces_itself",
                                                              {"label": _label(resource.data, local_id)})], code="resource.replacement")

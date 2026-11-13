@@ -8,6 +8,7 @@ from core.schemas.skos import BROADER
 from core.services.connections import ProjectConnections
 from core.permissions import ProjectPermissions
 from core.services.identifiers import UriBuilder, is_absolute_uri
+from core.services.releases import ReleaseService
 
 Resolver = Callable[[str], Resource | None]
 IS_REPLACED_BY = expand("dcterms:isReplacedBy")
@@ -46,16 +47,19 @@ class LinkBuilder:
 
     def _defining(self, uri: str) -> Resource | None:
         """A conserFAIRy URI resolves to the project that defines it (ADR-0025 B1), if the writer can read it; never to a project
-        that reuses it."""
+        that reuses it. Another project's URI resolves only within its latest release (ADR-0025 B4, Q82)."""
         parsed = self.uris.parse(uri)
         if parsed is None:
             return None
         slug, local_id = parsed
         if slug == self.project.slug and self.project.namespace is None:
             return self.resolve_local(local_id)
-        visible = ProjectPermissions.visible_projects(self.user).filter(slug=slug, namespace__isnull=True)
-        return (Resource.objects.filter(project__in=visible, local_id=local_id).select_related("project")
-                .filter(project__uri__isnull=True).first())
+        defining = ProjectPermissions.visible_projects(self.user).filter(slug=slug, namespace__isnull=True, uri__isnull=True).first()
+        if defining is None:
+            return None
+        # Q82: other projects link only to released content; an unreleased one stays an unresolved URI, like an unknown one.
+        return (Resource.objects.filter(project=defining, local_id=local_id)
+                .filter(local_id__in=ReleaseService.latest_local_ids(defining)).select_related("project").first())
 
     @staticmethod
     def _values(source: Resource, data: dict):

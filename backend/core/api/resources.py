@@ -18,7 +18,6 @@ from core.schemas.resources import (
 from core.schemas.skos import BROADER
 from core.services.errors import Invalid, NotFound
 from core.services.graph import GraphService
-from core.services.identifiers import UriBuilder
 from core.services.projects import ProjectService
 from core.services.resources import ResourceService
 
@@ -36,13 +35,7 @@ def _project(request: HttpRequest, slug: str, write: bool = False):
     return project
 
 
-def _out(resource: Resource) -> dict:
-    return {
-        "local_id": resource.local_id, "uri": UriBuilder().resource_uri(resource),
-        "type": compact(resource.type), "status": resource.status,
-        "data": resource.data, "replaced_by": resource.replaced_by,
-        "created_at": resource.created_at, "updated_at": resource.updated_at,
-    }
+_out = ResourceService.describe
 
 
 def _label(labels: dict, lang: str) -> str | None:
@@ -108,14 +101,14 @@ def create_resource(request: HttpRequest, slug: str, payload: ResourceCreate):
 @router.put("/{slug}/resources/item", response=ResourceOut, auth=session)
 def update_resource(request: HttpRequest, slug: str, local_id: LocalId, payload: ResourceUpdate):
     service = ResourceService(_project(request, slug, write=True), request.user)
-    return _out(service.update(local_id, payload.data, payload.local_id))
+    return _out(service.update(local_id, payload.data, payload.local_id, base=payload.updated_at))
 
 
 @router.post("/{slug}/resources/item/deprecate", response=ResourceOut, auth=session)
 def deprecate_resource(request: HttpRequest, slug: str, local_id: LocalId, payload: DeprecateIn):
     service = ResourceService(_project(request, slug, write=True), request.user)
     replaced_by = payload.replaced_by.model_dump(exclude_none=True) if payload.replaced_by else None
-    return _out(service.deprecate(local_id, replaced_by))
+    return _out(service.deprecate(local_id, replaced_by, base=payload.updated_at))
 
 
 @router.delete("/{slug}/resources/item", response={204: None}, auth=session)

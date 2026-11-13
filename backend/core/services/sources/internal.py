@@ -1,9 +1,9 @@
 """`internal` adapter: a vocabulary project of the app, read through GraphService (ADR-0008, ADR-0015)."""
 from django.contrib.postgres.search import TrigramWordSimilarity
-from django.db.models import Exists, OuterRef, Q, Subquery
+from django.db.models import Q
 from django.db.models.functions import Greatest
 
-from core.models import Release, Resource, ResourceLink
+from core.models import Resource, ResourceLink
 from core.models.resources import label_text
 from core.schemas.skos import BROADER, CONCEPT
 from core.services.errors import NotFound
@@ -13,16 +13,11 @@ from core.services.releases import ReleaseService
 from core.services.sources.base import ConceptRef, VocabularyAdapter
 
 
-def released_local_ids(project):
-    """Local ids in the project's latest release."""
-    latest = Release.objects.filter(project=project).order_by("-created_at").values("pk")[:1]
-    return ReleaseService.local_ids(Release.objects.filter(pk=Subquery(latest)))
-
-
 class InternalAdapter(VocabularyAdapter):
     """Other projects see the current vocabulary, limited to concepts in its latest release (= ever released, ADR-0004): current
     labels and status; concepts never released stay inside their project (ADR-0025 B4). Deprecated concepts are never offered
-    (search, roots, children); `get` and `ancestors` still answer for them."""
+    (search, roots, children); `get` and `ancestors` still answer for them. A released concept whose parents are all unreleased
+    is a root here (Q81)."""
 
     capabilities = frozenset({"branch_search", "fuzzy", "tree"})
 
@@ -35,10 +30,12 @@ class InternalAdapter(VocabularyAdapter):
         self.namespace = self.uris.project_namespace(self.project)
 
     # --- helpers -----------------------------------------------------------------
+    def _released(self):
+        return Resource.objects.filter(project=self.project, type=CONCEPT,
+                                       local_id__in=ReleaseService.latest_local_ids(self.project))
+
     def _concepts(self):
-        has_children = ResourceLink.objects.filter(property=BROADER, target=OuterRef("pk"))
-        return (Resource.objects.filter(project=self.project, type=CONCEPT, local_id__in=released_local_ids(self.project))
-                .select_related("project").annotate(has_children=Exists(has_children)))
+        return self._released().select_related("project")
 
     def _offered(self):
         return self._concepts().exclude(status=Resource.Status.DEPRECATED)
@@ -51,14 +48,23 @@ class InternalAdapter(VocabularyAdapter):
             raise NotFound("Concept not found in this source.", code="source.concept_not_found")
         return resource
 
-    def _ref(self, resource: Resource) -> ConceptRef:
+    def _ref(self, resource: Resource, has_children: bool) -> ConceptRef:
         notation = resource.data.get("notation") or (None if is_absolute_uri(resource.local_id) else resource.local_id)
         return ConceptRef(uri=self.uris.resource_uri(resource), labels=resource.data.get("prefLabel", {}), notation=notation,
-                          scheme=self.scheme, has_children=bool(getattr(resource, "has_children", False)),
-                          license=self.project.license or None)
+                          scheme=self.scheme, has_children=has_children, license=self.project.license or None)
+
+    def _refs(self, resources) -> list[ConceptRef]:
+        """`has_children` counts released children only, so an unreleased one is never hinted at; one query per answer."""
+        resources = list(resources)
+        # Children first, then which of them are released: the release check then runs on a handful of rows, not the vocabulary.
+        links = list(ResourceLink.objects.filter(property=BROADER, target__in=[r.pk for r in resources])
+                     .values_list("target_id", "source_id"))
+        released = set(self._released().filter(pk__in={child for _, child in links}).values_list("pk", flat=True))
+        parents = {parent for parent, child in links if child in released}
+        return [self._ref(r, r.pk in parents) for r in resources]
 
     def _sorted(self, resources, lang: str) -> list[ConceptRef]:
-        refs = [self._ref(r) for r in resources]
+        refs = self._refs(resources)
         return sorted(refs, key=lambda ref: (ref.labels.get(lang) or next(iter(ref.labels.values()), "")).casefold())
 
     def _branch_ids(self, roots: list[str]) -> set[int]:
@@ -79,10 +85,10 @@ class InternalAdapter(VocabularyAdapter):
         if roots:
             matches = matches.filter(pk__in=self._branch_ids(roots))
         ranked = matches.annotate(score=Greatest(TrigramWordSimilarity(term, pref), TrigramWordSimilarity(term, alt)))
-        return [self._ref(r) for r in ranked.order_by("-score", "local_id")[:limit]]
+        return self._refs(ranked.order_by("-score", "local_id")[:limit])
 
     def roots(self, lang: str) -> list[ConceptRef]:
-        top = self.graph.roots(self.project, CONCEPT).values("pk")
+        top = self.graph.roots(self.project, CONCEPT, parents=self._released()).values("pk")  # Q81
         return self._sorted(self._offered().filter(pk__in=top), lang)
 
     def children(self, uri: str, lang: str) -> list[ConceptRef]:
@@ -92,7 +98,7 @@ class InternalAdapter(VocabularyAdapter):
     def ancestors(self, uri: str) -> list[ConceptRef]:
         path = self.graph.ancestors(self._resource(uri))
         by_pk = {r.pk: r for r in self._concepts().filter(pk__in=[r.pk for r in path])}
-        return [self._ref(by_pk[r.pk]) for r in reversed(path) if r.pk in by_pk]
+        return self._refs(by_pk[r.pk] for r in reversed(path) if r.pk in by_pk)
 
     def get(self, uri: str) -> ConceptRef:
-        return self._ref(self._resource(uri))
+        return self._refs([self._resource(uri)])[0]

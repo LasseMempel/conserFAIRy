@@ -797,6 +797,12 @@ export type ResourceUpdate = {
   data: {
     [key: string]: unknown
   }
+  /**
+   * Updated At
+   *
+   * The `updated_at` the client read; a newer resource answers 409 with `current`
+   */
+  updated_at: string
 }
 
 /**
@@ -807,6 +813,12 @@ export type DeprecateIn = {
    * {"ref": local_id} in this project, or {"uri": …} anywhere else
    */
   replaced_by?: Ref | null
+  /**
+   * Updated At
+   *
+   * The `updated_at` the client read; a newer resource answers 409 with `current`
+   */
+  updated_at: string
 }
 
 /**

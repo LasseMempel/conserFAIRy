@@ -14,10 +14,10 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
   (ADR-0020); namespace/URI owner-editable until the first release. Last owner cannot leave.
 - Resources (`ResourceService`, `LinkBuilder`, `GraphService` = all graph traversal, recursive CTEs): `Resource`/`ResourceLink`; hierarchies
   kept acyclic; URIs computed per resource (`services/identifiers.py`). Deprecation via `replaced_by`. Concept scheme = `ConceptScheme`
-  (`services/schemes.py`), never a `Resource`. `PUT …/resources/item` replaces `data` without a base version (no UI writes yet; WP-111).
+  (`services/schemes.py`), never a `Resource`. `PUT …/resources/item` and deprecate need the `updated_at` read (row lock, 409 `resource.stale` + `current`; WP-111).
 - Platform URIs (WP-096, ADR-0025 B1): `UriBuilder.platform_path`/`is_platform_uri`/`parse` (look-alikes normalised) guard input and
   imports: frozen/continued refuse kept platform URIs; reused ontology elements need a readable release of the defining project;
-  refusals name no project. `LinkBuilder` resolves platform URIs to the defining project only.
+  refusals name no project. `LinkBuilder` resolves platform URIs to the defining project only, for other projects within its latest release (Q82).
 - Same foreign URIs in several projects (WP-072): `UriOverlapService` warns (readable projects only, never stored).
   `LinkBuilder.resolve_uri`: same project → connected readable projects → single public match. Deletes detach
   links from other projects (`target_uri` kept); only same-project referrers block.
@@ -30,13 +30,13 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
 - Profiles (`ProfileService`, `ProfileTree`, `ProfileSchemaBuilder`, `RecordValidator`, `exporters/shacl.py` round trip): JSON Schema +
   UI schema per profile; `PUT` needs `revision` (409 + `current`). Moving to a newer ontology release: `use_ontology_release`
   with `UpgradeCheck` (`services/upgrades.py`; WP-099); snapshots compared by URI (Q80). Documentation projects pin a profile release.
-- Records (`RecordService`): `Resource` rows of documentation projects, validated against the **pinned release**; optimistic lock (409);
+- Records (`RecordService`): `Resource` rows of documentation projects, validated against the **pinned release**; optimistic lock (409, `BaseVersion` shared with resources);
   references `{ref}`/`{uri}`/`{identifier}`; re-pin revalidates or refuses, sets the new root class as `type`; `pin(dry_run)` reports
   which records fit (`RecordFit`, WP-100). Record writes and `pin` lock the `Project` row first (ADR-0024 A4; project → record).
   `ResourceService` refuses documentation projects (404). No `ResourceLink` rows for records yet (WP-042).
   Exports (`exporters/records.py`, `RecordExportService`): Turtle/JSON-LD, pyshacl report against the pinned shapes.
 - Vocabulary sources (`services/sources/`): `VocabularySource` (an `internal` row per vocabulary project), `InternalAdapter`,
-  `BindingChecker`; other projects see only concepts in the latest release (ADR-0025 B4); `by_scheme` prefers published copies; a
+  `BindingChecker`; other projects see only concepts in the latest release (ADR-0025 B4; unreleased parent → root, Q81); `by_scheme` prefers published copies; a
   profile save stores `source` on ambiguous bindings. Remote adapters not built yet.
 - Site admins: `manage.py make_site_admin <orcid> [--revoke]` (WP-107; never the last superuser).
 - Seeds, demo: `manage.py seed_*`, `make demo`, `docs/demo.md`.

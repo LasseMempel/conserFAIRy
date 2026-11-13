@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-111: Resource writes carry their base version (2026-11-13)
+- `PUT …/resources/item` and `POST …/resources/item/deprecate` require `updated_at` (the value the client read, ADR-0024 D2);
+  `ResourceService.update`/`deprecate` lock the row and refuse a newer one with 409 `resource.stale` + `current` (`ResourceOut`)
+  before any write, links included. Delete keeps no base. Error text de + en.
+- `BaseVersion` (`services/versions.py`): one millisecond comparison for records and resources.
+- Q82: `LinkBuilder` resolves another project's platform URI only within that project's latest release; unreleased stays an
+  unresolved URI (no hint that it exists). The defining project and its imports link as before.
+- Q81: `InternalAdapter.roots` treats a released concept whose parents are all unreleased as a root (`GraphService.roots(parents=)`);
+  `has_children` counts released children only. `ReleaseService.latest_local_ids` replaces `released_local_ids`.
+
 ### WP-108: Privacy page and data minimisation (2026-11-13)
 - ORCID login (Q6 P3): `OrcidSocialAccountAdapter` keeps only `orcid-identifier` and `person.name` of the ORCID record in
   `SocialAccount.extra_data` (signup and every later login); migration `users/0002_trim_orcid_extra_data` trims existing rows

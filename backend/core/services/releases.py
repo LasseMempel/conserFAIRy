@@ -3,7 +3,7 @@
 Authorization is done by the caller through ProjectPermissions (see core/api/releases.py).
 """
 from django.db import IntegrityError, transaction
-from django.db.models import F, Func, QuerySet
+from django.db.models import F, Func, QuerySet, Subquery
 from django.db.models.fields.json import KeyTextTransform
 
 from core.models import Profile, Project, Release, Resource
@@ -93,6 +93,12 @@ class ReleaseService:
         """The releases an ontology builds on, of projects the caller can read (a later-private project is not revealed)."""
         visible = ProjectPermissions.visible_projects(self.user)
         return project.imports.filter(project__in=visible).select_related("project").order_by("project__slug")
+
+    @classmethod
+    def latest_local_ids(cls, project: Project) -> QuerySet:
+        """Local ids in the project's latest release: what other projects see of it (ADR-0025 B4); a subquery."""
+        latest = Release.objects.filter(project=project).order_by("-created_at").values("pk")[:1]
+        return cls.local_ids(Release.objects.filter(pk=Subquery(latest)))
 
     @staticmethod
     def local_ids(releases: QuerySet) -> QuerySet:

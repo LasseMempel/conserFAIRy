@@ -142,6 +142,7 @@
       "replacement": "This replacement cannot be used.",
       "released": "This entry is part of a published version; mark it as no longer in use instead.",
       "referenced": "Other entries still refer to this one; mark it as no longer in use instead.",
+      "stale": "Someone else changed this entry in the meantime.",
       "notation_exhausted": "No free code was found. Please try again.",
       "notation_invalid": "This code cannot be used.",
       "notation_rule": "The code “{{notation}}” must have {{length}} characters from {{alphabet}}."

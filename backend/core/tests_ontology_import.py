@@ -235,7 +235,8 @@ class TestApi:
         client = client_for("other", users)
         assert upload(client, mode="reused").status_code == 201
         item = f"/api/projects/api-onto/resources/item?local_id={EX}Breadth"
-        assert call(client, "put", item, {"data": {"label": {"en": "x"}}}).status_code == 409
+        read_at = client.get(item).json()["updated_at"]
+        assert call(client, "put", item, {"data": {"label": {"en": "x"}}, "updated_at": read_at}).status_code == 409
         assert call(client, "post", "/api/projects/api-onto/releases", {"version": "1"}).status_code == 201
         assert call(client, "delete", item).status_code == 204
         assert call(client_for("viewer", users), "delete", item).status_code == 404  # private project of others

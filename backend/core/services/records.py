@@ -20,14 +20,10 @@ from core.services.record_fit import FitReport, RecordFit
 from core.services.record_validation import RecordValidator
 from core.services.releases import ReleaseService
 from core.services.users import UserDirectory
+from core.services.versions import BaseVersion
 
 LABEL_MAX = 200
 SUGGESTIONS = 20
-
-
-def _millis(moment: datetime) -> datetime:
-    """The API writes datetimes with millisecond precision (DjangoJSONEncoder), so a lock compares at that precision."""
-    return moment.replace(microsecond=moment.microsecond // 1000 * 1000)
 
 
 @dataclass
@@ -170,7 +166,7 @@ class RecordService:
         record = Resource.objects.select_for_update().filter(project=self.project, local_id=record_id).first()
         if record is None:
             raise NotFound("Record not found.", code="record.not_found")
-        if _millis(record.updated_at) != _millis(loaded_at):
+        if not BaseVersion.matches(record.updated_at, loaded_at):
             current = {"data": record.data, "updated_at": record.updated_at}
             raise Conflict("This record was changed by someone else.", extra={"current": current}, code="record.stale")
         record.issues = self._check(profile, data)

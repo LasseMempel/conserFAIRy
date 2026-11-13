@@ -230,7 +230,8 @@ class TestReplacedBy:
     def test_api_accepts_and_returns_the_reference(self, world, service):
         users, _ = world
         url = "/api/projects/private-vocab/resources/item/deprecate?local_id=AAAAAA"
-        body = call(client_for("editor", users), "post", url, {"replaced_by": {"uri": "https://example.org/x"}}).json()
+        base = Resource.objects.get(project__slug="private-vocab", local_id="AAAAAA").updated_at.isoformat()
+        body = call(client_for("editor", users), "post", url, {"replaced_by": {"uri": "https://example.org/x"}, "updated_at": base}).json()
         assert body["replaced_by"] == {"uri": "https://example.org/x"} and body["status"] == "deprecated"
-        bad = call(client_for("editor", users), "post", url, {"replaced_by": {"ref": "B", "uri": "https://x.org"}})
+        bad = call(client_for("editor", users), "post", url, {"replaced_by": {"ref": "B", "uri": "https://x.org"}, "updated_at": base})
         assert bad.status_code == 422

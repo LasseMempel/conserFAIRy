@@ -138,8 +138,9 @@ class TestResourcesApiOnDocumentation:
         expected = expected or 404
         assert call(client, "post", "/api/projects/doc/resources",
                     {"type": "skos:Concept", "data": {"prefLabel": {"en": "intruder"}}}).status_code == expected
-        assert call(client, "put", item, {"data": {}}).status_code == expected
-        assert call(client, "post", item.replace("item?", "item/deprecate?"), {}).status_code == expected
+        base = record.updated_at.isoformat()
+        assert call(client, "put", item, {"data": {}, "updated_at": base}).status_code == expected
+        assert call(client, "post", item.replace("item?", "item/deprecate?"), {"updated_at": base}).status_code == expected
         assert client.delete(item).status_code == expected
         assert setup[1].resources.count() == 1
 

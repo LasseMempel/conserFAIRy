@@ -24,8 +24,8 @@ def seeded(world):
 READS = [BASE, BASE + "/tree", BASE + "/item?local_id=AAAAAA", BASE + "?parent=AAAAAA", BASE + "?q=A"]
 WRITES = [
     ("post", BASE, {"type": "skos:Concept", "local_id": "CCCCCC", "data": {"prefLabel": {"de": "C"}}}, 201),
-    ("put", BASE + "/item?local_id=BBBBBB", {"data": {"prefLabel": {"de": "B2"}}}, 200),
-    ("post", BASE + "/item/deprecate?local_id=BBBBBB", {}, 200),
+    ("put", BASE + "/item?local_id=BBBBBB", {"data": {"prefLabel": {"de": "B2"}}, "updated_at": None}, 200),
+    ("post", BASE + "/item/deprecate?local_id=BBBBBB", {"updated_at": None}, 200),
     ("delete", BASE + "/item?local_id=BBBBBB", None, 204),
 ]
 
@@ -44,6 +44,8 @@ def test_read_matrix(seeded, actor, visibility, url):
 @pytest.mark.parametrize("method,url,body,success", WRITES)
 def test_write_matrix(seeded, actor, visibility, method, url, body, success):
     users, projects = seeded
+    if body and "updated_at" in body:  # the base version the client read (WP-111)
+        body = {**body, "updated_at": Resource.objects.get(project=projects[visibility], local_id="BBBBBB").updated_at.isoformat()}
     response = call(client_for(actor, users), method, url.format(slug=projects[visibility].slug), body)
     assert response.status_code == expected_write(actor, visibility, success, EDITORS), response.content
 
@@ -81,7 +83,8 @@ def test_tree_etag_changes_after_write(seeded):
                             {"local_id": "BBBBBB", "label": "B", "parent": "AAAAAA", "status": "active"}]
     etag = first.headers["ETag"]
     assert owner.get("/api/projects/private-vocab/resources/tree", HTTP_IF_NONE_MATCH=etag).status_code == 304
-    call(owner, "put", "/api/projects/private-vocab/resources/item?local_id=BBBBBB", {"data": {"prefLabel": {"de": "B2"}}})
+    read_at = owner.get("/api/projects/private-vocab/resources/item?local_id=BBBBBB").json()["updated_at"]
+    call(owner, "put", "/api/projects/private-vocab/resources/item?local_id=BBBBBB", {"data": {"prefLabel": {"de": "B2"}}, "updated_at": read_at})
     assert owner.get("/api/projects/private-vocab/resources/tree", HTTP_IF_NONE_MATCH=etag).status_code == 200
 
 

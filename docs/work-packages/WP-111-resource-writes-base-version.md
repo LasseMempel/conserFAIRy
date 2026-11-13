@@ -1,6 +1,6 @@
 # WP-111: Resource writes carry their base version (editing, API part)
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-021, WP-078   ·   Size: S (one commit series)
 

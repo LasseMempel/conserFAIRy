@@ -17,10 +17,12 @@ class ResourceCreate(Schema):
 class ResourceUpdate(Schema):
     local_id: LocalId | None = Field(None, description="Must equal the current local_id; changing it returns 409")
     data: dict
+    updated_at: datetime = Field(description="The `updated_at` the client read; a newer resource answers 409 with `current`")
 
 
 class DeprecateIn(Schema):
     replaced_by: Ref | None = Field(None, description='{"ref": local_id} in this project, or {"uri": …} anywhere else')
+    updated_at: datetime = Field(description="The `updated_at` the client read; a newer resource answers 409 with `current`")
 
 
 class ResourceOut(Schema):
