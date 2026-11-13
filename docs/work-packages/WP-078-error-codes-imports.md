@@ -1,6 +1,6 @@
 # WP-078: Error codes, part 1: mechanism, imports and resource validation
 
-Status: draft
+Status: ready
 
 Tier: strong+review   ·   Depends on: WP-014, WP-016, WP-020   ·   Size: M (one commit series)
 
@@ -62,11 +62,12 @@ Codes for projects, members, releases, profiles, records, sources (WP-113); "Pub
 Params never rendered as HTML; no error message lost when an item has no code; OpenAPI change regenerated, not hand-edited.
 
 ## Decisions
-- D1 New **ADR-0027** for the error contract (the old row named ADR-0025, which is now the URI/version ADR). *Recommended.*
+Decided (human, 2026-11-13), as recommended:
+- D1 New **ADR-0027** for the error contract (the old row named ADR-0025, which is now the URI/version ADR).
 - D2 Split: this package = mechanism + imports + resource validation; **WP-113** = the remaining services and the publish hint,
-  also in batch B′ (one package would be about 1 500 lines). *Recommended.*
-- D3 English `detail` stays in the body (API clients, logs, technical details); the UI never shows it outside "Technical details". *Recommended.*
-- D4 W-4 "I have a list of terms": a sentence that CSV import comes later, **no link** until WP-030/111 exist. *Recommended.*
+  also in batch B′ (one package would be about 1 500 lines).
+- D3 English `detail` stays in the body (API clients, logs, technical details); the UI never shows it outside "Technical details".
+- D4 W-4 "I have a list of terms": a sentence that CSV import comes later, **no link** until WP-030/111 exist.
 
 ## Human steps
 None.

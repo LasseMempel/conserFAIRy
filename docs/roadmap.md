@@ -16,7 +16,7 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 ## Order of the next batches (human, 2026-11-12)
 The only place the order is written. Every Prepare starts here with the first line; when a batch is done, its line goes
 (`make next` fails while the queue names a finished package). Editing comes before audit C/D and organisations.
-1. **B′ (before go-live):** 077, 080, 078, 113; 108 once the data protection officer has approved.
+1. **B′ (before go-live):** 077, 078, 080, 113, 108 (108 with a draft note until the data protection officer approves).
 2. **Editing 1:** 111, 040, 094, 112.
 3. **Editing 2:** 033, 054, 053, 032 (032 needs Q38).
 4. Then 076, the rest of audit B–D, organisations (101, 102), 110, Phase 3.
@@ -43,7 +43,7 @@ reproducing test is fixed when its `AUDIT-n` marker (`core/tests_audit.py`, `src
 | 078 | Error codes, part 1: services return code + parameters, the UI translates (de + en), raw text only in "Technical details" (ADR-0027, drafted with this package); imports and resource validation converted; import dialogs: `accept` on file inputs, what kind of file and where it comes from, license "unknown" translated (audit 03 § W-3, W-4) | strong+review | 014, 016, 020 |
 | 113 | Error codes, part 2: the remaining services; version format hint and next number in "Publish version" (audit 03 § W-13; split from 078) | cheap | 078 |
 | 079 | Project metadata: shapes ETag follows title and license; what owners may change on a frozen project (audit 01 § AUDIT-14, AUDIT-26; Q54) | strong+review | 016 |
-| 080 | Server limits: upload size and explicit Gunicorn timeout, import throttle per user, maximum for `limit`, project-wide SHACL report and exports cached per revision and throttled for anonymous (audit 02 § S-2, S-3, S-7; Q58) | strong+review | 025 |
+| 080 | Server limits: upload size and explicit Gunicorn timeout, import throttle per user, maximum for `limit`, project-wide SHACL report and exports cached per revision and throttled for anonymous (audit 02 § S-2, S-3, S-7; Q58) | strong+review | 025, 078 |
 | 082 | Delete a wrongly imported frozen or continued project while nothing uses its releases (audit 01 § Q-A; Q53) | strong+review | 013 |
 | 084 | Automatic rule checks: `scripts/check_rules.py` (size limits, raw SQL, seeds untouched, unused dependencies, STATUS length) in `make test`, route sweep test for permissions, remove `pyoxigraph`, shared test fixtures in `conftest.py` and one frontend API mock helper (audit 04 § Rules that could be checked; 05 #4) | cheap | 083 |
 | 085 | Frontend bundle: routes loaded on demand (record form, form designer, setup), inactive locale on demand, size budget for the entry chunk in `frontend/scripts/test.sh` (audit 05 § Frontend bundle) | cheap | 020 |
@@ -58,7 +58,7 @@ reproducing test is fixed when its `AUDIT-n` marker (`core/tests_audit.py`, `src
 | 094 | Adding fields in the form designer: "Add field" in a section offers the properties that fit its class, a relation to another class adds a nested part (audit 03 § W-1; Q55 decided: option A) | strong+review | 022 |
 
 ## Production deployment (Q3, 2026-11-12)
-The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images from ghcr.io. 081, 105–107 are done; 108 waits for the data protection officer.
+The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images from ghcr.io. 081, 105–107 are done; 108 is built with a draft note until the data protection officer approves.
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|

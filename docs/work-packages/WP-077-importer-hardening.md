@@ -1,6 +1,6 @@
 # WP-077: Importer hardening
 
-Status: draft
+Status: ready
 
 Tier: strong+review   ·   Depends on: WP-014, WP-016   ·   Size: S (one commit series)
 
@@ -49,8 +49,9 @@ Error codes and translated texts (WP-078); size and time limits (WP-080); re-che
 `RecursionError` caught only around parsing (not around our own code); `Cf` allow-list complete for German/English text.
 
 ## Decisions
-- D1 Invisible characters: **reject** (422, strict like Q27) rather than strip silently; allow ZWJ/ZWNJ and soft hyphen. *Recommended.*
-- D2 Stored data: no migration or re-check (no production data yet). *Recommended.*
+Decided (human, 2026-11-13), as recommended:
+- D1 Invisible characters are **rejected** (422, strict like Q27), not stripped; ZWJ/ZWNJ and soft hyphen are allowed.
+- D2 Stored data: no migration or re-check (no production data yet).
 
 ## Human steps
 None.

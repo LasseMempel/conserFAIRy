@@ -1,8 +1,8 @@
 # WP-080: Server limits
 
-Status: draft
+Status: ready
 
-Tier: strong+review   ·   Depends on: WP-025   ·   Size: M (one commit series)
+Tier: strong+review   ·   Depends on: WP-025, WP-078   ·   Size: M (one commit series)
 
 ## Goal
 No single user or anonymous visitor can tie up the server: uploads are only as large as a request can process, imports are
@@ -31,6 +31,9 @@ throttled for anonymous visitors.
 
 ## Tasks
 1. `UPLOAD_MAX_BYTES` default 10 MB (D1); nginx `client_max_body_size` 12m; Gunicorn `--timeout` 60 in `Dockerfile` `CMD`.
+   A larger file → 413 with code `import.too_large` and the limit in MB as parameter (translated through WP-078, D1). The import
+   dialog checks the file size before uploading and shows the same sentence (limit from `ImportOut`/OpenAPI description or a
+   constant compared with the server value in a test).
 2. `NINJA_PAGINATION_MAX_LIMIT = 500` (S-7).
 3. Django cache: `DatabaseCache` (`CACHES` from env, default table `django_cache`); `createcachetable` in `docker-entrypoint.sh` and
    in the test setup (D4). `NINJA_NUM_PROXIES` from env (default 0; production 2, `.env.production.example`) (D5).
@@ -40,7 +43,8 @@ throttled for anonymous visitors.
 6. `docs/install.md § Production`: the new env keys; `docs/STATUS.md`.
 
 ## Acceptance criteria
-- An 11 MB upload → 413 with our message (test); a 9 MB file passes the size check.
+- An 11 MB upload → 413 with our translated message naming the limit, never nginx's HTML page (test); a 9 MB file passes the
+  size check; the dialog refuses an 11 MB file before uploading (frontend test).
 - The 31st import of a user within an hour → 429; another user is not affected (test with a frozen clock or a low test rate).
 - `?limit=100000` → at most 500 items (test).
 - Anonymous: second `GET /shacl` with no write in between does not run pyshacl (test counts calls); after a record write it does.
@@ -58,13 +62,16 @@ Background import jobs with progress (Q58 "later"); per-record report caching; r
 Throttle identity behind two proxies; cache never in front of the permission check; cache key covers every input of the report.
 
 ## Decisions
-- D1 Upload limit **10 MB** with Gunicorn timeout 60 s (largest seed file 0.8 MB; 10 MB parse ≈ 6 s, twice with the dry run). *Recommended* (Q58).
-- D2 Import throttle **30 per hour per user**, dry runs and editions included (one import attempt = 2 requests). *Recommended.*
+Decided (human, 2026-11-13), as recommended, with these answers:
+- D1 Upload limit **10 MB** with Gunicorn timeout 60 s (largest seed file 0.8 MB; 10 MB parse ≈ 6 s, twice with the dry run). The user gets a translated message with the limit, also before uploading (task 1).
+- D2 Import throttle **30 per hour per user**, dry runs and editions included (one import attempt = 2 requests).
 - D3 Project-wide SHACL report and exports stay **open to anonymous visitors** of public projects (open data), cached 10 min per
-  revision and throttled 30/min per client — instead of the audit's "login required". *Recommended.*
-- D4 Cache backend: **database cache** (shared by workers, no new service, no new dependency) instead of Redis. *Recommended.*
-- D5 `NINJA_NUM_PROXIES` = **2** in production (Apache → nginx), 0 in dev. Please confirm Apache sets `X-Forwarded-For` (standard
-  `mod_proxy` does). *Recommended.*
+  revision and throttled 30/min per client — instead of the audit's "login required" (human: "it's open data").
+- D4 Cache backend: **database cache** (shared by workers, no new service, no new dependency). Redis only when background jobs
+  arrive (Q58 "later") or the database cache becomes a measured bottleneck.
+- D5 `NINJA_NUM_PROXIES` = **2** in production (Apache → nginx), 0 in dev. nginx stays: it already serves the SPA, static files and
+  the CSP from config versioned in this repo (WP-105/106); without it that config would move onto the LEIZA Apache, outside the repo.
+  Apache's `mod_proxy` sets `X-Forwarded-For` by default.
 
 ## Human steps
-Confirm with the LEIZA server admin that Apache forwards `X-Forwarded-For` (D5).
+When setting up the Apache vhost: keep `mod_proxy`'s default `X-Forwarded-For` (do not strip it) (D5).

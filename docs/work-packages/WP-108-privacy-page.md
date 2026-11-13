@@ -1,6 +1,6 @@
 # WP-108: Privacy page and data minimisation
 
-Status: draft
+Status: ready
 
 Tier: strong + review (login adapter, rendering of legal text)   ·   Depends on: WP-005, WP-073   ·   Size: M
 
@@ -11,6 +11,11 @@ The ORCID login keeps only the iD, the name and the optional email; the rest of 
 ## Read first
 `docs/archive/decided-questions.md § Q6`, `docs/adr/0018-*.md`, `docs/adr/0023-*.md`, `backend/users/adapters.py`,
 `frontend/src/themes/index.ts` (credits), `frontend/src/components/app-footer.tsx`, `frontend/src/App.tsx`, the login page component.
+
+## Seams
+- `SocialAccount.extra_data` is read only by `users/adapters.py` (`orcid_name`) → trimming keeps `person.name`; adapter test.
+- allauth's `get_profile_url` reads `orcid-identifier` → kept; test that the profile URL still resolves.
+- Footer and login page render per theme (`themes/index.ts` credits) → test per theme.
 
 ## Tasks
 1. `users/adapters.py`: after `_sync`, reduce `sociallogin.account.extra_data` to `orcid-identifier` and `person.name` (allauth fetches
@@ -45,6 +50,10 @@ Self-service account deletion (later), cookie banner (none needed if the DPO con
 ## Review focus
 No HTML injection path from the JSON; `extra_data` trimming cannot break login or the ORCID iD check; migration is reversible or
 harmless.
+
+## Decisions
+Decided (human, 2026-11-13): build now with the drafted text; the page shows "Draft — not yet approved" until the data protection officer approves
+and `approvedOn` is set. Log retention per Q84 (decided): the size cap stays, described as "at most 14 days".
 
 ## Human steps
 Send the drafted text to the LEIZA data protection officer; fill in legal basis and contact; set `approvedOn` once approved — before the

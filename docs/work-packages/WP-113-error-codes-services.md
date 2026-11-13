@@ -1,6 +1,6 @@
 # WP-113: Error codes, part 2: remaining services and the version hint
 
-Status: draft
+Status: ready
 
 Tier: cheap   ·   Depends on: WP-078   ·   Size: M (one commit series)
 
