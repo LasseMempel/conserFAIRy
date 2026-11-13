@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-119: Build on another ontology in the app (UI) (2026-11-13)
+- Create dialog (data model): "Start empty" or "Build on an existing data model" with data model and version (newest preselected);
+  sends `builds_on`. The data model/version selects are shared with the form base field (`ReleasePicker`, `useReleaseChoice`).
+- Classes and Properties tabs of a reusing data model: "Builds on CIDOC CRM 7.1.3" list; editors get "Take from …" (search,
+  multi-select, take) and "Add another data model". Release elements come from the release snapshot (`hooks/use-reuse.ts`).
+- Find before create (D2): "New class" / "New property" first search the built-on releases; "Create my own" follows a search. The
+  parent, domain and range fields list built-on hits too; picking one takes it in before it is used.
+- Taken copies: only "Remove from this data model…"; a refusal lists the own entries that still use the copy.
+- i18n de + en (`buildsOn.*`, `create.start*`); glossary row for taken elements.
+
 ### WP-053: Build on another ontology in the app (API) (2026-11-13)
 - `OntologyReuseService`: an ontology with `origin=reused` builds on one release per imported project (`Project.imports`) and takes
   chosen classes and properties of it as read-only copies (local id = full URI); a class brings its superclasses inside that release

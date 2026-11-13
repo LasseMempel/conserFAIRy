@@ -24,7 +24,7 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
 - Releases (`ReleaseService`): immutable snapshots; a release freezes slug and published resources; `frozen` projects refuse writes.
   Version IRIs (`UriBuilder.version_uri`): computed `…/<slug>/version/<v>` for platform projects, the file's `owl:versionIRI`
   (`Release.version_iri`) for foreign ones. `Project.imports`: one release per imported project (file import: by version IRI, else latest; in the app:
-  `OntologyReuseService`, `…/imports`, `builds_on` on create; read-only copies by full URI, WP-053).
+  `OntologyReuseService`, `…/imports`, `builds_on` on create; read-only copies by full URI).
 - Imports (`services/importers/`): `RdfReader` (safe parsing, size limit, no network), `SkosMapper`, `OwlMapper`, `ShaclProfileMapper`;
   `ProjectImportService` subclasses with dry run; strict per Q27. `POST /api/projects/import/{vocabulary,ontology,profile}`.
   Newer editions of frozen projects (WP-098): `EditionImportService` + `EditionWriter` (diff by local id; removed → deprecated).
@@ -53,7 +53,7 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
 - Path prefix (WP-105): Vite `base` from `URL_PREFIX` (build time); absolute paths outside the router via `lib/paths.ts`.
 - API: generated clients `src/api/app/` (from committed `openapi/app.json`, `make api`, CI `make api-check`) and `src/api/allauth/`
   (`lib/auth-client.ts`); `lib/api-client.ts` adds CSRF; `fetch(` outside `src/api/` fails tests. Errors: `lib/api-errors.ts`,
-  `problem-alert.tsx`. Hooks in `hooks/use-*.ts`.
+  `problem-alert.tsx`.
 - i18n: `i18next`, `src/i18n/{de,en}.json` (typed keys); ESLint rejects raw HTML and hardcoded UI text in `src/components/`.
 - Editable copies keep their base version (ADR-0024): designer `{draft, revision}`, record editor and browser drafts `base`;
   form-less writes read the entry first (`useChangeResource`); record schemas per pinned version.
@@ -63,7 +63,7 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
   `/privacy` from `<theme>/privacy.*.json` (WP-108).
 - Pages and routes: `/` project list, `/setup` wizard, `/p/:slug/<tab>` (`layouts/ProjectLayout.tsx`,
   `components/project/project-tabs.ts`). Component folders: `projects/`, `imports/` (`ImportFlow`: dry run, report, import),
-  `resources/` + `vocabulary/` + `ontology/` (browsers, `RegistryForm`, move menu, `lib/move.ts`; class graph: React Flow (lazy), `lib/ontology-graph.ts`, editing: `use-graph-edit.ts`), `members/`, `profile-editor/` (designer, `lib/profile-draft.ts`, `AddFieldDialog`, `StartForm` + `projects/FormBaseField`),
+  `resources/` + `vocabulary/` + `ontology/` (browsers, `RegistryForm`, move menu, `lib/move.ts`; class graph: React Flow (lazy), `lib/ontology-graph.ts`, editing: `use-graph-edit.ts`; building on: `BuildsOn`, `use-reuse.ts`), `members/`, `profile-editor/` (designer, `lib/profile-draft.ts`, `AddFieldDialog`, `StartForm` + `projects/FormBaseField`),
   `record-form/` (own renderer, ADR-0003; ajv), `records/` (list, editor, three-way merge `lib/record-merge.ts`, SHACL report),
   `vocabulary-picker/` (search, tree, manual URI, free text), `values/` (shared value display).
 - Tests: vitest + RTL (`src/test/`); e2e Playwright (`frontend/e2e/`, `make e2e`, own CI job).
