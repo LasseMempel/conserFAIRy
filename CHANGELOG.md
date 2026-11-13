@@ -5,6 +5,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-113: Error codes, part 2 — remaining services and the version hint (2026-11-13)
+- Coded (ADR-0027): `ProjectService`, `MembershipService`, `UserDirectory`, `ReleaseService`, `ProfileService`, `RecordService`,
+  `RecordValidator`, `RecordExportService`, vocabulary sources, `NotationGenerator`, the edition writer; new areas `release`,
+  `member`, `profile`, `record`, `source`; texts de + en. Validators in `schemas/projects.py` (slug, namespace, platform URI) and
+  `schemas/profiles.py` raise `CodedValueError`. 409 bodies with `current`/`report` keep their keys.
+- Version errors (`release.version_invalid`, `release.version_exists`) carry `field: "version"` and `version`; slug conflicts
+  carry `project.slug_taken` with `slug`. Listed items: missing data model parts, records that do not fit, notation rule.
+- `core/tests_error_codes_services.py`: no `raise` of a service error in `core/services/` without `code=` (AST check), one
+  parametrised code test per service and validator.
+- Publish dialog: format hint ("For example 1.0 …"), next number suggested from the latest version, client check with
+  `lib/versions.ts` (`VERSION_PATTERN` compared with the OpenAPI schema by its test), refused versions shown at the field.
+- Not coded: `LinkBuilder` reference texts (`links.py`, security path) → Q85.
+
 ### WP-080: Server limits (2026-11-13)
 - Uploads: `UPLOAD_MAX_BYTES` default 10 MB (was 50), nginx `client_max_body_size` 12m, Apache `LimitRequestBody` 12 MB
   (`docs/install.md`), Gunicorn `--timeout 60`. A larger file → 413 `import.too_large` with `max_mb`; the import and edition

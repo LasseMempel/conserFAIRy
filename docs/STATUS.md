@@ -8,7 +8,7 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
   (only login route; `users.User` with `orcid`/`display_name` synced at login). PostgreSQL 17 only (`pg_trgm`, `django.contrib.postgres`).
 - `core` layout: `models/`, `schemas/` (`fields.py` input types, `IRI_PATTERN`, `clean_text`: no controls/invisible `Cf`; `skos.py`,
   `owl.py`, `profiles.py`, `registry.py` = `PropertyRegistry`), `services/` (one class per domain; `errors.py` → HTTP status, `ServiceError.extra`/`field`,
-  `code`/`params`: ADR-0027),
+  `code`/`params`, all coded: ADR-0027),
   `permissions.py` (`ProjectPermissions`, `SourcePermissions`). Private projects answer 404 to non-members; writes need session + CSRF.
 - Projects (`ProjectService`, `MembershipService`): kinds vocabulary/ontology/profile/documentation; modes `new`/`frozen`/`continued`/`reused`
   (ADR-0020); namespace/URI owner-editable until the first release. Last owner cannot leave.
@@ -39,7 +39,7 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
   `BindingChecker`; other projects see only concepts in the latest release (ADR-0025 B4); `by_scheme` prefers published copies; a
   profile save stores `source` on ambiguous bindings. Remote adapters not built yet.
 - Site admins: `manage.py make_site_admin <orcid> [--revoke]` (WP-107; never the last superuser).
-- Seeds and demo: `manage.py seed_*`, `make demo`, `docs/demo.md`.
+- Seeds, demo: `manage.py seed_*`, `make demo`, `docs/demo.md`.
 - Settings: `URL_PREFIX` → `FORCE_SCRIPT_NAME`, `STATIC_URL`, cookie paths; cookies `conserfairy_*` (WP-105); placeholder
   `SECRET_KEY` refused whenever `DEBUG` is off; allauth spec route only in `DEBUG` (WP-081).
 - Limits (WP-080, `core/api/throttles.py`): uploads 10 MB; imports 30/h per user; anonymous exports 30/min;
