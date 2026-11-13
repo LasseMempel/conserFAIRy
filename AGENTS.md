@@ -28,11 +28,15 @@ Work runs in batches the human starts. One batch = a handful of packages that fi
    `Status: ready` only when the human told you to or agreed when you asked explicitly. Never set `ready` on your own judgment.
 3. **Implement:** run `make next`; work only on packages under "Delegable now" (`Status: ready`, all dependencies `review` or `done`), one
    after another in dependency order, one commit series each. Never start a roadmap row without a file or with `Status: draft`.
-   Per package: `make test` passes → `Status: review` if the tier contains `review`, otherwise `done`; update `docs/STATUS.md`; prepend a
-   `CHANGELOG.md` entry; then continue with the next ready package of the batch. Report when the batch is finished or you are blocked.
+   Per package: the **targeted tests** pass → `Status: review` if the tier contains `review`, otherwise `done`; update `docs/STATUS.md`;
+   prepend a `CHANGELOG.md` entry; then continue with the next ready package of the batch.
    Start every package with a fresh context (new session or `/clear`): the package file and its "Read first" are the whole briefing.
-   While working, run only the suite of the side you change (`backend/scripts/test.sh`, `frontend/scripts/test.sh`, or one test file);
-   run `make test` once, before the status change.
+   Targeted tests = the test files of the modules you changed and of their direct readers (§ Seams of the package), plus the cheap
+   static checks of each side you touched: `ruff check .` (backend), `npm run typecheck && npm run lint` (frontend); after an API
+   change also `make api-check`. Not the full suites.
+   **Batch end:** `make test` once, on a clean tree. A failure is fixed in a commit named after the package that caused it (two fix
+   rounds, then stop and report). Report when the batch passes or you are blocked. The passing run marks the commit, so the pre-push
+   hook does not run the suite again (docs-only commits after it are fine).
 4. **Review:** the `review`-tier packages of the batch are reviewed together (`docs/review-checklist.md`) in a fresh session.
    A finding the reviewer leaves open becomes a row in `docs/open-questions.md` or the roadmap backlog; a note that lives only in the
    package file is lost. Before a deployment, and after every third batch, the human starts a seam audit (pattern: `docs/audit/`).
@@ -87,7 +91,7 @@ A package that adds or changes an endpoint is therefore always `+review`.
 - **Upstream needs the human:** any interaction that changes the remote or the local code from it (`push`, incl. tags and force pushes;
   `pull`, `merge`/`rebase` of remote branches; PRs, releases) only with the human's explicit approval or mandate for that action.
   Read-only `fetch`/`status` are fine. Commit locally, then report what is ready to push.
-- `make setup` installs a pre-push hook that runs `make test` (docs-only pushes — `docs/`, `*.md` — run only `scripts/wp_status.py`); never bypass it (`--no-verify`) unless the human says so. CI runs the same on GitHub.
+- `make setup` installs a pre-push hook that runs `make test` unless `make tested` says this code already passed (docs-only pushes — `docs/`, `*.md` — run only `scripts/wp_status.py`); never bypass it (`--no-verify`) unless the human says so. CI runs the same on GitHub.
 - `review`-tier packages are reviewed in **batches** (`docs/review-checklist.md`) on the diff since the git tag `reviewed`; push (after
   approval, see above) only once `make test` passes.
 - If the spec is ambiguous or contradicts the code, do not guess: add the point to `docs/open-questions.md`. If it blocks the package, stop and

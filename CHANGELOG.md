@@ -5,6 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Workflow: full test suite once per batch (2026-11-13)
+- Packages of a batch run targeted tests (changed modules and their readers, ruff, typecheck, lint); `make test` runs once at batch end.
+- A passing `make test` on a clean tree marks the commit; `make tested` (`scripts/tested.sh`) and the pre-push hook skip the suite
+  when the code is unchanged since (docs-only commits allowed). Reviews use `make tested` instead of a second run.
+
 ### WP-083: Workflow rules from audit 2026-11, roadmap cleanup (2026-11-13)
 - The audit's workflow proposal applies: packages S or M only, a "Seams" section in the template, fresh context per package, narrow
   test runs, open review notes become rows, a seam audit every third batch, tier `review` by path (`scripts/wp_status.py`).

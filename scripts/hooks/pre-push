@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 # Runs the full test suite before every push. Installed by `make hooks` (core.hooksPath).
 # Docs-only pushes (every changed path under docs/ or a *.md file) only run the work-package check, which parses docs/.
-# CI skips the same paths (.github/workflows/ci.yml). Emergency bypass: git push --no-verify
+# CI skips the same paths (.github/workflows/ci.yml). A push whose code equals the commit `make test` last passed on with a
+# clean tree (marker written by the Makefile; later docs-only commits allowed) is not tested again. Emergency bypass: git push --no-verify
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 zero=0000000000000000000000000000000000000000
 docs_only=true
+all_tested=true
 while read -r _ local_sha _ remote_sha; do
   [ "$local_sha" = "$zero" ] && continue  # deleting a ref
+  scripts/tested.sh "$local_sha" || all_tested=false
   if [ "$remote_sha" = "$zero" ] || ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
     docs_only=false  # new ref or unknown remote state: test everything
   elif git diff --name-only "$remote_sha" "$local_sha" | grep -qvE '^docs/|\.md$'; then
@@ -16,7 +19,9 @@ while read -r _ local_sha _ remote_sha; do
   fi
 done
 
-if [ "$docs_only" = true ]; then
+if [ "$all_tested" = true ]; then
+  echo "==> pre-push: make test already passed on this code (scripts/tested.sh; skipped)"
+elif [ "$docs_only" = true ]; then
   echo "==> pre-push: docs only, running scripts/wp_status.py (make test skipped)"
   python3 scripts/wp_status.py > /dev/null
 else

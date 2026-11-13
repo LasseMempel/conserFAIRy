@@ -10,7 +10,8 @@ Do not read the whole codebase; open a file only to check a specific finding or 
 
 ## Checks
 1. **Scope:** every task done; nothing outside the package (extra features, refactors of unrelated files, new dependencies not named in the summary).
-2. **Acceptance criteria:** each one has a test or a reproducible command; run `make test`.
+2. **Acceptance criteria:** each one has a test or a reproducible command; `make tested` confirms the batch-end run covers this code
+   (run `make test` only if it does not, and after your own fixes).
 3. **Domain model:** no entity or field outside `docs/domain-model.md`; field types follow § Field type conventions.
 4. **Permissions:** every new endpoint has allowed and denied tests for the relevant roles; private projects answer 404 to non-members;
    all checks go through `core/permissions.py`.

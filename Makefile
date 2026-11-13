@@ -14,7 +14,7 @@
 #   make demo      # load the seeds and the example project (dev database; STACK=1 for the Docker stack)
 # ---------------------------------------------------------------------------
 
-.PHONY: setup test dev backend frontend clean hooks ensure-db db up down logs backup restore db-reset api api-check e2e demo
+.PHONY: setup test tested dev backend frontend clean hooks ensure-db db up down logs backup restore db-reset api api-check e2e demo
 
 COMPOSE_DEV = docker compose -f docker-compose.yml -f docker-compose.dev.yml
 
@@ -37,6 +37,12 @@ test: ensure-db
 	@echo "==> Testing frontend..."
 	@frontend/scripts/test.sh
 	@echo "==> All tests passed."
+	@# Remember the tested commit when the tree is clean, so the pre-push hook does not run the same suite again.
+	@if [ -z "$$(git status --porcelain)" ]; then git rev-parse HEAD > "$$(git rev-parse --git-path conserfairy-tested)"; fi
+
+# Did `make test` already pass on this code (marked commit, or only docs changed since)? Used by the pre-push hook and reviews.
+tested:
+	@if scripts/tested.sh; then echo "==> make test passed on this code"; else echo "==> not tested yet: run make test"; exit 1; fi
 
 # Not part of `make test` (pre-push hook stays fast); CI runs it in its own job (WP-020).
 # WP-057: never the dev database: <db>_e2e is recreated per run (kept afterwards for debugging) and Playwright starts its own servers.
