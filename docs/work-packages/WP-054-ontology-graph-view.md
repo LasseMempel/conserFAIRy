@@ -1,6 +1,6 @@
 # WP-054: Ontology graph view (read-only)
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-114   ·   Size: M (one commit series)
 
@@ -55,3 +55,10 @@ Decided (human, 2026-11-13): all as recommended.
 
 ## Human steps
 None.
+
+## Result
+- New dependencies `@xyflow/react` 12.12, `@dagrejs/dagre` 3.1 (D1). The graph is a lazy chunk (238 kB, gzip 78 kB); the main bundle
+  grows by about 2 kB and keeps its existing size warning only.
+- Edges of "is a kind of" carry no text label (the legend explains solid vs dashed lines); relation edges show the property label.
+- Nodes carry fixed sizes and handle positions (dagre layout), so edges draw before measuring; `renderWithProviders` now also returns
+  its `queryClient` (cache-invalidation test).

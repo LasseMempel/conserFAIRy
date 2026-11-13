@@ -48,7 +48,7 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
 - Unused: `pyoxigraph`.
 
 ## Frontend (`frontend/`)
-- React 19, Vite 8, TS 6, shadcn/ui, Tailwind v4, React Router 7 (`main.tsx`, routes in `App.tsx`), TanStack Query 5.
+- React 19, Vite 8, TS 6, shadcn/ui, Tailwind v4, React Router 7 (routes in `App.tsx`), TanStack Query 5.
 - Path prefix (WP-105): Vite `base` from `URL_PREFIX` (build time); absolute paths outside the router via `lib/paths.ts`.
 - API: generated clients `src/api/app/` (from committed `openapi/app.json`, `make api`, CI `make api-check`) and `src/api/allauth/`
   (`lib/auth-client.ts`); `lib/api-client.ts` adds CSRF; `fetch(` outside `src/api/` fails tests. Errors: `lib/api-errors.ts`,
@@ -62,10 +62,10 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
   `/privacy` from `<theme>/privacy.*.json` (WP-108).
 - Pages and routes: `/` project list, `/setup` wizard, `/p/:slug/<tab>` (`layouts/ProjectLayout.tsx`,
   `components/project/project-tabs.ts`). Component folders: `projects/`, `imports/` (`ImportFlow`: dry run, report, import),
-  `resources/` + `vocabulary/` + `ontology/` (browsers, `RegistryForm` in `resources/edit/`, move/deprecate/delete menu, `lib/move.ts`), `members/`, `profile-editor/` (designer, `lib/profile-draft.ts`, `AddFieldDialog`, `StartForm` + `projects/FormBaseField`),
+  `resources/` + `vocabulary/` + `ontology/` (browsers, `RegistryForm`, move menu, `lib/move.ts`; class graph: React Flow (lazy), `lib/ontology-graph.ts`), `members/`, `profile-editor/` (designer, `lib/profile-draft.ts`, `AddFieldDialog`, `StartForm` + `projects/FormBaseField`),
   `record-form/` (own renderer, ADR-0003; ajv), `records/` (list, editor, three-way merge `lib/record-merge.ts`, SHACL report),
   `vocabulary-picker/` (search, tree, manual URI, free text), `values/` (shared value display).
-- Tests: vitest + RTL (`src/test/`); e2e Playwright (`frontend/e2e/`, `make e2e`, own database and CI job).
+- Tests: vitest + RTL (`src/test/`); e2e Playwright (`frontend/e2e/`, `make e2e`, own CI job).
 
 ## Repo
 - Hardening (WP-081): entrypoint runs `check --deploy` (ERROR stops production); CSP in `frontend/nginx.conf.template`

@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-054: Ontology graph view, read-only (2026-11-13)
+- Classes tab: "List | Graph" switch, remembered per project (`view-preference.ts` now keys per view kind; concepts keep their key;
+  shared `ViewSwitch` + `useView`). The graph starts at the selected class, else at the roots; clicking a node opens the detail panel.
+- `lib/ontology-graph.ts` (`OntologyGraphBuilder`, `layoutGraph`): parents, children and object-property relations (domain → range)
+  of the focus classes; "Show more" adds a node's neighbourhood; at most 150 nodes (D2); targets outside the project are muted, not
+  selectable; datatype properties are listed inside the class node. Reads only the class tree and property-list caches.
+- New dependencies (D1): `@xyflow/react` (React Flow 12) and `@dagrejs/dagre` (layout), both MIT; loaded as a lazy chunk
+  (238 kB, gzip 78 kB), main bundle +2 kB. React Flow themed through CSS variables; legend and zoom labels in de + en.
+
 ### WP-033: Move entries in the tree (2026-11-13)
 - Editors move a term or class to another parent by drag and drop in the tree (native drag events, D1) or by "Move to…" in the
   entry menu (keyboard and touch). A move reads the current entry and saves it with its `updated_at` (ADR-0024); no API change.
