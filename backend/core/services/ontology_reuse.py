@@ -20,7 +20,6 @@ from core.services.releases import ReleaseService
 from core.services.resources import ResourceService
 
 ELEMENT_TYPES = frozenset({OWL_CLASS, OBJECT_PROPERTY, DATATYPE_PROPERTY})
-MAX_ELEMENTS = 200
 
 
 class OntologyReuseService:
