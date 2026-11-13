@@ -5,10 +5,10 @@ import { Badge } from "@/components/ui/badge"
 import { TableCell } from "@/components/ui/table"
 import { LangText } from "@/components/values/lang-text"
 import type { LangMap } from "@/lib/lang"
-import { STATUS_COLUMN } from "@/lib/table-view"
+import { cellClass, STATUS_COLUMN } from "@/lib/table-view"
 import type { Tree } from "@/lib/tree"
 
-type Props = { concept: ResourceOut; name: string; property?: PropertyOut; lang: string; tree?: Tree; refs: RefHandler }
+export type CellProps = { concept: ResourceOut; name: string; property?: PropertyOut; lang: string; tree?: Tree; refs: RefHandler }
 
 /** A language map of one or several values per language, as one text per language (several joined, ADR-0012). */
 function joined(value: unknown): LangMap | undefined {
@@ -16,24 +16,19 @@ function joined(value: unknown): LangMap | undefined {
   return Object.fromEntries(Object.entries(value).map(([tag, text]) => [tag, Array.isArray(text) ? text.join("; ") : String(text)]))
 }
 
-/** One cell of the concept table: language texts in `lang`, references by label, derived children from the tree, status. */
-export function ConceptCell({ concept, name, property, lang, tree, refs }: Props) {
+/** What one cell shows: language texts in `lang`, references by label, derived children from the tree, status. */
+export function ConceptValue({ concept, name, property, lang, tree, refs }: CellProps) {
   const { t } = useTranslation()
   if (name === STATUS_COLUMN) {
-    return (
-      <TableCell>
-        {concept.status === "deprecated" ? <Badge variant="destructive">{t("resources.deprecated")}</Badge> : t("resources.active")}
-      </TableCell>
-    )
+    return concept.status === "deprecated" ? <Badge variant="destructive">{t("resources.deprecated")}</Badge> : t("resources.active")
   }
-  if (property?.lang) {
-    return <TableCell className="max-w-md truncate"><LangText value={joined(concept.data[name])} lang={lang} /></TableCell>
-  }
+  if (property?.lang) return <LangText value={joined(concept.data[name])} lang={lang} />
   const value = name === "narrower" ? (tree?.children.get(concept.local_id ?? "") ?? []).map((id) => ({ ref: id })) : concept.data[name]
   const empty = value === undefined || value === null || (Array.isArray(value) && value.length === 0)
-  return (
-    <TableCell className="max-w-xs">
-      {empty ? <span className="text-muted-foreground">{t("common.none")}</span> : <PropertyValue value={value} refs={refs} compact />}
-    </TableCell>
-  )
+  return empty ? <span className="text-muted-foreground">{t("common.none")}</span> : <PropertyValue value={value} refs={refs} compact />
+}
+
+/** One read-only cell of the concept table. */
+export function ConceptCell(props: CellProps) {
+  return <TableCell className={props.name === STATUS_COLUMN ? undefined : cellClass(props.property)}><ConceptValue {...props} /></TableCell>
 }

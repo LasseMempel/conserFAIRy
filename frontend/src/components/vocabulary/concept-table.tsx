@@ -10,18 +10,23 @@ import { LangText } from "@/components/values/lang-text"
 import { ColumnHeader } from "@/components/vocabulary/column-header"
 import { ColumnPicker } from "@/components/vocabulary/column-picker"
 import { ConceptCell } from "@/components/vocabulary/concept-cell"
+import { EditableCell } from "@/components/vocabulary/editable-cell"
 import { BranchFilter, CompareFilter, StatusFilter } from "@/components/vocabulary/table-filters"
 import { usePropertyLabel } from "@/hooks/use-property-label"
 import { CONCEPT, useRegistry, useResourcePage } from "@/hooks/use-resources"
 import { useTableView } from "@/hooks/use-table-view"
 import { toProblem } from "@/lib/api-errors"
 import { notationOf } from "@/lib/resources"
-import { columnAbilities, shownColumns, STATUS_COLUMN, TERM, toQuery, type TableView } from "@/lib/table-view"
+import { columnAbilities, editableField, shownColumns, STATUS_COLUMN, TERM, toQuery, type TableView } from "@/lib/table-view"
 import { labelOf, type Tree } from "@/lib/tree"
 
 const PAGE_SIZE = 50
 
-type Props = { slug: string; lang: string; languages: string[]; tree?: Tree; onSelect: (localId: string) => void }
+type Props = {
+  slug: string; lang: string; languages: string[]; tree?: Tree; onSelect: (localId: string) => void
+  /** Whether the caller may change this entry in the cells (WP-123; the same rule as the detail panel's edit button). */
+  mayEdit?: (localId: string) => boolean
+}
 /** One shown column, once per language when it is a language text and a compare language is chosen. */
 type Column = { name: string; property?: PropertyOut; lang: string; first: boolean }
 
@@ -78,7 +83,7 @@ function useHeaders({ properties, columns, names, lang, compare, view, change }:
 
 /** Terms page by page (server-side, WP-117): columns from the property registry, sort, filters and a compare language, kept per project
  * in this browser (WP-032). */
-export function ConceptTable({ slug, lang, languages, tree, onSelect }: Props) {
+export function ConceptTable({ slug, lang, languages, tree, onSelect, mayEdit = () => false }: Props) {
   const { t } = useTranslation()
   const [q, setQ] = useState("")
   const [offset, setOffset] = useState(0)
@@ -108,12 +113,15 @@ export function ConceptTable({ slug, lang, languages, tree, onSelect }: Props) {
         <TableHeader><TableRow>{headers}</TableRow></TableHeader>
         <TableBody>
           {page.data?.items.map((concept) => (
-            <TableRow key={concept.local_id}>
+            <TableRow key={concept.local_id} className="group/row">
               <TermCell concept={concept} lang={lang} onSelect={onSelect} />
-              {columns.map((column) => (
-                <ConceptCell key={`${column.name}@${column.lang}`} concept={concept} name={column.name} property={column.property}
-                  lang={column.lang} tree={tree} refs={refs} />
-              ))}
+              {columns.map((column) => {
+                const cell = { concept, name: column.name, property: column.property, lang: column.lang, tree, refs }
+                const field = mayEdit(concept.local_id ?? "") ? editableField(column.name, properties) : undefined
+                return field
+                  ? <EditableCell key={`${column.name}@${column.lang}`} {...cell} field={field} slug={slug} properties={properties} />
+                  : <ConceptCell key={`${column.name}@${column.lang}`} {...cell} />
+              })}
             </TableRow>
           ))}
         </TableBody>

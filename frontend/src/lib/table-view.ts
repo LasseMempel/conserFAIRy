@@ -1,4 +1,5 @@
 import type { ListResourcesData, PropertyOut } from "@/api/app/types.gen"
+import { formFields, type FormField } from "@/lib/resource-form"
 
 /** The concept table's view (WP-032, ADR-0012): columns, order, filters and compare language, kept per project in this browser only (D2). */
 export type Status = "active" | "deprecated"
@@ -48,6 +49,21 @@ export function shownColumns(view: TableView, properties: PropertyOut[]): string
   const known = new Set([...pickableColumns(properties).map((p) => p.name), STATUS_COLUMN])
   if (view.columns) return view.columns.filter((name) => known.has(name))
   return [...pickableColumns(properties).filter((p) => p.visible && p.name !== NOTATION).map((p) => p.name), STATUS_COLUMN]
+}
+
+/** The width a cell of this column may take: language texts get more room and are cut at one line. */
+export function cellClass(property?: PropertyOut): string {
+  return property?.lang ? "max-w-md truncate" : "max-w-xs"
+}
+
+/** The field an editor changes in this column's cells (WP-123); derived columns (narrower), the code and the status have none. */
+export function editableField(name: string, properties: PropertyOut[]): FormField | undefined {
+  return formFields(properties).find((field) => field.name === name)
+}
+
+/** Edited in the cell itself: one text (in the column's language) or one plain value; references and lists get a popover. */
+export function isInline(field: FormField): boolean {
+  return !field.multi && (field.lang || field.kind === "literal" || field.kind === "uri")
 }
 
 type ListQuery = NonNullable<ListResourcesData["query"]>

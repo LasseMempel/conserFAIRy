@@ -624,6 +624,8 @@
       "compare": "Compare with a second language",
       "noCompare": "No second language",
       "compareWith": "Compare with {{lang}}",
+      "editCell": "Edit {{label}}",
+      "conflictDescription": "Someone else changed this term in the meantime, so your change was not saved. Reload to see the current version (your change is lost), or keep editing and copy what you need.",
       "groups": {
         "skos": "Terms, notes and relations",
         "dcterms": "Origin",

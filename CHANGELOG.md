@@ -5,6 +5,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-123: Concept table: editing in the cell (2026-11-13)
+- Editors change a concept in the table cell (`components/vocabulary/editable-cell.tsx`): a language text (in the column's language)
+  or a plain value is typed in the cell (Enter saves, Esc cancels); references (Broader term) and lists (Other names) open a popover
+  with the edit form's inputs (`FieldInput`). One cell at a time; the whole entry is saved with the `updated_at` it was read at.
+- A stale save (409) opens the conflict dialog and fetches the table again; a save refreshes table pages, tree and detail panel.
+  A row that leaves the filter by the save stays until the page is fetched again.
+- Only where the detail panel offers "Edit" (`mayEditResource`): not for viewers, fixed projects or kept copies; derived columns
+  (Narrower terms), the code and the status stay read-only. Cell helpers (`cellClass`, `editableField`, `isInline`) in `lib/table-view.ts`.
+- Reference search hits show the code next to the label (all reference inputs).
+- i18n de + en (`resources.table.editCell`, `resources.table.conflictDescription`).
+
 ### WP-032: Concept table: columns, sorting, filters, view kept (2026-11-13)
 - Column picker ("Columns"): every stored concept property of the registry plus "Narrower terms" and status, grouped by registry
   group (plain group names, unknown groups show their name), with a search; a new registry property appears without frontend changes.

@@ -1,6 +1,6 @@
 # WP-123: Concept table: editing in the cell
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-032   ·   Size: M (one commit series)
 

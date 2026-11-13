@@ -9,6 +9,7 @@ import type { BuiltOnElement, ReuseSearch } from "@/hooks/use-reuse"
 import { toProblem } from "@/lib/api-errors"
 import { pickLang } from "@/lib/lang"
 import type { Ref } from "@/lib/resource-form"
+import { isAbsoluteId } from "@/lib/resources"
 import { labelOf, searchTree, type Tree } from "@/lib/tree"
 import { safeHttpUrl } from "@/lib/urls"
 
@@ -74,7 +75,8 @@ function RefAdder({ label, tree, self, reuse, onAdd }: {
             <li key={id}>
               <Button type="button" size="sm" variant="ghost" className="h-auto w-full justify-start whitespace-normal text-left"
                 onClick={() => { onAdd({ ref: id }); setQuery("") }}>
-                {labelOf(tree!, id)}
+                {labelOf(tree!, id)}{" "}
+                {!isAbsoluteId(id) && <span className="font-mono text-xs text-muted-foreground">{id}</span>}
               </Button>
             </li>
           ))}

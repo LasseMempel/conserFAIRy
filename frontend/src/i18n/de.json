@@ -624,6 +624,8 @@
       "compare": "Mit einer zweiten Sprache vergleichen",
       "noCompare": "Keine zweite Sprache",
       "compareWith": "Vergleichen mit {{lang}}",
+      "editCell": "{{label}} bearbeiten",
+      "conflictDescription": "Jemand anderes hat diesen Begriff inzwischen geändert, deshalb wurde Ihre Änderung nicht gespeichert. Neu laden zeigt den aktuellen Stand (Ihre Änderung geht verloren), oder bearbeiten Sie weiter und kopieren Sie, was Sie brauchen.",
       "groups": {
         "skos": "Begriffe, Notizen und Beziehungen",
         "dcterms": "Herkunft",

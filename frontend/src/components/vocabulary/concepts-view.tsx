@@ -15,6 +15,7 @@ import { useSelectedItem } from "@/hooks/use-selected-item"
 import { useTreeMove } from "@/hooks/use-tree-move"
 import { useView } from "@/hooks/use-view"
 import { toProblem } from "@/lib/api-errors"
+import { mayEditResource } from "@/lib/resources"
 
 /** The concepts of a vocabulary as table or tree (remembered per project) with the detail panel. */
 export function ConceptsView({ project }: { project: ProjectOut }) {
@@ -34,7 +35,8 @@ export function ConceptsView({ project }: { project: ProjectOut }) {
           <NewResourceButton project={project} type={CONCEPT} onCreate={create} />
         </div>
       </div>
-      {view === "table" && <ConceptTable slug={project.slug} lang={lang} languages={project.languages} tree={tree.data} onSelect={select} />}
+      {view === "table" && <ConceptTable slug={project.slug} lang={lang} languages={project.languages} tree={tree.data} onSelect={select}
+        mayEdit={(localId) => mayEditResource(project, localId)} />}
       {view === "tree" && tree.isLoading && <Spinner aria-label={t("common.loading")} />}
       {view === "tree" && tree.error && <ProblemAlert problem={toProblem(tree.error)} />}
       {view === "tree" && <MoveFeedback notice={move.notice} mutation={move.mutation} />}

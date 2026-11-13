@@ -82,7 +82,7 @@ describe("editing an entry in the detail panel", () => {
     const broader = field("Broader term")
     fireEvent.click(within(broader).getByRole("button", { name: "Remove: Broader term 1" }))
     fireEvent.change(within(broader).getByRole("searchbox"), { target: { value: "Eis" } })
-    fireEvent.click(within(broader).getByRole("button", { name: "Eisen" }))
+    fireEvent.click(within(broader).getByRole("button", { name: "Eisen E" }))
     fireEvent.click(screen.getByRole("button", { name: "Save" }))
     expect(await within(broader).findByText("“Eisen” would end up below itself.")).toBeInTheDocument()
     expect(vi.mocked(updateResource).mock.calls[0][0].body.data.broader).toEqual({ ref: "E" })

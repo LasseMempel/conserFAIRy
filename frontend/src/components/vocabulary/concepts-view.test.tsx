@@ -69,6 +69,19 @@ describe("ConceptsView", () => {
     expect(await screen.findByRole("tree")).toBeInTheDocument()
   })
 
+  it("lets editors edit cells, but not viewers or a fixed project (WP-123)", async () => {
+    const edits = () => screen.queryAllByRole("button", { name: "Edit Broader term" })
+    const { unmount } = renderWithProviders(<ConceptsView project={{ ...PROJECT, origin: "new", role: "editor" }} />)
+    await waitFor(() => expect(edits()).toHaveLength(2))
+    unmount()
+    for (const project of [{ ...PROJECT, origin: "new", role: "viewer" }, PROJECT]) {
+      const view = renderWithProviders(<ConceptsView project={project as typeof PROJECT} />)
+      expect(await screen.findByText("Konzept 0")).toBeInTheDocument()
+      expect(edits()).toHaveLength(0)
+      view.unmount()
+    }
+  })
+
   it("opens the detail panel from the URL", async () => {
     renderWithProviders(<ConceptsView project={PROJECT} />, { route: "/p/thes/concepts?item=R" })
     expect(await screen.findByRole("dialog")).toBeInTheDocument()

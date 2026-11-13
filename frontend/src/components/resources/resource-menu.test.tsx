@@ -52,7 +52,7 @@ describe("marking an entry as no longer in use", () => {
     await choose("No longer in use…")
     const dialog = screen.getByRole("dialog", { name: "Mark as no longer in use" })
     fireEvent.change(within(dialog).getByRole("searchbox"), { target: { value: "Eis" } })
-    fireEvent.click(within(dialog).getByRole("button", { name: "Eisen" }))
+    fireEvent.click(within(dialog).getByRole("button", { name: "Eisen E" }))
     vi.mocked(getResource).mockResolvedValue({ data: concept({ status: "deprecated", replaced_by: { ref: "E" }, updated_at: "t2" }) } as never)
     fireEvent.click(within(dialog).getByRole("button", { name: "Mark as no longer in use" }))
     await waitFor(() => expect(deprecateResource).toHaveBeenCalled())
