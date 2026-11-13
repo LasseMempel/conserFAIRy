@@ -606,7 +606,31 @@
       "confirm": "Delete"
     },
     "propertyCount_one": "{{count}} property",
-    "propertyCount_other": "{{count}} properties"
+    "propertyCount_other": "{{count}} properties",
+    "table": {
+      "columns": "Columns",
+      "findColumn": "Find a column…",
+      "columnMenu": "Column options: {{label}}",
+      "sortAsc": "Sort A–Z",
+      "sortDesc": "Sort Z–A",
+      "onlyEmpty": "Show only empty",
+      "hide": "Hide column",
+      "allStatus": "All",
+      "branch": "Branch",
+      "branchFilter": "Show only the terms below one term",
+      "anyBranch": "any",
+      "findBranch": "Search for a term…",
+      "allBranches": "Show all terms",
+      "compare": "Compare with a second language",
+      "noCompare": "No second language",
+      "compareWith": "Compare with {{lang}}",
+      "groups": {
+        "skos": "Terms, notes and relations",
+        "dcterms": "Origin",
+        "rdfs": "Further links",
+        "other": "Other"
+      }
+    }
   },
   "picker": {
     "choose": "Choose a term…",

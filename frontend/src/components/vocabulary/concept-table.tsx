@@ -1,64 +1,121 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import type { ResourceOut } from "@/api/app/types.gen"
+import type { PropertyOut, ResourceOut } from "@/api/app/types.gen"
 import { ProblemAlert } from "@/components/problem-alert"
-import { Badge } from "@/components/ui/badge"
+import type { RefHandler } from "@/components/resources/property-value"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table"
 import { LangText } from "@/components/values/lang-text"
-import { CONCEPT, useResourcePage } from "@/hooks/use-resources"
+import { ColumnHeader } from "@/components/vocabulary/column-header"
+import { ColumnPicker } from "@/components/vocabulary/column-picker"
+import { ConceptCell } from "@/components/vocabulary/concept-cell"
+import { BranchFilter, CompareFilter, StatusFilter } from "@/components/vocabulary/table-filters"
+import { usePropertyLabel } from "@/hooks/use-property-label"
+import { CONCEPT, useRegistry, useResourcePage } from "@/hooks/use-resources"
+import { useTableView } from "@/hooks/use-table-view"
 import { toProblem } from "@/lib/api-errors"
 import { notationOf } from "@/lib/resources"
+import { columnAbilities, shownColumns, STATUS_COLUMN, TERM, toQuery, type TableView } from "@/lib/table-view"
 import { labelOf, type Tree } from "@/lib/tree"
 
 const PAGE_SIZE = 50
 
-type Props = { slug: string; lang: string; tree?: Tree; onSelect: (localId: string) => void }
-type LangMap = Record<string, string>
+type Props = { slug: string; lang: string; languages: string[]; tree?: Tree; onSelect: (localId: string) => void }
+/** One shown column, once per language when it is a language text and a compare language is chosen. */
+type Column = { name: string; property?: PropertyOut; lang: string; first: boolean }
 
-function Row({ concept, lang, tree, onSelect }: { concept: ResourceOut; lang: string; tree?: Tree; onSelect: (id: string) => void }) {
-  const { t } = useTranslation()
-  const id = concept.local_id ?? ""
-  const broader = (concept.data.broader as { ref?: string } | undefined)?.ref
+function columnsOf(names: string[], properties: PropertyOut[], lang: string, compare: string | null): Column[] {
+  const term = properties.find((p) => p.name === TERM)
+  const termCompare = compare ? [{ name: TERM, property: term, lang: compare, first: false }] : []
+  return [...termCompare, ...names.flatMap((name) => {
+    const property = properties.find((p) => p.name === name)
+    const main = { name, property, lang, first: true }
+    return property?.lang && compare ? [main, { ...main, lang: compare, first: false }] : [main]
+  })]
+}
+
+/** The fixed first cell: the term (opens the entry) with its code as a secondary line (ADR-0023). */
+function TermCell({ concept, lang, onSelect }: { concept: ResourceOut; lang: string; onSelect: (id: string) => void }) {
   return (
-    <TableRow>
-      <TableCell className="grid gap-0.5">
-        <button type="button" className="text-left underline-offset-2 hover:underline" onClick={() => onSelect(id)}>
-          <LangText value={concept.data.prefLabel as LangMap} lang={lang} />
-        </button>
-        <span className="font-mono text-xs text-muted-foreground">{notationOf(concept)}</span>
-      </TableCell>
-      <TableCell>{broader ? (tree ? labelOf(tree, broader) : broader) : t("common.none")}</TableCell>
-      <TableCell className="max-w-md truncate"><LangText value={concept.data.definition as LangMap | undefined} lang={lang} /></TableCell>
-      <TableCell>{concept.status === "deprecated" ? <Badge variant="destructive">{t("resources.deprecated")}</Badge> : t("resources.active")}</TableCell>
-    </TableRow>
+    <TableCell className="grid gap-0.5">
+      <button type="button" className="text-left underline-offset-2 hover:underline" onClick={() => onSelect(concept.local_id ?? "")}>
+        <LangText value={concept.data[TERM] as Record<string, string>} lang={lang} />
+      </button>
+      <span className="font-mono text-xs text-muted-foreground">{notationOf(concept)}</span>
+    </TableCell>
   )
 }
 
-/** Terms page by page (server-side), fixed default columns of ADR-0012 (code as a secondary line, ADR-0023), label search, one display language. */
-export function ConceptTable({ slug, lang, tree, onSelect }: Props) {
+type HeaderArgs = { properties: PropertyOut[]; columns: Column[]; names: string[]; lang: string; compare: string | null; view: TableView
+  change: (patch: Partial<TableView>) => void }
+
+/** The header row: the fixed term column, then each shown column with the menu its abilities allow. */
+function useHeaders({ properties, columns, names, lang, compare, view, change }: HeaderArgs) {
+  const { t } = useTranslation()
+  const label = usePropertyLabel()
+  const hide = (name: string) => change({
+    columns: names.filter((column) => column !== name),
+    sort: view.sort?.replace(/^-/, "") === columnAbilities(name, properties).sort ? null : view.sort,
+    missing: view.missing === name ? null : view.missing,
+  })
+  const header = (column: Column) => {
+    const text = column.name === STATUS_COLUMN ? t("resources.status") : label(column.name)
+    if (!column.first) {
+      return <ColumnHeader key={`${column.name}@${column.lang}`} label={`${text} (${column.lang})`} sortKey={null} missingKey={null} view={view} onChange={change} />
+    }
+    const abilities = columnAbilities(column.name, properties)
+    return (
+      <ColumnHeader key={column.name} label={column.property?.lang && compare ? `${text} (${column.lang})` : text}
+        sortKey={abilities.sort} missingKey={abilities.missing ? column.name : null} view={view} onChange={change} onHide={() => hide(column.name)} />
+    )
+  }
+  return [
+    <ColumnHeader key={TERM} label={compare ? `${label(TERM)} (${lang})` : label(TERM)} sortKey={columnAbilities(TERM, properties).sort} missingKey={null} view={view} onChange={change} />,
+    ...columns.map(header),
+  ]
+}
+
+/** Terms page by page (server-side, WP-117): columns from the property registry, sort, filters and a compare language, kept per project
+ * in this browser (WP-032). */
+export function ConceptTable({ slug, lang, languages, tree, onSelect }: Props) {
   const { t } = useTranslation()
   const [q, setQ] = useState("")
   const [offset, setOffset] = useState(0)
-  const page = useResourcePage(slug, { type: CONCEPT, q, limit: PAGE_SIZE, offset })
+  const [view, setView] = useTableView(slug)
+  const registry = useRegistry(CONCEPT)
+  const properties = registry.data ?? []
+  const compare = view.compare && view.compare !== lang && languages.includes(view.compare) ? view.compare : null
+  const names = shownColumns(view, properties)
+  const columns = columnsOf(names, properties, lang, compare)
+  const change = (patch: Partial<TableView>) => { setView(patch); setOffset(0) }
+  const headers = useHeaders({ properties, columns, names, lang, compare, view, change })
+  const page = useResourcePage(slug, { type: CONCEPT, q, limit: PAGE_SIZE, offset, ...toQuery(view, lang) })
   const count = page.data?.count ?? 0
+  const refs: RefHandler = { label: (id) => (tree?.nodes.has(id) ? labelOf(tree, id) : null), open: onSelect }
   return (
     <div className="grid gap-2">
-      <Input type="search" value={q} placeholder={t("resources.searchLabels")} aria-label={t("resources.searchLabels")} className="max-w-sm"
-        onChange={(e) => { setQ(e.target.value); setOffset(0) }} />
+      <div className="flex flex-wrap items-center gap-2">
+        <Input type="search" value={q} placeholder={t("resources.searchLabels")} aria-label={t("resources.searchLabels")} className="max-w-sm"
+          onChange={(e) => { setQ(e.target.value); setOffset(0) }} />
+        <StatusFilter value={view.status} onChange={change} />
+        <BranchFilter value={view.under} tree={tree} onChange={change} />
+        <CompareFilter value={compare} languages={languages} lang={lang} onChange={change} />
+        <span className="ml-auto"><ColumnPicker properties={properties} shown={names} onChange={(next) => change({ columns: next })} /></span>
+      </div>
       {page.error && <ProblemAlert problem={toProblem(page.error)} />}
       <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{t("resources.prefLabel")}</TableHead>
-            <TableHead>{t("resources.broader")}</TableHead>
-            <TableHead>{t("resources.definition")}</TableHead>
-            <TableHead>{t("resources.status")}</TableHead>
-          </TableRow>
-        </TableHeader>
+        <TableHeader><TableRow>{headers}</TableRow></TableHeader>
         <TableBody>
-          {page.data?.items.map((concept) => <Row key={concept.local_id} concept={concept} lang={lang} tree={tree} onSelect={onSelect} />)}
+          {page.data?.items.map((concept) => (
+            <TableRow key={concept.local_id}>
+              <TermCell concept={concept} lang={lang} onSelect={onSelect} />
+              {columns.map((column) => (
+                <ConceptCell key={`${column.name}@${column.lang}`} concept={concept} name={column.name} property={column.property}
+                  lang={column.lang} tree={tree} refs={refs} />
+              ))}
+            </TableRow>
+          ))}
         </TableBody>
       </Table>
       {page.data && count === 0 && <p className="text-sm text-muted-foreground">{t("resources.empty")}</p>}

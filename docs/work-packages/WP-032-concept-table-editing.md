@@ -1,6 +1,6 @@
 # WP-032: Concept table: columns, sorting, filters, view kept
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-114, WP-117   ·   Size: M (one commit series)
 

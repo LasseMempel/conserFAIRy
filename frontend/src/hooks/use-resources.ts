@@ -3,7 +3,7 @@ import { createResource, deleteResource, deprecateResource, getResource, listRes
 import {
   getResourceOptions, listResourcesOptions, listResourcesQueryKey, registryPropertiesOptions, resourceTreeOptions,
 } from "@/api/app/@tanstack/react-query.gen"
-import type { PropertyOut, Ref, ResourceOut } from "@/api/app/types.gen"
+import type { ListResourcesData, PropertyOut, Ref, ResourceOut } from "@/api/app/types.gen"
 import { movedChange, type Move } from "@/lib/move"
 import { buildTree } from "@/lib/tree"
 
@@ -34,12 +34,14 @@ export function useMergedTree(slug: string, types: string[], lang: string) {
   })
 }
 
-export type PageQuery = { type: string; q?: string; limit: number; offset: number }
+/** `sort`, `lang`, `missing`, `status`, `under`: the list's order and filters (WP-117). */
+export type PageQuery = { type: string; q?: string; limit: number; offset: number } &
+  Pick<NonNullable<ListResourcesData["query"]>, "sort" | "lang" | "missing" | "status" | "under">
 
-/** One page of resources; the previous page stays visible while the next loads. */
-export function useResourcePage(slug: string, { type, q, limit, offset }: PageQuery) {
+/** One page of resources; the previous page stays visible while the next loads. Keyed under `listResources`, so writes refetch it. */
+export function useResourcePage(slug: string, { q, ...query }: PageQuery) {
   return useQuery({
-    ...listResourcesOptions({ path: { slug }, query: { type, q: q || undefined, limit, offset } }),
+    ...listResourcesOptions({ path: { slug }, query: { ...query, q: q || undefined } }),
     placeholderData: keepPreviousData,
   })
 }

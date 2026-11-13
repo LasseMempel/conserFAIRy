@@ -63,7 +63,7 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
   `/privacy` from `<theme>/privacy.*.json` (WP-108).
 - Pages and routes: `/` project list, `/setup` wizard, `/p/:slug/<tab>` (`layouts/ProjectLayout.tsx`,
   `components/project/project-tabs.ts`). Component folders: `projects/`, `imports/` (`ImportFlow`: dry run, report, import),
-  `resources/` + `vocabulary/` + `ontology/` (browsers, `RegistryForm`, move menu, `lib/move.ts`; class graph: React Flow (lazy), `lib/ontology-graph.ts`, editing: `use-graph-edit.ts`; building on: `BuildsOn`, `use-reuse.ts`), `members/`, `profile-editor/` (designer, `lib/profile-draft.ts`, `AddFieldDialog`, `StartForm` + `projects/FormBaseField`),
+  `resources/` + `vocabulary/` + `ontology/` (browsers, `RegistryForm`, `lib/table-view.ts`, move menu, `lib/move.ts`; class graph: React Flow (lazy), `lib/ontology-graph.ts`, editing: `use-graph-edit.ts`; building on: `BuildsOn`, `use-reuse.ts`), `members/`, `profile-editor/` (designer, `lib/profile-draft.ts`, `AddFieldDialog`, `StartForm` + `projects/FormBaseField`),
   `record-form/` (own renderer, ADR-0003; ajv), `records/` (list, editor, three-way merge `lib/record-merge.ts`, SHACL report),
   `vocabulary-picker/` (search, tree, manual URI, free text), `values/` (shared value display).
 - Tests: vitest + RTL (`src/test/`); e2e Playwright (`frontend/e2e/`, `make e2e`, own CI job).

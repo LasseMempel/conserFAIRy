@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-032: Concept table: columns, sorting, filters, view kept (2026-11-13)
+- Column picker ("Columns"): every stored concept property of the registry plus "Narrower terms" and status, grouped by registry
+  group (plain group names, unknown groups show their name), with a search; a new registry property appears without frontend changes.
+- Header menus: Sort A–Z / Z–A, "Show only empty", hide — only what WP-117 supports (derived columns: hide only; the code sorts as `code`).
+- Toolbar: status, branch (label search in the tree → `under`), compare language (a second column for every language text, the term included).
+- The view is kept per project in this browser only (`lib/table-view.ts`, key `conserfairy:table:<slug>`, versioned; older or broken
+  shapes and blocked storage fall back to the defaults). `useResourcePage` passes `sort`/`lang`/`missing`/`status`/`under`.
+- i18n de + en (`resources.table.*`).
+
 ### WP-117: Sort and filter the resource list (API) (2026-11-13)
 - `GET /api/projects/{slug}/resources` takes `sort` (`code` or a stored registry property of `type`, `-` descending; language maps
   by `lang`, else any language; empty values last; `local_id` breaks ties), `lang`, `missing` (absent or empty), `status`, `under`

@@ -606,7 +606,31 @@
       "confirm": "Löschen"
     },
     "propertyCount_one": "{{count}} Eigenschaft",
-    "propertyCount_other": "{{count}} Eigenschaften"
+    "propertyCount_other": "{{count}} Eigenschaften",
+    "table": {
+      "columns": "Spalten",
+      "findColumn": "Spalte suchen…",
+      "columnMenu": "Spaltenoptionen: {{label}}",
+      "sortAsc": "Sortieren A–Z",
+      "sortDesc": "Sortieren Z–A",
+      "onlyEmpty": "Nur leere zeigen",
+      "hide": "Spalte ausblenden",
+      "allStatus": "Alle",
+      "branch": "Zweig",
+      "branchFilter": "Nur die Begriffe unter einem Begriff zeigen",
+      "anyBranch": "alle",
+      "findBranch": "Begriff suchen…",
+      "allBranches": "Alle Begriffe zeigen",
+      "compare": "Mit einer zweiten Sprache vergleichen",
+      "noCompare": "Keine zweite Sprache",
+      "compareWith": "Vergleichen mit {{lang}}",
+      "groups": {
+        "skos": "Begriffe, Notizen und Beziehungen",
+        "dcterms": "Herkunft",
+        "rdfs": "Weitere Links",
+        "other": "Sonstiges"
+      }
+    }
   },
   "picker": {
     "choose": "Begriff wählen…",

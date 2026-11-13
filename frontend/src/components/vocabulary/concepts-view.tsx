@@ -34,7 +34,7 @@ export function ConceptsView({ project }: { project: ProjectOut }) {
           <NewResourceButton project={project} type={CONCEPT} onCreate={create} />
         </div>
       </div>
-      {view === "table" && <ConceptTable slug={project.slug} lang={lang} tree={tree.data} onSelect={select} />}
+      {view === "table" && <ConceptTable slug={project.slug} lang={lang} languages={project.languages} tree={tree.data} onSelect={select} />}
       {view === "tree" && tree.isLoading && <Spinner aria-label={t("common.loading")} />}
       {view === "tree" && tree.error && <ProblemAlert problem={toProblem(tree.error)} />}
       {view === "tree" && <MoveFeedback notice={move.notice} mutation={move.mutation} />}

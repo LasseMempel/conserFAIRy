@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { listResources, resourceTree } from "@/api/app/sdk.gen"
+import { listResources, registryProperties, resourceTree } from "@/api/app/sdk.gen"
 import { ConceptsView } from "@/components/vocabulary/concepts-view"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
@@ -14,6 +14,10 @@ const concept = (id: string, label: Record<string, string>, broader?: string) =>
 })
 
 beforeEach(() => {
+  vi.mocked(registryProperties).mockResolvedValue({ data: [
+    { name: "prefLabel", iri: "skos:prefLabel", group: "skos", kind: "literal", lang: true, multi: false, visible: true, derived: false, csv_header: "prefLabel" },
+    { name: "broader", iri: "skos:broader", group: "skos", kind: "ref", lang: false, multi: false, visible: true, derived: false, csv_header: "broader" },
+  ] } as never)
   vi.mocked(listResources).mockImplementation(async (options) => {
     const offset = options.query?.offset ?? 0
     return { data: { count: 120, items: [concept(`C${offset}`, { de: `Konzept ${offset}` }, "R"), concept("R", { de: "Wurzel", en: "Root" })] } } as never
