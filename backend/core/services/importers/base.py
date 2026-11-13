@@ -15,7 +15,7 @@ from core.services.profile_tree import local_name
 from core.services.projects import ProjectService
 from core.services.releases import ReleaseService
 from core.services.resources import ResourceService
-from core.services.schemes import ConceptSchemeService
+from core.services.headers import ProjectHeaderService
 from core.services.uri_overlaps import UriOverlapService
 
 MAX_LANGUAGES = 20
@@ -129,7 +129,7 @@ class ProjectImportService:
                 "attribution": publisher, "retrieved_at": datetime.now(UTC).isoformat()}
 
     def _project_data(self, result: MappedImport, slug: str, mode: str, namespace: str | None, visibility: str) -> dict:
-        fields = ConceptSchemeService.project_fields(result.header)
+        fields = ProjectHeaderService.project_fields(result.header)
         provenance = self.provenance(result, next(iter(fields["title"].values()), slug))
         return {
             "slug": slug, "kind": self.kind, "origin": mode, "namespace": namespace, "visibility": visibility,

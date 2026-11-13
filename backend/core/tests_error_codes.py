@@ -24,7 +24,7 @@ CORE = Path(__file__).resolve().parent
 I18N = CORE.parents[1] / "frontend" / "src" / "i18n"
 # Areas of ADR-0027 codes (WP-113 adds its areas here). A code is any string literal `"<area>.<case>"` in core/ (outside tests):
 # `code="…"`, `CodedValueError("…"`, `ErrorItem(text, "…")`, `self.fail("…", …)`.
-AREAS = ("import", "skos", "owl", "shacl", "text", "resource", "scheme", "project", "edition", "validation", "throttle", "release",
+AREAS = ("import", "skos", "owl", "shacl", "text", "resource", "scheme", "header", "project", "edition", "validation", "throttle", "release",
          "member", "profile", "record", "source")
 CODE = re.compile(rf'"((?:{"|".join(AREAS)})(?:\.[a-z_]+)+)"')
 

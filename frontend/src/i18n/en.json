@@ -234,6 +234,11 @@
       "not_found": "This vocabulary was not found, or you cannot see it.",
       "concept_not_found": "This term was not found in the vocabulary.",
       "no_adapter": "This kind of vocabulary cannot be searched yet."
+    },
+    "header": {
+      "invalid": "The description could not be saved.",
+      "not_ontology": "Only data models have this description.",
+      "stale": "Someone else changed this description in the meantime."
     }
   },
   "projects": {
@@ -404,7 +409,8 @@
       "properties": "Properties",
       "members": "Members",
       "records": "Records",
-      "form": "Form"
+      "form": "Form",
+      "header": "About this data model"
     },
     "deleteTitle": "Delete this project?",
     "deleteDescription": "This cannot be undone. Published projects cannot be deleted.",
@@ -1002,5 +1008,16 @@
     "newOnes": "New:",
     "removedOnes": "No longer included:",
     "import": "Add as new version"
+  },
+  "header": {
+    "vocabulary": {
+      "edit": "Edit description"
+    },
+    "ontology": {
+      "edit": "Edit description"
+    },
+    "refreshed": "Someone else saved this description. You now see the newest version.",
+    "unsavedDescription": "Your changes to this description are not saved.",
+    "conflictTitle": "Someone else changed this project"
   }
 }

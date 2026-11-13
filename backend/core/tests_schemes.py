@@ -1,4 +1,4 @@
-"""WP-027: project modes and migration, namespace/uri rules, concept scheme model + API, replacement references."""
+"""WP-027/WP-040: project modes and migration, namespace/uri rules, concept scheme and ontology header API, replacement references."""
 import pytest
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
@@ -8,11 +8,12 @@ from core.models import Project, Resource, ResourceLink
 from core.schemas.registry import expand
 from core.services.errors import Conflict, Invalid
 from core.services.resources import ResourceService
-from core.services.schemes import ConceptSchemeService
+from core.services.headers import ProjectHeaderService
 from core.testing import ACTORS, call, client_for, expected_view, expected_write
 
 IS_REPLACED_BY = expand("dcterms:isReplacedBy")
 SCHEME = "/api/projects/{slug}/scheme"
+HEADER = "/api/projects/{slug}/header"
 VALID_SCHEME = {
     "title": {"en": "Materials", "de": "Materialien"},
     "description": {"en": "Conservation materials"},
@@ -21,6 +22,11 @@ VALID_SCHEME = {
     "subject": {"de": ["Konservierung"], "en": ["conservation"]},
     "comment": {"en": ["Draft"]},
 }
+
+
+def put(slug: str, data: dict, revision: int | None = None) -> dict:
+    """A PUT body based on the project's current revision unless one is given."""
+    return {"revision": Project.objects.get(slug=slug).revision if revision is None else revision, "data": data}
 
 
 # --- migration ---------------------------------------------------------------
@@ -128,7 +134,8 @@ def test_scheme_view_matrix(world, actor, visibility):
 @pytest.mark.parametrize("actor", ACTORS)
 def test_scheme_update_matrix(world, actor, visibility):
     users, projects = world
-    response = call(client_for(actor, users), "put", SCHEME.format(slug=projects[visibility].slug), VALID_SCHEME)
+    slug = projects[visibility].slug
+    response = call(client_for(actor, users), "put", SCHEME.format(slug=slug), put(slug, VALID_SCHEME))
     assert response.status_code == expected_write(actor, visibility, 200, ("owner",)), response.content
 
 
@@ -136,8 +143,9 @@ class TestScheme:
     def test_round_trip_and_storage(self, world):
         users, projects = world
         owner = client_for("owner", users)
-        assert call(owner, "put", SCHEME.format(slug="private-vocab"), VALID_SCHEME).json() == VALID_SCHEME
-        assert call(owner, "get", SCHEME.format(slug="private-vocab")).json() == VALID_SCHEME
+        saved = call(owner, "put", SCHEME.format(slug="private-vocab"), put("private-vocab", VALID_SCHEME)).json()
+        assert saved == {"revision": projects["private"].revision + 1, "data": VALID_SCHEME}
+        assert call(owner, "get", SCHEME.format(slug="private-vocab")).json() == saved
         project = Project.objects.get(slug="private-vocab")
         assert project.title == VALID_SCHEME["title"] and project.license == VALID_SCHEME["license"]
         assert set(project.metadata) == {"creator", "subject", "comment"}
@@ -146,9 +154,9 @@ class TestScheme:
     def test_put_replaces_and_clears_omitted_fields(self, world):
         users, _ = world
         owner = client_for("owner", users)
-        call(owner, "put", SCHEME.format(slug="private-vocab"), VALID_SCHEME)
-        body = call(owner, "put", SCHEME.format(slug="private-vocab"), {"title": {"en": "Only"}}).json()
-        assert body == {"title": {"en": "Only"}}
+        call(owner, "put", SCHEME.format(slug="private-vocab"), put("private-vocab", VALID_SCHEME))
+        body = call(owner, "put", SCHEME.format(slug="private-vocab"), put("private-vocab", {"title": {"en": "Only"}})).json()
+        assert body["data"] == {"title": {"en": "Only"}}
         assert Project.objects.get(slug="private-vocab").license == ""
 
     @pytest.mark.parametrize("payload", [
@@ -161,19 +169,45 @@ class TestScheme:
     ])
     def test_invalid_payload_returns_422(self, world, payload):
         users, _ = world
-        assert call(client_for("owner", users), "put", SCHEME.format(slug="private-vocab"), payload).status_code == 422
+        assert call(client_for("owner", users), "put", SCHEME.format(slug="private-vocab"), put("private-vocab", payload)).status_code == 422
 
     def test_only_vocabulary_projects_have_a_scheme(self, world):
         users, _ = world
         owner = client_for("owner", users)
         slug = call(owner, "post", "/api/projects", {"slug": "onto", "kind": "ontology", "title": {"en": "o"}}).json()["slug"]
         assert call(owner, "get", SCHEME.format(slug=slug)).status_code == 404
-        assert call(owner, "put", SCHEME.format(slug=slug), VALID_SCHEME).status_code == 404
+        assert call(owner, "put", SCHEME.format(slug=slug), put(slug, VALID_SCHEME)).status_code == 404
 
     def test_frozen_scheme_is_read_only(self, world):
         users, projects = world
         Project.objects.filter(pk=projects["private"].pk).update(origin="frozen")
-        assert call(client_for("owner", users), "put", SCHEME.format(slug="private-vocab"), VALID_SCHEME).status_code == 409
+        response = call(client_for("owner", users), "put", SCHEME.format(slug="private-vocab"), put("private-vocab", VALID_SCHEME))
+        assert response.status_code == 409 and response.json()["code"] == "project.frozen"
+
+    def test_stale_revision_answers_409_with_the_current_scheme(self, world):
+        users, projects = world
+        owner = client_for("owner", users)
+        old = projects["private"].revision
+        call(owner, "put", SCHEME.format(slug="private-vocab"), put("private-vocab", VALID_SCHEME))
+        response = call(owner, "put", SCHEME.format(slug="private-vocab"), put("private-vocab", {"title": {"en": "Late"}}, old))
+        body = response.json()
+        assert response.status_code == 409 and body["code"] == "header.stale"
+        assert body["current"] == {"revision": old + 1, "data": VALID_SCHEME}
+        assert Project.objects.get(slug="private-vocab").title == VALID_SCHEME["title"]
+
+    def test_revision_is_required(self, world):
+        users, _ = world
+        response = call(client_for("owner", users), "put", SCHEME.format(slug="private-vocab"), {"data": VALID_SCHEME})
+        assert response.status_code == 422
+
+    def test_saved_title_and_license_show_in_the_project(self, world):
+        users, _ = world
+        owner = client_for("owner", users)
+        call(owner, "put", SCHEME.format(slug="private-vocab"), put("private-vocab", VALID_SCHEME))
+        project = call(owner, "get", "/api/projects/private-vocab").json()
+        assert (project["title"], project["license"]) == (VALID_SCHEME["title"], VALID_SCHEME["license"])
+        listed = {p["slug"]: p for p in call(owner, "get", "/api/projects").json()}
+        assert listed["private-vocab"]["title"] == VALID_SCHEME["title"]
 
     def test_concept_scheme_is_not_a_resource_type(self, world):
         _, projects = world
@@ -190,9 +224,107 @@ class TestScheme:
         service = ResourceService(projects["private"])
         service.create("skos:Concept", "AAAAAA", {"prefLabel": {"de": "A"}})
         service.create("skos:Concept", "BBBBBB", {"prefLabel": {"de": "B"}, "broader": {"ref": "AAAAAA"}})
-        schemes = ConceptSchemeService()
+        schemes = ProjectHeaderService()
         assert sorted(schemes.in_scheme(projects["private"]).values_list("local_id", flat=True)) == ["AAAAAA", "BBBBBB"]
         assert list(schemes.top_concepts(projects["private"]).values_list("local_id", flat=True)) == ["AAAAAA"]
+
+
+# --- ontology header (WP-040) ------------------------------------------------------------
+VALID_HEADER = {
+    "title": {"en": "Damage model"},
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "creator": [{"name": "LEIZA"}],
+    "comment": {"en": ["Draft"]},
+}
+
+
+@pytest.fixture
+def ontologies(world):
+    """The world's members, each also in a private and a public ontology project with the same role."""
+    users, projects = world
+    for visibility, vocabulary in projects.items():
+        onto = Project.objects.create(slug=f"{visibility}-onto", kind="ontology", title={"en": "o"}, visibility=visibility)
+        for membership in vocabulary.memberships.all():
+            onto.memberships.create(user=membership.user, role=membership.role)
+    return users
+
+
+@pytest.mark.parametrize("visibility", ["private", "public"])
+@pytest.mark.parametrize("actor", ACTORS)
+def test_header_view_matrix(ontologies, actor, visibility):
+    response = call(client_for(actor, ontologies), "get", HEADER.format(slug=f"{visibility}-onto"))
+    assert response.status_code == expected_view(actor, visibility), response.content
+
+
+@pytest.mark.parametrize("visibility", ["private", "public"])
+@pytest.mark.parametrize("actor", ACTORS)
+def test_header_update_matrix(ontologies, actor, visibility):
+    slug = f"{visibility}-onto"
+    response = call(client_for(actor, ontologies), "put", HEADER.format(slug=slug), put(slug, VALID_HEADER))
+    assert response.status_code == expected_write(actor, visibility, 200, ("owner",)), response.content
+
+
+class TestOntologyHeader:
+    def test_round_trip_storage_and_revision(self, ontologies):
+        owner = client_for("owner", ontologies)
+        before = Project.objects.get(slug="private-onto").revision
+        saved = call(owner, "put", HEADER.format(slug="private-onto"), put("private-onto", VALID_HEADER)).json()
+        assert saved == {"revision": before + 1, "data": VALID_HEADER}
+        assert call(owner, "get", HEADER.format(slug="private-onto")).json() == saved
+        project = Project.objects.get(slug="private-onto")
+        assert (project.title, project.license, set(project.metadata)) == (VALID_HEADER["title"], VALID_HEADER["license"],
+                                                                          {"creator", "comment"})
+
+    def test_metadata_keeps_no_unknown_keys(self, ontologies):
+        owner = client_for("owner", ontologies)
+        Project.objects.filter(slug="private-onto").update(metadata={"subject": {"en": ["x"]}, "stray": 1})
+        assert call(owner, "get", HEADER.format(slug="private-onto")).json()["data"] == {"title": {"en": "o"}}
+        call(owner, "put", HEADER.format(slug="private-onto"), put("private-onto", {"title": {"en": "o"}}))
+        assert Project.objects.get(slug="private-onto").metadata == {}
+
+    @pytest.mark.parametrize("payload", [
+        {**VALID_HEADER, "subject": {"en": ["x"]}},  # a scheme field, not an ontology header field
+        {**VALID_HEADER, "title": {"en": " "}},
+        {"license": "https://creativecommons.org/licenses/by/4.0/"},
+    ])
+    def test_invalid_payload_returns_422(self, ontologies, payload):
+        response = call(client_for("owner", ontologies), "put", HEADER.format(slug="private-onto"), put("private-onto", payload))
+        assert response.status_code == 422
+
+    @pytest.mark.parametrize("kind", ["vocabulary", "profile", "documentation"])
+    def test_other_kinds_have_no_header(self, ontologies, kind):
+        owner = client_for("owner", ontologies)
+        slug = "private-vocab"
+        if kind != "vocabulary":
+            slug = f"a-{kind}"
+            project = Project.objects.create(slug=slug, kind=kind, title={"en": "x"})
+            project.memberships.create(user=ontologies["owner"], role="owner")
+        for response in (call(owner, "get", HEADER.format(slug=slug)), call(owner, "put", HEADER.format(slug=slug), put(slug, VALID_HEADER))):
+            assert response.status_code == 404 and response.json()["code"] == "header.not_ontology"
+
+    def test_ontology_has_no_scheme(self, ontologies):
+        response = call(client_for("owner", ontologies), "get", SCHEME.format(slug="private-onto"))
+        assert response.status_code == 404 and response.json()["code"] == "scheme.not_vocabulary"
+
+    def test_frozen_header_is_read_only(self, ontologies):
+        Project.objects.filter(slug="private-onto").update(origin="frozen")
+        response = call(client_for("owner", ontologies), "put", HEADER.format(slug="private-onto"), put("private-onto", VALID_HEADER))
+        assert response.status_code == 409 and response.json()["code"] == "project.frozen"
+
+    def test_stale_revision_answers_409_with_the_current_header(self, ontologies):
+        owner = client_for("owner", ontologies)
+        old = Project.objects.get(slug="private-onto").revision
+        call(owner, "put", HEADER.format(slug="private-onto"), put("private-onto", VALID_HEADER))
+        response = call(owner, "put", HEADER.format(slug="private-onto"), put("private-onto", {"title": {"en": "Late"}}, old))
+        assert response.status_code == 409 and response.json()["code"] == "header.stale"
+        assert response.json()["current"]["data"] == VALID_HEADER
+
+    def test_a_header_save_moves_the_tree_etag(self, ontologies):
+        owner = client_for("owner", ontologies)
+        url = "/api/projects/private-onto/resources/tree?type=owl:Class"
+        etag = owner.get(url)["ETag"]
+        call(owner, "put", HEADER.format(slug="private-onto"), put("private-onto", VALID_HEADER))
+        assert owner.get(url)["ETag"] != etag
 
 
 # --- replacement references ---------------------------------------------------------

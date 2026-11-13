@@ -13,8 +13,8 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
 - Projects (`ProjectService`, `MembershipService`): kinds vocabulary/ontology/profile/documentation; modes `new`/`frozen`/`continued`/`reused`
   (ADR-0020); namespace/URI owner-editable until the first release. Last owner cannot leave.
 - Resources (`ResourceService`, `LinkBuilder`, `GraphService` = all graph traversal, recursive CTEs): `Resource`/`ResourceLink`; hierarchies
-  kept acyclic; URIs computed per resource (`services/identifiers.py`). Deprecation via `replaced_by`. Concept scheme = `ConceptScheme`
-  (`services/schemes.py`), never a `Resource`. Edit/deprecate send the `updated_at` read (409, WP-111).
+  kept acyclic; URIs per resource (`services/identifiers.py`). Deprecation via `replaced_by`. Edit/deprecate send `updated_at` (409).
+  Headers (`ProjectHeaderService`): stored on `Project`, never a `Resource`; `…/scheme`, `…/header` send `revision`.
 - Platform URIs (WP-096, ADR-0025 B1): `UriBuilder.platform_path`/`is_platform_uri`/`parse` (look-alikes normalised) guard input and
   imports: frozen/continued refuse kept platform URIs; reused ontology elements need a readable release of the defining project;
   refusals name no project. `LinkBuilder` resolves platform URIs to the defining project only (others: its latest release, Q82).
@@ -61,7 +61,7 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
   `/privacy` from `<theme>/privacy.*.json` (WP-108).
 - Pages and routes: `/` project list, `/setup` wizard, `/p/:slug/<tab>` (`layouts/ProjectLayout.tsx`,
   `components/project/project-tabs.ts`). Component folders: `projects/`, `imports/` (`ImportFlow`: dry run → report → import),
-  `resources/` + `vocabulary/` + `ontology/` (browsers, edit form `resources/edit/`, deprecate/delete menu), `members/`, `profile-editor/` (form designer, `lib/profile-draft.ts`),
+  `resources/` + `vocabulary/` + `ontology/` (browsers, `RegistryForm` in `resources/edit/`, deprecate/delete menu), `members/`, `profile-editor/` (form designer, `lib/profile-draft.ts`),
   `record-form/` (own renderer, ADR-0003; ajv), `records/` (list, editor, three-way merge `lib/record-merge.ts`, SHACL report),
   `vocabulary-picker/` (search, tree, manual URI, free text), `values/` (shared value display).
 - Tests: vitest + RTL (`src/test/`); e2e Playwright (`frontend/e2e/`, `make e2e`, own database and CI job).

@@ -8,6 +8,8 @@ from ninja import Schema
 
 from core.schemas.errors import CodedValueError
 from core.schemas.fields import HttpUri, LangMap, LangTag, LongLangMap, Orcid
+from core.schemas.owl import OntologyHeader
+from core.schemas.skos import ConceptScheme
 from core.services.identifiers import UriBuilder
 
 SLUG_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -143,3 +145,27 @@ class MemberOut(Schema):
     orcid: str | None
     display_name: str
     role: Role
+
+
+# --- project headers (WP-040): concept scheme of a vocabulary, owl:Ontology of an ontology --------------------
+REVISION_IN = "The project revision the edit is based on; 409 `header.stale` with `current` when it changed since"
+
+
+class SchemeOut(Schema):
+    revision: int = Field(description="Project revision; send it back with PUT (optimistic lock, ADR-0024)")
+    data: ConceptScheme
+
+
+class SchemeIn(Schema):
+    revision: int = Field(description=REVISION_IN)
+    data: ConceptScheme
+
+
+class OntologyHeaderOut(Schema):
+    revision: int = Field(description="Project revision; send it back with PUT (optimistic lock, ADR-0024)")
+    data: OntologyHeader
+
+
+class OntologyHeaderIn(Schema):
+    revision: int = Field(description=REVISION_IN)
+    data: OntologyHeader

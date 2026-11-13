@@ -1,6 +1,6 @@
 # WP-040: "About this vocabulary" and the data model header become editable
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-027, WP-114   ·   Size: M (one commit series)
 

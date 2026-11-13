@@ -5,6 +5,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-040: "About this vocabulary" and the data model header become editable (2026-11-13)
+- `ConceptSchemeService` generalised into `ProjectHeaderService` (`core/services/headers.py`; `SCHEME`/`ONTOLOGY` kinds: model and
+  codes per kind, same column mapping; importers use it). New `GET`/`PUT /api/projects/{slug}/header` for ontology projects
+  (owners, `can_manage`); vocabulary, profile and documentation projects answer 404 `header.not_ontology`.
+- Both header endpoints now read and write `{revision, data}` (D2): a stale `revision` → 409 `header.stale` with `current`; the PUT
+  locks the project row. Frozen projects → 409 `project.frozen`.
+- Frontend: the generic part of the WP-114 form moved to `components/resources/edit/registry-form.tsx` (`RegistryForm`, used by
+  `ResourceForm` and the header). `components/project/header-panel.tsx` (was `vocabulary/scheme-panel.tsx`) gets "Edit description"
+  for owners of non-frozen projects; ontology projects get the tab "About this data model" (`/p/:slug/header`). A save refetches
+  the project header and lists. Hooks `hooks/use-project-header.ts`. Texts de + en.
+
 ### WP-115: Deprecate and delete in the detail view (2026-11-13)
 - Editors get a ⋯ menu in the detail panel (`components/resources/resource-menu.tsx`): "No longer in use…" (dialog with an
   optional replacement, the WP-114 reference input; sends the `updated_at` read, 409 → conflict dialog, "Reload" takes the newer

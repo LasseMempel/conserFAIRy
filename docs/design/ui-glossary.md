@@ -68,6 +68,7 @@ views (technical terms, each with a one-line explanation where first shown). "Pa
 | concept scheme | about this vocabulary / Über dieses Vokabular | concept scheme / Konzeptschema |
 | top concept | top term / Oberster Begriff | = |
 | deprecated | no longer in use / nicht mehr verwendet | deprecated / veraltet |
+| ontology header (`owl:Ontology`) | – | about this data model / Über dieses Datenmodell (WP-040) |
 | class | – | class / Klasse — "a kind of thing the data model describes, e.g. an object or an intervention" |
 | property | – | property / Eigenschaft — "a relation or value the data model allows between things" |
 | domain / range | – | applies to / gilt für · value / Wert |

@@ -1194,14 +1194,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConceptScheme"
+                  "$ref": "#/components/schemas/SchemeOut"
                 }
               }
             }
           }
         },
         "tags": [
-          "schemes"
+          "headers"
         ]
       },
       "put": {
@@ -1224,20 +1224,97 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConceptScheme"
+                  "$ref": "#/components/schemas/SchemeOut"
                 }
               }
             }
           }
         },
         "tags": [
-          "schemes"
+          "headers"
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ConceptScheme"
+                "$ref": "#/components/schemas/SchemeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
+    "/api/projects/{slug}/header": {
+      "get": {
+        "operationId": "get_ontology_header",
+        "summary": "Get Ontology Header",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OntologyHeaderOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "headers"
+        ]
+      },
+      "put": {
+        "operationId": "update_ontology_header",
+        "summary": "Update Ontology Header",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OntologyHeaderOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "headers"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OntologyHeaderIn"
               }
             }
           },
@@ -4294,6 +4371,263 @@
           "title"
         ],
         "title": "ConceptScheme",
+        "type": "object"
+      },
+      "SchemeOut": {
+        "properties": {
+          "revision": {
+            "description": "Project revision; send it back with PUT (optimistic lock, ADR-0024)",
+            "title": "Revision",
+            "type": "integer"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ConceptScheme"
+          }
+        },
+        "required": [
+          "revision",
+          "data"
+        ],
+        "title": "SchemeOut",
+        "type": "object"
+      },
+      "SchemeIn": {
+        "properties": {
+          "revision": {
+            "description": "The project revision the edit is based on; 409 `header.stale` with `current` when it changed since",
+            "title": "Revision",
+            "type": "integer"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ConceptScheme"
+          }
+        },
+        "required": [
+          "revision",
+          "data"
+        ],
+        "title": "SchemeIn",
+        "type": "object"
+      },
+      "OntologyHeader": {
+        "additionalProperties": false,
+        "description": "The `owl:Ontology` of an ontology project. title/description/license are Project columns, the rest Project.metadata.",
+        "properties": {
+          "title": {
+            "additionalProperties": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "rdf": {
+              "group": "dcterms",
+              "iri": "http://purl.org/dc/terms/title",
+              "kind": "literal",
+              "lang": true,
+              "multi": false,
+              "visible": true
+            },
+            "title": "Title",
+            "type": "object"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "maxLength": 10000,
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "rdf": {
+              "group": "dcterms",
+              "iri": "http://purl.org/dc/terms/description",
+              "kind": "literal",
+              "lang": true,
+              "multi": false,
+              "visible": true
+            },
+            "title": "Description"
+          },
+          "license": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "rdf": {
+              "group": "dcterms",
+              "iri": "http://purl.org/dc/terms/license",
+              "kind": "uri",
+              "lang": false,
+              "multi": false,
+              "visible": true
+            },
+            "title": "License"
+          },
+          "creator": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Agent"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "rdf": {
+              "group": "dcterms",
+              "iri": "http://purl.org/dc/terms/creator",
+              "kind": "agent",
+              "lang": false,
+              "multi": true,
+              "visible": false
+            },
+            "title": "Creator"
+          },
+          "contributor": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Agent"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "rdf": {
+              "group": "dcterms",
+              "iri": "http://purl.org/dc/terms/contributor",
+              "kind": "agent",
+              "lang": false,
+              "multi": true,
+              "visible": false
+            },
+            "title": "Contributor"
+          },
+          "publisher": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Agent"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "rdf": {
+              "group": "dcterms",
+              "iri": "http://purl.org/dc/terms/publisher",
+              "kind": "agent",
+              "lang": false,
+              "multi": true,
+              "visible": false
+            },
+            "title": "Publisher"
+          },
+          "seeAlso": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 2000,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "rdf": {
+              "group": "rdfs",
+              "iri": "http://www.w3.org/2000/01/rdf-schema#seeAlso",
+              "kind": "uri",
+              "lang": false,
+              "multi": true,
+              "visible": false
+            },
+            "title": "Seealso"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "maxLength": 10000,
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "rdf": {
+              "group": "rdfs",
+              "iri": "http://www.w3.org/2000/01/rdf-schema#comment",
+              "kind": "literal",
+              "lang": true,
+              "multi": true,
+              "visible": false
+            },
+            "title": "Comment"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "OntologyHeader",
+        "type": "object"
+      },
+      "OntologyHeaderOut": {
+        "properties": {
+          "revision": {
+            "description": "Project revision; send it back with PUT (optimistic lock, ADR-0024)",
+            "title": "Revision",
+            "type": "integer"
+          },
+          "data": {
+            "$ref": "#/components/schemas/OntologyHeader"
+          }
+        },
+        "required": [
+          "revision",
+          "data"
+        ],
+        "title": "OntologyHeaderOut",
+        "type": "object"
+      },
+      "OntologyHeaderIn": {
+        "properties": {
+          "revision": {
+            "description": "The project revision the edit is based on; 409 `header.stale` with `current` when it changed since",
+            "title": "Revision",
+            "type": "integer"
+          },
+          "data": {
+            "$ref": "#/components/schemas/OntologyHeader"
+          }
+        },
+        "required": [
+          "revision",
+          "data"
+        ],
+        "title": "OntologyHeaderIn",
         "type": "object"
       },
       "ReleaseOut": {

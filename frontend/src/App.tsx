@@ -16,7 +16,7 @@ import { ProjectIndexPage, ProjectOverviewPage } from "@/pages/ProjectOverviewPa
 import { ProjectPropertiesPage } from "@/pages/ProjectPropertiesPage"
 import { ProjectRecordsPage } from "@/pages/ProjectRecordsPage"
 import { ProjectReleasesPage } from "@/pages/ProjectReleasesPage"
-import { ProjectSchemePage } from "@/pages/ProjectSchemePage"
+import { ProjectHeaderPage } from "@/pages/ProjectHeaderPage"
 import { RecordPage } from "@/pages/RecordPage"
 import { SetupPage } from "@/pages/SetupPage"
 
@@ -38,7 +38,8 @@ export function App() {
             <Route path="overview" element={<ProjectOverviewPage />} />
             <Route path="form" element={<ProjectFormPage />} />
             <Route path="concepts" element={<ProjectConceptsPage />} />
-            <Route path="scheme" element={<ProjectSchemePage />} />
+            <Route path="scheme" element={<ProjectHeaderPage />} />
+            <Route path="header" element={<ProjectHeaderPage />} />
             <Route path="classes" element={<ProjectClassesPage />} />
             <Route path="properties" element={<ProjectPropertiesPage />} />
             <Route path="records" element={<ProjectRecordsPage />} />

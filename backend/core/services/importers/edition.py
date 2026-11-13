@@ -18,7 +18,7 @@ from core.services.importers.ontology import OntologyImportService
 from core.services.importers.rdf import RdfReader
 from core.services.importers.vocabulary import VocabularyImportService
 from core.services.releases import ReleaseService
-from core.services.schemes import ConceptSchemeService
+from core.services.headers import ProjectHeaderService
 
 IMPORTERS = {Project.Kind.VOCABULARY: VocabularyImportService, Project.Kind.ONTOLOGY: OntologyImportService}
 FROZEN = Project.Origin.FROZEN
@@ -75,7 +75,7 @@ class EditionImportService:
 
     @staticmethod
     def _update_project(project: Project, importer: ProjectImportService, result: MappedImport) -> None:
-        fields = ConceptSchemeService.project_fields(result.header)
+        fields = ProjectHeaderService.project_fields(result.header)
         for name, value in fields.items():
             setattr(project, name, value)
         project.languages = importer.languages(result)

@@ -13,7 +13,7 @@ from core.api.records import router as records_router
 from core.api.releases import router as releases_router
 from core.api.resources import registry_router
 from core.api.resources import router as resources_router
-from core.api.schemes import router as schemes_router
+from core.api.headers import router as headers_router
 from core.api.sources import router as sources_router
 from core.schemas.system import HealthOut
 from core.services.errors import ServiceError, TooManyRequests
@@ -29,7 +29,7 @@ api = ConserFairyAPI(title="conserFAIRy API")
 api.add_router("/projects", imports_router)
 api.add_router("/projects", projects_router)
 api.add_router("/projects", resources_router)
-api.add_router("/projects", schemes_router)
+api.add_router("/projects", headers_router)
 api.add_router("/projects", releases_router)
 api.add_router("/projects", profiles_router)
 api.add_router("/projects", records_router)

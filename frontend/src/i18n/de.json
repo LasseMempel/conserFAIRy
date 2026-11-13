@@ -234,6 +234,11 @@
       "not_found": "Dieses Vokabular wurde nicht gefunden, oder Sie können es nicht sehen.",
       "concept_not_found": "Dieser Begriff wurde im Vokabular nicht gefunden.",
       "no_adapter": "Diese Art von Vokabular kann noch nicht durchsucht werden."
+    },
+    "header": {
+      "invalid": "Die Beschreibung konnte nicht gespeichert werden.",
+      "not_ontology": "Nur Datenmodelle haben diese Beschreibung.",
+      "stale": "Jemand anderes hat diese Beschreibung inzwischen geändert."
     }
   },
   "projects": {
@@ -404,7 +409,8 @@
       "properties": "Eigenschaften",
       "members": "Mitglieder",
       "records": "Datensätze",
-      "form": "Formular"
+      "form": "Formular",
+      "header": "Über dieses Datenmodell"
     },
     "deleteTitle": "Dieses Projekt löschen?",
     "deleteDescription": "Das kann nicht rückgängig gemacht werden. Veröffentlichte Projekte können nicht gelöscht werden.",
@@ -1002,5 +1008,16 @@
     "newOnes": "Neu:",
     "removedOnes": "Nicht mehr enthalten:",
     "import": "Als neue Version hinzufügen"
+  },
+  "header": {
+    "vocabulary": {
+      "edit": "Beschreibung bearbeiten"
+    },
+    "ontology": {
+      "edit": "Beschreibung bearbeiten"
+    },
+    "refreshed": "Jemand anderes hat diese Beschreibung gespeichert. Sie sehen jetzt die neueste Fassung.",
+    "unsavedDescription": "Ihre Änderungen an dieser Beschreibung sind nicht gespeichert.",
+    "conflictTitle": "Jemand anderes hat dieses Projekt geändert"
   }
 }

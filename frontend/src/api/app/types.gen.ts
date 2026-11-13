@@ -890,6 +890,104 @@ export type ConceptScheme = {
 }
 
 /**
+ * SchemeOut
+ */
+export type SchemeOut = {
+  /**
+   * Revision
+   *
+   * Project revision; send it back with PUT (optimistic lock, ADR-0024)
+   */
+  revision: number
+  data: ConceptScheme
+}
+
+/**
+ * SchemeIn
+ */
+export type SchemeIn = {
+  /**
+   * Revision
+   *
+   * The project revision the edit is based on; 409 `header.stale` with `current` when it changed since
+   */
+  revision: number
+  data: ConceptScheme
+}
+
+/**
+ * OntologyHeader
+ *
+ * The `owl:Ontology` of an ontology project. title/description/license are Project columns, the rest Project.metadata.
+ */
+export type OntologyHeader = {
+  /**
+   * Title
+   */
+  title: {
+    [key: string]: string
+  }
+  /**
+   * Description
+   */
+  description?: {
+    [key: string]: string
+  } | null
+  /**
+   * License
+   */
+  license?: string | null
+  /**
+   * Creator
+   */
+  creator?: Array<Agent> | null
+  /**
+   * Contributor
+   */
+  contributor?: Array<Agent> | null
+  /**
+   * Publisher
+   */
+  publisher?: Array<Agent> | null
+  /**
+   * Seealso
+   */
+  seeAlso?: Array<string> | null
+  /**
+   * Comment
+   */
+  comment?: {
+    [key: string]: Array<string>
+  } | null
+}
+
+/**
+ * OntologyHeaderOut
+ */
+export type OntologyHeaderOut = {
+  /**
+   * Revision
+   *
+   * Project revision; send it back with PUT (optimistic lock, ADR-0024)
+   */
+  revision: number
+  data: OntologyHeader
+}
+
+/**
+ * OntologyHeaderIn
+ */
+export type OntologyHeaderIn = {
+  /**
+   * Revision
+   *
+   * The project revision the edit is based on; 409 `header.stale` with `current` when it changed since
+   */
+  revision: number
+  data: OntologyHeader
+}
+
+/**
  * ReleaseOut
  */
 export type ReleaseOut = {
@@ -2151,13 +2249,13 @@ export type GetSchemeResponses = {
   /**
    * OK
    */
-  200: ConceptScheme
+  200: SchemeOut
 }
 
 export type GetSchemeResponse = GetSchemeResponses[keyof GetSchemeResponses]
 
 export type UpdateSchemeData = {
-  body: ConceptScheme
+  body: SchemeIn
   path: {
     /**
      * Slug
@@ -2172,11 +2270,55 @@ export type UpdateSchemeResponses = {
   /**
    * OK
    */
-  200: ConceptScheme
+  200: SchemeOut
 }
 
 export type UpdateSchemeResponse =
   UpdateSchemeResponses[keyof UpdateSchemeResponses]
+
+export type GetOntologyHeaderData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/header"
+}
+
+export type GetOntologyHeaderResponses = {
+  /**
+   * OK
+   */
+  200: OntologyHeaderOut
+}
+
+export type GetOntologyHeaderResponse =
+  GetOntologyHeaderResponses[keyof GetOntologyHeaderResponses]
+
+export type UpdateOntologyHeaderData = {
+  body: OntologyHeaderIn
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/header"
+}
+
+export type UpdateOntologyHeaderResponses = {
+  /**
+   * OK
+   */
+  200: OntologyHeaderOut
+}
+
+export type UpdateOntologyHeaderResponse =
+  UpdateOntologyHeaderResponses[keyof UpdateOntologyHeaderResponses]
 
 export type ListReleasesData = {
   body?: never

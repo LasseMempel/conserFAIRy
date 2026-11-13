@@ -44,6 +44,8 @@ import type {
   ExportReleaseResponses,
   GetConceptData,
   GetConceptResponses,
+  GetOntologyHeaderData,
+  GetOntologyHeaderResponses,
   GetProfileData,
   GetProfileResponses,
   GetProjectData,
@@ -104,6 +106,8 @@ import type {
   SearchConceptsResponses,
   SourceRootsData,
   SourceRootsResponses,
+  UpdateOntologyHeaderData,
+  UpdateOntologyHeaderResponses,
   UpdateProfileData,
   UpdateProfileResponses,
   UpdateProjectData,
@@ -598,6 +602,44 @@ export const updateScheme = <ThrowOnError extends boolean = false>(
       },
     ],
     url: "/api/projects/{slug}/scheme",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  })
+
+/**
+ * Get Ontology Header
+ */
+export const getOntologyHeader = <ThrowOnError extends boolean = false>(
+  options: Options<GetOntologyHeaderData, ThrowOnError>
+): RequestResult<GetOntologyHeaderResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<
+    GetOntologyHeaderResponses,
+    unknown,
+    ThrowOnError
+  >({ url: "/api/projects/{slug}/header", ...options })
+
+/**
+ * Update Ontology Header
+ */
+export const updateOntologyHeader = <ThrowOnError extends boolean = false>(
+  options: Options<UpdateOntologyHeaderData, ThrowOnError>
+): RequestResult<UpdateOntologyHeaderResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).put<
+    UpdateOntologyHeaderResponses,
+    unknown,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: "cookie",
+        name: "conserfairy_sessionid",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/projects/{slug}/header",
     ...options,
     headers: {
       "Content-Type": "application/json",

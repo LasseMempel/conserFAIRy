@@ -1,5 +1,5 @@
 import type { ProjectOut, ResourceOut } from "@/api/app/types.gen"
-import { canEdit } from "@/lib/roles"
+import { canEdit, canManage } from "@/lib/roles"
 
 const ABSOLUTE = /^[a-z][a-z0-9+.-]*:/i
 
@@ -29,4 +29,9 @@ export function kindOf(type: string): "term" | "class" | "property" {
 /** Who may write entries (`localId` null: a new one): editors and owners of a project that is not fixed; never imported elements of a reused one. */
 export function mayEditResource(project: Pick<ProjectOut, "role" | "origin">, localId: string | null): boolean {
   return canEdit(project) && project.origin !== "frozen" && !isForeign(project, localId)
+}
+
+/** Who may write the description of the whole vocabulary or data model: owners (WP-040 D1) of a project that is not fixed. */
+export function mayEditHeader(project: Pick<ProjectOut, "role" | "origin">): boolean {
+  return canManage(project) && project.origin !== "frozen"
 }

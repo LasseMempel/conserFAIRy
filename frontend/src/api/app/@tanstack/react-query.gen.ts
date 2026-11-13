@@ -27,6 +27,7 @@ import {
   exportRecords,
   exportRelease,
   getConcept,
+  getOntologyHeader,
   getProfile,
   getProject,
   getRecord,
@@ -58,6 +59,7 @@ import {
   resourceTree,
   searchConcepts,
   sourceRoots,
+  updateOntologyHeader,
   updateProfile,
   updateProject,
   updateRecord,
@@ -96,6 +98,8 @@ import type {
   ExportReleaseData,
   GetConceptData,
   GetConceptResponse,
+  GetOntologyHeaderData,
+  GetOntologyHeaderResponse,
   GetProfileData,
   GetProfileResponse,
   GetProjectData,
@@ -155,6 +159,8 @@ import type {
   SearchConceptsResponse,
   SourceRootsData,
   SourceRootsResponse,
+  UpdateOntologyHeaderData,
+  UpdateOntologyHeaderResponse,
   UpdateProfileData,
   UpdateProfileResponse,
   UpdateProjectData,
@@ -899,6 +905,61 @@ export const updateSchemeMutation = (
   > = {
     mutationFn: async (fnOptions) => {
       const { data } = await updateScheme({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
+
+export const getOntologyHeaderQueryKey = (
+  options: Options<GetOntologyHeaderData>
+) => createQueryKey("getOntologyHeader", options)
+
+/**
+ * Get Ontology Header
+ */
+export const getOntologyHeaderOptions = (
+  options: Options<GetOntologyHeaderData>
+) =>
+  queryOptions<
+    GetOntologyHeaderResponse,
+    DefaultError,
+    GetOntologyHeaderResponse,
+    ReturnType<typeof getOntologyHeaderQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await getOntologyHeader({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: getOntologyHeaderQueryKey(options),
+  })
+
+/**
+ * Update Ontology Header
+ */
+export const updateOntologyHeaderMutation = (
+  options?: Partial<Options<UpdateOntologyHeaderData>>
+): UseMutationOptions<
+  UpdateOntologyHeaderResponse,
+  DefaultError,
+  Options<UpdateOntologyHeaderData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    UpdateOntologyHeaderResponse,
+    DefaultError,
+    Options<UpdateOntologyHeaderData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await updateOntologyHeader({
         ...options,
         ...fnOptions,
         throwOnError: true,

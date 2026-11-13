@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
 import { createResource, deleteResource, deprecateResource, updateResource } from "@/api/app/sdk.gen"
 import {
-  getResourceOptions, getSchemeOptions, listResourcesOptions, registryPropertiesOptions, resourceTreeOptions,
+  getResourceOptions, listResourcesOptions, registryPropertiesOptions, resourceTreeOptions,
 } from "@/api/app/@tanstack/react-query.gen"
 import type { Ref, ResourceOut } from "@/api/app/types.gen"
 import { buildTree } from "@/lib/tree"
@@ -52,18 +52,14 @@ export function useRegistry(type: string) {
   return useQuery({ ...registryPropertiesOptions({ path: { type } }), staleTime: Infinity })
 }
 
-export function useScheme(slug: string) {
-  return useQuery(getSchemeOptions({ path: { slug } }))
-}
-
-/** After a write: trees (ETag-revalidated), table pages and the single entries of the project are refetched; `except`: a deleted
+/** After a write: trees (ETag-revalidated), table pages, single entries and the header (its revision moved) are refetched; `except`: a deleted
  * entry, whose open panel would otherwise refetch it into a 404 before it closes. */
 function invalidateResources(queryClient: QueryClient, slug: string, except?: string) {
   return queryClient.invalidateQueries({
     predicate: (query) => {
       const key = query.queryKey[0] as { _id?: string; path?: { slug?: string }; query?: { local_id?: string } } | undefined
       if (except !== undefined && key?._id === "getResource" && key.query?.local_id === except) return false
-      return ["resourceTree", "listResources", "getResource", "getScheme"].includes(key?._id ?? "") && key?.path?.slug === slug
+      return ["resourceTree", "listResources", "getResource", "getScheme", "getOntologyHeader"].includes(key?._id ?? "") && key?.path?.slug === slug
     },
   })
 }
