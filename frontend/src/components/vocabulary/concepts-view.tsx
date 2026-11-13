@@ -6,11 +6,13 @@ import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { LanguageSwitch } from "@/components/resources/language-switch"
 import { NewResourceButton } from "@/components/resources/new-resource-button"
+import { MoveFeedback } from "@/components/resources/move-feedback"
 import { ResourceDetail } from "@/components/resources/resource-detail"
 import { ResourceTree } from "@/components/resources/resource-tree"
 import { ConceptTable } from "@/components/vocabulary/concept-table"
 import { CONCEPT, useResourceTree } from "@/hooks/use-resources"
 import { useSelectedItem } from "@/hooks/use-selected-item"
+import { useTreeMove } from "@/hooks/use-tree-move"
 import { toProblem } from "@/lib/api-errors"
 import { readView, writeView, type ConceptView } from "@/lib/view-preference"
 
@@ -22,6 +24,7 @@ export function ConceptsView({ project }: { project: ProjectOut }) {
   const [lang, setLang] = useState(project.languages.includes(ui) ? ui : (project.languages[0] ?? "de"))
   const [selected, select, creating, create] = useSelectedItem()
   const tree = useResourceTree(project.slug, CONCEPT, lang)
+  const move = useTreeMove(project, tree.data)
   const choose = (next: ConceptView) => {
     setView(next)
     writeView(project.slug, next)
@@ -44,8 +47,11 @@ export function ConceptsView({ project }: { project: ProjectOut }) {
       {view === "table" && <ConceptTable slug={project.slug} lang={lang} tree={tree.data} onSelect={select} />}
       {view === "tree" && tree.isLoading && <Spinner aria-label={t("common.loading")} />}
       {view === "tree" && tree.error && <ProblemAlert problem={toProblem(tree.error)} />}
-      {view === "tree" && tree.data && <ResourceTree tree={tree.data} selected={selected} onSelect={select} label={t("resources.conceptTree")} />}
-      <ResourceDetail project={project} tree={tree.data} localId={selected} onSelect={select} creating={creating} onCreate={create} />
+      {view === "tree" && <MoveFeedback notice={move.notice} mutation={move.mutation} />}
+      {view === "tree" && tree.data && <ResourceTree tree={tree.data} selected={selected} onSelect={select} label={t("resources.conceptTree")}
+        {...move.treeProps} />}
+      <ResourceDetail project={project} tree={tree.data} localId={selected} onSelect={select} creating={creating} onCreate={create}
+        onDirtyChange={move.setDirty} />
     </div>
   )
 }

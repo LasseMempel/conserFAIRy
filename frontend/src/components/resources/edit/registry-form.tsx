@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import type { PropertyOut } from "@/api/app/types.gen"
 import { ConflictDialog } from "@/components/conflict-dialog"
@@ -37,6 +37,8 @@ type Props<T> = {
   onReset: () => void
   /** After a save with its result, or `null` on cancel. */
   onDone: (saved: T | null) => void
+  /** Told when the form gets or loses unsaved changes (false again when it closes). */
+  onDirtyChange?: (dirty: boolean) => void
 }
 
 function copyOf(properties: PropertyOut[], stored: Stored | null, initial?: FormValues): Copy {
@@ -48,7 +50,7 @@ function copyOf(properties: PropertyOut[], stored: Stored | null, initial?: Form
  * A form generated from the property registry (ADR-0012/0016). A newer stored version arriving while the form is open replaces a
  * clean form with a notice and leaves a changed one on its old base, so its save meets the conflict dialog (ADR-0024 A2).
  */
-export function RegistryForm<T>({ properties, stored, initial, context, texts, header, saving, error, adapt, conflict, onSave, onReset, onDone }: Props<T>) {
+export function RegistryForm<T>({ properties, stored, initial, context, texts, header, saving, error, adapt, conflict, onSave, onReset, onDone, onDirtyChange }: Props<T>) {
   const { t } = useTranslation()
   const label = usePropertyLabel()
   const fields = formFields(properties)
@@ -65,6 +67,12 @@ export function RegistryForm<T>({ properties, stored, initial, context, texts, h
     }
   }
   const guard = useUnsavedChangesGuard(dirty, { search: true })
+  const report = useRef(onDirtyChange)
+  useEffect(() => { report.current = onDirtyChange })
+  useEffect(() => {
+    report.current?.(dirty)
+    return () => report.current?.(false)
+  }, [dirty])
   const finish = (saved: T | null) => {
     guard.allow()
     onDone(saved)

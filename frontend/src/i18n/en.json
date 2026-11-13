@@ -564,6 +564,18 @@
       "subject": "Keywords"
     },
     "menu": "More actions for this entry",
+    "move": {
+      "menu": "Move to…",
+      "title": "Move to",
+      "description": "Choose where “{{label}}” belongs. It is then placed only there.",
+      "search": "Search for the new place",
+      "topLevel": "Top level",
+      "confirm": "Move",
+      "topZone": "Drop here to move to the top level",
+      "movedUnder": "Moved “{{label}}” under “{{parent}}”.",
+      "movedTop": "Moved “{{label}}” to the top level.",
+      "conflictDescription": "Someone else changed this entry in the meantime, so it was not moved. The hierarchy now shows the current state; try again."
+    },
     "deprecate": {
       "menu": "No longer in use…",
       "title": "Mark as no longer in use",

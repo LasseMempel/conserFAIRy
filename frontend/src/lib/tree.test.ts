@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { ancestorsOf, buildTree, filterTree } from "@/lib/tree"
+import { ancestorsOf, buildTree, descendantsOf, filterTree, parentsOf, searchTree } from "@/lib/tree"
 
 const ROWS = [
   { local_id: "R", label: "Root", parent: null, status: "active" },
@@ -32,5 +32,26 @@ describe("tree", () => {
     const { visible, matches } = filterTree(buildTree(ROWS), "lea")
     expect([...matches]).toEqual(["X"])
     expect([...visible].sort()).toEqual(["A", "B", "R", "X"])
+  })
+
+  it("lists parents and all descendants, ending at cycles", () => {
+    const tree = buildTree(ROWS)
+    expect(parentsOf(tree, "X")).toEqual(["A", "B"])
+    expect(parentsOf(tree, "R")).toEqual([])
+    expect([...descendantsOf(tree, "R")].sort()).toEqual(["A", "B", "X"])
+    expect([...descendantsOf(tree, "X")]).toEqual([])
+    const cyclic = buildTree([
+      { local_id: "P", label: "P", parent: "Q", status: "active" },
+      { local_id: "Q", label: "Q", parent: "P", status: "active" },
+    ])
+    expect([...descendantsOf(cyclic, "P")]).toEqual(["Q"])
+  })
+
+  it("searches labels and codes, sorted by label, leaving out excluded entries", () => {
+    const tree = buildTree(ROWS)
+    expect(searchTree(tree, "a")).toEqual(["A", "B", "X"])
+    expect(searchTree(tree, "a", new Set(["A"]))).toEqual(["B", "X"])
+    expect(searchTree(tree, " ")).toEqual([])
+    expect(searchTree(undefined, "a")).toEqual([])
   })
 })

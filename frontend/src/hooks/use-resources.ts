@@ -1,9 +1,10 @@
 import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
-import { createResource, deleteResource, deprecateResource, listResources, updateResource } from "@/api/app/sdk.gen"
+import { createResource, deleteResource, deprecateResource, getResource, listResources, updateResource } from "@/api/app/sdk.gen"
 import {
   getResourceOptions, listResourcesOptions, listResourcesQueryKey, registryPropertiesOptions, resourceTreeOptions,
 } from "@/api/app/@tanstack/react-query.gen"
 import type { Ref, ResourceOut } from "@/api/app/types.gen"
+import { movedData, MOVABLE, type Move } from "@/lib/move"
 import { buildTree } from "@/lib/tree"
 
 export const CONCEPT = "skos:Concept"
@@ -100,6 +101,23 @@ export function useUpdateResource(slug: string) {
     mutationFn: async ({ localId, data, updatedAt }: { localId: string; data: Record<string, unknown>; updatedAt: string }) =>
       (await updateResource({ path: { slug }, query: { local_id: localId }, body: { data, updated_at: updatedAt }, throwOnError: true })).data,
     onSuccess: () => invalidateResources(queryClient, slug),
+  })
+}
+
+/** Moves an entry to another parent in its tree (WP-033): reads the current entry first, then saves it like an edit with that
+ * entry's `updated_at` (ADR-0024); a newer entry still answers 409, after which the tree is refetched. */
+export function useMoveResource(slug: string) {
+  const queryClient = useQueryClient()
+  const update = useUpdateResource(slug)
+  return useMutation({
+    mutationFn: async ({ localId, ...move }: Move & { localId: string }) => {
+      const current = (await getResource({ path: { slug }, query: { local_id: localId }, throwOnError: true })).data
+      const properties = await queryClient.fetchQuery({ ...registryPropertiesOptions({ path: { type: current.type } }), staleTime: Infinity })
+      const name = MOVABLE[current.type]
+      const field = { name, multi: properties.find((p) => p.name === name)?.multi ?? false }
+      return update.mutateAsync({ localId, data: movedData(current.data, field, move), updatedAt: current.updated_at })
+    },
+    onError: (error) => { if (staleResource(error)) return invalidateResources(queryClient, slug) },
   })
 }
 

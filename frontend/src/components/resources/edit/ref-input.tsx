@@ -5,22 +5,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { PropertyValue, type RefHandler } from "@/components/resources/property-value"
 import type { Ref } from "@/lib/resource-form"
-import { labelOf, type Tree } from "@/lib/tree"
+import { labelOf, searchTree, type Tree } from "@/lib/tree"
 import { safeHttpUrl } from "@/lib/urls"
-
-const MAX_RESULTS = 8
-
-/** Entries of this project whose label or code contains the query, the edited entry itself left out. */
-function search(tree: Tree | undefined, query: string, self: string | null): string[] {
-  const needle = query.trim().toLowerCase()
-  if (!tree || !needle) return []
-  const hits: string[] = []
-  for (const [id, node] of tree.nodes) {
-    if (id !== self && ((node.label ?? "").toLowerCase().includes(needle) || id.toLowerCase().includes(needle))) hits.push(id)
-    if (hits.length === MAX_RESULTS) break
-  }
-  return hits.sort((a, b) => labelOf(tree, a).localeCompare(labelOf(tree, b)))
-}
 
 /** Adds one reference: search among this project's entries, or enter a web address (D3; other vocabularies go in as addresses). */
 function RefAdder({ label, tree, self, onAdd }: { label: string; tree?: Tree; self: string | null; onAdd: (ref: Ref) => void }) {
@@ -28,7 +14,7 @@ function RefAdder({ label, tree, self, onAdd }: { label: string; tree?: Tree; se
   const [query, setQuery] = useState("")
   const [uri, setUri] = useState("")
   const [invalid, setInvalid] = useState(false)
-  const hits = search(tree, query, self)
+  const hits = searchTree(tree, query, new Set(self ? [self] : []))
   const submitUri = (event: FormEvent) => {
     event.preventDefault()
     const safe = safeHttpUrl(uri.trim())

@@ -73,12 +73,15 @@ type Props = {
   creating?: NewItem | null; onCreate?: (item: NewItem) => void
   /** The kinds a new top-level entry may have (object or datatype property). */
   types?: string[]
+  /** Reports whether the edit form of an entry has unsaved changes (a tree move of that entry waits, WP-033). */
+  onDirtyChange?: (localId: string, dirty: boolean) => void
 }
 
-function Existing({ project, tree, localId, onSelect, onCreate, refs }: Props & { localId: string; refs: RefHandler }) {
+function Existing({ project, tree, localId, onSelect, onCreate, onDirtyChange, refs }: Props & { localId: string; refs: RefHandler }) {
   const { t } = useTranslation()
   const resource = useResource(project.slug, localId)
   const [editing, setEditing] = useState(false)
+  const [moved, setMoved] = useState<string | null>(null)
   const loaded = resource.data
   const title = (loaded?.data.prefLabel ?? loaded?.data.label) as Record<string, string> | undefined
   const mayEdit = loaded && mayEditResource(project, localId)
@@ -93,16 +96,18 @@ function Existing({ project, tree, localId, onSelect, onCreate, refs }: Props & 
             {onCreate && HIERARCHY[loaded.type] && (
               <Button size="sm" variant="outline" onClick={() => onCreate({ type: loaded.type, parent: localId })}>{t("resources.newChild")}</Button>
             )}
-            <ResourceMenu slug={project.slug} resource={loaded} tree={tree} refs={refs} onDeleted={() => onSelect(null)} />
+            <ResourceMenu slug={project.slug} resource={loaded} tree={tree} refs={refs} onDeleted={() => onSelect(null)} onMoved={setMoved} />
           </div>
         )}
+        {moved && !editing && <p role="status" className="text-sm text-muted-foreground">{moved}</p>}
       </SheetHeader>
       {resource.isLoading && <Spinner aria-label={t("common.loading")} className="mx-4" />}
       {resource.error && <div className="px-4"><ProblemAlert problem={toProblem(resource.error)} /></div>}
       {loaded && editing && (
         <div className="px-4">
           <ResourceForm slug={project.slug} target={{ resource: loaded }} context={{ languages: project.languages, tree, refs, self: localId }}
-            onDone={(id) => { setEditing(false); if (id !== localId) onSelect(id) }} />
+            onDirtyChange={onDirtyChange && ((dirty) => onDirtyChange(localId, dirty))}
+            onDone={(id) => { setEditing(false); setMoved(null); if (id !== localId) onSelect(id) }} />
         </div>
       )}
       {loaded && !editing && <Body project={project} tree={tree} resource={loaded} refs={refs} />}

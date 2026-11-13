@@ -61,3 +61,33 @@ export function filterTree(tree: Tree, query: string): { visible: Set<string>; m
   matches.forEach(climb)
   return { visible, matches }
 }
+
+/** The in-project parents of `id` (several for a class with several superclasses), empty for a root. */
+export function parentsOf(tree: Tree, id: string): string[] {
+  return tree.parents.get(id) ?? []
+}
+
+/** Every entry below `id`, at any depth (a move onto one of them would put `id` below itself). */
+export function descendantsOf(tree: Tree, id: string): Set<string> {
+  const found = new Set<string>()
+  const stack = [...(tree.children.get(id) ?? [])]
+  while (stack.length) {
+    const next = stack.pop()!
+    if (found.has(next) || next === id) continue
+    found.add(next)
+    stack.push(...(tree.children.get(next) ?? []))
+  }
+  return found
+}
+
+/** Up to `max` entries whose label or code contains `query`, sorted by label; `exclude` (e.g. the edited entry) is left out. */
+export function searchTree(tree: Tree | undefined, query: string, exclude: ReadonlySet<string> = new Set(), max = 8): string[] {
+  const needle = query.trim().toLowerCase()
+  if (!tree || !needle) return []
+  const hits: string[] = []
+  for (const [id, node] of tree.nodes) {
+    if (!exclude.has(id) && ((node.label ?? "").toLowerCase().includes(needle) || id.toLowerCase().includes(needle))) hits.push(id)
+    if (hits.length === max) break
+  }
+  return hits.sort((a, b) => labelOf(tree, a).localeCompare(labelOf(tree, b)))
+}

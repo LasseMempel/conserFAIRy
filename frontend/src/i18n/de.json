@@ -564,6 +564,18 @@
       "subject": "Schlagwörter"
     },
     "menu": "Weitere Aktionen für diesen Eintrag",
+    "move": {
+      "menu": "Verschieben nach…",
+      "title": "Verschieben nach",
+      "description": "Wählen Sie, wohin „{{label}}“ gehört. Es steht danach nur dort.",
+      "search": "Neuen Platz suchen",
+      "topLevel": "Oberste Ebene",
+      "confirm": "Verschieben",
+      "topZone": "Hier ablegen, um auf die oberste Ebene zu verschieben",
+      "movedUnder": "„{{label}}“ unter „{{parent}}“ verschoben.",
+      "movedTop": "„{{label}}“ auf die oberste Ebene verschoben.",
+      "conflictDescription": "Jemand anderes hat diesen Eintrag inzwischen geändert, daher wurde er nicht verschoben. Die Hierarchie zeigt jetzt den aktuellen Stand; versuchen Sie es erneut."
+    },
     "deprecate": {
       "menu": "Nicht mehr verwenden…",
       "title": "Als nicht mehr verwendet markieren",

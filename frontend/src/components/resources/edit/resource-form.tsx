@@ -11,13 +11,16 @@ import { toProblem } from "@/lib/api-errors"
 import { formFields, newValues, placeHierarchyError } from "@/lib/resource-form"
 
 type Target = { resource: ResourceOut } | { type: string; parent: string | null }
-type Props = { slug: string; target: Target; types?: string[]; context: FieldContext; onDone: (localId: string | null) => void }
+type Props = {
+  slug: string; target: Target; types?: string[]; context: FieldContext; onDone: (localId: string | null) => void
+  onDirtyChange?: (dirty: boolean) => void
+}
 
 /**
  * Create or edit a concept, class or property; the inputs come from the property registry (ADR-0012/0016), the form and its
  * conflict handling from `RegistryForm`. `types`: kinds a new entry may have (object or datatype property), asked first.
  */
-export function ResourceForm({ slug, target, types, context, onDone }: Props) {
+export function ResourceForm({ slug, target, types, context, onDone, onDirtyChange }: Props) {
   const { t } = useTranslation()
   const [chosen, setChosen] = useState("resource" in target ? target.resource.type : target.type)
   const registry = useRegistry(chosen)
@@ -28,11 +31,12 @@ export function ResourceForm({ slug, target, types, context, onDone }: Props) {
   if (registry.isLoading) return <Spinner aria-label={t("common.loading")} />
   if (!registry.data) return <ProblemAlert problem={toProblem(registry.error)} />
   const keyed = "resource" in target ? target : { ...target, type: chosen }
-  return <Form key={chosen} slug={slug} target={keyed} properties={registry.data} context={context} onDone={onDone} header={typeChoice} />
+  return <Form key={chosen} slug={slug} target={keyed} properties={registry.data} context={context} onDone={onDone} header={typeChoice}
+    onDirtyChange={onDirtyChange} />
 }
 
-function Form({ slug, target, properties, context, onDone, header }: {
-  slug: string; target: Target; properties: PropertyOut[]; context: FieldContext; onDone: (localId: string | null) => void; header: React.ReactNode
+function Form({ slug, target, properties, context, onDone, header, onDirtyChange }: Omit<Props, "types"> & {
+  properties: PropertyOut[]; header: React.ReactNode
 }) {
   const { t } = useTranslation()
   const type = "resource" in target ? target.resource.type : target.type
@@ -49,7 +53,7 @@ function Form({ slug, target, properties, context, onDone, header }: {
     return (await update.mutateAsync({ localId: target.resource.local_id ?? "", data, updatedAt: String(base ?? "") })).local_id
   }
   return (
-    <RegistryForm properties={properties} context={context} texts={texts} header={header}
+    <RegistryForm properties={properties} context={context} texts={texts} header={header} onDirtyChange={onDirtyChange}
       stored={"resource" in target ? { data: target.resource.data, version: target.resource.updated_at } : null}
       initial={"resource" in target ? undefined : newValues(formFields(properties), HIERARCHY[type], target.parent)}
       saving={save.isPending} error={save.error} adapt={(problem, error) => placeHierarchyError(problem, error, HIERARCHY[type])}
