@@ -31,5 +31,6 @@ Accepted ADRs are not re-opened by agents; if one blocks you, stop and say so.
 | [0024](0024-writes-carry-their-base-version.md) | An editable copy keeps the version it was read at and sends it back; stored drafts merge on restore; dependent writes lock the project row. |
 | [0025](0025-platform-uris-versions-and-upgrades.md) | A conserFAIRy URI is defined by one project, others only reference it from one release; releases have version IRIs; upgrades are opt-in with a dry-run report. |
 | [0026](0026-organisations-and-institutional-namespaces.md) | Site admins verify organisations; organisation projects live at `BASE_URI/segment/slug/`; memberships carry their source so federated login can come later. |
+| [0027](0027-error-codes.md) | Service errors carry a dotted `code` + JSON-safe `params` (body only grows: `code`, `params`, `items`); the UI translates, the English `detail` stays for technical details. |
 
 New ADR: copy the shape of an existing one (Status, Decision, Why/Options, Consequences), add a row here.
