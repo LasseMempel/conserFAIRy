@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-033: Move entries in the tree (2026-11-13)
+- Editors move a term or class to another parent by drag and drop in the tree (native drag events, D1) or by "Move to…" in the
+  entry menu (keyboard and touch). A move reads the current entry and saves it with its `updated_at` (ADR-0024); no API change.
+- `lib/move.ts` (`movedData`): `broader` is replaced; a drag swaps only the `subClassOf` parent it came from, "Move to…" replaces all
+  parents in the project (D2); external parents stay (Q94). `lib/tree.ts`: `parentsOf`, `descendantsOf`, `searchTree`.
+- Self, descendants and the origin parent are not offered as drop targets; a server cycle is shown translated; a 409 opens the
+  conflict dialog and refetches the tree. An entry with unsaved edits is not draggable. Notice "Moved X under Y" (D3), de + en.
+
 ### WP-116: The ontology property table shows every property (2026-11-13)
 - `useAllResources` (`hooks/use-resources.ts`): pages of 500 (`MAX_PAGE`) until the response `count` is reached; one request per
   kind below the cap. `PropertyTable` uses it for both property kinds and shows the total ("{{count}} properties", de + en; Q86, D1).

@@ -61,8 +61,8 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
 - Themes (WP-028/073): `src/themes/*.css` tokens per `VITE_THEME` build; light/dark/system; contrast test per theme × mode;
   `/privacy` from `<theme>/privacy.*.json` (WP-108).
 - Pages and routes: `/` project list, `/setup` wizard, `/p/:slug/<tab>` (`layouts/ProjectLayout.tsx`,
-  `components/project/project-tabs.ts`). Component folders: `projects/`, `imports/` (`ImportFlow`: dry run → report → import),
-  `resources/` + `vocabulary/` + `ontology/` (browsers, `RegistryForm` in `resources/edit/`, deprecate/delete menu), `members/`, `profile-editor/` (designer, `lib/profile-draft.ts`, `AddFieldDialog`, `StartForm` + `projects/FormBaseField`),
+  `components/project/project-tabs.ts`). Component folders: `projects/`, `imports/` (`ImportFlow`: dry run, report, import),
+  `resources/` + `vocabulary/` + `ontology/` (browsers, `RegistryForm` in `resources/edit/`, move/deprecate/delete menu, `lib/move.ts`), `members/`, `profile-editor/` (designer, `lib/profile-draft.ts`, `AddFieldDialog`, `StartForm` + `projects/FormBaseField`),
   `record-form/` (own renderer, ADR-0003; ajv), `records/` (list, editor, three-way merge `lib/record-merge.ts`, SHACL report),
   `vocabulary-picker/` (search, tree, manual URI, free text), `values/` (shared value display).
 - Tests: vitest + RTL (`src/test/`); e2e Playwright (`frontend/e2e/`, `make e2e`, own database and CI job).

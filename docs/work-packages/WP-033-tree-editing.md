@@ -1,6 +1,6 @@
 # WP-033: Move entries in the tree
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-114   ·   Size: M (one commit series)
 
