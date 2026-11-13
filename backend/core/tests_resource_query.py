@@ -2,6 +2,7 @@
 import pytest
 
 from core.models import Resource, ResourceLink
+from core.schemas.registry import expand
 from core.schemas.skos import BROADER
 from core.services.graph import MAX_DEPTH
 from core.services.resources import ResourceService
@@ -160,3 +161,19 @@ def test_permissions(concepts, actor, visibility):
     query = "?sort=-definition&lang=en&missing=broader&status=active&under=AAAAAA&q=a"
     response = call(client_for(actor, users), "get", URL.format(slug=projects[visibility].slug) + query)
     assert response.status_code == expected_view(actor, visibility), response.content
+
+
+def test_under_visits_each_entry_once_in_a_polyhierarchy(world):
+    """Two entries per level, each below both of the level above: 2^levels paths, but only 2 × levels entries."""
+    from django.db import connection
+
+    users, projects = world
+    project, levels = projects["private"], 30
+    rows = [[Resource.objects.create(project=project, type=expand("skos:Concept"), local_id=f"L{level:02}{side}", data={})
+             for side in "AB"] for level in range(levels)]
+    ResourceLink.objects.bulk_create([ResourceLink(source=child, property=BROADER, target=parent)
+                                      for upper, lower in zip(rows, rows[1:]) for child in lower for parent in upper])
+    with connection.cursor() as cursor:
+        cursor.execute("SET LOCAL statement_timeout = '5s'")
+    body = page(client_for("owner", users), "?under=L00A&limit=1")
+    assert body["count"] == 2 * (levels - 1)

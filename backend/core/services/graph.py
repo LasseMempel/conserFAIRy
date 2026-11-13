@@ -20,7 +20,7 @@ SELECT id, uri FROM up ORDER BY depth, id
 _DESCENDANTS_SQL = """
 WITH RECURSIVE down(id, depth) AS (
     SELECT source_id, 1 FROM core_resourcelink WHERE target_id = %s AND property = %s
-  UNION ALL
+  UNION
     SELECT l.source_id, down.depth + 1 FROM core_resourcelink l JOIN down ON l.target_id = down.id
     WHERE l.property = %s AND down.depth < %s
 )
@@ -68,6 +68,7 @@ class GraphService:
         return result
 
     def descendant_ids(self, resource: Resource, depth: int | None = None) -> list[int]:
+        """`UNION` keeps one row per entry and depth, so several parents do not multiply the paths (at most entries × depth)."""
         return self._ids(_DESCENDANTS_SQL, resource.pk, depth or MAX_DEPTH)
 
     def would_create_cycle(self, child: Resource, new_parent: Resource) -> bool:

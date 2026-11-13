@@ -32,6 +32,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   unknown ones answer 422 `resource.unknown_property` (`resource.no_hierarchy`, `resource.unknown_type`; de/en texts).
 - `q` matches the type's label property (`label` for classes and properties, `prefLabel` without a type; trigram expression of WP-018)
   or the start of the code (Q89 decided).
+- Review fix: `GraphService` descendants CTE uses `UNION`, so a polyhierarchy no longer multiplies the paths (`under` on public projects).
 - Filter building moved to `services/resource_query.py` (`ResourceQuery`); the list pages in SQL and describes only the page
   (before: every row of the project). `GET …/resources/tree` errors now carry `resource.no_hierarchy`. Regenerated API client.
 
