@@ -1,6 +1,6 @@
 # WP-078: Error codes, part 1: mechanism, imports and resource validation
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-014, WP-016, WP-020   ·   Size: M (one commit series)
 

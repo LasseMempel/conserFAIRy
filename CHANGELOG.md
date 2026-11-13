@@ -5,6 +5,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-078: Error codes, part 1 — imports and resource validation (2026-11-13)
+- ADR-0027: service errors carry a dotted `code` and JSON-safe `params`; the body only grows (`code`, `params`,
+  `items: [{code, params, text}]`), `detail`/`errors`/`field` stay. `ErrorItem`, `ServiceError(code=, params=)`, `CodedValueError`
+  (a pydantic custom error, so codes also reach ninja's request validation as `type` + `ctx`).
+- Coded: RDF reader, SKOS/OWL/SHACL mappers, import services (vocabulary, ontology, profile, edition), `ResourceService`,
+  `ConceptSchemeService`, and the validators in `schemas/fields.py`, `skos.py`, `refs.py` (incl. WP-077's `clean_text`).
+- UI: `toProblem` translates codes (`errors.<code>`, de + en; language maps and language tags in params shown in the UI language);
+  `ProblemAlert` keeps the English server text in "Technical details"; errors without a code look as before.
+- Import dialogs (W-4): file chooser offers only the formats of the kind, one sentence on what such a file is and who makes it,
+  a note on term lists (CSV later); license "unknown" shown as "no license found" (W-3).
+- Test: every code raised in `core/` has a text in both language files (`core/tests_error_codes.py`).
+
 ### WP-077: Importer hardening (2026-11-13)
 - Hostile files end in a readable 422 instead of HTTP 500: deeply nested JSON-LD (AUDIT-9) and `sh:in` lists whose `rdf:rest`
   loops back (AUDIT-10, error in the import report).

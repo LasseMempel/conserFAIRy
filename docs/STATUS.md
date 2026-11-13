@@ -7,7 +7,8 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
 - Django 6, django-ninja at `/api/` (`core/api/`, operation ids = view names), allauth headless with ORCID
   (only login route; `users.User` with `orcid`/`display_name` synced at login). PostgreSQL 17 only (`pg_trgm`, `django.contrib.postgres`).
 - `core` layout: `models/`, `schemas/` (`fields.py` input types, `IRI_PATTERN`, `clean_text`: no controls/invisible `Cf`; `skos.py`,
-  `owl.py`, `profiles.py`, `registry.py` = `PropertyRegistry`), `services/` (one class per domain; `errors.py` → HTTP status, `ServiceError.extra`/`field`),
+  `owl.py`, `profiles.py`, `registry.py` = `PropertyRegistry`), `services/` (one class per domain; `errors.py` → HTTP status, `ServiceError.extra`/`field`,
+  `code`/`params`: ADR-0027),
   `permissions.py` (`ProjectPermissions`, `SourcePermissions`). Private projects answer 404 to non-members; writes need session + CSRF.
 - Projects (`ProjectService`, `MembershipService`): kinds vocabulary/ontology/profile/documentation; modes `new`/`frozen`/`continued`/`reused`
   (ADR-0020); namespace/URI owner-editable until the first release. Last owner cannot leave.
