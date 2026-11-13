@@ -12,3 +12,12 @@ export function pickLang(map: LangMap | null | undefined, lang: string, fallback
   const found = order.find((tag) => map[tag])
   return found ? { text: map[found], lang: found, fallback: true } : null
 }
+
+/** The name of a language tag in the UI language (`de` → "German"); the tag itself when the browser does not know it. */
+export function languageName(tag: string, lang: string): string {
+  try {
+    return new Intl.DisplayNames([lang], { type: "language" }).of(tag) ?? tag
+  } catch {
+    return tag
+  }
+}

@@ -5,6 +5,7 @@ import { ProblemAlert } from "@/components/problem-alert"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { LanguageSwitch } from "@/components/resources/language-switch"
+import { NewResourceButton } from "@/components/resources/new-resource-button"
 import { ResourceDetail } from "@/components/resources/resource-detail"
 import { ResourceTree } from "@/components/resources/resource-tree"
 import { ConceptTable } from "@/components/vocabulary/concept-table"
@@ -19,7 +20,7 @@ export function ConceptsView({ project }: { project: ProjectOut }) {
   const [view, setView] = useState<ConceptView>(() => readView(project.slug))
   const ui = i18n.language.split("-")[0]
   const [lang, setLang] = useState(project.languages.includes(ui) ? ui : (project.languages[0] ?? "de"))
-  const [selected, select] = useSelectedItem()
+  const [selected, select, creating, create] = useSelectedItem()
   const tree = useResourceTree(project.slug, CONCEPT, lang)
   const choose = (next: ConceptView) => {
     setView(next)
@@ -35,13 +36,16 @@ export function ConceptsView({ project }: { project: ProjectOut }) {
             </Button>
           ))}
         </div>
-        <LanguageSwitch languages={project.languages} value={lang} onChange={setLang} />
+        <div className="flex flex-wrap items-center gap-2">
+          <LanguageSwitch languages={project.languages} value={lang} onChange={setLang} />
+          <NewResourceButton project={project} type={CONCEPT} onCreate={create} />
+        </div>
       </div>
       {view === "table" && <ConceptTable slug={project.slug} lang={lang} tree={tree.data} onSelect={select} />}
       {view === "tree" && tree.isLoading && <Spinner aria-label={t("common.loading")} />}
       {view === "tree" && tree.error && <ProblemAlert problem={toProblem(tree.error)} />}
       {view === "tree" && tree.data && <ResourceTree tree={tree.data} selected={selected} onSelect={select} label={t("resources.conceptTree")} />}
-      <ResourceDetail project={project} tree={tree.data} localId={selected} onSelect={select} />
+      <ResourceDetail project={project} tree={tree.data} localId={selected} onSelect={select} creating={creating} onCreate={create} />
     </div>
   )
 }

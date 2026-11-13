@@ -6,7 +6,7 @@ import {
 } from "@/components/ui/alert-dialog"
 
 /** The dialog of `useUnsavedChangesGuard`: stay on the page or leave without saving. */
-export function UnsavedChangesDialog({ blocker }: { blocker: ReturnType<typeof useBlocker> }) {
+export function UnsavedChangesDialog({ blocker, description }: { blocker: ReturnType<typeof useBlocker>; description?: string }) {
   const { t } = useTranslation()
   if (blocker.state !== "blocked") return null
   return (
@@ -14,7 +14,7 @@ export function UnsavedChangesDialog({ blocker }: { blocker: ReturnType<typeof u
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{t("unsaved.title")}</AlertDialogTitle>
-          <AlertDialogDescription>{t("unsaved.description")}</AlertDialogDescription>
+          <AlertDialogDescription>{description ?? t("unsaved.description")}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel onClick={() => blocker.reset()}>{t("unsaved.stay")}</AlertDialogCancel>

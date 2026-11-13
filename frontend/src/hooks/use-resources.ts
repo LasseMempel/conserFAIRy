@@ -1,13 +1,20 @@
-import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
+import { createResource, updateResource } from "@/api/app/sdk.gen"
 import {
   getResourceOptions, getSchemeOptions, listResourcesOptions, registryPropertiesOptions, resourceTreeOptions,
 } from "@/api/app/@tanstack/react-query.gen"
+import type { ResourceOut } from "@/api/app/types.gen"
 import { buildTree } from "@/lib/tree"
 
 export const CONCEPT = "skos:Concept"
 export const CLASS = "owl:Class"
 export const OBJECT_PROPERTY = "owl:ObjectProperty"
 export const DATATYPE_PROPERTY = "owl:DatatypeProperty"
+
+/** The field that links an entry to its parent, per type (backend: `registry.register(…, hierarchy=…)`). */
+export const HIERARCHY: Record<string, string> = {
+  [CONCEPT]: "broader", [CLASS]: "subClassOf", [OBJECT_PROPERTY]: "subPropertyOf", [DATATYPE_PROPERTY]: "subPropertyOf",
+}
 
 /** The whole hierarchy of one type (one request, ETag-cached by the backend), built for rendering. */
 export function useResourceTree(slug: string, type: string, lang: string) {
@@ -47,4 +54,41 @@ export function useRegistry(type: string) {
 
 export function useScheme(slug: string) {
   return useQuery(getSchemeOptions({ path: { slug } }))
+}
+
+/** After a write: trees (ETag-revalidated), table pages and the single entries of the project are refetched. */
+function invalidateResources(queryClient: QueryClient, slug: string) {
+  return queryClient.invalidateQueries({
+    predicate: (query) => {
+      const key = query.queryKey[0] as { _id?: string; path?: { slug?: string } } | undefined
+      return ["resourceTree", "listResources", "getResource", "getScheme"].includes(key?._id ?? "") && key?.path?.slug === slug
+    },
+  })
+}
+
+/** A new concept, class or property; the server mints its code. */
+export function useCreateResource(slug: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ type, data }: { type: string; data: Record<string, unknown> }) =>
+      (await createResource({ path: { slug }, body: { type, data }, throwOnError: true })).data,
+    onSuccess: () => invalidateResources(queryClient, slug),
+  })
+}
+
+/** Saves an entry with the `updated_at` its form was read at (ADR-0024); a newer entry answers 409 with `current`. */
+export function useUpdateResource(slug: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ localId, data, updatedAt }: { localId: string; data: Record<string, unknown>; updatedAt: string }) =>
+      (await updateResource({ path: { slug }, query: { local_id: localId }, body: { data, updated_at: updatedAt }, throwOnError: true })).data,
+    onSuccess: () => invalidateResources(queryClient, slug),
+  })
+}
+
+/** The current entry a stale save (409 `resource.stale`) sends back, or null for any other error. */
+export function staleResource(error: unknown): ResourceOut | null {
+  if (!error || typeof error !== "object" || !("current" in error)) return null
+  const current = (error as { current?: unknown }).current
+  return current && typeof current === "object" && "updated_at" in current ? current as ResourceOut : null
 }

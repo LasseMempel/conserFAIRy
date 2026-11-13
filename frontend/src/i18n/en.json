@@ -488,7 +488,71 @@
     "kind": "Kind",
     "domain": "Domain",
     "rangeColumn": "Range",
-    "detail": "Details of the selected entry"
+    "detail": "Details of the selected entry",
+    "edit": "Edit",
+    "newChild": "New child here",
+    "new": {
+      "term": "New term",
+      "class": "New class",
+      "property": "New property"
+    },
+    "form": {
+      "title": "Edit entry",
+      "save": "Save",
+      "unsaved": "Unsaved changes",
+      "unsavedDescription": "Your changes to this entry are not saved.",
+      "refreshed": "Someone else saved this entry. You now see the newest version.",
+      "conflictTitle": "Someone else changed this entry",
+      "conflictDescription": "Your changes were not saved. Reload to see the current version (your changes are lost), or keep editing and copy what you need.",
+      "add": "Add: {{label}}",
+      "remove": "Remove: {{label}} {{n}}",
+      "search": "Search this project…",
+      "searchFor": "Search this project for: {{label}}",
+      "noMatches": "No matching entries.",
+      "webAddressFor": "Web address for: {{label}}",
+      "useAddress": "Use this address",
+      "agentName": "Name",
+      "agentOrcid": "ORCID iD (optional)"
+    },
+    "properties": {
+      "prefLabel": "Term",
+      "altLabel": "Other names",
+      "hiddenLabel": "Hidden search words",
+      "notation": "Code",
+      "definition": "Definition",
+      "scopeNote": "Usage note",
+      "note": "Note",
+      "example": "Example",
+      "historyNote": "History",
+      "editorialNote": "Editorial note",
+      "changeNote": "Change note",
+      "broader": "Broader term",
+      "narrower": "Narrower terms",
+      "related": "Related terms",
+      "exactMatch": "Same term elsewhere",
+      "closeMatch": "Similar term elsewhere",
+      "broadMatch": "Broader term elsewhere",
+      "narrowMatch": "Narrower term elsewhere",
+      "relatedMatch": "Related term elsewhere",
+      "creator": "Created by",
+      "contributor": "Contributors",
+      "publisher": "Publisher",
+      "source": "Source",
+      "seeAlso": "See also",
+      "inScheme": "Vocabulary",
+      "topConceptOf": "Top term of",
+      "hasTopConcept": "Top terms",
+      "label": "Name",
+      "comment": "Comment",
+      "subClassOf": "Subclass of",
+      "subPropertyOf": "Subproperty of",
+      "domain": "Applies to",
+      "range": "Value",
+      "title": "Title",
+      "description": "Description",
+      "license": "License",
+      "subject": "Keywords"
+    }
   },
   "picker": {
     "choose": "Choose a term…",
@@ -684,6 +748,10 @@
     "stay": "Stay",
     "leave": "Leave"
   },
+  "conflict": {
+    "reload": "Reload",
+    "keepEditing": "Keep editing"
+  },
   "designer": {
     "save": "Save",
     "saved": "Saved.",
@@ -713,10 +781,6 @@
     "settingsHint": "Changes apply when you save the form.",
     "label": "Label",
     "help": "Help text",
-    "lang": {
-      "de": "German",
-      "en": "English"
-    },
     "obligation": "How important is this field?",
     "levelHelp": {
       "mandatory": "Must be filled in.",
@@ -770,8 +834,6 @@
     "done": "Done",
     "conflictTitle": "Someone else changed this profile",
     "conflictDescription": "Your changes were not saved. Reload to see the current version (your changes are lost), or keep editing and copy what you need.",
-    "reload": "Reload",
-    "keepEditing": "Keep editing",
     "invalid": "Some settings are not valid. Check the marked fields.",
     "notPublished": "not published yet",
     "notPublishedHint": "Not published yet: forms find terms of this vocabulary only once a version of it is published.",

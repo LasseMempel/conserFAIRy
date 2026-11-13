@@ -1,6 +1,6 @@
 # WP-114: Edit form in the detail view
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-111   ·   Size: M (one commit series)
 

@@ -1,4 +1,5 @@
 import type { ProjectOut, ResourceOut } from "@/api/app/types.gen"
+import { canEdit } from "@/lib/roles"
 
 const ABSOLUTE = /^[a-z][a-z0-9+.-]*:/i
 
@@ -17,4 +18,15 @@ export function notationOf(resource: Pick<ResourceOut, "local_id" | "data">): st
 /** Imported elements of a `reused` ontology keep their URI and are read-only (ADR-0020); shown with a badge. */
 export function isForeign(project: Pick<ProjectOut, "origin">, localId: string | null): boolean {
   return project.origin === "reused" && isAbsoluteId(localId)
+}
+
+/** The plain word for an entry of a type, for "New …" buttons and titles. */
+export function kindOf(type: string): "term" | "class" | "property" {
+  if (type === "skos:Concept") return "term"
+  return type === "owl:Class" ? "class" : "property"
+}
+
+/** Who may write entries (`localId` null: a new one): editors and owners of a project that is not fixed; never imported elements of a reused one. */
+export function mayEditResource(project: Pick<ProjectOut, "role" | "origin">, localId: string | null): boolean {
+  return canEdit(project) && project.origin !== "frozen" && !isForeign(project, localId)
 }

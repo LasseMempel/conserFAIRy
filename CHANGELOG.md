@@ -5,6 +5,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-114: Edit form in the detail view (2026-11-13)
+- Editors and owners create and edit terms, classes and properties in the detail panel; one form generated from the property registry
+  (`lib/resource-form.ts`: stored, non-derived properties; the code stays server-minted and is not an input). Inputs per kind in
+  `components/resources/edit/` (language texts in the project's languages, text and address lists, agents, references: search in
+  this project's entries or a web address, D3). "New term/class/property" in the tab toolbar, "New child here" in the panel
+  (parent prefilled); `?new=<type>&parent=<id>` in the URL (`useSelectedItem`).
+- Saves send the `updated_at` read (ADR-0024); 409 → shared `components/conflict-dialog.tsx` (moved from `profile-editor/`);
+  a newer version replaces a clean form with a notice, a changed one keeps its base. Cycle errors show at the parent field.
+  Unsaved-changes guard also covers query-string changes (`useUnsavedChangesGuard(dirty, { search: true })`).
+- D1: plain field labels `resources.properties.*` (de + en) in form and read view (`usePropertyLabel`); names and IRIs under
+  "Technical details". `LangInputs` takes `languages` (default de/en); language names via `languageName` (`lib/lang.ts`).
+- Read-only: viewers/contributors, frozen projects, foreign elements of reused projects get no edit/new buttons. Writes invalidate
+  trees, table pages and entries of the project.
+
 ### WP-111: Resource writes carry their base version (2026-11-13)
 - `PUT …/resources/item` and `POST …/resources/item/deprecate` require `updated_at` (the value the client read, ADR-0024 D2);
   `ResourceService.update`/`deprecate` lock the row and refuse a newer one with 409 `resource.stale` + `current` (`ResourceOut`)

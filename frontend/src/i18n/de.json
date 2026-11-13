@@ -488,7 +488,71 @@
     "kind": "Art",
     "domain": "Domäne",
     "rangeColumn": "Wertebereich",
-    "detail": "Details des gewählten Eintrags"
+    "detail": "Details des gewählten Eintrags",
+    "edit": "Bearbeiten",
+    "newChild": "Neuer Eintrag darunter",
+    "new": {
+      "term": "Neuer Begriff",
+      "class": "Neue Klasse",
+      "property": "Neue Eigenschaft"
+    },
+    "form": {
+      "title": "Eintrag bearbeiten",
+      "save": "Speichern",
+      "unsaved": "Ungespeicherte Änderungen",
+      "unsavedDescription": "Ihre Änderungen an diesem Eintrag sind nicht gespeichert.",
+      "refreshed": "Jemand anderes hat diesen Eintrag gespeichert. Sie sehen jetzt die neueste Fassung.",
+      "conflictTitle": "Jemand anderes hat diesen Eintrag geändert",
+      "conflictDescription": "Ihre Änderungen wurden nicht gespeichert. Neu laden zeigt die aktuelle Fassung (Ihre Änderungen gehen verloren), oder bearbeiten Sie weiter und kopieren Sie, was Sie brauchen.",
+      "add": "Hinzufügen: {{label}}",
+      "remove": "Entfernen: {{label}} {{n}}",
+      "search": "In diesem Projekt suchen…",
+      "searchFor": "In diesem Projekt suchen nach: {{label}}",
+      "noMatches": "Keine passenden Einträge.",
+      "webAddressFor": "Webadresse für: {{label}}",
+      "useAddress": "Diese Adresse verwenden",
+      "agentName": "Name",
+      "agentOrcid": "ORCID iD (optional)"
+    },
+    "properties": {
+      "prefLabel": "Begriff",
+      "altLabel": "Weitere Bezeichnungen",
+      "hiddenLabel": "Versteckte Suchwörter",
+      "notation": "Code",
+      "definition": "Definition",
+      "scopeNote": "Verwendungshinweis",
+      "note": "Anmerkung",
+      "example": "Beispiel",
+      "historyNote": "Geschichte",
+      "editorialNote": "Redaktionelle Anmerkung",
+      "changeNote": "Änderungsnotiz",
+      "broader": "Oberbegriff",
+      "narrower": "Unterbegriffe",
+      "related": "Verwandte Begriffe",
+      "exactMatch": "Gleicher Begriff anderswo",
+      "closeMatch": "Ähnlicher Begriff anderswo",
+      "broadMatch": "Oberbegriff anderswo",
+      "narrowMatch": "Unterbegriff anderswo",
+      "relatedMatch": "Verwandter Begriff anderswo",
+      "creator": "Erstellt von",
+      "contributor": "Mitwirkende",
+      "publisher": "Herausgeber",
+      "source": "Quelle",
+      "seeAlso": "Siehe auch",
+      "inScheme": "Vokabular",
+      "topConceptOf": "Oberster Begriff von",
+      "hasTopConcept": "Oberste Begriffe",
+      "label": "Name",
+      "comment": "Kommentar",
+      "subClassOf": "Unterklasse von",
+      "subPropertyOf": "Untereigenschaft von",
+      "domain": "Gilt für",
+      "range": "Wert",
+      "title": "Titel",
+      "description": "Beschreibung",
+      "license": "Lizenz",
+      "subject": "Schlagwörter"
+    }
   },
   "picker": {
     "choose": "Begriff wählen…",
@@ -684,6 +748,10 @@
     "stay": "Bleiben",
     "leave": "Verlassen"
   },
+  "conflict": {
+    "reload": "Neu laden",
+    "keepEditing": "Weiter bearbeiten"
+  },
   "designer": {
     "save": "Speichern",
     "saved": "Gespeichert.",
@@ -713,10 +781,6 @@
     "settingsHint": "Änderungen gelten, sobald Sie das Formular speichern.",
     "label": "Bezeichnung",
     "help": "Hilfetext",
-    "lang": {
-      "de": "Deutsch",
-      "en": "Englisch"
-    },
     "obligation": "Wie wichtig ist dieses Feld?",
     "levelHelp": {
       "mandatory": "Muss ausgefüllt werden.",
@@ -770,8 +834,6 @@
     "done": "Fertig",
     "conflictTitle": "Jemand anderes hat dieses Profil geändert",
     "conflictDescription": "Ihre Änderungen wurden nicht gespeichert. Neu laden zeigt die aktuelle Fassung (Ihre Änderungen gehen verloren), oder bearbeiten Sie weiter und übernehmen Sie, was Sie brauchen.",
-    "reload": "Neu laden",
-    "keepEditing": "Weiter bearbeiten",
     "invalid": "Einige Einstellungen sind ungültig. Bitte die markierten Felder prüfen.",
     "notPublished": "noch nicht veröffentlicht",
     "notPublishedHint": "Noch nicht veröffentlicht: Formulare finden Begriffe dieses Vokabulars erst, wenn eine Version davon veröffentlicht ist.",

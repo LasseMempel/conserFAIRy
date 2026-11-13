@@ -1,5 +1,5 @@
 import i18n from "@/i18n"
-import { pickLang, type LangMap } from "@/lib/lang"
+import { languageName, pickLang, type LangMap } from "@/lib/lang"
 
 /**
  * Error bodies of the app API as the generated client throws them: `{detail, errors?, field?, code?, params?, items?}` from service
@@ -30,14 +30,6 @@ function paramText(value: unknown, lang: string): unknown {
   if (Array.isArray(value)) return value.map((item) => paramText(item, lang)).join(", ")
   if (isRecord(value)) return pickLang(value as LangMap, lang)?.text ?? ""
   return value
-}
-
-function languageName(tag: string, lang: string): string {
-  try {
-    return new Intl.DisplayNames([lang], { type: "language" }).of(tag) ?? tag
-  } catch {
-    return tag
-  }
 }
 
 /** `errors.<code>` with its params in the UI language, or null when the code is missing or unknown here. */

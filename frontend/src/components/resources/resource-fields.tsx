@@ -1,5 +1,7 @@
 import type { PropertyOut } from "@/api/app/types.gen"
 import { PropertyValue, type RefHandler } from "@/components/resources/property-value"
+import { TechnicalDetails } from "@/components/technical-details"
+import { usePropertyLabel } from "@/hooks/use-property-label"
 
 type Entry = { key: string; value: unknown; property?: PropertyOut }
 type Group = { name: string; entries: Entry[] }
@@ -19,23 +21,28 @@ function groupFields(data: Record<string, unknown>, properties: PropertyOut[]): 
   return [...groups.values()]
 }
 
-/** All stored values of a resource, labelled by the property registry (ADR-0012). */
+/** All stored values of a resource, with the plain labels of the edit form; property names and IRIs in "Technical details" (D1). */
 export function ResourceFields({ data, properties, refs }: { data: Record<string, unknown>; properties: PropertyOut[]; refs: RefHandler }) {
+  const label = usePropertyLabel()
+  const groups = groupFields(data, properties)
+  const technical = groups.flatMap((group) => group.entries).filter((entry) => entry.property)
+    .map(({ key, property }) => ({ label: label(key), value: `${key} · ${property!.iri}`, mono: true }))
   return (
     <div className="grid gap-4">
-      {groupFields(data, properties).map((group) => (
+      {groups.map((group) => (
         <section key={group.name} className="grid gap-1">
           {group.name && <h3 className="text-xs font-medium uppercase text-muted-foreground">{group.name}</h3>}
           <dl className="grid grid-cols-[minmax(7rem,auto)_1fr] gap-x-3 gap-y-1 text-sm">
             {group.entries.map(({ key, value, property }) => (
               <div key={key} className="contents">
-                <dt className="font-medium" title={property?.iri}>{key}</dt>
+                <dt className="font-medium">{property ? label(key) : key}</dt>
                 <dd className="min-w-0"><PropertyValue value={value} refs={refs} /></dd>
               </div>
             ))}
           </dl>
         </section>
       ))}
+      <TechnicalDetails rows={technical} />
     </div>
   )
 }

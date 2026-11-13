@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { listSourcesOptions } from "@/api/app/@tanstack/react-query.gen"
 import type { ProfileOut, ProjectDetailOut } from "@/api/app/types.gen"
 import { ProblemAlert } from "@/components/problem-alert"
-import { ConflictDialog } from "@/components/profile-editor/conflict-dialog"
+import { ConflictDialog } from "@/components/conflict-dialog"
 import { DesignerContext, type DesignerState } from "@/components/profile-editor/designer-context"
 import { FieldCards } from "@/components/profile-editor/field-card"
 import { FieldSettings } from "@/components/profile-editor/field-settings"
@@ -111,7 +111,7 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
         </div>
         <FieldSettings />
         {conflict && (
-          <ConflictDialog onKeepEditing={() => save.reset()}
+          <ConflictDialog title={t("designer.conflictTitle")} description={t("designer.conflictDescription")} onKeepEditing={() => save.reset()}
             onReload={() => { replace(conflict); setCopy(copyOf(conflict)); setDirty(false); setSelected(null); save.reset() }} />
         )}
         <UnsavedChangesDialog blocker={guard.blocker} />

@@ -1,19 +1,21 @@
+import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { ProjectOut, ResourceOut } from "@/api/app/types.gen"
 import { ProblemAlert } from "@/components/problem-alert"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Spinner } from "@/components/ui/spinner"
+import { ResourceForm } from "@/components/resources/edit/resource-form"
 import { PropertyValue, type RefHandler } from "@/components/resources/property-value"
 import { ResourceFields } from "@/components/resources/resource-fields"
 import { CopyButton } from "@/components/values/copy-button"
 import { LangText } from "@/components/values/lang-text"
-import { useRegistry, useResource } from "@/hooks/use-resources"
+import { HIERARCHY, useRegistry, useResource } from "@/hooks/use-resources"
+import type { NewItem } from "@/hooks/use-selected-item"
 import { toProblem } from "@/lib/api-errors"
-import { isForeign, notationOf } from "@/lib/resources"
+import { isForeign, kindOf, mayEditResource, notationOf } from "@/lib/resources"
 import { ancestorsOf, labelOf, type Tree } from "@/lib/tree"
-
-type Props = { project: ProjectOut; tree?: Tree; localId: string | null; onSelect: (localId: string | null) => void }
 
 function RefList({ ids, refs }: { ids: string[]; refs: RefHandler }) {
   return (
@@ -64,23 +66,73 @@ function Body({ project, tree, resource, refs }: { project: ProjectOut; tree?: T
   )
 }
 
-/** Side panel: the resource's values, path and children first (derived from the tree, never stored); code, web address and type as a secondary line (ADR-0023). */
-export function ResourceDetail({ project, tree, localId, onSelect }: Props) {
+type Props = {
+  project: ProjectOut; tree?: Tree; localId: string | null; onSelect: (localId: string | null) => void
+  /** A new entry being written (from the URL, `useSelectedItem`); `onCreate` starts one ("New child here"). */
+  creating?: NewItem | null; onCreate?: (item: NewItem) => void
+  /** The kinds a new top-level entry may have (object or datatype property). */
+  types?: string[]
+}
+
+function Existing({ project, tree, localId, onSelect, onCreate, refs }: Props & { localId: string; refs: RefHandler }) {
   const { t } = useTranslation()
   const resource = useResource(project.slug, localId)
-  const refs: RefHandler = { label: (id) => (tree?.nodes.has(id) ? labelOf(tree, id) : null), open: onSelect }
+  const [editing, setEditing] = useState(false)
   const loaded = resource.data
   const title = (loaded?.data.prefLabel ?? loaded?.data.label) as Record<string, string> | undefined
+  const mayEdit = loaded && mayEditResource(project, localId)
   return (
-    <Sheet open={Boolean(localId)} onOpenChange={(open) => !open && onSelect(null)}>
+    <>
+      <SheetHeader>
+        <SheetTitle>{title ? <LangText value={title} /> : localId}</SheetTitle>
+        <SheetDescription className="sr-only">{t("resources.detail")}</SheetDescription>
+        {mayEdit && !editing && (
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" onClick={() => setEditing(true)}>{t("resources.edit")}</Button>
+            {onCreate && HIERARCHY[loaded.type] && (
+              <Button size="sm" variant="outline" onClick={() => onCreate({ type: loaded.type, parent: localId })}>{t("resources.newChild")}</Button>
+            )}
+          </div>
+        )}
+      </SheetHeader>
+      {resource.isLoading && <Spinner aria-label={t("common.loading")} className="mx-4" />}
+      {resource.error && <div className="px-4"><ProblemAlert problem={toProblem(resource.error)} /></div>}
+      {loaded && editing && (
+        <div className="px-4">
+          <ResourceForm slug={project.slug} target={{ resource: loaded }} context={{ languages: project.languages, tree, refs, self: localId }}
+            onDone={(id) => { setEditing(false); if (id !== localId) onSelect(id) }} />
+        </div>
+      )}
+      {loaded && !editing && <Body project={project} tree={tree} resource={loaded} refs={refs} />}
+    </>
+  )
+}
+
+/**
+ * Side panel: the resource's values, path and children first (derived from the tree, never stored); code, web address and type as a
+ * secondary line (ADR-0023). Editors switch it to the edit form, or write a new entry in it.
+ */
+export function ResourceDetail(props: Props) {
+  const { t } = useTranslation()
+  const { project, tree, localId, onSelect, creating = null, types } = props
+  const refs: RefHandler = { label: (id) => (tree?.nodes.has(id) ? labelOf(tree, id) : null), open: onSelect }
+  const writing = creating && mayEditResource(project, null) ? creating : null
+  return (
+    <Sheet open={Boolean(localId || writing)} onOpenChange={(open) => !open && onSelect(null)}>
       <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
-        <SheetHeader>
-          <SheetTitle>{title ? <LangText value={title} /> : (localId ?? "")}</SheetTitle>
-          <SheetDescription className="sr-only">{t("resources.detail")}</SheetDescription>
-        </SheetHeader>
-        {resource.isLoading && <Spinner aria-label={t("common.loading")} className="mx-4" />}
-        {resource.error && <div className="px-4"><ProblemAlert problem={toProblem(resource.error)} /></div>}
-        {loaded && <Body project={project} tree={tree} resource={loaded} refs={refs} />}
+        {writing && (
+          <>
+            <SheetHeader>
+              <SheetTitle>{t(`resources.new.${kindOf(writing.type)}`)}</SheetTitle>
+              <SheetDescription className="sr-only">{t("resources.detail")}</SheetDescription>
+            </SheetHeader>
+            <div className="px-4">
+              <ResourceForm slug={project.slug} target={writing} types={writing.parent ? undefined : types}
+                context={{ languages: project.languages, tree, refs, self: null }} onDone={onSelect} />
+            </div>
+          </>
+        )}
+        {!writing && localId && <Existing key={localId} {...props} localId={localId} refs={refs} />}
       </SheetContent>
     </Sheet>
   )

@@ -61,7 +61,7 @@ views (technical terms, each with a one-line explanation where first shown). "Pa
 | Model term | Tier 2 (en / de) | Tier 3 (en / de) + one-line explanation |
 |---|---|---|
 | concept | term / Begriff | = |
-| prefLabel / altLabel | preferred term / Vorzugsbenennung · synonym / Synonym | `skos:prefLabel` / `skos:altLabel` in the panel |
+| prefLabel / altLabel | term / Begriff · other names / Weitere Bezeichnungen (WP-114 D1; all field labels: `resources.properties.*`) | `skos:prefLabel` / `skos:altLabel` in "Technical details" |
 | broader / narrower | broader term / Oberbegriff · narrower terms / Unterbegriffe | = |
 | definition / scopeNote | definition / Definition · usage note / Verwendungshinweis | = |
 | notation | code / Code (secondary) | notation / Notation |
