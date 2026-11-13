@@ -117,15 +117,27 @@ RequestHeader set X-Forwarded-Proto "https"
 <Location /conserfairy>
     ProxyPass        http://127.0.0.1:8080/conserfairy
     ProxyPassReverse http://127.0.0.1:8080/conserfairy
-    LimitRequestBody 52428800
+    LimitRequestBody 12582912
 </Location>
 # Django admin (password login) only from the internal VPN (Q3). Replace the range with the VPN's.
 <Location /conserfairy/admin/>
     Require ip 10.0.0.0/8
 </Location>
 ```
-`ProxyPreserveHost` keeps `tools.leiza.de` as the host (it must be in `ALLOWED_HOSTS`); the 50 MB body limit matches the app's
-upload limit. Everything else (CSP, cookies, HSTS) is set by the app.
+`ProxyPreserveHost` keeps `tools.leiza.de` as the host (it must be in `ALLOWED_HOSTS`); the 12 MB body limit equals nginx's and lies
+above the app's upload limit (10 MB), so a larger file gets the app's translated message. Keep `mod_proxy`'s default
+`X-Forwarded-For` (do not strip or overwrite it): the throttles count anonymous visitors by the address Apache adds there.
+Everything else (CSP, cookies, HSTS) is set by the app.
+
+**Server limits** (WP-080; `.env` keys, defaults in brackets):
+- `NINJA_NUM_PROXIES` [0]: proxies in front of Django whose `X-Forwarded-For` entries are trusted; **2** here (Apache → nginx).
+  With 0 every visitor counts as nginx's address.
+- `UPLOAD_MAX_BYTES` [10485760 = 10 MB]: largest import file; Gunicorn's `--timeout` is 60 s (backend image) for files of this size.
+  Raising it also needs nginx's `client_max_body_size` (12m, web image) and Apache's `LimitRequestBody`.
+- `CACHE_URL` [`dbcache://django_cache`]: the cache shared by the Gunicorn workers (throttles, the cached report and export); the
+  entrypoint creates the table on every start.
+- Fixed in code: imports 30 per hour per user (dry runs and newer editions included); anonymous exports and SHACL reports
+  30 per minute per address; the project-wide report and export are cached for 10 minutes per project state; list pages ≤ 500 items.
 
 **ORCID** production client at [orcid.org/developer-tools](https://orcid.org/developer-tools) with the redirect URI
 `https://tools.leiza.de/conserfairy/accounts/orcid/login/callback/` (exactly, incl. the trailing slash); its ID and secret go into

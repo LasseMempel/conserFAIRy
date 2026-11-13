@@ -5,6 +5,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-080: Server limits (2026-11-13)
+- Uploads: `UPLOAD_MAX_BYTES` default 10 MB (was 50), nginx `client_max_body_size` 12m, Apache `LimitRequestBody` 12 MB
+  (`docs/install.md`), Gunicorn `--timeout 60`. A larger file → 413 `import.too_large` with `max_mb`; the import and edition
+  dialogs refuse it before uploading with the same sentence (`frontend/src/lib/limits.ts`, kept equal by `core/tests_limits.py`).
+- Throttles (`core/api/throttles.py`): imports 30/hour per user (dry runs and editions included); exports and SHACL reports
+  30/min per address for anonymous visitors (one bucket for all five endpoints; signed-in users not throttled). 429 in the
+  service-error shape: `throttle.too_many` with `minutes`, `Retry-After` header; texts de + en.
+- Client identity: `NINJA_NUM_PROXIES` from env (default 0, production 2 in `.env.production.example`), never unset.
+- Cache: `CACHES` from `CACHE_URL` (default database cache `django_cache`); `createcachetable` in the entrypoint, `dev.sh`,
+  `setup.sh`, `make e2e` and the test setup (`backend/conftest.py`).
+- Project-wide SHACL report and record export cached 10 min (`RecordExportService.cached`), key = project, slug, revision,
+  pinned release, `updated_at` (header metadata such as the license), project URI, format; built only after the permission check.
+- `NINJA_PAGINATION_MAX_LIMIT = 500`: a larger `limit` is refused with 422 (ninja's validation, `maximum: 500` in OpenAPI);
+  the ontology property table asks for 500 instead of 1000.
+
 ### WP-078: Error codes, part 1 — imports and resource validation (2026-11-13)
 - ADR-0027: service errors carry a dotted `code` and JSON-safe `params`; the body only grows (`code`, `params`,
   `items: [{code, params, text}]`), `detail`/`errors`/`field` stay. `ErrorItem`, `ServiceError(code=, params=)`, `CodedValueError`

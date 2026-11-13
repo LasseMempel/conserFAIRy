@@ -1,6 +1,6 @@
 # WP-080: Server limits
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-025, WP-078   ·   Size: M (one commit series)
 

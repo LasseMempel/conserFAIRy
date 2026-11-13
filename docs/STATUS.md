@@ -39,10 +39,12 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
   `BindingChecker`; other projects see only concepts in the latest release (ADR-0025 B4); `by_scheme` prefers published copies; a
   profile save stores `source` on ambiguous bindings. Remote adapters not built yet.
 - Site admins: `manage.py make_site_admin <orcid> [--revoke]` (WP-107; never the last superuser).
-- Seeds and demo: `manage.py seed_*` (`core/management/seed.py`), `make demo`, `docs/demo.md`.
+- Seeds and demo: `manage.py seed_*`, `make demo`, `docs/demo.md`.
 - Settings: `URL_PREFIX` → `FORCE_SCRIPT_NAME`, `STATIC_URL`, cookie paths; cookies `conserfairy_*` (WP-105); placeholder
   `SECRET_KEY` refused whenever `DEBUG` is off; allauth spec route only in `DEBUG` (WP-081).
-- Raw SQL only in `GraphService` and pg_trgm helpers. Unused dependency: `pyoxigraph` (WP-084).
+- Limits (WP-080, `core/api/throttles.py`): uploads 10 MB; imports 30/h per user; anonymous exports 30/min;
+  project-wide report and export cached after the permission check; database cache; `NINJA_NUM_PROXIES`; pages ≤ 500.
+- Unused: `pyoxigraph` (WP-084).
 
 ## Frontend (`frontend/`)
 - React 19, Vite 8, TS 6, shadcn/ui, Tailwind v4, React Router 7 (`main.tsx`, routes in `App.tsx`), TanStack Query 5.
@@ -61,19 +63,18 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
   `resources/` + `vocabulary/` + `ontology/` (read-only browsers), `members/`, `profile-editor/` (form designer, `lib/profile-draft.ts`),
   `record-form/` (own renderer, ADR-0003; ajv), `records/` (list, editor, three-way merge `lib/record-merge.ts`, SHACL report),
   `vocabulary-picker/` (search, tree, manual URI, free text), `values/` (shared value display).
-- Tests: vitest + RTL (`src/test/`, `frontend/README.md`); e2e Playwright (`frontend/e2e/`, `make e2e`, own database), own CI job.
+- Tests: vitest + RTL (`src/test/`); e2e Playwright (`frontend/e2e/`, `make e2e`, own database and CI job).
 
 ## Repo
 - Hardening (WP-081): entrypoint runs `check --deploy` (ERROR stops production); CSP in `frontend/nginx.conf.template`
-  (`'unsafe-eval'` until WP-109); `/admin/` limited to the LEIZA VPN at the Apache (Q3).
-- Docker: `docker-compose.yml` (db, Gunicorn backend, nginx :8080; seeds at `/fixtures`), `docker-compose.dev.yml`; make targets
-  in the `Makefile`.
-- CI: `ci.yml` (`make test`, PostgreSQL service; skipped for docs-only changes), `roadmap.yml` (`make next` check), `release.yml`
+  (`'unsafe-eval'` until WP-109); `/admin/` only from the LEIZA VPN (Q3).
+- Docker: `docker-compose.yml` (db, Gunicorn backend, nginx :8080; seeds at `/fixtures`), `docker-compose.dev.yml`.
+- CI: `ci.yml` (`make test`; skipped for docs-only changes), `roadmap.yml` (`make next` check), `release.yml`
   (WP-106: tag `v*.*.*` → `ci.yml` → images `ghcr.io/lassemempel/conserfairy-{backend,web}`).
 - Production (WP-106): `docker-compose.prod.yml`, `.env.production.example`, `docs/install.md § Production`.
 - Fixtures: `fixtures/seeds/` (never edit; `docs/import-formats.md`), `fixtures/examples/`, `fixtures/csv/`.
-- Namespaces: platform `https://www.w3id.org/conserfairy/{slug}/` (ADR-0002); foreign seeds keep theirs and are never re-minted.
+- Namespaces: platform `https://www.w3id.org/conserfairy/{slug}/` (ADR-0002); foreign seeds keep theirs.
 - Docs: open rows in `docs/roadmap.md` (batch queue at the top), finished packages/rows/questions in `docs/archive/`, ideas in
-  `docs/backlog.md` (neither read by default). `make next` checks queue, questions and this file's length.
+  `docs/backlog.md`. `make next` checks queue, questions, this file's length.
 - Audit 2026-11 (`docs/audit/2026-11/`): each finding is a roadmap row or an open question; read only cited sections.
   `core/tests_audit.py`, `src/test/audit.test.tsx`: one strict xfail / `it.fails` per open finding; a fix removes the marker.
