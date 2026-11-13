@@ -5,7 +5,7 @@ A package is delegable when its file has `Status: ready` and every dependency is
 (reviews are done in batches, see docs/review-checklist.md). Roadmap rows without a file are outlines.
 Finished package files live in docs/archive/work-packages/ (moved there in the Approve step of the next batch).
 Exits 1 if the roadmap and the package files disagree (unknown ids, different dependencies, cycles, bad status), if the batch
-queue (roadmap § Order of the next batches) names a finished or unknown package, if an open question waits only for finished
+queue (roadmap § Order of the next batches) names an unknown package or keeps a line whose packages are all done, if an open question waits only for finished
 packages, or if docs/STATUS.md is longer than a page.
 """
 import re
@@ -44,7 +44,7 @@ class Roadmap:
 
     @staticmethod
     def _ids(text: str) -> list[str]:
-        return sorted(f"WP-{n}" for n in re.findall(r"\b(\d{3})\b", text))
+        return sorted({f"WP-{n}" for n in re.findall(r"\b(\d{3})\b", text)})
 
     def _parse(self, path: Path) -> tuple[str, list[str]]:
         text = path.read_text("utf-8")
@@ -70,13 +70,13 @@ class Roadmap:
         self._check_status_length()
 
     def _check_queue(self) -> None:
-        """The batch queue lists only packages still to be built; finished ones are taken out when a batch is done."""
+        """The batch queue names known packages; a line whose packages are all done is a finished batch and must go (its line is
+        removed at batch end, docs/review-checklist.md § Result). Done packages on a line still in progress are normal."""
         for line in self.queue:
-            for wid in self._ids(line.split(":", 1)[-1]):
-                if wid not in self.rows:
-                    self.errors.append(f"batch queue names unknown {wid}")
-                elif self.packages.get(wid, ("outline",))[0] == "done":
-                    self.errors.append(f"batch queue still names {wid}, which is done")
+            wids = self._ids(line.split(":", 1)[-1])
+            self.errors += [f"batch queue names unknown {wid}" for wid in wids if wid not in self.rows]
+            if wids and all(self.packages.get(wid, ("outline",))[0] == "done" for wid in wids):
+                self.errors.append(f"batch queue line '{line[:40]}…' is finished (all packages done): remove it")
 
     def _check_questions(self) -> None:
         """An open question whose packages are all done is either decided or needs a new target (AGENTS.md § Batch cycle)."""

@@ -39,4 +39,5 @@ Verdict `pass` → set `Status: done`. Verdict `changes`:
   old code, notes the fix under the finding, and sets `pass`. No separate re-review.
 - **Larger findings** (design change, new behaviour, many files): keep `Status: review`; the implementer fixes and the review is repeated on the
   fix diff only.
-When every package of the batch passed: `git tag -f reviewed HEAD` (the next batch starts there).
+When every package of the batch passed: remove the batch's line from `docs/roadmap.md` § Order of the next batches, commit, then
+`git tag -f reviewed HEAD` (the next batch starts there).

@@ -24,7 +24,7 @@ Work runs in batches the human starts. One batch = a handful of packages that fi
    before asking for approval. Tier `+review` is not a judgment call: see § Security-sensitive areas.
 2. **Approve:** write the human's answers into the packages, `docs/open-questions.md` (and ADRs if a decision is architectural); move
    decided rows to `docs/archive/decided-questions.md`; move the previous batch's `done` package files to `docs/archive/work-packages/`,
-   their roadmap rows to `docs/archive/roadmap-<period>.md`, and its line out of the batch queue (`make next` checks). Set
+   their roadmap rows to `docs/archive/roadmap-<period>.md` (its queue line already went at batch end). Set
    `Status: ready` only when the human told you to or agreed when you asked explicitly. Never set `ready` on your own judgment.
 3. **Implement:** run `make next`; work only on packages under "Delegable now" (`Status: ready`, all dependencies `review` or `done`), one
    after another in dependency order, one commit series each. Never start a roadmap row without a file or with `Status: draft`.
@@ -39,7 +39,9 @@ Work runs in batches the human starts. One batch = a handful of packages that fi
    hook does not run the suite again (docs-only commits after it are fine).
 4. **Review:** the `review`-tier packages of the batch are reviewed together (`docs/review-checklist.md`) in a fresh session.
    A finding the reviewer leaves open becomes a row in `docs/open-questions.md` or the roadmap backlog; a note that lives only in the
-   package file is lost. Before a deployment, and after every third batch, the human starts a seam audit (pattern: `docs/audit/`).
+   package file is lost. When every package of the batch is `done` (after the review, or after the batch-end `make test` if no
+   package has `review` in its tier), the batch's line leaves the queue in `docs/roadmap.md` (`make next` fails until it does).
+   Before a deployment, and after every third batch, the human starts a seam audit (pattern: `docs/audit/`).
 If nothing is delegable, **stop** and say which packages need to be written or approved (that is step 1).
 
 ## Commands
