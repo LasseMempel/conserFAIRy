@@ -16,7 +16,7 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 ## Order of the next batches (human, 2026-11-12)
 The only place the order is written. Every Prepare starts here with the first line; when a batch is done, its line goes
 (`make next` fails while the queue names a finished package). Editing comes before audit C/D and organisations.
-1. **B′ (before go-live):** 077, 080, 078; 108 once the data protection officer has approved.
+1. **B′ (before go-live):** 077, 080, 078, 113; 108 once the data protection officer has approved.
 2. **Editing 1:** 111, 040, 094, 112.
 3. **Editing 2:** 033, 054, 053, 032 (032 needs Q38).
 4. Then 076, the rest of audit B–D, organisations (101, 102), 110, Phase 3.
@@ -40,7 +40,8 @@ reproducing test is fixed when its `AUDIT-n` marker (`core/tests_audit.py`, `src
 |---|---|---|---|
 | 076 | RDF writer and SHACL report agree with the validator: literals typed by lexical form (decimal, integer, gYear, langString), values typed with their step class, empty values skipped, mandatory field with inner steps needs its own value, inverse step with a literal refused, numeric options normalised, severity of value problems in optional fields; one module of pure value helpers for validator and writer (audit 01 § AUDIT-1, 2, 3, 4, 12, 13, 16, 25; 05 #1, #5; Q56, amends ADR-0010) | strong+review | 025 |
 | 077 | Importer hardening: readable 422 for deeply nested JSON-LD and recursive `sh:in` lists, root class must be an IRI, bidirectional and zero-width characters in labels (audit 01 § AUDIT-9, 10, 11; 02 § S-12) | strong+review | 014, 016 |
-| 078 | Error codes: services return code + parameters, the UI translates (de + en), raw text only in "Technical details"; import dialogs: `accept` on file inputs, what kind of file and where it comes from, license "unknown" translated; version format hint in "Publish version" (needs ADR-0025, to draft with this package; audit 03 § W-3, W-4, W-13) | strong+review | 014, 016, 020 |
+| 078 | Error codes, part 1: services return code + parameters, the UI translates (de + en), raw text only in "Technical details" (ADR-0027, drafted with this package); imports and resource validation converted; import dialogs: `accept` on file inputs, what kind of file and where it comes from, license "unknown" translated (audit 03 § W-3, W-4) | strong+review | 014, 016, 020 |
+| 113 | Error codes, part 2: the remaining services; version format hint and next number in "Publish version" (audit 03 § W-13; split from 078) | cheap | 078 |
 | 079 | Project metadata: shapes ETag follows title and license; what owners may change on a frozen project (audit 01 § AUDIT-14, AUDIT-26; Q54) | strong+review | 016 |
 | 080 | Server limits: upload size and explicit Gunicorn timeout, import throttle per user, maximum for `limit`, project-wide SHACL report and exports cached per revision and throttled for anonymous (audit 02 § S-2, S-3, S-7; Q58) | strong+review | 025 |
 | 082 | Delete a wrongly imported frozen or continued project while nothing uses its releases (audit 01 § Q-A; Q53) | strong+review | 013 |
