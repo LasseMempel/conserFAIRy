@@ -16,14 +16,14 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 ## Order of the next batches (human, 2026-11-12)
 The only place the order is written. Every Prepare starts here with the first line; when every package of a batch is done, its line goes
 (at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Editing comes before audit C/D and organisations.
-1. **Editing 3:** 117, 032 (Q38 decided).
+1. **Editing 3:** 117, 032, 123 (Q38 decided; 032 split 2026-11-13).
 2. Then 076, the rest of audit B–D, organisations (101, 102), 110, Phase 3.
 
 ## Editing (human, 2026-11-12)
 Vocabularies, ontologies and forms become editable. Paths: vocabularies in the detail view, tree (hierarchy) and table;
 ontologies in the detail view and a graph view (drag and drop); forms in the form designer, incl. starting a new one.
 One edit form generated from the property registry (ADR-0012, ADR-0016) serves concepts, classes and properties.
-Batch Editing 1 (111, 114, 115, 116, 112) is done (archive: `docs/archive/roadmap-2026-11.md` § Editing); the next editing rows (033, 054, 118, 053, 119, 117, 032) stay in their phase sections.
+Batches Editing 1 (111, 114, 115, 116, 112) and Editing 2 (033, 054, 118, 053, 119) are done (archive: `docs/archive/roadmap-2026-11.md` § Editing); the next editing rows (117, 032, 123) stay in their phase sections.
 
 ## Audit 2026-11 follow-ups
 Every finding of `docs/audit/2026-11/` is one of these rows, an open question, or listed as "no action" in the audit README
@@ -59,8 +59,8 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 | 030 | Vocabulary CSV import into native projects, staging state, validation report (ADR-0007) | strong+review | 012, 013 |
 | 031 | Vocabulary validation report endpoint (duplicates, parents, cycles, orphans) | cheap | 011 |
 | 117 | Resource list sorts and filters server-side (`sort`, `lang`, `missing`, `status`, `under`; `q` on the type's label, Q89); API for 032 | strong+review | 021, 111 |
-| 032 | Concept table editing: cells use the 114 editor, column picker by registry group, sort, filters, second language column, view kept per project (ADR-0012; Q38) | strong | 114, 117 |
-| 033 | Tree editing for concepts and classes (hierarchy only): "move to…" dialog, drag & drop (undo: WP-049) | strong | 114 |
+| 032 | Concept table view: column picker by registry group, sort, filters, second language column, view kept per project (ADR-0012; Q38) | strong | 114, 117 |
+| 123 | Concept table: editing in the cell with the 114 inputs (text in the cell, parent by label, lists in a popover; 409 conflict dialog) | strong | 032 |
 | 121 | Class tree shows `subClassOf` parents outside the project (external superclasses as read-only nodes, droppable; label: resolved from readable/imported projects, else readable local name with an "outside" badge, else generic "external class"; address only in `TechnicalDetails`; no web fetch; human 2026-11-13); moves then act on all visible parents (Q94) | strong | 033 |
 | 034 | Sunburst view | cheap | 021 |
 | 036 | SKOS export (Turtle, JSON-LD) and CSV export | cheap | 011 |
@@ -79,12 +79,8 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 | 050 | `Annotation`: comment threads, API and UI (ADR-0013, ADR-0018) | strong+review | 010, 011 |
 | 051 | Change suggestions (patch, accept/reject closes thread) | strong+review | 050 |
 | 052 | Discussion view: project-wide threads, open/closed filter | cheap | 051 |
-| 053 | Build on another ontology in the app, API: `builds_on` at creation, imports and reused elements taken from a release (ADR-0025 B3); own subclasses/properties via the resource API | strong+review | 022, 114 |
-| 119 | Build on another ontology, UI: create option, find before create (built-on releases searched in new class/property and parent/domain/range), "Take from …" dialog, remove unused reused elements | strong | 053 |
 | 122 | Stop building on another ontology, UI: remove a whole built-on release (`DELETE …/imports/{project}`, WP-053) when no copies from it remain; the refusal lists the copies left | cheap | 119 |
 | 120 | CIDOC CRM and its extensions shipped as public frozen ontologies (seed command; files placed by the human, Q93) | cheap | 015 |
-| 054 | Ontology graph view, read-only (React Flow + dagre, new dependencies): neighbourhood of a class, relations as edges | strong | 114 |
-| 118 | Graph view: drag to connect (subclass, new relation), remove own edges; frozen and reused elements read-only | strong | 054 |
 
 ## Post-MVP · Phase 5 — External sources (to ~Oct 2027)
 | WP | Title | Tier | Depends |

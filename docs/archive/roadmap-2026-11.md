@@ -58,3 +58,13 @@ Finished rows of the MVP follow-ups, audit, production and URI sections (moved 2
 | 115 | Deprecate (with replacement) and delete while unreleased in the detail view | cheap | 114 |
 | 116 | Ontology property table shows every property: pages through the 500-item cap or loads on demand, total shown, never cut silently (Q86) | cheap | 080 |
 | 112 | Start a new form: choose the data model release and what is documented, title and license, then straight into the form designer (an empty profile project gets its `Profile` row) | strong+review | 022, 094 |
+
+## Editing (batch Editing 2, done 2026-11-13)
+
+| WP | Title | Tier | Depends |
+|---|---|---|---|
+| 033 | Tree editing for concepts and classes (hierarchy only): "move to…" dialog, drag & drop (undo: WP-049) | strong | 114 |
+| 053 | Build on another ontology in the app, API: `builds_on` at creation, imports and reused elements taken from a release (ADR-0025 B3); own subclasses/properties via the resource API | strong+review | 022, 114 |
+| 119 | Build on another ontology, UI: create option, find before create (built-on releases searched in new class/property and parent/domain/range), "Take from …" dialog, remove unused reused elements | strong | 053 |
+| 054 | Ontology graph view, read-only (React Flow + dagre, new dependencies): neighbourhood of a class, relations as edges | strong | 114 |
+| 118 | Graph view: drag to connect (subclass, new relation), remove own edges; frozen and reused elements read-only | strong | 054 |
