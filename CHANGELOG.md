@@ -5,6 +5,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-053: Build on another ontology in the app (API) (2026-11-13)
+- `OntologyReuseService`: an ontology with `origin=reused` builds on one release per imported project (`Project.imports`) and takes
+  chosen classes and properties of it as read-only copies (local id = full URI); a class brings its superclasses inside that release
+  (D3); references point to copies in the project (`{ref}`), else to the release's URIs (`{uri}`). Removing a copy is refused while
+  resources of the project point to it (`resource.referenced`, D4), removing an import while its copies remain (`reuse.import_in_use`).
+  All writes lock the project row first (ADR-0024 A4).
+- `POST /api/projects` accepts `builds_on: [{project, version}]` for ontologies (others: 422 `project.builds_on_kind`).
+- New endpoints (editor+): `POST/DELETE /api/projects/{slug}/imports[/{project}]`, `POST …/imports/{project}/elements` (≤ 200 URIs),
+  `DELETE …/imports/{project}/elements?uri=`. An unreadable imported project answers the same 404 as a missing one. Codes `reuse.*`
+  with de/en texts; regenerated API client.
+
 ### WP-118: Connect classes in the ontology graph (2026-11-13)
 - Graph view of an editable ontology: editors drag (or click) from an own class to any class, also one outside the project with a
   known web address, and choose "A is a kind of B" (adds B to `subClassOf`; a cycle is refused in the browser, the server's

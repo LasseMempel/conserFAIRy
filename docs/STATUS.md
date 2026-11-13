@@ -18,12 +18,13 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
 - Platform URIs (WP-096, ADR-0025 B1): `UriBuilder.platform_path`/`is_platform_uri`/`parse` (look-alikes normalised) guard input and
   imports: frozen/continued refuse kept platform URIs; reused ontology elements need a readable release of the defining project;
   refusals name no project. `LinkBuilder` resolves platform URIs to the defining project only (others: its latest release, Q82).
-- Same foreign URIs in several projects (WP-072): `UriOverlapService` warns (readable projects only, never stored).
+- Same foreign URIs in several projects (WP-072): `UriOverlapService` warns (never stored).
   `LinkBuilder.resolve_uri`: same project → connected readable projects → single public match. Deletes detach
   links from other projects (`target_uri` kept); only same-project referrers block.
 - Releases (`ReleaseService`): immutable snapshots; a release freezes slug and published resources; `frozen` projects refuse writes.
   Version IRIs (`UriBuilder.version_uri`): computed `…/<slug>/version/<v>` for platform projects, the file's `owl:versionIRI`
-  (`Release.version_iri`) for foreign ones. `Project.imports` names one release per imported project (by version IRI, else latest).
+  (`Release.version_iri`) for foreign ones. `Project.imports`: one release per imported project (file import: by version IRI, else latest; in the app:
+  `OntologyReuseService`, `…/imports`, `builds_on` on create; read-only copies by full URI, WP-053).
 - Imports (`services/importers/`): `RdfReader` (safe parsing, size limit, no network), `SkosMapper`, `OwlMapper`, `ShaclProfileMapper`;
   `ProjectImportService` subclasses with dry run; strict per Q27. `POST /api/projects/import/{vocabulary,ontology,profile}`.
   Newer editions of frozen projects (WP-098): `EditionImportService` + `EditionWriter` (diff by local id; removed → deprecated).
@@ -40,7 +41,7 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
 - Vocabulary sources (`services/sources/`): `VocabularySource` (an `internal` row per vocabulary project), `InternalAdapter`,
   `BindingChecker`; other projects see only concepts in the latest release (B4, Q81); `by_scheme` prefers published copies; a
   profile save stores `source` on ambiguous bindings. Remote adapters not built yet.
-- Site admins: `manage.py make_site_admin <orcid> [--revoke]` (never the last superuser). Seeds: `manage.py seed_*`, `make demo`.
+- Site admins: `manage.py make_site_admin <orcid> [--revoke]`. Seeds: `manage.py seed_*`, `make demo`.
 - Settings: `URL_PREFIX` → `FORCE_SCRIPT_NAME`, `STATIC_URL`, cookie paths; cookies `conserfairy_*` (WP-105); placeholder
   `SECRET_KEY` refused whenever `DEBUG` is off; allauth spec route only in `DEBUG` (WP-081).
 - Limits (WP-080, `core/api/throttles.py`): uploads 10 MB; imports 30/h per user; anonymous exports 30/min;
@@ -76,7 +77,6 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
 - Production (WP-106): `docker-compose.prod.yml`, `.env.production.example`, `docs/install.md § Production`.
 - Fixtures: `fixtures/seeds/` (never edit; `docs/import-formats.md`), `fixtures/examples/`, `fixtures/csv/`.
 - Namespaces: platform `https://www.w3id.org/conserfairy/{slug}/` (ADR-0002); foreign seeds keep theirs.
-- Docs: open rows in `docs/roadmap.md` (queue first), finished work in `docs/archive/`, ideas in `docs/backlog.md`.
-  `make next` checks queue, questions, length.
+- Docs: `docs/roadmap.md` (queue first), `docs/archive/`, `docs/backlog.md`; `make next` checks queue, questions, length.
 - Audit 2026-11 (`docs/audit/2026-11/`): each finding is a roadmap row or an open question; read only cited sections.
   `core/tests_audit.py`, `src/test/audit.test.tsx`: one strict xfail / `it.fails` per open finding; a fix removes the marker.

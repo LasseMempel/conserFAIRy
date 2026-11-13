@@ -1,6 +1,6 @@
 # WP-053: Build on another ontology in the app (API)
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-022, WP-114   ·   Size: M (one commit series)
 
