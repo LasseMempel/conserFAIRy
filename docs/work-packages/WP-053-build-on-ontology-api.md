@@ -1,6 +1,6 @@
 # WP-053: Build on another ontology in the app (API)
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-022, WP-114   ·   Size: M (one commit series)
 
@@ -73,3 +73,28 @@ Decided (human, 2026-11-13): all as recommended.
 
 ## Human steps
 None.
+
+## Review
+2026-11-13, Claude Opus 5.5 (batch review Editing 2; WP-053 is the batch's only `review`-tier package). Verdict: **pass** after one small fix.
+
+Seams looked at: `ResourceService._foreign`/`update`/`deprecate`/`delete`/`_local_id` (API creates mint notations, so a full-URI
+"copy" cannot be forged through `POST …/resources`; every edit path of a copy, incl. WP-033 moves, goes through `update` → 409),
+`ReleaseService.imported`/`resources_by_uri`/`uri_in`/`namespace`, `ProjectService.create` (a failed `builds_on` lookup rolls the
+project back), `ProjectPermissions.visible_projects`, `LinkBuilder.resolve_uri` (Q96).
+
+1. Existence leak: none found. `release()` answers the same `project.not_found` for missing and unreadable projects (also through
+   `builds_on`); `release.not_found` only for readable ones; `imported()` and `ProjectDetailOut.imports` filter by readability. Tested.
+2. Locks: every write of `OntologyReuseService` locks the project row before reading imports or copies (ADR-0024 A4); two adds of the
+   same element serialize (`TestLocks`). The generic resource DELETE of a copy does not take that lock; it does the same referrer check
+   as `remove_element`, so no new inconsistency.
+3. Permissions: allowed/denied for 7 actors × private/public on all four endpoints; viewer/contributor 403, non-member of a private
+   project 404 (`expected_write`).
+4. `backend/core/services/ontology_reuse.py:23`: `MAX_ELEMENTS` was never used (the limit lives in `ReusedElementsIn`). **Fixed**:
+   constant removed (dead code, no behaviour; no test possible).
+5. Q95 (removal stricter than D4: other copies block too): confirmed; left to the human, row Q95.
+6. Q96 (earlier copies keep `{uri}` links when the target is taken later): deferred to a follow-up, row Q96.
+7. Note: an import of a project that later became private cannot be removed through `…/imports` by an editor without read access;
+   row Q97.
+
+Docs: STATUS.md and CHANGELOG updated by the implementer; STATUS trimmed two unrelated parentheses to stay at one page (no facts that
+the code relies on). `make test` passed on the batch-end commit; rerun after the fix.
