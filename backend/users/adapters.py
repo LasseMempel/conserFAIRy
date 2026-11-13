@@ -25,6 +25,17 @@ def orcid_name(record: dict) -> str:
     return " ".join(part for part in (given, family) if part) or _value(record, "person", "name", "credit-name", "value")
 
 
+def kept_record(record: dict) -> dict:
+    """The part of the public ORCID record that is stored (Q6 P3): the iD block (`get_profile_url`) and the name."""
+    kept = {}
+    if isinstance(record.get("orcid-identifier"), dict):
+        kept["orcid-identifier"] = record["orcid-identifier"]
+    person = record.get("person")
+    if isinstance(person, dict) and "name" in person:
+        kept["person"] = {"name": person["name"]}
+    return kept
+
+
 class OrcidSocialAccountAdapter(DefaultSocialAccountAdapter):
     """The ORCID iD is taken only from the verified social login (its uid), never from request data."""
 
@@ -43,10 +54,21 @@ class OrcidSocialAccountAdapter(DefaultSocialAccountAdapter):
             changed.append("display_name")
         return changed
 
+    @staticmethod
+    def _trim(sociallogin) -> None:
+        """Drops the rest of the ORCID record; an account allauth already stored (existing user) is saved again."""
+        account = sociallogin.account
+        kept = kept_record(account.extra_data or {})
+        if kept != account.extra_data:
+            account.extra_data = kept
+            if account.pk:
+                account.save(update_fields=["extra_data"])
+
     def populate_user(self, request, sociallogin, data):
         """New user (signup)."""
         user = super().populate_user(request, sociallogin, data)
         self._sync(user, sociallogin)
+        self._trim(sociallogin)
         return user
 
     def pre_social_login(self, request, sociallogin):
@@ -57,6 +79,7 @@ class OrcidSocialAccountAdapter(DefaultSocialAccountAdapter):
             changed = self._sync(user, sociallogin)
             if changed:
                 user.save(update_fields=changed)
+            self._trim(sociallogin)
 
 
 def user_display(user) -> str:
