@@ -16,7 +16,7 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 ## Order of the next batches (human, 2026-11-12)
 The only place the order is written. Every Prepare starts here with the first line; when a batch is done, its line goes
 (`make next` fails while the queue names a finished package). Editing comes before audit C/D and organisations.
-1. **B′ (before go-live):** 077, 078, 080, 113, 108 (108 with a draft note until the data protection officer approves).
+1. **B′ (before go-live):** 077, 078, 080, 108 (108 with a draft note until the data protection officer approves).
 2. **Editing 1:** 111, 040, 094, 112.
 3. **Editing 2:** 033, 054, 053, 032 (032 needs Q38).
 4. Then 076, the rest of audit B–D, organisations (101, 102), 110, Phase 3.
