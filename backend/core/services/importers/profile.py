@@ -6,7 +6,7 @@ from rdflib import Graph
 
 from core.models import Project, Release
 from core.permissions import ProjectPermissions
-from core.services.errors import Invalid
+from core.services.errors import ErrorItem, Invalid
 from core.services.identifiers import UriBuilder, same_iri
 from core.services.importers.base import ProjectImportService
 from core.services.importers.mapping import MAX_LISTED, MappedImport
@@ -40,10 +40,13 @@ class ProfileImportService(ProjectImportService):
         iri = result.extra["ontology"]
         project = next((p for p in ontologies if same_iri(uris.project_uri(p), iri)), None)
         if project is None:
-            raise Invalid("Import the ontology first.", [f"No ontology project with the IRI {iri} is available to you."])
+            raise Invalid("Import the ontology first.", [ErrorItem(f"No ontology project with the IRI {iri} is available to you.",
+                                                                   "import.ontology_not_available")], code="import.ontology_first")
         self.ontology_release = Release.objects.filter(project=project).order_by("created_at", "pk").last()
         if self.ontology_release is None:
-            raise Invalid("The ontology has no release yet.", [f"Create a release of {project.slug!r} first; profiles reference releases."])
+            raise Invalid("The ontology has no release yet.", [ErrorItem(
+                f"Create a release of {project.slug!r} first; profiles reference releases.", "import.ontology_publish_first",
+                {"title": project.title})], code="import.ontology_unreleased")
         known = ReleaseService.resources_by_uri(self.ontology_release)  # by URI, not local id (Q80)
         outside = sorted({step["property"] for f in result.extra["fields"] for step in f["path"]} - known.keys())
         sources = VocabularySourceService(user)

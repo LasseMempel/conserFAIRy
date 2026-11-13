@@ -1,6 +1,7 @@
 """References between resources (docs/domain-model.md § Resource data format)."""
 from pydantic import BaseModel, ConfigDict, model_serializer, model_validator
 
+from core.schemas.errors import CodedValueError
 from core.schemas.fields import HttpUri, LocalId
 
 
@@ -15,7 +16,7 @@ class Ref(BaseModel):
     @model_validator(mode="after")
     def exactly_one(self):
         if (self.ref is None) == (self.uri is None):
-            raise ValueError('a reference needs exactly one of "ref" or "uri"')
+            raise CodedValueError("text.reference", 'a reference needs exactly one of "ref" or "uri"')
         return self
 
     @model_serializer(mode="wrap")

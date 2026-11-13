@@ -6,12 +6,12 @@ from ninja.security import SessionAuth
 
 from core.api.projects import project_out
 from core.schemas.imports import EditionImportIn, EditionOut, ImportOut, OntologyImportIn, ProfileImportIn, VocabularyImportIn
-from core.services.errors import TooLarge
 from core.services.projects import ProjectService
 from core.services.importers.base import ProjectImportService
 from core.services.importers.edition import EditionImportService
 from core.services.importers.ontology import OntologyImportService
 from core.services.importers.profile import ProfileImportService
+from core.services.importers.rdf import RdfReader
 from core.services.importers.vocabulary import VocabularyImportService
 
 session = SessionAuth()
@@ -19,8 +19,7 @@ router = Router(tags=["imports"])
 
 
 def _limit(file: UploadedFile) -> None:
-    if file.size > settings.UPLOAD_MAX_BYTES:  # before reading the file into memory
-        raise TooLarge(f"The file is larger than {settings.UPLOAD_MAX_BYTES // (1024 * 1024)} MB.")
+    RdfReader.check_size(file.size, settings.UPLOAD_MAX_BYTES)  # before reading the file into memory
 
 
 def _run(service: ProjectImportService, payload, file: UploadedFile):

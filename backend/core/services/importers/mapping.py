@@ -9,17 +9,19 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 from pydantic import BaseModel, ValidationError
-from rdflib import RDF, BNode, Graph, Literal, Namespace, URIRef
-from rdflib.namespace import DCTERMS, OWL
+from rdflib import RDF, RDFS, BNode, Graph, Literal, Namespace, URIRef
+from rdflib.namespace import DCTERMS, OWL, SH, SKOS
 
 from core.schemas.registry import PropertyInfo, registry
 from core.schemas.releases import VERSION_PATTERN
-from core.services.errors import Invalid
+from core.services.errors import ErrorItem, Invalid
 from core.services.identifiers import is_valid_iri
+from core.services.profile_tree import local_name
 
 VANN = Namespace("http://purl.org/vocab/vann/")
 ORCID_URI = re.compile(r"https?://(?:sandbox\.)?orcid\.org/(\d{4}-\d{4}-\d{4}-\d{3}[\dX])")
 MAX_LISTED = 200
+LABELS = (SKOS.prefLabel, RDFS.label, SH.name, DCTERMS.title)  # the name of a subject in messages (ADR-0027 `label`)
 RIGHTS_WARNING = ("You are responsible for checking that the license allows use, modification and republication "
                   "of this {what} (ADR-0020).")
 
@@ -49,7 +51,7 @@ class RdfMapper:
 
     def __init__(self, graph: Graph):
         self.graph = graph
-        self.errors: list[str] = []
+        self.errors: list[ErrorItem] = []
         self.unknown: Counter[str] = Counter()
         self.dropped: list[dict] = []
         self.untagged = 0
@@ -59,6 +61,25 @@ class RdfMapper:
     def skip(self, subject, predicate, obj) -> bool:
         """True if the triple is handled elsewhere (e.g. an ignored OWL axiom); called for registry properties only."""
         return False
+
+    # --- errors ------------------------------------------------------------------
+    def name(self, subject) -> dict[str, str] | str:
+        """The labels of a subject as a language map (first per language), else the last segment of its IRI."""
+        for predicate in LABELS:
+            found: dict[str, str] = {}
+            for literal in sorted(self.graph.objects(subject, predicate), key=str):
+                if isinstance(literal, Literal):
+                    found.setdefault(literal.language.lower() if literal.language else "und", str(literal)[:200])
+            if found:
+                return found
+        return local_name(str(subject)) or str(subject)
+
+    def fail(self, code: str, text: str, subject=None, **params) -> None:
+        """Collect one problem of the file; `subject` becomes the `label` param."""
+        self.errors.append(ErrorItem(text, code, {**({"label": self.name(subject)} if subject is not None else {}), **params}))
+
+    def rejected(self) -> Invalid:
+        return Invalid("Import rejected.", self.errors[:MAX_LISTED], code="import.rejected")
 
     # --- values ------------------------------------------------------------------
     def values(self, subject, type_iri: str, handled: set) -> dict:
@@ -83,10 +104,11 @@ class RdfMapper:
             if prop.kind == "uri":  # Q27: the only tolerated problem
                 self.dropped.append({"subject": str(subject), "property": prop.name, "value": str(obj)[:200]})
             else:
-                self.errors.append(f"{subject} {prop.name}: {str(obj)[:60]!r} is a literal, an IRI is required")
+                self.fail("import.literal_not_iri", f"{subject} {prop.name}: {str(obj)[:60]!r} is a literal, an IRI is required",
+                          subject, property=prop.name)
             return None
         if isinstance(obj, BNode):
-            self.errors.append(f"{subject} {prop.name}: blank nodes are not supported")
+            self.fail("import.blank_node", f"{subject} {prop.name}: blank nodes are not supported", subject, property=prop.name)
             return None
         if prop.kind == "uri":
             return str(obj)
@@ -96,7 +118,8 @@ class RdfMapper:
             match = ORCID_URI.fullmatch(str(obj)) if isinstance(obj, URIRef) else None
             return {"orcid": match.group(1), "name": match.group(1)} if match else {"name": str(obj)}
         if not isinstance(obj, Literal):
-            self.errors.append(f"{subject} {prop.name}: <{obj}> is an IRI, a literal is required")
+            self.fail("import.iri_not_literal", f"{subject} {prop.name}: <{obj}> is an IRI, a literal is required", subject,
+                      property=prop.name)
             return None
         return str(obj)
 
@@ -113,11 +136,19 @@ class RdfMapper:
             if prop.multi:
                 target.setdefault(lang, []).append(value)
             elif target.setdefault(lang, value) != value:
-                self.errors.append(f"{subject} {prop.name}: more than one value in language {lang!r}")
+                self.language_twice(subject, prop.name, lang)
         elif prop.multi:
             data.setdefault(prop.name, []).append(value)
         elif data.setdefault(prop.name, value) != value:
-            self.errors.append(f"{subject} {prop.name}: more than one value (MVP: single value)")
+            self.fail("import.value_twice", f"{subject} {prop.name}: more than one value (MVP: single value)", subject,
+                      property=prop.name)
+
+    def language_twice(self, subject, name: str, lang: str) -> None:
+        text = f"{subject} {name}: more than one value in language {lang!r}"
+        if name == "prefLabel":
+            self.fail("skos.pref_label_twice", text, subject, lang=lang)
+        else:
+            self.fail("import.language_twice", text, subject, property=name, lang=lang)
 
     def header(self, subject: URIRef, type_iri: str, model: type[BaseModel], handled: set) -> dict:
         """Project-level data (concept scheme, ontology header) validated by its model."""
@@ -125,19 +156,20 @@ class RdfMapper:
         try:
             return model.model_validate(data).model_dump(mode="json", exclude_none=True)
         except ValidationError as exc:
-            self.errors += [f"{subject} {'.'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors()]
+            self.errors += [item.about(str(subject), self.name(subject), sep=" ") for item in ErrorItem.from_validation(exc)]
             return {}
 
     # --- shared reads ------------------------------------------------------------------
-    def single_subject(self, type_iri: URIRef, name: str) -> URIRef:
-        """The one subject of a type the file must contain (concept scheme, ontology)."""
+    def single_subject(self, type_iri: URIRef, name: str, missing_code: str, several_code: str) -> URIRef:
+        """The one subject of a type the file must contain (concept scheme, ontology); a blank node counts as missing."""
         subjects = sorted(set(self.graph.subjects(RDF.type, type_iri)), key=str)
         if not subjects:
-            raise Invalid(f"The file contains no {name}.", [f"Exactly one {name} per file is required."])
+            raise Invalid(f"The file contains no {name}.", [f"Exactly one {name} per file is required."], code=missing_code)
         if len(subjects) > 1:
-            raise Invalid(f"The file contains more than one {name}.", [str(s) for s in subjects[:20]])
+            raise Invalid(f"The file contains more than one {name}.",
+                          [ErrorItem(str(s), "import.element", {"label": self.name(s)}) for s in subjects[:20]], code=several_code)
         if not isinstance(subjects[0], URIRef):
-            raise Invalid(f"The {name} needs an IRI.", [f"The {name} is a blank node."])
+            raise Invalid(f"The {name} needs an IRI.", [f"The {name} is a blank node."], code=missing_code)
         return subjects[0]
 
     def version(self, subject: URIRef, required: bool = True) -> str:
@@ -145,8 +177,8 @@ class RdfMapper:
         value = self.graph.value(subject, OWL.versionInfo)
         version = str(value).strip() if value is not None else "1"
         if required and not VERSION_PATTERN.fullmatch(version):
-            self.errors.append(f"{subject} owl:versionInfo {version[:60]!r}: a release version is 1-50 letters, digits, '.' "
-                               "or '-' (Q25)")
+            self.fail("import.version_invalid", f"{subject} owl:versionInfo {version[:60]!r}: a release version is 1-50 letters, "
+                      "digits, '.' or '-' (Q25)", version=version[:60])
         return version
 
     def version_iri(self, subject: URIRef, required: bool = True) -> str | None:
@@ -157,7 +189,7 @@ class RdfMapper:
         if len(values) == 1 and isinstance(values[0], URIRef) and is_valid_iri(str(values[0])):
             return str(values[0])
         if required:
-            self.errors.append(f"{subject} owl:versionIRI: exactly one IRI is allowed")
+            self.fail("import.version_iri_invalid", f"{subject} owl:versionIRI: exactly one IRI is allowed")
         return None
 
     def detected_namespace(self, subject: URIRef) -> str | None:
@@ -178,7 +210,7 @@ class RdfMapper:
                 continue
             replacement = self.graph.value(element, DCTERMS.isReplacedBy)
             if replacement == element:
-                self.errors.append(f"{element} isReplacedBy: an element cannot replace itself")
+                self.fail("import.replaces_itself", f"{element} isReplacedBy: an element cannot replace itself", element)
                 continue
             if isinstance(replacement, Literal):
                 self.dropped.append({"subject": str(element), "property": "isReplacedBy", "value": str(replacement)[:200]})

@@ -7,10 +7,11 @@ from rdflib import Graph
 
 from core.models import Project
 from core.schemas.projects import Namespace
-from core.services.errors import Conflict, Invalid
+from core.services.errors import Conflict, ErrorItem, Invalid
 from core.services.identifiers import UriBuilder
 from core.services.importers.mapping import MAX_LISTED, MappedImport
 from core.services.importers.rdf import RdfReader
+from core.services.profile_tree import local_name
 from core.services.projects import ProjectService
 from core.services.releases import ReleaseService
 from core.services.resources import ResourceService
@@ -20,6 +21,11 @@ from core.services.uri_overlaps import UriOverlapService
 MAX_LANGUAGES = 20
 PLATFORM_KEPT = ("These web addresses belong to conserFAIRy and are defined by the project that published them. To bring in a newer "
                  "edition, publish a new version of that project; to build on it, import the file as \"reused\".")
+
+
+def element_items(uris: list[str]) -> list[ErrorItem]:
+    """A list of element IRIs as items: the IRI is the text (technical details), its last segment the plain `label`."""
+    return [ErrorItem(uri, "import.element", {"label": local_name(uri) or uri}) for uri in uris]
 
 
 class DryRun(Exception):
@@ -51,7 +57,7 @@ class ProjectImportService:
         result = self.map(RdfReader().read(content, filename), mode)
         result.report["mode"] = mode
         if Project.objects.filter(slug=slug).exists():
-            raise Conflict(f"Slug {slug!r} is already taken.", field="slug")
+            raise Conflict(f"Slug {slug!r} is already taken.", field="slug", code="project.slug_taken", params={"slug": slug})
         self.refuse_platform_uris(result, mode)
         self.prepare(result)
         data = self._project_data(result, slug, mode, self._namespace(result, mode, namespace), visibility)
@@ -83,7 +89,7 @@ class ProjectImportService:
         uris = UriBuilder()
         kept = [uri for uri in self.kept_uris(result, mode) if uris.is_platform_uri(uri)]
         if kept:
-            raise Invalid(PLATFORM_KEPT, kept[:MAX_LISTED])
+            raise Invalid(PLATFORM_KEPT, element_items(kept[:MAX_LISTED]), code="import.platform_uris_kept")
 
     def _overlaps(self, result: MappedImport, mode: str, namespace: str | None) -> list[dict]:
         """Readable projects that already use the file's URIs (WP-072): returned with the report, never stored in
@@ -101,13 +107,15 @@ class ProjectImportService:
             return None
         namespace = given or (result.detected_namespace if mode == Project.Origin.CONTINUED else None)
         if namespace is None and mode == Project.Origin.CONTINUED:
-            raise Invalid("No namespace found.", ["Give the namespace for new elements (ends with '/' or '#')."], field="namespace")
+            raise Invalid("No namespace found.", [ErrorItem("Give the namespace for new elements (ends with '/' or '#').",
+                                                            "import.namespace_hint")], field="namespace", code="import.namespace_missing")
         if namespace is None:
             return None
         try:
             return TypeAdapter(Namespace).validate_python(namespace)
         except ValidationError as exc:
-            raise Invalid("Invalid namespace.", [e["msg"] for e in exc.errors()], field="namespace") from None
+            items = [ErrorItem(e["msg"], item.code, item.params) for e, item in zip(exc.errors(), ErrorItem.from_validation(exc))]
+            raise Invalid("Invalid namespace.", items, field="namespace", code="import.namespace_invalid") from None
 
     def languages(self, result: MappedImport) -> list[str]:
         found = sorted({lang for _, _, d in result.items for lang in d.get(self.label_field, {}) if lang != "und"})

@@ -5,7 +5,7 @@ from pydantic import ValidationError
 
 from core.models import Project, Resource
 from core.schemas.skos import BROADER, CONCEPT, ConceptScheme
-from core.services.errors import Conflict, Invalid, NotFound
+from core.services.errors import Conflict, ErrorItem, Invalid, NotFound
 from core.services.graph import GraphService
 
 # ConceptScheme fields stored as Project columns, with the column value meaning "not set".
@@ -18,7 +18,7 @@ class ConceptSchemeService:
     @staticmethod
     def require_vocabulary(project: Project) -> None:
         if project.kind != Project.Kind.VOCABULARY:
-            raise NotFound("Only vocabulary projects have a concept scheme.")
+            raise NotFound("Only vocabulary projects have a concept scheme.", code="scheme.not_vocabulary")
 
     @staticmethod
     def project_fields(clean: dict) -> dict:
@@ -39,11 +39,11 @@ class ConceptSchemeService:
         """Full replacement (PUT). Refused for frozen projects (read-only, ADR-0020)."""
         self.require_vocabulary(project)
         if project.origin == Project.Origin.FROZEN:
-            raise Conflict("Frozen projects are read-only.")
+            raise Conflict("Frozen projects are read-only.", code="project.frozen")
         try:
             clean = ConceptScheme.model_validate(data).model_dump(mode="json", exclude_none=True)
         except ValidationError as exc:
-            raise Invalid("Invalid concept scheme.", [f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors()]) from None
+            raise Invalid("Invalid concept scheme.", ErrorItem.from_validation(exc), code="scheme.invalid") from None
         for name, value in self.project_fields(clean).items():
             setattr(project, name, value)
         project.revision = F("revision") + 1

@@ -4,6 +4,7 @@ Stored fields only; derived properties are declared in the registry, not stored.
 """
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from core.schemas.errors import CodedValueError
 from core.schemas.fields import HttpUri, LangListMap, LangMap, LongLangMap, Orcid, SafeText, ShortText
 from core.schemas.refs import Ref
 from core.schemas.registry import PropertyInfo, expand, rdf_field, registry
@@ -11,7 +12,7 @@ from core.schemas.registry import PropertyInfo, expand, rdf_field, registry
 
 def one_language_at_least(value: dict[str, str], name: str) -> dict[str, str]:
     if not any(v.strip() for v in value.values()):
-        raise ValueError(f"{name} needs a value in at least one language")
+        raise CodedValueError("text.one_language", "{name} needs a value in at least one language", {"name": name})
     return value
 
 

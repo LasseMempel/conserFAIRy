@@ -5,6 +5,8 @@ from typing import Annotated
 
 from pydantic import AfterValidator, Field, StringConstraints
 
+from core.schemas.errors import CodedValueError
+
 ORCID_PATTERN = r"^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$"
 LANG_TAG = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
 _FORBIDDEN_CONTROL = {chr(c) for c in range(32)} - {"\n", "\t"} | {"\x7f"}
@@ -16,15 +18,16 @@ _ALLOWED_FORMAT = {"\u200c", "\u200d", "\u00ad"}
 def clean_text(value: str) -> str:
     value = unicodedata.normalize("NFC", value)
     if any(ch in _FORBIDDEN_CONTROL for ch in value):
-        raise ValueError("control characters are not allowed")
+        raise CodedValueError("text.control_characters", "control characters are not allowed")
     if any(unicodedata.category(ch) == "Cf" and ch not in _ALLOWED_FORMAT for ch in value):
-        raise ValueError("invisible characters (such as text direction marks or zero-width spaces) are not allowed")
+        raise CodedValueError("text.invisible_characters",
+                              "invisible characters (such as text direction marks or zero-width spaces) are not allowed")
     return value
 
 
 def _check_lang(value: str) -> str:
     if not LANG_TAG.fullmatch(value):
-        raise ValueError(f"invalid language tag: {value!r}")
+        raise CodedValueError("text.language_tag", "invalid language tag: '{tag}'", {"tag": value[:50]})
     return value
 
 
@@ -52,7 +55,7 @@ def _check_http_uri(value: str) -> str:
 
     parts = urlsplit(value)
     if parts.scheme not in ("http", "https") or not parts.netloc or any(ch.isspace() for ch in value):
-        raise ValueError(f"not an absolute http(s) URI: {value!r}")
+        raise CodedValueError("text.http_uri", "not an absolute http(s) URI: '{value}'", {"value": value[:200]})
     return value
 
 

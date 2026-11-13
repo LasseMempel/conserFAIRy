@@ -12,7 +12,7 @@ from rdflib.namespace import OWL, SH, XSD
 
 from core.schemas.profiles import DEFAULT_WIDGET, MAX_FIELDS, MAX_STEPS, PROFILE, ProfileHeader, widget_problem
 from core.schemas.registry import compact
-from core.services.errors import Invalid
+from core.services.errors import ErrorItem, Invalid
 from core.services.importers.mapping import MAX_LISTED, MappedImport, RdfMapper
 
 CFY = Namespace("https://www.w3id.org/conserfairy/ns/profile#")
@@ -42,21 +42,22 @@ class ShaclProfileMapper(RdfMapper):
 
     # --- entry point -------------------------------------------------------------
     def map(self) -> MappedImport:
-        profile = self.single_subject(CFY.Profile, "cfy:Profile")
+        profile = self.single_subject(CFY.Profile, "cfy:Profile", missing_code="import.profile_missing",
+                                      several_code="import.profile_several")
         header = self.header(profile, PROFILE, ProfileHeader, HANDLED_HEADER)
         ontology, root = self.graph.value(profile, CFY.ontology), self.graph.value(profile, CFY.rootShape)
         root_class = self.graph.value(root, SH.targetClass) if isinstance(root, URIRef) else None
         if not isinstance(ontology, URIRef):
-            self.errors.append(f"{profile}: cfy:ontology (the owl:Ontology IRI) is required")
+            self.fail("shacl.ontology_missing", f"{profile}: cfy:ontology (the owl:Ontology IRI) is required", profile)
         if not isinstance(root_class, URIRef):
-            self.errors.append(f"{profile}: cfy:rootShape must be a node shape with sh:targetClass (a class IRI)")
+            self.fail("shacl.root_missing", f"{profile}: cfy:rootShape must be a node shape with sh:targetClass (a class IRI)", profile)
             root_class = None
         groups = self._groups()
         if root_class is not None:
             self._walk(root, [], [], 0, {root})
         version = self.version(profile, required=self.release)
         if self.errors:
-            raise Invalid("Import rejected.", self.errors[:MAX_LISTED])
+            raise self.rejected()
         content = {"fields": self.fields, "groups": groups}
         report = self._report(profile, ontology, root_class, groups)
         return MappedImport(str(profile), header, [], {}, version, None, report,
@@ -72,7 +73,8 @@ class ShaclProfileMapper(RdfMapper):
     # --- walk ----------------------------------------------------------------------
     def _walk(self, shape, prefix: list[dict], counts: list, depth: int, stack: set) -> None:
         if len(prefix) >= MAX_STEPS:  # also ends cycles through blank-node shapes, which the section guard does not see
-            raise Invalid("Import rejected.", [f"{self._location(shape, prefix)}: a path is longer than {MAX_STEPS} steps"])
+            raise Invalid("Import rejected.", [ErrorItem(f"{self._location(shape, prefix)}: a path is longer than {MAX_STEPS} steps",
+                                                         "shacl.path_too_long", {"max": MAX_STEPS})], code="import.rejected")
         if isinstance(shape, URIRef):
             self.current_shape = shape
         for construct in UNSUPPORTED:
@@ -85,8 +87,9 @@ class ShaclProfileMapper(RdfMapper):
     def _property_shape(self, ps, prefix: list[dict], counts: list, depth: int, stack: set) -> None:
         self.visits += 1
         if self.visits > MAX_VISITS:
-            raise Invalid("Import rejected.", [f"The shapes expand to more than {MAX_VISITS} property shapes "
-                                               "(a section is copied for every field that uses it)."])
+            raise Invalid("Import rejected.", [ErrorItem(f"The shapes expand to more than {MAX_VISITS} property shapes "
+                                                         "(a section is copied for every field that uses it).",
+                                                         "shacl.too_many_shapes", {"max": MAX_VISITS})], code="import.rejected")
         step = self._step(ps, prefix)
         if step is None:
             return
@@ -191,7 +194,7 @@ class ShaclProfileMapper(RdfMapper):
     def _binding(self, node) -> dict | None:
         scheme = self.graph.value(node, CFY.scheme)
         if not isinstance(scheme, URIRef):
-            self.errors.append(f"cfy:binding without cfy:scheme near {node}")
+            self.fail("shacl.binding_without_scheme", f"cfy:binding without cfy:scheme near {node}")
             return None
         allow = self.graph.value(node, CFY.allowManual)
         return {"scheme": str(scheme), "roots": sorted(str(r) for r in self.graph.objects(node, CFY.root) if isinstance(r, URIRef)),
@@ -205,7 +208,7 @@ class ShaclProfileMapper(RdfMapper):
         try:
             members = list(Collection(self.graph, head)) if head is not None else []
         except ValueError:  # rdflib refuses an `rdf:rest` cycle
-            self.errors.append(f"{self._location(value, [])}: the sh:in list is not a valid RDF list (rdf:rest loops back)")
+            self.fail("shacl.list_loop", f"{self._location(value, [])}: the sh:in list is not a valid RDF list (rdf:rest loops back)")
             return []
         return [{"value": str(item), "label": self._lang_map(item, RDFS.label) if isinstance(item, URIRef) else {},
                  "iri": isinstance(item, URIRef)} for item in members if isinstance(item, URIRef | Literal)]
@@ -216,7 +219,7 @@ class ShaclProfileMapper(RdfMapper):
             if isinstance(literal, Literal):
                 lang = literal.language.lower() if literal.language else "und"
                 if lang in result and result[lang] != str(literal):
-                    self.errors.append(f"{subject} {compact(str(predicate))}: more than one value in language {lang!r}")
+                    self.language_twice(subject, compact(str(predicate)), lang)
                 result.setdefault(lang, str(literal))
         return result
 
@@ -225,7 +228,8 @@ class ShaclProfileMapper(RdfMapper):
         try:
             return int(value) if value is not None else default
         except (TypeError, ValueError):
-            self.errors.append(f"{subject} {compact(str(predicate))}: {str(value)[:30]!r} is not an integer")
+            self.fail("shacl.not_integer", f"{subject} {compact(str(predicate))}: {str(value)[:30]!r} is not an integer", subject,
+                      value=str(value)[:30])
             return default
 
     def _unsupported(self, shape, construct: str, path: list[dict]) -> None:

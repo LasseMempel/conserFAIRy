@@ -10,7 +10,7 @@ from rdflib import OWL, Graph, URIRef
 
 from core.models import Project, Release
 from core.services.editions import EditionWriter
-from core.services.errors import Conflict, Invalid
+from core.services.errors import Conflict, ErrorItem, Invalid
 from core.services.identifiers import UriBuilder, same_iri
 from core.services.importers.base import ProjectImportService, DryRun
 from core.services.importers.mapping import MappedImport
@@ -30,17 +30,18 @@ class EditionImportService:
 
     def run(self, project: Project, content: bytes, filename: str, version: str | None = None, dry_run: bool = False) -> dict:
         if project.kind not in IMPORTERS:
-            raise Invalid("Only vocabularies and ontologies receive newer editions.")
+            raise Invalid("Only vocabularies and ontologies receive newer editions.", code="edition.wrong_kind")
         if project.origin != FROZEN:
-            raise Conflict("Only projects imported as read-only receive newer editions; publish a new version instead.")
+            raise Conflict("Only projects imported as read-only receive newer editions; publish a new version instead.",
+                           code="edition.not_frozen")
         importer = IMPORTERS[project.kind](self.user)
         graph = RdfReader().read(content, filename)
         result = importer.map(graph, FROZEN)
         result.report["mode"] = FROZEN
         if not same_iri(result.source_uri, UriBuilder().project_uri(project)):
             raise Invalid("This file describes something else.",
-                          [f"The file is about {result.source_uri}; this project is {UriBuilder().project_uri(project)}."],
-                          field="file")
+                          [ErrorItem(f"The file is about {result.source_uri}; this project is {UriBuilder().project_uri(project)}.",
+                                     "edition.other_subject_hint")], field="file", code="edition.other_subject")
         version = self._version(graph, result, version)
         importer.refuse_platform_uris(result, FROZEN)
         importer.prepare(result)
@@ -49,7 +50,8 @@ class EditionImportService:
             with transaction.atomic():
                 locked = Project.objects.select_for_update().get(pk=project.pk)  # one edition or write at a time (ADR-0024)
                 if Release.objects.filter(project=locked, version=version).exists():
-                    raise Conflict(f"Version {version!r} already exists.", field="version")
+                    raise Conflict(f"Version {version!r} already exists.", field="version", code="edition.version_exists",
+                                   params={"version": version})
                 diff = EditionWriter(locked, self.user).apply(result.items, result.deprecations)
                 self._update_project(locked, importer, result)
                 importer.after_create(locked, result)  # ontologies: `imports` follow the edition's owl:imports
@@ -67,7 +69,8 @@ class EditionImportService:
         stated = graph.value(URIRef(result.source_uri), OWL.versionInfo)
         version = (given or "").strip() or (result.version if stated is not None else "")
         if not version:
-            raise Invalid("This file has no version.", ["Give the version of this edition."], field="version")
+            raise Invalid("This file has no version.", [ErrorItem("Give the version of this edition.", "edition.version_hint")],
+                          field="version", code="edition.version_missing")
         return version
 
     @staticmethod

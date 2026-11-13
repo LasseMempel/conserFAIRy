@@ -5,9 +5,15 @@ import pyexpat
 from django.conf import settings
 from rdflib import Graph
 
-from core.services.errors import Invalid, TooLarge
+from core.services.errors import ErrorItem, Invalid, TooLarge
 
 FORMATS = {".ttl": "turtle", ".jsonld": "json-ld", ".json": "json-ld", ".rdf": "xml", ".owl": "xml", ".xml": "xml"}
+UNREADABLE = "The file could not be read as RDF."
+
+
+def unreadable(reason: str) -> Invalid:
+    """A parser error: the reason (English, parser wording) stays in the item text for the technical details; the UI shows a hint."""
+    return Invalid(UNREADABLE, [ErrorItem(reason[:300], "import.unreadable_hint")], code="import.unreadable")
 
 
 def _remote_contexts(node) -> bool:
@@ -40,12 +46,20 @@ class RdfReader:
     def format_for(filename: str) -> str:
         suffix = "." + filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
         if suffix not in FORMATS:
-            raise Invalid("Unsupported file type.", [f"Use one of: {', '.join(sorted(FORMATS))}."])
+            allowed = ", ".join(sorted(FORMATS))
+            raise Invalid("Unsupported file type.", [ErrorItem(f"Use one of: {allowed}.", "import.file_type_hint", {"allowed": allowed})],
+                          code="import.file_type", params={"allowed": allowed})
         return FORMATS[suffix]
 
+    @staticmethod
+    def check_size(size: int, max_bytes: int) -> None:
+        """Also called by the API before the upload is read into memory."""
+        if size > max_bytes:
+            megabytes = max_bytes // (1024 * 1024)
+            raise TooLarge(f"The file is larger than {megabytes} MB.", code="import.too_large", params={"max_mb": megabytes})
+
     def read(self, content: bytes, filename: str) -> Graph:
-        if len(content) > self.max_bytes:
-            raise TooLarge(f"The file is larger than {self.max_bytes // (1024 * 1024)} MB.")
+        self.check_size(len(content), self.max_bytes)
         rdf_format = self.format_for(filename)
         if rdf_format == "json-ld":
             self._check_json_ld(content)
@@ -55,7 +69,7 @@ class RdfReader:
             return Graph().parse(data=content, format=rdf_format)
         except Exception as exc:  # noqa: BLE001 - every parser error becomes a readable 422, never a stack trace
             first_line = str(exc).strip().splitlines()[0] if str(exc).strip() else type(exc).__name__
-            raise Invalid("The file could not be read as RDF.", [first_line[:300]]) from None
+            raise unreadable(first_line) from None
 
     @staticmethod
     def _check_xml(content: bytes) -> None:
@@ -63,7 +77,7 @@ class RdfReader:
         try:
             pyexpat.ParserCreate().Parse(content, True)
         except pyexpat.ExpatError as exc:
-            raise Invalid("The file could not be read as RDF.", [f"XML: {exc}"[:300]]) from None
+            raise unreadable(f"XML: {exc}") from None
 
     @staticmethod
     def _check_json_ld(content: bytes) -> None:
@@ -72,9 +86,10 @@ class RdfReader:
             document = json.loads(content)
             remote = _remote_contexts(document)
         except ValueError:
-            raise Invalid("The file could not be read as RDF.", ["not valid JSON"]) from None
+            raise unreadable("not valid JSON") from None
         except RecursionError:
-            raise Invalid("The file could not be read as RDF.", ["JSON nested too deeply"]) from None
+            raise unreadable("JSON nested too deeply") from None
         if remote:
             raise Invalid("Remote JSON-LD contexts are not supported.",
-                          ["Embed the @context in the file; conserFAIRy never loads files from the network."])
+                          [ErrorItem("Embed the @context in the file; conserFAIRy never loads files from the network.",
+                                     "import.remote_context_hint")], code="import.remote_context")

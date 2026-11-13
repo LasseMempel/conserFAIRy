@@ -8,7 +8,7 @@ from core.models import Project, Release
 from core.permissions import ProjectPermissions
 from core.services.errors import Invalid
 from core.services.identifiers import UriBuilder, same_iri
-from core.services.importers.base import ProjectImportService
+from core.services.importers.base import ProjectImportService, element_items
 from core.services.importers.mapping import MAX_LISTED, MappedImport
 from core.services.importers.owl import OwlMapper
 from core.services.releases import ReleaseService
@@ -75,7 +75,7 @@ class OntologyImportService(ProjectImportService):
             if release and not refused:
                 chosen.setdefault(project.pk, release)
         if refused:
-            raise Invalid(PLATFORM_REFERENCE, sorted(refused)[:MAX_LISTED])
+            raise Invalid(PLATFORM_REFERENCE, element_items(sorted(refused)[:MAX_LISTED]), code="import.platform_uris_unreleased")
 
     @staticmethod
     def _latest(iri: str, releases: list[Release], uris: UriBuilder) -> Release | None:

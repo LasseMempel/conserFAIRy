@@ -10,7 +10,6 @@ from rdflib.namespace import DC, DCTERMS, OWL, XSD
 
 from core.schemas.owl import DATATYPE_PROPERTY, OBJECT_PROPERTY, ONTOLOGY, OWL_CLASS, OntologyHeader
 from core.schemas.registry import compact
-from core.services.errors import Invalid
 from core.services.importers.mapping import MAX_LISTED, VANN, MappedImport, RdfMapper
 
 CLASS_TYPES = {OWL.Class, RDFS.Class}
@@ -34,7 +33,8 @@ class OwlMapper(RdfMapper):
 
     # --- entry point -------------------------------------------------------------
     def map(self) -> MappedImport:
-        ontology = self.single_subject(OWL.Ontology, "owl:Ontology")
+        ontology = self.single_subject(OWL.Ontology, "owl:Ontology", missing_code="import.ontology_missing",
+                                       several_code="import.ontology_several")
         types = self._element_types()
         self.elements = set(types)
         header = self._header(ontology)
@@ -47,7 +47,7 @@ class OwlMapper(RdfMapper):
         version = self.version(ontology, required=self.release)
         version_iri = self.version_iri(ontology, required=self.release)
         if self.errors:
-            raise Invalid("Import rejected.", self.errors[:MAX_LISTED])
+            raise self.rejected()
         namespace = self.detected_namespace(ontology)
         imports = sorted(str(o) for o in self.graph.objects(ontology, OWL.imports) if isinstance(o, URIRef))
         report = self._report(ontology, items, deprecations, version, namespace, imports) | {"version_iri": version_iri}
@@ -64,10 +64,10 @@ class OwlMapper(RdfMapper):
             if isinstance(subject, BNode):  # counted where it is used (skip)
                 continue
             if stated & CLASS_TYPES and stated & PROPERTY_TYPES:
-                self.errors.append(f"{subject}: is typed as a class and as a property")
+                self.fail("owl.class_and_property", f"{subject}: is typed as a class and as a property", subject)
                 continue
             if {OWL.ObjectProperty, OWL.DatatypeProperty} <= stated:
-                self.errors.append(f"{subject}: is typed as an object and as a datatype property")
+                self.fail("owl.two_property_kinds", f"{subject}: is typed as an object and as a datatype property", subject)
                 continue
             for extra in stated - CLASS_TYPES - PROPERTY_TYPES - {OWL.NamedIndividual}:
                 self.ignored[compact(str(extra))] += 1  # e.g. owl:FunctionalProperty, owl:TransitiveProperty
