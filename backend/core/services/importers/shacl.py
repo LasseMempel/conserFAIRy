@@ -48,8 +48,9 @@ class ShaclProfileMapper(RdfMapper):
         root_class = self.graph.value(root, SH.targetClass) if isinstance(root, URIRef) else None
         if not isinstance(ontology, URIRef):
             self.errors.append(f"{profile}: cfy:ontology (the owl:Ontology IRI) is required")
-        if root_class is None:
-            self.errors.append(f"{profile}: cfy:rootShape must be a node shape with sh:targetClass")
+        if not isinstance(root_class, URIRef):
+            self.errors.append(f"{profile}: cfy:rootShape must be a node shape with sh:targetClass (a class IRI)")
+            root_class = None
         groups = self._groups()
         if root_class is not None:
             self._walk(root, [], [], 0, {root})
@@ -201,7 +202,11 @@ class ShaclProfileMapper(RdfMapper):
     def _options(self, value) -> list[dict]:
         """`sh:in` members (WP-069): IRIs with their `rdfs:label`s from the shapes graph, literals as their own label."""
         head = self.graph.value(value, SH["in"])
-        members = Collection(self.graph, head) if head is not None else []
+        try:
+            members = list(Collection(self.graph, head)) if head is not None else []
+        except ValueError:  # rdflib refuses an `rdf:rest` cycle
+            self.errors.append(f"{self._location(value, [])}: the sh:in list is not a valid RDF list (rdf:rest loops back)")
+            return []
         return [{"value": str(item), "label": self._lang_map(item, RDFS.label) if isinstance(item, URIRef) else {},
                  "iri": isinstance(item, URIRef)} for item in members if isinstance(item, URIRef | Literal)]
 

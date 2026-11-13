@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-077: Importer hardening (2026-11-13)
+- Hostile files end in a readable 422 instead of HTTP 500: deeply nested JSON-LD (AUDIT-9) and `sh:in` lists whose `rdf:rest`
+  loops back (AUDIT-10, error in the import report).
+- A profile's root class is always an IRI: the SHACL mapper requires a `sh:targetClass` IRI, `ProfileService.create` validates
+  `root_class` as an http(s) IRI (AUDIT-11).
+- `clean_text` (every `SafeText`/`ShortText` field) rejects invisible format characters (Unicode `Cf`: direction controls,
+  zero-width space, BOM, ...) except ZWNJ, ZWJ and the soft hyphen (S-12, D1). Stored rows are not re-checked (D2).
+
 ### Workflow: full test suite once per batch (2026-11-13)
 - Packages of a batch run targeted tests (changed modules and their readers, ruff, typecheck, lint); `make test` runs once at batch end.
 - A passing `make test` on a clean tree marks the commit; `make tested` (`scripts/tested.sh`) and the pre-push hook skip the suite

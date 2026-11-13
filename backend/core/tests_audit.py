@@ -216,16 +216,14 @@ def test_shapes_etag_changes_with_the_project_metadata(world, ontology):  # noqa
 
 
 # --- task 1: importers on hostile input -----------------------------------------------------------------------------
-@audit(9)
 def test_deeply_nested_json_ld_is_a_readable_error():
-    """`json.loads` raises RecursionError (not ValueError): HTTP 500 instead of 422."""
+    """`json.loads` raises RecursionError (not ValueError); WP-077 turns it into the unreadable-file 422."""
     with pytest.raises(ServiceError):
         RdfReader().read(b"[" * 100_000 + b"]" * 100_000, "deep.jsonld")
 
 
-@audit(10)
 def test_recursive_sh_in_list_is_a_readable_error(world, ontology):  # noqa: F811
-    """rdflib's Collection raises ValueError on `rdf:rest` cycles; `_options` does not catch it: HTTP 500 instead of 422."""
+    """rdflib's Collection raises ValueError on `rdf:rest` cycles; WP-077: an import error, not HTTP 500."""
     users, _ = world
     body = HEADER + """@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 s:DocShape a sh:NodeShape ; sh:targetClass ex:Doc ;
@@ -235,13 +233,13 @@ _:l rdf:first <http://e/1> ; rdf:rest _:l ."""
         import_profile(users["owner"], body=body, slug="hp", dry_run=True)
 
 
-@audit(11)
 def test_root_class_must_be_an_iri(world, ontology):  # noqa: F811
-    """A literal `sh:targetClass` becomes `Profile.root_class` unchecked; records then get the type `not an iri <>`."""
+    """A literal `sh:targetClass` used to become `Profile.root_class` unchecked (WP-077: refused in dry run and import)."""
     users, _ = world
     body = HEADER + 's:DocShape a sh:NodeShape ; sh:targetClass "not an iri <>" ; sh:property [ sh:path ex:name ; sh:name "N"@en ] .'
-    with pytest.raises(ServiceError):
-        import_profile(users["owner"], body=body, slug="hp", dry_run=True)
+    for dry_run in (True, False):
+        with pytest.raises(ServiceError):
+            import_profile(users["owner"], body=body, slug="hp", dry_run=dry_run)
 
 
 def test_json_ld_scoped_remote_contexts_are_rejected():

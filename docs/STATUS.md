@@ -4,10 +4,10 @@ Present tense, one page (≤ 950 words, `make next` checks): **where things live
 History goes to `CHANGELOG.md`. Update after every package; replace lines instead of appending clauses.
 
 ## Backend (`backend/`)
-- Django 6, django-ninja at `/api/` (`core/api/`, operation ids = view names for the generated client), allauth headless with ORCID
+- Django 6, django-ninja at `/api/` (`core/api/`, operation ids = view names), allauth headless with ORCID
   (only login route; `users.User` with `orcid`/`display_name` synced at login). PostgreSQL 17 only (`pg_trgm`, `django.contrib.postgres`).
-- `core` layout: `models/`, `schemas/` (`fields.py` shared input types incl. `IRI_PATTERN`; `skos.py`, `owl.py`, `profiles.py`,
-  `registry.py` = `PropertyRegistry`), `services/` (one class per domain; `errors.py` → HTTP status, `ServiceError.extra`/`field`),
+- `core` layout: `models/`, `schemas/` (`fields.py` input types, `IRI_PATTERN`, `clean_text`: no controls/invisible `Cf`; `skos.py`,
+  `owl.py`, `profiles.py`, `registry.py` = `PropertyRegistry`), `services/` (one class per domain; `errors.py` → HTTP status, `ServiceError.extra`/`field`),
   `permissions.py` (`ProjectPermissions`, `SourcePermissions`). Private projects answer 404 to non-members; writes need session + CSRF.
 - Projects (`ProjectService`, `MembershipService`): kinds vocabulary/ontology/profile/documentation; modes `new`/`frozen`/`continued`/`reused`
   (ADR-0020); namespace/URI owner-editable until the first release. Last owner cannot leave.

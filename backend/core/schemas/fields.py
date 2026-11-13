@@ -8,12 +8,17 @@ from pydantic import AfterValidator, Field, StringConstraints
 ORCID_PATTERN = r"^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$"
 LANG_TAG = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
 _FORBIDDEN_CONTROL = {chr(c) for c in range(32)} - {"\n", "\t"} | {"\x7f"}
+# Invisible format characters (category Cf: direction controls U+202A-U+202E and U+2066-U+2069, zero-width space, BOM, ...) can
+# make one label look like another (S-12, WP-077 D1). Allowed: ZWNJ/ZWJ (needed in some scripts) and the soft hyphen.
+_ALLOWED_FORMAT = {"\u200c", "\u200d", "\u00ad"}
 
 
 def clean_text(value: str) -> str:
     value = unicodedata.normalize("NFC", value)
     if any(ch in _FORBIDDEN_CONTROL for ch in value):
         raise ValueError("control characters are not allowed")
+    if any(unicodedata.category(ch) == "Cf" and ch not in _ALLOWED_FORMAT for ch in value):
+        raise ValueError("invisible characters (such as text direction marks or zero-width spaces) are not allowed")
     return value
 
 

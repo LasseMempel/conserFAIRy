@@ -54,6 +54,10 @@ s:PartShape a sh:NodeShape ; sh:targetClass ex:Part ;
 """
 
 
+CYCLIC_SH_IN = """s:DocShape sh:property [ sh:path ex:unit ; sh:name "Unit"@en ; sh:nodeKind sh:IRI ; sh:in _:l ] .
+_:l <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <http://e/1> ; <http://www.w3.org/1999/02/22-rdf-syntax-ns#rest> _:l ."""
+
+
 def ttl(body: str) -> bytes:
     return (PREFIXES + body).encode()
 
@@ -216,6 +220,8 @@ s:DocShape sh:property [ sh:path ex:stage ; sh:name "Stage"@en ; sh:datatype xsd
         (HEADER.replace(" ; cfy:rootShape s:DocShape", "") + "s:DocShape a sh:NodeShape .", "cfy:rootShape"),
         (GOOD + 's:DocShape sh:property [ sh:path ex:x ; sh:name "a"@en, "b"@en ] .', "more than one value"),
         (GOOD + 's:DocShape sh:property [ sh:path ex:y ; sh:name "y"@en ; sh:order "first" ] .', "not an integer"),
+        (HEADER + 's:DocShape a sh:NodeShape ; sh:targetClass "Doc" .', "a class IRI"),  # WP-077
+        (GOOD + CYCLIC_SH_IN, "sh:in list is not a valid RDF list"),  # WP-077
     ])
     def test_invalid_files_are_rejected(self, body, needle):
         with pytest.raises(Invalid) as exc:
@@ -282,6 +288,15 @@ class TestProfileService:
         assert len(Profile.objects.get(project=continued).fields) == 2 and continued.revision == revision + 1
         with pytest.raises(Invalid, match="Invalid profile"):
             ProfileService().update(continued, [content["fields"][0]] * 2, [])  # duplicate path, unknown group
+
+    def test_create_requires_an_iri_root_class(self, world, ontology):  # WP-077, AUDIT-11
+        users, _ = world
+        source, _ = import_profile(users["other"])
+        profile = Profile.objects.get(project=source)
+        target = Project.objects.create(slug="bare", kind="profile", title={"en": "b"})
+        with pytest.raises(Invalid) as exc:
+            ProfileService().create(target, profile.ontology_release, "not an iri <>", profile.fields, profile.groups)
+        assert "root class" in " ".join(exc.value.errors) and not Profile.objects.filter(project=target).exists()
 
     def test_derive_and_pin(self, world, ontology):
         users, _ = world
@@ -366,6 +381,11 @@ class TestApi:
         assert upload("anonymous").status_code == 401
         response = upload("other")
         assert response.status_code == 201 and response.json()["report"]["fields"] == 8
+
+    def test_import_endpoint_reports_a_cyclic_sh_in_list(self, profiles):  # WP-077, AUDIT-10
+        data = {"slug": "cyc-prof", "mode": "frozen", "file": SimpleUploadedFile("p.ttl", ttl(GOOD + CYCLIC_SH_IN))}
+        response = client_for("other", profiles).post("/api/projects/import/profile", data)
+        assert response.status_code == 422 and "sh:in list" in response.content.decode()
 
 
 def test_seed_profile_installs_the_kur_standard_profile(db):

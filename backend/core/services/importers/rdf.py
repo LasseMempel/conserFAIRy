@@ -67,10 +67,14 @@ class RdfReader:
 
     @staticmethod
     def _check_json_ld(content: bytes) -> None:
+        """Both steps recurse once per nesting level of the file: a deep file raises RecursionError, which is a parse error here."""
         try:
             document = json.loads(content)
+            remote = _remote_contexts(document)
         except ValueError:
             raise Invalid("The file could not be read as RDF.", ["not valid JSON"]) from None
-        if _remote_contexts(document):
+        except RecursionError:
+            raise Invalid("The file could not be read as RDF.", ["JSON nested too deeply"]) from None
+        if remote:
             raise Invalid("Remote JSON-LD contexts are not supported.",
                           ["Embed the @context in the file; conserFAIRy never loads files from the network."])

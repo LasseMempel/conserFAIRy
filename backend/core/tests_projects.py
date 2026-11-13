@@ -208,6 +208,14 @@ def test_unsafe_request_without_csrf_token_is_rejected(world):
     assert Project.objects.get(slug="private-vocab").title == {"en": "private"}
 
 
+@pytest.mark.parametrize("title,expected", [("A\u202eevil", 422), ("A\u200bB", 422), ("Stra\u00adße", 200), ("Auf\u200clage", 200)])
+def test_title_rejects_invisible_characters(world, title, expected):  # WP-077, S-12: a non-import write
+    users, _ = world
+    response = call(client_for("owner", users), "patch", "/api/projects/private-vocab", {"title": {"de": title}})
+    assert response.status_code == expected, response.content
+    assert (Project.objects.get(slug="private-vocab").title == {"de": title}) is (expected == 200)
+
+
 def test_health_stays_open(db):
     assert Client().get("/api/health").status_code == 200
 

@@ -1,6 +1,6 @@
 # WP-077: Importer hardening
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-014, WP-016   ·   Size: S (one commit series)
 

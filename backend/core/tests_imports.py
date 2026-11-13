@@ -88,6 +88,16 @@ class TestStrictness:
         with pytest.raises(Invalid, match="more than one"):
             mapped(GOOD + 'ex:other a skos:ConceptScheme ; dcterms:title "O"@en .')
 
+    @pytest.mark.parametrize("label", ["A\u202eevil", "A\u200bB", "\u2066A\u2069"])  # WP-077, S-12
+    def test_invisible_characters_in_labels_are_rejected(self, label):
+        errors = errors_of(GOOD + f'ex:x a skos:Concept ; skos:prefLabel "{label}"@de .')
+        assert any("invisible characters" in e for e in errors), errors
+
+    def test_soft_hyphen_and_zwnj_in_labels_pass(self, db):
+        body = GOOD + 'ex:x a skos:Concept ; skos:prefLabel "Stra\u00adße"@de, "Auf\u200clage"@en .'
+        _, report = VocabularyImportService().run(ttl(body), "v.ttl", "strict", "frozen", dry_run=True)
+        assert report["concepts"] == 4
+
     @pytest.mark.parametrize("body,needle", [
         ('ex:x a skos:Concept ; skos:notation "X" .', "no skos:prefLabel"),
         ('ex:x a skos:Concept ; skos:prefLabel "X"@de, "Y"@de .', "more than one value in language 'de'"),
@@ -278,6 +288,16 @@ class TestApi:
         users, _ = world
         response = upload(client_for("other", users), content, name)
         assert response.status_code == 422 and response.json()["detail"]
+
+    def test_deeply_nested_json_ld_is_422(self, world):  # WP-077, AUDIT-9
+        users, _ = world
+        response = upload(client_for("other", users), b'{"@id": "http://e/x", "http://e/p": ' * 5000 + b"1" + b"}" * 5000, "v.jsonld")
+        assert response.status_code == 422 and "could not be read" in response.json()["detail"]
+
+    def test_invisible_characters_in_a_label_are_422(self, world):  # WP-077, S-12
+        users, _ = world
+        response = upload(client_for("other", users), ttl(GOOD + 'ex:x a skos:Concept ; skos:prefLabel "A\u202eevil"@de .'))
+        assert response.status_code == 422 and "invisible characters" in response.content.decode()
 
     @pytest.mark.parametrize("fields", [{"mode": "reused"}, {"slug": "Bad Slug"}, {"slug": "import"}])
     def test_invalid_form_is_422(self, world, fields):

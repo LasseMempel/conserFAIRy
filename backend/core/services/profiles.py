@@ -1,10 +1,11 @@
 """Profile use cases (WP-016, ADR-0019): create, update, derive, pin. Authorization by the caller through ProjectPermissions."""
 from django.db import transaction
 from django.db.models import F
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 
 from core.models import Profile, Project, Release
 from core.permissions import ProjectPermissions
+from core.schemas.fields import HttpUri
 from core.schemas.profiles import WIDGETS_BY_KIND, ProfileContent
 from core.services.errors import Conflict, Invalid, NotFound
 from core.services.projects import ProjectService
@@ -53,6 +54,10 @@ class ProfileService:
             raise Invalid("Only profile projects have a profile.")
         if ontology_release.project.kind != Project.Kind.ONTOLOGY:
             raise Invalid("A profile references a release of an ontology project.")
+        try:
+            TypeAdapter(HttpUri).validate_python(root_class)
+        except ValidationError:
+            raise Invalid("Invalid profile.", ["root_class: the root class must be an absolute http(s) IRI"]) from None
         content = self.validate(fields, groups)
         return Profile.objects.create(project=project, ontology_release=ontology_release, root_class=root_class,
                                       derived_from=derived_from, **content)
