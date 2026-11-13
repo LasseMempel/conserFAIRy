@@ -1,6 +1,6 @@
 # WP-116: The ontology property table shows every property
 
-Status: draft
+Status: ready
 
 Tier: cheap   ·   Depends on: WP-080   ·   Size: S (one commit series)
 
@@ -34,7 +34,8 @@ vitest + RTL as above.
 Server-side sorting or filters; virtualised rendering.
 
 ## Decisions
-- D1 All pages loaded (ontologies rarely exceed a few hundred properties; keeps client-side sort) vs. a pager. Recommendation:
+Decided (human, 2026-11-13): as recommended.
+- D1 All pages loaded (ontologies rarely exceed a few hundred properties; keeps client-side sort) vs. a pager. Decided:
   load all pages, show the total.
 
 ## Human steps
