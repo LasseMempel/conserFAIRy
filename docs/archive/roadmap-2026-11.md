@@ -19,6 +19,8 @@ Finished rows of the MVP follow-ups, audit, production and URI sections (moved 2
 | 077 | Importer hardening: readable 422 for deeply nested JSON-LD and recursive `sh:in` lists, root class must be an IRI, bidirectional and zero-width characters in labels (audit 01 § AUDIT-9, 10, 11; 02 § S-12) | strong+review | 014, 016 |
 | 078 | Error codes, part 1: services return code + parameters, the UI translates (de + en), raw text only in "Technical details" (ADR-0027, drafted with this package); imports and resource validation converted; import dialogs: `accept` on file inputs, what kind of file and where it comes from, license "unknown" translated (audit 03 § W-3, W-4) | strong+review | 014, 016, 020 |
 | 080 | Server limits: upload size and explicit Gunicorn timeout, import throttle per user, maximum for `limit`, project-wide SHACL report and exports cached per revision and throttled for anonymous (audit 02 § S-2, S-3, S-7; Q58) | strong+review | 025, 078 |
+| 113 | Error codes, part 2: the remaining services; version format hint and next number in "Publish version" (audit 03 § W-13; split from 078) | cheap | 078 |
+| 094 | Adding fields in the form designer: "Add field" in a section offers the properties that fit its class, a relation to another class adds a nested part (audit 03 § W-1; Q55 decided: option A) | strong+review | 022 |
 
 ## Production deployment (Q3, 2026-11-12)
 
@@ -34,6 +36,7 @@ Finished rows of the MVP follow-ups, audit, production and URI sections (moved 2
 | WP | Title | Tier | Depends |
 |---|---|---|---|
 | 045 | Member management UI: list, add by ORCID iD, change role, remove (owner only; last-owner rule from the API) | cheap | 020 |
+| 040 | Concept scheme and ontology header editor (view + edit via `ConceptScheme` / `OntologyHeader`; the RDF header is part of 036, ADR-0011) | strong+review | 027, 114 |
 
 ## URIs, versions and organisations (ADR-0025, ADR-0026; proposed 2026-11-12)
 
@@ -45,3 +48,13 @@ Finished rows of the MVP follow-ups, audit, production and URI sections (moved 2
 | 098 | Newer edition of a frozen import as a new release of the same project (diff report, removed → deprecated; Q51) | strong+review | 014, 015, 095 |
 | 099 | Profile on a newer data model release (compatibility report; Q80 compare by URI) | strong | 022, 095 |
 | 100 | Documentation on a newer form release where paths stayed the same (dry-run report; first answer to Q43) | strong | 024, 075 |
+
+## Editing (batch Editing 1, done 2026-11-13)
+
+| WP | Title | Tier | Depends |
+|---|---|---|---|
+| 111 | Resource writes carry their base version (`updated_at` on PUT and deprecate, 409 + current; ADR-0024); other projects see only released content in links (Q82) and the browse tree (Q81). API part of editing | strong+review | 021, 078 |
+| 114 | Edit form in the detail view: one form from the property registry for concepts, classes and properties of editable projects (create, create child, edit incl. parent; plain property labels, project languages, 409 conflict dialog); absorbs 035 and 037 | strong | 111 |
+| 115 | Deprecate (with replacement) and delete while unreleased in the detail view | cheap | 114 |
+| 116 | Ontology property table shows every property: pages through the 500-item cap or loads on demand, total shown, never cut silently (Q86) | cheap | 080 |
+| 112 | Start a new form: choose the data model release and what is documented, title and license, then straight into the form designer (an empty profile project gets its `Profile` row) | strong+review | 022, 094 |
