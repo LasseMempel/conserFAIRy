@@ -1,6 +1,6 @@
 # WP-054: Ontology graph view (read-only)
 
-Status: draft
+Status: ready
 
 Tier: strong   ·   Depends on: WP-114   ·   Size: M (one commit series)
 

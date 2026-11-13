@@ -1,6 +1,6 @@
 # WP-118: Connect classes in the ontology graph
 
-Status: draft
+Status: ready
 
 Tier: strong   ·   Depends on: WP-054   ·   Size: M (one commit series)
 

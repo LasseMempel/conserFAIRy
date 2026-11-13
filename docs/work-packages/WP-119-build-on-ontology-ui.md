@@ -1,6 +1,6 @@
 # WP-119: Build on another ontology in the app (UI)
 
-Status: draft
+Status: ready
 
 Tier: strong   ·   Depends on: WP-053   ·   Size: M (one commit series)
 
