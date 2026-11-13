@@ -54,15 +54,15 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
   (`lib/auth-client.ts`); `lib/api-client.ts` adds CSRF; `fetch(` outside `src/api/` fails tests. Errors: `lib/api-errors.ts`,
   `problem-alert.tsx`. Hooks in `hooks/use-*.ts`.
 - i18n: `i18next`, `src/i18n/{de,en}.json` (typed keys); ESLint rejects raw HTML and hardcoded UI text in `src/components/`.
-- Editable copies keep their base version in the same state (ADR-0024): designer `{draft, revision}`, record editor `base`, browser
-  drafts `base`; record schemas are keyed by the pinned version.
+- Editable copies keep their base version (ADR-0024): designer `{draft, revision}`, record editor and browser drafts `base`;
+  form-less writes read the entry first (`useChangeResource`); record schemas per pinned version.
 - UX (ADR-0023): words from `docs/design/ui-glossary.md`; `PageHeader` (one primary action), `TechnicalDetails`, `DownloadMenu`;
   tier-1 tests assert no IRIs/CURIEs/CRM codes.
 - Themes (WP-028/073): `src/themes/*.css` tokens per `VITE_THEME` build; light/dark/system; contrast test per theme × mode;
   `/privacy` from `<theme>/privacy.*.json` (WP-108).
 - Pages and routes: `/` project list, `/setup` wizard, `/p/:slug/<tab>` (`layouts/ProjectLayout.tsx`,
   `components/project/project-tabs.ts`). Component folders: `projects/`, `imports/` (`ImportFlow`: dry run, report, import),
-  `resources/` + `vocabulary/` + `ontology/` (browsers, `RegistryForm`, move menu, `lib/move.ts`; class graph: React Flow (lazy), `lib/ontology-graph.ts`), `members/`, `profile-editor/` (designer, `lib/profile-draft.ts`, `AddFieldDialog`, `StartForm` + `projects/FormBaseField`),
+  `resources/` + `vocabulary/` + `ontology/` (browsers, `RegistryForm`, move menu, `lib/move.ts`; class graph: React Flow (lazy), `lib/ontology-graph.ts`, editing: `use-graph-edit.ts`), `members/`, `profile-editor/` (designer, `lib/profile-draft.ts`, `AddFieldDialog`, `StartForm` + `projects/FormBaseField`),
   `record-form/` (own renderer, ADR-0003; ajv), `records/` (list, editor, three-way merge `lib/record-merge.ts`, SHACL report),
   `vocabulary-picker/` (search, tree, manual URI, free text), `values/` (shared value display).
 - Tests: vitest + RTL (`src/test/`); e2e Playwright (`frontend/e2e/`, `make e2e`, own CI job).
@@ -76,7 +76,7 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
 - Production (WP-106): `docker-compose.prod.yml`, `.env.production.example`, `docs/install.md § Production`.
 - Fixtures: `fixtures/seeds/` (never edit; `docs/import-formats.md`), `fixtures/examples/`, `fixtures/csv/`.
 - Namespaces: platform `https://www.w3id.org/conserfairy/{slug}/` (ADR-0002); foreign seeds keep theirs.
-- Docs: open rows in `docs/roadmap.md` (batch queue first), finished packages/rows/questions in `docs/archive/`, ideas in
-  `docs/backlog.md`. `make next` checks queue, questions, this file's length.
+- Docs: open rows in `docs/roadmap.md` (queue first), finished work in `docs/archive/`, ideas in `docs/backlog.md`.
+  `make next` checks queue, questions, length.
 - Audit 2026-11 (`docs/audit/2026-11/`): each finding is a roadmap row or an open question; read only cited sections.
   `core/tests_audit.py`, `src/test/audit.test.tsx`: one strict xfail / `it.fails` per open finding; a fix removes the marker.

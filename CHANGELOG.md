@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-118: Connect classes in the ontology graph (2026-11-13)
+- Graph view of an editable ontology: editors drag (or click) from an own class to any class, also one outside the project with a
+  known web address, and choose "A is a kind of B" (adds B to `subClassOf`; a cycle is refused in the browser, the server's
+  `resource.cycle` stays translated) or "New relation from A to B" (the object-property form opens with domain and range filled in).
+- Clicking an edge: "Open relation"; "Remove…" with a confirmation (D2) on edges held by own classes ("is a kind of") or properties
+  (drops the relation's domain and range). Viewers, fixed projects, imported classes of reused projects and the class with unsaved
+  edits start no connection and remove nothing.
+- `useChangeResource` (reads the entry, saves with its `updated_at`, refetches on 409) now also backs `useMoveResource`;
+  `movedData` takes outside classes (`external`); `NewItem.values` prefills a new entry's form (not kept in the URL).
+
 ### WP-054: Ontology graph view, read-only (2026-11-13)
 - Classes tab: "List | Graph" switch, remembered per project (`view-preference.ts` now keys per view kind; concepts keep their key;
   shared `ViewSwitch` + `useView`). The graph starts at the selected class, else at the roots; clicking a node opens the detail panel.
