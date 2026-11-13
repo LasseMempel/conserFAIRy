@@ -28,8 +28,9 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
   `ProjectImportService` subclasses with dry run; strict per Q27. `POST /api/projects/import/{vocabulary,ontology,profile}`.
   Newer editions of frozen projects (WP-098): `EditionImportService` + `EditionWriter` (diff by local id; removed → deprecated).
 - Profiles (`ProfileService`, `ProfileTree`, `ProfileSchemaBuilder`, `RecordValidator`, `exporters/shacl.py` round trip): JSON Schema +
-  UI schema per profile; `PUT` needs `revision` (409 + `current`). Moving to a newer ontology release: `use_ontology_release`
-  with `UpgradeCheck` (`services/upgrades.py`; WP-099); snapshots compared by URI (Q80). Documentation projects pin a profile release.
+  UI schema per profile; `PUT` needs `revision` (409 + `current`). Newer ontology release: `use_ontology_release`
+  + `UpgradeCheck` (`services/upgrades.py`, WP-099; by URI, Q80). Addable fields: `PropertyCandidates` (WP-094).
+  Documentation projects pin a profile release.
 - Records (`RecordService`): `Resource` rows of documentation projects, validated against the **pinned release**; optimistic lock (409, `BaseVersion`);
   references `{ref}`/`{uri}`/`{identifier}`; re-pin revalidates or refuses, sets the new root class as `type`; `pin(dry_run)` reports
   which records fit (`RecordFit`, WP-100). Record writes and `pin` lock the `Project` row first (ADR-0024 A4; project → record).
@@ -61,7 +62,7 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
   `/privacy` from `<theme>/privacy.*.json` (WP-108).
 - Pages and routes: `/` project list, `/setup` wizard, `/p/:slug/<tab>` (`layouts/ProjectLayout.tsx`,
   `components/project/project-tabs.ts`). Component folders: `projects/`, `imports/` (`ImportFlow`: dry run → report → import),
-  `resources/` + `vocabulary/` + `ontology/` (browsers, `RegistryForm` in `resources/edit/`, deprecate/delete menu), `members/`, `profile-editor/` (form designer, `lib/profile-draft.ts`),
+  `resources/` + `vocabulary/` + `ontology/` (browsers, `RegistryForm` in `resources/edit/`, deprecate/delete menu), `members/`, `profile-editor/` (form designer, `lib/profile-draft.ts`, `AddFieldDialog`),
   `record-form/` (own renderer, ADR-0003; ajv), `records/` (list, editor, three-way merge `lib/record-merge.ts`, SHACL report),
   `vocabulary-picker/` (search, tree, manual URI, free text), `values/` (shared value display).
 - Tests: vitest + RTL (`src/test/`); e2e Playwright (`frontend/e2e/`, `make e2e`, own database and CI job).

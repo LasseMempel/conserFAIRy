@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-094: "Add field" in the form designer (2026-11-13)
+- `PropertyCandidates` (`core/services/property_candidates.py`): properties of the profile's data model release whose domain is a
+  class; `inherited` adds superclasses inside the release (nearest first) and properties without a domain (D3); deprecated ones are
+  left out; suggested value kind and datatype by range (D2). `ReleaseService.namespace`/`uri_in` factored out of `resources_by_uri`.
+- `GET /api/projects/{slug}/profile/properties?class=&inherited=` (readers of the profile; the data model must be readable too, else
+  404; `class` must be an http(s) IRI, else 422; unknown class → empty list).
+- Frontend: `ProfileDraft.addField`/`uses`/`pathFor`, `topLevelByGroup(withEmpty)`; `AddFieldDialog` per top-level section and per
+  nested section (search, definitions, "more general kinds" toggle, used fields marked); a relation becomes a section with its own
+  fields or a vocabulary term field (opens its settings). Editors see empty sections; a new section opens at its "Add field".
+
 ### WP-040: "About this vocabulary" and the data model header become editable (2026-11-13)
 - `ConceptSchemeService` generalised into `ProjectHeaderService` (`core/services/headers.py`; `SCHEME`/`ONTOLOGY` kinds: model and
   codes per kind, same column mapping; importers use it). New `GET`/`PUT /api/projects/{slug}/header` for ontology projects

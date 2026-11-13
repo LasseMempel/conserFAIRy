@@ -4,6 +4,9 @@ import type { ProfileDraft, ProfileField } from "@/lib/profile-draft"
 
 /** What the cards and the settings panel of the form designer share (WP-022). */
 export type DesignerState = {
+  slug: string
+  /** The class the form describes: what top-level fields are about (WP-094). */
+  rootClass: string
   draft: ProfileDraft
   editable: boolean
   widgets: Record<string, string[]>

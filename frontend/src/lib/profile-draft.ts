@@ -1,3 +1,4 @@
+import type { PropertyCandidateOut } from "@/api/app/types.gen"
 import type { Widget } from "@/components/record-form/schema"
 import type { Binding } from "@/components/vocabulary-picker/types"
 import type { LangMap } from "@/lib/lang"
@@ -25,6 +26,12 @@ export type ProfileField = {
 export type ProfileGroup = { id: string; label: LangMap; order: number }
 
 const BOOLEAN = "http://www.w3.org/2001/XMLSchema#boolean"
+/** Default widget per value kind (backend `DEFAULT_WIDGET`). */
+const DEFAULT_WIDGET: Record<ProfileField["value_kind"], Widget> = {
+  text: "text", number: "number", date: "date", uri: "text", text_or_uri: "text", concept: "picker", entity: "details",
+}
+/** How a property becomes a field (WP-094 D2): a value, a section with its own fields, or a term from a vocabulary. */
+export type AddChoice = "value" | "section" | "term"
 
 /** Stable key of a field: its path (one field per path). */
 export function fieldKey(field: Pick<ProfileField, "path">): string {
@@ -74,13 +81,44 @@ export class ProfileDraft {
       .sort((a, b) => a.order - b.order)
   }
 
-  /** Top-level fields by group in group order; fields without a known group come last (id ""). */
-  topLevelByGroup(): { group: ProfileGroup | null; fields: ProfileField[] }[] {
+  /** Top-level fields by group in group order; fields without a known group come last (id ""). Empty groups only with `withEmpty`. */
+  topLevelByGroup(withEmpty = false): { group: ProfileGroup | null; fields: ProfileField[] }[] {
     const top = this.childrenOf(null)
     const known = [...this.groups].sort((a, b) => a.order - b.order)
     const result = known.map((group) => ({ group, fields: top.filter((f) => f.group === group.id) }))
     const rest = top.filter((f) => !known.some((g) => g.id === f.group))
-    return [...result.filter((r) => r.fields.length), ...(rest.length ? [{ group: null, fields: rest }] : [])]
+    return [...result.filter((r) => withEmpty || r.fields.length), ...(rest.length ? [{ group: null, fields: rest }] : [])]
+  }
+
+  /** The path of a new field on `property` inside `section` (null = top level); a section step names the class of its value. */
+  static pathFor(section: ProfileField | null, property: PropertyCandidateOut, choice: AddChoice): ProfileStep[] {
+    const step: ProfileStep = choice === "section" && property.range ? { property: property.uri, class: property.range } : { property: property.uri }
+    return [...(section?.path ?? []), step]
+  }
+
+  /** Whether a field directly inside `section` already uses the property (any class). */
+  uses(section: ProfileField | null, uri: string): boolean {
+    const depth = section?.path.length ?? 0
+    return this.childrenOf(section).some((f) => f.path[depth]?.property === uri)
+  }
+
+  /**
+   * Adds a field on `property` at the end of `section` (null = the top level, in `group`), WP-094: a value field with the suggested
+   * value kind, a section (inline part of the property's range class) or a vocabulary term field. An existing path changes nothing.
+   */
+  addField(section: ProfileField | null, property: PropertyCandidateOut, choice: AddChoice, group: string | null = null): ProfileDraft {
+    const path = ProfileDraft.pathFor(section, property, choice)
+    if (this.find(fieldKey({ path })) || (choice === "section" && !property.range)) return this
+    const kind: ProfileField["value_kind"] = choice === "section" ? "entity" : choice === "term" ? "concept" : property.value_kind ?? "text"
+    const field: ProfileField = {
+      path, label: property.label, obligation: "optional", value_kind: kind, widget: DEFAULT_WIDGET[kind],
+      order: Math.max(0, ...this.fields.map((f) => f.order)) + 10,
+      ...(choice === "value" && property.datatype ? { datatype: property.datatype } : {}),
+      ...(choice === "section" ? { nesting: "inline" as const, target_class: property.range! } : {}),
+      ...(choice === "term" ? { bindings: [] } : {}),
+      ...(section ? {} : { group }),
+    }
+    return new ProfileDraft([...this.fields, field], this.groups)
   }
 
   find(key: string): ProfileField | undefined {

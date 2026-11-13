@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import type { PropertyCandidateOut } from "@/api/app/types.gen"
 import { fieldKey, fittingWidgets, ProfileDraft, type ProfileField } from "@/lib/profile-draft"
 
 const P = (name: string, cls?: string) => ({ property: `https://ex.org/${name}`, ...(cls ? { class: cls } : {}) })
@@ -49,5 +50,53 @@ describe("fittingWidgets", () => {
     expect(fittingWidgets(field([P("a")], 1), widgets)).toEqual(["text", "textarea"])
     expect(fittingWidgets(field([P("a")], 1, { datatype: "http://www.w3.org/2001/XMLSchema#boolean" }), widgets)).toContain("checkbox")
     expect(fittingWidgets(field([P("a")], 1, { value_kind: "date", options: [{ value: "x" }] }), widgets)).toEqual(["date", "select"])
+  })
+})
+
+describe("ProfileDraft.addField (WP-094)", () => {
+  const candidate = (name: string, extra: Partial<PropertyCandidateOut> = {}): PropertyCandidateOut => ({
+    uri: `https://ex.org/${name}`, label: { en: name }, definition: {}, kind: "datatype", range_label: {}, inherited: false,
+    value_kind: "text", datatype: "http://www.w3.org/2001/XMLSchema#string", ...extra })
+  const relation = candidate("hasPiece", { kind: "object", range: "https://ex.org/Piece", value_kind: null, datatype: null })
+
+  it("adds a value field at the end of the top-level group with the suggested kind", () => {
+    const next = draft.addField(null, candidate("count", { value_kind: "number", datatype: "http://www.w3.org/2001/XMLSchema#integer" }), "value", "g2")
+    const added = next.fields.at(-1)!
+    expect(added).toMatchObject({ path: [P("count")], value_kind: "number", widget: "number", group: "g2", obligation: "optional",
+      datatype: "http://www.w3.org/2001/XMLSchema#integer", label: { en: "count" } })
+    expect(labels(next.topLevelByGroup()[1].fields)).toEqual(["other", "count"])
+    expect(draft.fields).toHaveLength(6)  // the draft itself is unchanged
+  })
+
+  it("adds inside a section after its fields, without a group", () => {
+    const next = draft.addField(PART, candidate("weight"), "value")
+    expect(labels(next.childrenOf(PART))).toEqual(["partNote", "size", "weight"])
+    expect(next.fields.at(-1)!.path).toEqual([P("documents", "https://ex.org/Part"), P("weight")])
+    expect(next.fields.at(-1)!.group).toBeUndefined()
+  })
+
+  it("a relation becomes a section with its own fields, or a vocabulary term field", () => {
+    const withSection = draft.addField(PART, relation, "section")
+    const piece = withSection.fields.at(-1)!
+    expect(piece).toMatchObject({ value_kind: "entity", nesting: "inline", target_class: "https://ex.org/Piece", widget: "details",
+      path: [P("documents", "https://ex.org/Part"), P("hasPiece", "https://ex.org/Piece")] })
+    const nested = withSection.addField(piece, candidate("pieceNote"), "value")
+    expect(labels(nested.childrenOf(piece))).toEqual(["pieceNote"])
+    const withTerm = withSection.addField(PART, relation, "term")
+    expect(withTerm.fields.at(-1)).toMatchObject({ value_kind: "concept", widget: "picker", bindings: [], path: [P("documents", "https://ex.org/Part"), P("hasPiece")] })
+    expect(withTerm.uses(PART, relation.uri)).toBe(true)
+  })
+
+  it("changes nothing for an existing path or a section without a value class", () => {
+    expect(draft.addField(null, candidate("name"), "value", "g1")).toBe(draft)
+    expect(draft.addField(null, { ...relation, range: null }, "section")).toBe(draft)
+    expect(draft.uses(null, "https://ex.org/name")).toBe(true)
+    expect(draft.uses(PART, "https://ex.org/name")).toBe(false)
+  })
+
+  it("shows empty groups only on request", () => {
+    const withEmpty = draft.setGroups([...draft.groups, { id: "g3", label: { en: "Three" }, order: 3 }])
+    expect(withEmpty.topLevelByGroup().map((g) => g.group?.id)).toEqual(["g1", "g2"])
+    expect(withEmpty.topLevelByGroup(true).map((g) => g.group?.id)).toEqual(["g1", "g2", "g3"])
   })
 })

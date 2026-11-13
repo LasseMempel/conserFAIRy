@@ -5,6 +5,7 @@ import { listSourcesOptions } from "@/api/app/@tanstack/react-query.gen"
 import type { ProfileOut, ProjectDetailOut } from "@/api/app/types.gen"
 import { ProblemAlert } from "@/components/problem-alert"
 import { ConflictDialog } from "@/components/conflict-dialog"
+import { AddFieldDialog } from "@/components/profile-editor/add-field-dialog"
 import { DesignerContext, type DesignerState } from "@/components/profile-editor/designer-context"
 import { FieldCards } from "@/components/profile-editor/field-card"
 import { FieldSettings } from "@/components/profile-editor/field-settings"
@@ -64,7 +65,7 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
   const editable = canEdit(project) && !frozen
   const guard = useUnsavedChangesGuard(editable && dirty)
   const state: DesignerState = {
-    draft, editable, widgets: profile.widgets, sources: sources.data ?? [], selected, select: setSelected,
+    slug: project.slug, rootClass: profile.root_class, draft, editable, widgets: profile.widgets, sources: sources.data ?? [], selected, select: setSelected,
     change: (next) => { setCopy((current) => ({ ...current, draft: next })); setDirty(true); setSaved(false); setRefreshed(false) },
     labelOf: (field) => pickLang(field.label, i18n.language)?.text ?? t("designer.unnamed"),
   }
@@ -73,7 +74,7 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
     { onSuccess: (stored) => { setCopy({ draft, revision: stored.revision }); setDirty(false); setSaved(true) } },
   )
   const conflict = staleProfile(save.error)
-  const groups = draft.topLevelByGroup()
+  const groups = draft.topLevelByGroup(editable)
   const anchor = (index: number) => `designer-group-${index}`
   const title = (group: ProfileGroup | null) => (group ? pickLang(group.label, i18n.language)?.text : null) ?? t("designer.otherGroup")
   return (
@@ -105,6 +106,7 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
               <section key={g.group?.id ?? "other"} id={anchor(i)} aria-labelledby={`${anchor(i)}-h`} className="grid gap-3">
                 <h2 id={`${anchor(i)}-h`} className="text-lg font-semibold">{title(g.group)}</h2>
                 <FieldCards fields={g.fields} />
+                {editable && <AddFieldDialog section={null} group={g.group?.id ?? null} sectionName={title(g.group)} />}
               </section>
             ))}
           </div>

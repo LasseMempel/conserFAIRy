@@ -871,7 +871,23 @@
       "more_other": "und {{count}} weitere",
       "blocked": "Es wurde nichts geändert. Entfernen oder ändern Sie zuerst diese Felder.",
       "saveFirst": "Speichern Sie Ihre Änderungen, bevor Sie zur neueren Version wechseln."
-    }
+    },
+    "addField": "Feld hinzufügen",
+    "addFieldTo": "Feld zu „{{section}}“ hinzufügen",
+    "addTitle": "Feld hinzufügen",
+    "addHint": "Wählen Sie, was das neue Feld erfasst. Es wird am Ende dieses Abschnitts angefügt.",
+    "searchFields": "Suchen",
+    "moreGeneral": "Auch Felder allgemeinerer Arten zeigen",
+    "noCandidates": "Keine passenden Felder gefunden.",
+    "alreadyUsed": "Schon in diesem Abschnitt",
+    "howToFill": "Wie wird „{{label}}“ ausgefüllt?",
+    "asSection": "Als Abschnitt mit eigenen Feldern",
+    "asSectionHelp": "Fasst mehrere Felder zusammen, die eine Sache beschreiben.",
+    "asTerm": "Als Begriff aus einem Vokabular",
+    "asTermHelp": "Das Vokabular legen Sie als Nächstes fest.",
+    "add": "Hinzufügen",
+    "back": "Zurück",
+    "emptySection": "Noch keine Felder."
   },
   "publish": {
     "button": "Version veröffentlichen",

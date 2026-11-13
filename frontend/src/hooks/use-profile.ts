@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { createRelease, deriveProfile, moveProfileOntology, updateProfile } from "@/api/app/sdk.gen"
-import { getProfileOptions, getProfileQueryKey, getProjectQueryKey, listReleasesQueryKey } from "@/api/app/@tanstack/react-query.gen"
+import {
+  getProfileOptions, getProfileQueryKey, getProjectQueryKey, listReleasesQueryKey, profilePropertiesOptions,
+} from "@/api/app/@tanstack/react-query.gen"
 import type { ProfileOut } from "@/api/app/types.gen"
 import { invalidateProjects } from "@/hooks/use-projects"
 import type { ProfileField, ProfileGroup } from "@/lib/profile-draft"
@@ -8,6 +10,11 @@ import type { ProfileField, ProfileGroup } from "@/lib/profile-draft"
 /** The working copy of a profile with its revision (optimistic lock) and the widgets per value kind (WP-022). */
 export function useProfile(slug: string) {
   return useQuery(getProfileOptions({ path: { slug } }))
+}
+
+/** Properties of the form's data model that a section of class `cls` may add as fields (WP-094); loaded while `enabled`. */
+export function usePropertyCandidates(slug: string, cls: string, inherited: boolean, enabled: boolean) {
+  return useQuery({ ...profilePropertiesOptions({ path: { slug }, query: { class: cls, inherited } }), enabled, staleTime: 5 * 60_000 })
 }
 
 export function useSaveProfile(slug: string) {

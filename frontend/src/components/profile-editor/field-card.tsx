@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Trash2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
+import { AddFieldDialog } from "@/components/profile-editor/add-field-dialog"
 import { useDesigner } from "@/components/profile-editor/designer-context"
 import { RemoveFieldDialog } from "@/components/profile-editor/remove-field-dialog"
 import { resolveBindings } from "@/components/vocabulary-picker/use-binding-sources"
@@ -12,6 +13,8 @@ import { cn } from "@/lib/utils"
 
 /** The fields of one level (top-level group or section), as cards in form order. */
 export function FieldCards({ fields }: { fields: ProfileField[] }) {
+  const { t } = useTranslation()
+  if (!fields.length) return <p className="text-sm text-muted-foreground">{t("designer.emptySection")}</p>
   return <ul className="grid gap-2">{fields.map((f) => <li key={fieldKey(f)}><FieldCard field={f} /></li>)}</ul>
 }
 
@@ -19,11 +22,11 @@ export function FieldCards({ fields }: { fields: ProfileField[] }) {
 function FieldCard({ field }: { field: ProfileField }) {
   const { t, i18n } = useTranslation()
   const { draft, editable, selected, select, change, labelOf, sources } = useDesigner()
-  const [open, setOpen] = useState(false)
-  const key = fieldKey(field)
-  const label = labelOf(field)
   const section = isSection(field)
   const inside = section ? draft.childrenOf(field) : []
+  const [open, setOpen] = useState(() => editable && section && !inside.length)  // a new section opens at its "Add field"
+  const key = fieldKey(field)
+  const label = labelOf(field)
   const vocabularies = resolveBindings(field.bindings ?? [], sources)
     .map((r) => (r.source ? pickLang(r.source.title, i18n.language)?.text : null)).filter(Boolean)
   return (
@@ -60,7 +63,12 @@ function FieldCard({ field }: { field: ProfileField }) {
           </span>
         )}
       </div>
-      {section && open && inside.length > 0 && <div className="mt-3 border-l pl-3"><FieldCards fields={inside} /></div>}
+      {section && open && (inside.length > 0 || editable) && (
+        <div className="mt-3 grid gap-2 border-l pl-3">
+          <FieldCards fields={inside} />
+          {editable && <AddFieldDialog section={field} group={null} sectionName={label} />}
+        </div>
+      )}
     </div>
   )
 }

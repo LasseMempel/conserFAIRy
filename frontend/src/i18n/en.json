@@ -871,7 +871,23 @@
       "more_other": "and {{count}} more",
       "blocked": "Nothing has been changed. Remove or change these fields first.",
       "saveFirst": "Save your changes before you move to the newer version."
-    }
+    },
+    "addField": "Add field",
+    "addFieldTo": "Add field to “{{section}}”",
+    "addTitle": "Add a field",
+    "addHint": "Choose what the new field records. It is added at the end of this section.",
+    "searchFields": "Search",
+    "moreGeneral": "Also show fields of more general kinds",
+    "noCandidates": "No fitting fields found.",
+    "alreadyUsed": "Already in this section",
+    "howToFill": "How is “{{label}}” filled in?",
+    "asSection": "As a section with its own fields",
+    "asSectionHelp": "Groups several fields that describe one thing.",
+    "asTerm": "As a term from a vocabulary",
+    "asTermHelp": "You choose the vocabulary next.",
+    "add": "Add",
+    "back": "Back",
+    "emptySection": "No fields yet."
   },
   "publish": {
     "button": "Publish version",
