@@ -46,7 +46,7 @@ throttled for anonymous visitors.
 - An 11 MB upload → 413 with our translated message naming the limit, never nginx's HTML page (test); a 9 MB file passes the
   size check; the dialog refuses an 11 MB file before uploading (frontend test).
 - The 31st import of a user within an hour → 429; another user is not affected (test with a frozen clock or a low test rate).
-- `?limit=100000` → at most 500 items (test).
+- `?limit=100000` → 422, `maximum: 500` in OpenAPI (test; criterion amended per Q86, human 2026-11-13).
 - Anonymous: second `GET /shacl` with no write in between does not run pyshacl (test counts calls); after a record write it does.
 - A forged `X-Forwarded-For` does not give an anonymous client a fresh throttle bucket when `NINJA_NUM_PROXIES` is set (test).
 - Private project: cached report not served to a stranger (404, test).

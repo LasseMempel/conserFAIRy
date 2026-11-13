@@ -1,6 +1,6 @@
 # WP-112: Start a new form
 
-Status: draft
+Status: ready
 
 Tier: strong+review   ·   Depends on: WP-022, WP-094   ·   Size: M (one commit series)
 
@@ -47,10 +47,11 @@ Starting from a template or copying fields (Q55); changing the data model of an 
 Readability check of the chosen release (no access to private ontology releases through the class list or the POST).
 
 ## Decisions
+Decided (human, 2026-11-13): all as recommended (human: "do as recommended").
 - D1 Class list: one endpoint for "classes of a readable release" (release-level, used by WP-112, and by WP-094 for nested parts if
-  useful). Recommendation: yes, under the release route.
-- D2 License: chooser with CC BY 4.0 (default), CC BY-SA 4.0, CC0 1.0 and "other web address". Recommendation: yes, CC BY 4.0 default.
-- D3 Publishing an empty form: the "Publish version" dialog refuses (`profile.empty`) while the form has no field. Recommendation: yes.
+  useful). Decided: yes, under the release route.
+- D2 License: chooser with CC BY 4.0 (default), CC BY-SA 4.0, CC0 1.0 and "other web address". Decided: yes, CC BY 4.0 default.
+- D3 Publishing an empty form: the "Publish version" dialog refuses (`profile.empty`) while the form has no field. Decided: yes.
 
 ## Human steps
 None.

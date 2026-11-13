@@ -1,6 +1,6 @@
 # WP-111: Resource writes carry their base version (editing, API part)
 
-Status: draft
+Status: ready
 
 Tier: strong+review   ·   Depends on: WP-021, WP-078   ·   Size: S (one commit series)
 
@@ -12,7 +12,7 @@ deprecate/delete dialogs WP-115.
 
 ## Read first
 `docs/adr/0024-writes-carry-their-base-version.md` § Decision; `docs/adr/0025-platform-uris-versions-and-upgrades.md` § B4;
-`docs/open-questions.md` Q81, Q82; `backend/core/services/resources.py` (`ResourceService.update`, `deprecate`);
+`docs/archive/decided-questions.md` Q81, Q82; `backend/core/services/resources.py` (`ResourceService.update`, `deprecate`);
 `backend/core/api/resources.py` (`update_resource`, `deprecate_resource`, `resource_tree`);
 `backend/core/services/records.py` (`RecordService.update`: the `updated_at` lock to copy); `backend/core/services/links.py`
 (`LinkBuilder._defining`); `backend/core/services/sources/` (`InternalAdapter`: the released set).
@@ -33,7 +33,7 @@ deprecate/delete dialogs WP-115.
    as `InternalAdapter`); unreleased → the existing "not found / kept as URI" path. Own project unchanged.
 3. Q81: in the browse tree that other projects see, a released concept whose parent is not released is a root.
 4. Error codes de + en for `resource.stale` (UI text is WP-114's; add the key now so the code is translated).
-5. `make api`; `docs/STATUS.md` line on `PUT …/resources/item` (now locked); move Q81, Q82 to decided.
+5. `make api`; `docs/STATUS.md` line on `PUT …/resources/item` (now locked). Q81, Q82 are already decided (archive).
 
 ## Acceptance criteria
 - PUT with the `updated_at` just read → 200; again with the same old value after a second PUT → 409, body has `code` and `current`.
@@ -55,9 +55,10 @@ Lock taken before validation side effects; one shared timestamp helper; Q82 filt
 (refusals name no project, WP-096).
 
 ## Decisions
-- D1 (Q81, Q82): as recommended in `docs/open-questions.md` (released content only for other projects). Recommendation: yes.
+Decided (human, 2026-11-13): all as recommended (human: "do as recommended").
+- D1 (Q81, Q82): as recommended in `docs/archive/decided-questions.md` (released content only for other projects). Decided: yes.
 - D2 Base version = `updated_at` of the resource (like records), required on PUT and deprecate; delete needs none (it is refused
-  while released or referenced anyway). No new field. Recommendation: yes.
+  while released or referenced anyway). No new field. Decided: yes.
 
 ## Human steps
 None.

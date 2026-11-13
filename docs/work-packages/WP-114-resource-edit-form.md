@@ -1,6 +1,6 @@
 # WP-114: Edit form in the detail view
 
-Status: draft
+Status: ready
 
 Tier: strong   ·   Depends on: WP-111   ·   Size: M (one commit series)
 
@@ -51,12 +51,13 @@ Deprecate and delete (WP-115); table cell editing (WP-032); drag and drop (WP-03
 projects' vocabularies through a picker (D3).
 
 ## Decisions
+Decided (human, 2026-11-13): all as recommended (human: "do as recommended").
 - D1 Field labels: plain vocabulary/ontology words per property (e.g. `prefLabel` → "Term" / "Begriff", `altLabel` → "Other
   names" / "Weitere Bezeichnungen") in i18n, the RDF name and IRI only in "Technical details"; the read-only detail view switches
-  to the same labels. Recommendation: yes (today the panel shows `prefLabel`, `altLabel`).
-- D2 Languages: the inputs offer the project's languages (`project.languages`), not a fixed de/en. Recommendation: yes.
+  to the same labels. Decided: yes (today the panel shows `prefLabel`, `altLabel`).
+- D2 Languages: the inputs offer the project's languages (`project.languages`), not a fixed de/en. Decided: yes.
 - D3 Reference fields: search among this project's entries (existing list search) plus "enter a web address"; links to other
-  conserFAIRy vocabularies go in as web addresses for now (a picker across projects and remote sources is later work, backlog). Recommendation: yes.
+  conserFAIRy vocabularies go in as web addresses for now (a picker across projects and remote sources is later work, backlog). Decided: yes.
 
 ## Human steps
 None.

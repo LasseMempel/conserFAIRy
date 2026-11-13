@@ -16,7 +16,7 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 ## Order of the next batches (human, 2026-11-12)
 The only place the order is written. Every Prepare starts here with the first line; when a batch is done, its line goes
 (`make next` fails while the queue names a finished package). Editing comes before audit C/D and organisations.
-1. **Editing 1:** 111, 114, 115, 040, 094, 112 (111 split by seam into 111 API, 114 form, 115 deprecate/delete; proposed 2026-11-13).
+1. **Editing 1:** 111, 114, 115, 040, 094, 112, 116 (111 split by seam into 111 API, 114 form, 115 deprecate/delete; human, 2026-11-13).
 2. **Editing 2:** 033, 054, 053, 032 (032 needs Q38).
 3. Then 076, the rest of audit B–D, organisations (101, 102), 110, Phase 3.
 
@@ -30,6 +30,7 @@ One edit form generated from the property registry (ADR-0012, ADR-0016) serves c
 | 111 | Resource writes carry their base version (`updated_at` on PUT and deprecate, 409 + current; ADR-0024); other projects see only released content in links (Q82) and the browse tree (Q81). API part of editing | strong+review | 021, 078 |
 | 114 | Edit form in the detail view: one form from the property registry for concepts, classes and properties of editable projects (create, create child, edit incl. parent; plain property labels, project languages, 409 conflict dialog); absorbs 035 and 037 | strong | 111 |
 | 115 | Deprecate (with replacement) and delete while unreleased in the detail view | cheap | 114 |
+| 116 | Ontology property table shows every property: pages through the 500-item cap or loads on demand, total shown, never cut silently (Q86) | cheap | 080 |
 | 112 | Start a new form: choose the data model release and what is documented, title and license, then straight into the form designer (an empty profile project gets its `Profile` row) | strong+review | 022, 094 |
 
 ## Audit 2026-11 follow-ups

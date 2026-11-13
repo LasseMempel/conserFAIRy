@@ -1,6 +1,6 @@
 # WP-094: Adding fields in the form designer
 
-Status: draft
+Status: ready
 
 Tier: strong+review   ·   Depends on: WP-022   ·   Size: M (one commit series)
 
@@ -51,13 +51,14 @@ Starting a new form (WP-112); properties without domain beyond D3; suggested man
 Class parameter validated as an IRI; snapshot read only for a release the user can read; no label text rendered as HTML.
 
 ## Decisions
+Decided (human, 2026-11-13): all as recommended (human: "do as recommended").
 - D1 Candidates computed on the server from the release snapshot (one endpoint), not in the browser from the whole snapshot.
-  Recommendation: server (snapshot of CIDOC CRM-sized models is large; superclass walk stays in Python).
+  Decided: server (snapshot of CIDOC CRM-sized models is large; superclass walk stays in Python).
 - D2 Value kind of a new field: datatype property by range (`xsd:string` → text, `decimal`/`integer` → number, `date`/`gYear` →
   date, `anyURI` → web address, otherwise text); object property → the dialog asks "a nested part (its own fields)" or "a term from
-  a vocabulary" (then the existing binding editor). Recommendation: yes, offer both for relations (KuR is full of vocabulary fields;
+  a vocabulary" (then the existing binding editor). Decided: yes, offer both for relations (KuR is full of vocabulary fields;
   Q55 only named the nested part).
-- D3 Properties without a domain (allowed, Q28): listed only under "show properties of more general kinds". Recommendation: yes.
+- D3 Properties without a domain (allowed, Q28): listed only under "show properties of more general kinds". Decided: yes.
 
 ## Human steps
 None.

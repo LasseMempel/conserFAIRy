@@ -1,6 +1,6 @@
 # WP-040: "About this vocabulary" and the data model header become editable
 
-Status: draft
+Status: ready
 
 Tier: strong+review   ·   Depends on: WP-027, WP-114   ·   Size: M (one commit series)
 
@@ -48,8 +48,9 @@ RDF export of the header (WP-036); editing namespace/URI (project settings); a g
 Header service validates through the Pydantic model only (ADR-0018); `metadata` keeps no unknown keys; kind check on every route.
 
 ## Decisions
-- D1 Who edits: owners only (`can_manage`, as the scheme PUT today). Recommendation: yes; editors edit entries, owners the description of the whole.
-- D2 Base version: `Project.revision` sent with the PUT (like the form designer). Recommendation: yes.
+Decided (human, 2026-11-13): all as recommended (human: "do as recommended").
+- D1 Who edits: owners only (`can_manage`, as the scheme PUT today). Decided: yes; editors edit entries, owners the description of the whole.
+- D2 Base version: `Project.revision` sent with the PUT (like the form designer). Decided: yes.
 
 ## Human steps
 None.

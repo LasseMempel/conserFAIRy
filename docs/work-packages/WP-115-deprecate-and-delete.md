@@ -1,6 +1,6 @@
 # WP-115: Deprecate and delete in the detail view
 
-Status: draft
+Status: ready
 
 Tier: cheap   ·   Depends on: WP-114   ·   Size: S (one commit series)
 
@@ -37,8 +37,9 @@ vitest + RTL for both dialogs, the refusals and the role check.
 Undo deprecation; bulk actions; deleting reused foreign elements differently from today's service rule.
 
 ## Decisions
+Decided (human, 2026-11-13): all as recommended (human: "do as recommended").
 - D1 Delete offered only when the entry is not in a release: the client hides the action when the resource's `local_id` appears
-  in the latest release, if `ResourceOut` can tell (else show it and rely on the 409). Recommendation: show the action, rely on the
+  in the latest release, if `ResourceOut` can tell (else show it and rely on the 409). Decided: show the action, rely on the
   server refusal with a clear message (no new response field).
 
 ## Human steps
