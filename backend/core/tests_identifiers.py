@@ -135,9 +135,9 @@ class TestApi:
 
     def test_changing_local_id_returns_409(self, world):
         users, projects = world
-        ResourceService(projects["private"]).create("skos:Concept", "ABC234", {"prefLabel": {"de": "x"}})
+        base = ResourceService(projects["private"]).create("skos:Concept", "ABC234", {"prefLabel": {"de": "x"}}).updated_at.isoformat()
         owner = client_for("owner", users)
         url = "/api/projects/private-vocab/resources/item?local_id=ABC234"
-        assert call(owner, "put", url, {"local_id": "XYZ234", "data": {"prefLabel": {"de": "x"}}}).status_code == 409
-        assert call(owner, "put", url, {"data": {"prefLabel": {"de": "x"}, "notation": "XYZ234"}}).status_code == 409
-        assert call(owner, "put", url, {"local_id": "ABC234", "data": {"prefLabel": {"de": "y"}}}).status_code == 200
+        assert call(owner, "put", url, {"local_id": "XYZ234", "data": {"prefLabel": {"de": "x"}}, "updated_at": base}).status_code == 409
+        assert call(owner, "put", url, {"data": {"prefLabel": {"de": "x"}, "notation": "XYZ234"}, "updated_at": base}).status_code == 409
+        assert call(owner, "put", url, {"local_id": "ABC234", "data": {"prefLabel": {"de": "y"}}, "updated_at": base}).status_code == 200
