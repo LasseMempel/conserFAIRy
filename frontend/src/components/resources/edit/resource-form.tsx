@@ -8,9 +8,9 @@ import type { FieldContext } from "@/components/resources/edit/field-input"
 import { RegistryForm, type FormTexts } from "@/components/resources/edit/registry-form"
 import { HIERARCHY, OBJECT_PROPERTY, staleResource, useCreateResource, useRegistry, useUpdateResource } from "@/hooks/use-resources"
 import { toProblem } from "@/lib/api-errors"
-import { formFields, newValues, placeHierarchyError } from "@/lib/resource-form"
+import { formFields, newValues, placeHierarchyError, type FormValues } from "@/lib/resource-form"
 
-type Target = { resource: ResourceOut } | { type: string; parent: string | null }
+type Target = { resource: ResourceOut } | { type: string; parent: string | null; values?: FormValues }
 type Props = {
   slug: string; target: Target; types?: string[]; context: FieldContext; onDone: (localId: string | null) => void
   onDirtyChange?: (dirty: boolean) => void
@@ -55,7 +55,7 @@ function Form({ slug, target, properties, context, onDone, header, onDirtyChange
   return (
     <RegistryForm properties={properties} context={context} texts={texts} header={header} onDirtyChange={onDirtyChange}
       stored={"resource" in target ? { data: target.resource.data, version: target.resource.updated_at } : null}
-      initial={"resource" in target ? undefined : newValues(formFields(properties), HIERARCHY[type], target.parent)}
+      initial={"resource" in target ? undefined : { ...newValues(formFields(properties), HIERARCHY[type], target.parent), ...target.values }}
       saving={save.isPending} error={save.error} adapt={(problem, error) => placeHierarchyError(problem, error, HIERARCHY[type])}
       conflict={stale && { data: stale.data, version: stale.updated_at }} onSave={onSave} onReset={() => save.reset()}
       onDone={(saved) => onDone(saved ?? ("resource" in target ? target.resource.local_id : null))} />

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { ResourceOut, TreeNode } from "@/api/app/types.gen"
-import { layoutGraph, NODE_CAP, OntologyGraphBuilder } from "@/lib/ontology-graph"
+import { layoutGraph, NODE_CAP, OntologyGraphBuilder, relationWithout } from "@/lib/ontology-graph"
 import { buildTree } from "@/lib/tree"
 
 const row = (local_id: string, parent: string | null, label = local_id): TreeNode => ({ local_id, parent, label, status: "active" })
@@ -28,7 +28,7 @@ describe("OntologyGraphBuilder", () => {
 
     const person = builder.build(["person"])
     expect(person.nodes.map((n) => n.id).sort()).toEqual(["actor", "event", "person"])
-    expect(person.edges).toContainEqual({ id: "relation:carried:person>event", source: "person", target: "event", kind: "relation", label: "carried out" })
+    expect(person.edges).toContainEqual({ id: "relation:carried:person>event", source: "person", target: "event", kind: "relation", label: "carried out", property: "carried" })
     expect(person.nodes.find((n) => n.id === "person")?.attributes).toEqual(["name"])
   })
 
@@ -49,7 +49,7 @@ describe("OntologyGraphBuilder", () => {
   it("shows targets outside the project as muted nodes with their local name, never expandable", () => {
     const graph = builder.build(["event"])
     const place = graph.nodes.find((n) => n.foreign)
-    expect(place).toMatchObject({ label: "E53_Place", foreign: true, expandable: false })
+    expect(place).toMatchObject({ label: "E53_Place", foreign: true, uri: "http://www.cidoc-crm.org/cidoc-crm/E53_Place", expandable: false })
     expect(builder.neighbours(place!.id)).toEqual([])
     expect(graph.edges.find((e) => e.target === place!.id)?.label).toBe("took place at")
   })
@@ -67,6 +67,19 @@ describe("OntologyGraphBuilder", () => {
     expect(graph.truncated).toBe(true)
     expect(graph.edges.every((e) => graph.nodes.some((n) => n.id === e.source) && graph.nodes.some((n) => n.id === e.target))).toBe(true)
     expect(big.build(["c1"]).truncated).toBe(false)
+  })
+})
+
+describe("relationWithout (WP-118)", () => {
+  const E53 = "http://www.cidoc-crm.org/cidoc-crm/E53_Place"
+  it("drops the domain and range that name the edge's ends and keeps the rest", () => {
+    const data = { label: { en: "took place at" }, domain: { ref: "event" }, range: { uri: E53 } }
+    expect(relationWithout(tree, data, "event", `foreign:${E53}`)).toEqual({ label: { en: "took place at" } })
+  })
+
+  it("keeps an end that was changed meanwhile", () => {
+    const data = { domain: { ref: "actor" }, range: { ref: "event" } }
+    expect(relationWithout(tree, data, "person", "event")).toEqual({ domain: { ref: "actor" } })
   })
 })
 

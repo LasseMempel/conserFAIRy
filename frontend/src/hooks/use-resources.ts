@@ -3,8 +3,8 @@ import { createResource, deleteResource, deprecateResource, getResource, listRes
 import {
   getResourceOptions, listResourcesOptions, listResourcesQueryKey, registryPropertiesOptions, resourceTreeOptions,
 } from "@/api/app/@tanstack/react-query.gen"
-import type { Ref, ResourceOut } from "@/api/app/types.gen"
-import { movedData, MOVABLE, type Move } from "@/lib/move"
+import type { PropertyOut, Ref, ResourceOut } from "@/api/app/types.gen"
+import { movedChange, type Move } from "@/lib/move"
 import { buildTree } from "@/lib/tree"
 
 export const CONCEPT = "skos:Concept"
@@ -104,20 +104,29 @@ export function useUpdateResource(slug: string) {
   })
 }
 
-/** Moves an entry to another parent in its tree (WP-033): reads the current entry first, then saves it like an edit with that
- * entry's `updated_at` (ADR-0024); a newer entry still answers 409, after which the tree is refetched. */
-export function useMoveResource(slug: string) {
+/** How a change turns an entry, as just read from the server, into the data to save (`properties`: its registry). */
+export type Change = (current: ResourceOut, properties: PropertyOut[]) => Record<string, unknown>
+
+/** Changes an entry without a form (tree moves, graph connections): reads the current entry first, then saves `change(current)` like
+ * an edit with that entry's `updated_at` (ADR-0024); a newer entry still answers 409, after which everything is refetched. */
+export function useChangeResource(slug: string) {
   const queryClient = useQueryClient()
   const update = useUpdateResource(slug)
   return useMutation({
-    mutationFn: async ({ localId, ...move }: Move & { localId: string }) => {
+    mutationFn: async ({ localId, change }: { localId: string; change: Change }) => {
       const current = (await getResource({ path: { slug }, query: { local_id: localId }, throwOnError: true })).data
       const properties = await queryClient.fetchQuery({ ...registryPropertiesOptions({ path: { type: current.type } }), staleTime: Infinity })
-      const name = MOVABLE[current.type]
-      const field = { name, multi: properties.find((p) => p.name === name)?.multi ?? false }
-      return update.mutateAsync({ localId, data: movedData(current.data, field, move), updatedAt: current.updated_at })
+      return update.mutateAsync({ localId, data: change(current, properties), updatedAt: current.updated_at })
     },
     onError: (error) => { if (staleResource(error)) return invalidateResources(queryClient, slug) },
+  })
+}
+
+/** Moves an entry to another parent in its tree (WP-033), as a change of its current version. */
+export function useMoveResource(slug: string) {
+  const change = useChangeResource(slug)
+  return useMutation({
+    mutationFn: ({ localId, ...move }: Move & { localId: string }) => change.mutateAsync({ localId, change: movedChange(move) }),
   })
 }
 

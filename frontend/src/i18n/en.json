@@ -1043,7 +1043,25 @@
       "controls": "Zoom",
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
-      "fitView": "Show everything"
+      "fitView": "Show everything",
+      "connectFrom": "Connect “{{label}}” with another class: drag from here, or click here and then on the other class",
+      "connected": "“{{label}}” is now a kind of “{{parent}}”.",
+      "removed": "The connection was removed.",
+      "connect": {
+        "title": "Connect two classes",
+        "description": "What is the connection between “{{source}}” and “{{target}}”?",
+        "kindOf": "“{{source}}” is a kind of “{{target}}”",
+        "relation": "New relation from “{{source}}” to “{{target}}”"
+      },
+      "edge": {
+        "kindOf": "“{{source}}” is a kind of “{{target}}”",
+        "relation": "“{{source}}” {{label}} “{{target}}”",
+        "description": "What do you want to do with this connection?",
+        "confirm": "Remove this connection? This cannot be undone.",
+        "open": "Open relation",
+        "remove": "Remove…",
+        "removeConfirm": "Remove"
+      }
     }
   },
   "colorMode": {

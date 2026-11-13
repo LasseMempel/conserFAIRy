@@ -29,4 +29,12 @@ describe("move builder", () => {
     expect(movedData(data, SUBCLASS, { from: null, to: null, replace: true })).toEqual({ subClassOf: [{ uri: "http://example.org/E" }] })
     expect(movedData({ subClassOf: [{ ref: "A" }] }, SUBCLASS, { from: null, to: null, replace: true })).toEqual({})
   })
+
+  it("adds a class outside the project by its web address, once (WP-118)", () => {
+    const data = { subClassOf: [{ ref: "A" }] }
+    const E = "http://example.org/E"
+    const once = movedData(data, SUBCLASS, { from: null, to: E, replace: false, external: true })
+    expect(once).toEqual({ subClassOf: [{ ref: "A" }, { uri: E }] })
+    expect(movedData(once, SUBCLASS, { from: null, to: E, replace: false, external: true })).toEqual(once)
+  })
 })

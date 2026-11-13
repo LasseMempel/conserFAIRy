@@ -1,4 +1,4 @@
-import { Handle, Position, type Node, type NodeProps } from "@xyflow/react"
+import { Handle, Position, useStore, type Node, type NodeProps } from "@xyflow/react"
 import { Plus } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
@@ -7,18 +7,26 @@ import { cn } from "@/lib/utils"
 
 const MAX_ATTRIBUTES = 5
 
-export type ClassNodeData = { node: GraphNode; selected: boolean; onOpen: (id: string) => void; onExpand: (id: string) => void }
+/** `start`: a connection may be drawn from this class; `end`: one may end on it (WP-118). */
+export type ClassNodeData = {
+  node: GraphNode; selected: boolean; start: boolean; end: boolean; onOpen: (id: string) => void; onExpand: (id: string) => void
+}
 export type ClassFlowNode = Node<ClassNodeData, "class">
+
+/** While a connection is drawn, the incoming handle covers the whole class, so dropping anywhere on it ends the connection. */
+const COVER = { top: 0, left: 0, width: "100%", height: "100%", transform: "none", borderRadius: 0 }
 
 /** One class in the graph: its label (opens the detail panel), its datatype properties, "show more" while it has hidden neighbours.
  * Classes outside the project are muted and only show their local name. */
-export function ClassNode({ data: { node, selected, onOpen, onExpand } }: NodeProps<ClassFlowNode>) {
+export function ClassNode({ data: { node, selected, start, end, onOpen, onExpand } }: NodeProps<ClassFlowNode>) {
   const { t } = useTranslation()
+  const connecting = useStore((state) => state.connection.inProgress || state.connectionClickStartHandle !== null)
   const shown = node.attributes.length > MAX_ATTRIBUTES ? node.attributes.slice(0, MAX_ATTRIBUTES - 1) : node.attributes
   return (
     <div className={cn("flex h-full flex-col rounded-md border bg-card px-2 py-1.5 text-sm text-card-foreground shadow-xs",
       node.foreign && "border-dashed bg-muted text-muted-foreground shadow-none", selected && "ring-2 ring-ring")}>
-      <Handle type="target" position={Position.Bottom} isConnectable={false} className="opacity-0" />
+      <Handle type="target" position={Position.Bottom} isConnectable={end} isConnectableStart={false} isConnectableEnd={end}
+        className="opacity-0" style={connecting && end ? COVER : undefined} />
       <div className="flex items-center gap-1">
         {node.foreign
           ? <span className="min-w-0 flex-1 truncate italic" title={node.label}>{node.label}</span>
@@ -43,7 +51,9 @@ export function ClassNode({ data: { node, selected, onOpen, onExpand } }: NodePr
           )}
         </ul>
       )}
-      <Handle type="source" position={Position.Top} isConnectable={false} className="opacity-0" />
+      <Handle type="source" position={Position.Top} isConnectable={start} isConnectableStart={start} isConnectableEnd={false}
+        className={start ? "cfy-connect" : "opacity-0"} title={start ? t("ontology.graph.connectFrom", { label: node.label }) : undefined}
+        aria-label={start ? t("ontology.graph.connectFrom", { label: node.label }) : undefined} />
     </div>
   )
 }

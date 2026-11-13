@@ -2,14 +2,20 @@ import "@xyflow/react/dist/style.css"
 import "./class-graph.css"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Background, Controls, MarkerType, Position, ReactFlow, type Edge, type NodeChange, type NodeHandle } from "@xyflow/react"
+import {
+  Background, Controls, MarkerType, Position, ReactFlow, type Connection as FlowConnection, type Edge, type NodeChange, type NodeHandle,
+} from "@xyflow/react"
 import type { ProjectOut } from "@/api/app/types.gen"
 import { ClassNode, type ClassFlowNode, type ClassNodeData } from "@/components/ontology/class-node"
+import { ConnectDialog, EdgeDialog } from "@/components/ontology/graph-dialogs"
 import { ProblemAlert } from "@/components/problem-alert"
+import { MoveFeedback } from "@/components/resources/move-feedback"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Spinner } from "@/components/ui/spinner"
 import { useClassGraph } from "@/hooks/use-class-graph"
+import { refOf, useGraphEdit, type Connection } from "@/hooks/use-graph-edit"
 import { toProblem } from "@/lib/api-errors"
-import { NODE_CAP, type LayoutBox, type OntologyGraph } from "@/lib/ontology-graph"
+import { NODE_CAP, type GraphEdge, type GraphNode, type LayoutBox, type OntologyGraph } from "@/lib/ontology-graph"
 import type { Tree } from "@/lib/tree"
 
 const NODE_TYPES = { class: ClassNode }
@@ -22,7 +28,13 @@ function handlesOf(width: number, height: number): NodeHandle[] {
   ]
 }
 
-type Props = { project: ProjectOut; tree: Tree; selected: string | null; onSelect: (localId: string) => void }
+type Props = {
+  project: ProjectOut; tree: Tree; selected: string | null; onSelect: (localId: string) => void
+  /** The class whose edit form has unsaved changes: no connection starts from it (WP-118). */
+  blocked: string | null
+  /** "New relation from A to B": opens the form of a new relation with these values (domain A, range B). */
+  onRelation: (values: Record<string, unknown>) => void
+}
 
 function Legend() {
   const { t } = useTranslation()
@@ -51,24 +63,45 @@ function flowEdges(graph: OntologyGraph, kindOf: string): Edge[] {
 type Moved = Record<string, { x: number; y: number }>
 
 /** React Flow nodes at their layout place, or where the user dragged them in this session (positions are never stored). */
-function flowNodes(graph: OntologyGraph, positions: Map<string, LayoutBox>, moved: Moved, data: Omit<ClassNodeData, "node" | "selected">,
+type Callbacks = Pick<ClassNodeData, "onOpen" | "onExpand"> & { canStart: (node: GraphNode) => boolean; canEnd: (node: GraphNode) => boolean }
+
+function flowNodes(graph: OntologyGraph, positions: Map<string, LayoutBox>, moved: Moved, { canStart, canEnd, ...data }: Callbacks,
   selected: string | null): ClassFlowNode[] {
   return graph.nodes.map((node) => {
     const { x, y, width, height } = positions.get(node.id)!
+    const start = canStart(node)
+    const end = canEnd(node)
     return {
       id: node.id, type: "class", position: moved[node.id] ?? { x, y }, width, height, handles: handlesOf(width, height),
-      connectable: false, selectable: false, data: { ...data, node, selected: node.id === selected },
+      connectable: start || end, selectable: false, data: { ...data, node, start, end, selected: node.id === selected },
     }
   })
 }
 
-/** The classes around a chosen class as a read-only graph (WP-054): starts at `selected`, else at the roots; "show more" on a node adds
- * its neighbourhood; at most `NODE_CAP` nodes. Same caches as the class tree and the property table, so edits re-render it. */
-export function ClassGraph({ project, tree, selected, onSelect }: Props) {
+/** The classes around a chosen class as a graph (WP-054): starts at `selected`, else at the roots; "show more" on a node adds its
+ * neighbourhood; at most `NODE_CAP` nodes. Same caches as the class tree and the property table, so edits re-render it. Editors
+ * connect classes by dragging and remove edges they own (WP-118, `useGraphEdit`). */
+export function ClassGraph({ project, tree, selected, onSelect, blocked, onRelation }: Props) {
   const { t, i18n } = useTranslation()
   const [focus, setFocus] = useState<string[]>(() => (selected && tree.nodes.has(selected) ? [selected] : tree.roots))
   const [moved, setMoved] = useState<Moved>({})
+  const [connection, setConnection] = useState<Connection | null>(null)
+  const [edge, setEdge] = useState<GraphEdge | null>(null)
   const { graph, positions, error } = useClassGraph(project.slug, tree, focus, i18n.language.split("-")[0])
+  const edit = useGraphEdit(project, tree, blocked)
+  const nodeOf = (id: string) => graph?.nodes.find((n) => n.id === id)
+  const valid = ({ source, target }: Pick<FlowConnection, "source" | "target">) => {
+    const [from, to] = [nodeOf(source), nodeOf(target)]
+    return Boolean(from && to && from.id !== to.id && edit.canStart(from) && edit.canEnd(to))
+  }
+  const onConnect = (c: FlowConnection) => {
+    if (valid(c)) setConnection({ source: nodeOf(c.source)!, target: nodeOf(c.target)! })
+  }
+  /** A relation can always be opened; "is a kind of" only offers removal, so it opens nothing where that is not allowed. */
+  const onEdgeClick = (id: string) => {
+    const found = graph?.edges.find((g) => g.id === id)
+    if (found && (found.property || edit.canRemove(found))) setEdge(found)
+  }
   const onExpand = (id: string) => setFocus((current) => (current.includes(id) ? current : [...current, id]))
   const onNodesChange = (changes: NodeChange<ClassFlowNode>[]) => {
     const dragged = changes.flatMap((c) => (c.type === "position" && c.position ? [[c.id, c.position] as const] : []))
@@ -80,11 +113,14 @@ export function ClassGraph({ project, tree, selected, onSelect }: Props) {
   return (
     <div className="grid gap-2">
       <Legend />
+      <MoveFeedback notice={edit.notice} mutation={edit.mutation} />
+      {edit.refusal && <Alert variant="destructive"><AlertDescription>{edit.refusal}</AlertDescription></Alert>}
       {graph.truncated && <p className="text-sm text-muted-foreground" role="status">{t("ontology.graph.truncated", { count: NODE_CAP })}</p>}
       <div className="h-[32rem] overflow-hidden rounded-md border" role="region" aria-label={t("ontology.graph.label")}>
-        <ReactFlow className="cfy-graph" nodes={flowNodes(graph, positions, moved, { onOpen: onSelect, onExpand }, selected)}
-          edges={flowEdges(graph, t("ontology.graph.kindOf"))} nodeTypes={NODE_TYPES} onNodesChange={onNodesChange}
-          nodesConnectable={false} elementsSelectable={false} fitView minZoom={0.1}
+        <ReactFlow className="cfy-graph" edges={flowEdges(graph, t("ontology.graph.kindOf"))} nodeTypes={NODE_TYPES}
+          nodes={flowNodes(graph, positions, moved, { onOpen: onSelect, onExpand, canStart: edit.canStart, canEnd: edit.canEnd }, selected)}
+          onNodesChange={onNodesChange} nodesConnectable={edit.editable} isValidConnection={valid} onConnect={onConnect}
+          onEdgeClick={(_, e) => onEdgeClick(e.id)} elementsSelectable={false} fitView minZoom={0.1}
           ariaLabelConfig={{
             "controls.ariaLabel": t("ontology.graph.controls"), "controls.zoomIn.ariaLabel": t("ontology.graph.zoomIn"),
             "controls.zoomOut.ariaLabel": t("ontology.graph.zoomOut"), "controls.fitView.ariaLabel": t("ontology.graph.fitView"),
@@ -93,6 +129,14 @@ export function ClassGraph({ project, tree, selected, onSelect }: Props) {
           <Controls showInteractive={false} />
         </ReactFlow>
       </div>
+      {connection && (
+        <ConnectDialog connection={connection} onClose={() => setConnection(null)} onKindOf={() => edit.kindOf(connection)}
+          onRelation={() => onRelation({ domain: refOf(connection.source), range: refOf(connection.target) })} />
+      )}
+      {edge && (
+        <EdgeDialog edge={edge} source={nodeOf(edge.source)?.label ?? edge.source} target={nodeOf(edge.target)?.label ?? edge.target}
+          onRemove={edit.canRemove(edge) ? () => edit.remove(edge) : null} onOpen={onSelect} onClose={() => setEdge(null)} />
+      )}
     </div>
   )
 }

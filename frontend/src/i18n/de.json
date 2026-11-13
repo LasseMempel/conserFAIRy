@@ -1043,7 +1043,25 @@
       "controls": "Zoom",
       "zoomIn": "Vergrößern",
       "zoomOut": "Verkleinern",
-      "fitView": "Alles zeigen"
+      "fitView": "Alles zeigen",
+      "connectFrom": "„{{label}}“ mit einer anderen Klasse verbinden: von hier ziehen, oder hier und dann auf die andere Klasse klicken",
+      "connected": "„{{label}}“ ist jetzt eine Art von „{{parent}}“.",
+      "removed": "Die Verbindung wurde entfernt.",
+      "connect": {
+        "title": "Zwei Klassen verbinden",
+        "description": "Wie hängen „{{source}}“ und „{{target}}“ zusammen?",
+        "kindOf": "„{{source}}“ ist eine Art von „{{target}}“",
+        "relation": "Neue Beziehung von „{{source}}“ zu „{{target}}“"
+      },
+      "edge": {
+        "kindOf": "„{{source}}“ ist eine Art von „{{target}}“",
+        "relation": "„{{source}}“ {{label}} „{{target}}“",
+        "description": "Was möchten Sie mit dieser Verbindung tun?",
+        "confirm": "Diese Verbindung entfernen? Das lässt sich nicht rückgängig machen.",
+        "open": "Beziehung öffnen",
+        "remove": "Entfernen…",
+        "removeConfirm": "Entfernen"
+      }
     }
   },
   "colorMode": {

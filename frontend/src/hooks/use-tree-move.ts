@@ -15,7 +15,7 @@ export function useMovedText(tree: Tree | undefined) {
 }
 
 /**
- * Drag and drop moves of one tree view: offered to editors of a project that is not fixed, never for imported entries of a reused
+ * Drag and drop moves of one tree view (the class graph's connections wait for the same `dirty` entry, WP-118): offered to editors of a project that is not fixed, never for imported entries of a reused
  * project nor for the entry whose edit form has unsaved changes (`setDirty`). `notice` is announced after a move.
  */
 export function useTreeMove(project: ProjectOut, tree: Tree | undefined) {
@@ -32,5 +32,5 @@ export function useTreeMove(project: ProjectOut, tree: Tree | undefined) {
     : {}
   const setDirty = (localId: string, isDirty: boolean) =>
     setDirtyId((current) => (isDirty ? localId : current === localId ? null : current))
-  return { treeProps, notice, mutation, setDirty }
+  return { treeProps, notice, mutation, setDirty, dirty }
 }

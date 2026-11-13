@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react"
+import { lazy, Suspense, useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { ProjectOut } from "@/api/app/types.gen"
 import { ProblemAlert } from "@/components/problem-alert"
@@ -8,7 +8,7 @@ import { MoveFeedback } from "@/components/resources/move-feedback"
 import { ResourceDetail } from "@/components/resources/resource-detail"
 import { ResourceTree } from "@/components/resources/resource-tree"
 import { ViewSwitch } from "@/components/resources/view-switch"
-import { CLASS, useResourceTree } from "@/hooks/use-resources"
+import { CLASS, OBJECT_PROPERTY, useResourceTree } from "@/hooks/use-resources"
 import { useSelectedItem } from "@/hooks/use-selected-item"
 import { useTreeMove } from "@/hooks/use-tree-move"
 import { useView } from "@/hooks/use-view"
@@ -18,11 +18,14 @@ import { toProblem } from "@/lib/api-errors"
 const ClassGraph = lazy(() => import("@/components/ontology/class-graph").then((m) => ({ default: m.ClassGraph })))
 
 /** The class hierarchy (`rdfs:subClassOf` inside the project; classes whose parents are external are roots) as a list or a graph
- * (remembered per project), with the detail panel. */
+ * (remembered per project; editors connect classes in it, WP-118), with the detail panel. */
 export function ClassBrowser({ project }: { project: ProjectOut }) {
   const { t, i18n } = useTranslation()
   const [view, setView] = useView("classes", project.slug)
   const [selected, select, creating, create] = useSelectedItem()
+  // "New relation" from the graph (WP-118): the relation's form starts with domain and range; a reload starts it empty.
+  const [relation, setRelation] = useState<Record<string, unknown> | null>(null)
+  const writing = creating?.type === OBJECT_PROPERTY && relation ? { ...creating, values: relation } : creating
   const tree = useResourceTree(project.slug, CLASS, i18n.language.split("-")[0])
   const move = useTreeMove(project, tree.data)
   const loading = <Spinner aria-label={t("common.loading")} />
@@ -38,9 +41,12 @@ export function ClassBrowser({ project }: { project: ProjectOut }) {
       {view === "list" && tree.data && <ResourceTree tree={tree.data} selected={selected} onSelect={select} label={t("resources.classTree")}
         {...move.treeProps} />}
       {view === "graph" && tree.data && (
-        <Suspense fallback={loading}><ClassGraph project={project} tree={tree.data} selected={selected} onSelect={select} /></Suspense>
+        <Suspense fallback={loading}>
+          <ClassGraph project={project} tree={tree.data} selected={selected} onSelect={select} blocked={move.dirty}
+            onRelation={(values) => { setRelation(values); create({ type: OBJECT_PROPERTY, parent: null }) }} />
+        </Suspense>
       )}
-      <ResourceDetail project={project} tree={tree.data} localId={selected} onSelect={select} creating={creating} onCreate={create}
+      <ResourceDetail project={project} tree={tree.data} localId={selected} onSelect={select} creating={writing} onCreate={create}
         onDirtyChange={move.setDirty} />
     </div>
   )

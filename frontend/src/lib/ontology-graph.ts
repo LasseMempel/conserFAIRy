@@ -11,10 +11,16 @@ const OBJECT_PROPERTY = "owl:ObjectProperty"
 const DATATYPE_PROPERTY = "owl:DatatypeProperty"
 const FOREIGN = "foreign:"
 
-/** A class of the project, or a domain/range target outside it (`foreign`: muted, not selectable, not expandable). */
-export type GraphNode = { id: string; label: string; foreign: boolean; deprecated: boolean; attributes: string[]; expandable: boolean }
-/** `kindOf`: "is a kind of" from child to parent; `relation`: an object property from domain to range, labelled with the property. */
-export type GraphEdge = { id: string; source: string; target: string; kind: "kindOf" | "relation"; label: string | null }
+/** A class of the project, or a domain/range target outside it (`foreign`: muted, not selectable, not expandable; `uri`: its web
+ * address, null when it is only named by an unknown code). */
+export type GraphNode = {
+  id: string; label: string; foreign: boolean; uri: string | null; deprecated: boolean; attributes: string[]; expandable: boolean
+}
+/** `kindOf`: "is a kind of" from child to parent; `relation`: an object property (`property`: its code) from domain to range, labelled
+ * with the property. */
+export type GraphEdge = {
+  id: string; source: string; target: string; kind: "kindOf" | "relation"; label: string | null; property: string | null
+}
 export type OntologyGraph = { nodes: GraphNode[]; edges: GraphEdge[]; truncated: boolean }
 
 export type LayoutBox = { x: number; y: number; width: number; height: number }
@@ -35,6 +41,26 @@ function targetsOf(value: unknown): Target[] {
   })
 }
 
+/** The graph node of a `{ref}`/`{uri}` value: a class of the project by local id (also when given as its kept URI), else a foreign
+ * node named after the value. */
+export function graphIdOf(tree: Tree, { ref, uri }: Target): string {
+  if (ref && tree.nodes.has(ref)) return ref
+  const target = uri ?? ref ?? ""
+  return tree.nodes.has(target) ? target : FOREIGN + target
+}
+
+/** An object property's data without the edge `source → target` (WP-118): its domain and its range leave where they still name these
+ * ends (both are single values, so the property then connects nothing). */
+export function relationWithout(tree: Tree, data: Record<string, unknown>, source: string, target: string): Record<string, unknown> {
+  const names = (value: unknown, id: string) => targetsOf(value).some((t) => graphIdOf(tree, t) === id)
+  const { domain, range, ...rest } = data
+  return {
+    ...rest,
+    ...(domain !== undefined && !names(domain, source) ? { domain } : {}),
+    ...(range !== undefined && !names(range, target) ? { range } : {}),
+  }
+}
+
 /**
  * Classes (the class tree) and properties as a graph around chosen classes: their parents, children and the relations where they are
  * domain or range, with the other ends. Pure: no React, no requests; the caller passes the cached tree and property lists.
@@ -43,6 +69,7 @@ export class OntologyGraphBuilder {
   private readonly relations = new Map<string, Relation[]>()
   private readonly attributes = new Map<string, string[]>()
   private readonly foreignLabels = new Map<string, string>()
+  private readonly foreignUris = new Map<string, string>()
 
   private readonly tree: Tree
   private readonly lang: string
@@ -88,6 +115,7 @@ export class OntologyGraphBuilder {
       id,
       label: foreign ? this.foreignLabels.get(id)! : labelOf(this.tree, id),
       foreign,
+      uri: foreign ? this.foreignUris.get(id) ?? null : null,
       deprecated: this.tree.nodes.get(id)?.status === "deprecated",
       attributes: this.attributes.get(id) ?? [],
       expandable: !foreign && !expanded.has(id) && this.neighbours(id).some((n) => !shown.has(n)),
@@ -98,7 +126,7 @@ export class OntologyGraphBuilder {
     const edges: GraphEdge[] = []
     for (const child of shown) {
       for (const parent of this.tree.parents.get(child) ?? []) {
-        if (shown.has(parent)) edges.push({ id: `kindOf:${child}>${parent}`, source: child, target: parent, kind: "kindOf", label: null })
+        if (shown.has(parent)) edges.push({ id: `kindOf:${child}>${parent}`, source: child, target: parent, kind: "kindOf", label: null, property: null })
       }
     }
     const seen = new Set<string>()
@@ -107,7 +135,7 @@ export class OntologyGraphBuilder {
         const edgeId = `relation:${r.property}:${r.source}>${r.target}`
         if (seen.has(edgeId) || !shown.has(r.source) || !shown.has(r.target)) continue
         seen.add(edgeId)
-        edges.push({ id: edgeId, source: r.source, target: r.target, kind: "relation", label: r.label })
+        edges.push({ id: edgeId, source: r.source, target: r.target, kind: "relation", label: r.label, property: r.property })
       }
     }
     return edges
@@ -131,13 +159,12 @@ export class OntologyGraphBuilder {
     }
   }
 
-  /** A class of the project by local id (also when given as its kept URI), else a foreign node named by its local name. */
-  private nodeId({ ref, uri }: Target): string {
-    if (ref && this.tree.nodes.has(ref)) return ref
-    const target = uri ?? ref ?? ""
-    if (this.tree.nodes.has(target)) return target
-    const id = FOREIGN + target
-    if (!this.foreignLabels.has(id)) this.foreignLabels.set(id, uri ? shortUri(uri) : target)
+  /** `graphIdOf`, remembering a foreign node's label (its local name) and web address. */
+  private nodeId(value: Target): string {
+    const id = graphIdOf(this.tree, value)
+    if (this.tree.nodes.has(id) || this.foreignLabels.has(id)) return id
+    this.foreignLabels.set(id, value.uri ? shortUri(value.uri) : value.ref ?? "")
+    if (value.uri) this.foreignUris.set(id, value.uri)
     return id
   }
 }

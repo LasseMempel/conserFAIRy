@@ -1,7 +1,8 @@
 import { useSearchParams } from "react-router-dom"
 
-/** A new entry being written in the detail panel: its type and, for "New child here", the parent's local id. */
-export type NewItem = { type: string; parent: string | null }
+/** A new entry being written in the detail panel: its type and, for "New child here", the parent's local id; `values` it starts with
+ * (a relation drawn in the graph, WP-118) are not kept in the URL. */
+export type NewItem = { type: string; parent: string | null; values?: Record<string, unknown> }
 
 /**
  * The resource opened in the detail panel, kept in the URL (`?item=<local_id>`, or `?new=<type>&parent=<local_id>` while a new entry

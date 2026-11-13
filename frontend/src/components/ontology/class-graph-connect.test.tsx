@@ -1,0 +1,228 @@
+import { fireEvent, screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
+import { createResource, getResource, listResources, registryProperties, resourceTree, updateResource } from "@/api/app/sdk.gen"
+import type { ProjectDetailOut, ResourceOut } from "@/api/app/types.gen"
+import { ClassBrowser } from "@/components/ontology/class-browser"
+import { projectFixture } from "@/test/fixtures"
+import { renderWithProviders } from "@/test/render"
+
+vi.mock("@/api/app/sdk.gen", () => ({
+  getResource: vi.fn(), registryProperties: vi.fn(), resourceTree: vi.fn(), listResources: vi.fn(), createResource: vi.fn(), updateResource: vi.fn(),
+}))
+
+const prop = (name: string, patch: Record<string, unknown> = {}) => ({
+  name, iri: `http://example.org/${name}`, group: "rdfs", kind: "ref", lang: false, multi: false, visible: true, derived: false,
+  csv_header: name, ...patch,
+})
+const LABEL = prop("label", { kind: "literal", lang: true })
+const PROPS: Record<string, unknown[]> = {
+  "owl:Class": [LABEL, prop("subClassOf", { multi: true })],
+  "owl:ObjectProperty": [LABEL, prop("domain"), prop("range")],
+  "owl:DatatypeProperty": [LABEL, prop("domain")],
+}
+const E53 = "http://www.cidoc-crm.org/cidoc-crm/E53_Place"
+
+/** A small fake server: classes and properties by local id; the tree is derived from `subClassOf` like `GET …/resources/tree`. */
+let store: Map<string, ResourceOut>
+const entry = (type: string, id: string, data: Record<string, unknown>): ResourceOut =>
+  ({ local_id: id, uri: null, type, status: "active", replaced_by: null, created_at: "", updated_at: "t1", data })
+const cls = (id: string, label: string, parents: string[] = []) =>
+  entry("owl:Class", id, { label: { en: label }, ...(parents.length ? { subClassOf: parents.map((ref) => ({ ref })) } : {}) })
+const rows = () => [...store.values()].filter((r) => r.type === "owl:Class").flatMap((r) => {
+  const parents = ((r.data.subClassOf ?? []) as { ref?: string }[]).flatMap((v) => (v.ref ? [v.ref] : []))
+  const label = (r.data.label as { en: string }).en
+  return (parents.length ? parents : [null]).map((parent) => ({ local_id: r.local_id!, label, parent, status: "active" }))
+})
+
+beforeAll(() => {
+  const svg = SVGElement.prototype as SVGElement & { getBBox?: () => DOMRect }
+  svg.getBBox ??= () => ({ x: 0, y: 0, width: 40, height: 12 }) as DOMRect
+  // React Flow looks for a handle under the pointer first; jsdom has no layout, so the clicked handle itself is used.
+  document.elementFromPoint ??= () => null
+})
+
+// Thing > Actor > Person; Thing > Event; Person —carried out→ Event; Event —took place at→ E53_Place (outside the project).
+beforeEach(() => {
+  store = new Map([
+    ["thing", cls("thing", "Thing")], ["actor", cls("actor", "Actor", ["thing"])], ["person", cls("person", "Person", ["actor"])],
+    ["event", cls("event", "Event", ["thing"])],
+    ["carried", entry("owl:ObjectProperty", "carried", { label: { en: "carried out" }, domain: { ref: "person" }, range: { ref: "event" } })],
+    ["place", entry("owl:ObjectProperty", "place", { label: { en: "took place at" }, domain: { ref: "event" }, range: { uri: E53 } })],
+  ])
+  vi.mocked(registryProperties).mockImplementation(async ({ path }) => ({ data: PROPS[path.type] }) as never)
+  vi.mocked(resourceTree).mockImplementation(async () => ({ data: rows() }) as never)
+  vi.mocked(listResources).mockImplementation(async ({ query }) => {
+    const items = [...store.values()].filter((r) => r.type === query?.type)
+    return { data: { count: items.length, items } } as never
+  })
+  vi.mocked(getResource).mockImplementation(async ({ query }) => ({ data: store.get(query.local_id)! }) as never)
+  vi.mocked(updateResource).mockImplementation(async ({ query, body }) => {
+    const next = { ...store.get(query.local_id)!, data: body.data, updated_at: "t2" }
+    store.set(query.local_id, next)
+    return { data: next } as never
+  })
+  vi.mocked(createResource).mockImplementation(async ({ body }) => {
+    const created = entry(body.type, "rel", body.data)
+    store.set("rel", created)
+    return { data: created } as never
+  })
+  window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
+})
+
+afterEach(() => window.localStorage.clear())
+
+const EDITOR = projectFixture({ slug: "onto", origin: "new", role: "editor" })
+const hidden = { hidden: true }
+const open = async (project: ProjectDetailOut = EDITOR, route = "/?item=person") => {
+  const view = renderWithProviders(<ClassBrowser project={project} />, { route })
+  await screen.findByRole("region", { name: "Graph of classes", ...hidden })
+  await waitFor(() => expect(document.querySelector(".react-flow__edge")).not.toBeNull())
+  return view
+}
+const nodeEl = (id: string) => document.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(id)}"]`)!
+const handle = (id: string, type: "source" | "target") => nodeEl(id).querySelector<HTMLElement>(`.react-flow__handle.${type}`)!
+const edgeEl = (id: string) => document.querySelector<SVGElement>(`.react-flow__edge[data-id="${CSS.escape(id)}"]`)
+/** Click-to-connect (React Flow's `connectOnClick`): the source handle of one class, then the target handle of the other. */
+const connect = (from: string, to: string) => {
+  fireEvent.click(handle(from, "source"))
+  fireEvent.click(handle(to, "target"))
+}
+const menu = () => screen.findByRole("dialog", { name: "Connect two classes" })
+const lastUpdate = () => vi.mocked(updateResource).mock.calls.at(-1)![0]
+
+describe("connecting classes in the graph (WP-118)", () => {
+  it("“is a kind of” adds the superclass with the version just read; graph and tree show it", async () => {
+    await open()
+    connect("person", "event")
+    await userEvent.click(within(await menu()).getByRole("button", { name: "“Person” is a kind of “Event”" }))
+    await waitFor(() => expect(updateResource).toHaveBeenCalled())
+    expect(lastUpdate().query).toEqual({ local_id: "person" })
+    expect(lastUpdate().body).toEqual({ data: { label: { en: "Person" }, subClassOf: [{ ref: "actor" }, { ref: "event" }] }, updated_at: "t1" })
+    expect(await screen.findByText("“Person” is now a kind of “Event”.")).toBeInTheDocument()
+    await waitFor(() => expect(edgeEl("kindOf:person>event")).not.toBeNull())
+    fireEvent.click(screen.getByRole("button", { name: "List", ...hidden }))
+    const tree = await screen.findByRole("tree", hidden)
+    const expand = (label: string) => fireEvent.click(within(within(tree).getByRole("button", { name: label, ...hidden }).parentElement!)
+      .getByRole("button", { name: "Expand", ...hidden }))
+    expand("Thing")
+    expand("Event")
+    expect(within(tree).getAllByRole("button", { name: "Person", ...hidden })).toHaveLength(1)
+  })
+
+  it("adds a class outside the project by its web address", async () => {
+    await open(EDITOR, "/?item=event")
+    connect("event", `foreign:${E53}`)
+    await userEvent.click(within(await menu()).getByRole("button", { name: "“Event” is a kind of “E53_Place”" }))
+    await waitFor(() => expect(updateResource).toHaveBeenCalled())
+    expect(lastUpdate().body.data.subClassOf).toEqual([{ ref: "thing" }, { uri: E53 }])
+  })
+
+  it("refuses a cycle in plain words without a request", async () => {
+    await open(EDITOR, "/?item=actor")
+    connect("actor", "person")
+    await userEvent.click(within(await menu()).getByRole("button", { name: "“Actor” is a kind of “Person”" }))
+    expect(await screen.findByText("“Actor” would end up below itself.")).toBeInTheDocument()
+    expect(updateResource).not.toHaveBeenCalled()
+  })
+
+  it("“new relation” opens the property form with domain and range filled in; after saving the edge appears", async () => {
+    await open(EDITOR, "/?item=actor")
+    connect("actor", "thing")
+    await userEvent.click(within(await menu()).getByRole("button", { name: "New relation from “Actor” to “Thing”" }))
+    const form = await screen.findByRole("form")
+    fireEvent.change(within(form).getAllByLabelText("English")[0], { target: { value: "admires" } })
+    fireEvent.click(within(form).getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(createResource).toHaveBeenCalled())
+    expect(vi.mocked(createResource).mock.calls[0][0].body).toEqual({
+      type: "owl:ObjectProperty", data: { label: { en: "admires" }, domain: { ref: "actor" }, range: { ref: "thing" } },
+    })
+    await waitFor(() => expect(edgeEl("relation:rel:actor>thing")).not.toBeNull())
+  })
+
+  it("an entry changed meanwhile meets the conflict dialog and the graph is fetched again", async () => {
+    vi.mocked(updateResource).mockRejectedValueOnce({ detail: "stale", code: "resource.stale", current: { ...store.get("person")!, updated_at: "t3" } })
+    await open()
+    const calls = vi.mocked(resourceTree).mock.calls.length
+    connect("person", "event")
+    await userEvent.click(within(await menu()).getByRole("button", { name: "“Person” is a kind of “Event”" }))
+    expect(await screen.findByRole("alertdialog", { name: "Someone else changed this entry" })).toBeInTheDocument()
+    await waitFor(() => expect(vi.mocked(resourceTree).mock.calls.length).toBeGreaterThan(calls))
+  })
+
+  it("no connection starts from the class whose edit form has unsaved changes", async () => {
+    await open()
+    expect(handle("person", "source")).toHaveClass("connectablestart")
+    fireEvent.click(await screen.findByRole("button", { name: "Edit" }))
+    fireEvent.change((await screen.findAllByLabelText("English"))[0], { target: { value: "Human" } })
+    await waitFor(() => expect(handle("person", "source")).not.toHaveClass("connectablestart"))
+    expect(handle("actor", "source")).toHaveClass("connectablestart")
+  })
+})
+
+describe("removing edges in the graph (WP-118)", () => {
+  it("removes a superclass after a confirmation", async () => {
+    await open()
+    fireEvent.click(edgeEl("kindOf:person>actor")!)
+    const dialog = await screen.findByRole("dialog", { name: "“Person” is a kind of “Actor”" })
+    await userEvent.click(within(dialog).getByRole("button", { name: "Remove…" }))
+    expect(updateResource).not.toHaveBeenCalled()
+    await userEvent.click(within(dialog).getByRole("button", { name: "Remove" }))
+    await waitFor(() => expect(updateResource).toHaveBeenCalled())
+    expect(lastUpdate().body).toEqual({ data: { label: { en: "Person" } }, updated_at: "t1" })
+    expect(await screen.findByText("The connection was removed.")).toBeInTheDocument()
+  })
+
+  it("removes a relation's domain and range", async () => {
+    await open()
+    fireEvent.click(edgeEl("relation:carried:person>event")!)
+    const dialog = await screen.findByRole("dialog", { name: "“Person” carried out “Event”" })
+    await userEvent.click(within(dialog).getByRole("button", { name: "Remove…" }))
+    await userEvent.click(within(dialog).getByRole("button", { name: "Remove" }))
+    await waitFor(() => expect(updateResource).toHaveBeenCalled())
+    expect(lastUpdate().query).toEqual({ local_id: "carried" })
+    expect(lastUpdate().body.data).toEqual({ label: { en: "carried out" } })
+    await waitFor(() => expect(edgeEl("relation:carried:person>event")).toBeNull())
+  })
+
+  it("opens a relation, also one to a class outside the project; “is a kind of” has nothing to open", async () => {
+    const { router } = await open(EDITOR, "/?item=event")
+    fireEvent.click(edgeEl("kindOf:event>thing")!)
+    const dialog = await screen.findByRole("dialog", { name: "“Event” is a kind of “Thing”" })
+    expect(within(dialog).queryByRole("button", { name: "Open relation" })).toBeNull()
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }))
+    fireEvent.click(edgeEl(`relation:place:event>foreign:${E53}`)!)
+    await userEvent.click(within(await screen.findByRole("dialog", { name: "“Event” took place at “E53_Place”" }))
+      .getByRole("button", { name: "Open relation" }))
+    expect(router.state.location.search).toBe("?item=place")
+  })
+})
+
+describe("read-only graphs (WP-118)", () => {
+  const connectable = () => document.querySelectorAll(".react-flow__handle.connectable")
+
+  it.each([
+    ["a viewer", projectFixture({ slug: "onto", origin: "new", role: "viewer" })],
+    ["a fixed project", projectFixture({ slug: "onto", origin: "frozen", role: "owner" })],
+  ])("%s offers no connections and no removal", async (_, project) => {
+    await open(project)
+    expect(connectable()).toHaveLength(0)
+    fireEvent.click(edgeEl("kindOf:person>actor")!)
+    fireEvent.click(edgeEl("relation:carried:person>event")!)
+    const dialog = await screen.findByRole("dialog", { name: "“Person” carried out “Event”" })
+    expect(within(dialog).queryByRole("button", { name: "Remove…" })).toBeNull()
+    expect(screen.queryByRole("dialog", { name: "“Person” is a kind of “Actor”" })).toBeNull()
+  })
+
+  it("imported classes of a reused project are no start, but may be a target", async () => {
+    const E21 = "http://www.cidoc-crm.org/cidoc-crm/E21_Person"
+    store.set("person", cls("person", "Person", ["actor", E21]))
+    store.set(E21, cls(E21, "E21 Person", ["thing"]))
+    await open(projectFixture({ slug: "onto", origin: "reused", role: "editor" }))
+    expect(handle(E21, "source")).not.toHaveClass("connectablestart")
+    expect(handle(E21, "target")).toHaveClass("connectableend")
+    expect(handle("person", "source")).toHaveClass("connectablestart")
+    connect("person", E21)
+    expect(await menu()).toBeInTheDocument()
+  })
+})

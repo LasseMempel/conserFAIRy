@@ -30,3 +30,12 @@
 .cfy-graph .react-flow__edge-text {
   fill: var(--foreground);
 }
+
+/* The handle a connection is drawn from (WP-118): visible only on classes that may start one. */
+.cfy-graph .react-flow__handle.cfy-connect {
+  width: 0.75rem;
+  height: 0.75rem;
+  background: var(--primary);
+  border: 2px solid var(--background);
+  cursor: crosshair;
+}
