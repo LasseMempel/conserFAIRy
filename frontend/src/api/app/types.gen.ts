@@ -1100,6 +1100,70 @@ export type ProfileUpdate = {
 }
 
 /**
+ * PropertyCandidateOut
+ *
+ * A property the form section may add as a field (WP-094); `label`/`definition` are content, `uri`/`range` technical.
+ */
+export type PropertyCandidateOut = {
+  /**
+   * Uri
+   */
+  uri: string
+  /**
+   * Label
+   */
+  label: {
+    [key: string]: string
+  }
+  /**
+   * Definition
+   */
+  definition: {
+    [key: string]: string
+  }
+  /**
+   * Kind
+   */
+  kind: "object" | "datatype"
+  /**
+   * Range
+   */
+  range?: string | null
+  /**
+   * Range Label
+   *
+   * Label of the range class inside the release (empty if unknown)
+   */
+  range_label: {
+    [key: string]: string
+  }
+  /**
+   * Value Kind
+   *
+   * Suggested value kind of a datatype property (D2); null: object property
+   */
+  value_kind?:
+    | "text"
+    | "number"
+    | "date"
+    | "uri"
+    | "text_or_uri"
+    | "concept"
+    | "entity"
+    | null
+  /**
+   * Datatype
+   */
+  datatype?: string | null
+  /**
+   * Inherited
+   *
+   * Fits through a more general class or has no domain
+   */
+  inherited: boolean
+}
+
+/**
  * OntologyMoveOut
  */
 export type OntologyMoveOut = {
@@ -2437,6 +2501,39 @@ export type UpdateProfileResponses = {
 
 export type UpdateProfileResponse =
   UpdateProfileResponses[keyof UpdateProfileResponses]
+
+export type ProfilePropertiesData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query: {
+    /**
+     * Class
+     */
+    class: string
+    /**
+     * Inherited
+     */
+    inherited?: boolean
+  }
+  url: "/api/projects/{slug}/profile/properties"
+}
+
+export type ProfilePropertiesResponses = {
+  /**
+   * Response
+   *
+   * OK
+   */
+  200: Array<PropertyCandidateOut>
+}
+
+export type ProfilePropertiesResponse =
+  ProfilePropertiesResponses[keyof ProfilePropertiesResponses]
 
 export type ProfileSchemaData = {
   body?: never

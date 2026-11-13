@@ -2,11 +2,13 @@
 from typing import Literal
 
 from django.http import HttpRequest, HttpResponse, JsonResponse
-from ninja import Router, Status
+from ninja import Query, Router, Status
 from ninja.security import SessionAuth
 
 from core.api.projects import project_out
-from core.schemas.profiles import DeriveIn, OntologyMoveIn, OntologyMoveOut, PinIn, PinOut, ProfileOut, ProfileUpdate
+from core.schemas.fields import HttpUri
+from core.schemas.profiles import (DeriveIn, OntologyMoveIn, OntologyMoveOut, PinIn, PinOut, ProfileOut, ProfileUpdate,
+                                   PropertyCandidateOut)
 from core.schemas.projects import ProjectOut
 from core.services.exporters.shacl import ShaclProfileWriter
 from core.services.profile_schema import SCHEMA_VERSION, ProfileSchemaBuilder
@@ -21,6 +23,14 @@ router = Router(tags=["profiles"])
 def get_profile(request: HttpRequest, slug: str):
     project, _ = ProjectService(request.user).get(slug)
     return ProfileService.describe(ProfileService.get(project))
+
+
+@router.get("/{slug}/profile/properties", response=list[PropertyCandidateOut], auth=None)
+def profile_properties(request: HttpRequest, slug: str, class_: HttpUri = Query(..., alias="class"), inherited: bool = False):
+    """Readers of the profile: properties of its data model release that a section of class `class` may add as fields (WP-094);
+    `inherited` adds those of more general classes and those without a domain. Unknown class: empty list."""
+    project, _ = ProjectService(request.user).get(slug)
+    return ProfileService(request.user).property_candidates(project, class_, inherited)
 
 
 def _etag(request: HttpRequest, slug: str, part: str):

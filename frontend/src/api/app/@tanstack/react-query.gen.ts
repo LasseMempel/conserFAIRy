@@ -48,6 +48,7 @@ import {
   moveProfileOntology,
   type Options,
   pinProfile,
+  profileProperties,
   profileSchema,
   profileShapes,
   recordIdentifiers,
@@ -138,6 +139,8 @@ import type {
   MoveProfileOntologyResponse,
   PinProfileData,
   PinProfileResponse,
+  ProfilePropertiesData,
+  ProfilePropertiesResponse,
   ProfileSchemaData,
   ProfileSchemaResponse,
   ProfileShapesData,
@@ -1102,6 +1105,37 @@ export const updateProfileMutation = (
   }
   return mutationOptions
 }
+
+export const profilePropertiesQueryKey = (
+  options: Options<ProfilePropertiesData>
+) => createQueryKey("profileProperties", options)
+
+/**
+ * Profile Properties
+ *
+ * Readers of the profile: properties of its data model release that a section of class `class` may add as fields (WP-094);
+ * `inherited` adds those of more general classes and those without a domain. Unknown class: empty list.
+ */
+export const profilePropertiesOptions = (
+  options: Options<ProfilePropertiesData>
+) =>
+  queryOptions<
+    ProfilePropertiesResponse,
+    DefaultError,
+    ProfilePropertiesResponse,
+    ReturnType<typeof profilePropertiesQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await profileProperties({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: profilePropertiesQueryKey(options),
+  })
 
 export const profileSchemaQueryKey = (options: Options<ProfileSchemaData>) =>
   createQueryKey("profileSchema", options)

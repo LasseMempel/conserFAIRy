@@ -109,13 +109,22 @@ class ReleaseService:
         return items.values("local_id")
 
     @staticmethod
-    def resources_by_uri(release: Release) -> dict[str, dict]:
+    def namespace(release: Release) -> str:
+        """The namespace the release was made with."""
+        project = release.snapshot.get("project", {})
+        return project.get("namespace") or f"{UriBuilder().base_uri}{project.get('slug') or release.project.slug}/"
+
+    @staticmethod
+    def uri_in(namespace: str, local_id: str) -> str:
+        """A snapshot local id as full URI: kept URIs as they are, minted ids under `namespace`."""
+        return local_id if is_absolute_uri(local_id) else namespace + local_id
+
+    @classmethod
+    def resources_by_uri(cls, release: Release) -> dict[str, dict]:
         """The snapshot's resources by full URI (Q80): kept URIs as they are, minted local ids under the namespace the release was
         made with. Paths, root and target classes hold URIs, so compare them with this, never with `local_id`."""
-        project = release.snapshot.get("project", {})
-        namespace = project.get("namespace") or f"{UriBuilder().base_uri}{project.get('slug') or release.project.slug}/"
-        return {row["local_id"] if is_absolute_uri(row["local_id"]) else namespace + row["local_id"]: row
-                for row in release.snapshot.get("resources", [])}
+        namespace = cls.namespace(release)
+        return {cls.uri_in(namespace, row["local_id"]): row for row in release.snapshot.get("resources", [])}
 
     @staticmethod
     def contains(project: Project, local_id: str) -> bool:

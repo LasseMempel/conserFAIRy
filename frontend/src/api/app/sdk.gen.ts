@@ -84,6 +84,8 @@ import type {
   MoveProfileOntologyResponses,
   PinProfileData,
   PinProfileResponses,
+  ProfilePropertiesData,
+  ProfilePropertiesResponses,
   ProfileSchemaData,
   ProfileSchemaResponses,
   ProfileShapesData,
@@ -733,6 +735,21 @@ export const updateProfile = <ThrowOnError extends boolean = false>(
       },
     }
   )
+
+/**
+ * Profile Properties
+ *
+ * Readers of the profile: properties of its data model release that a section of class `class` may add as fields (WP-094);
+ * `inherited` adds those of more general classes and those without a domain. Unknown class: empty list.
+ */
+export const profileProperties = <ThrowOnError extends boolean = false>(
+  options: Options<ProfilePropertiesData, ThrowOnError>
+): RequestResult<ProfilePropertiesResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<
+    ProfilePropertiesResponses,
+    unknown,
+    ThrowOnError
+  >({ url: "/api/projects/{slug}/profile/properties", ...options })
 
 /**
  * Profile Schema

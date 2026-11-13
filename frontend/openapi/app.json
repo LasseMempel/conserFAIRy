@@ -1531,6 +1531,63 @@
         ]
       }
     },
+    "/api/projects/{slug}/profile/properties": {
+      "get": {
+        "operationId": "profile_properties",
+        "summary": "Profile Properties",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "class",
+            "schema": {
+              "maxLength": 2000,
+              "title": "Class",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "inherited",
+            "schema": {
+              "default": false,
+              "title": "Inherited",
+              "type": "boolean"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PropertyCandidateOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            }
+          }
+        },
+        "description": "Readers of the profile: properties of its data model release that a section of class `class` may add as fields (WP-094);\n`inherited` adds those of more general classes and those without a domain. Unknown class: empty list.",
+        "tags": [
+          "profiles"
+        ]
+      }
+    },
     "/api/projects/{slug}/profile/schema": {
       "get": {
         "operationId": "profile_schema",
@@ -4804,6 +4861,105 @@
           "fields"
         ],
         "title": "ProfileUpdate",
+        "type": "object"
+      },
+      "PropertyCandidateOut": {
+        "description": "A property the form section may add as a field (WP-094); `label`/`definition` are content, `uri`/`range` technical.",
+        "properties": {
+          "uri": {
+            "title": "Uri",
+            "type": "string"
+          },
+          "label": {
+            "additionalProperties": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "title": "Label",
+            "type": "object"
+          },
+          "definition": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Definition",
+            "type": "object"
+          },
+          "kind": {
+            "enum": [
+              "object",
+              "datatype"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "range": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Range"
+          },
+          "range_label": {
+            "additionalProperties": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "description": "Label of the range class inside the release (empty if unknown)",
+            "title": "Range Label",
+            "type": "object"
+          },
+          "value_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "text",
+                  "number",
+                  "date",
+                  "uri",
+                  "text_or_uri",
+                  "concept",
+                  "entity"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Suggested value kind of a datatype property (D2); null: object property",
+            "title": "Value Kind"
+          },
+          "datatype": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datatype"
+          },
+          "inherited": {
+            "description": "Fits through a more general class or has no domain",
+            "title": "Inherited",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "uri",
+          "label",
+          "definition",
+          "kind",
+          "range_label",
+          "inherited"
+        ],
+        "title": "PropertyCandidateOut",
         "type": "object"
       },
       "OntologyMoveOut": {

@@ -198,6 +198,20 @@ class ProfileOut(Schema):
     derived_from: ReleaseRef | None = None
 
 
+class PropertyCandidateOut(Schema):
+    """A property the form section may add as a field (WP-094); `label`/`definition` are content, `uri`/`range` technical."""
+
+    uri: str
+    label: LangMap
+    definition: dict[str, str]
+    kind: Literal["object", "datatype"]
+    range: str | None = None
+    range_label: LangMap = Field(description="Label of the range class inside the release (empty if unknown)")
+    value_kind: ValueKind | None = Field(None, description="Suggested value kind of a datatype property (D2); null: object property")
+    datatype: str | None = None
+    inherited: bool = Field(description="Fits through a more general class or has no domain")
+
+
 class ProfileUpdate(Schema):
     revision: int = Field(description="The revision the edit is based on; 409 with `current` when the profile changed since")
     fields: list[dict]

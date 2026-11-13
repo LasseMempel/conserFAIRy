@@ -9,6 +9,7 @@ from core.schemas.fields import HttpUri
 from core.schemas.profiles import WIDGETS_BY_KIND, ProfileContent
 from core.services.errors import Conflict, ErrorItem, Invalid, NotFound
 from core.services.projects import ProjectService
+from core.services.property_candidates import PropertyCandidates
 from core.services.record_fit import FitReport
 from core.services.records import RecordService
 from core.services.releases import ReleaseService
@@ -42,6 +43,14 @@ class ProfileService:
         return {"revision": profile.project.revision, "widgets": WIDGETS_BY_KIND,
                 "ontology": ref(profile.ontology_release), "root_class": profile.root_class, "fields": profile.fields,
                 "groups": profile.groups, "derived_from": ref(profile.derived_from)}
+
+    def property_candidates(self, project: Project, class_uri: str, inherited: bool = False) -> list[dict]:
+        """Properties of the profile's data model release that fit `class_uri` (WP-094); the snapshot is read only when the caller
+        can read the data model (a data model that became private: 404, no hint that it exists)."""
+        release = self.get(project).ontology_release
+        if not ProjectPermissions(self.user, release.project).can_view():
+            raise NotFound("Release not found.", code="release.not_found")
+        return PropertyCandidates(release).for_class(class_uri, inherited)
 
     @transaction.atomic
     def create(self, project: Project, ontology_release: Release, root_class: str, fields: list, groups: list,
