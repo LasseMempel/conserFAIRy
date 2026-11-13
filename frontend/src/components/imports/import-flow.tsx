@@ -13,6 +13,7 @@ import { INITIAL_ANSWERS, modeOf, namespaceOf, type ModeAnswers } from "@/compon
 import { ModeQuestions } from "@/components/imports/mode-questions"
 import { useImport, type ImportKind } from "@/hooks/use-import"
 import { needsAlert, toProblem, withoutFields } from "@/lib/api-errors"
+import { UPLOAD_MAX_BYTES, UPLOAD_MAX_MB } from "@/lib/limits"
 import { isValidSlug, slugFromFileName } from "@/lib/slug"
 
 type Visibility = "private" | "public"
@@ -22,13 +23,21 @@ const ACCEPT: Record<ImportKind, string> = {
 }
 type Imported = ImportOut & { project: NonNullable<ImportOut["project"]> }
 
+/** The file chooser; a file above the server's upload limit is refused here, before any upload, with the server's sentence. */
 export function FileField({ kind, onFile }: { kind: ImportKind; onFile: (file: File | null) => void }) {
   const { t } = useTranslation()
+  const [tooLarge, setTooLarge] = useState(false)
+  const choose = (file: File | null) => {
+    const refused = file !== null && file.size > UPLOAD_MAX_BYTES
+    setTooLarge(refused)
+    onFile(refused ? null : file)
+  }
   return (
     <div className="grid gap-1">
       <Label htmlFor={`import-file-${kind}`}>{t("imports.file")}</Label>
-      <Input id={`import-file-${kind}`} type="file" accept={ACCEPT[kind]}
-        onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
+      <Input id={`import-file-${kind}`} type="file" accept={ACCEPT[kind]} aria-invalid={tooLarge}
+        onChange={(e) => choose(e.target.files?.[0] ?? null)} />
+      {tooLarge && <p className="text-xs text-destructive">{t("errors.import.too_large", { max_mb: UPLOAD_MAX_MB })}</p>}
       <p className="text-xs text-muted-foreground">{t(`imports.fileHint.${kind}`)}</p>
       {kind === "vocabulary" && <p className="text-xs text-muted-foreground">{t("imports.termList")}</p>}
     </div>

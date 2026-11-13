@@ -110,6 +110,29 @@ describe("ImportFlow", () => {
     expect(screen.getByRole("button", { name: "Check file" })).toBeEnabled()
   })
 
+  it("refuses a file above the upload limit before uploading, with the server's sentence (WP-080)", () => {
+    renderWithProviders(<ImportFlow kind="ontology" onImported={vi.fn()} />)
+    const big = new File(["x"], "big.ttl", { type: "text/turtle" })
+    Object.defineProperty(big, "size", { value: 11 * 1024 * 1024 })
+    fireEvent.change(screen.getByLabelText("File"), { target: { files: [big] } })
+    expect(screen.getByText("The file is larger than 10 MB.")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Check file" })).toBeDisabled()
+    expect(importOntology).not.toHaveBeenCalled()
+    const fits = new File(["x"], "fits.ttl", { type: "text/turtle" })
+    Object.defineProperty(fits, "size", { value: 9 * 1024 * 1024 })
+    fireEvent.change(screen.getByLabelText("File"), { target: { files: [fits] } })
+    expect(screen.queryByText("The file is larger than 10 MB.")).toBeNull()
+    expect(screen.getByRole("button", { name: "Check file" })).toBeEnabled()
+  })
+
+  it("translates a throttled import (429) into plain words", async () => {
+    vi.mocked(importOntology).mockRejectedValue({ detail: "Too many requests; try again in 4 min.", code: "throttle.too_many",
+      params: { minutes: 4 } })
+    setup()
+    fireEvent.click(screen.getByRole("button", { name: "Check file" }))
+    expect(await screen.findByRole("alert")).toHaveTextContent("Too many requests in a short time. Please try again in 4 min.")
+  })
+
   it("shows the backend message when the import is refused", async () => {
     vi.mocked(importProfile).mockRejectedValue({ detail: "Import the ontology first.", errors: ["No ontology project with the IRI x"] })
     setup("profile")
