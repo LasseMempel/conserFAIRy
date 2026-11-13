@@ -1,9 +1,9 @@
 import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
-import { createResource, updateResource } from "@/api/app/sdk.gen"
+import { createResource, deleteResource, deprecateResource, updateResource } from "@/api/app/sdk.gen"
 import {
   getResourceOptions, getSchemeOptions, listResourcesOptions, registryPropertiesOptions, resourceTreeOptions,
 } from "@/api/app/@tanstack/react-query.gen"
-import type { ResourceOut } from "@/api/app/types.gen"
+import type { Ref, ResourceOut } from "@/api/app/types.gen"
 import { buildTree } from "@/lib/tree"
 
 export const CONCEPT = "skos:Concept"
@@ -56,11 +56,13 @@ export function useScheme(slug: string) {
   return useQuery(getSchemeOptions({ path: { slug } }))
 }
 
-/** After a write: trees (ETag-revalidated), table pages and the single entries of the project are refetched. */
-function invalidateResources(queryClient: QueryClient, slug: string) {
+/** After a write: trees (ETag-revalidated), table pages and the single entries of the project are refetched; `except`: a deleted
+ * entry, whose open panel would otherwise refetch it into a 404 before it closes. */
+function invalidateResources(queryClient: QueryClient, slug: string, except?: string) {
   return queryClient.invalidateQueries({
     predicate: (query) => {
-      const key = query.queryKey[0] as { _id?: string; path?: { slug?: string } } | undefined
+      const key = query.queryKey[0] as { _id?: string; path?: { slug?: string }; query?: { local_id?: string } } | undefined
+      if (except !== undefined && key?._id === "getResource" && key.query?.local_id === except) return false
       return ["resourceTree", "listResources", "getResource", "getScheme"].includes(key?._id ?? "") && key?.path?.slug === slug
     },
   })
@@ -83,6 +85,30 @@ export function useUpdateResource(slug: string) {
     mutationFn: async ({ localId, data, updatedAt }: { localId: string; data: Record<string, unknown>; updatedAt: string }) =>
       (await updateResource({ path: { slug }, query: { local_id: localId }, body: { data, updated_at: updatedAt }, throwOnError: true })).data,
     onSuccess: () => invalidateResources(queryClient, slug),
+  })
+}
+
+/** Marks an entry as no longer in use, optionally replaced (ADR-0004), with the `updated_at` it was read at; 409 like a save. */
+export function useDeprecateResource(slug: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ localId, replacedBy, updatedAt }: { localId: string; replacedBy: Ref | null; updatedAt: string }) =>
+      (await deprecateResource({
+        path: { slug }, query: { local_id: localId }, body: { replaced_by: replacedBy, updated_at: updatedAt }, throwOnError: true,
+      })).data,
+    onSuccess: () => invalidateResources(queryClient, slug),
+    onError: (error) => { if (staleResource(error)) return invalidateResources(queryClient, slug) },
+  })
+}
+
+/** Deletes an unpublished entry; everything but its own detail is refetched. */
+export function useDeleteResource(slug: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (localId: string) => {
+      await deleteResource({ path: { slug }, query: { local_id: localId }, throwOnError: true })
+    },
+    onSuccess: (_, localId) => invalidateResources(queryClient, slug, localId),
   })
 }
 

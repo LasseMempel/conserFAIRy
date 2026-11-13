@@ -552,6 +552,22 @@
       "description": "Beschreibung",
       "license": "Lizenz",
       "subject": "Schlagwörter"
+    },
+    "menu": "Weitere Aktionen für diesen Eintrag",
+    "deprecate": {
+      "menu": "Nicht mehr verwenden…",
+      "title": "Als nicht mehr verwendet markieren",
+      "description": "Der Eintrag bleibt erhalten und wird als nicht mehr verwendet markiert. Optional können Sie den Eintrag nennen, der ihn ersetzt.",
+      "replacement": "Ersetzt durch (optional)",
+      "confirm": "Als nicht mehr verwendet markieren",
+      "conflictDescription": "Der Eintrag wurde nicht markiert. Laden Sie neu, um auf Grundlage der aktuellen Version zu entscheiden, oder lassen Sie den Dialog unverändert."
+    },
+    "delete": {
+      "menu": "Löschen…",
+      "title": "Diesen Eintrag löschen?",
+      "description": "Der Eintrag wird endgültig entfernt. Einträge, die Teil einer veröffentlichten Version sind, können nicht gelöscht werden; markieren Sie sie stattdessen als nicht mehr verwendet.",
+      "referrers": "Diese Einträge verweisen noch darauf:",
+      "confirm": "Löschen"
     }
   },
   "picker": {

@@ -39,12 +39,12 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
   `BindingChecker`; other projects see only concepts in the latest release (B4, Q81); `by_scheme` prefers published copies; a
   profile save stores `source` on ambiguous bindings. Remote adapters not built yet.
 - Site admins: `manage.py make_site_admin <orcid> [--revoke]` (WP-107; never the last superuser).
-- Seeds, demo: `manage.py seed_*`, `make demo`.
+- Seeds: `manage.py seed_*`, `make demo`.
 - Settings: `URL_PREFIX` → `FORCE_SCRIPT_NAME`, `STATIC_URL`, cookie paths; cookies `conserfairy_*` (WP-105); placeholder
   `SECRET_KEY` refused whenever `DEBUG` is off; allauth spec route only in `DEBUG` (WP-081).
 - Limits (WP-080, `core/api/throttles.py`): uploads 10 MB; imports 30/h per user; anonymous exports 30/min;
   project-wide report and export cached after the permission check; database cache; `NINJA_NUM_PROXIES`; pages ≤ 500.
-- Unused: `pyoxigraph` (WP-084).
+- Unused: `pyoxigraph`.
 
 ## Frontend (`frontend/`)
 - React 19, Vite 8, TS 6, shadcn/ui, Tailwind v4, React Router 7 (`main.tsx`, routes in `App.tsx`), TanStack Query 5.
@@ -61,7 +61,7 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
   `/privacy` from `<theme>/privacy.*.json` (WP-108).
 - Pages and routes: `/` project list, `/setup` wizard, `/p/:slug/<tab>` (`layouts/ProjectLayout.tsx`,
   `components/project/project-tabs.ts`). Component folders: `projects/`, `imports/` (`ImportFlow`: dry run → report → import),
-  `resources/` + `vocabulary/` + `ontology/` (browsers, edit form `resources/edit/`), `members/`, `profile-editor/` (form designer, `lib/profile-draft.ts`),
+  `resources/` + `vocabulary/` + `ontology/` (browsers, edit form `resources/edit/`, deprecate/delete menu), `members/`, `profile-editor/` (form designer, `lib/profile-draft.ts`),
   `record-form/` (own renderer, ADR-0003; ajv), `records/` (list, editor, three-way merge `lib/record-merge.ts`, SHACL report),
   `vocabulary-picker/` (search, tree, manual URI, free text), `values/` (shared value display).
 - Tests: vitest + RTL (`src/test/`); e2e Playwright (`frontend/e2e/`, `make e2e`, own database and CI job).

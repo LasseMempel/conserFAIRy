@@ -552,6 +552,22 @@
       "description": "Description",
       "license": "License",
       "subject": "Keywords"
+    },
+    "menu": "More actions for this entry",
+    "deprecate": {
+      "menu": "No longer in use…",
+      "title": "Mark as no longer in use",
+      "description": "The entry stays, marked as no longer in use. Optionally name the entry that replaces it.",
+      "replacement": "Replaced by (optional)",
+      "confirm": "Mark as no longer in use",
+      "conflictDescription": "It was not marked. Reload to base your decision on the current version, or keep the dialog as it is."
+    },
+    "delete": {
+      "menu": "Delete…",
+      "title": "Delete this entry?",
+      "description": "The entry is removed for good. Entries that are part of a published version cannot be deleted; mark them as no longer in use instead.",
+      "referrers": "These entries still refer to it:",
+      "confirm": "Delete"
     }
   },
   "picker": {

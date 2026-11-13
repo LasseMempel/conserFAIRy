@@ -1,6 +1,6 @@
 # WP-115: Deprecate and delete in the detail view
 
-Status: ready
+Status: done
 
 Tier: cheap   ·   Depends on: WP-114   ·   Size: S (one commit series)
 

@@ -9,6 +9,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { ResourceForm } from "@/components/resources/edit/resource-form"
 import { PropertyValue, type RefHandler } from "@/components/resources/property-value"
 import { ResourceFields } from "@/components/resources/resource-fields"
+import { ResourceMenu } from "@/components/resources/resource-menu"
 import { CopyButton } from "@/components/values/copy-button"
 import { LangText } from "@/components/values/lang-text"
 import { HIERARCHY, useRegistry, useResource } from "@/hooks/use-resources"
@@ -87,11 +88,12 @@ function Existing({ project, tree, localId, onSelect, onCreate, refs }: Props & 
         <SheetTitle>{title ? <LangText value={title} /> : localId}</SheetTitle>
         <SheetDescription className="sr-only">{t("resources.detail")}</SheetDescription>
         {mayEdit && !editing && (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" variant="outline" onClick={() => setEditing(true)}>{t("resources.edit")}</Button>
             {onCreate && HIERARCHY[loaded.type] && (
               <Button size="sm" variant="outline" onClick={() => onCreate({ type: loaded.type, parent: localId })}>{t("resources.newChild")}</Button>
             )}
+            <ResourceMenu slug={project.slug} resource={loaded} tree={tree} refs={refs} onDeleted={() => onSelect(null)} />
           </div>
         )}
       </SheetHeader>

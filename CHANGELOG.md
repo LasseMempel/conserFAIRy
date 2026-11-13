@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-115: Deprecate and delete in the detail view (2026-11-13)
+- Editors get a ⋯ menu in the detail panel (`components/resources/resource-menu.tsx`): "No longer in use…" (dialog with an
+  optional replacement, the WP-114 reference input; sends the `updated_at` read, 409 → conflict dialog, "Reload" takes the newer
+  base) and "Delete…" (always offered, D1; the server refuses published entries with the translated `resource.released`).
+- A delete refused by `resource.referenced` lists the referring entries of this project by label; a click opens one.
+- Hooks `useDeprecateResource`/`useDeleteResource`: trees, table pages and entries refetched; a deleted entry's panel closes
+  without refetching it. Viewers, frozen projects and foreign elements get no menu. Texts de + en.
+
 ### WP-114: Edit form in the detail view (2026-11-13)
 - Editors and owners create and edit terms, classes and properties in the detail panel; one form generated from the property registry
   (`lib/resource-form.ts`: stored, non-derived properties; the code stays server-minted and is not an input). Inputs per kind in
