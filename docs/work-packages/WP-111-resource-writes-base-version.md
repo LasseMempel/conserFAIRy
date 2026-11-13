@@ -1,6 +1,6 @@
 # WP-111: Resource writes carry their base version (editing, API part)
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-021, WP-078   ·   Size: S (one commit series)
 
@@ -62,3 +62,17 @@ Decided (human, 2026-11-13): all as recommended (human: "do as recommended").
 
 ## Human steps
 None.
+
+## Review
+2026-11-13, Claude Opus 5.5 (batch review Editing 1: WP-111, WP-040, WP-094, WP-112; `reviewed..HEAD`, `make tested` covers HEAD).
+- Lock: `ResourceService._locked` takes `select_for_update` and compares through the shared `BaseVersion` (records use the same helper)
+  before validation and `_write_links`; the stale-PUT test asserts data and `ResourceLink` rows unchanged. Delete keeps no base (D2).
+- Q82 (`links.py:_defining`): another project's platform URI resolves only within `ReleaseService.latest_local_ids`; unreleased and
+  unknown take the same path (link kept as URI, no error text), so nothing reveals that an unreleased concept exists. Own project and
+  `bulk_create` unchanged (test).
+- Q81: `GraphService.roots(parents=released)`; `has_children` now counts released children only, which also changes the `select: leaf`
+  binding check (`sources/bindings.py:40`) in line with ADR-0025 B4.
+- Seams looked at: `records.py` (lock), `sources/internal.py`, `sources/bindings.py`, `links.py` callers (`resources.py`, `editions.py`).
+- Note (pre-existing, not from this package): `has_children` also counts deprecated released children, while `children()` hides them →
+  open-questions Q92.
+Verdict: **pass**.

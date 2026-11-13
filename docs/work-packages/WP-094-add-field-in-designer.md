@@ -1,6 +1,6 @@
 # WP-094: Adding fields in the form designer
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-022   ·   Size: M (one commit series)
 
@@ -62,3 +62,14 @@ Decided (human, 2026-11-13): all as recommended (human: "do as recommended").
 
 ## Human steps
 None.
+
+## Review
+2026-11-13, Claude Opus 5.5 (batch review Editing 1: WP-111, WP-040, WP-094, WP-112; `reviewed..HEAD`, `make tested` covers HEAD).
+- Candidates computed on the server from the snapshot of the profile's release (D1); the snapshot is read only when the caller can view
+  the data model (`profiles.py:property_candidates`, test); `class` validated as http(s) IRI; unknown class → empty list (test).
+- `ProfileDraft.addField`: distinct paths for section (`class` step) and term/value; existing path → no change; second field on the same
+  property with another class gets its own record key (backend test via `ProfileSchemaBuilder`); save/reload/release/SHACL round trip
+  tested. Labels rendered as text; tier-1 test present. `DEFAULT_WIDGET` mirrors the backend map (a drift is refused by `profile.widget`).
+- Seams looked at: `ProfileService.update`/`ProfileContent`, `ProfileSchemaBuilder`, SHACL writer/reimport, `ReleaseService.resources_by_uri`.
+  Check 12 not triggered (no change to `ProfileTree`, schema builder, validator, writers).
+Verdict: **pass**.

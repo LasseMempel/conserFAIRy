@@ -1,6 +1,6 @@
 # WP-112: Start a new form
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-022, WP-094   ·   Size: M (one commit series)
 
@@ -55,3 +55,13 @@ Decided (human, 2026-11-13): all as recommended (human: "do as recommended").
 
 ## Human steps
 None.
+
+## Review
+2026-11-13, Claude Opus 5.5 (batch review Editing 1: WP-111, WP-040, WP-094, WP-112; `reviewed..HEAD`, `make tested` covers HEAD).
+- `POST …/profile`: `can_edit` on the form project; the data model is looked up through `ProjectService.get` (private ontologies of
+  others → 404, test), must be an ontology release and contain the class; project row locked against a double start (409
+  `profile.exists`). `GET …/releases/{version}/classes` checks read access of the release's project (test).
+- `profile.missing` vs `profile.not_profile` split: both 404; only the designer reads the new code (`profile-designer.tsx`).
+- D3: `ReleaseService.create` refuses `profile.empty` (also for a profile project without a row); translated de + en.
+- Create flow: the start call's error is not thrown (as the B5 pin), the designer's empty state asks again (test).
+Verdict: **pass**.

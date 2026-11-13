@@ -1,6 +1,6 @@
 # WP-040: "About this vocabulary" and the data model header become editable
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-027, WP-114   ·   Size: M (one commit series)
 
@@ -54,3 +54,18 @@ Decided (human, 2026-11-13): all as recommended (human: "do as recommended").
 
 ## Human steps
 None.
+
+## Review
+2026-11-13, Claude Opus 5.5 (batch review Editing 1: WP-111, WP-040, WP-094, WP-112; `reviewed..HEAD`, `make tested` covers HEAD).
+- `ProjectHeaderService` replaces `ConceptSchemeService` (no copy); kind checked on every route before the role (profile projects 404,
+  test); validation through the Pydantic model only; `metadata` keeps no unknown keys (test); frozen read-only; stale → 409 with `current`.
+- Frontend: `RegistryForm` keeps a dirty copy on its old base, so a stale save meets the conflict dialog; project queries invalidated.
+- Seams looked at: importers (`base.py`, `edition.py` → `project_fields`), `ProjectService.update` (PATCH), `use-resources.ts`
+  invalidation, `ResourceFields`.
+- **Finding (open → Q91):** `PATCH /projects/{slug}` (`services/projects.py:75`) changes title, description and license without moving
+  `Project.revision`, so the header lock (D2) does not see it: a header form opened before such a PATCH saves over it. No UI writes PATCH
+  today (latent). Not fixed here: bumping the revision on PATCH also makes open form-designer copies of profile projects stale (a
+  decision). Q91 also notes the other side of D2: any concept write moves the revision, so an open header form meets the conflict dialog.
+- Q90 named WP-040 for plain group titles in `ResourceFields`; WP-040 did not include it (not in its tasks) and the header panel shows the
+  same raw group names (`dcterms`). Q90 re-pointed to a follow-up.
+Verdict: **pass** (Q91 open).
