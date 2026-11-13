@@ -1,0 +1,102 @@
+{
+  "title": "Privacy notice",
+  "approvedOn": null,
+  "sections": [
+    {
+      "heading": "Who is responsible",
+      "blocks": [
+        { "type": "paragraph", "text": "This service is run by the Leibniz-Zentrum für Archäologie (LEIZA), Ludwig-Lindenschmit-Forum 1, 55116 Mainz, Germany." },
+        { "type": "links", "links": [{ "label": "LEIZA imprint", "href": "https://www.leiza.de/impressum" }] },
+        { "type": "placeholder", "text": "Contact of the data protection officer of LEIZA (name or role, postal address, email)." }
+      ]
+    },
+    {
+      "heading": "What we store about you",
+      "blocks": [
+        { "type": "paragraph", "text": "You can look at public projects without an account. When you sign in, we store only:" },
+        { "type": "list", "items": [
+          "your ORCID iD,",
+          "your name as shown in your ORCID record,",
+          "your email address, only if you made it public in your ORCID record,",
+          "the projects you belong to and your role in them."
+        ] },
+        { "type": "paragraph", "text": "We do not keep the rest of your public ORCID record (for example works, employment or biography)." },
+        { "type": "placeholder", "text": "Legal basis for storing the account data, to be filled in by the data protection officer." }
+      ]
+    },
+    {
+      "heading": "Signing in with ORCID",
+      "blocks": [
+        { "type": "paragraph", "text": "You sign in through ORCID, a service of ORCID, Inc., USA. Your browser goes to the ORCID website, you sign in there, and ORCID tells us your ORCID iD and your public name. We only ask ORCID to confirm who you are; we cannot read private parts of your ORCID record or change it. ORCID's own privacy policy applies on their website." },
+        { "type": "links", "links": [{ "label": "ORCID privacy policy", "href": "https://info.orcid.org/privacy-policy/" }] }
+      ]
+    },
+    {
+      "heading": "Who can see your name",
+      "blocks": [
+        { "type": "paragraph", "text": "Your name and ORCID iD appear in the member list of each project you belong to. Everyone who can open the project can see that list." },
+        { "type": "paragraph", "text": "Projects, terms, forms, records and comments you create name you as their author. If your account is deleted, the content stays and no longer names you." }
+      ]
+    },
+    {
+      "heading": "Cookies",
+      "blocks": [
+        { "type": "paragraph", "text": "We use two cookies, and only those needed for the service to work: one keeps you signed in, the other protects your changes against forged requests from other websites. We do not use cookies for statistics or advertising." }
+      ]
+    },
+    {
+      "heading": "Storage in your browser",
+      "blocks": [
+        { "type": "paragraph", "text": "Your browser keeps a few settings and drafts for you: the colour scheme, the language, how lists are shown, and changes you have not saved yet. They stay in your browser and are not sent to us; unsaved drafts reach us only when you save them." }
+      ]
+    },
+    {
+      "heading": "No other services in your browser",
+      "blocks": [
+        { "type": "paragraph", "text": "The pages load nothing from other providers: no fonts, statistics or advertising from third parties. Your browser contacts other websites only when you follow a link or sign in with ORCID." }
+      ]
+    },
+    {
+      "heading": "Requests to vocabulary sources",
+      "blocks": [
+        { "type": "paragraph", "text": "When you look up terms from a vocabulary that is published elsewhere, our server asks that source for you. The source sees our server and your search words, not you or your browser." }
+      ]
+    },
+    {
+      "heading": "Server logs",
+      "blocks": [
+        { "type": "paragraph", "text": "Our server notes each request: the time, your IP address, the page asked for and the browser used. We need these notes to keep the service running and safe. They are deleted after at most 14 days." },
+        { "type": "placeholder", "text": "Legal basis for the server logs, to be filled in by the data protection officer." }
+      ]
+    },
+    {
+      "heading": "Personal data in your records",
+      "blocks": [
+        { "type": "paragraph", "text": "Records can contain personal data that you type in, for example the names of people who worked on an object. Enter only what the documentation needs. Everyone who can open the project can read its records." }
+      ]
+    },
+    {
+      "heading": "Getting your data or deleting your account",
+      "blocks": [
+        { "type": "paragraph", "text": "The administrators of this service tell you what we store about you and delete your account on request." },
+        { "type": "placeholder", "text": "Contact of the administrators of this service (email)." }
+      ]
+    },
+    {
+      "heading": "Your rights",
+      "blocks": [
+        { "type": "paragraph", "text": "Under the General Data Protection Regulation you have the right to:" },
+        { "type": "list", "items": [
+          "learn which data we store about you (Art. 15),",
+          "have wrong data corrected (Art. 16),",
+          "have your data deleted (Art. 17),",
+          "have its use restricted (Art. 18),",
+          "receive your data in a common format (Art. 20),",
+          "object to its use (Art. 21),",
+          "complain to a data protection authority (Art. 77), for LEIZA the state commissioner for data protection of Rhineland-Palatinate."
+        ] },
+        { "type": "links", "links": [{ "label": "State commissioner for data protection of Rhineland-Palatinate", "href": "https://www.datenschutz.rlp.de/" }] }
+      ]
+    }
+  ]
+}

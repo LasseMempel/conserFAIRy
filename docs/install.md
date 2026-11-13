@@ -86,6 +86,11 @@ Set in the root `.env` and applied when the frontend is built (`make dev` reads 
 - The NFDI4Objects and LEIZA logos are in the repository (`frontend/src/themes/nfdi4objects/brand/`, see `docs/design/README.md`).
 - `VITE_RECOMMENDED_FORM` = the web address of the form new documentation projects should start with (here the KuR form,
   `https://www.w3id.org/conservation/terms/shapes`). Empty = no recommendation.
+- Privacy notice (WP-108): `frontend/src/themes/<theme>/privacy.{de,en}.json` (sections of paragraphs, lists, links and
+  `placeholder` blocks; no HTML), shown at `/privacy` and linked from the footer and the sign-in line. A theme without these files
+  links to its `credits.privacy` page, if any (`neutral`: none). A new installation needs its own text, approved by its data
+  protection officer; until `approvedOn` is set to the approval date (`YYYY-MM-DD`) the page says it is a draft. The
+  `nfdi4objects` text is a draft: the LEIZA data protection officer fills in the placeholders and approves it before launch.
 
 ## Production (`https://tools.leiza.de/conserfairy/`)
 Q3: the LEIZA Apache terminates TLS and proxies to the `web` container on `127.0.0.1:8080`; the images come from ghcr.io, built by

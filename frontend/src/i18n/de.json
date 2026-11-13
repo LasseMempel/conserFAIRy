@@ -896,6 +896,13 @@
     "privacy": "Datenschutz",
     "source": "Quellcode"
   },
+  "privacy": {
+    "signInNotice": "Anmeldung mit ORCID — Datenschutzhinweise",
+    "footerLink": "Datenschutz",
+    "draft": "Entwurf — noch nicht von der oder dem Datenschutzbeauftragten freigegeben.",
+    "approvedOn": "Freigegeben am {{date}}",
+    "placeholder": "Noch zu ergänzen:"
+  },
   "uriOverlap": {
     "title": "Ein anderes Projekt verwendet bereits diese Webadressen",
     "hint": "Sie können trotzdem fortfahren. Verweise auf diese Webadressen können zum anderen Projekt führen.",

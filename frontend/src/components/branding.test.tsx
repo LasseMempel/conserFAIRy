@@ -1,8 +1,9 @@
-import { render, screen } from "@testing-library/react"
+import { screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import "@/i18n"
 import { AppFooter } from "@/components/app-footer"
 import { AppTile } from "@/components/branding"
+import { renderWithProviders as render } from "@/test/render"
 import { applyTheme, brandLogo, resolveTheme, type Publisher } from "@/themes"
 
 const PUBLISHERS: Publisher[] = [
@@ -12,27 +13,26 @@ const PUBLISHERS: Publisher[] = [
 
 describe("branding", () => {
   it("footer shows each publisher's logo in a light and a dark variant, linked to its site", () => {
-    render(<AppFooter publishers={PUBLISHERS} />)
+    render(<AppFooter current={{ ...resolveTheme("neutral"), publishers: PUBLISHERS }} />)
     expect(screen.getAllByAltText("Logo of NFDI4Objects").map((img) => img.getAttribute("src"))).toEqual(["/n4o.png", "/n4o-white.png"])
     expect(screen.getAllByAltText("Logo of LEIZA")).toHaveLength(2)
     const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href"))
     expect(hrefs).toEqual(expect.arrayContaining(["https://www.nfdi4objects.net/", "https://www.leiza.de/"]))
   })
 
-  it("instance footer: license and holder, authors on their own line, legal links (WP-073)", () => {
-    const { credits } = resolveTheme("nfdi4objects")
-    render(<AppFooter publishers={[]} credits={credits} />)
+  it("instance footer: license and holder, authors on their own line, legal links (WP-073, WP-108)", () => {
+    render(<AppFooter current={{ ...resolveTheme("nfdi4objects"), publishers: [] }} />)
     const [license, authors] = screen.getAllByRole("paragraph")
     expect(license).toHaveTextContent("MIT License | Leibniz-Zentrum für Archäologie (LEIZA) 2026")
     expect(authors).toHaveTextContent(/^Lasse Mempel-Länger, Kristina Fischer$/)
     expect(screen.getByRole("link", { name: "Impressum" })).toHaveAttribute("href", "https://www.leiza.de/impressum")
-    expect(screen.getByRole("link", { name: "Datenschutz" })).toHaveAttribute("href", "https://www.leiza.de/datenschutz")
+    expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy")
     expect(screen.getByRole("link", { name: "MIT License" })).toHaveAttribute("rel", "noopener noreferrer")
   })
 
   it("neutral footer: license line and source link only, no publishers, authors or legal links", () => {
     const neutral = resolveTheme("neutral")
-    render(<AppFooter publishers={neutral.publishers} credits={neutral.credits} />)
+    render(<AppFooter current={neutral} />)
     expect(screen.queryByRole("list")).toBeNull()
     expect(screen.getByText(/MIT License/)).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Source code" })).toBeInTheDocument()

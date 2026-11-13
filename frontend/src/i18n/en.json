@@ -896,6 +896,13 @@
     "privacy": "Datenschutz",
     "source": "Source code"
   },
+  "privacy": {
+    "signInNotice": "Sign-in with ORCID — privacy notice",
+    "footerLink": "Privacy",
+    "draft": "Draft — not yet approved by the data protection officer.",
+    "approvedOn": "Approved on {{date}}",
+    "placeholder": "To be completed:"
+  },
   "uriOverlap": {
     "title": "Another project already uses these web addresses",
     "hint": "You can continue. Links to these web addresses may lead to the other project.",

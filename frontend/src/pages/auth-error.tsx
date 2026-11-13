@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { SignInPrivacyNotice } from "@/components/privacy/privacy-link"
 import { redirectToProvider, authCallbackUrl } from '@/lib/auth-client'
 
 type ErrorKey = 'network' | 'signupFailed' | 'unknown'
@@ -35,12 +36,13 @@ export function AuthErrorPage() {
       <CardHeader>
         <CardTitle>{t('auth.errorTitle')}</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="grid gap-3">
         <Alert variant="destructive">
           <AlertDescription>
             {message}
           </AlertDescription>
         </Alert>
+        <SignInPrivacyNotice />
       </CardContent>
       <CardFooter className="flex justify-between">
         <Button variant="outline" onClick={handleRetry}>

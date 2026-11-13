@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
 import { LanguageMenu } from "@/components/language-menu"
+import { SignInPrivacyNotice } from "@/components/privacy/privacy-link"
+import { themePrivacy, theme } from "@/themes"
 import { useSession, useLogout } from "@/hooks/use-session"
 import { redirectToProvider, authCallbackUrl } from "@/lib/auth-client"
 
@@ -83,6 +85,11 @@ export function NavUser() {
           <LogInIcon />
           {t("user.signInWithOrcid")}
         </DropdownMenuItem>
+        {themePrivacy(theme) && (
+          <DropdownMenuItem asChild>
+            <SignInPrivacyNotice className="text-xs text-muted-foreground" />
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSeparator />
         <LanguageMenu />
       </UserMenu>

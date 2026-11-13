@@ -9,6 +9,18 @@ export function safeHttpUrl(value: string | null | undefined): string | null {
   }
 }
 
+/** Like `safeHttpUrl`, and `mailto:` addresses too (links in texts written for an instance, such as the privacy notice). */
+export function safeLinkUrl(value: string | null | undefined): string | null {
+  const http = safeHttpUrl(value)
+  if (http || !value) return http
+  try {
+    const url = new URL(value)
+    return url.protocol === "mailto:" && url.pathname ? url.href : null
+  } catch {
+    return null
+  }
+}
+
 /** The local part of a URI for compact display (`…/cidoc-crm/E22_Human-Made_Object` → `E22_Human-Made_Object`). */
 export function shortUri(uri: string): string {
   const local = uri.replace(/[/#]+$/, "").split(/[/#]/).pop()

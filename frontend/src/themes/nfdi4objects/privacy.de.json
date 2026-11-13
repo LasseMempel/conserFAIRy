@@ -1,0 +1,102 @@
+{
+  "title": "Datenschutzhinweise",
+  "approvedOn": null,
+  "sections": [
+    {
+      "heading": "Verantwortlich",
+      "blocks": [
+        { "type": "paragraph", "text": "Dieser Dienst wird vom Leibniz-Zentrum für Archäologie (LEIZA) betrieben, Ludwig-Lindenschmit-Forum 1, 55116 Mainz." },
+        { "type": "links", "links": [{ "label": "Impressum des LEIZA", "href": "https://www.leiza.de/impressum" }] },
+        { "type": "placeholder", "text": "Kontakt der oder des Datenschutzbeauftragten des LEIZA (Name oder Funktion, Postanschrift, E-Mail)." }
+      ]
+    },
+    {
+      "heading": "Was wir über Sie speichern",
+      "blocks": [
+        { "type": "paragraph", "text": "Öffentliche Projekte können Sie ohne Konto ansehen. Wenn Sie sich anmelden, speichern wir nur:" },
+        { "type": "list", "items": [
+          "Ihre ORCID iD,",
+          "Ihren Namen, wie er in Ihrem ORCID-Eintrag steht,",
+          "Ihre E-Mail-Adresse, nur wenn Sie sie in Ihrem ORCID-Eintrag öffentlich gemacht haben,",
+          "die Projekte, in denen Sie Mitglied sind, und Ihre Rolle darin."
+        ] },
+        { "type": "paragraph", "text": "Den übrigen öffentlichen ORCID-Eintrag (zum Beispiel Werke, Beschäftigungen oder Biografie) speichern wir nicht." },
+        { "type": "placeholder", "text": "Rechtsgrundlage für die Kontodaten, wird von der oder dem Datenschutzbeauftragten ergänzt." }
+      ]
+    },
+    {
+      "heading": "Anmeldung mit ORCID",
+      "blocks": [
+        { "type": "paragraph", "text": "Sie melden sich über ORCID an, einen Dienst der ORCID, Inc., USA. Ihr Browser wechselt zur Website von ORCID, Sie melden sich dort an, und ORCID teilt uns Ihre ORCID iD und Ihren öffentlichen Namen mit. Wir lassen ORCID nur bestätigen, wer Sie sind; private Teile Ihres ORCID-Eintrags können wir weder lesen noch ändern. Auf der Website von ORCID gilt deren eigene Datenschutzerklärung." },
+        { "type": "links", "links": [{ "label": "Datenschutzerklärung von ORCID (englisch)", "href": "https://info.orcid.org/privacy-policy/" }] }
+      ]
+    },
+    {
+      "heading": "Wer Ihren Namen sieht",
+      "blocks": [
+        { "type": "paragraph", "text": "Ihr Name und Ihre ORCID iD stehen in der Mitgliederliste jedes Projekts, in dem Sie Mitglied sind. Alle, die das Projekt öffnen können, sehen diese Liste." },
+        { "type": "paragraph", "text": "Projekte, Begriffe, Formulare, Datensätze und Kommentare, die Sie anlegen, nennen Sie als Urheberin oder Urheber. Wird Ihr Konto gelöscht, bleiben die Inhalte erhalten und nennen Sie nicht mehr." }
+      ]
+    },
+    {
+      "heading": "Cookies",
+      "blocks": [
+        { "type": "paragraph", "text": "Wir verwenden zwei Cookies, nur solche, die für den Dienst nötig sind: eines hält Sie angemeldet, das andere schützt Ihre Änderungen vor gefälschten Anfragen anderer Websites. Cookies für Statistik oder Werbung verwenden wir nicht." }
+      ]
+    },
+    {
+      "heading": "Speicher in Ihrem Browser",
+      "blocks": [
+        { "type": "paragraph", "text": "Ihr Browser hebt einige Einstellungen und Entwürfe für Sie auf: das Farbschema, die Sprache, die Darstellung von Listen und noch nicht gespeicherte Änderungen. Sie bleiben in Ihrem Browser und werden nicht an uns gesendet; ungespeicherte Entwürfe erreichen uns erst, wenn Sie sie speichern." }
+      ]
+    },
+    {
+      "heading": "Keine fremden Dienste in Ihrem Browser",
+      "blocks": [
+        { "type": "paragraph", "text": "Die Seiten laden nichts von anderen Anbietern: keine Schriften, Statistik oder Werbung von Dritten. Ihr Browser ruft andere Websites nur auf, wenn Sie einem Link folgen oder sich mit ORCID anmelden." }
+      ]
+    },
+    {
+      "heading": "Anfragen an Vokabularquellen",
+      "blocks": [
+        { "type": "paragraph", "text": "Wenn Sie Begriffe aus einem anderswo veröffentlichten Vokabular nachschlagen, fragt unser Server diese Quelle für Sie an. Die Quelle sieht unseren Server und Ihre Suchwörter, nicht Sie oder Ihren Browser." }
+      ]
+    },
+    {
+      "heading": "Server-Protokolle",
+      "blocks": [
+        { "type": "paragraph", "text": "Unser Server vermerkt jede Anfrage: die Uhrzeit, Ihre IP-Adresse, die aufgerufene Seite und den verwendeten Browser. Diese Vermerke brauchen wir, um den Dienst am Laufen und sicher zu halten. Sie werden nach höchstens 14 Tagen gelöscht." },
+        { "type": "placeholder", "text": "Rechtsgrundlage für die Server-Protokolle, wird von der oder dem Datenschutzbeauftragten ergänzt." }
+      ]
+    },
+    {
+      "heading": "Personenbezogene Daten in Ihren Datensätzen",
+      "blocks": [
+        { "type": "paragraph", "text": "Datensätze können personenbezogene Daten enthalten, die Sie eingeben, zum Beispiel Namen von Personen, die an einem Objekt gearbeitet haben. Geben Sie nur ein, was die Dokumentation braucht. Alle, die das Projekt öffnen können, können seine Datensätze lesen." }
+      ]
+    },
+    {
+      "heading": "Auskunft und Löschung Ihres Kontos",
+      "blocks": [
+        { "type": "paragraph", "text": "Die Administratorinnen und Administratoren dieses Dienstes teilen Ihnen auf Anfrage mit, was wir über Sie speichern, und löschen Ihr Konto." },
+        { "type": "placeholder", "text": "Kontakt der Administration dieses Dienstes (E-Mail)." }
+      ]
+    },
+    {
+      "heading": "Ihre Rechte",
+      "blocks": [
+        { "type": "paragraph", "text": "Nach der Datenschutz-Grundverordnung haben Sie das Recht," },
+        { "type": "list", "items": [
+          "zu erfahren, welche Daten wir über Sie speichern (Art. 15),",
+          "falsche Daten berichtigen zu lassen (Art. 16),",
+          "Ihre Daten löschen zu lassen (Art. 17),",
+          "ihre Verarbeitung einschränken zu lassen (Art. 18),",
+          "Ihre Daten in einem gängigen Format zu erhalten (Art. 20),",
+          "der Verarbeitung zu widersprechen (Art. 21),",
+          "sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren (Art. 77), für das LEIZA beim Landesbeauftragten für den Datenschutz und die Informationsfreiheit Rheinland-Pfalz."
+        ] },
+        { "type": "links", "links": [{ "label": "Landesbeauftragter für den Datenschutz und die Informationsfreiheit Rheinland-Pfalz", "href": "https://www.datenschutz.rlp.de/" }] }
+      ]
+    }
+  ]
+}

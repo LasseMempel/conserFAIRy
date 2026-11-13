@@ -6,6 +6,7 @@ import { ProjectLayout } from "@/layouts/ProjectLayout"
 import { AuthErrorPage } from "@/pages/auth-error"
 import { AuthCallbackPage } from "@/pages/auth-callback"
 import { NotFoundPage } from "@/pages/NotFoundPage"
+import { PrivacyPage } from "@/pages/PrivacyPage"
 import { ProjectClassesPage } from "@/pages/ProjectClassesPage"
 import { ProjectConceptsPage } from "@/pages/ProjectConceptsPage"
 import { ProjectFormPage } from "@/pages/ProjectFormPage"
@@ -31,6 +32,7 @@ export function App() {
         <Route element={<AppLayout />}>
           <Route index element={<ProjectListPage />} />
           <Route path="/setup" element={<SetupPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/p/:slug" element={<ProjectLayout />}>
             <Route index element={<ProjectIndexPage />} />
             <Route path="overview" element={<ProjectOverviewPage />} />
