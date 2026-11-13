@@ -82,6 +82,7 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 | 052 | Discussion view: project-wide threads, open/closed filter | cheap | 051 |
 | 053 | Build on another ontology in the app, API: `builds_on` at creation, imports and reused elements taken from a release (ADR-0025 B3); own subclasses/properties via the resource API | strong+review | 022, 114 |
 | 119 | Build on another ontology, UI: create option, find before create (built-on releases searched in new class/property and parent/domain/range), "Take from …" dialog, remove unused reused elements | strong | 053 |
+| 122 | Stop building on another ontology, UI: remove a whole built-on release (`DELETE …/imports/{project}`, WP-053) when no copies from it remain; the refusal lists the copies left | cheap | 119 |
 | 120 | CIDOC CRM and its extensions shipped as public frozen ontologies (seed command; files placed by the human, Q93) | cheap | 015 |
 | 054 | Ontology graph view, read-only (React Flow + dagre, new dependencies): neighbourhood of a class, relations as edges | strong | 114 |
 | 118 | Graph view: drag to connect (subclass, new relation), remove own edges; frozen and reused elements read-only | strong | 054 |
@@ -110,7 +111,7 @@ Batches E and F are done; G = 101–102 and 110 are open.
 |---|---|---|---|
 | 110 | Reusing ontology on a newer base release (compatibility report, reused copies updated; split from 099) | strong | 099 |
 | 101 | Organisations created by site admins, members by ORCID iD, memberships with `source` (federation later) | strong+review | 010, 045 |
-| 102 | Projects in an organisation's namespace (`BASE_URI/segment/slug/`), organisation admins as owners | strong+review | 096, 101 |
+| 102 | Projects in an organisation's namespace (`BASE_URI/segment/slug/`), organisation admins as owners; built-on URIs in the UI follow the backend (WP-119) | strong+review | 096, 101, 119 |
 | 103 | BACKLOG: organisations as record values: source of registered organisations, ROR/Wikidata lookup (outbound) | strong+review | 101 |
 | 104 | BACKLOG: federated academic login (NFDI AAI / DFN-AAI) as a second login; `federation` memberships from claims | strong+review | 101 |
 

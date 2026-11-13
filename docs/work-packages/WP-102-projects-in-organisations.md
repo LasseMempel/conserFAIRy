@@ -2,7 +2,7 @@
 
 Status: draft
 
-Tier: strong+review   ·   Depends on: WP-096, WP-101   ·   Size: M (one commit series)
+Tier: strong+review   ·   Depends on: WP-096, WP-101, WP-119   ·   Size: M (one commit series)
 
 ## Goal
 Members create projects in their organisation; such projects live at `BASE_URI + segment + "/" + slug + "/"`, and organisation admins
@@ -22,7 +22,10 @@ become fallback owners (ADR-0026 C4–C6, C8).
    applies to personal projects only.
 5. Frontend: "Belongs to" choice in the create dialog and the import flow (personal or one of my organisations); organisation name in
    project lists.
-6. `docs/STATUS.md`, `CHANGELOG.md`.
+6. Built-on elements (WP-119): `hooks/use-reuse.ts` builds full URIs from `snapshot.project.namespace` / `effective_namespace`, which
+   can differ from `ReleaseService.namespace` for organisation projects; make the UI use the backend's URIs (or namespace) so both match;
+   test with an organisation project as the built-on source.
+7. `docs/STATUS.md`, `CHANGELOG.md`.
 
 ## Acceptance criteria
 - A member creates `leiza`'s project `conservationthesaurus`; its concepts get `…/conserfairy/leiza/conservationthesaurus/<notation>`.
