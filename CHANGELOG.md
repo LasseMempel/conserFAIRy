@@ -5,6 +5,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-108: Privacy page and data minimisation (2026-11-13)
+- ORCID login (Q6 P3): `OrcidSocialAccountAdapter` keeps only `orcid-identifier` and `person.name` of the ORCID record in
+  `SocialAccount.extra_data` (signup and every later login); migration `users/0002_trim_orcid_extra_data` trims existing rows
+  (reverse: no-op). Name sync and `get_profile_url` unchanged.
+- Privacy notice (Q6 P2, P6): `/privacy`, public, from `src/themes/<theme>/privacy.{de,en}.json` (paragraphs, lists, links,
+  placeholders; mapped to elements, no HTML; links only http(s)/mailto via `safeLinkUrl`). Draft note until `approvedOn` is set.
+  Draft text for `nfdi4objects` with placeholders for legal basis and contacts; log retention "at most 14 days" (Q84).
+- Footer privacy link goes to `/privacy` when the theme has a text, else `credits.privacy`; sign-in menu and sign-in error page show
+  "Sign-in with ORCID — privacy notice". `AppFooter` takes `current` (theme) instead of `publishers`/`credits`.
+- `docs/install.md § 6`: where the text lives; a new instance needs its own approved text.
+
 ### WP-113: Error codes, part 2 — remaining services and the version hint (2026-11-13)
 - Coded (ADR-0027): `ProjectService`, `MembershipService`, `UserDirectory`, `ReleaseService`, `ProfileService`, `RecordService`,
   `RecordValidator`, `RecordExportService`, vocabulary sources, `NotationGenerator`, the edition writer; new areas `release`,

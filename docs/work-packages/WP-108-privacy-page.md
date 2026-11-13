@@ -1,6 +1,6 @@
 # WP-108: Privacy page and data minimisation
 
-Status: ready
+Status: review
 
 Tier: strong + review (login adapter, rendering of legal text)   ·   Depends on: WP-005, WP-073   ·   Size: M
 

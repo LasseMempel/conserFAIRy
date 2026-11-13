@@ -5,7 +5,7 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
 
 ## Backend (`backend/`)
 - Django 6, django-ninja at `/api/` (`core/api/`, operation ids = view names), allauth headless with ORCID
-  (only login route; `users.User` with `orcid`/`display_name` synced at login). PostgreSQL 17 only (`pg_trgm`, `django.contrib.postgres`).
+  (only login; `User.orcid`/`display_name` synced; ORCID record trimmed to iD + name, WP-108). PostgreSQL 17 only (`pg_trgm`, `django.contrib.postgres`).
 - `core` layout: `models/`, `schemas/` (`fields.py` input types, `IRI_PATTERN`, `clean_text`: no controls/invisible `Cf`; `skos.py`,
   `owl.py`, `profiles.py`, `registry.py` = `PropertyRegistry`), `services/` (one class per domain; `errors.py` → HTTP status, `ServiceError.extra`/`field`,
   `code`/`params`, all coded: ADR-0027),
@@ -57,8 +57,9 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
   drafts `base`; record schemas are keyed by the pinned version.
 - UX (ADR-0023): words from `docs/design/ui-glossary.md`; `PageHeader` (one primary action), `TechnicalDetails`, `DownloadMenu`;
   tier-1 tests assert no IRIs/CURIEs/CRM codes.
-- Themes (WP-028/073): `src/themes/*.css` tokens, chosen at build time by `VITE_THEME`; light/dark/system; contrast test per theme × mode.
-- Pages and routes: `/` project list, `/setup` wizard, `/p/:slug/<tab>` (`layouts/ProjectLayout.tsx`, tabs in
+- Themes (WP-028/073): `src/themes/*.css` tokens per `VITE_THEME` build; light/dark/system; contrast test per theme × mode;
+  `/privacy` from `<theme>/privacy.*.json` (WP-108).
+- Pages and routes: `/` project list, `/setup` wizard, `/p/:slug/<tab>` (`layouts/ProjectLayout.tsx`,
   `components/project/project-tabs.ts`). Component folders: `projects/`, `imports/` (`ImportFlow`: dry run → report → import),
   `resources/` + `vocabulary/` + `ontology/` (read-only browsers), `members/`, `profile-editor/` (form designer, `lib/profile-draft.ts`),
   `record-form/` (own renderer, ADR-0003; ajv), `records/` (list, editor, three-way merge `lib/record-merge.ts`, SHACL report),
@@ -74,7 +75,7 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
 - Production (WP-106): `docker-compose.prod.yml`, `.env.production.example`, `docs/install.md § Production`.
 - Fixtures: `fixtures/seeds/` (never edit; `docs/import-formats.md`), `fixtures/examples/`, `fixtures/csv/`.
 - Namespaces: platform `https://www.w3id.org/conserfairy/{slug}/` (ADR-0002); foreign seeds keep theirs.
-- Docs: open rows in `docs/roadmap.md` (batch queue at the top), finished packages/rows/questions in `docs/archive/`, ideas in
+- Docs: open rows in `docs/roadmap.md` (batch queue first), finished packages/rows/questions in `docs/archive/`, ideas in
   `docs/backlog.md`. `make next` checks queue, questions, this file's length.
 - Audit 2026-11 (`docs/audit/2026-11/`): each finding is a roadmap row or an open question; read only cited sections.
   `core/tests_audit.py`, `src/test/audit.test.tsx`: one strict xfail / `it.fails` per open finding; a fix removes the marker.
