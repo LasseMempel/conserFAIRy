@@ -1,6 +1,6 @@
 # WP-077: Importer hardening
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-014, WP-016   ·   Size: S (one commit series)
 
@@ -55,3 +55,16 @@ Decided (human, 2026-11-13), as recommended:
 
 ## Human steps
 None.
+
+## Review
+2026-11-13 · Claude Opus 5.5 (fresh session), batch B′ review per `docs/review-checklist.md` on `reviewed..HEAD`; `make tested` confirms the batch-end run.
+- Scope and criteria: all five tasks done; each criterion has a test (`tests_imports.py` nested JSON-LD 422 and invisible label,
+  `tests_profiles.py` cyclic `sh:in` via API and literal `sh:targetClass`, `tests_audit.py` dry run + import, `tests_projects.py`
+  PATCH title, `tests_fields.py`). Markers removed.
+- Review focus: `RecursionError` is caught only around `json.loads` and the context scan of the parsed document
+  (`importers/rdf.py:55-62`); rdflib's own parse is covered by the existing `except Exception`. The `Cf` allow-list (ZWNJ, ZWJ,
+  soft hyphen) is complete for German and English; LRM/RLM, word joiner and BOM are refused, as D1 intends.
+- Seams looked at: `clean_text` readers (`SafeText`/`ShortText` in `schemas/fields.py`, project title test), `ShaclProfileMapper`
+  via edition imports (same reader), `ProfileService.derive` (copies an already checked `root_class`).
+- Note (open, Q87): a non-http IRI root class passes the dry run but not the import.
+- Verdict: **pass**.

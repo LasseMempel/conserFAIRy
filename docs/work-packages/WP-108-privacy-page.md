@@ -1,6 +1,6 @@
 # WP-108: Privacy page and data minimisation
 
-Status: review
+Status: done
 
 Tier: strong + review (login adapter, rendering of legal text)   ·   Depends on: WP-005, WP-073   ·   Size: M
 
@@ -58,3 +58,17 @@ and `approvedOn` is set. Log retention per Q84 (decided): the size cap stays, de
 ## Human steps
 Send the drafted text to the LEIZA data protection officer; fill in legal basis and contact; set `approvedOn` once approved — before the
 production launch.
+
+## Review
+2026-11-13 · Claude Opus 5.5 (fresh session), batch B′ review per `docs/review-checklist.md` on `reviewed..HEAD`; `make tested` confirms the batch-end run.
+- Scope and criteria: adapter trims on signup (`populate_user`) and on every login of an existing user (`pre_social_login` after
+  allauth's lookup stored the full record, so the second save wins); `get_profile_url` keeps `orcid-identifier`; display name sync
+  reads `person.name`, kept. Migration 0002 trims existing rows, reverse no-op (harmless). Page, footer and sign-in links per theme
+  tested; neutral theme without link.
+- Review focus: no HTML path — `PrivacyText` maps blocks to elements, links only through `safeLinkUrl` (http(s), `mailto:`),
+  anything else renders as text. Trimming cannot break login: allauth matches accounts by `uid`, not `extra_data`.
+- Finding F1 of WP-080 touched this package's text: the privacy notice now mentions the hashed throttle value (de + en).
+- Note (open, Q88): migration 0002 imports `users.adapters.kept_record`; a later change of that function would change what the
+  historic migration does.
+- Human steps unchanged: DPO fills the placeholders and sets `approvedOn` before launch.
+- Verdict: **pass**.

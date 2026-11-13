@@ -1,6 +1,6 @@
 # WP-078: Error codes, part 1: mechanism, imports and resource validation
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-014, WP-016, WP-020   ·   Size: M (one commit series)
 
@@ -71,3 +71,18 @@ Decided (human, 2026-11-13), as recommended:
 
 ## Human steps
 None.
+
+## Review
+2026-11-13 · Claude Opus 5.5 (fresh session), batch B′ review per `docs/review-checklist.md` on `reviewed..HEAD`; `make tested` confirms the batch-end run.
+- Scope and criteria: ADR-0027, `ServiceError.body()` only adds `code`, `params`, `items` (`extra` may not use body keys,
+  `services/errors.py:62`); `CodedValueError` as `PydanticCustomError`, so codes reach both service items and ninja request
+  validation. Criteria covered in `import-flow.test.tsx` (German duplicate preferred term, `accept`, file type sentence, no web address
+  outside technical details), `api-errors.test.ts` (uncoded body unchanged, validation shape), `tests_error_codes.py` (codes per
+  importer, key coverage in de + en by grep of `core/`).
+- Review focus: params reach the page only as i18next interpolation into React text nodes (`escapeValue: false`, React escapes);
+  the `<b>` test passes as literal text; no `dangerouslySetInnerHTML` outside `components/ui`. No message lost: unknown code →
+  generic sentence with the English `detail` in technical details; an item without code shows its text. OpenAPI regenerated
+  (`make api-check` part of the batch run).
+- Seams looked at: `toProblem` readers (`ProblemAlert`, field errors via `withoutFields`), stored frozen-import reports (fallback to
+  raw text), 409 `current`/`report` extras in records and profiles.
+- Verdict: **pass**.

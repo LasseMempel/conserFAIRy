@@ -1,6 +1,6 @@
 # WP-080: Server limits
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-025, WP-078   ·   Size: M (one commit series)
 
@@ -75,3 +75,26 @@ Decided (human, 2026-11-13), as recommended, with these answers:
 
 ## Human steps
 When setting up the Apache vhost: keep `mod_proxy`'s default `X-Forwarded-For` (do not strip it) (D5).
+
+## Review
+2026-11-13 · Claude Opus 5.5 (fresh session), batch B′ review per `docs/review-checklist.md` on `reviewed..HEAD`; `make tested` confirms the batch-end run.
+- Scope and criteria: covered in `core/tests_limits.py` and `import-flow.test.tsx`; page cap answers 422 instead of clamping (Q86,
+  left to the human; recommendation there).
+- Review focus: throttle identity — ninja runs auth before throttles (imports: 401 before any bucket), `get_ident` with
+  `NUM_PROXIES=2` takes `addrs[-2]` = the address Apache appended (nginx appends Apache), forged entries further left are ignored
+  (test). The cache sits behind `_service` (`ProjectService.get`, 404 for private) in both cached endpoints (test). Cache key:
+  revision (record writes, re-pin), pinned release (immutable), `updated_at` and project URI (header); `RecordExportService.all()`
+  does not depend on the viewer, the shapes' header (profile project metadata) does not change validation results.
+- Seams looked at: `RecordExportService` readers (`api/exports.py`), `ShaclProfileWriter`/`ProfileSource.of_release`,
+  `RecordRdfWriter` (no creator names), `ImportFlow` size hint (`lib/limits.ts`, kept equal by test).
+- Finding F1 (fixed): `AnonymousThrottle` stored the plain client IP in the cache key. Django's database cache deletes expired rows
+  only when it holds more than `MAX_ENTRIES` (300) rows, so on a quiet instance anonymous visitors' addresses would stay in
+  `django_cache` indefinitely, which the privacy notice (WP-108) did not mention. Fix: the key holds `salted_hmac(scope, ip)`
+  (`api/throttles.py`); test `test_the_throttle_never_stores_a_client_address` fails on the old code; privacy text (de + en) says
+  the server keeps a value made from the address, never the address.
+- Note: `ontology/property-table.tsx` now fetches 500 per kind without a "more" hint; an ontology with more than 500 object or
+  datatype properties would be cut silently (added to Q86).
+- Human steps (production, outside the repo): `.env` `NINJA_NUM_PROXIES=2`; Apache vhost `LimitRequestBody 12582912` and keep
+  `mod_proxy`'s `X-Forwarded-For`. Both are in `docs/install.md § Production` and `.env.production.example`; checked consistent with
+  nginx `client_max_body_size 12m` and `UPLOAD_MAX_BYTES` 10 MB.
+- Verdict: **pass** (after F1).
