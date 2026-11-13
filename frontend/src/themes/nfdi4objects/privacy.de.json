@@ -66,6 +66,7 @@
       "heading": "Server-Protokolle",
       "blocks": [
         { "type": "paragraph", "text": "Unser Server vermerkt jede Anfrage: die Uhrzeit, Ihre IP-Adresse, die aufgerufene Seite und den verwendeten Browser. Diese Vermerke brauchen wir, um den Dienst am Laufen und sicher zu halten. Sie werden nach höchstens 14 Tagen gelöscht." },
+        { "type": "paragraph", "text": "Damit einzelne Besucherinnen und Besucher den Dienst nicht überlasten, zählt der Server die Downloads von Personen ohne Konto pro Minute. Dafür speichert er einen aus der IP-Adresse gebildeten Prüfwert, nie die Adresse selbst." },
         { "type": "placeholder", "text": "Rechtsgrundlage für die Server-Protokolle, wird von der oder dem Datenschutzbeauftragten ergänzt." }
       ]
     },

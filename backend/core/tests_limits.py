@@ -7,6 +7,7 @@ import pytest
 from django.conf import settings
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import connection
 from ninja.conf import settings as ninja_settings
 
 from core.api.throttles import ANONYMOUS_EXPORTS, IMPORTS
@@ -129,6 +130,16 @@ def test_a_forged_forwarded_entry_gives_no_fresh_bucket_behind_two_proxies(publi
 
     assert [get(f"203.0.113.{i}") for i in range(3)] == [200, 200, 429]
     assert get("203.0.113.99", client_ip="192.0.2.11") == 200  # a real other client
+
+
+def test_the_throttle_never_stores_a_client_address(public_doc):
+    """WP-080 review: expired rows of the database cache stay until it is full, so the key holds a hash, not the address."""
+    users, _ = public_doc
+    assert client_for("anonymous", users).get("/api/projects/doc/export", REMOTE_ADDR="198.51.100.23").status_code == 200
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT cache_key FROM django_cache")
+        keys = [row[0] for row in cursor.fetchall()]
+    assert any("anonymous_exports" in key for key in keys) and not any("198.51.100.23" in key for key in keys)
 
 
 # --- list page cap -----------------------------------------------------------------------------------------------

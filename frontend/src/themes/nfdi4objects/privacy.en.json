@@ -66,6 +66,7 @@
       "heading": "Server logs",
       "blocks": [
         { "type": "paragraph", "text": "Our server notes each request: the time, your IP address, the page asked for and the browser used. We need these notes to keep the service running and safe. They are deleted after at most 14 days." },
+        { "type": "paragraph", "text": "To keep single visitors from overloading the service, the server counts downloads by visitors without an account per minute. For this it keeps a coded value made from the IP address, never the address itself." },
         { "type": "placeholder", "text": "Legal basis for the server logs, to be filled in by the data protection officer." }
       ]
     },
