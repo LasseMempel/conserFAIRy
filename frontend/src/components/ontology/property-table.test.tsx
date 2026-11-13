@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react"
+import { screen, waitFor } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 import { listResources, resourceTree } from "@/api/app/sdk.gen"
 import { PropertyTable } from "@/components/ontology/property-table"
@@ -25,5 +25,41 @@ describe("PropertyTable", () => {
     expect(await screen.findAllByRole("button", { name: "Erhaltungskonzept" })).toHaveLength(2)
     expect(screen.getByRole("link", { name: "E22" })).toHaveAttribute("href", "http://www.cidoc-crm.org/cidoc-crm/E22")
     expect(screen.getByRole("link", { name: "Literal" })).toBeInTheDocument()
+  })
+
+  describe("every property, never cut off (WP-116)", () => {
+    const property = (type: string, i: number) => ({
+      local_id: `${type}-${i}`, uri: null, type, status: "active", replaced_by: null, created_at: "", updated_at: "",
+      data: { label: { en: `${type === "owl:ObjectProperty" ? "relation" : "value"} ${i}` } },
+    })
+    const serve = (objects: number, datatypes: number) => vi.mocked(listResources).mockImplementation(async (options) => {
+      const type = options.query?.type ?? ""
+      const total = type === "owl:ObjectProperty" ? objects : datatypes
+      const offset = options.query?.offset ?? 0
+      const end = Math.min(total, offset + (options.query?.limit ?? 100))
+      return { data: { count: total, items: Array.from({ length: Math.max(0, end - offset) }, (_, k) => property(type, offset + k)) } } as never
+    })
+
+    it("loads the next page when there are 501 object properties and shows the total", async () => {
+      vi.mocked(listResources).mockReset()
+      vi.mocked(resourceTree).mockResolvedValue({ data: [] } as never)
+      serve(501, 2)
+      renderWithProviders(<PropertyTable project={projectFixture()} />)
+      expect(await screen.findByText("relation 500")).toBeInTheDocument()
+      expect(screen.getByText("relation 0")).toBeInTheDocument()
+      expect(screen.getByRole("status")).toHaveTextContent("503 properties")
+      const offsets = vi.mocked(listResources).mock.calls.filter(([o]) => o.query?.type === "owl:ObjectProperty").map(([o]) => o.query?.offset)
+      expect(offsets).toEqual([0, 500])
+    })
+
+    it("asks once per kind below the page cap", async () => {
+      vi.mocked(listResources).mockReset()
+      vi.mocked(resourceTree).mockResolvedValue({ data: [] } as never)
+      serve(3, 1)
+      renderWithProviders(<PropertyTable project={projectFixture()} />)
+      await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("4 properties"))
+      expect(listResources).toHaveBeenCalledTimes(2)
+      expect(vi.mocked(listResources).mock.calls.map(([o]) => o.query?.limit)).toEqual([500, 500])
+    })
   })
 })

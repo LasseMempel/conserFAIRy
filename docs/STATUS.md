@@ -30,7 +30,7 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
 - Profiles (`ProfileService`, `ProfileTree`, `ProfileSchemaBuilder`, `RecordValidator`, `exporters/shacl.py` round trip): JSON Schema +
   UI schema per profile; `PUT` needs `revision` (409 + `current`). Newer ontology release: `use_ontology_release`
   + `UpgradeCheck` (WP-099). Addable fields, release classes: `PropertyCandidates`. `POST …/profile` starts an empty form
-  (WP-112; until then 404 `profile.missing`).
+  (WP-112; else 404 `profile.missing`).
   Documentation projects pin a profile release.
 - Records (`RecordService`): `Resource` rows of documentation projects, validated against the **pinned release**; optimistic lock (409, `BaseVersion`);
   references `{ref}`/`{uri}`/`{identifier}`; re-pin revalidates or refuses, sets the new root class as `type`; `pin(dry_run)` reports
@@ -44,7 +44,7 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
 - Settings: `URL_PREFIX` → `FORCE_SCRIPT_NAME`, `STATIC_URL`, cookie paths; cookies `conserfairy_*` (WP-105); placeholder
   `SECRET_KEY` refused whenever `DEBUG` is off; allauth spec route only in `DEBUG` (WP-081).
 - Limits (WP-080, `core/api/throttles.py`): uploads 10 MB; imports 30/h per user; anonymous exports 30/min;
-  project-wide report and export cached after the permission check; database cache; `NINJA_NUM_PROXIES`; pages ≤ 500.
+  project-wide report, export cached after permission check; database cache; `NINJA_NUM_PROXIES`; pages ≤ 500 (`useAllResources` reads all).
 - Unused: `pyoxigraph`.
 
 ## Frontend (`frontend/`)

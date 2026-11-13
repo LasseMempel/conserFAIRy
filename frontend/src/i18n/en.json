@@ -578,7 +578,9 @@
       "description": "The entry is removed for good. Entries that are part of a published version cannot be deleted; mark them as no longer in use instead.",
       "referrers": "These entries still refer to it:",
       "confirm": "Delete"
-    }
+    },
+    "propertyCount_one": "{{count}} property",
+    "propertyCount_other": "{{count}} properties"
   },
   "picker": {
     "choose": "Choose a term…",

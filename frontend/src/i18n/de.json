@@ -578,7 +578,9 @@
       "description": "Der Eintrag wird endgültig entfernt. Einträge, die Teil einer veröffentlichten Version sind, können nicht gelöscht werden; markieren Sie sie stattdessen als nicht mehr verwendet.",
       "referrers": "Diese Einträge verweisen noch darauf:",
       "confirm": "Löschen"
-    }
+    },
+    "propertyCount_one": "{{count}} Eigenschaft",
+    "propertyCount_other": "{{count}} Eigenschaften"
   },
   "picker": {
     "choose": "Begriff wählen…",

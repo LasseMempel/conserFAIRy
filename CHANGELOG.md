@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-116: The ontology property table shows every property (2026-11-13)
+- `useAllResources` (`hooks/use-resources.ts`): pages of 500 (`MAX_PAGE`) until the response `count` is reached; one request per
+  kind below the cap. `PropertyTable` uses it for both property kinds and shows the total ("{{count}} properties", de + en; Q86, D1).
+
 ### WP-112: Start a new form (2026-11-13)
 - `POST /api/projects/{slug}/profile` (editors; profile projects without a form): `{ontology, version, root_class}`; the data model
   must be readable (private ones of others: 404) and the class one of its release (`profile.root_class_unknown`); a second start

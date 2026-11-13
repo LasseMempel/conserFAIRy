@@ -1,6 +1,6 @@
 # WP-116: The ontology property table shows every property
 
-Status: ready
+Status: done
 
 Tier: cheap   ·   Depends on: WP-080   ·   Size: S (one commit series)
 

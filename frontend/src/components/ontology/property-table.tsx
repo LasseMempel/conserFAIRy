@@ -8,14 +8,12 @@ import { PropertyValue, type RefHandler } from "@/components/resources/property-
 import { NewResourceButton } from "@/components/resources/new-resource-button"
 import { ResourceDetail } from "@/components/resources/resource-detail"
 import { LangText } from "@/components/values/lang-text"
-import { CLASS, DATATYPE_PROPERTY, OBJECT_PROPERTY, useMergedTree, useResourcePage } from "@/hooks/use-resources"
+import { CLASS, DATATYPE_PROPERTY, OBJECT_PROPERTY, useAllResources, useMergedTree } from "@/hooks/use-resources"
 import { useSelectedItem } from "@/hooks/use-selected-item"
 import { toProblem } from "@/lib/api-errors"
 import { isForeign } from "@/lib/resources"
 import { labelOf } from "@/lib/tree"
 
-/** Ontologies have a few hundred properties at most; one page per kind, at the server's page cap (WP-080). */
-const LIMIT = 500
 const TYPES = [OBJECT_PROPERTY, DATATYPE_PROPERTY, CLASS]
 
 function Row({ project, property, refs }: { project: ProjectOut; property: ResourceOut; refs: RefHandler }) {
@@ -39,19 +37,25 @@ function Row({ project, property, refs }: { project: ProjectOut; property: Resou
   )
 }
 
-/** Object and datatype properties with domain and range (labels for classes of the project, safe links otherwise). */
+/** Object and datatype properties with domain and range (labels for classes of the project, safe links otherwise); all of them,
+ * loaded page by page (WP-116), with their number. */
 export function PropertyTable({ project }: { project: ProjectOut }) {
   const { t, i18n } = useTranslation()
   const [selected, select, creating, create] = useSelectedItem()
-  const objects = useResourcePage(project.slug, { type: OBJECT_PROPERTY, limit: LIMIT, offset: 0 })
-  const datatypes = useResourcePage(project.slug, { type: DATATYPE_PROPERTY, limit: LIMIT, offset: 0 })
+  const objects = useAllResources(project.slug, OBJECT_PROPERTY)
+  const datatypes = useAllResources(project.slug, DATATYPE_PROPERTY)
   const tree = useMergedTree(project.slug, TYPES, i18n.language.split("-")[0])
   const refs: RefHandler = { label: (id) => (tree.data?.nodes.has(id) ? labelOf(tree.data, id) : null), open: select }
   const error = objects.error ?? datatypes.error
   const rows = [...(objects.data?.items ?? []), ...(datatypes.data?.items ?? [])]
   return (
     <div className="grid gap-3">
-      <div className="flex justify-end"><NewResourceButton project={project} type={OBJECT_PROPERTY} onCreate={create} /></div>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground" role="status">
+          {objects.data && datatypes.data && t("resources.propertyCount", { count: objects.data.count + datatypes.data.count })}
+        </p>
+        <NewResourceButton project={project} type={OBJECT_PROPERTY} onCreate={create} />
+      </div>
       {(objects.isLoading || datatypes.isLoading) && <Spinner aria-label={t("common.loading")} />}
       {error && <ProblemAlert problem={toProblem(error)} />}
       <Table>

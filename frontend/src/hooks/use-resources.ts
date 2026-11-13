@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
-import { createResource, deleteResource, deprecateResource, updateResource } from "@/api/app/sdk.gen"
+import { createResource, deleteResource, deprecateResource, listResources, updateResource } from "@/api/app/sdk.gen"
 import {
-  getResourceOptions, listResourcesOptions, registryPropertiesOptions, resourceTreeOptions,
+  getResourceOptions, listResourcesOptions, listResourcesQueryKey, registryPropertiesOptions, resourceTreeOptions,
 } from "@/api/app/@tanstack/react-query.gen"
 import type { Ref, ResourceOut } from "@/api/app/types.gen"
 import { buildTree } from "@/lib/tree"
@@ -40,6 +40,25 @@ export function useResourcePage(slug: string, { type, q, limit, offset }: PageQu
   return useQuery({
     ...listResourcesOptions({ path: { slug }, query: { type, q: q || undefined, limit, offset } }),
     placeholderData: keepPreviousData,
+  })
+}
+
+/** The server's page cap (`NINJA_PAGINATION_MAX_LIMIT`, WP-080). */
+export const MAX_PAGE = 500
+
+/** Every resource of a type, page after page of `MAX_PAGE` until the count is reached (WP-116, Q86): one request below the cap.
+ * Keyed under `listResources`, so writes refetch it like the table pages. */
+export function useAllResources(slug: string, type: string) {
+  return useQuery({
+    queryKey: [...listResourcesQueryKey({ path: { slug }, query: { type, limit: MAX_PAGE } }), "all"] as const,
+    queryFn: async ({ signal }) => {
+      const items: ResourceOut[] = []
+      for (;;) {
+        const page = (await listResources({ path: { slug }, query: { type, limit: MAX_PAGE, offset: items.length }, signal, throwOnError: true })).data
+        items.push(...page.items)
+        if (!page.items.length || items.length >= page.count) return { count: page.count, items }
+      }
+    },
   })
 }
 
