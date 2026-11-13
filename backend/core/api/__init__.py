@@ -14,6 +14,7 @@ from core.api.releases import router as releases_router
 from core.api.resources import registry_router
 from core.api.resources import router as resources_router
 from core.api.headers import router as headers_router
+from core.api.reuse import router as reuse_router
 from core.api.sources import router as sources_router
 from core.schemas.system import HealthOut
 from core.services.errors import ServiceError, TooManyRequests
@@ -30,6 +31,7 @@ api.add_router("/projects", imports_router)
 api.add_router("/projects", projects_router)
 api.add_router("/projects", resources_router)
 api.add_router("/projects", headers_router)
+api.add_router("/projects", reuse_router)
 api.add_router("/projects", releases_router)
 api.add_router("/projects", profiles_router)
 api.add_router("/projects", records_router)

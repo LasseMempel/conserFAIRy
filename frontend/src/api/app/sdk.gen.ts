@@ -10,8 +10,12 @@ import {
 } from "./client"
 import { client } from "./client.gen"
 import type {
+  AddImportData,
+  AddImportResponses,
   AddMemberData,
   AddMemberResponses,
+  AddReusedElementsData,
+  AddReusedElementsResponses,
   ChangeMemberRoleData,
   ChangeMemberRoleResponses,
   ConceptAncestorsData,
@@ -102,8 +106,12 @@ import type {
   RegistryPropertiesResponses,
   ReleaseClassesData,
   ReleaseClassesResponses,
+  RemoveImportData,
+  RemoveImportResponses,
   RemoveMemberData,
   RemoveMemberResponses,
+  RemoveReusedElementData,
+  RemoveReusedElementResponses,
   ResourceTreeData,
   ResourceTreeResponses,
   SearchConceptsData,
@@ -646,6 +654,100 @@ export const updateOntologyHeader = <ThrowOnError extends boolean = false>(
       },
     ],
     url: "/api/projects/{slug}/header",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  })
+
+/**
+ * Add Import
+ */
+export const addImport = <ThrowOnError extends boolean = false>(
+  options: Options<AddImportData, ThrowOnError>
+): RequestResult<AddImportResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).post<AddImportResponses, unknown, ThrowOnError>({
+    security: [
+      {
+        in: "cookie",
+        name: "conserfairy_sessionid",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/projects/{slug}/imports",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  })
+
+/**
+ * Remove Import
+ */
+export const removeImport = <ThrowOnError extends boolean = false>(
+  options: Options<RemoveImportData, ThrowOnError>
+): RequestResult<RemoveImportResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).delete<
+    RemoveImportResponses,
+    unknown,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: "cookie",
+        name: "conserfairy_sessionid",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/projects/{slug}/imports/{project}",
+    ...options,
+  })
+
+/**
+ * Remove Reused Element
+ */
+export const removeReusedElement = <ThrowOnError extends boolean = false>(
+  options: Options<RemoveReusedElementData, ThrowOnError>
+): RequestResult<RemoveReusedElementResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).delete<
+    RemoveReusedElementResponses,
+    unknown,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: "cookie",
+        name: "conserfairy_sessionid",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/projects/{slug}/imports/{project}/elements",
+    ...options,
+  })
+
+/**
+ * Add Reused Elements
+ *
+ * The new read-only copies (chosen elements and the superclasses they bring); elements already taken are skipped.
+ */
+export const addReusedElements = <ThrowOnError extends boolean = false>(
+  options: Options<AddReusedElementsData, ThrowOnError>
+): RequestResult<AddReusedElementsResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).post<
+    AddReusedElementsResponses,
+    unknown,
+    ThrowOnError
+  >({
+    security: [
+      {
+        in: "cookie",
+        name: "conserfairy_sessionid",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/projects/{slug}/imports/{project}/elements",
     ...options,
     headers: {
       "Content-Type": "application/json",

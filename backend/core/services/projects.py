@@ -4,7 +4,7 @@ from django.db.models import Q
 
 from core.models import Membership, Project, Resource
 from core.permissions import ProjectPermissions
-from core.services.errors import Conflict, Forbidden, NotFound
+from core.services.errors import Conflict, Forbidden, Invalid, NotFound
 from core.services.graph import GraphService
 from core.services.sources.service import VocabularySourceService
 from core.services.users import UserDirectory
@@ -60,7 +60,13 @@ class ProjectService:
 
     @transaction.atomic
     def create(self, data: dict) -> Project:
+        """`builds_on` ([{project, version}], ontologies only, WP-053 D1): created with `origin=reused` and those imports."""
         data = self._clear_empty_uris(data)
+        builds_on = data.pop("builds_on", None) or []
+        if builds_on and data.get("kind") != Project.Kind.ONTOLOGY:
+            raise Invalid("Only ontologies can build on other ontologies.", field="builds_on", code="project.builds_on_kind")
+        if builds_on:
+            data["origin"] = Project.Origin.REUSED
         try:
             with transaction.atomic():
                 project = Project.objects.create(**data)
@@ -69,6 +75,11 @@ class ProjectService:
         if getattr(self.user, "is_authenticated", False):  # seed commands create projects without an owner (Q4)
             Membership.objects.create(project=project, user=self.user, role=Role.OWNER)
         VocabularySourceService.ensure_internal(project)
+        from core.services.ontology_reuse import OntologyReuseService  # imports ProjectService through the importers
+
+        reuse = OntologyReuseService(project, self.user)
+        for entry in builds_on:
+            reuse.add_import(reuse.release(entry["project"], entry["version"]))
         return project
 
     @transaction.atomic

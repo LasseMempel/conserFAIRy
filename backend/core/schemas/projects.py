@@ -9,6 +9,7 @@ from ninja import Schema
 from core.schemas.errors import CodedValueError
 from core.schemas.fields import HttpUri, LangMap, LangTag, LongLangMap, Orcid
 from core.schemas.owl import OntologyHeader
+from core.schemas.releases import Version
 from core.schemas.skos import ConceptScheme
 from core.services.identifiers import UriBuilder
 
@@ -53,6 +54,13 @@ ProjectUri = Annotated[HttpUri, AfterValidator(_not_platform_uri)]
 Namespace = Annotated[ProjectUri, AfterValidator(_check_namespace)]
 
 
+class ReleaseRef(Schema):
+    """A release of another ontology to build on (WP-053, ADR-0025 B3)."""
+
+    project: Slug = Field(description="Slug of the ontology project")
+    version: Version
+
+
 class ProjectCreate(Schema):
     slug: Slug
     kind: Kind
@@ -63,6 +71,8 @@ class ProjectCreate(Schema):
     license: HttpUri | Literal[""] = ""
     namespace: Namespace | Literal[""] | None = None
     uri: ProjectUri | Literal[""] | None = None
+    builds_on: list[ReleaseRef] = Field(default_factory=list, max_length=20, description=(
+        "Ontologies only: releases of other ontologies to build on; the project is created with origin `reused`"))
 
 
 class ProjectUpdate(Schema):
@@ -130,6 +140,10 @@ class ProjectDetailOut(ProjectOut):
     version_iri: str | None = Field(None, description="Version IRI of the latest release (ADR-0025 B2)")
     imports: list[ImportedRelease] = Field(default_factory=list,
                                            description="Ontologies: the releases it builds on, of projects the caller can read")
+
+
+class ReusedElementsIn(Schema):
+    uris: list[HttpUri] = Field(min_length=1, max_length=200, description="Classes or properties of the imported release, by full URI")
 
 
 class MemberIn(Schema):

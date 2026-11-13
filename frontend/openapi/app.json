@@ -1327,6 +1327,200 @@
         ]
       }
     },
+    "/api/projects/{slug}/imports": {
+      "post": {
+        "operationId": "add_import",
+        "summary": "Add Import",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportedRelease"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "projects"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReleaseRef"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
+    "/api/projects/{slug}/imports/{project}": {
+      "delete": {
+        "operationId": "remove_import",
+        "summary": "Remove Import",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "schema": {
+              "title": "Project",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "projects"
+        ],
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
+    "/api/projects/{slug}/imports/{project}/elements": {
+      "post": {
+        "operationId": "add_reused_elements",
+        "summary": "Add Reused Elements",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "schema": {
+              "title": "Project",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ResourceOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            }
+          }
+        },
+        "description": "The new read-only copies (chosen elements and the superclasses they bring); elements already taken are skipped.",
+        "tags": [
+          "projects"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReusedElementsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "remove_reused_element",
+        "summary": "Remove Reused Element",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "project",
+            "schema": {
+              "title": "Project",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "uri",
+            "schema": {
+              "maxLength": 2000,
+              "title": "Uri",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "projects"
+        ],
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
     "/api/projects/{slug}/releases": {
       "get": {
         "operationId": "list_releases",
@@ -3538,6 +3732,15 @@
               }
             ],
             "title": "Uri"
+          },
+          "builds_on": {
+            "description": "Ontologies only: releases of other ontologies to build on; the project is created with origin `reused`",
+            "items": {
+              "$ref": "#/components/schemas/ReleaseRef"
+            },
+            "maxItems": 20,
+            "title": "Builds On",
+            "type": "array"
           }
         },
         "required": [
@@ -3546,6 +3749,24 @@
           "title"
         ],
         "title": "ProjectCreate",
+        "type": "object"
+      },
+      "ReleaseRef": {
+        "properties": {
+          "project": {
+            "title": "Project",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "version"
+        ],
+        "title": "ReleaseRef",
         "type": "object"
       },
       "ImportedRelease": {
@@ -4780,6 +5001,26 @@
         "title": "OntologyHeaderIn",
         "type": "object"
       },
+      "ReusedElementsIn": {
+        "properties": {
+          "uris": {
+            "description": "Classes or properties of the imported release, by full URI",
+            "items": {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Uris",
+            "type": "array"
+          }
+        },
+        "required": [
+          "uris"
+        ],
+        "title": "ReusedElementsIn",
+        "type": "object"
+      },
       "ReleaseOut": {
         "properties": {
           "version": {
@@ -4935,24 +5176,6 @@
           "groups"
         ],
         "title": "ProfileOut",
-        "type": "object"
-      },
-      "ReleaseRef": {
-        "properties": {
-          "project": {
-            "title": "Project",
-            "type": "string"
-          },
-          "version": {
-            "title": "Version",
-            "type": "string"
-          }
-        },
-        "required": [
-          "project",
-          "version"
-        ],
-        "title": "ReleaseRef",
         "type": "object"
       },
       "ProfileStartIn": {

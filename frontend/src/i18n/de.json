@@ -163,7 +163,8 @@
       "slug_reserved": "Der Kurzname „{{slug}}“ ist reserviert; bitte wählen Sie einen anderen.",
       "platform_uri": "Webadressen von conserFAIRy werden aus dem Kurznamen gebildet; lassen Sie dieses Feld leer.",
       "namespace_end": "Das Adress-Präfix muss mit „/“ oder „#“ enden.",
-      "released": "Ein Projekt mit veröffentlichter Version kann nicht gelöscht werden; markieren Sie seine Einträge stattdessen als nicht mehr verwendet."
+      "released": "Ein Projekt mit veröffentlichter Version kann nicht gelöscht werden; markieren Sie seine Einträge stattdessen als nicht mehr verwendet.",
+      "builds_on_kind": "Nur ein Datenmodell kann auf anderen Datenmodellen aufbauen."
     },
     "text": {
       "control_characters": "Der Text enthält Steuerzeichen.",
@@ -243,6 +244,15 @@
       "invalid": "Die Beschreibung konnte nicht gespeichert werden.",
       "not_ontology": "Nur Datenmodelle haben diese Beschreibung.",
       "stale": "Jemand anderes hat diese Beschreibung inzwischen geändert."
+    },
+    "reuse": {
+      "import_not_found": "Dieses Datenmodell baut nicht auf diesem Projekt auf, oder Sie können es nicht sehen.",
+      "not_reusing": "Nur ein Datenmodell, das auf anderen aufbaut, kann Klassen und Eigenschaften daraus übernehmen.",
+      "not_ontology": "Nur auf Datenmodellen kann aufgebaut werden.",
+      "self": "Ein Datenmodell kann nicht auf sich selbst aufbauen.",
+      "import_exists": "Dieses Datenmodell baut bereits auf Version „{{version}}“ dieses Projekts auf.",
+      "import_in_use": "Entfernen Sie zuerst die {{count}} aus diesem Datenmodell übernommenen Klassen und Eigenschaften.",
+      "elements_unknown": "Einige der gewählten Einträge sind keine Klassen oder Eigenschaften dieser Version."
     }
   },
   "projects": {

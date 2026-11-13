@@ -10,7 +10,9 @@ import {
 
 import { client } from "../client.gen"
 import {
+  addImport,
   addMember,
+  addReusedElements,
   changeMemberRole,
   conceptAncestors,
   conceptChildren,
@@ -57,7 +59,9 @@ import {
   recordsShacl,
   registryProperties,
   releaseClasses,
+  removeImport,
   removeMember,
+  removeReusedElement,
   resourceTree,
   searchConcepts,
   sourceRoots,
@@ -70,8 +74,12 @@ import {
   updateScheme,
 } from "../sdk.gen"
 import type {
+  AddImportData,
+  AddImportResponse,
   AddMemberData,
   AddMemberResponse,
+  AddReusedElementsData,
+  AddReusedElementsResponse,
   ChangeMemberRoleData,
   ChangeMemberRoleResponse,
   ConceptAncestorsData,
@@ -158,8 +166,12 @@ import type {
   RegistryPropertiesResponse,
   ReleaseClassesData,
   ReleaseClassesResponse,
+  RemoveImportData,
+  RemoveImportResponse,
   RemoveMemberData,
   RemoveMemberResponse,
+  RemoveReusedElementData,
+  RemoveReusedElementResponse,
   ResourceTreeData,
   ResourceTreeResponse,
   SearchConceptsData,
@@ -969,6 +981,116 @@ export const updateOntologyHeaderMutation = (
   > = {
     mutationFn: async (fnOptions) => {
       const { data } = await updateOntologyHeader({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
+
+/**
+ * Add Import
+ */
+export const addImportMutation = (
+  options?: Partial<Options<AddImportData>>
+): UseMutationOptions<
+  AddImportResponse,
+  DefaultError,
+  Options<AddImportData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    AddImportResponse,
+    DefaultError,
+    Options<AddImportData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await addImport({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
+
+/**
+ * Remove Import
+ */
+export const removeImportMutation = (
+  options?: Partial<Options<RemoveImportData>>
+): UseMutationOptions<
+  RemoveImportResponse,
+  DefaultError,
+  Options<RemoveImportData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    RemoveImportResponse,
+    DefaultError,
+    Options<RemoveImportData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await removeImport({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
+
+/**
+ * Remove Reused Element
+ */
+export const removeReusedElementMutation = (
+  options?: Partial<Options<RemoveReusedElementData>>
+): UseMutationOptions<
+  RemoveReusedElementResponse,
+  DefaultError,
+  Options<RemoveReusedElementData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    RemoveReusedElementResponse,
+    DefaultError,
+    Options<RemoveReusedElementData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await removeReusedElement({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
+
+/**
+ * Add Reused Elements
+ *
+ * The new read-only copies (chosen elements and the superclasses they bring); elements already taken are skipped.
+ */
+export const addReusedElementsMutation = (
+  options?: Partial<Options<AddReusedElementsData>>
+): UseMutationOptions<
+  AddReusedElementsResponse,
+  DefaultError,
+  Options<AddReusedElementsData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    AddReusedElementsResponse,
+    DefaultError,
+    Options<AddReusedElementsData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await addReusedElements({
         ...options,
         ...fnOptions,
         throwOnError: true,

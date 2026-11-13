@@ -163,7 +163,8 @@
       "slug_reserved": "The short name “{{slug}}” is reserved; please choose another one.",
       "platform_uri": "Web addresses of conserFAIRy are made from the short name; leave this field empty.",
       "namespace_end": "The web address prefix must end with “/” or “#”.",
-      "released": "A project with a published version cannot be deleted; mark its entries as no longer in use instead."
+      "released": "A project with a published version cannot be deleted; mark its entries as no longer in use instead.",
+      "builds_on_kind": "Only a data model can build on other data models."
     },
     "text": {
       "control_characters": "The text contains control characters.",
@@ -243,6 +244,15 @@
       "invalid": "The description could not be saved.",
       "not_ontology": "Only data models have this description.",
       "stale": "Someone else changed this description in the meantime."
+    },
+    "reuse": {
+      "import_not_found": "This data model does not build on that project, or you cannot see it.",
+      "not_reusing": "Only a data model created to build on others can take classes and properties from them.",
+      "not_ontology": "Only data models can be built on.",
+      "self": "A data model cannot build on itself.",
+      "import_exists": "This data model already builds on version “{{version}}” of that project.",
+      "import_in_use": "Remove the {{count}} classes and properties taken from this data model first.",
+      "elements_unknown": "Some of the chosen entries are not classes or properties of that version."
     }
   },
   "projects": {

@@ -412,6 +412,26 @@ export type ProjectCreate = {
    * Uri
    */
   uri?: string | "" | null
+  /**
+   * Builds On
+   *
+   * Ontologies only: releases of other ontologies to build on; the project is created with origin `reused`
+   */
+  builds_on?: Array<ReleaseRef>
+}
+
+/**
+ * ReleaseRef
+ */
+export type ReleaseRef = {
+  /**
+   * Project
+   */
+  project: string
+  /**
+   * Version
+   */
+  version: string
 }
 
 /**
@@ -988,6 +1008,18 @@ export type OntologyHeaderIn = {
 }
 
 /**
+ * ReusedElementsIn
+ */
+export type ReusedElementsIn = {
+  /**
+   * Uris
+   *
+   * Classes or properties of the imported release, by full URI
+   */
+  uris: Array<string>
+}
+
+/**
  * ReleaseOut
  */
 export type ReleaseOut = {
@@ -1083,20 +1115,6 @@ export type ProfileOut = {
     [key: string]: unknown
   }>
   derived_from?: ReleaseRef | null
-}
-
-/**
- * ReleaseRef
- */
-export type ReleaseRef = {
-  /**
-   * Project
-   */
-  project: string
-  /**
-   * Version
-   */
-  version: string
 }
 
 /**
@@ -2431,6 +2449,112 @@ export type UpdateOntologyHeaderResponses = {
 
 export type UpdateOntologyHeaderResponse =
   UpdateOntologyHeaderResponses[keyof UpdateOntologyHeaderResponses]
+
+export type AddImportData = {
+  body: ReleaseRef
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/imports"
+}
+
+export type AddImportResponses = {
+  /**
+   * Created
+   */
+  201: ImportedRelease
+}
+
+export type AddImportResponse = AddImportResponses[keyof AddImportResponses]
+
+export type RemoveImportData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+    /**
+     * Project
+     */
+    project: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/imports/{project}"
+}
+
+export type RemoveImportResponses = {
+  /**
+   * No Content
+   */
+  204: void
+}
+
+export type RemoveImportResponse =
+  RemoveImportResponses[keyof RemoveImportResponses]
+
+export type RemoveReusedElementData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+    /**
+     * Project
+     */
+    project: string
+  }
+  query: {
+    /**
+     * Uri
+     */
+    uri: string
+  }
+  url: "/api/projects/{slug}/imports/{project}/elements"
+}
+
+export type RemoveReusedElementResponses = {
+  /**
+   * No Content
+   */
+  204: void
+}
+
+export type RemoveReusedElementResponse =
+  RemoveReusedElementResponses[keyof RemoveReusedElementResponses]
+
+export type AddReusedElementsData = {
+  body: ReusedElementsIn
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+    /**
+     * Project
+     */
+    project: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/imports/{project}/elements"
+}
+
+export type AddReusedElementsResponses = {
+  /**
+   * Response
+   *
+   * OK
+   */
+  200: Array<ResourceOut>
+}
+
+export type AddReusedElementsResponse =
+  AddReusedElementsResponses[keyof AddReusedElementsResponses]
 
 export type ListReleasesData = {
   body?: never
