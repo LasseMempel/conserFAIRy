@@ -16,10 +16,9 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 ## Order of the next batches (human, 2026-11-12)
 The only place the order is written. Every Prepare starts here with the first line; when a batch is done, its line goes
 (`make next` fails while the queue names a finished package). Editing comes before audit C/D and organisations.
-1. **B′ (before go-live):** 077, 078, 080, 108 (108 with a draft note until the data protection officer approves).
-2. **Editing 1:** 111, 040, 094, 112.
-3. **Editing 2:** 033, 054, 053, 032 (032 needs Q38).
-4. Then 076, the rest of audit B–D, organisations (101, 102), 110, Phase 3.
+1. **Editing 1:** 111, 114, 115, 040, 094, 112 (111 split by seam into 111 API, 114 form, 115 deprecate/delete; proposed 2026-11-13).
+2. **Editing 2:** 033, 054, 053, 032 (032 needs Q38).
+3. Then 076, the rest of audit B–D, organisations (101, 102), 110, Phase 3.
 
 ## Editing (human, 2026-11-12)
 Vocabularies, ontologies and forms become editable. Paths: vocabularies in the detail view, tree (hierarchy) and table;
@@ -28,7 +27,9 @@ One edit form generated from the property registry (ADR-0012, ADR-0016) serves c
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
-| 111 | Edit in the detail view: one form from the property registry for concepts, classes and properties of editable projects (create, edit, change parent, deprecate with replacement, delete while unreleased); writes carry the resource's base version (ADR-0024; `PUT …/resources/item` has no lock yet); absorbs 035 and 037; Q81, Q82 decided before approval | strong+review | 021, 078 |
+| 111 | Resource writes carry their base version (`updated_at` on PUT and deprecate, 409 + current; ADR-0024); other projects see only released content in links (Q82) and the browse tree (Q81). API part of editing | strong+review | 021, 078 |
+| 114 | Edit form in the detail view: one form from the property registry for concepts, classes and properties of editable projects (create, create child, edit incl. parent; plain property labels, project languages, 409 conflict dialog); absorbs 035 and 037 | strong | 111 |
+| 115 | Deprecate (with replacement) and delete while unreleased in the detail view | cheap | 114 |
 | 112 | Start a new form: choose the data model release and what is documented, title and license, then straight into the form designer (an empty profile project gets its `Profile` row) | strong+review | 022, 094 |
 
 ## Audit 2026-11 follow-ups
@@ -39,11 +40,8 @@ reproducing test is fixed when its `AUDIT-n` marker (`core/tests_audit.py`, `src
 | WP | Title | Tier | Depends |
 |---|---|---|---|
 | 076 | RDF writer and SHACL report agree with the validator: literals typed by lexical form (decimal, integer, gYear, langString), values typed with their step class, empty values skipped, mandatory field with inner steps needs its own value, inverse step with a literal refused, numeric options normalised, severity of value problems in optional fields; one module of pure value helpers for validator and writer (audit 01 § AUDIT-1, 2, 3, 4, 12, 13, 16, 25; 05 #1, #5; Q56, amends ADR-0010) | strong+review | 025 |
-| 077 | Importer hardening: readable 422 for deeply nested JSON-LD and recursive `sh:in` lists, root class must be an IRI, bidirectional and zero-width characters in labels (audit 01 § AUDIT-9, 10, 11; 02 § S-12) | strong+review | 014, 016 |
-| 078 | Error codes, part 1: services return code + parameters, the UI translates (de + en), raw text only in "Technical details" (ADR-0027, drafted with this package); imports and resource validation converted; import dialogs: `accept` on file inputs, what kind of file and where it comes from, license "unknown" translated (audit 03 § W-3, W-4) | strong+review | 014, 016, 020 |
 | 113 | Error codes, part 2: the remaining services; version format hint and next number in "Publish version" (audit 03 § W-13; split from 078) | cheap | 078 |
 | 079 | Project metadata: shapes ETag follows title and license; what owners may change on a frozen project (audit 01 § AUDIT-14, AUDIT-26; Q54) | strong+review | 016 |
-| 080 | Server limits: upload size and explicit Gunicorn timeout, import throttle per user, maximum for `limit`, project-wide SHACL report and exports cached per revision and throttled for anonymous (audit 02 § S-2, S-3, S-7; Q58) | strong+review | 025, 078 |
 | 082 | Delete a wrongly imported frozen or continued project while nothing uses its releases (audit 01 § Q-A; Q53) | strong+review | 013 |
 | 084 | Automatic rule checks: `scripts/check_rules.py` (size limits, raw SQL, seeds untouched, unused dependencies, STATUS length) in `make test`, route sweep test for permissions, remove `pyoxigraph`, shared test fixtures in `conftest.py` and one frontend API mock helper (audit 04 § Rules that could be checked; 05 #4) | cheap | 083 |
 | 085 | Frontend bundle: routes loaded on demand (record form, form designer, setup), inactive locale on demand, size budget for the entry chunk in `frontend/scripts/test.sh` (audit 05 § Frontend bundle) | cheap | 020 |
@@ -58,11 +56,10 @@ reproducing test is fixed when its `AUDIT-n` marker (`core/tests_audit.py`, `src
 | 094 | Adding fields in the form designer: "Add field" in a section offers the properties that fit its class, a relation to another class adds a nested part (audit 03 § W-1; Q55 decided: option A) | strong+review | 022 |
 
 ## Production deployment (Q3, 2026-11-12)
-The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images from ghcr.io. 081, 105–107 are done; 108 is built with a draft note until the data protection officer approves.
+The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images from ghcr.io. 081, 105–108 are done; the privacy page carries a draft note until the LEIZA data protection officer approves.
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
-| 108 | Privacy page in the app (de + en, approved by the LEIZA data protection officer), login-page note, ORCID login stores only iD and name (Q6) | strong+review | 005, 073 |
 | 109 | Record form validation without `eval` (an interpreting JSON Schema validator instead of ajv, same error mapping), then `'unsafe-eval'` dropped from the CSP (Q83) | strong | 024, 081 |
 
 ## Post-MVP · Phase 3 — Native vocabularies (to ~May 2027)
@@ -70,13 +67,13 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 |---|---|---|---|
 | 030 | Vocabulary CSV import into native projects, staging state, validation report (ADR-0007) | strong+review | 012, 013 |
 | 031 | Vocabulary validation report endpoint (duplicates, parents, cycles, orphans) | cheap | 011 |
-| 032 | Concept table editing: cells use the 111 editor, column picker by namespace, language switch + second language column, filters (ADR-0012; Q38) | cheap | 021, 111 |
-| 033 | Tree editing for concepts and classes (hierarchy only): "move to…" dialog, drag & drop | strong | 111 |
+| 032 | Concept table editing: cells use the 114 editor, column picker by namespace, language switch + second language column, filters (ADR-0012; Q38) | cheap | 021, 114 |
+| 033 | Tree editing for concepts and classes (hierarchy only): "move to…" dialog, drag & drop | strong | 114 |
 | 034 | Sunburst view | cheap | 021 |
 | 036 | SKOS export (Turtle, JSON-LD) and CSV export | cheap | 011 |
 | 038 | Public resolver: URI routes, content negotiation for the conserFAIRy namespace (ADR-0020); w3id `conserfairy/*` redirects to `<app>/id/*` (Q3) | strong | 012, 036 |
 | 039 | Vocabulary import in mode `reused` (re-mint notations, new scheme URI, `exactMatch`; conserFAIRy or own namespace) | strong+review | 014, 030 |
-| 040 | Concept scheme and ontology header editor (view + edit via `ConceptScheme` / `OntologyHeader`; the RDF header is part of 036, ADR-0011) | cheap | 027 |
+| 040 | Concept scheme and ontology header editor (view + edit via `ConceptScheme` / `OntologyHeader`; the RDF header is part of 036, ADR-0011) | strong+review | 027, 114 |
 | 041 | Record CSV export and CSV template from profile | cheap | 025 |
 | 042 | Graph view of a record project (React Flow); writes `ResourceLink` rows for records (references, concepts) so where-used works | cheap | 024 |
 | 043 | Staged table import: invalid rows with cell errors, re-mint all | strong | 030, 032 |
@@ -90,8 +87,8 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 | 050 | `Annotation`: comment threads, API and UI (ADR-0013, ADR-0018) | strong+review | 010, 011 |
 | 051 | Change suggestions (patch, accept/reject closes thread) | strong+review | 050 |
 | 052 | Discussion view: project-wide threads, open/closed filter | cheap | 051 |
-| 053 | Extending a frozen ontology (own subclasses/properties in a `reused`/extension project, hide/relabel in profile) | strong | 022, 111 |
-| 054 | Ontology graph view (React Flow, new dependency): classes and properties as nodes and edges, drag to connect (subclass, domain, range) for editable elements, frozen ones read-only | strong | 111 |
+| 053 | Extending a frozen ontology (own subclasses/properties in a `reused`/extension project, hide/relabel in profile) | strong | 022, 114 |
+| 054 | Ontology graph view (React Flow, new dependency): classes and properties as nodes and edges, drag to connect (subclass, domain, range) for editable elements, frozen ones read-only | strong | 114 |
 
 ## Post-MVP · Phase 5 — External sources (to ~Oct 2027)
 | WP | Title | Tier | Depends |

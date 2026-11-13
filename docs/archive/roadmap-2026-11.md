@@ -16,6 +16,9 @@ Finished rows of the MVP follow-ups, audit, production and URI sections (moved 2
 |---|---|---|---|
 | 081 | Deployment hardening: placeholder secret key refused whenever `DEBUG` is off, `check --deploy` in the entrypoint, Content-Security-Policy, `/admin/` not public, headless spec only in `DEBUG` (audit 02 § S-4, S-6, S-11) | strong+review | 002 |
 | 083 | Workflow: apply `docs/audit/2026-11/04-workflow-proposal.patch` (size cap, seams section, tier by path, open review notes become rows, checks in `wp_status.py`) and the model-per-tier table (audit 04) | cheap | – |
+| 077 | Importer hardening: readable 422 for deeply nested JSON-LD and recursive `sh:in` lists, root class must be an IRI, bidirectional and zero-width characters in labels (audit 01 § AUDIT-9, 10, 11; 02 § S-12) | strong+review | 014, 016 |
+| 078 | Error codes, part 1: services return code + parameters, the UI translates (de + en), raw text only in "Technical details" (ADR-0027, drafted with this package); imports and resource validation converted; import dialogs: `accept` on file inputs, what kind of file and where it comes from, license "unknown" translated (audit 03 § W-3, W-4) | strong+review | 014, 016, 020 |
+| 080 | Server limits: upload size and explicit Gunicorn timeout, import throttle per user, maximum for `limit`, project-wide SHACL report and exports cached per revision and throttled for anonymous (audit 02 § S-2, S-3, S-7; Q58) | strong+review | 025, 078 |
 
 ## Production deployment (Q3, 2026-11-12)
 
@@ -24,6 +27,7 @@ Finished rows of the MVP follow-ups, audit, production and URI sections (moved 2
 | 105 | The app under a path prefix (`URL_PREFIX=/conserfairy`): SPA, API, allauth/ORCID callback, admin, static, cookie paths and names | strong+review | 002, 004 |
 | 106 | Release images built by GitHub Actions on version tags (ghcr.io), `docker-compose.prod.yml`, `.env.production.example`, seeds in the image, logos committed, production install docs | strong+review | 081, 105 |
 | 107 | `make_site_admin <orcid>` management command (promote, revoke, never the last superuser) | strong+review | 005 |
+| 108 | Privacy page in the app (de + en, approved by the LEIZA data protection officer), login-page note, ORCID login stores only iD and name (Q6) | strong+review | 005, 073 |
 
 ## Post-MVP · Phase 3 — Native vocabularies (to ~May 2027)
 
