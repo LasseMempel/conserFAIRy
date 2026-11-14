@@ -16,13 +16,30 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 ## Order of the next batches (human, 2026-11-12)
 The only place the order is written. Every Prepare starts here with the first line; when every package of a batch is done, its line goes
 (at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Editing comes before audit C/D and organisations.
-1. Then 076, the rest of audit B–D, organisations (101, 102), 110, Phase 3.
+1. Data models 1: 124, 125, 126, 127 (human, 2026-11-14: before everything else).
+2. Data models 2: 128, 129, 130.
+3. Then 076, the rest of audit B–D, organisations (101, 102), 110, Phase 3.
 
 ## Editing (human, 2026-11-12)
 Vocabularies, ontologies and forms become editable. Paths: vocabularies in the detail view, tree (hierarchy) and table;
 ontologies in the detail view and a graph view (drag and drop); forms in the form designer, incl. starting a new one.
 One edit form generated from the property registry (ADR-0012, ADR-0016) serves concepts, classes and properties.
 Batches Editing 1 (111, 114, 115, 116, 112) and Editing 2 (033, 054, 118, 053, 119) are done (archive: `docs/archive/roadmap-2026-11.md` § Editing); the next editing rows (117, 032, 123) stay in their phase sections.
+
+## Data models for everyday users (human, 2026-11-14)
+Found while trying the editors with a small example (vocabulary → ontology → form → records). Everyday users model classes, relations
+and plain values (text, number, date) without OWL words or XSD addresses; the ontology views reuse vocabulary parts only where they fit
+and get their own actions where ontologies need them; the graph becomes a pleasant main view. Questions: Q102–Q107; shared things: Q41.
+
+| WP | Title | Tier | Depends |
+|---|---|---|---|
+| 124 | Value types in plain words: "New property" asks "What is entered here?" (text, multilingual text, whole or decimal number, date, year, date and time, yes/no, web address, a term from a vocabulary, another thing → class) and stores an object or datatype property with the matching XSD range; created from a class, the domain is preset; OWL words and XSD addresses only in `TechnicalDetails`; `PropertyCandidates` maps the added ranges to field kinds (Q102, Q105, Q107) | strong | 114 |
+| 125 | Form designer: fields over a reverse relation (a sausage form offers "made by → factory" from the factory's "makes"; the profile format already has `inverse` steps); `PropertyCandidates` also lists properties whose range is the section's class (API change) | strong+review | 094 |
+| 126 | Form designer words: "section" no longer names both a chapter of the form and a nested thing (glossary, designer, record form); an empty chapter says how to fill it | cheap | 094 |
+| 127 | Ontology graph look: rounded nodes (circles checked against long labels), calmer background, labelled edges, theme tokens only, optional force layout with an on/off switch (Q106) | strong | 118 |
+| 128 | Ontology graph content: object properties as labelled edges between domain and range, datatype properties listed on their class node, "+ value" on a node opens 124's form; deprecated elements hidden by default, with a switch, in graph and class list | strong | 124, 127 |
+| 129 | Ontology views: list/tree and graph side by side for classes and properties (one selection); vocabulary parts reused only where they fit; ontology actions first ("add property", "add value"), "new entry below" and "is a kind of" in a secondary menu | strong | 128 |
+| 130 | Chain after a data model release: form designer and documentation project offer the newer version in one guided step (check, use, publish the form, use it in the documentation) instead of four separate places | cheap | 088 |
 
 ## Audit 2026-11 follow-ups
 Every finding of `docs/audit/2026-11/` is one of these rows, an open question, or listed as "no action" in the audit README
