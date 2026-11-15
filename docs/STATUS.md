@@ -37,7 +37,6 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   allauth spec route only in `DEBUG`.
   Limits (`core/api/throttles.py`): uploads 10 MB, imports 30/h per user, anonymous exports 30/min, pages ≤ 500; project-wide
   report and export are cached only after the permission check.
-- Unused: `pyoxigraph`.
 
 ## Frontend (`frontend/`)
 - React 19, Vite 8, TS 6, shadcn/ui, Tailwind v4, React Router 7 (routes in `App.tsx`), TanStack Query 5. Path prefix from
@@ -60,6 +59,9 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
 ## Repo
 - Hardening: the entrypoint runs `check --deploy` (ERROR stops production); CSP in `frontend/nginx.conf.template` (`'unsafe-eval'`
   until WP-109); `/admin/` only from the LEIZA VPN (Q3).
+- Rule checks: `scripts/check_rules.py` runs first in `make test` (size limits incl. a brace count for TS functions, raw SQL,
+  seeds against the commit that added them, unused dependencies); exceptions in `scripts/check_rules_allow.json` only shrink.
+  `core/tests_permissions_sweep.py` sends a minimal valid request (from the live OpenAPI schema) to every `{slug}` operation.
 - Docker Compose for dev and production (`docs/install.md`); CI: `ci.yml` (`make test`, skipped for docs-only), `roadmap.yml`
   (`make next`), `release.yml` (tag `v*.*.*` → images on ghcr.io).
 - Fixtures: `fixtures/seeds/` (never edit), `fixtures/examples/`, `fixtures/csv/`. Platform namespace

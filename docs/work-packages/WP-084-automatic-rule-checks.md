@@ -1,6 +1,6 @@
 # WP-084: Automatic rule checks
 
-Status: ready
+Status: done
 
 Tier: cheap   ·   Depends on: WP-083   ·   Size: M (one commit series)
 
@@ -73,3 +73,13 @@ Shared fixtures and the frontend mock helper (WP-147); bundle size budget and th
 None.
 
 ## Result
+- `scripts/check_rules.py` (class `RuleCheck`, standard library) runs first in `make test`; exceptions live in
+  `scripts/check_rules_allow.json` (keeps the script under its own limit; stale function entries fail, so the list only shrinks).
+- First run: no Python file or function over the limits; 22 React components over 50 lines → allow-list, split by WP-148 (new
+  roadmap row); three seed files were changed by the human after they were added → compared with that commit instead (Q109).
+- Raw SQL is checked in non-test backend code (tests use `connection.cursor` for statistics, Q101).
+- Route sweep: a minimal valid request per operation, built from the live schema (an empty body answered 422 before any permission
+  check). 173 cases: private → 404 for strangers (401 for anonymous writes), viewer and public-stranger writes → 403, public reads
+  open, writes without slug need a login. Exceptions: `update_ontology_header` checks the kind first (run on an ontology
+  project), `derive_profile` needs only read access (ADR-0019). Nothing was found.
+- `pyoxigraph` removed (`uv remove`).

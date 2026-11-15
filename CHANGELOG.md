@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-084: Automatic rule checks (2026-11-15)
+- `make test` starts with `scripts/check_rules.py`: file and function size limits, raw SQL only in `GraphService` and the pg_trgm
+  helpers, seed files unchanged since the commit that added them (or the last approved change), every runtime dependency
+  imported. Exceptions in `scripts/check_rules_allow.json`, each with a reason; its tests in `scripts/tests/` run with the backend.
+- `core/tests_permissions_sweep.py`: every `{slug}` operation of the OpenAPI schema with a minimal valid request: hidden from
+  strangers when private, no anonymous or viewer writes, public reads open; writes without slug need a login.
+- Removed the unused `pyoxigraph` dependency.
+- New roadmap row WP-148 (split 22 long React components); Q109 (seed files changed on purpose).
+
 ### WP-127: Ontology graph look (2026-11-15)
 - Class nodes are rounded rectangles; long names wrap to two lines (hyphenated where the language allows) before they are cut;
   foreign classes stay muted and dashed, deprecated ones struck through with a dashed border.
