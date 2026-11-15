@@ -16,7 +16,7 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 ## Order of the next batches (human, 2026-11-12)
 The only place the order is written. Every Prepare starts here with the first line; when every package of a batch is done, its line goes
 (at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Editing comes before audit C/D and organisations.
-1. Formatting: 149 (human, 2026-11-15: right after Foundation, before more code is written in the packed style).
+1. Formatting: 149, 152, 153, 154 (human, 2026-11-15: right after Foundation, before more code is written in the packed style).
 2. Things slice: 134, 135 (one object with linked interventions, a picked person and a term, from form to record page to export).
 3. Things 1: 137, 136, 139, 142.
 4. Things 2: 138, 140, 141, 128, 144.
@@ -81,7 +81,10 @@ reproducing test is fixed when its `AUDIT-n` marker (`core/tests_audit.py`, `src
 | 082 | Delete a wrongly imported frozen or continued project while nothing uses its releases (audit 01 § Q-A; Q53) | strong+review | 013 |
 | 084 | Automatic rule checks: `scripts/check_rules.py` (size limits, raw SQL, seeds untouched, unused dependencies) in `make test`, route sweep test for permissions, remove `pyoxigraph` (audit 04 § Rules that could be checked) | cheap | 083 |
 | 147 | Shared test fixtures: cross-module fixture imports into `conftest.py`, one frontend API mock helper instead of 34 repeated `vi.mock` lists (audit 05 #4; split from 084) | cheap | – |
-| 149 | Formatter in `make test`: Prettier and `ruff format` at 120 characters (decided by the human, 2026-11-15; today Prettier is configured at 80 but never run, ruff E501 is off, 7.4 % of frontend lines are over 120); one reformat commit listed in `.git-blame-ignore-revs`; then split what goes over the WP-084 limits (about 4 frontend and 5 backend files over 300 lines, 5 components over 120, 5 with logic over 50) and move the resource editor's shared props (`resource-detail`, `shaped-forms`, `editable-cell`) into a context. Split by seam at Prepare if over M | cheap | 084 |
+| 149 | Formatter in `make test`: Prettier and `ruff format` at 120 characters (human, 2026-11-15); one reformat commit in `.git-blame-ignore-revs`; what goes over the WP-084 limits is allow-listed for 152–154 | cheap+review | 084 |
+| 152 | Backend splits after the reformat: profile API schemas, `ResourceService` batch path, importer mappers (split from 149) | cheap+review | 149 |
+| 153 | Resource editor context: shared props (`slug`, `context`, `terms`, `refs`, `builtOn`) of `resource-detail`, `shaped-forms`, `editable-cell` from one context; split its components (split from 149) | strong | 149 |
+| 154 | Frontend splits after the reformat: profile designer, create dialog, record editor, theme provider, ontology graph; empties the frontend allow-list (split from 149) | cheap | 149 |
 | 085 | Frontend bundle: routes loaded on demand (record form, form designer, setup), inactive locale on demand, size budget for the entry chunk in `frontend/scripts/test.sh` (audit 05 § Frontend bundle) | cheap | 020 |
 | 086 | One access helper for routers (project + required permission + project kind) replacing 14 repeated preambles (audit 05 #3) | strong+review | 075 |
 | 087 | Welcome area and first steps on the home page; role shown only for memberships; import summary for owners only; state words ("fixed") explained (audit 03 § W-7, W-8, W-16, W-17) | cheap | 020 |
