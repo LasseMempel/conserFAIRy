@@ -16,6 +16,9 @@ class ResourceCreate(Schema):
 
 class ResourceUpdate(Schema):
     local_id: LocalId | None = Field(None, description="Must equal the current local_id; changing it returns 409")
+    type: str | None = Field(None, max_length=500, examples=["owl:ObjectProperty"],
+                             description="Only between owl:DatatypeProperty and owl:ObjectProperty, while the property is in no "
+                                         "release; other changes answer 409 (`resource.type_fixed`, `resource.type_released`)")
     data: dict
     updated_at: datetime = Field(description="The `updated_at` the client read; a newer resource answers 409 with `current`")
 

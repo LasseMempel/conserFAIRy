@@ -142,6 +142,8 @@
       "reused_not_deprecated": "Entries taken over from another project cannot be marked as no longer in use; remove them instead.",
       "id_fixed": "The identifier cannot be changed once the entry exists.",
       "notation_fixed": "The code cannot be changed once the entry exists.",
+      "type_fixed": "Only a property can change between a value and a relation.",
+      "type_released": "This property is part of a published version, so its kind can no longer change; replace it by a new property instead.",
       "replacement": "This replacement cannot be used.",
       "released": "This entry is part of a published version; mark it as no longer in use instead.",
       "referenced": "Other entries still refer to this one; mark it as no longer in use instead.",

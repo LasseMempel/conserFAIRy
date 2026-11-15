@@ -1,11 +1,13 @@
-"""WP-011: validation, hierarchy rules, link consistency, graph traversal, bulk import."""
+"""WP-011: validation, hierarchy rules, link consistency, graph traversal, bulk import; WP-146: value ↔ relation."""
 import pytest
 
 from core.models import Project, Resource, ResourceLink
+from core.schemas.owl import DATATYPE_PROPERTY, OBJECT_PROPERTY
 from core.schemas.registry import expand, registry
 from core.schemas.skos import BROADER, CONCEPT
 from core.services.errors import Conflict, Invalid
 from core.services.graph import GraphService
+from core.services.releases import ReleaseService
 from core.services.resources import ResourceService
 
 RELATED = expand("skos:related")
@@ -173,6 +175,78 @@ class TestBulk:
                 service.bulk_create(batch)
             assert any("duplicate" in e for e in exc.value.errors)
         assert Resource.objects.count() == 1
+
+
+XSD_STRING = "http://www.w3.org/2001/XMLSchema#string"
+
+
+@pytest.fixture
+def onto(world):
+    """An editable ontology with a class Factory and an unreleased datatype property "name" (range xsd:string)."""
+    users, _ = world
+    project = Project.objects.create(slug="onto", kind="ontology", title={"en": "onto"})
+    service = ResourceService(project, users["owner"])
+    factory = service.create("owl:Class", None, {"label": {"en": "Factory"}})
+    name = service.create("owl:DatatypeProperty", None, {"label": {"en": "name"}, "range": [{"uri": XSD_STRING}]})
+    return users, project, service, factory, name
+
+
+class TestTypeChange:
+    """WP-146 (WP-124 D4): a property in no release switches between value and relation with its new range."""
+
+    def test_unreleased_value_becomes_a_relation_and_back(self, onto):
+        _, _, service, factory, name = onto
+        changed = service.update(name.local_id, {"label": {"en": "name"}, "range": [{"ref": factory.local_id}]},
+                                 base=name.updated_at, type_iri="owl:ObjectProperty")
+        changed.refresh_from_db()
+        assert changed.type == OBJECT_PROPERTY and changed.data["range"] == [{"ref": factory.local_id}]
+        assert (expand("rdfs:range"), factory.local_id, "") in links_of(changed)
+        back = service.update(name.local_id, {"label": {"en": "name"}, "range": [{"uri": XSD_STRING}]},
+                              base=changed.updated_at, type_iri="owl:DatatypeProperty")
+        back.refresh_from_db()
+        assert back.type == DATATYPE_PROPERTY
+        assert not any(target == factory.local_id for _, target, _ in links_of(back))  # the class link is dropped
+
+    def test_a_property_in_any_release_keeps_its_type(self, onto):
+        users, project, service, factory, name = onto
+        ReleaseService(users["owner"]).create(project, "1.0")
+        service.create("owl:Class", None, {"label": {"en": "later"}})
+        ReleaseService(users["owner"]).create(project, "1.1")
+        with pytest.raises(Conflict) as exc:
+            service.update(name.local_id, {"label": {"en": "name"}, "range": [{"ref": factory.local_id}]},
+                           base=name.updated_at, type_iri="owl:ObjectProperty")
+        assert exc.value.code == "resource.type_released"
+        name.refresh_from_db()
+        assert name.type == DATATYPE_PROPERTY
+
+    @pytest.mark.parametrize("source,target", [("factory", "owl:ObjectProperty"), ("name", "owl:Class"),
+                                               ("name", "skos:Concept"), ("name", "ex:Unknown")])
+    def test_other_type_changes_are_refused(self, onto, source, target):
+        _, _, service, factory, name = onto
+        resource = {"factory": factory, "name": name}[source]
+        with pytest.raises(Conflict) as exc:
+            service.update(resource.local_id, resource.data, base=resource.updated_at, type_iri=target)
+        assert exc.value.code == "resource.type_fixed"
+        resource.refresh_from_db()
+        assert resource.type == {"factory": expand("owl:Class"), "name": DATATYPE_PROPERTY}[source]
+
+    def test_the_same_type_is_no_change(self, onto):
+        users, project, service, _, name = onto
+        ReleaseService(users["owner"]).create(project, "1.0")
+        updated = service.update(name.local_id, {"label": {"en": "title"}, "range": [{"uri": XSD_STRING}]},
+                                 base=name.updated_at, type_iri="owl:DatatypeProperty")
+        assert updated.data["label"] == {"en": "title"}
+
+    def test_a_stale_base_answers_409_before_the_type_changes(self, onto):
+        _, _, service, factory, name = onto
+        stale = name.updated_at
+        service.update(name.local_id, {"label": {"en": "renamed"}, "range": [{"uri": XSD_STRING}]}, base=stale)
+        with pytest.raises(Conflict) as exc:
+            service.update(name.local_id, {"label": {"en": "name"}, "range": [{"ref": factory.local_id}]},
+                           base=stale, type_iri="owl:ObjectProperty")
+        assert exc.value.code == "resource.stale"
+        name.refresh_from_db()
+        assert name.type == DATATYPE_PROPERTY
 
 
 def test_registry_is_complete():

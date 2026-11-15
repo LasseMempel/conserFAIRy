@@ -114,7 +114,8 @@ def create_resource(request: HttpRequest, slug: str, payload: ResourceCreate):
 @router.put("/{slug}/resources/item", response=ResourceOut, auth=session)
 def update_resource(request: HttpRequest, slug: str, local_id: LocalId, payload: ResourceUpdate):
     service = ResourceService(_project(request, slug, write=True), request.user)
-    return _out(service.update(local_id, payload.data, payload.local_id, base=payload.updated_at))
+    return _out(service.update(local_id, payload.data, payload.local_id, base=payload.updated_at,
+                                type_iri=payload.type))
 
 
 @router.post("/{slug}/resources/item/deprecate", response=ResourceOut, auth=session)

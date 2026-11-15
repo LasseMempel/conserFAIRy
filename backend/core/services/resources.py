@@ -9,6 +9,7 @@ from django.db.models import F
 from pydantic import ValidationError
 
 from core.models import Project, Resource, ResourceLink
+from core.schemas.owl import DATATYPE_PROPERTY, OBJECT_PROPERTY
 from core.schemas.refs import Ref
 from core.schemas.registry import compact, expand, registry
 from core.services.errors import Conflict, ErrorItem, Invalid, NotFound
@@ -18,6 +19,10 @@ from core.services.links import LinkBuilder
 from core.services.profile_tree import local_name
 from core.services.releases import ReleaseService
 from core.services.versions import BaseVersion
+
+
+# The only type change an update may make, and only before the first release (WP-146, WP-124 D4).
+CHANGEABLE_TYPES = frozenset({DATATYPE_PROPERTY, OBJECT_PROPERTY})
 
 
 def _label(data: dict, local_id: str = "") -> dict | str:
@@ -137,8 +142,22 @@ class ResourceService:
         self._bump_revision()
         return resource
 
+    def _new_type(self, resource: Resource, type_iri: str | None) -> str:
+        """The type the update leaves: a property in no release of any version may switch between value and relation
+        (WP-146 D1); every other change is refused."""
+        target = expand(type_iri) if type_iri else resource.type
+        if target == resource.type:
+            return target
+        if not {target, resource.type} <= CHANGEABLE_TYPES:
+            raise Conflict("Only a property can change between value and relation.", code="resource.type_fixed")
+        if ReleaseService.contains(self.project, resource.local_id):
+            raise Conflict("This property is part of a release; replace it by a new property instead.",
+                           code="resource.type_released")
+        return target
+
     @transaction.atomic
-    def update(self, local_id: str, data: dict, new_local_id: str | None = None, *, base: datetime | None = None) -> Resource:
+    def update(self, local_id: str, data: dict, new_local_id: str | None = None, *, base: datetime | None = None,
+               type_iri: str | None = None) -> Resource:
         self._require_writable()
         if self._foreign(local_id):
             raise Conflict("Reused elements are read-only; extend them with own subclasses or properties (ADR-0014).",
@@ -146,12 +165,13 @@ class ResourceService:
         resource = self._locked(local_id, base)
         if new_local_id is not None and new_local_id != local_id:
             raise Conflict("local_id is fixed once the resource exists.", code="resource.id_fixed")
+        resource.type = self._new_type(resource, type_iri)
         clean = self.validate(resource.type, data)
         if not is_absolute_uri(local_id) and clean.pop("notation", local_id) != local_id:
             raise Conflict("The notation is fixed once the resource exists.", code="resource.notation_fixed")
         self._write_links(resource, clean)
         resource.data = clean
-        resource.save(update_fields=["data", "updated_at"])
+        resource.save(update_fields=["type", "data", "updated_at"])
         self._bump_revision()
         return resource
 

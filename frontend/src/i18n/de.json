@@ -142,6 +142,8 @@
       "reused_not_deprecated": "Aus einem anderen Projekt übernommene Einträge können nicht als nicht mehr verwendet markiert werden; entfernen Sie sie stattdessen.",
       "id_fixed": "Die Kennung kann nicht mehr geändert werden, sobald der Eintrag existiert.",
       "notation_fixed": "Der Code kann nicht mehr geändert werden, sobald der Eintrag existiert.",
+      "type_fixed": "Nur eine Eigenschaft kann zwischen Wert und Beziehung wechseln.",
+      "type_released": "Diese Eigenschaft ist Teil einer veröffentlichten Version; ihre Art kann sich nicht mehr ändern. Ersetzen Sie sie stattdessen durch eine neue Eigenschaft.",
       "replacement": "Dieser Ersatz ist nicht verwendbar.",
       "released": "Dieser Eintrag ist Teil einer veröffentlichten Version; markieren Sie ihn stattdessen als nicht mehr verwendet.",
       "referenced": "Andere Einträge verweisen noch auf diesen; markieren Sie ihn stattdessen als nicht mehr verwendet.",

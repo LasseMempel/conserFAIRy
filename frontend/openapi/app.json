@@ -4561,6 +4561,22 @@
             "description": "Must equal the current local_id; changing it returns 409",
             "title": "Local Id"
           },
+          "type": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only between owl:DatatypeProperty and owl:ObjectProperty, while the property is in no release; other changes answer 409 (`resource.type_fixed`, `resource.type_released`)",
+            "examples": [
+              "owl:ObjectProperty"
+            ],
+            "title": "Type"
+          },
           "data": {
             "additionalProperties": true,
             "title": "Data",

@@ -816,6 +816,12 @@ export type ResourceUpdate = {
    */
   local_id?: string | null
   /**
+   * Type
+   *
+   * Only between owl:DatatypeProperty and owl:ObjectProperty, while the property is in no release; other changes answer 409 (`resource.type_fixed`, `resource.type_released`)
+   */
+  type?: string | null
+  /**
    * Data
    */
   data: {

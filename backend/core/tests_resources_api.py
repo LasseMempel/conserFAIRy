@@ -1,9 +1,10 @@
-"""WP-011: resource API — permission matrix, API round trip from Turtle, tree ETag, registry."""
+"""WP-011: resource API — permission matrix, API round trip from Turtle, tree ETag, registry; WP-146: type change."""
 import pytest
 from rdflib import Graph
 
 from core.services.importers.skos import SkosMapper
-from core.models import Resource
+from core.models import Project, Resource
+from core.schemas.owl import OBJECT_PROPERTY
 from core.services.resources import ResourceService
 from core.testing import ACTORS, call, client_for, expected_view, expected_write
 
@@ -136,3 +137,32 @@ def test_registry_endpoint(db):
     props = Client().get("/api/registry/skos:Concept").json()
     assert {"name": "prefLabel", "csv_header": "prefLabel@{lang}"}.items() <= next(p for p in props if p["name"] == "prefLabel").items()
     assert Client().get("/api/registry/ex:Nope").status_code == 404
+
+
+@pytest.mark.parametrize("visibility", ["private", "public"])
+@pytest.mark.parametrize("actor", ACTORS)
+def test_type_change_matrix(world, actor, visibility):
+    """WP-146: editors switch an unreleased property between value and relation; viewer 403, anonymous 401, hidden 404."""
+    users, projects = world
+    project = projects[visibility]
+    Project.objects.filter(pk=project.pk).update(kind="ontology")
+    project.refresh_from_db()
+    service = ResourceService(project)
+    factory = service.create("owl:Class", None, {"label": {"en": "Factory"}})
+    name = service.create("owl:DatatypeProperty", None, {"label": {"en": "name"}})
+    body = {"type": "owl:ObjectProperty", "data": {"label": {"en": "name"}, "range": [{"ref": factory.local_id}]},
+            "updated_at": name.updated_at.isoformat()}
+    response = call(client_for(actor, users), "put", f"{BASE.format(slug=project.slug)}/item?local_id={name.local_id}", body)
+    assert response.status_code == expected_write(actor, visibility, 200, EDITORS), response.content
+    name.refresh_from_db()
+    assert (name.type == OBJECT_PROPERTY) == (response.status_code == 200)
+
+
+def test_type_change_of_a_class_answers_409(world):
+    users, projects = world
+    project = projects["public"]
+    Project.objects.filter(pk=project.pk).update(kind="ontology")
+    factory = ResourceService(project).create("owl:Class", None, {"label": {"en": "Factory"}})
+    body = {"type": "owl:ObjectProperty", "data": factory.data, "updated_at": factory.updated_at.isoformat()}
+    response = call(client_for("owner", users), "put", f"{BASE.format(slug=project.slug)}/item?local_id={factory.local_id}", body)
+    assert response.status_code == 409 and response.json()["code"] == "resource.type_fixed"
