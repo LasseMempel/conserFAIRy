@@ -27,6 +27,7 @@ session = SessionAuth()
 router = Router(tags=["resources"])
 registry_router = Router(tags=["registry"])
 CONCEPT_CURIE = "skos:Concept"
+INVERSE_TYPES = {"owl:ObjectProperty", "owl:DatatypeProperty"}  # types with `inverseOf` (WP-133)
 
 
 def _project(request: HttpRequest, slug: str, write: bool = False):
@@ -100,7 +101,7 @@ def resource_tree(request: HttpRequest, slug: str, lang: str = Query("de", patte
 @router.get("/{slug}/resources/item", response=ResourceOut, auth=None)
 def get_resource(request: HttpRequest, slug: str, local_id: LocalId):
     resource = ResourceService(_project(request, slug)).get(local_id)
-    inverse = GraphService.inverse_of(resource) if "inverseOf" in {p.name for p in registry.properties(resource.type)} else None
+    inverse = GraphService.inverse_of(resource) if compact(resource.type) in INVERSE_TYPES else None  # records: user classes
     return _out(resource) | {"inverse": inverse}
 
 
