@@ -5,6 +5,7 @@ from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 
+from core.management.commands.seed_cidoc import SEEDS as CIDOC_SEEDS
 from core.models import Project, Release, ResourceLink, VocabularySource
 from core.services.errors import Conflict
 from core.services.importers.ontology import OntologyImportService
@@ -216,7 +217,7 @@ class TestSeeds:
             call_command(command, f"../fixtures/seeds/{file}", slug=slug)
         before = Project.objects.count()
         call_command("seed_demo")
-        assert Project.objects.count() == before
+        assert Project.objects.count() == before + len(CIDOC_SEEDS)  # only CRM and its extensions are new (WP-120)
 
 
 # --- deletes (D9, D10) ------------------------------------------------------------------------------------------------
