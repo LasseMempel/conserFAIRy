@@ -69,10 +69,10 @@ literals, bounded length: the `MAX_LISTED`-style cap of 50 classes per list, lon
 ## Decisions
 - D1, decided (human, 2026-11-15): no support for the old data shape while the app is in development: no migration, no readers
   for single references; dev databases are reset after the batch.
-- D2: `PropertyCandidates` output. Recommendation: keep `range` (first class; null for none) for today's designer and add `ranges`
+- D2: `PropertyCandidates` output. Decided (human, 2026-11-15, as recommended): keep `range` (first class; null for none) for today's designer and add `ranges`
   (all); generated client updated (`make api`). This is an API change, hence `+review`.
 - D3: removing one edge when both lists have several classes (domain `[A, B]`, range `[X, Y]`, edge A → X). A union pair cannot
-  express "all but A → X". Recommendation: the confirm dialog asks "Remove A from 'applies to'" or "Remove X from 'value'"; with
+  express "all but A → X". Decided (human, 2026-11-15, as recommended): the confirm dialog asks "Remove A from 'applies to'" or "Remove X from 'value'"; with
   only one class on one side it removes the other side's entry without asking, as today.
 
 ## Human steps

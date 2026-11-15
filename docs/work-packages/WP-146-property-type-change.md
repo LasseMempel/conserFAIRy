@@ -51,7 +51,7 @@ project, not only the latest; no write happens before the checks.
 
 ## Decisions
 - D1: "in no release" means in no release of any version (a property released in 1.0 and changed after stays fixed).
-  Recommendation: yes; forms built on 1.0 would otherwise meet a property that changed kind under the same address.
+  Decided (human, 2026-11-15, as recommended): yes; forms built on 1.0 would otherwise meet a property that changed kind under the same address.
 
 ## Human steps
 None.

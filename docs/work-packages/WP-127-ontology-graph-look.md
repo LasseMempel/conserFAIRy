@@ -5,7 +5,7 @@ Status: draft
 Tier: strong   ·   Depends on: WP-118   ·   Size: M (one commit series)
 
 ## Goal
-The class graph becomes a pleasant main view: rounded nodes that fit long labels, a calm background, readable edge labels, theme
+The class graph becomes a pleasant main view: rounded nodes that fit long labels, a plain background in the theme's colour, readable edge labels, theme
 tokens only. The layout stays dagre (no force layout, D2).
 
 ## Read first
@@ -22,7 +22,8 @@ tokens only. The layout stays dagre (no force layout, D2).
 ## Tasks
 1. `class-node.tsx`: rounded node (pill/rounded rectangle, D1) with the label wrapped to two lines before truncating; foreign and
    deprecated nodes keep their distinct look via tokens.
-2. `class-graph.css`: calmer background (dots in a muted token, lower density); edge labels on a background token with padding;
+2. `class-graph.css`: plain background in one colour from the theme (no dots or grid; the page background token or a
+   surface token next to it, D3); edge labels on a background token with padding;
    "is a kind of" and relation edges told apart by line style and arrow, not by colour alone. No hex values.
 3. `lib/ontology-graph.ts` (`layoutGraph`, `nodeHeight`): spacing for the new node size (two label lines), so connected classes
    cluster as today without overlapping.
@@ -39,9 +40,11 @@ vitest + RTL: node wrapping; `ontology-graph.test.ts`: node heights and no overl
 Showing datatype properties, "+ value", deprecated switch (WP-128); side-by-side views (WP-129); storing node positions on the server.
 
 ## Decisions
-- D1: node shape. Recommendation: rounded rectangles (pills), not circles: circles waste space and cut labels like
+- D1: node shape. Decided (human, 2026-11-15, as recommended): rounded rectangles (pills), not circles: circles waste space and cut labels like
   "Konservierungsmaßnahme"; the listed values under the label (WP-118) need a rectangle anyway.
 - D2 (Q106), decided (human, 2026-11-14): no force layout; dagre already clusters connected classes. The package is about the look.
+- D3, decided (human, 2026-11-15): the drawing board background is one plain colour that fits the theme (no dot pattern); it
+  comes from an existing token, or a new token in every theme file covered by the contrast test.
 
 ## Human steps
 None.

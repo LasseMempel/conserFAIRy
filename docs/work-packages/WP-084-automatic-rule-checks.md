@@ -56,17 +56,17 @@ Shared fixtures and the frontend mock helper (WP-147); bundle size budget and th
 
 ## Decisions
 - D1: split. The roadmap row also moves 30 `from core.tests_* import` lines into `conftest.py` and replaces the `vi.mock` list in
-  34 frontend test files; together with the checks that is beyond M. Recommendation: WP-147 "Shared test fixtures" (cheap, S),
+  34 frontend test files; together with the checks that is beyond M. Decided (human, 2026-11-15, as recommended): WP-147 "Shared test fixtures" (cheap, S),
   next to this one in the batch.
 - D2: existing violations. A quick count finds no file over 300/600 lines; functions over 50 lines are not counted yet.
-  Recommendation: the first run writes no baseline; any function over the limit found is listed in the allow-list with the
+  Decided (human, 2026-11-15, as recommended): the first run writes no baseline; any function over the limit found is listed in the allow-list with the
   package that should split it (rows in the roadmap backlog), so the list only shrinks.
 - D3: "seeds untouched". New seed files are fine (the CIDOC files arrived 2026-11-15); only changes to committed files count.
-  Recommendation: compare each file with its blob in the commit that added it (`git log --diff-filter=A`), skipped with a warning in
+  Decided (human, 2026-11-15, as recommended): compare each file with its blob in the commit that added it (`git log --diff-filter=A`), skipped with a warning in
   a shallow CI clone; the pre-push hook has full history.
-- D4: function length in TS/TSX without a parser dependency. Recommendation: the brace count (approximate, no new dependency); a
+- D4: function length in TS/TSX without a parser dependency. Decided (human, 2026-11-15, as recommended): the brace count (approximate, no new dependency); a
   false positive goes on the allow-list.
-- D5: where the script's tests live. Recommendation: `scripts/tests/test_check_rules.py`, run by `backend/scripts/test.sh` through
+- D5: where the script's tests live. Decided (human, 2026-11-15, as recommended): `scripts/tests/test_check_rules.py`, run by `backend/scripts/test.sh` through
   `uv run pytest ../scripts/tests` (no new tool).
 
 ## Human steps

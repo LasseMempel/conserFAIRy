@@ -68,12 +68,12 @@ writes in one request or the first rolled back if the second fails (no half pair
 first property (ADR-0024).
 
 ## Decisions
-- D1: "reverse name" in the editor. Recommendation: a real second property (OWL needs an IRI for the reverse direction), created from
+- D1: "reverse name" in the editor. Decided (human, 2026-11-15, as recommended): a real second property (OWL needs an IRI for the reverse direction), created from
   the edit form with swapped lists; `inverseOf` stored on the new one only (stored once; the other side reads it via task 3). One
   request: the existing resource create endpoint is called once for the new property; the original is not written. No new endpoint.
-- D2: graph for inverse pairs. Recommendation: one edge, labels "forward / reverse", drawn in the direction of the property that does
+- D2: graph for inverse pairs. Decided (human, 2026-11-15, as recommended): one edge, labels "forward / reverse", drawn in the direction of the property that does
   not carry `inverseOf` (CRM: both carry it → the one whose code sorts first, `P1` before `P1i`).
-- D3: several `owl:inverseOf` on one property. Recommendation: refuse (the domain model has one reference); none of the seeds has it.
+- D3: several `owl:inverseOf` on one property. Decided (human, 2026-11-15, as recommended): refuse (the domain model has one reference); none of the seeds has it.
 
 ## Human steps
 None.

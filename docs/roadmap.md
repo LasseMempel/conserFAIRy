@@ -16,7 +16,7 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 ## Order of the next batches (human, 2026-11-12)
 The only place the order is written. Every Prepare starts here with the first line; when every package of a batch is done, its line goes
 (at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Editing comes before audit C/D and organisations.
-1. Foundation: 132, 133, 120, 146, 124, 127, 084, 147 (proposed order 2026-11-15, awaiting approval; human, 2026-11-15: spec first, ADR-0028/0029; CRM in the app, ontology model, rule checks).
+1. Foundation: 132, 133, 120, 146, 124, 127, 084, 147 (order approved by the human 2026-11-15: spec first, ADR-0028/0029; CRM in the app, ontology model, rule checks).
 2. Things slice: 134, 135 (one object with linked interventions, a picked person and a term, from form to record page to export).
 3. Things 1: 137, 136, 139, 142.
 4. Things 2: 138, 140, 141, 128, 144.
@@ -37,7 +37,7 @@ and get their own actions where ontologies need them; the graph becomes a pleasa
 |---|---|---|---|
 | 124 | Value types in plain words: "New property" asks "What is entered here?" (text, whole or decimal number, date, yes/no, web address, a term from a vocabulary, another thing → class; Q102) and stores an object or datatype property with the matching XSD range; created from a class, "applies to" is preset, several classes allowed (132); class checkbox "Its entries are terms from a vocabulary" (ADR-0029 § 4); OWL words and XSD addresses only in `TechnicalDetails`; value type changeable until the first release (UI; API in 146) | strong | 114, 132, 146 |
 | 146 | Property type change (API): optional `type` on resource update, datatype ↔ object property while in no release, else 409 with a code (split from 124, its D4) | strong+review | 132 |
-| 127 | Ontology graph look: rounded nodes fitting long labels, calmer background, readable edge labels, theme tokens only; dagre stays (no force layout, Q106 decided 2026-11-14) | strong | 118 |
+| 127 | Ontology graph look: rounded nodes fitting long labels, plain background in the theme's colour (no dots), readable edge labels, theme tokens only; dagre stays (no force layout, Q106 decided 2026-11-14) | strong | 118 |
 | 128 | Ontology graph content: "+ value" on a node opens 124's form; deprecated elements hidden by default, with a switch, in graph and class list; properties for every kind of thing (no domain) shown apart (relations as edges and values on nodes exist since WP-118) | strong | 124, 127 |
 | 129 | Ontology views: list/tree and graph side by side for classes and properties (one selection); vocabulary parts reused only where they fit; ontology actions first ("add property", "add value"), "new entry below" and "is a kind of" in a secondary menu | strong | 128 |
 | 130 | Chain after a data model release: form designer and documentation project offer the newer version in one guided step (check, use, publish the form, use it in the documentation) instead of four separate places | cheap | 088 |
@@ -101,9 +101,6 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 |---|---|---|---|
 | 030 | Vocabulary CSV import into native projects, staging state, validation report (ADR-0007) | strong+review | 012, 013 |
 | 031 | Vocabulary validation report endpoint (duplicates, parents, cycles, orphans) | cheap | 011 |
-| 117 | Resource list sorts and filters server-side (`sort`, `lang`, `missing`, `status`, `under`; `q` on the type's label, Q89); API for 032 | strong+review | 021, 111 |
-| 032 | Concept table view: column picker by registry group, sort, filters, second language column, view kept per project (ADR-0012; Q38) | strong | 114, 117 |
-| 123 | Concept table: editing in the cell with the 114 inputs (text in the cell, parent by label, lists in a popover; 409 conflict dialog) | strong | 032 |
 | 121 | Class tree shows `subClassOf` parents outside the project (external superclasses as read-only nodes, droppable; label: resolved from readable/imported projects, else readable local name with an "outside" badge, else generic "external class"; address only in `TechnicalDetails`; no web fetch; human 2026-11-13); moves then act on all visible parents (Q94) | strong | 033 |
 | 034 | Sunburst view | cheap | 021 |
 | 036 | SKOS export (Turtle, JSON-LD) and CSV export | cheap | 011 |

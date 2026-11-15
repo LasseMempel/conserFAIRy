@@ -82,7 +82,7 @@ Year, date and time, multilingual text (D1 → WP-131); units and measurements (
 - D4, decided (human, 2026-11-15): the value type may change freely, also between value and relation, while the property is in no
   release; afterwards "replace by a new property" (deprecate + `replaced_by`), which the upgrade check reports to forms.
 - D5 (2026-11-15, batch Foundation prepare): split the API part (`type` on update) into WP-146 (`strong+review`, S), so this package
-  touches no endpoint and is `strong`. Recommendation; awaiting approval.
+  touches no endpoint and is `strong`. Decided (human, 2026-11-15).
 
 ## Human steps
 None.

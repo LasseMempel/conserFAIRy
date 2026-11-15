@@ -72,16 +72,16 @@ Importer path (`backend/core/services/importers/`): the fallbacks must not loose
 goes through `clean_text` like any literal, `other_version` resolution only among projects the user may see (no existence leak).
 
 ## Decisions
-- D1: order in the batch. Recommendation: implement WP-132 and WP-133 **before** this package (dependency added), so the seeds are
+- D1: order in the batch. Decided (human, 2026-11-15, as recommended): implement WP-132 and WP-133 **before** this package (dependency added), so the seeds are
   complete on the first run (the seed is idempotent and would not pick up `owl:inverseOf` later).
-- D2: slugs. Recommendation: `cidoc-crm`, `crmsci`, `crminf`, `crmdig`, `crmarchaeo`, `crmtex`, `cpm` (version not in the slug: newer
+- D2: slugs. Decided (human, 2026-11-15, as recommended): `cidoc-crm`, `crmsci`, `crminf`, `crmdig`, `crmarchaeo`, `crmtex`, `cpm` (version not in the slug: newer
   editions arrive through the edition import into the same project).
-- D3: the prose `owl:versionInfo` ("RDFs Implementation (February 2024) of CIDOC-CRM 7.1.3"). Recommendation: keep it as a text in the
+- D3: the prose `owl:versionInfo` ("RDFs Implementation (February 2024) of CIDOC-CRM 7.1.3"). Decided (human, 2026-11-15, as recommended): keep it as a text in the
   header, shown in `TechnicalDetails`; the release version is the IRI segment.
 - D4, decided (human, 2026-11-15, with WP-132 D1): no support for existing data while the app is in development; databases that
   hold KuR without the CRM import are reset (`make db-reset && make demo`), no relinking note in `docs/install.md`.
 - D5: tier. The roadmap row says `cheap`, but the package changes `backend/core/services/importers/`, a review path
-  (`wp_status.py` would fail). Recommendation: `strong+review` (fixed here; the roadmap row is updated).
+  (`wp_status.py` would fail). Decided (human, 2026-11-15, as recommended): `strong+review` (fixed here; the roadmap row is updated).
 
 ## Human steps
 After the batch: `make db-reset && make demo` in the dev database (D4).
