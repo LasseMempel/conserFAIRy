@@ -9,47 +9,9 @@ from pathlib import Path
 
 from core.services.profile_schema import ProfileSchemaBuilder
 from core.services.profiles import ProfileService
+from core.testing.records import fields, groups
 
 FIXTURE = Path(__file__).resolve().parents[2] / "frontend/src/test/fixtures/record-schemas.json"
-EX = "https://example.org/onto/"
-CRM = "http://www.cidoc-crm.org/cidoc-crm/"
-XSD = "http://www.w3.org/2001/XMLSchema#"
-
-
-def step(p, cls=None, inv=False):
-    return {"property": p, "inverse": inv, **({"class": cls} if cls else {})}
-
-
-def f(path, kind, widget, label, order, obligation="optional", group="g1", **kw):
-    return {"path": path, "value_kind": kind, "widget": widget, "label": {"en": label, "de": label + " (de)"}, "order": order,
-            "obligation": obligation, "group": group, **kw}
-
-
-fields = [
-  f([step(EX+"name")], "text", "text", "Name", 10, "mandatory", description={"en": "The record name"}),
-  f([step(EX+"note")], "text", "textarea", "Note", 20),
-  f([step(EX+"count")], "number", "number", "Count", 30, datatype=XSD+"integer"),
-  f([step(EX+"flag")], "text", "checkbox", "Flag", 40, datatype=XSD+"boolean"),
-  f([step(CRM+"P4_has_time-span", CRM+"E52_Time-Span"), step(CRM+"P82_at_some_time_within")], "date", "date", "Date", 50, "recommended"),
-  f([step(EX+"unit")], "uri", "select", "Unit", 60, options=[{"value": "http://qudt.org/vocab/unit/M", "label": {"en": "metre", "de": "Meter"}},
-                                                             {"value": "http://qudt.org/vocab/unit/CentiM"}]),
-  f([step(EX+"stage")], "text", "select", "Stage", 65, options=[{"value": v} for v in ("one", "two", "three", "four", "five", "six")]),
-  f([step(EX+"grade")], "number", "number", "Grade", 67, datatype=XSD+"integer", options=[{"value": "1"}, {"value": "2"}]),
-  f([step(EX+"site")], "uri", "text", "Site", 70),
-  f([step(CRM+"P94_has_created", inv=True)], "text_or_uri", "text", "Creator", 80, "conditional"),
-  f([step(EX+"type")], "concept", "picker", "Type", 90, repeat_at=0, bindings=[{"scheme": "https://example.org/voc/scheme", "roots": [], "select": "any", "allow_manual": True}]),
-  f([step(CRM+"P70_documents", EX+"Part")], "entity", "details", "Part", 100, "mandatory", "g2", repeat_at=0, nesting="inline", target_class=EX+"Part"),
-  f([step(CRM+"P70_documents", EX+"Part"), step(EX+"partNote")], "text", "text", "Part note", 110, "optional", "g2"),
-  f([step(CRM+"P70_documents", EX+"Obj")], "entity", "details", "Object", 120, "optional", "g2", nesting="reference", target_class=EX+"Obj"),
-  f([step(EX+"a", EX+"A")], "entity", "details", "Level 1", 130, "optional", "g2", nesting="inline", target_class=EX+"A"),
-  f([step(EX+"a", EX+"A"), step(EX+"b", EX+"B")], "entity", "details", "Level 2", 140, "optional", "g2", nesting="inline", target_class=EX+"B"),
-  f([step(EX+"a", EX+"A"), step(EX+"b", EX+"B"), step(EX+"c", EX+"C")], "entity", "details", "Level 3", 150, "optional", "g2", nesting="inline", target_class=EX+"C"),
-  f([step(EX+"a", EX+"A"), step(EX+"b", EX+"B"), step(EX+"c", EX+"C"), step(EX+"d", EX+"D")], "entity", "details", "Level 4", 160, "optional", "g2", nesting="inline", target_class=EX+"D"),
-  f([step(EX+"a", EX+"A"), step(EX+"b", EX+"B"), step(EX+"c", EX+"C"), step(EX+"d", EX+"D"), step(EX+"deep")], "text", "text", "Deep value", 170, "optional", "g2"),
-  f([step(EX+"title")], "text", "text", "Title", 180, "optional", "g2"),
-  f([step(EX+"title"), step(EX+"lang")], "text", "text", "Title language", 190, "optional", "g2"),
-]
-groups = [{"id": "g1", "label": {"en": "Basics", "de": "Grundlagen"}, "order": 1}, {"id": "g2", "label": {"en": "Parts", "de": "Teile"}, "order": 2}]
 
 
 def build() -> dict:

@@ -7,7 +7,7 @@ from core.services.releases import ReleaseService
 from core.services.resources import ResourceService
 from core.services.sources.service import VocabularySourceService
 from core.testing import call, client_for
-from core.tests_released_concepts import concept, vocab  # noqa: F401 - pytest fixture
+from core.testing.vocabularies import concept
 
 ITEM = "/api/projects/thes/resources/item?local_id={}"
 DEPRECATE = "/api/projects/thes/resources/item/deprecate?local_id={}"
@@ -15,7 +15,7 @@ CLOSE = "http://www.w3.org/2004/02/skos/core#closeMatch"
 
 
 @pytest.fixture
-def team(vocab):  # noqa: F811
+def team(vocab):
     users, project, service = vocab
     for name in ("editor", "viewer", "contributor"):
         project.memberships.create(user=users[name], role=name)
@@ -32,7 +32,7 @@ def links(project, local_id: str) -> set[tuple[str, int | None, str]]:
 
 
 class TestBaseVersion:
-    def test_put_with_the_version_read_succeeds_and_a_stale_one_is_refused(self, vocab):  # noqa: F811
+    def test_put_with_the_version_read_succeeds_and_a_stale_one_is_refused(self, vocab):
         users, project, _ = vocab
         client = client_for("owner", users)
         read_at = read(client, "KRRSNX")["updated_at"]
@@ -61,7 +61,7 @@ class TestBaseVersion:
         assert fresh.status_code == 200 and fresh.json()["status"] == "deprecated"
 
     @pytest.mark.parametrize("method,url,body", [("put", ITEM, {"data": {"prefLabel": {"de": "x"}}}), ("post", DEPRECATE, {})])
-    def test_the_base_version_is_required(self, vocab, method, url, body):  # noqa: F811
+    def test_the_base_version_is_required(self, vocab, method, url, body):
         users, _, _ = vocab
         assert call(client_for("owner", users), method, url.format("RSTXXX"), body).status_code == 422
 
@@ -75,7 +75,7 @@ class TestBaseVersion:
 
 
 class TestOtherProjectsSeeReleasedContent:
-    def test_a_link_to_an_unreleased_concept_of_another_project_resolves_after_its_release(self, world, vocab):  # noqa: F811
+    def test_a_link_to_an_unreleased_concept_of_another_project_resolves_after_its_release(self, world, vocab):
         users, thes, _ = vocab
         _, projects = world
         mine = ResourceService(projects["public"], users["owner"])
@@ -87,7 +87,7 @@ class TestOtherProjectsSeeReleasedContent:
         target = Resource.objects.get(project=thes, local_id="RSTXXX")
         assert links(projects["public"], "MNXXXX") == {(CLOSE, target.pk, concept("RSTXXX"))}
 
-    def test_the_defining_project_links_its_own_unreleased_concepts(self, vocab):  # noqa: F811
+    def test_the_defining_project_links_its_own_unreleased_concepts(self, vocab):
         users, thes, service = vocab
         service.create("skos:Concept", "LCHKRS", {"prefLabel": {"de": "Loch"}, "closeMatch": [{"uri": concept("RSTXXX")}]})
         ResourceService(thes, users["owner"]).bulk_create(
@@ -95,7 +95,7 @@ class TestOtherProjectsSeeReleasedContent:
         rost = Resource.objects.get(project=thes, local_id="RSTXXX").pk
         assert links(thes, "LCHKRS") == links(thes, "PTTNGX") == {(CLOSE, rost, concept("RSTXXX"))}
 
-    def test_a_released_concept_under_an_unreleased_parent_is_a_root_for_others(self, vocab):  # noqa: F811
+    def test_a_released_concept_under_an_unreleased_parent_is_a_root_for_others(self, vocab):
         users, thes, service = vocab
         ReleaseService(users["owner"]).create(thes, "1")
         service.create("skos:Concept", "MTLLXX", {"prefLabel": {"de": "Metall"}})
@@ -105,7 +105,7 @@ class TestOtherProjectsSeeReleasedContent:
         assert [ref.labels["de"] for ref in roots] == ["Rost"]
         assert roots[0].has_children is True  # KRRSNX is released
 
-    def test_unreleased_children_are_not_hinted_at(self, vocab):  # noqa: F811
+    def test_unreleased_children_are_not_hinted_at(self, vocab):
         users, thes, service = vocab
         ReleaseService(users["owner"]).create(thes, "1")
         service.create("skos:Concept", "LCHKRS", {"prefLabel": {"de": "Loch"}, "broader": {"ref": "KRRSNX"}})

@@ -6,44 +6,23 @@ import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from rdflib import OWL, RDF, SKOS, Graph, Literal, URIRef
 
-from core.models import Membership, Project, Resource
+from core.models import Project, Resource
 from core.services.errors import Conflict, Invalid
 from core.services.importers.edition import EditionImportService
 from core.services.importers.ontology import OntologyImportService
 from core.services.importers.vocabulary import VocabularyImportService
 from core.services.releases import ReleaseService
 from core.testing import client_for
+from core.testing.vocabularies import EX as C, vocabulary
 
-SCHEME = "https://example.org/voc"
-C = "https://example.org/voc/"
 SEED = Path(__file__).resolve().parents[2] / "fixtures" / "seeds" / "conservationthesaurus.ttl"
 KUR = SEED.with_name("kur-ontologie.ttl")
 THESAURUS = "https://www.w3id.org/archlink/terms/conservationthesaurus"
 
 
-def vocabulary(version: str | None, concepts: dict[str, str], deprecated: tuple[str, ...] = (), scheme: str = SCHEME) -> bytes:
-    stated = f' ; owl:versionInfo "{version}"' if version else ""
-    body = "".join(f'<{C}{key}> a skos:Concept ; skos:inScheme <{scheme}> ; skos:prefLabel "{label}"@en'
-                   + (" ; owl:deprecated true" if key in deprecated else "") + " .\n" for key, label in concepts.items())
-    return ("@prefix skos: <http://www.w3.org/2004/02/skos/core#> . @prefix dcterms: <http://purl.org/dc/terms/> .\n"
-            "@prefix owl: <http://www.w3.org/2002/07/owl#> .\n"
-            f'<{scheme}> a skos:ConceptScheme ; dcterms:title "Voc"@en ; '
-            f"dcterms:license <https://creativecommons.org/licenses/by/4.0/>{stated} .\n" + body).encode()
-
-
 @pytest.fixture(autouse=True)
 def _offline(no_network):
     """Parsers never fetch (ADR-0018)."""
-
-
-@pytest.fixture
-def voc(world):
-    """A frozen vocabulary `voc` (version 1: a, b, c) with every role."""
-    users, _ = world
-    project, _ = VocabularyImportService(users["owner"]).run(vocabulary("1", {"a": "A", "b": "B", "c": "C"}), "v.ttl", "voc", "frozen")
-    for role in ("viewer", "contributor", "editor"):
-        Membership.objects.create(project=project, user=users[role], role=role)
-    return users, project
 
 
 def edition(setup, content: bytes, version=None, dry_run=False) -> dict:

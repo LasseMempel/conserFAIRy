@@ -16,10 +16,9 @@ from core.services.projects import ProjectService
 from core.services.resources import ResourceService
 from core.services.uri_overlaps import UriOverlapService
 from core.testing import call, client_for
-from core.tests_audit import REUSED, documentation, field
-from core.tests_imports import EX as VOC, GOOD, ttl
-from core.tests_profiles import ontology  # noqa: F401 - pytest fixture
-from core.tests_record_fixture import EX, step
+from core.testing.profiles import REUSED
+from core.testing.records import EX, documentation, field, step
+from core.testing.vocabularies import EX as VOC, GOOD, ttl
 
 CONCEPT, SCHEME, CLASS_A = VOC + "a", VOC + "scheme", "https://example.org/r/A"
 SEED = "../fixtures/seeds/conservationthesaurus.ttl"
@@ -130,7 +129,7 @@ class TestProjectWarnings:
 
 # --- link resolution (D5) ---------------------------------------------------------------------------------------------
 class TestResolution:
-    def test_private_copy_of_someone_else_never_wins(self, world, ontology):  # noqa: F811
+    def test_private_copy_of_someone_else_never_wins(self, world, ontology):
         users, _ = world
         public = vocabulary(users["owner"], "public-copy")
         vocabulary(users["other"], "private-copy", visibility="private")
@@ -142,7 +141,7 @@ class TestResolution:
         vocabulary(users["other"], "private-copy", visibility="private")
         assert resolve(projects["public"], users["owner"], CONCEPT) is None
 
-    def test_two_public_copies_resolve_through_the_pinned_binding(self, world, ontology):  # noqa: F811
+    def test_two_public_copies_resolve_through_the_pinned_binding(self, world, ontology):
         users, _ = world
         vocabulary(users["owner"], "copy-1")
         second = vocabulary(users["owner"], "copy-2")
@@ -153,7 +152,7 @@ class TestResolution:
                                                       bindings=[{"source": source, "scheme": SCHEME}])], slug="bound")
         assert resolve(bound, users["owner"], CONCEPT).project == second
 
-    def test_many_public_copies_do_not_hide_the_connected_one(self, world, ontology):  # noqa: F811
+    def test_many_public_copies_do_not_hide_the_connected_one(self, world, ontology):
         """Review 2026-11-12: public copies created first must not crowd the connected match out of a capped query."""
         users, _ = world
         for n in range(25):
@@ -166,7 +165,7 @@ class TestResolution:
                                                     bindings=[{"source": source, "scheme": SCHEME}])])
         assert resolve(doc, users["owner"], CONCEPT).project == bound_copy
 
-    def test_binding_to_an_unreadable_source_does_not_connect(self, world, ontology):  # noqa: F811
+    def test_binding_to_an_unreadable_source_does_not_connect(self, world, ontology):
         users, _ = world
         public = vocabulary(users["owner"], "public-copy")
         hidden = VocabularySource.objects.get(project=vocabulary(users["other"], "hidden", visibility="private")).pk
@@ -278,13 +277,13 @@ class TestBindingSource:
         concept = field([step(EX + "type")], "concept", "picker", "Type", bindings=[{"scheme": SCHEME}])
         return ProfileService(users["owner"]).update(profile, [concept], []).fields[0]["bindings"][0]
 
-    def test_ambiguous_scheme_stores_the_chosen_source(self, world, ontology):  # noqa: F811
+    def test_ambiguous_scheme_stores_the_chosen_source(self, world, ontology):
         users, _ = world
         first = vocabulary(users["owner"], "copy-1")
         vocabulary(users["owner"], "copy-2")
         assert self._save(users, self._profile(users, ontology))["source"] == VocabularySource.objects.get(project=first).pk
 
-    def test_unique_scheme_stays_without_source(self, world, ontology):  # noqa: F811
+    def test_unique_scheme_stays_without_source(self, world, ontology):
         users, _ = world
         vocabulary(users["owner"], "copy-1")
         vocabulary(users["other"], "hidden", visibility="private")  # not usable by the owner: no ambiguity

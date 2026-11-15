@@ -14,9 +14,7 @@ from core.services.record_export import RecordExportService
 from core.services.records import RecordService
 from core.services.releases import ReleaseService
 from core.testing import client_for
-from core.tests_profiles import ontology  # noqa: F401 - pytest fixture
-from core.tests_record_fixture import EX, fields as FIXTURE_FIELDS, groups as FIXTURE_GROUPS
-from core.tests_records import NAME, PART, setup  # noqa: F401 - pytest fixture
+from core.testing.records import EX, NAME, PART, fields as FIXTURE_FIELDS, groups as FIXTURE_GROUPS
 
 P70, P94, P82 = CRM.P70_documents, CRM.P94_has_created, CRM["P82_at_some_time_within"]
 
@@ -124,7 +122,7 @@ class TestWriter:
 
 
 # --- SHACL ---------------------------------------------------------------------------------------------
-def test_shacl_report_maps_violations_to_fields(setup):  # noqa: F811 - pytest fixture
+def test_shacl_report_maps_violations_to_fields(setup):
     users, doc = setup
     empty = RecordService(doc, users["editor"]).create({})
     report = RecordExportService.shacl(RecordExportService(doc).record(empty.local_id))
@@ -193,7 +191,7 @@ def test_fully_filled_kur_record_conforms_and_empty_one_lists_mandatory_fields(w
 
 
 # --- releases and API ------------------------------------------------------------------------------------
-def test_release_export_is_the_snapshot(setup):  # noqa: F811 - pytest fixture
+def test_release_export_is_the_snapshot(setup):
     users, doc = setup
     records = RecordService(doc, users["editor"])
     record = records.create({NAME: "released"})
@@ -204,7 +202,7 @@ def test_release_export_is_the_snapshot(setup):  # noqa: F811 - pytest fixture
     assert Release.objects.get(project=doc, version="1").snapshot["pinned_profile"] == {"project": "prof", "version": "0.1"}
 
 
-def test_release_without_pinned_profile_is_refused(setup):  # noqa: F811 - pytest fixture
+def test_release_without_pinned_profile_is_refused(setup):
     users, _ = setup
     unpinned = Project.objects.create(slug="unpinned", kind="documentation", title={"en": "x"})
     ReleaseService(users["superuser"]).create(unpinned, "1")
@@ -217,7 +215,7 @@ READERS = [("anonymous", 404), ("other", 404), ("viewer", 200), ("owner", 200)]
 
 
 @pytest.mark.parametrize("actor,expected", READERS)
-def test_api_permissions(setup, actor, expected):  # noqa: F811 - pytest fixture
+def test_api_permissions(setup, actor, expected):
     users, doc = setup
     record = RecordService(doc, users["editor"]).create({NAME: "x"})
     ReleaseService(users["owner"]).create(doc, "1")
@@ -227,7 +225,7 @@ def test_api_permissions(setup, actor, expected):  # noqa: F811 - pytest fixture
         assert client.get(url).status_code == expected, url
 
 
-def test_api_downloads_and_report(setup):  # noqa: F811 - pytest fixture
+def test_api_downloads_and_report(setup):
     users, doc = setup
     record = RecordService(doc, users["editor"]).create({})
     client = client_for("viewer", users)

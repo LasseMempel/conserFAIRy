@@ -17,10 +17,8 @@ from core.services.errors import TooLarge
 from core.services.importers.rdf import RdfReader
 from core.services.records import RecordService
 from core.testing import client_for
-from core.tests_editions import vocabulary, voc  # noqa: F401 - pytest fixture
-from core.tests_imports import GOOD, ttl
-from core.tests_profiles import ontology  # noqa: F401 - pytest fixture
-from core.tests_records import NAME, setup  # noqa: F401 - pytest fixture
+from core.testing.vocabularies import GOOD, ttl, vocabulary
+from core.testing.records import NAME
 
 MB = 1024 * 1024
 REPO = Path(__file__).resolve().parents[2]
@@ -78,7 +76,7 @@ def test_imports_are_throttled_per_user(world, low_rates):
     assert dry_run(client_for("newbie", users)).status_code == 200  # another user keeps the own bucket
 
 
-def test_editions_share_the_import_bucket(voc, low_rates):  # noqa: F811
+def test_editions_share_the_import_bucket(voc, low_rates):
     users, _ = voc
     client = client_for("owner", users)
     assert [dry_run(client).status_code for _ in range(2)] == [200, 200]
@@ -93,7 +91,7 @@ def test_anonymous_imports_are_denied_before_any_throttle(world, low_rates):
 
 # --- anonymous export throttle and client identity -----------------------------------------------------------------
 @pytest.fixture
-def public_doc(setup):  # noqa: F811
+def public_doc(setup):
     users, doc = setup
     Project.objects.filter(pk=doc.pk).update(visibility="public")
     RecordService(doc, users["editor"]).create({NAME: "first"})

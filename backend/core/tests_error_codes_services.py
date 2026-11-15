@@ -18,8 +18,7 @@ from core.services.records import RecordService
 from core.services.releases import ReleaseService
 from core.services.sources.service import VocabularySourceService
 from core.testing import ORCID
-from core.tests_profiles import ontology  # noqa: F401 - pytest fixture
-from core.tests_records import NAME, release_without_name, setup  # noqa: F401 - pytest fixture
+from core.testing.records import NAME, release_without_name
 
 SERVICES = Path(__file__).resolve().parent / "services"
 ERRORS = {"ServiceError", "NotFound", "Forbidden", "Conflict", "Invalid", "TooLarge", "TooManyRequests"}
@@ -135,13 +134,13 @@ def unpinned():
     (lambda u, doc: ProfileService(u["owner"]).create(doc, doc.pinned_profile_release, "https://e.org/C", [], []), "profile.not_profile"),
     (lambda u, doc: RecordExportService(doc, u["owner"]).release("9"), "release.not_found"),
 ])
-def test_profile_and_record_codes(setup, case, code):  # noqa: F811 - pytest fixture
+def test_profile_and_record_codes(setup, case, code):
     users, doc = setup
     doc.refresh_from_db()
     assert code_of(lambda: case(users, doc)).code == code
 
 
-def test_stale_and_frozen_keep_their_bodies(setup):  # noqa: F811 - pytest fixture
+def test_stale_and_frozen_keep_their_bodies(setup):
     users, doc = setup
     records = RecordService(doc, users["editor"])
     record = records.create({})
@@ -156,7 +155,7 @@ def test_stale_and_frozen_keep_their_bodies(setup):  # noqa: F811 - pytest fixtu
     assert code_of(lambda: ProfileService(users["owner"]).update(Project.objects.get(pk=prof.pk), [], [])).code == "profile.frozen"
 
 
-def test_records_that_do_not_fit_are_named(setup):  # noqa: F811 - pytest fixture
+def test_records_that_do_not_fit_are_named(setup):
     users, doc = setup
     RecordService(doc, users["editor"]).create({NAME: "Keeps a name"})
     release_without_name(users)
@@ -165,13 +164,13 @@ def test_records_that_do_not_fit_are_named(setup):  # noqa: F811 - pytest fixtur
     assert [(i.code, i.params) for i in error.items] == [("record.does_not_fit", {"label": "Keeps a name"})]
 
 
-def test_control_characters_in_a_record_keep_their_code(setup):  # noqa: F811 - pytest fixture
+def test_control_characters_in_a_record_keep_their_code(setup):
     users, doc = setup
     item = code_of(lambda: RecordService(doc, users["editor"]).create({NAME: "bad\x00"})).items[0]
     assert (item.code, item.params["field"]) == ("text.control_characters", f"/{NAME}")
 
 
-def test_released_records_and_ontology_versions(setup):  # noqa: F811 - pytest fixture
+def test_released_records_and_ontology_versions(setup):
     users, doc = setup
     record = RecordService(doc, users["editor"]).create({})
     ReleaseService(users["owner"]).create(doc, "1")

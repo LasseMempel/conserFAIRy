@@ -14,6 +14,7 @@ from core.services.projects import ProjectService
 from core.services.releases import ReleaseService
 from core.services.resources import ResourceService
 from core.testing import client_for
+from core.testing.profiles import platform_ontology
 
 URL = "/api/projects/import/ontology"
 
@@ -37,16 +38,6 @@ def ontology_file(ontology: str, *elements: str, imports: str = "") -> bytes:
 def vocabulary_file(scheme: str, *concepts: str) -> bytes:
     body = "".join(f'<{c}> a skos:Concept ; skos:inScheme <{scheme}> ; skos:prefLabel "c{i}"@en .\n' for i, c in enumerate(concepts))
     return (PREFIXES + f'<{scheme}> a skos:ConceptScheme ; dcterms:title "S"@en ; {LICENSE} .\n' + body).encode()
-
-
-def platform_ontology(user, slug: str = "kur", visibility: str = "public", release: bool = True) -> tuple[Project, list[str]]:
-    """A conserFAIRy ontology with two minted classes; returns the project and the classes' URIs."""
-    project = ProjectService(user).create({"slug": slug, "kind": "ontology", "title": {"en": slug}, "visibility": visibility})
-    service = ResourceService(project, user)
-    classes = [service.create("owl:Class", None, {"label": {"en": name}}) for name in ("A", "B")]
-    if release:
-        ReleaseService(user).create(project, "1")
-    return project, [UriBuilder().resource_uri(c) for c in classes]
 
 
 class TestParse:

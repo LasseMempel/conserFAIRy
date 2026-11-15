@@ -10,7 +10,7 @@ from core.services.projects import ProjectService
 from core.services.releases import ReleaseService
 from core.services.resources import ResourceService
 from core.testing import call, client_for, expected_write
-from core.tests_record_locks import second_waits
+from core.testing.locks import second_waits
 
 CRM = "http://www.cidoc-crm.org/cidoc-crm/"
 E1, E18, E19, E22, E24, E55, P2 = (CRM + n for n in ("E1", "E18", "E19", "E22", "E24", "E55", "P2"))

@@ -6,8 +6,7 @@ from core.services.importers.ontology import OntologyImportService
 from core.services.projects import ProjectService
 from core.services.releases import ReleaseService
 from core.testing import ACTORS, call, client_for
-from core.tests_profiles import EX, import_profile
-from core.tests_property_candidates import ONTOLOGY
+from core.testing.profiles import DOMAIN_ONTOLOGY, EX, import_profile
 
 URL = "/api/projects/form/profile"
 BODY = {"ontology": "onto", "version": "1.0", "root_class": EX + "Doc"}
@@ -22,7 +21,7 @@ def _offline(no_network):
 def setup(world):
     """A public data model `onto` (release 1.0) and a private profile project `form` without a form, with every member role."""
     users, _ = world
-    OntologyImportService(users["owner"]).run(ONTOLOGY.encode(), "o.ttl", "onto", "continued", visibility="public")
+    OntologyImportService(users["owner"]).run(DOMAIN_ONTOLOGY.encode(), "o.ttl", "onto", "continued", visibility="public")
     form = ProjectService(users["owner"]).create({"slug": "form", "kind": "profile", "title": {"en": "Form"}})
     for role in ("viewer", "contributor", "editor"):
         Membership.objects.create(project=form, user=users[role], role=role)

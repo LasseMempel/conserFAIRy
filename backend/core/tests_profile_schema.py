@@ -10,11 +10,10 @@ from rdflib import Graph
 from core.models import Membership, Profile, Project
 from core.services.errors import Invalid
 from core.services.exporters.shacl import ShaclProfileWriter
-from core.services.importers.shacl import ShaclProfileMapper
 from core.services.profile_schema import ProfileSchemaBuilder
 from core.services.profiles import ProfileService
 from core.services.record_validation import RecordValidator
-from core.tests_profiles import GOOD, import_profile, ontology, ttl  # noqa: F401 - fixture
+from core.testing.profiles import GOOD, import_profile, reimport
 from core.testing import client_for
 
 EX = "https://example.org/onto/"
@@ -149,12 +148,6 @@ def kur(db):
     return Profile.objects.get(project__slug="kur-standard")
 
 
-def reimport(profile: Profile) -> dict:
-    result = ShaclProfileMapper(Graph().parse(data=ShaclProfileWriter(profile).write(), format="turtle")).map()
-    assert result.report["unsupported"] == [] and result.report["notes"] == {}
-    return ProfileService.validate(result.extra["fields"], result.extra["groups"])
-
-
 def test_kur_schemas_and_empty_record(kur):
     builder = ProfileSchemaBuilder(kur.fields, kur.groups)
     for schema in (builder.structure(), builder.conformance()):
@@ -173,7 +166,7 @@ def test_round_trip_kur(kur):
     assert reimport(kur) == {"fields": kur.fields, "groups": kur.groups}
 
 
-def test_round_trip_small_fixture(ontology):  # noqa: F811 - pytest fixture
+def test_round_trip_small_fixture(ontology):
     project, _ = import_profile(None, GOOD, mode="continued")
     profile = Profile.objects.get(project=project)
     assert reimport(profile) == {"fields": profile.fields, "groups": profile.groups}
@@ -191,7 +184,7 @@ def test_exported_shapes_are_valid_shacl(kur):
 class TestApi:
     @pytest.mark.parametrize("actor,slug,expected", [
         ("anonymous", "pub", 200), ("anonymous", "priv", 404), ("other", "priv", 404), ("viewer", "priv", 200)])
-    def test_permissions(self, world, ontology, actor, slug, expected):  # noqa: F811 - pytest fixture
+    def test_permissions(self, world, ontology, actor, slug, expected):
         users, _ = world
         import_profile(users["owner"], slug="pub", mode="continued", visibility="public")
         private, _ = import_profile(users["owner"], slug="priv", mode="continued")
@@ -200,7 +193,7 @@ class TestApi:
         for url in (f"/api/projects/{slug}/profile/schema?kind=conformance", f"/api/projects/{slug}/profile/shapes.ttl"):
             assert client.get(url).status_code == expected
 
-    def test_etag_and_formats(self, world, ontology):  # noqa: F811 - pytest fixture
+    def test_etag_and_formats(self, world, ontology):
         users, _ = world
         import_profile(users["owner"], slug="pub", mode="continued", visibility="public")
         client = client_for("anonymous", users)

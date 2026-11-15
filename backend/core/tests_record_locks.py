@@ -1,9 +1,8 @@
 """WP-075 (ADR-0024 A4): record writes and the pin take the project row lock first; the record type follows the pin; the resources
 API refuses writes to documentation projects."""
-import threading
 
 import pytest
-from django.db import connection, transaction
+from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
 from core.models import Project, Release
@@ -13,10 +12,8 @@ from core.services.projects import ProjectService
 from core.services.records import RecordService
 from core.services.releases import ReleaseService
 from core.testing import call, client_for
-from core.tests_audit import documentation, field
-from core.tests_profiles import ontology  # noqa: F401 - pytest fixture
-from core.tests_record_fixture import EX, step
-from core.tests_records import READERS, WRITERS, setup  # noqa: F401 - pytest fixture
+from core.testing.records import EX, READERS, WRITERS, documentation, field, step
+from core.testing.locks import second_waits
 
 NAME = [field([step(EX + "name")], "text", "text", "Name")]
 OTHER = [field([step(EX + "other")], "text", "text", "Other")]
@@ -28,7 +25,7 @@ def _offline(no_network):
 
 
 @pytest.fixture
-def pinned(world, ontology):  # noqa: F811
+def pinned(world, ontology):
     """A documentation project pinned to release 1 (field `name`) of profile `p1`, which also has release 2 (only `other`)."""
     users, _ = world
     doc = documentation(users, ontology, NAME)
@@ -36,29 +33,6 @@ def pinned(world, ontology):  # noqa: F811
     ProfileService(users["owner"]).update(profile, OTHER, [])
     ReleaseService(users["owner"]).create(profile, "2")
     return users, doc
-
-
-def second_waits(first, second) -> tuple[bool, object]:
-    """Runs `first` in an open transaction of this thread, then `second` in its own thread and transaction.
-    Returns (whether `second` was still blocked while the first transaction was open, its result or exception)."""
-    outcome = {}
-
-    def run():
-        try:
-            outcome["value"] = second()
-        except Exception as exc:  # noqa: BLE001 - the outcome is asserted by the caller
-            outcome["value"] = exc
-        finally:
-            connection.close()
-
-    with transaction.atomic():
-        first()
-        thread = threading.Thread(target=run)
-        thread.start()
-        thread.join(0.5)
-        blocked = thread.is_alive()
-    thread.join(5)
-    return blocked, outcome.get("value")
 
 
 def stale(doc: Project, user) -> RecordService:
@@ -104,7 +78,7 @@ class TestLocks:
 
 
 class TestTypeFollowsThePin:
-    def test_re_pin_updates_type_and_issues_in_one_statement(self, world, ontology):  # noqa: F811
+    def test_re_pin_updates_type_and_issues_in_one_statement(self, world, ontology):
         users, _ = world
         doc = documentation(users, ontology, NAME)
         record = RecordService(doc, users["owner"]).create({"name": "x"})
@@ -128,12 +102,12 @@ class TestResourcesApiOnDocumentation:
     """Writes answer 404 for everyone who may write (records only through the records API); reads and denials are unchanged."""
 
     @pytest.fixture
-    def record(self, setup):  # noqa: F811
+    def record(self, setup):
         users, doc = setup
         return RecordService(doc, users["editor"]).create({})
 
     @pytest.mark.parametrize("actor,expected", WRITERS)
-    def test_writes(self, setup, record, actor, expected):  # noqa: F811
+    def test_writes(self, setup, record, actor, expected):
         client, item = client_for(actor, setup[0]), f"/api/projects/doc/resources/item?local_id={record.local_id}"
         expected = expected or 404
         assert call(client, "post", "/api/projects/doc/resources",
@@ -145,6 +119,6 @@ class TestResourcesApiOnDocumentation:
         assert setup[1].resources.count() == 1
 
     @pytest.mark.parametrize("actor,expected", READERS)
-    def test_reads(self, setup, record, actor, expected):  # noqa: F811
+    def test_reads(self, setup, record, actor, expected):
         response = client_for(actor, setup[0]).get(f"/api/projects/doc/resources/item?local_id={record.local_id}")
         assert response.status_code == expected

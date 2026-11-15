@@ -1,16 +1,13 @@
 """Records of documentation projects (WP-024): service rules, pin re-validation, identifier suggestions, API permissions."""
 import pytest
 
-from core.models import Membership, Project, Resource
+from core.models import Project, Resource
 from core.services.errors import Conflict, Invalid, NotFound
 from core.services.profiles import ProfileService
 from core.services.records import RecordService
 from core.services.releases import ReleaseService
 from core.testing import call, client_for
-from core.tests_profiles import GOOD, import_profile, ontology  # noqa: F401 - pytest fixture
-
-OBJ = "https://example.org/onto/Obj"
-NAME, PART, OBJECTS = "name", "P70_documents@Part", "P70_documents@Obj"
+from core.testing.records import NAME, OBJ, OBJECTS, PART, READERS, WRITERS, release_without_name
 
 
 @pytest.fixture(autouse=True)
@@ -18,32 +15,10 @@ def _offline(no_network):
     """Parsers never fetch (ADR-0018)."""
 
 
-@pytest.fixture
-def setup(world, ontology):  # noqa: F811 - pytest fixture
-    """A public profile `prof` (base release 0.1) and a private documentation project `doc` with every role, pinned to it."""
-    users, _ = world
-    import_profile(users["owner"], slug="prof", mode="continued", visibility="public")
-    doc = Project.objects.create(slug="doc", kind="documentation", title={"en": "Doc"})
-    for name in ("viewer", "contributor", "editor", "owner"):
-        Membership.objects.create(project=doc, user=users[name], role=name)
-    ProfileService(users["owner"]).pin(doc, "prof", "0.1")
-    doc.refresh_from_db()
-    return users, doc
-
-
 def service(setup, actor="editor") -> RecordService:
     users, doc = setup
     doc.refresh_from_db()
     return RecordService(doc, users[actor])
-
-
-def release_without_name(users) -> None:
-    """Release 2 of `prof` without the `Name` field: records holding a name no longer fit its structure."""
-    prof = Project.objects.get(slug="prof")
-    profile = ProfileService.get(prof)
-    fields = [f for f in profile.fields if f["path"][-1]["property"] != "https://example.org/onto/name"]
-    ProfileService(users["owner"]).update(prof, fields, profile.groups)
-    ReleaseService(users["owner"]).create(prof, "2")
 
 
 class TestService:
@@ -206,8 +181,6 @@ class TestDryRun:
 
 
 # --- API -----------------------------------------------------------------------------------------------
-READERS = [("anonymous", 404), ("other", 404), ("viewer", 200), ("owner", 200)]
-WRITERS = [("anonymous", 401), ("other", 404), ("viewer", 403), ("contributor", 403), ("editor", None), ("owner", None)]
 
 
 class TestApi:

@@ -11,8 +11,7 @@ from core.services.releases import ReleaseService
 from core.services.resources import ResourceService
 from core.services.upgrades import UpgradeCheck
 from core.testing import call, client_for
-from core.tests_platform_uris import platform_ontology
-from core.tests_profiles import EX, ONTOLOGY, import_profile, ttl
+from core.testing.profiles import EX, ONTOLOGY, import_profile, platform_ontology, ttl
 
 NAME = {"en": "Name", "de": "Name"}
 

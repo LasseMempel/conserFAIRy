@@ -10,30 +10,8 @@ from core.services.profiles import ProfileService
 from core.services.property_candidates import PropertyCandidates
 from core.services.releases import ReleaseService
 from core.testing import client_for
-from core.tests_profile_schema import reimport
-from core.tests_profiles import CRM, EX, XSD, import_profile
+from core.testing.profiles import CRM, DOMAIN_ONTOLOGY, EX, XSD, import_profile, reimport
 
-ONTOLOGY = """@prefix owl: <http://www.w3.org/2002/07/owl#> . @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix dcterms: <http://purl.org/dc/terms/> . @prefix ex: <https://example.org/onto/> . @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
-@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
-<https://example.org/onto> a owl:Ontology ; dcterms:title "Onto"@en ; owl:versionInfo "1.0" .
-ex:Thing a owl:Class ; rdfs:label "Thing"@en .
-ex:Doc a owl:Class ; rdfs:subClassOf ex:Thing . ex:Part a owl:Class ; rdfs:label "Part"@en . ex:Obj a owl:Class .
-ex:name a owl:DatatypeProperty ; rdfs:label "Name"@en ; skos:definition "What it is called"@en ; rdfs:domain ex:Doc ;
-    rdfs:range xsd:string .
-ex:count a owl:DatatypeProperty ; rdfs:label "Count"@en ; rdfs:domain ex:Doc ; rdfs:range xsd:integer .
-ex:year a owl:DatatypeProperty ; rdfs:label "Year"@en ; rdfs:domain ex:Doc ; rdfs:range xsd:gYear .
-ex:page a owl:DatatypeProperty ; rdfs:label "Page"@en ; rdfs:domain ex:Doc ; rdfs:range xsd:anyURI ; rdfs:comment "A web page"@en .
-ex:flag a owl:DatatypeProperty ; rdfs:label "Flag"@en ; rdfs:domain ex:Doc ; rdfs:range xsd:boolean .
-ex:hasPart a owl:ObjectProperty ; rdfs:label "has part"@en ; rdfs:domain ex:Doc ; rdfs:range ex:Part .
-ex:general a owl:DatatypeProperty ; rdfs:label "General"@en ; rdfs:domain ex:Thing .
-ex:free a owl:DatatypeProperty ; rdfs:label "Free"@en .
-ex:old a owl:DatatypeProperty ; rdfs:label "Old"@en ; rdfs:domain ex:Doc ; owl:deprecated true .
-ex:partNote a owl:DatatypeProperty ; rdfs:label "Part note"@en ; rdfs:domain ex:Part .
-ex:Sample a owl:Class . ex:SubSample a owl:Class ; rdfs:subClassOf ex:Sample .
-ex:either a owl:ObjectProperty ; rdfs:label "Either"@en ; rdfs:domain [ owl:unionOf (ex:Obj ex:Sample) ] ;
-    rdfs:range [ owl:unionOf (ex:Part ex:Thing) ] .
-"""
 OWN = ["Count", "Flag", "has part", "Name", "Page", "Year"]
 
 
@@ -46,7 +24,7 @@ def _offline(no_network):
 def setup(world):
     """A data model `onto` and an editable profile `prof` on it (root class ex:Doc), both public unless a test says otherwise."""
     users, _ = world
-    OntologyImportService(users["owner"]).run(ONTOLOGY.encode(), "o.ttl", "onto", "continued", visibility="public")
+    OntologyImportService(users["owner"]).run(DOMAIN_ONTOLOGY.encode(), "o.ttl", "onto", "continued", visibility="public")
     prof, _ = import_profile(users["owner"], slug="prof", mode="continued", visibility="public")
     Membership.objects.create(project=prof, user=users["editor"], role="editor")
     return users, prof
