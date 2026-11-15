@@ -6,7 +6,7 @@ import { SidebarProvider } from "@/components/ui/sidebar"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({ listProjects: vi.fn() }))
+vi.mock("@/api/app/sdk.gen")
 
 describe("NavProjects", () => {
   it("lists memberships only, not public projects everyone can work in", async () => {

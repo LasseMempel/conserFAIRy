@@ -5,7 +5,7 @@ import { EditionDialog } from "@/components/imports/edition-dialog"
 import { ReleaseList } from "@/components/project/release-list"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({ importEdition: vi.fn(), listReleases: vi.fn() }))
+vi.mock("@/api/app/sdk.gen")
 
 const C = "https://example.org/voc/"
 const part = (total: number, names: string[] = []) => ({ total, samples: names.map((n) => ({ id: C + n, label: { en: n } })) })

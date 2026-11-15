@@ -5,9 +5,7 @@ import { CreateProjectDialog } from "@/components/projects/create-project-dialog
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({
-  createProject: vi.fn(), listProjects: vi.fn(), listReleases: vi.fn(), pinProfile: vi.fn(), releaseClasses: vi.fn(), startProfile: vi.fn(),
-}))
+vi.mock("@/api/app/sdk.gen")
 
 const RELEASES = [
   { version: "0.2", created_at: "2026-11-01T10:00:00Z", created_by: null },

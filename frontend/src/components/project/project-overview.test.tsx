@@ -5,7 +5,7 @@ import { ProjectOverview } from "@/components/project/project-overview"
 import { projectFixture, sessionFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({ listProjects: vi.fn(), listReleases: vi.fn(), pinProfile: vi.fn(), deriveProfile: vi.fn() }))
+vi.mock("@/api/app/sdk.gen")
 vi.mock("@/hooks/use-session", () => ({ useSession: () => sessionFixture(true) }))
 
 /** ADR-0023: no web addresses, CURIEs or CRM codes in the default view of tier-1 screens. */

@@ -7,10 +7,7 @@ import { useSession } from "@/hooks/use-session"
 import { projectFixture, sessionFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({
-  getProfile: vi.fn(), listSources: vi.fn(), listProjects: vi.fn(), listReleases: vi.fn(), releaseClasses: vi.fn(), startProfile: vi.fn(),
-  profileProperties: vi.fn(),
-}))
+vi.mock("@/api/app/sdk.gen")
 vi.mock("@/hooks/use-session", () => ({ useSession: vi.fn() }))
 
 const KUR = "https://www.w3id.org/conservation/terms/ontology/"

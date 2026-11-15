@@ -10,10 +10,7 @@ import { useSession } from "@/hooks/use-session"
 import { projectFixture, sessionFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({
-  getProfile: vi.fn(), updateProfile: vi.fn(), listSources: vi.fn(), listReleases: vi.fn(), createRelease: vi.fn(), deriveProfile: vi.fn(),
-  getConcept: vi.fn(),
-}))
+vi.mock("@/api/app/sdk.gen")
 vi.mock("@/hooks/use-session", () => ({ useSession: vi.fn() }))
 
 const CRM = "http://www.cidoc-crm.org/cidoc-crm/"

@@ -6,7 +6,7 @@ import { buildTree } from "@/lib/tree"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({ getResource: vi.fn(), registryProperties: vi.fn(), listResources: vi.fn() }))
+vi.mock("@/api/app/sdk.gen")
 
 const TREE = buildTree([
   { local_id: "R", label: "Werkstoffe", parent: null, status: "active" },

@@ -5,7 +5,7 @@ import { ProjectList } from "@/components/projects/project-list"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({ listProjects: vi.fn() }))
+vi.mock("@/api/app/sdk.gen")
 
 beforeEach(() => {
   vi.mocked(listProjects).mockResolvedValue({ data: [projectFixture()] } as never)

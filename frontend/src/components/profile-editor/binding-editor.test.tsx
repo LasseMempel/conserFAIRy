@@ -6,7 +6,7 @@ import { DesignerContext, type DesignerState } from "@/components/profile-editor
 import type { Binding } from "@/components/vocabulary-picker/types"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({ getConcept: vi.fn(), searchConcepts: vi.fn(), listConcepts: vi.fn() }))
+vi.mock("@/api/app/sdk.gen")
 
 const SCHEME = "https://example.org/voc/scheme"
 const source = (id: number, title: string, scheme = SCHEME, published = true): SourceOut =>

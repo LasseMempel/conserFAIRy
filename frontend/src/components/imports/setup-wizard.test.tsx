@@ -5,7 +5,7 @@ import { SetupWizard } from "@/components/imports/setup-wizard"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({ importVocabulary: vi.fn(), importOntology: vi.fn(), importProfile: vi.fn() }))
+vi.mock("@/api/app/sdk.gen")
 
 function chooseFile(name: string) {
   fireEvent.change(screen.getByLabelText("File"), { target: { files: [new File(["x"], name)] } })

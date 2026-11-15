@@ -7,7 +7,7 @@ import type { ImportKind } from "@/hooks/use-import"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({ importVocabulary: vi.fn(), importOntology: vi.fn(), importProfile: vi.fn() }))
+vi.mock("@/api/app/sdk.gen")
 
 const REPORT = { ontology: "https://example.org/kur", classes: 30, detected_namespace: "https://example.org/kur/" }
 

@@ -9,10 +9,7 @@ import { ConceptsView } from "@/components/vocabulary/concepts-view"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({
-  getResource: vi.fn(), registryProperties: vi.fn(), resourceTree: vi.fn(), listResources: vi.fn(),
-  deprecateResource: vi.fn(), deleteResource: vi.fn(),
-}))
+vi.mock("@/api/app/sdk.gen")
 
 const PROPS = [{
   name: "prefLabel", iri: "http://www.w3.org/2004/02/skos/core#prefLabel", group: "skos", kind: "literal", lang: true, multi: false,

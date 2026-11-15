@@ -10,10 +10,7 @@ import fixture from "@/test/fixtures/record-schemas.json"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({
-  getRecord: vi.fn(), createRecord: vi.fn(), updateRecord: vi.fn(), deleteRecord: vi.fn(), recordSchema: vi.fn(),
-  recordIdentifiers: vi.fn(), listSources: vi.fn(), recordShacl: vi.fn(), getConcept: vi.fn(),
-}))
+vi.mock("@/api/app/sdk.gen")
 
 const ID = "6f1c1d2e-0000-4000-8000-000000000001"
 const URL = `/p/doc/records/${ID}`

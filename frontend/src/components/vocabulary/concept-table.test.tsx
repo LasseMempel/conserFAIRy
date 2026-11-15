@@ -7,7 +7,7 @@ import { invalidateResources } from "@/hooks/use-resources"
 import { buildTree } from "@/lib/tree"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({ listResources: vi.fn(), registryProperties: vi.fn() }))
+vi.mock("@/api/app/sdk.gen")
 
 const prop = (name: string, extra: Partial<PropertyOut> = {}): PropertyOut => ({
   name, iri: `skos:${name}`, group: "skos", kind: "literal", lang: false, multi: false, visible: false, derived: false, csv_header: name, ...extra,

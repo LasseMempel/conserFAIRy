@@ -8,9 +8,7 @@ import { ConceptsView } from "@/components/vocabulary/concepts-view"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({
-  getResource: vi.fn(), registryProperties: vi.fn(), resourceTree: vi.fn(), listResources: vi.fn(), createResource: vi.fn(), updateResource: vi.fn(),
-}))
+vi.mock("@/api/app/sdk.gen")
 
 const prop = (name: string, patch: Record<string, unknown> = {}) => ({
   name, iri: `http://www.w3.org/2004/02/skos/core#${name}`, group: "skos", kind: "literal", lang: false, multi: false, visible: true,

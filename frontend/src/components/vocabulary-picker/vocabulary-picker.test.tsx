@@ -7,9 +7,7 @@ import type { Binding, ConceptValue } from "@/components/vocabulary-picker/types
 import { VocabularyPicker } from "@/components/vocabulary-picker/vocabulary-picker"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({
-  listSources: vi.fn(), searchConcepts: vi.fn(), sourceRoots: vi.fn(), conceptChildren: vi.fn(), conceptAncestors: vi.fn(), getConcept: vi.fn(),
-}))
+vi.mock("@/api/app/sdk.gen")
 
 const SCHEME = "https://example.org/thes"
 const BRANCH = "https://example.org/thes/damage"

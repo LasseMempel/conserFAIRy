@@ -4,7 +4,7 @@ import { createRelease, listReleases } from "@/api/app/sdk.gen"
 import { PublishVersionDialog } from "@/components/project/publish-version-dialog"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({ listReleases: vi.fn(), createRelease: vi.fn() }))
+vi.mock("@/api/app/sdk.gen")
 
 const RELEASE = { created_at: "2026-11-10T10:00:00Z", created_by: null }
 const FORMAT = "For example 1.0: letters, digits, dots and hyphens, no spaces."

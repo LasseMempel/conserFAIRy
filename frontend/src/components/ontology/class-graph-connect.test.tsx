@@ -7,9 +7,7 @@ import { ClassBrowser } from "@/components/ontology/class-browser"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({
-  getResource: vi.fn(), registryProperties: vi.fn(), resourceTree: vi.fn(), listResources: vi.fn(), createResource: vi.fn(), updateResource: vi.fn(),
-}))
+vi.mock("@/api/app/sdk.gen")
 
 const prop = (name: string, patch: Record<string, unknown> = {}) => ({
   name, iri: `http://example.org/${name}`, group: "rdfs", kind: "ref", lang: false, multi: false, visible: true, derived: false,

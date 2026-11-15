@@ -8,7 +8,7 @@ import { projectFixture, sessionFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
 vi.mock("@/hooks/use-session", () => ({ useSession: vi.fn(), useLogout: () => ({ logout: vi.fn() }) }))
-vi.mock("@/api/app/sdk.gen", () => ({ health: vi.fn(), listProjects: vi.fn(), getProject: vi.fn(), listReleases: vi.fn() }))
+vi.mock("@/api/app/sdk.gen")
 
 beforeEach(() => {
   vi.mocked(useSession).mockReturnValue(sessionFixture(false) as never)

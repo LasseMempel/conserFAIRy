@@ -15,10 +15,7 @@ import fixture from "@/test/fixtures/record-schemas.json"
 import { projectFixture, sessionFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({
-  getProfile: vi.fn(), updateProfile: vi.fn(), listSources: vi.fn(), getConcept: vi.fn(), getRecord: vi.fn(), updateRecord: vi.fn(),
-  createRecord: vi.fn(), deleteRecord: vi.fn(), recordSchema: vi.fn(), recordIdentifiers: vi.fn(), recordShacl: vi.fn(),
-}))
+vi.mock("@/api/app/sdk.gen")
 vi.mock("@/hooks/use-session", () => ({ useSession: vi.fn() }))
 
 const ONTO = "https://example.org/onto/"

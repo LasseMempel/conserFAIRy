@@ -8,9 +8,7 @@ import { ConceptsView } from "@/components/vocabulary/concepts-view"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({
-  getResource: vi.fn(), registryProperties: vi.fn(), resourceTree: vi.fn(), listResources: vi.fn(), updateResource: vi.fn(),
-}))
+vi.mock("@/api/app/sdk.gen")
 
 const prop = (name: string, kind: string, lang: boolean, multi: boolean) => ({
   name, iri: `http://example.org/${name}`, group: "g", kind, lang, multi, visible: true, derived: false, csv_header: name,

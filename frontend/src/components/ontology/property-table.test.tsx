@@ -5,7 +5,7 @@ import { PropertyTable } from "@/components/ontology/property-table"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({ listResources: vi.fn(), resourceTree: vi.fn(), getResource: vi.fn(), registryProperties: vi.fn() }))
+vi.mock("@/api/app/sdk.gen")
 
 describe("PropertyTable", () => {
   it("lists both property kinds with what they apply to and their value in plain words (WP-124)", async () => {

@@ -9,7 +9,7 @@ import { useRecordFindings } from "@/components/record-form/use-record-findings"
 import fixture from "@/test/fixtures/record-schemas.json"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({ listSources: vi.fn(), recordIdentifiers: vi.fn(), listRecords: vi.fn() }))
+vi.mock("@/api/app/sdk.gen")
 
 const structure = fixture.structure as unknown as Schema
 const conformance = fixture.conformance as unknown as Schema

@@ -7,7 +7,7 @@ import { ClassBrowser } from "@/components/ontology/class-browser"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({ getResource: vi.fn(), registryProperties: vi.fn(), resourceTree: vi.fn(), listResources: vi.fn() }))
+vi.mock("@/api/app/sdk.gen")
 
 const resource = (local_id: string, type: string, data: Record<string, unknown>): ResourceOut =>
   ({ local_id, type, uri: null, status: "active", replaced_by: null, created_at: "", updated_at: "t1", data })

@@ -10,10 +10,7 @@ import { useProject } from "@/hooks/use-projects"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({
-  getScheme: vi.fn(), updateScheme: vi.fn(), getOntologyHeader: vi.fn(), updateOntologyHeader: vi.fn(), getProject: vi.fn(),
-  registryProperties: vi.fn(), resourceTree: vi.fn(), deleteProject: vi.fn(),
-}))
+vi.mock("@/api/app/sdk.gen")
 
 const prop = (name: string, patch: Record<string, unknown> = {}) => ({
   name, iri: `http://purl.org/dc/terms/${name}`, group: "dcterms", kind: "literal", lang: false, multi: false, visible: true,

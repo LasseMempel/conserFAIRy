@@ -5,7 +5,7 @@ import type { ProfileOut, UpgradeReportOut } from "@/api/app/types.gen"
 import { OntologyUpgrade } from "@/components/profile-editor/ontology-upgrade"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({ listReleases: vi.fn(), moveProfileOntology: vi.fn() }))
+vi.mock("@/api/app/sdk.gen")
 
 const KUR = "https://www.w3id.org/conservation/terms/ontology/"
 const PROFILE = { revision: 7, ontology: { project: "kur", version: "0.1" } } as ProfileOut

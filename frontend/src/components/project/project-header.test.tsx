@@ -5,7 +5,7 @@ import { ProjectHeader } from "@/components/project/project-header"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({ deleteProject: vi.fn() }))
+vi.mock("@/api/app/sdk.gen")
 
 describe("ProjectHeader", () => {
   it("shows title and a plain meta line, no web address (ADR-0023 A3)", () => {

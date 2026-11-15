@@ -5,7 +5,7 @@ import { ConceptsView } from "@/components/vocabulary/concepts-view"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({ listResources: vi.fn(), resourceTree: vi.fn(), getResource: vi.fn(), registryProperties: vi.fn() }))
+vi.mock("@/api/app/sdk.gen")
 
 const PROJECT = projectFixture({ slug: "thes", kind: "vocabulary" })
 const concept = (id: string, label: Record<string, string>, broader?: string) => ({

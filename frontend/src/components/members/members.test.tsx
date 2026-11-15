@@ -7,7 +7,7 @@ import { useSession } from "@/hooks/use-session"
 import { projectFixture, sessionFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({ listMembers: vi.fn(), addMember: vi.fn(), changeMemberRole: vi.fn(), removeMember: vi.fn() }))
+vi.mock("@/api/app/sdk.gen")
 vi.mock("@/hooks/use-session", () => ({ useSession: vi.fn() }))
 
 const ME = "0000-0002-1825-0097" // sessionFixture's user

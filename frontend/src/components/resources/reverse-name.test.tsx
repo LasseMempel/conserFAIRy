@@ -7,7 +7,7 @@ import { buildTree } from "@/lib/tree"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({ getResource: vi.fn(), registryProperties: vi.fn(), createResource: vi.fn() }))
+vi.mock("@/api/app/sdk.gen")
 
 const prop = (name: string, patch: Record<string, unknown> = {}) => ({
   name, iri: `http://www.w3.org/2002/07/owl#${name}`, group: "owl", kind: "ref", lang: false, multi: true, visible: true,
