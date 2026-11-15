@@ -5,11 +5,10 @@ import { ProblemAlert } from "@/components/problem-alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import type { FieldContext } from "@/components/resources/edit/field-input"
+import { useEditor, useTerms } from "@/components/resources/edit/use-editor"
 import { RefInput } from "@/components/resources/edit/ref-input"
 import { PropertyValue } from "@/components/resources/property-value"
 import { CLASS, useCreateResource, useResourceTree } from "@/hooks/use-resources"
-import type { TermClasses } from "@/hooks/use-term-classes"
 import { toProblem } from "@/lib/api-errors"
 import type { Ref } from "@/lib/resource-form"
 import { pickNodes } from "@/lib/tree"
@@ -24,11 +23,8 @@ type Hinted = (typeof HINTED)[number]
 
 /** `reverse`: the property's reverse name, which a plain value ends (WP-150). */
 type Props = {
-  slug: string
   value: ValueChoice
   onChange: (next: ValueChoice) => void
-  terms: TermClasses
-  context: FieldContext
   reverse?: Ref | null
 }
 
@@ -89,8 +85,10 @@ function NewTermClass({
  * "What is entered here?" (WP-124): plain value types first; a term asks for a kind of term (term classes only, D2), another thing for
  * a class (several allowed, D3). No web addresses or OWL words here; "something else" appears only for an imported range.
  */
-export function ValueTypeChoice({ slug, value, onChange, terms, context, reverse }: Props) {
+export function ValueTypeChoice({ value, onChange, reverse }: Props) {
   const { t, i18n } = useTranslation()
+  const { slug, context } = useEditor()
+  const terms = useTerms()
   const classes = useResourceTree(slug, CLASS, i18n.language.split("-")[0])
   const ids = VALUE_TYPES.map((v) => v.id).concat(value.id === "other" ? ["other"] : [])
   const choices: Choice<ValueTypeId>[] = ids.map((id) => ({

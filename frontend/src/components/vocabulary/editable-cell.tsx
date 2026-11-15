@@ -1,21 +1,20 @@
 import { useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { useQueryClient } from "@tanstack/react-query"
 import { CheckIcon, PencilIcon, XIcon } from "lucide-react"
 import type { PropertyOut } from "@/api/app/types.gen"
 import { ConflictDialog } from "@/components/conflict-dialog"
 import { ProblemAlert } from "@/components/problem-alert"
+import { EditorProvider } from "@/components/resources/edit/editor-context"
 import { FieldInput } from "@/components/resources/edit/field-input"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { TableCell } from "@/components/ui/table"
 import { ConceptValue, type CellProps } from "@/components/vocabulary/concept-cell"
+import { useCellEdit } from "@/components/vocabulary/use-cell-edit"
 import { usePropertyLabel } from "@/hooks/use-property-label"
-import { HIERARCHY, invalidateResources, staleResource, useUpdateResource } from "@/hooks/use-resources"
-import { toProblem } from "@/lib/api-errors"
 import { languageName, type LangMap } from "@/lib/lang"
-import { formFields, fromData, placeHierarchyError, toData, type FormField } from "@/lib/resource-form"
+import type { FormField } from "@/lib/resource-form"
 import { cellClass, isInline } from "@/lib/table-view"
 
 type Props = CellProps & { slug: string; properties: PropertyOut[] }
@@ -74,48 +73,17 @@ function InlineInput({ field, lang, label, value, onChange, pending, onSave, onC
   )
 }
 
-/**
- * One cell being edited: it keeps the whole entry as it was when editing started, with its `updated_at` (ADR-0024 A1), and saves the
- * entry with only this field changed. A newer entry meets the conflict dialog (A2); the table is fetched again meanwhile.
- */
-function CellEditor({
-  concept,
-  slug,
-  properties,
-  field,
-  name,
-  label,
-  lang,
-  tree,
-  refs,
-  trigger,
-  onClose,
-}: EditorProps) {
+/** One cell being edited (`useCellEdit`); a newer entry meets the conflict dialog, the table is fetched again meanwhile. */
+function CellEditor({ concept, slug, properties, field, name, label, lang, trigger, onClose }: EditorProps) {
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
-  const update = useUpdateResource(slug)
-  const [copy] = useState(() => ({ ...fromData(formFields(properties), concept.data), base: concept.updated_at }))
-  const [value, setValue] = useState(copy.values[field.name])
-  const conflict = staleResource(update.error)
-  const problem =
-    update.error && !conflict
-      ? placeHierarchyError(toProblem(update.error), update.error, HIERARCHY[concept.type])
-      : null
+  const { value, setValue, save, pending, reset, conflict, problem } = useCellEdit(
+    slug,
+    concept,
+    properties,
+    field,
+    onClose
+  )
   const fieldError = problem?.fields[field.name]
-  const save = () =>
-    update.mutate(
-      {
-        localId: concept.local_id ?? "",
-        data: toData(formFields(properties), { ...copy.values, [field.name]: value }, copy.rest),
-        updatedAt: copy.base,
-      },
-      {
-        onSuccess: onClose,
-        onError: (error) => {
-          if (staleResource(error)) return invalidateResources(queryClient, slug)
-        },
-      }
-    )
   const feedback = (
     <>
       {fieldError && <p className="text-xs whitespace-normal text-destructive">{fieldError}</p>}
@@ -124,7 +92,7 @@ function CellEditor({
         <ConflictDialog
           title={t("resources.form.conflictTitle")}
           description={t("resources.table.conflictDescription")}
-          onKeepEditing={() => update.reset()}
+          onKeepEditing={reset}
           onReload={onClose}
         />
       )}
@@ -139,7 +107,7 @@ function CellEditor({
           label={label}
           value={value}
           onChange={setValue}
-          pending={update.isPending}
+          pending={pending}
           onSave={save}
           onCancel={onClose}
         />
@@ -156,19 +124,13 @@ function CellEditor({
     >
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent align="start" className="grid w-96 gap-3" aria-label={label}>
-        <FieldInput
-          field={field}
-          label={name}
-          value={value}
-          onChange={setValue}
-          context={{ languages: [lang], tree, refs, self: concept.local_id ?? null }}
-        />
+        <FieldInput field={field} label={name} value={value} onChange={setValue} />
         {feedback}
         <div className="flex justify-end gap-2">
           <Button type="button" size="sm" variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
-          <Button type="button" size="sm" disabled={update.isPending} onClick={save}>
+          <Button type="button" size="sm" disabled={pending} onClick={save}>
             {t("resources.form.save")}
           </Button>
         </div>
@@ -178,12 +140,13 @@ function CellEditor({
 }
 
 /** A cell an editor can change (WP-123): the value with an edit button; a text is typed in the cell (Enter saves, Esc cancels), a
- * reference is searched by label and lists are edited in a popover, with the same inputs as the edit form (WP-114). */
+ * reference is searched by label and lists are edited in a popover, with the same inputs as the edit form (WP-114), whose editor
+ * (`EditorProvider`) holds the column's language. */
 export function EditableCell(props: Props & { field: FormField }) {
   const { t, i18n } = useTranslation()
   const propertyLabel = usePropertyLabel()
   const [editing, setEditing] = useState(false)
-  const { field, lang } = props
+  const { field, lang, slug, tree, refs, concept } = props
   const name = propertyLabel(field.name)
   const label = field.lang ? `${name} (${languageName(lang, i18n.language)})` : name
   const editButton = (
@@ -201,20 +164,22 @@ export function EditableCell(props: Props & { field: FormField }) {
   const inline = editing && isInline(field)
   return (
     <TableCell className={inline ? "min-w-64" : cellClass(props.property)} onDoubleClick={() => setEditing(true)}>
-      {inline ? (
-        <CellEditor {...props} name={name} label={label} trigger={null} onClose={() => setEditing(false)} />
-      ) : (
-        <div className="flex min-w-0 items-center gap-1">
-          <span className="min-w-0 flex-1 truncate">
-            <ConceptValue {...props} />
-          </span>
-          {editing ? (
-            <CellEditor {...props} name={name} label={label} trigger={editButton} onClose={() => setEditing(false)} />
-          ) : (
-            editButton
-          )}
-        </div>
-      )}
+      <EditorProvider slug={slug} context={{ languages: [lang], tree, refs, self: concept.local_id ?? null }}>
+        {inline ? (
+          <CellEditor {...props} name={name} label={label} trigger={null} onClose={() => setEditing(false)} />
+        ) : (
+          <div className="flex min-w-0 items-center gap-1">
+            <span className="min-w-0 flex-1 truncate">
+              <ConceptValue {...props} />
+            </span>
+            {editing ? (
+              <CellEditor {...props} name={name} label={label} trigger={editButton} onClose={() => setEditing(false)} />
+            ) : (
+              editButton
+            )}
+          </div>
+        )}
+      </EditorProvider>
     </TableCell>
   )
 }

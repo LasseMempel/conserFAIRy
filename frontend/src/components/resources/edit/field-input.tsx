@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { LangInputs } from "@/components/profile-editor/lang-inputs"
 import type { RefHandler } from "@/components/resources/property-value"
+import { useEditor } from "@/components/resources/edit/use-editor"
 import { AgentListInput, LangListInput, TextListInput } from "@/components/resources/edit/list-inputs"
 import { RefInput } from "@/components/resources/edit/ref-input"
 import { ReverseNameInput, type ReverseContext } from "@/components/resources/edit/reverse-name-input"
@@ -26,7 +27,6 @@ type Props = {
   value: unknown
   onChange: (next: unknown) => void
   error?: string
-  context: FieldContext
 }
 
 /** A field of several inputs: its label as legend, the server's error below. */
@@ -71,9 +71,10 @@ function TextInput({
   )
 }
 
-/** The input for one registry property, chosen by its kind (literal, web address, agent, reference) and its lang/multi flags. */
-export function FieldInput({ field, label, value, onChange, error, context }: Props) {
-  if (field.lang && field.multi) {
+/** A language text, one or several per language. */
+function LangField({ field, label, value, onChange, error }: Props) {
+  const { context } = useEditor()
+  if (field.multi) {
     return (
       <Group error={error}>
         <LangListInput
@@ -86,21 +87,24 @@ export function FieldInput({ field, label, value, onChange, error, context }: Pr
       </Group>
     )
   }
-  if (field.lang) {
-    return (
-      <LangInputs
-        legend={label}
-        value={value as LangMap}
-        onChange={onChange}
-        languages={context.languages}
-        multiline={isMultiline(field)}
-        error={error}
-      />
-    )
-  }
-  if (field.name === "inverseOf" && context.reverse) {
-    return (
-      <Group label={label} error={error}>
+  return (
+    <LangInputs
+      legend={label}
+      value={value as LangMap}
+      onChange={onChange}
+      languages={context.languages}
+      multiline={isMultiline(field)}
+      error={error}
+    />
+  )
+}
+
+/** A reference, or the reverse name of the stored property being edited (WP-133). */
+function RefField({ field, label, value, onChange, error }: Props) {
+  const { context } = useEditor()
+  return (
+    <Group label={label} error={error}>
+      {field.name === "inverseOf" && context.reverse ? (
         <ReverseNameInput
           label={label}
           value={value as Ref | null}
@@ -111,12 +115,7 @@ export function FieldInput({ field, label, value, onChange, error, context }: Pr
           refs={context.refs}
           self={context.self}
         />
-      </Group>
-    )
-  }
-  if (field.kind === "ref") {
-    return (
-      <Group label={label} error={error}>
+      ) : (
         <RefInput
           label={label}
           value={value as Ref | Ref[] | null}
@@ -127,9 +126,13 @@ export function FieldInput({ field, label, value, onChange, error, context }: Pr
           self={context.self}
           reuse={context.reuse && { field: field.name, search: context.reuse }}
         />
-      </Group>
-    )
-  }
+      )}
+    </Group>
+  )
+}
+
+/** An agent, a web address or a plain text, one or several. */
+function PlainField({ field, label, value, onChange, error }: Props) {
   if (field.kind === "agent") {
     const agents = field.multi ? (value as Agent[]) : value ? [value as Agent] : []
     return (
@@ -151,4 +154,14 @@ export function FieldInput({ field, label, value, onChange, error, context }: Pr
     )
   }
   return <TextInput label={label} type={type} value={value as string} onChange={onChange} error={error} />
+}
+
+/** The input for one registry property, chosen by its kind (literal, web address, agent, reference) and its lang/multi flags; the
+ * languages, tree and references come from the enclosing editor (`useEditor`). */
+export function FieldInput(props: Props) {
+  const { field } = props
+  const { context } = useEditor()
+  if (field.lang) return <LangField {...props} />
+  if (field.kind === "ref" || (field.name === "inverseOf" && context.reverse)) return <RefField {...props} />
+  return <PlainField {...props} />
 }

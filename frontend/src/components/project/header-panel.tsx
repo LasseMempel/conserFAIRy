@@ -4,6 +4,7 @@ import type { ProjectOut } from "@/api/app/types.gen"
 import { ProblemAlert } from "@/components/problem-alert"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import { EditorProvider } from "@/components/resources/edit/editor-context"
 import { RegistryForm, type FormTexts } from "@/components/resources/edit/registry-form"
 import { ResourceFields } from "@/components/resources/resource-fields"
 import {
@@ -57,21 +58,22 @@ export function HeaderPanel({ project }: { project: ProjectOut }) {
   const stale = staleHeader(save.error)
   if (editing) {
     return (
-      <RegistryForm
-        properties={registry.data}
-        stored={stored(header.data)}
-        texts={texts}
-        context={{ languages: project.languages, refs: NO_REFS, self: null }}
-        saving={save.isPending}
-        error={save.error}
-        conflict={stale && stored(stale)}
-        onReset={() => save.reset()}
-        onSave={(data, base) => save.mutateAsync({ data, revision: Number(base) })}
-        onDone={() => {
-          save.reset()
-          setEditing(false)
-        }}
-      />
+      <EditorProvider slug={project.slug} context={{ languages: project.languages, refs: NO_REFS, self: null }}>
+        <RegistryForm
+          properties={registry.data}
+          stored={stored(header.data)}
+          texts={texts}
+          saving={save.isPending}
+          error={save.error}
+          conflict={stale && stored(stale)}
+          onReset={() => save.reset()}
+          onSave={(data, base) => save.mutateAsync({ data, revision: Number(base) })}
+          onDone={() => {
+            save.reset()
+            setEditing(false)
+          }}
+        />
+      </EditorProvider>
     )
   }
   return (

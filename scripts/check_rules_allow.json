@@ -3,7 +3,6 @@
   "files": {
     "frontend/src/components/projects/create-project-dialog.tsx": "pushed over the limit by the WP-149 reformat; split in WP-154",
     "frontend/src/components/records/record-editor.tsx": "pushed over the limit by the WP-149 reformat; split in WP-154",
-    "frontend/src/components/resources/resource-detail.tsx": "pushed over the limit by the WP-149 reformat; split in WP-153",
     "frontend/src/lib/ontology-graph.ts": "pushed over the limit by the WP-149 reformat; split in WP-154"
   },
   "functions": {
@@ -13,11 +12,7 @@
     "frontend/src/components/projects/create-project-dialog.tsx::CreateProjectDialog": "pushed over the limit by the WP-149 reformat; split in WP-154",
     "frontend/src/components/record-form/scalar-field.tsx::ScalarField": "pushed over the limit by the WP-149 reformat; split in WP-154",
     "frontend/src/components/records/record-editor.tsx::EditorBody": "split into a hook before the next change to this component (AGENTS.md § Engineering rules)",
-    "frontend/src/components/resources/edit/field-input.tsx::FieldInput": "pushed over the limit by the WP-149 reformat; split in WP-153",
-    "frontend/src/components/resources/edit/registry-form.tsx::RegistryForm": "pushed over the limit by the WP-149 reformat; split in WP-153",
-    "frontend/src/components/resources/edit/shaped-forms.tsx::PropertyForm": "pushed over the limit by the WP-149 reformat; split in WP-153",
     "frontend/src/components/theme-provider.tsx::ThemeProvider": "split into a hook before the next change to this component (AGENTS.md § Engineering rules)",
-    "frontend/src/components/vocabulary/editable-cell.tsx::CellEditor": "pushed over the limit by the WP-149 reformat; split in WP-153",
     "frontend/src/hooks/use-graph-edit.ts::useGraphEdit": "pushed over the limit by the WP-149 reformat; split in WP-154"
   },
   "dependencies": {

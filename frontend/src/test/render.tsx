@@ -2,6 +2,8 @@ import type { ReactElement } from "react"
 import { render } from "@testing-library/react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { createMemoryRouter, RouterProvider } from "react-router-dom"
+import { EditorProvider } from "@/components/resources/edit/editor-context"
+import type { Editor } from "@/components/resources/edit/use-editor"
 import { ThemeProvider } from "@/components/theme-provider"
 import { TooltipProvider } from "@/components/ui/tooltip"
 
@@ -23,4 +25,25 @@ export function renderWithProviders(
     </QueryClientProvider>
   )
   return { ...result, router, queryClient }
+}
+
+/** Render a resource editor part alone (`useEditor` throws outside a provider): `renderWithProviders` inside an `EditorProvider`
+ * with a project `test` in German and English, no tree and no references unless `editor` says otherwise. */
+export function renderInEditor(
+  ui: ReactElement,
+  editor: Partial<Omit<Editor, "refs">> = {},
+  options: Parameters<typeof renderWithProviders>[1] = {}
+) {
+  const context = {
+    languages: ["de", "en"],
+    refs: { label: () => null, open: () => {} },
+    self: null,
+    ...editor.context,
+  }
+  return renderWithProviders(
+    <EditorProvider slug="test" {...editor} context={context}>
+      {ui}
+    </EditorProvider>,
+    options
+  )
 }

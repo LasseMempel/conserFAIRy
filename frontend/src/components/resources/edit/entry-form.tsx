@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import type { PropertyOut, ResourceOut } from "@/api/app/types.gen"
-import type { FieldContext } from "@/components/resources/edit/field-input"
-import { RegistryForm, type FormTexts, type Stored } from "@/components/resources/edit/registry-form"
+import { useEditor } from "@/components/resources/edit/use-editor"
+import { RegistryForm, type FormTexts } from "@/components/resources/edit/registry-form"
+import type { Stored } from "@/components/resources/edit/use-registry-form"
 import { HIERARCHY, staleResource, useCreateResource, useUpdateResource } from "@/hooks/use-resources"
 import { formFields, newValues, placeHierarchyError, type FormValues } from "@/lib/resource-form"
 
@@ -24,18 +25,17 @@ export type Shape = {
 }
 
 type Props = {
-  slug: string
   target: Target
   properties: PropertyOut[]
-  context: FieldContext
   shape?: Shape
   onDone: (localId: string | null) => void
   onDirtyChange?: (dirty: boolean) => void
 }
 
 /** Create or save one concept, class or property with its conflict handling (`RegistryForm`, ADR-0024). */
-export function EntryForm({ slug, target, properties, context, shape = {}, onDone, onDirtyChange }: Props) {
+export function EntryForm({ target, properties, shape = {}, onDone, onDirtyChange }: Props) {
   const { t } = useTranslation()
+  const { slug } = useEditor()
   const type = "resource" in target ? target.resource.type : target.type
   const create = useCreateResource(slug)
   const update = useUpdateResource(slug)
@@ -67,7 +67,6 @@ export function EntryForm({ slug, target, properties, context, shape = {}, onDon
   return (
     <RegistryForm
       properties={properties}
-      context={context}
       texts={texts}
       header={shape.header}
       changed={shape.changed}
