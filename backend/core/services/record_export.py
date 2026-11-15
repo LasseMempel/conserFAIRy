@@ -16,7 +16,7 @@ from core.services.errors import Conflict
 from core.services.exporters.records import RecordRdfWriter
 from core.services.exporters.shacl import ProfileSource, ShaclProfileWriter
 from core.services.identifiers import UriBuilder
-from core.services.importers.shacl import CFY
+from core.services.importers.shacl_fields import CFY
 from core.services.records import RecordService
 from core.services.releases import ReleaseService
 

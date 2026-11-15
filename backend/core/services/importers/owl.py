@@ -11,9 +11,11 @@ from collections import Counter
 from rdflib import RDF, RDFS, BNode, Literal, URIRef
 from rdflib.namespace import DC, DCTERMS, OWL, XSD
 
-from core.schemas.owl import DATATYPE_PROPERTY, MAX_UNION, OBJECT_PROPERTY, ONTOLOGY, OWL_CLASS, OntologyHeader
+from core.schemas.owl import DATATYPE_PROPERTY, OBJECT_PROPERTY, ONTOLOGY, OWL_CLASS, OntologyHeader
 from core.schemas.registry import compact
-from core.services.importers.mapping import MAX_LISTED, VANN, MappedImport, RdfMapper
+from core.services.importers.mapping import MAX_LISTED, MappedImport, RdfMapper
+from core.services.importers.mapping_header import VANN
+from core.services.importers.owl_lists import CLASS_LISTS, ClassLists
 from core.services.profile_tree import local_name
 
 CLASS_TYPES = {OWL.Class, RDFS.Class}
@@ -51,7 +53,6 @@ REFERENCE_FIELDS = (
     "equivalentClass",
     "equivalentProperty",
 )
-CLASS_LISTS = {RDFS.domain: "domain", RDFS.range: "range"}  # read by `_class_lists`, not by the generic value mapping
 
 
 class OwlMapper(RdfMapper):
@@ -62,6 +63,7 @@ class OwlMapper(RdfMapper):
         self.ignored: Counter[str] = Counter()
         self.rdfs_terms = 0
         self.unions: Counter[str] = Counter()
+        self.class_lists = ClassLists(self)
 
     # --- entry point -------------------------------------------------------------
     def map(self) -> MappedImport:
@@ -129,7 +131,7 @@ class OwlMapper(RdfMapper):
         if type_iri == OWL_CLASS:
             return self.values(element, type_iri, HANDLED_ELEMENT | AXIOMS)
         handled = HANDLED_ELEMENT | AXIOMS | set(CLASS_LISTS) | {OWL.inverseOf}
-        return self.values(element, type_iri, handled) | self._class_lists(element) | self._inverse(element)
+        return self.values(element, type_iri, handled) | self.class_lists.read(element) | self._inverse(element)
 
     def _inverse(self, element: URIRef) -> dict:
         """At most one `owl:inverseOf` (D3), naming a property: a class or another typed non-property is refused."""
@@ -162,75 +164,6 @@ class OwlMapper(RdfMapper):
             )
             return {}
         return {"inverseOf": self.reference(target)}
-
-    def _class_lists(self, element: URIRef) -> dict:
-        """domain/range as lists: one named class, or one `owl:unionOf` of named classes. Several statements mean intersection
-        in RDFS and are refused; other class expressions are ignored axioms."""
-        data = {}
-        for predicate, name in CLASS_LISTS.items():
-            found = []
-            for obj in sorted(self.graph.objects(element, predicate), key=str):
-                if isinstance(obj, Literal):
-                    self.fail(
-                        "import.literal_not_iri",
-                        f"{element} {name}: {str(obj)[:60]!r} is a literal, an IRI is required",
-                        element,
-                        property=name,
-                    )
-                elif isinstance(obj, URIRef):
-                    found.append([obj])
-                elif (members := self._union(element, name, obj)) is not None:
-                    found.append(members)
-                    self.unions[name] += 1
-            if len(found) > 1:
-                self.fail(
-                    "import.value_twice",
-                    f"{element} {name}: more than one value (several classes: owl:unionOf)",
-                    element,
-                    property=name,
-                )
-            elif found:
-                data[name] = [self.reference(member) for member in found[0]]
-        return data
-
-    def _union(self, element: URIRef, name: str, node: BNode) -> list[URIRef] | None:
-        """The named classes of a blank node that is exactly `[ owl:unionOf (A B …) ]`; None (counted as ignored) otherwise."""
-        head = self.graph.value(node, OWL.unionOf)
-        extra = set(self.graph.predicate_objects(node)) - {
-            (RDF.type, OWL.Class),
-            (RDF.type, RDFS.Class),
-            (OWL.unionOf, head),
-        }
-        members = self._rdf_list(head) if head is not None and not extra else None
-        if members is not None and len(members) > MAX_UNION:
-            self.fail(
-                "owl.union_too_long",
-                f"{element} {name}: owl:unionOf lists more than {MAX_UNION} classes",
-                element,
-                property=name,
-                max=MAX_UNION,
-            )
-            return None
-        if members is None or not members or not all(isinstance(m, URIRef) for m in members):
-            self.skip(element, None, node)
-            return None
-        return members
-
-    def _rdf_list(self, head) -> list | None:
-        """The items of a well-formed RDF list (each node one rdf:first, one rdf:rest), at most MAX_UNION + 1 read; None otherwise."""
-        items, seen, node = [], set(), head
-        while node != RDF.nil:
-            if len(items) > MAX_UNION:
-                return items  # too long: refused by the caller
-            if not isinstance(node, BNode) or node in seen:
-                return None
-            seen.add(node)
-            firsts, rests = list(self.graph.objects(node, RDF.first)), list(self.graph.objects(node, RDF.rest))
-            if len(firsts) != 1 or len(rests) != 1:
-                return None
-            items.append(firsts[0])
-            node = rests[0]
-        return items
 
     def skip(self, subject, predicate, obj) -> bool:
         """A class expression (restriction, intersection, …) as superclass, domain or range is an ignored axiom, not an error."""

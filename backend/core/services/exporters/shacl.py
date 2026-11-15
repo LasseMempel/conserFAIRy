@@ -13,7 +13,7 @@ from rdflib.namespace import DCTERMS, OWL, SH, XSD
 from core.models import Profile, Project, Release
 from core.schemas.profiles import DEFAULT_WIDGET, IRI_OPTIONS, field_options
 from core.services.identifiers import UriBuilder, is_absolute_uri
-from core.services.importers.shacl import CFY, DASH, EDITORS
+from core.services.importers.shacl_fields import CFY, DASH, EDITORS
 from core.services.profile_tree import ProfileTree, TreeNode, local_name
 
 WIDGET_EDITORS = {widget: editor for editor, widget in EDITORS.items()}

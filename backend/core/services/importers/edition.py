@@ -43,18 +43,7 @@ class EditionImportService:
         graph = RdfReader().read(content, filename)
         result = importer.map(graph, FROZEN)
         result.report["mode"] = FROZEN
-        if not same_iri(result.source_uri, UriBuilder().project_uri(project)):
-            raise Invalid(
-                "This file describes something else.",
-                [
-                    ErrorItem(
-                        f"The file is about {result.source_uri}; this project is {UriBuilder().project_uri(project)}.",
-                        "edition.other_subject_hint",
-                    )
-                ],
-                field="file",
-                code="edition.other_subject",
-            )
+        self._require_same_subject(project, result)
         version = self._version(graph, result, version)
         importer.refuse_platform_uris(result, FROZEN)
         importer.prepare(result)
@@ -81,6 +70,22 @@ class EditionImportService:
         except DryRun:
             pass
         return report
+
+    @staticmethod
+    def _require_same_subject(project: Project, result: MappedImport) -> None:
+        """The file must describe this project's scheme or ontology."""
+        if not same_iri(result.source_uri, UriBuilder().project_uri(project)):
+            raise Invalid(
+                "This file describes something else.",
+                [
+                    ErrorItem(
+                        f"The file is about {result.source_uri}; this project is {UriBuilder().project_uri(project)}.",
+                        "edition.other_subject_hint",
+                    )
+                ],
+                field="file",
+                code="edition.other_subject",
+            )
 
     @staticmethod
     def _version(graph: Graph, result: MappedImport, given: str | None) -> str:

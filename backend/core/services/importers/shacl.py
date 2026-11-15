@@ -7,46 +7,19 @@ outside the subset are reported with their location and skipped.
 
 from collections import Counter
 
-from rdflib import RDF, RDFS, BNode, Literal, Namespace, URIRef
-from rdflib.collection import Collection
-from rdflib.namespace import OWL, SH, XSD
+from rdflib import RDF, RDFS, BNode, Literal, URIRef
+from rdflib.namespace import OWL, SH
 
-from core.schemas.profiles import DEFAULT_WIDGET, MAX_FIELDS, MAX_STEPS, PROFILE, ProfileHeader, widget_problem
+from core.schemas.profiles import MAX_FIELDS, MAX_STEPS, PROFILE, ProfileHeader
 from core.schemas.registry import compact
 from core.services.errors import ErrorItem, Invalid
 from core.services.importers.mapping import MAX_LISTED, MappedImport, RdfMapper
+from core.services.importers.shacl_fields import CFY, ShaclFields
 
-CFY = Namespace("https://www.w3id.org/conserfairy/ns/profile#")
-DASH = Namespace("http://datashapes.org/dash#")
-RDF_LANG = RDF.langString
-MAX_SECTION_DEPTH = 10  # ADR-0022
 # Work budget of the walk: shared sections are copied per use, so a small file could otherwise expand exponentially.
 MAX_VISITS = 5 * MAX_FIELDS
 HANDLED_HEADER = {RDF.type, OWL.versionInfo, CFY.ontology, CFY.rootShape}
 UNSUPPORTED = (SH["or"], SH["and"], SH.xone, SH["not"], SH.sparql)
-DATATYPE_KIND = {
-    XSD.string: "text",
-    RDF_LANG: "text",
-    XSD.boolean: "text",
-    XSD.decimal: "number",
-    XSD.integer: "number",
-    XSD.date: "date",
-    XSD.gYear: "date",
-}
-EDITORS = {
-    DASH.TextAreaEditor: "textarea",
-    DASH.DatePickerEditor: "date",
-    DASH.EnumSelectEditor: "select",
-    DASH.AutoCompleteEditor: "picker",
-    DASH.DetailsEditor: "details",
-    DASH.BooleanSelectEditor: "checkbox",
-}
-OBLIGATIONS = {
-    CFY.mandatory: "mandatory",
-    CFY.conditional: "conditional",
-    CFY.recommended: "recommended",
-    CFY.optional: "optional",
-}
 
 
 class ShaclProfileMapper(RdfMapper):
@@ -58,6 +31,7 @@ class ShaclProfileMapper(RdfMapper):
         self.notes: Counter[str] = Counter()
         self.current_shape = None  # named node shape being walked, for report locations
         self.visits = 0
+        self.field_builder = ShaclFields(self)
 
     # --- entry point -------------------------------------------------------------
     def map(self) -> MappedImport:
@@ -156,7 +130,7 @@ class ShaclProfileMapper(RdfMapper):
         counts = counts + [maximum]
         named = (ps, SH.name, None) in self.graph
         if named:
-            self._field(ps, value, path, counts, cls, node, depth, stack)
+            self.field_builder.field(ps, value, path, counts, cls, node, depth, stack)
         elif not isinstance(node, BNode):
             self._unsupported(ps, "property shape without sh:name and without inner steps", path)
             return
@@ -173,117 +147,7 @@ class ShaclProfileMapper(RdfMapper):
         self._unsupported(ps, "sequence or complex path" if path is not None else "missing sh:path", prefix)
         return None
 
-    def _field(self, ps, value, path, counts, cls, node, depth: int, stack: set) -> None:
-        field = {"path": path, "label": self._lang_map(ps, SH.name), "order": self._int(ps, SH.order, len(self.fields))}
-        self.fields.append(field)  # before the parts of a section, which the walk below adds
-        description = self._lang_map(ps, SH.description)
-        if description:
-            field["description"] = description
-        repeat_at = next((i for i, m in enumerate(counts) if m is None), None)
-        if repeat_at is not None:
-            field["repeat_at"] = repeat_at
-        field["obligation"] = self._obligation(ps, value, path)
-        group = self.graph.value(ps, SH.group)
-        if isinstance(group, URIRef):
-            field["group"] = str(group)
-        field.update(self._value_kind(ps, value, cls, node, path, depth, stack))
-        editor = self.graph.value(ps, DASH.editor)
-        field["widget"] = EDITORS.get(editor, DEFAULT_WIDGET[field["value_kind"]])
-        if editor is not None and editor not in EDITORS:
-            self.notes["unknown dash:editor"] += 1
-        elif widget_problem(field["value_kind"], field["widget"], field.get("datatype"), bool(field.get("options"))):
-            self.notes["dash:editor does not fit the value kind; default widget used"] += 1
-            field["widget"] = DEFAULT_WIDGET[field["value_kind"]]
-
-    def _obligation(self, ps, value, path) -> str:
-        stated = OBLIGATIONS.get(self.graph.value(ps, CFY.obligation))
-        minimum = self._int(ps, SH.qualifiedMinCount, None) or self._int(ps, SH.minCount, 0)
-        if stated is None:
-            self.notes["obligation derived from sh:minCount"] += 1
-            return "mandatory" if minimum else "optional"
-        if (stated in ("mandatory", "recommended")) != bool(minimum):
-            self.notes["cfy:obligation does not match sh:minCount (ADR-0010)"] += 1
-        return stated
-
-    def _value_kind(self, ps, value, cls, node, path, depth: int, stack: set) -> dict:
-        datatype, kind = self.graph.value(value, SH.datatype), self.graph.value(value, SH.nodeKind)
-        options = self._options(value)
-        if datatype is not None:
-            if datatype not in DATATYPE_KIND:
-                self._unsupported(ps, f"sh:datatype {compact(str(datatype))}", path)
-            literals = [o for o in options if not o.pop("iri")]
-            return {
-                "value_kind": DATATYPE_KIND.get(datatype, "text"),
-                "datatype": str(datatype),
-                **({"options": literals} if literals else {}),
-            }
-        if isinstance(node, URIRef) and isinstance(cls, URIRef):  # a section: named node shape, inline
-            return self._section(ps, node, cls, path, depth, stack)
-        options = [o for o in options if o.pop("iri")]
-        bindings = [self._binding(b) for b in self.graph.objects(ps, CFY.binding)]
-        if bindings:
-            return {
-                "value_kind": "concept",
-                "bindings": [b for b in bindings if b],
-                **({"options": options} if options else {}),
-            }
-        if kind in (SH.BlankNodeOrIRI, SH.IRIOrLiteral):
-            return {"value_kind": "text_or_uri"}
-        if kind == SH.IRI or options:  # a class here only qualifies the step
-            return {"value_kind": "uri", **({"options": options} if options else {})}
-        if isinstance(cls, URIRef) and node is None:
-            return {"value_kind": "entity", "nesting": "reference", "target_class": str(cls)}
-        if isinstance(cls, URIRef):  # class + blank inner shape: a structured part
-            return {"value_kind": "entity", "nesting": "inline", "target_class": str(cls)}
-        self.notes["no value kind given; text assumed"] += 1
-        return {"value_kind": "text"}
-
-    def _section(self, ps, node, cls, path, depth: int, stack: set) -> dict:
-        if node in stack or depth + 1 > MAX_SECTION_DEPTH:
-            reason = "cycle" if node in stack else f"deeper than {MAX_SECTION_DEPTH} sections"
-            self._unsupported(ps, f"section {compact(str(node))}: {reason}; imported as a reference", path)
-            return {"value_kind": "entity", "nesting": "reference", "target_class": str(cls)}
-        outer = self.current_shape
-        # the section's own steps never repeat for its parts; their repeat_at indexes the full path
-        self._walk(node, path, [1] * len(path), depth + 1, stack | {node})
-        self.current_shape = outer
-        return {"value_kind": "entity", "nesting": "inline", "target_class": str(cls)}
-
-    def _binding(self, node) -> dict | None:
-        scheme = self.graph.value(node, CFY.scheme)
-        if not isinstance(scheme, URIRef):
-            self.fail("shacl.binding_without_scheme", f"cfy:binding without cfy:scheme near {node}")
-            return None
-        allow = self.graph.value(node, CFY.allowManual)
-        return {
-            "scheme": str(scheme),
-            "roots": sorted(str(r) for r in self.graph.objects(node, CFY.root) if isinstance(r, URIRef)),
-            "select": "leaf" if self.graph.value(node, CFY.select) == CFY.leaf else "any",
-            "allow_manual": True if allow is None else str(allow).lower() in ("true", "1"),
-        }
-
     # --- helpers -------------------------------------------------------------------
-    def _options(self, value) -> list[dict]:
-        """`sh:in` members (WP-069): IRIs with their `rdfs:label`s from the shapes graph, literals as their own label."""
-        head = self.graph.value(value, SH["in"])
-        try:
-            members = list(Collection(self.graph, head)) if head is not None else []
-        except ValueError:  # rdflib refuses an `rdf:rest` cycle
-            self.fail(
-                "shacl.list_loop",
-                f"{self._location(value, [])}: the sh:in list is not a valid RDF list (rdf:rest loops back)",
-            )
-            return []
-        return [
-            {
-                "value": str(item),
-                "label": self._lang_map(item, RDFS.label) if isinstance(item, URIRef) else {},
-                "iri": isinstance(item, URIRef),
-            }
-            for item in members
-            if isinstance(item, URIRef | Literal)
-        ]
-
     def _lang_map(self, subject, predicate) -> dict:
         result = {}
         for literal in self.graph.objects(subject, predicate):

@@ -9,7 +9,8 @@ from rdflib import RDF, BNode, URIRef
 from rdflib.namespace import DCTERMS, OWL, SKOS
 
 from core.schemas.skos import CONCEPT, CONCEPT_SCHEME, ConceptScheme
-from core.services.importers.mapping import MAX_LISTED, VANN, MappedImport, RdfMapper
+from core.services.importers.mapping import MAX_LISTED, MappedImport, RdfMapper
+from core.services.importers.mapping_header import VANN
 
 # Read by the importer itself (or derived, ADR-0011): neither stored as data nor reported as unknown.
 HANDLED_CONCEPT = {RDF.type, SKOS.inScheme, SKOS.topConceptOf, SKOS.narrower, OWL.deprecated, DCTERMS.isReplacedBy}
