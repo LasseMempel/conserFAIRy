@@ -1,6 +1,6 @@
 # WP-154: Frontend splits after the reformat
 
-Status: draft
+Status: ready
 
 Tier: cheap   ·   Depends on: WP-149   ·   Size: M (mostly moved code)
 
@@ -42,7 +42,7 @@ None new unless a new hook carries logic that its component's tests do not reach
 Resource editor (WP-153); behaviour or text changes.
 
 ## Decisions
-None open (see WP-149 D1).
+None open (split decided in WP-149 D1, human, 2026-11-15).
 
 ## Human steps
 None.

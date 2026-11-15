@@ -1,6 +1,6 @@
 # WP-152: Backend splits after the reformat
 
-Status: draft
+Status: ready
 
 Tier: cheap+review   ·   Depends on: WP-149   ·   Size: M (mostly moved code)
 
@@ -49,7 +49,7 @@ Renaming public methods, changing error codes, any logic change; frontend splits
 Moved code is byte-identical apart from `self` → helper access; no check in the importers (size limit, no network) lost on the way.
 
 ## Decisions
-None open (see WP-149 D1).
+None open (split decided in WP-149 D1, human, 2026-11-15).
 
 ## Human steps
 None.

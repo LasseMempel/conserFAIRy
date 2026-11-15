@@ -76,3 +76,18 @@ Finished rows of the MVP follow-ups, audit, production and URI sections (moved 2
 | 117 | Resource list sorts and filters server-side (`sort`, `lang`, `missing`, `status`, `under`; `q` on the type's label, Q89); API for 032 | strong+review | 021, 111 |
 | 032 | Concept table view: column picker by registry group, sort, filters, second language column, view kept per project (ADR-0012; Q38) | strong | 114, 117 |
 | 123 | Concept table: editing in the cell with the 114 inputs (text in the cell, parent by label, lists in a popover; 409 conflict dialog) | strong | 032 |
+
+## Foundation (batches Data models, Things and CIDOC CRM, Foundation; done 2026-11-15)
+
+| WP | Title | Tier | Depends |
+|---|---|---|---|
+| 124 | Value types in plain words: "New property" asks "What is entered here?" (text, whole or decimal number, date, yes/no, web address, a term from a vocabulary, another thing → class; Q102) and stores an object or datatype property with the matching XSD range; created from a class, "applies to" is preset, several classes allowed (132); class checkbox "Its entries are terms from a vocabulary" (ADR-0029 § 4); OWL words and XSD addresses only in `TechnicalDetails`; value type changeable until the first release (UI; API in 146) | strong | 114, 132, 146 |
+| 146 | Property type change (API): optional `type` on resource update, datatype ↔ object property while in no release, else 409 with a code (split from 124, its D4) | strong+review | 132 |
+| 150 | Inverse pairs follow each other: list changes swap into the reverse property, relation → value leaves the pair, value checks (no `inverseOf`, no class range), warnings in graph and form (Q111, Q112) | strong+review | 133, 146 |
+| 151 | No guessed import versions: `resolve` drops the parent-IRI fallback, `seed_cidoc` names the stand-in releases (Q110) | strong+review | 120 |
+| 127 | Ontology graph look: rounded nodes fitting long labels, plain background in the theme's colour (no dots), readable edge labels, theme tokens only; dagre stays (no force layout, Q106 decided 2026-11-14) | strong | 118 |
+| 120 | CIDOC CRM and its extensions shipped as public frozen ontologies (seed command over `fixtures/seeds/cidoc/`: CRM 7.1.3, CRMsci, CRMinf, CRMdig, CRMarchaeo, CRMtex, CPM); importer fallbacks for missing title, prose version, overlong comments; mutual imports CRMsci ↔ CRMinf (Q93, ADR-0029 § 1) | strong+review | 015, 133 |
+| 132 | Ontology model: "applies to" and "value" as lists with union meaning (`owl:unionOf` import and export), edit forms and graph (an edge per pair, connecting adds to the lists), no migration: dev databases are reset (ADR-0029 § 5) | strong+review | 118 |
+| 133 | Inverse and equivalent elements: `inverseOf` on properties (imported, CRM pairs; "reverse name" in the editor), `equivalentClass`/`equivalentProperty` imported instead of ignored and editable (ADR-0029 § 6, ADR-0028 § 12) | strong+review | 132 |
+| 084 | Automatic rule checks: `scripts/check_rules.py` (size limits, raw SQL, seeds untouched, unused dependencies) in `make test`, route sweep test for permissions, remove `pyoxigraph` (audit 04 § Rules that could be checked) | cheap | 083 |
+| 147 | Shared test fixtures: cross-module fixture imports into `conftest.py`, one frontend API mock helper instead of 34 repeated `vi.mock` lists (audit 05 #4; split from 084) | cheap | – |

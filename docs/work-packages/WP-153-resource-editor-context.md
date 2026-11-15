@@ -1,6 +1,6 @@
 # WP-153: Resource editor context
 
-Status: draft
+Status: ready
 
 Tier: strong   ·   Depends on: WP-149   ·   Size: M
 
@@ -48,7 +48,7 @@ No visible change.
 The other frontend splits (WP-154); behaviour or text changes; moving queries.
 
 ## Decisions
-None open (see WP-149 D1).
+None open (split decided in WP-149 D1, human, 2026-11-15).
 
 ## Human steps
 None.

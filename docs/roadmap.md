@@ -35,11 +35,6 @@ and get their own actions where ontologies need them; the graph becomes a pleasa
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
-| 124 | Value types in plain words: "New property" asks "What is entered here?" (text, whole or decimal number, date, yes/no, web address, a term from a vocabulary, another thing → class; Q102) and stores an object or datatype property with the matching XSD range; created from a class, "applies to" is preset, several classes allowed (132); class checkbox "Its entries are terms from a vocabulary" (ADR-0029 § 4); OWL words and XSD addresses only in `TechnicalDetails`; value type changeable until the first release (UI; API in 146) | strong | 114, 132, 146 |
-| 146 | Property type change (API): optional `type` on resource update, datatype ↔ object property while in no release, else 409 with a code (split from 124, its D4) | strong+review | 132 |
-| 150 | Inverse pairs follow each other: list changes swap into the reverse property, relation → value leaves the pair, value checks (no `inverseOf`, no class range), warnings in graph and form (Q111, Q112) | strong+review | 133, 146 |
-| 151 | No guessed import versions: `resolve` drops the parent-IRI fallback, `seed_cidoc` names the stand-in releases (Q110) | strong+review | 120 |
-| 127 | Ontology graph look: rounded nodes fitting long labels, plain background in the theme's colour (no dots), readable edge labels, theme tokens only; dagre stays (no force layout, Q106 decided 2026-11-14) | strong | 118 |
 | 128 | Ontology graph content: "+ value" on a node opens 124's form; deprecated elements hidden by default, with a switch, in graph and class list; properties for every kind of thing (no domain) shown apart (relations as edges and values on nodes exist since WP-118) | strong | 124, 127 |
 | 129 | Ontology views: list/tree and graph side by side for classes and properties (one selection); vocabulary parts reused only where they fit; ontology actions first ("add property", "add value"), "new entry below" and "is a kind of" in a secondary menu | strong | 128 |
 | 130 | Chain after a data model release: form designer and documentation project offer the newer version in one guided step (check, use, publish the form, use it in the documentation) instead of four separate places | cheap | 088 |
@@ -53,9 +48,6 @@ are reseeded. Row sizes are estimates; Prepare splits by seam.
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
-| 120 | CIDOC CRM and its extensions shipped as public frozen ontologies (seed command over `fixtures/seeds/cidoc/`: CRM 7.1.3, CRMsci, CRMinf, CRMdig, CRMarchaeo, CRMtex, CPM); importer fallbacks for missing title, prose version, overlong comments; mutual imports CRMsci ↔ CRMinf (Q93, ADR-0029 § 1) | strong+review | 015, 133 |
-| 132 | Ontology model: "applies to" and "value" as lists with union meaning (`owl:unionOf` import and export), edit forms and graph (an edge per pair, connecting adds to the lists), no migration: dev databases are reset (ADR-0029 § 5) | strong+review | 118 |
-| 133 | Inverse and equivalent elements: `inverseOf` on properties (imported, CRM pairs; "reverse name" in the editor), `equivalentClass`/`equivalentProperty` imported instead of ignored and editable (ADR-0029 § 6, ADR-0028 § 12) | strong+review | 132 |
 | 134 | Things slice, backend: profiles as class forms (stored profiles migrated to one class form), records of every covered class, addresses `<word>/<id>`, nesting `list`/`reference` to own class forms, `ResourceLink` rows for records (from WP-042), record export with addresses (ADR-0028 § 1–5, 8) | strong+review | 024, 025 |
 | 135 | Things slice, frontend: a page per record, linked list under its parent ("+ add" with the link preset), pick existing in the project, any class form as a start; designer: add a class form and set a relation's mode | strong | 134 |
 | 137 | Property candidates across built-on releases: properties inherited through CRM superclasses, term classes detected, properties for several classes; `Project.imports` may hold cycles (CRMsci ↔ CRMinf, WP-120), traverse with a visited set (ADR-0029 § 3–5) | strong+review | 120, 132 |
@@ -79,8 +71,6 @@ reproducing test is fixed when its `AUDIT-n` marker (`core/tests_audit.py`, `src
 | 076 | RDF writer and SHACL report agree with the validator: literals typed by lexical form (decimal, integer, gYear, langString), values typed with their step class, empty values skipped, mandatory field with inner steps needs its own value, inverse step with a literal refused, numeric options normalised, severity of value problems in optional fields; one module of pure value helpers for validator and writer (audit 01 § AUDIT-1, 2, 3, 4, 12, 13, 16, 25; 05 #1, #5; Q56, amends ADR-0010) | strong+review | 025 |
 | 079 | Project metadata: shapes ETag follows title and license; what owners may change on a frozen project (audit 01 § AUDIT-14, AUDIT-26; Q54) | strong+review | 016 |
 | 082 | Delete a wrongly imported frozen or continued project while nothing uses its releases (audit 01 § Q-A; Q53) | strong+review | 013 |
-| 084 | Automatic rule checks: `scripts/check_rules.py` (size limits, raw SQL, seeds untouched, unused dependencies) in `make test`, route sweep test for permissions, remove `pyoxigraph` (audit 04 § Rules that could be checked) | cheap | 083 |
-| 147 | Shared test fixtures: cross-module fixture imports into `conftest.py`, one frontend API mock helper instead of 34 repeated `vi.mock` lists (audit 05 #4; split from 084) | cheap | – |
 | 149 | Formatter in `make test`: Prettier and `ruff format` at 120 characters (human, 2026-11-15); one reformat commit in `.git-blame-ignore-revs`; what goes over the WP-084 limits is allow-listed for 152–154 | cheap+review | 084 |
 | 152 | Backend splits after the reformat: profile API schemas, `ResourceService` batch path, importer mappers (split from 149) | cheap+review | 149 |
 | 153 | Resource editor context: shared props (`slug`, `context`, `terms`, `refs`, `builtOn`) of `resource-detail`, `shaped-forms`, `editable-cell` from one context; split its components (split from 149) | strong | 149 |

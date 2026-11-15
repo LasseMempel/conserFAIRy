@@ -1,6 +1,6 @@
 # WP-149: Formatter in `make test`
 
-Status: draft
+Status: ready
 
 Tier: cheap+review   ·   Depends on: WP-084   ·   Size: S (hand-written; plus one generated reformat commit)
 
@@ -58,17 +58,11 @@ The reformat commit contains only formatter output (re-run `make format` on its 
 small; no security block in `settings.py` changed in meaning.
 
 ## Decisions
-- D1: split the roadmap row by seam: WP-149 (this, formatter), WP-152 (backend splits, `cheap+review`: touches importers),
-  WP-153 (resource editor context + its components), WP-154 (other frontend splits, incl. the two allow-listed since WP-084).
-  Reason: the reformat makes files grow ~40–70 % (resource-detail 216 → 371 lines); 20 violations plus a context are beyond M.
-  Recommendation: yes, all four in this batch, in that order.
-- D2: ruff E501 at 120. After the reformat 364 backend lines (comments, strings) are still over 120; the frontend has ~400 such
-  lines, which Prettier does not wrap. Recommendation: leave E501 off; the formatter is the rule, long comments are wrapped when a
-  line is touched anyway.
-- D3: Prettier scope. Recommendation: `ts`/`tsx` as today (incl. `src/api/`, which the generator formats the same way, and
-  `components/ui/`); no CSS, JSON or Markdown.
-- D4: Django migrations. Recommendation: excluded from `ruff format` (generated; otherwise every `makemigrations` fails the check).
-- D5: Python outside `backend/` (`scripts/`, `fixtures/build/`). Recommendation: formatted and checked with the backend's config.
+- D1: split the roadmap row by seam into WP-149, WP-152, WP-153, WP-154, all in this batch in that order. Decided (human, 2026-11-15, as recommended).
+- D2: ruff E501 stays off; the formatter is the rule, long comments are wrapped when a line is touched. Decided (human, 2026-11-15, as recommended).
+- D3: Prettier formats `ts`/`tsx` only (incl. `src/api/` and `components/ui/`); no CSS, JSON or Markdown. Decided (human, 2026-11-15, as recommended).
+- D4: Django migrations are excluded from `ruff format`. Decided (human, 2026-11-15, as recommended).
+- D5: `scripts/` and `fixtures/build/` are formatted and checked with the backend's ruff config. Decided (human, 2026-11-15, as recommended).
 
 ## Human steps
 None. After the push, the GitHub blame view picks up `.git-blame-ignore-revs` by itself.
