@@ -5,6 +5,7 @@ inline sections and intermediate steps are blank nodes typed with their step cla
 concept IRIs carry their stored labels; free text becomes a typed blank node (ADR-0021); names in text-or-URI fields and local
 identifiers in references are CIDOC CRM appellations/identifiers. A header node names the profile the data conforms to.
 """
+
 import re
 from dataclasses import dataclass, field
 from datetime import date
@@ -54,7 +55,7 @@ class RecordRdfWriter:
         a list of several classes uses its first."""
         release = Release.objects.filter(project__slug=ontology["project"], version=ontology["version"]).first()
         ranges = {}
-        for row in (release.snapshot.get("resources", []) if release else []):
+        for row in release.snapshot.get("resources", []) if release else []:
             target = next(iter((row.get("data") or {}).get("range") or []), {})
             value = target.get("uri") or target.get("ref")
             if value and is_absolute_uri(value) and is_absolute_uri(row["local_id"]):
@@ -152,7 +153,9 @@ class RecordRdfWriter:
             for lang, text in (value.get("label") or {}).items():
                 self.graph.add((iri, RDFS.label, Literal(text, lang=lang)))
             return iri
-        free = BNode()  # ADR-0021: free text (or a malformed URI) as a typed blank node of the range class, never a dummy URI
+        free = (
+            BNode()
+        )  # ADR-0021: free text (or a malformed URI) as a typed blank node of the range class, never a dummy URI
         prop = node.step["property"] if node else None
         self._type(free, (node.step.get("class") if node else None) or self.ranges.get(prop))
         text = value.get("text", value.get("uri", ""))
@@ -164,11 +167,15 @@ class RecordRdfWriter:
             return None
         target = f.get("target_class")
         iri = self.namespace + str(value["ref"]) if "ref" in value else str(value.get("uri", ""))
-        if "identifier" in value or not is_valid_iri(iri):  # a local identifier only (WP-024, Q40), or a malformed ref/URI
+        if "identifier" in value or not is_valid_iri(
+            iri
+        ):  # a local identifier only (WP-024, Q40), or a malformed ref/URI
             text = value.get("identifier", value.get("ref", value.get("uri", "")))
             return self._named(target, str(text), CRM.E42_Identifier)
         node = URIRef(iri)
-        self._type(node, target)  # the record states what the referenced thing is (needed by sh:class / qualified shapes)
+        self._type(
+            node, target
+        )  # the record states what the referenced thing is (needed by sh:class / qualified shapes)
         return node
 
     def _named(self, cls: str | None, text: str, appellation) -> BNode:
@@ -196,5 +203,7 @@ def _literal(value, datatype: str | None) -> Literal:
         except ValueError:
             return Literal(value)
     if isinstance(value, (int, float)):
-        return Literal(value, datatype=URIRef(datatype) if datatype in (XSD_NS + "integer", XSD_NS + "decimal") else None)
+        return Literal(
+            value, datatype=URIRef(datatype) if datatype in (XSD_NS + "integer", XSD_NS + "decimal") else None
+        )
     return Literal(str(value))

@@ -109,9 +109,7 @@ export type AuthenticatorCode = string
  */
 export type AuthenticatorId = number
 
-export type AuthenticatorList = Array<
-  TotpAuthenticator | RecoveryCodesAuthenticator | WebAuthnAuthenticator
->
+export type AuthenticatorList = Array<TotpAuthenticator | RecoveryCodesAuthenticator | WebAuthnAuthenticator>
 
 /**
  * The type of authenticator.

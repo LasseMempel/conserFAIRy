@@ -5,11 +5,26 @@ import type { GraphEdge } from "@/lib/ontology-graph"
 import { renderWithProviders } from "@/test/render"
 
 const edge = (reverse: string | null): GraphEdge => ({
-  id: "relation:made_by:Sausage>Factory", source: "Sausage", target: "Factory", kind: "relation", label: "made by / made",
-  property: "made_by", askEnd: false, reverse,
+  id: "relation:made_by:Sausage>Factory",
+  source: "Sausage",
+  target: "Factory",
+  kind: "relation",
+  label: "made by / made",
+  property: "made_by",
+  askEnd: false,
+  reverse,
 })
 const confirm = (reverse: string | null) => {
-  renderWithProviders(<EdgeDialog edge={edge(reverse)} source="Sausage" target="Factory" onRemove={vi.fn()} onOpen={vi.fn()} onClose={vi.fn()} />)
+  renderWithProviders(
+    <EdgeDialog
+      edge={edge(reverse)}
+      source="Sausage"
+      target="Factory"
+      onRemove={vi.fn()}
+      onOpen={vi.fn()}
+      onClose={vi.fn()}
+    />
+  )
   fireEvent.click(screen.getByRole("button", { name: "Remove…" }))
 }
 

@@ -17,7 +17,14 @@ export function PrivacyLink({ current = buildTheme, ...props }: AnchorProps) {
 }
 
 /** The privacy line next to the ORCID sign-in (Q6 P6). */
-export function SignInPrivacyNotice({ className = "text-xs text-muted-foreground underline underline-offset-2", ...props }: AnchorProps) {
+export function SignInPrivacyNotice({
+  className = "text-xs text-muted-foreground underline underline-offset-2",
+  ...props
+}: AnchorProps) {
   const { t } = useTranslation()
-  return <PrivacyLink className={className} {...props}>{t("privacy.signInNotice")}</PrivacyLink>
+  return (
+    <PrivacyLink className={className} {...props}>
+      {t("privacy.signInNotice")}
+    </PrivacyLink>
+  )
 }

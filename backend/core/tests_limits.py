@@ -1,5 +1,6 @@
 """WP-080 server limits: upload size (also against nginx and the import dialog), import and anonymous export throttles, client
 identity behind proxies, list page cap, and the cached project-wide report and export (hits, invalidation, permission)."""
+
 import re
 from pathlib import Path
 
@@ -38,7 +39,9 @@ def low_rates(monkeypatch):
 
 
 def dry_run(client, slug="limits"):
-    return client.post(IMPORT, {"slug": slug, "mode": "frozen", "dry_run": "true", "file": SimpleUploadedFile("v.ttl", ttl(GOOD))})
+    return client.post(
+        IMPORT, {"slug": slug, "mode": "frozen", "dry_run": "true", "file": SimpleUploadedFile("v.ttl", ttl(GOOD))}
+    )
 
 
 # --- upload size -------------------------------------------------------------------------------------------------
@@ -112,7 +115,9 @@ def test_no_proxies_by_default_ignores_the_forwarded_header(public_doc, low_rate
     users, _ = public_doc
     assert settings.NINJA_NUM_PROXIES == 0 and ninja_settings.NUM_PROXIES == 0
     anonymous = client_for("anonymous", users)
-    codes = [anonymous.get("/api/projects/doc/export", HTTP_X_FORWARDED_FOR=f"203.0.113.{i}").status_code for i in range(3)]
+    codes = [
+        anonymous.get("/api/projects/doc/export", HTTP_X_FORWARDED_FOR=f"203.0.113.{i}").status_code for i in range(3)
+    ]
     assert codes == [200, 200, 429]
 
 
@@ -124,7 +129,9 @@ def test_a_forged_forwarded_entry_gives_no_fresh_bucket_behind_two_proxies(publi
 
     def get(forged: str, client_ip="192.0.2.10"):
         header = f"{forged}, {client_ip}, 10.0.0.2"
-        return anonymous.get("/api/projects/doc/export", HTTP_X_FORWARDED_FOR=header, REMOTE_ADDR="172.18.0.3").status_code
+        return anonymous.get(
+            "/api/projects/doc/export", HTTP_X_FORWARDED_FOR=header, REMOTE_ADDR="172.18.0.3"
+        ).status_code
 
     assert [get(f"203.0.113.{i}") for i in range(3)] == [200, 200, 429]
     assert get("203.0.113.99", client_ip="192.0.2.11") == 200  # a real other client
@@ -133,7 +140,9 @@ def test_a_forged_forwarded_entry_gives_no_fresh_bucket_behind_two_proxies(publi
 def test_the_throttle_never_stores_a_client_address(public_doc):
     """WP-080 review: expired rows of the database cache stay until it is full, so the key holds a hash, not the address."""
     users, _ = public_doc
-    assert client_for("anonymous", users).get("/api/projects/doc/export", REMOTE_ADDR="198.51.100.23").status_code == 200
+    assert (
+        client_for("anonymous", users).get("/api/projects/doc/export", REMOTE_ADDR="198.51.100.23").status_code == 200
+    )
     with connection.cursor() as cursor:
         cursor.execute("SELECT cache_key FROM django_cache")
         keys = [row[0] for row in cursor.fetchall()]
@@ -168,7 +177,9 @@ def test_report_is_cached_until_a_record_changes(public_doc, validations):
     anonymous = client_for("anonymous", users)
     first = anonymous.get("/api/projects/doc/shacl").json()
     assert anonymous.get("/api/projects/doc/shacl").json() == first and len(validations) == 1
-    assert anonymous.get("/api/projects/doc/shacl?format=ttl").status_code == 200 and len(validations) == 2  # own key per format
+    assert (
+        anonymous.get("/api/projects/doc/shacl?format=ttl").status_code == 200 and len(validations) == 2
+    )  # own key per format
     doc.refresh_from_db()
     RecordService(doc, users["editor"]).create({NAME: "second"})
     after = anonymous.get("/api/projects/doc/shacl").json()
@@ -179,7 +190,10 @@ def test_export_is_cached_until_the_project_changes(public_doc):
     users, doc = public_doc
     anonymous = client_for("anonymous", users)
     first = anonymous.get("/api/projects/doc/export").content
-    assert cache.get(record_export.RecordExportService(Project.objects.get(pk=doc.pk)).cache_key("export", "ttl")) is not None
+    assert (
+        cache.get(record_export.RecordExportService(Project.objects.get(pk=doc.pk)).cache_key("export", "ttl"))
+        is not None
+    )
     doc.refresh_from_db()
     doc.license = "https://creativecommons.org/licenses/by/4.0/"
     doc.save()

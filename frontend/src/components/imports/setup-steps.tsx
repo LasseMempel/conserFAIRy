@@ -10,8 +10,11 @@ export function SetupSteps({ current }: { current: SetupStep }) {
   return (
     <ol className="flex flex-wrap gap-4 text-sm">
       {SETUP_STEPS.map((step, i) => (
-        <li key={step} aria-current={step === current ? "step" : undefined}
-          className={cn("flex items-center gap-1", step === current ? "font-medium" : "text-muted-foreground")}>
+        <li
+          key={step}
+          aria-current={step === current ? "step" : undefined}
+          className={cn("flex items-center gap-1", step === current ? "font-medium" : "text-muted-foreground")}
+        >
           {i < index ? <CheckIcon className="size-4" aria-hidden /> : <span aria-hidden>{i + 1}.</span>}
           {t(`setup.steps.${step}`)}
         </li>

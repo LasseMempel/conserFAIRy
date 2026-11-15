@@ -1,7 +1,25 @@
-import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
-import { createResource, deleteResource, deprecateResource, getResource, listResources, updateResource } from "@/api/app/sdk.gen"
 import {
-  getResourceOptions, listResourcesOptions, listResourcesQueryKey, registryPropertiesOptions, resourceTreeOptions,
+  keepPreviousData,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query"
+import {
+  createResource,
+  deleteResource,
+  deprecateResource,
+  getResource,
+  listResources,
+  updateResource,
+} from "@/api/app/sdk.gen"
+import {
+  getResourceOptions,
+  listResourcesOptions,
+  listResourcesQueryKey,
+  registryPropertiesOptions,
+  resourceTreeOptions,
 } from "@/api/app/@tanstack/react-query.gen"
 import type { ListResourcesData, PropertyOut, Ref, ResourceOut } from "@/api/app/types.gen"
 import { movedChange, type Move } from "@/lib/move"
@@ -14,7 +32,10 @@ export const DATATYPE_PROPERTY = "owl:DatatypeProperty"
 
 /** The field that links an entry to its parent, per type (backend: `registry.register(…, hierarchy=…)`). */
 export const HIERARCHY: Record<string, string> = {
-  [CONCEPT]: "broader", [CLASS]: "subClassOf", [OBJECT_PROPERTY]: "subPropertyOf", [DATATYPE_PROPERTY]: "subPropertyOf",
+  [CONCEPT]: "broader",
+  [CLASS]: "subClassOf",
+  [OBJECT_PROPERTY]: "subPropertyOf",
+  [DATATYPE_PROPERTY]: "subPropertyOf",
 }
 
 /** The whole hierarchy of one type (one request, ETag-cached by the backend), built for rendering. */
@@ -35,8 +56,10 @@ export function useMergedTree(slug: string, types: string[], lang: string) {
 }
 
 /** `sort`, `lang`, `missing`, `status`, `under`: the list's order and filters (WP-117). */
-export type PageQuery = { type: string; q?: string; limit: number; offset: number } &
-  Pick<NonNullable<ListResourcesData["query"]>, "sort" | "lang" | "missing" | "status" | "under">
+export type PageQuery = { type: string; q?: string; limit: number; offset: number } & Pick<
+  NonNullable<ListResourcesData["query"]>,
+  "sort" | "lang" | "missing" | "status" | "under"
+>
 
 /** One page of resources; the previous page stays visible while the next loads. Keyed under `listResources`, so writes refetch it. */
 export function useResourcePage(slug: string, { q, ...query }: PageQuery) {
@@ -58,7 +81,14 @@ export function useAllResources(slug: string, type: string, enabled = true) {
     queryFn: async ({ signal }) => {
       const items: ResourceOut[] = []
       for (;;) {
-        const page = (await listResources({ path: { slug }, query: { type, limit: MAX_PAGE, offset: items.length }, signal, throwOnError: true })).data
+        const page = (
+          await listResources({
+            path: { slug },
+            query: { type, limit: MAX_PAGE, offset: items.length },
+            signal,
+            throwOnError: true,
+          })
+        ).data
         items.push(...page.items)
         if (!page.items.length || items.length >= page.count) return { count: page.count, items }
       }
@@ -67,7 +97,10 @@ export function useAllResources(slug: string, type: string, enabled = true) {
 }
 
 export function useResource(slug: string, localId: string | null) {
-  return useQuery({ ...getResourceOptions({ path: { slug }, query: { local_id: localId ?? "" } }), enabled: Boolean(localId) })
+  return useQuery({
+    ...getResourceOptions({ path: { slug }, query: { local_id: localId ?? "" } }),
+    enabled: Boolean(localId),
+  })
 }
 
 /** Property registry of a type (labels, grouping, kinds; ADR-0012/0016). Static, so cached for the session. */
@@ -80,9 +113,14 @@ export function useRegistry(type: string) {
 export function invalidateResources(queryClient: QueryClient, slug: string, except?: string) {
   return queryClient.invalidateQueries({
     predicate: (query) => {
-      const key = query.queryKey[0] as { _id?: string; path?: { slug?: string }; query?: { local_id?: string } } | undefined
+      const key = query.queryKey[0] as
+        | { _id?: string; path?: { slug?: string }; query?: { local_id?: string } }
+        | undefined
       if (except !== undefined && key?._id === "getResource" && key.query?.local_id === except) return false
-      return ["resourceTree", "listResources", "getResource", "getScheme", "getOntologyHeader"].includes(key?._id ?? "") && key?.path?.slug === slug
+      return (
+        ["resourceTree", "listResources", "getResource", "getScheme", "getOntologyHeader"].includes(key?._id ?? "") &&
+        key?.path?.slug === slug
+      )
     },
   })
 }
@@ -102,8 +140,25 @@ export function useCreateResource(slug: string) {
 export function useUpdateResource(slug: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({ localId, data, updatedAt, type }: { localId: string; data: Record<string, unknown>; updatedAt: string; type?: string }) =>
-      (await updateResource({ path: { slug }, query: { local_id: localId }, body: { data, updated_at: updatedAt, type }, throwOnError: true })).data,
+    mutationFn: async ({
+      localId,
+      data,
+      updatedAt,
+      type,
+    }: {
+      localId: string
+      data: Record<string, unknown>
+      updatedAt: string
+      type?: string
+    }) =>
+      (
+        await updateResource({
+          path: { slug },
+          query: { local_id: localId },
+          body: { data, updated_at: updatedAt, type },
+          throwOnError: true,
+        })
+      ).data,
     onSuccess: () => invalidateResources(queryClient, slug),
   })
 }
@@ -119,10 +174,15 @@ export function useChangeResource(slug: string) {
   return useMutation({
     mutationFn: async ({ localId, change }: { localId: string; change: Change }) => {
       const current = (await getResource({ path: { slug }, query: { local_id: localId }, throwOnError: true })).data
-      const properties = await queryClient.fetchQuery({ ...registryPropertiesOptions({ path: { type: current.type } }), staleTime: Infinity })
+      const properties = await queryClient.fetchQuery({
+        ...registryPropertiesOptions({ path: { type: current.type } }),
+        staleTime: Infinity,
+      })
       return update.mutateAsync({ localId, data: change(current, properties), updatedAt: current.updated_at })
     },
-    onError: (error) => { if (staleResource(error)) return invalidateResources(queryClient, slug) },
+    onError: (error) => {
+      if (staleResource(error)) return invalidateResources(queryClient, slug)
+    },
   })
 }
 
@@ -130,7 +190,8 @@ export function useChangeResource(slug: string) {
 export function useMoveResource(slug: string) {
   const change = useChangeResource(slug)
   return useMutation({
-    mutationFn: ({ localId, ...move }: Move & { localId: string }) => change.mutateAsync({ localId, change: movedChange(move) }),
+    mutationFn: ({ localId, ...move }: Move & { localId: string }) =>
+      change.mutateAsync({ localId, change: movedChange(move) }),
   })
 }
 
@@ -138,12 +199,27 @@ export function useMoveResource(slug: string) {
 export function useDeprecateResource(slug: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({ localId, replacedBy, updatedAt }: { localId: string; replacedBy: Ref | null; updatedAt: string }) =>
-      (await deprecateResource({
-        path: { slug }, query: { local_id: localId }, body: { replaced_by: replacedBy, updated_at: updatedAt }, throwOnError: true,
-      })).data,
+    mutationFn: async ({
+      localId,
+      replacedBy,
+      updatedAt,
+    }: {
+      localId: string
+      replacedBy: Ref | null
+      updatedAt: string
+    }) =>
+      (
+        await deprecateResource({
+          path: { slug },
+          query: { local_id: localId },
+          body: { replaced_by: replacedBy, updated_at: updatedAt },
+          throwOnError: true,
+        })
+      ).data,
     onSuccess: () => invalidateResources(queryClient, slug),
-    onError: (error) => { if (staleResource(error)) return invalidateResources(queryClient, slug) },
+    onError: (error) => {
+      if (staleResource(error)) return invalidateResources(queryClient, slug)
+    },
   })
 }
 
@@ -162,5 +238,5 @@ export function useDeleteResource(slug: string) {
 export function staleResource(error: unknown): ResourceOut | null {
   if (!error || typeof error !== "object" || !("current" in error)) return null
   const current = (error as { current?: unknown }).current
-  return current && typeof current === "object" && "updated_at" in current ? current as ResourceOut : null
+  return current && typeof current === "object" && "updated_at" in current ? (current as ResourceOut) : null
 }

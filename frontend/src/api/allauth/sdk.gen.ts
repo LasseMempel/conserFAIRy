@@ -74,15 +74,9 @@ export type Options<
  * a new refresh token is returned as well.
  *
  */
-export const postAllauthAppV1TokensRefresh = <
-  ThrowOnError extends boolean = false,
->(
+export const postAllauthAppV1TokensRefresh = <ThrowOnError extends boolean = false>(
   options?: Options<PostAllauthAppV1TokensRefreshData, ThrowOnError>
-): RequestResult<
-  PostAllauthAppV1TokensRefreshResponses,
-  PostAllauthAppV1TokensRefreshErrors,
-  ThrowOnError
-> =>
+): RequestResult<PostAllauthAppV1TokensRefreshResponses, PostAllauthAppV1TokensRefreshErrors, ThrowOnError> =>
   (options?.client ?? client).post<
     PostAllauthAppV1TokensRefreshResponses,
     PostAllauthAppV1TokensRefreshErrors,
@@ -105,9 +99,7 @@ export const postAllauthAppV1TokensRefresh = <
  * manner.
  *
  */
-export const postAllauthBrowserV1AuthProviderRedirect = <
-  ThrowOnError extends boolean = false,
->(
+export const postAllauthBrowserV1AuthProviderRedirect = <ThrowOnError extends boolean = false>(
   options: Options<PostAllauthBrowserV1AuthProviderRedirectData, ThrowOnError>
 ): RequestResult<unknown, unknown, ThrowOnError> =>
   (options.client ?? client).post<unknown, unknown, ThrowOnError>({
@@ -130,9 +122,7 @@ export const postAllauthBrowserV1AuthProviderRedirect = <
  * set up yet.
  *
  */
-export const deleteAllauthByClientV1AccountProviders = <
-  ThrowOnError extends boolean = false,
->(
+export const deleteAllauthByClientV1AccountProviders = <ThrowOnError extends boolean = false>(
   options: Options<DeleteAllauthByClientV1AccountProvidersData, ThrowOnError>
 ): RequestResult<
   DeleteAllauthByClientV1AccountProvidersResponses,
@@ -155,20 +145,13 @@ export const deleteAllauthByClientV1AccountProviders = <
 /**
  * List the connected third-party provider accounts
  */
-export const getAllauthByClientV1AccountProviders = <
-  ThrowOnError extends boolean = false,
->(
+export const getAllauthByClientV1AccountProviders = <ThrowOnError extends boolean = false>(
   options: Options<GetAllauthByClientV1AccountProvidersData, ThrowOnError>
-): RequestResult<
-  GetAllauthByClientV1AccountProvidersResponses,
-  unknown,
-  ThrowOnError
-> =>
-  (options.client ?? client).get<
-    GetAllauthByClientV1AccountProvidersResponses,
-    unknown,
-    ThrowOnError
-  >({ url: "/_allauth/{client}/v1/account/providers", ...options })
+): RequestResult<GetAllauthByClientV1AccountProvidersResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<GetAllauthByClientV1AccountProvidersResponses, unknown, ThrowOnError>({
+    url: "/_allauth/{client}/v1/account/providers",
+    ...options,
+  })
 
 /**
  * Confirm login code
@@ -176,9 +159,7 @@ export const getAllauthByClientV1AccountProviders = <
  * Use this endpoint to pass along the received "special" login code.
  *
  */
-export const postAllauthByClientV1AuthCodeConfirm = <
-  ThrowOnError extends boolean = false,
->(
+export const postAllauthByClientV1AuthCodeConfirm = <ThrowOnError extends boolean = false>(
   options: Options<PostAllauthByClientV1AuthCodeConfirmData, ThrowOnError>
 ): RequestResult<
   PostAllauthByClientV1AuthCodeConfirmResponses,
@@ -209,9 +190,7 @@ export const postAllauthByClientV1AuthCodeConfirm = <
  * can be retrieved via this endpoint.
  *
  */
-export const getAllauthByClientV1AuthProviderSignup = <
-  ThrowOnError extends boolean = false,
->(
+export const getAllauthByClientV1AuthProviderSignup = <ThrowOnError extends boolean = false>(
   options: Options<GetAllauthByClientV1AuthProviderSignupData, ThrowOnError>
 ): RequestResult<
   GetAllauthByClientV1AuthProviderSignupResponses,
@@ -233,9 +212,7 @@ export const getAllauthByClientV1AuthProviderSignup = <
  * the missing data before the user is fully signed up and authenticated.
  *
  */
-export const postAllauthByClientV1AuthProviderSignup = <
-  ThrowOnError extends boolean = false,
->(
+export const postAllauthByClientV1AuthProviderSignup = <ThrowOnError extends boolean = false>(
   options: Options<PostAllauthByClientV1AuthProviderSignupData, ThrowOnError>
 ): RequestResult<
   PostAllauthByClientV1AuthProviderSignupResponses,
@@ -266,9 +243,7 @@ export const postAllauthByClientV1AuthProviderSignup = <
  * via this endpoint to authenticate on the server.
  *
  */
-export const postAllauthByClientV1AuthProviderToken = <
-  ThrowOnError extends boolean = false,
->(
+export const postAllauthByClientV1AuthProviderToken = <ThrowOnError extends boolean = false>(
   options: Options<PostAllauthByClientV1AuthProviderTokenData, ThrowOnError>
 ): RequestResult<
   PostAllauthByClientV1AuthProviderTokenResponses,
@@ -299,9 +274,7 @@ export const postAllauthByClientV1AuthProviderToken = <
  * password. This is the endpoint related towards that flow.
  *
  */
-export const postAllauthByClientV1AuthReauthenticate = <
-  ThrowOnError extends boolean = false,
->(
+export const postAllauthByClientV1AuthReauthenticate = <ThrowOnError extends boolean = false>(
   options: Options<PostAllauthByClientV1AuthReauthenticateData, ThrowOnError>
 ): RequestResult<
   PostAllauthByClientV1AuthReauthenticateResponses,
@@ -327,20 +300,13 @@ export const postAllauthByClientV1AuthReauthenticate = <
  * Logs out the user from the current session.
  *
  */
-export const deleteAllauthByClientV1AuthSession = <
-  ThrowOnError extends boolean = false,
->(
+export const deleteAllauthByClientV1AuthSession = <ThrowOnError extends boolean = false>(
   options: Options<DeleteAllauthByClientV1AuthSessionData, ThrowOnError>
-): RequestResult<
-  unknown,
-  DeleteAllauthByClientV1AuthSessionErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).delete<
-    unknown,
-    DeleteAllauthByClientV1AuthSessionErrors,
-    ThrowOnError
-  >({ url: "/_allauth/{client}/v1/auth/session", ...options })
+): RequestResult<unknown, DeleteAllauthByClientV1AuthSessionErrors, ThrowOnError> =>
+  (options.client ?? client).delete<unknown, DeleteAllauthByClientV1AuthSessionErrors, ThrowOnError>({
+    url: "/_allauth/{client}/v1/auth/session",
+    ...options,
+  })
 
 /**
  * Get authentication status
@@ -350,15 +316,9 @@ export const deleteAllauthByClientV1AuthSession = <
  * session.
  *
  */
-export const getAllauthByClientV1AuthSession = <
-  ThrowOnError extends boolean = false,
->(
+export const getAllauthByClientV1AuthSession = <ThrowOnError extends boolean = false>(
   options: Options<GetAllauthByClientV1AuthSessionData, ThrowOnError>
-): RequestResult<
-  GetAllauthByClientV1AuthSessionResponses,
-  GetAllauthByClientV1AuthSessionErrors,
-  ThrowOnError
-> =>
+): RequestResult<GetAllauthByClientV1AuthSessionResponses, GetAllauthByClientV1AuthSessionErrors, ThrowOnError> =>
   (options.client ?? client).get<
     GetAllauthByClientV1AuthSessionResponses,
     GetAllauthByClientV1AuthSessionErrors,
@@ -368,9 +328,7 @@ export const getAllauthByClientV1AuthSession = <
 /**
  * End one or more sessions
  */
-export const deleteAllauthByClientV1AuthSessions = <
-  ThrowOnError extends boolean = false,
->(
+export const deleteAllauthByClientV1AuthSessions = <ThrowOnError extends boolean = false>(
   options: Options<DeleteAllauthByClientV1AuthSessionsData, ThrowOnError>
 ): RequestResult<
   DeleteAllauthByClientV1AuthSessionsResponses,
@@ -393,20 +351,13 @@ export const deleteAllauthByClientV1AuthSessions = <
 /**
  * List sessions
  */
-export const getAllauthByClientV1AuthSessions = <
-  ThrowOnError extends boolean = false,
->(
+export const getAllauthByClientV1AuthSessions = <ThrowOnError extends boolean = false>(
   options: Options<GetAllauthByClientV1AuthSessionsData, ThrowOnError>
-): RequestResult<
-  GetAllauthByClientV1AuthSessionsResponses,
-  unknown,
-  ThrowOnError
-> =>
-  (options.client ?? client).get<
-    GetAllauthByClientV1AuthSessionsResponses,
-    unknown,
-    ThrowOnError
-  >({ url: "/_allauth/{client}/v1/auth/sessions", ...options })
+): RequestResult<GetAllauthByClientV1AuthSessionsResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<GetAllauthByClientV1AuthSessionsResponses, unknown, ThrowOnError>({
+    url: "/_allauth/{client}/v1/auth/sessions",
+    ...options,
+  })
 
 /**
  * Get configuration
@@ -419,13 +370,10 @@ export const getAllauthByClientV1AuthSessions = <
  * time of your application.
  *
  */
-export const getAllauthByClientV1Config = <
-  ThrowOnError extends boolean = false,
->(
+export const getAllauthByClientV1Config = <ThrowOnError extends boolean = false>(
   options: Options<GetAllauthByClientV1ConfigData, ThrowOnError>
 ): RequestResult<GetAllauthByClientV1ConfigResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).get<
-    GetAllauthByClientV1ConfigResponses,
-    unknown,
-    ThrowOnError
-  >({ url: "/_allauth/{client}/v1/config", ...options })
+  (options.client ?? client).get<GetAllauthByClientV1ConfigResponses, unknown, ThrowOnError>({
+    url: "/_allauth/{client}/v1/config",
+    ...options,
+  })

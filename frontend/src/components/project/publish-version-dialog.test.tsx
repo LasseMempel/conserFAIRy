@@ -42,8 +42,16 @@ describe("PublishVersionDialog", () => {
   })
 
   it("shows a refused version from the server at the field", async () => {
-    vi.mocked(createRelease).mockRejectedValue({ detail: [{ type: "string_pattern_mismatch", loc: ["body", "data", "version"],
-      msg: "String should match pattern", ctx: { pattern: "^[A-Za-z0-9][A-Za-z0-9.-]{0,49}$" } }] })
+    vi.mocked(createRelease).mockRejectedValue({
+      detail: [
+        {
+          type: "string_pattern_mismatch",
+          loc: ["body", "data", "version"],
+          msg: "String should match pattern",
+          ctx: { pattern: "^[A-Za-z0-9][A-Za-z0-9.-]{0,49}$" },
+        },
+      ],
+    })
     const input = await openDialog([])
     fireEvent.click(screen.getByRole("button", { name: "Publish" }))
     expect(await screen.findByRole("alert")).toHaveTextContent("The value does not have the expected form.")
@@ -53,8 +61,12 @@ describe("PublishVersionDialog", () => {
   })
 
   it("shows a version that already exists at the field", async () => {
-    vi.mocked(createRelease).mockRejectedValue({ detail: "Version '1.0' already exists.", field: "version",
-      code: "release.version_exists", params: { version: "1.0" } })
+    vi.mocked(createRelease).mockRejectedValue({
+      detail: "Version '1.0' already exists.",
+      field: "version",
+      code: "release.version_exists",
+      params: { version: "1.0" },
+    })
     await openDialog([])
     fireEvent.click(screen.getByRole("button", { name: "Publish" }))
     expect(await screen.findByRole("alert")).toHaveTextContent("Version “1.0” already exists. Choose another number.")

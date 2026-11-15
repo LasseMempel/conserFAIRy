@@ -2,6 +2,7 @@
 
 Authorization is done by the caller through ProjectPermissions (see core/api/releases.py).
 """
+
 from django.db import IntegrityError, transaction
 from django.db.models import F, Func, QuerySet, Subquery
 from django.db.models.fields.json import KeyTextTransform
@@ -13,8 +14,19 @@ from core.services.errors import Conflict, Invalid, NotFound
 from core.services.identifiers import UriBuilder, is_absolute_uri
 
 # Project fields that describe the released state (metadata of the scheme/ontology, identity, rights).
-PROJECT_FIELDS = ("slug", "kind", "origin", "namespace", "uri", "title", "description", "languages", "license",
-                  "provenance", "metadata")
+PROJECT_FIELDS = (
+    "slug",
+    "kind",
+    "origin",
+    "namespace",
+    "uri",
+    "title",
+    "description",
+    "languages",
+    "license",
+    "provenance",
+    "metadata",
+)
 
 
 class ReleaseService:
@@ -33,8 +45,12 @@ class ReleaseService:
         profile = Profile.objects.filter(project=project).select_related("ontology_release__project").first()
         if profile is not None:  # profile projects: fields and groups (ADR-0019)
             ontology = profile.ontology_release
-            snapshot["profile"] = {"root_class": profile.root_class, "fields": profile.fields, "groups": profile.groups,
-                                   "ontology": {"project": ontology.project.slug, "version": ontology.version}}
+            snapshot["profile"] = {
+                "root_class": profile.root_class,
+                "fields": profile.fields,
+                "groups": profile.groups,
+                "ontology": {"project": ontology.project.slug, "version": ontology.version},
+            }
         pinned = project.pinned_profile_release
         if pinned is not None:  # documentation projects: the profile the records were validated with (WP-025)
             snapshot["pinned_profile"] = {"project": pinned.project.slug, "version": pinned.version}
@@ -43,8 +59,13 @@ class ReleaseService:
     @staticmethod
     def _check_version(version: str) -> None:
         if not VERSION_PATTERN.fullmatch(version):
-            raise Invalid("Invalid version.", ["version: 1-50 letters, digits, '.' or '-', starting with a letter or digit"],
-                          field="version", code="release.version_invalid", params={"version": version[:60]})
+            raise Invalid(
+                "Invalid version.",
+                ["version: 1-50 letters, digits, '.' or '-', starting with a letter or digit"],
+                field="version",
+                code="release.version_invalid",
+                params={"version": version[:60]},
+            )
 
     @transaction.atomic
     def _create(self, project: Project, version: str, version_iri: str | None = None) -> Release:
@@ -54,11 +75,20 @@ class ReleaseService:
             raise Conflict("A staging project needs its first commit before a release.", code="release.staging")
         try:
             with transaction.atomic():
-                release = Release.objects.create(project=locked, version=version, snapshot=self.snapshot(locked),
-                                                 version_iri=version_iri, created_by=self.user)
+                release = Release.objects.create(
+                    project=locked,
+                    version=version,
+                    snapshot=self.snapshot(locked),
+                    version_iri=version_iri,
+                    created_by=self.user,
+                )
         except IntegrityError as exc:
-            raise Conflict(f"Version {version!r} already exists.", field="version", code="release.version_exists",
-                           params={"version": version}) from exc
+            raise Conflict(
+                f"Version {version!r} already exists.",
+                field="version",
+                code="release.version_exists",
+                params={"version": version},
+            ) from exc
         Project.objects.filter(pk=project.pk).update(status=Project.Status.RELEASED)
         project.status = Project.Status.RELEASED
         return release
@@ -66,9 +96,16 @@ class ReleaseService:
     def create(self, project: Project, version: str) -> Release:
         """A release made by an editor/owner. Frozen projects only have their base release (read-only, ADR-0020)."""
         if project.origin == Project.Origin.FROZEN:
-            raise Conflict("Frozen projects are read-only; their base release is created on import.", code="release.frozen")
-        if project.kind == Project.Kind.PROFILE and not Profile.objects.filter(project=project).exclude(fields=[]).exists():
-            raise Conflict("A form needs at least one field before a version is published.", code="profile.empty")  # WP-112 D3
+            raise Conflict(
+                "Frozen projects are read-only; their base release is created on import.", code="release.frozen"
+            )
+        if (
+            project.kind == Project.Kind.PROFILE
+            and not Profile.objects.filter(project=project).exclude(fields=[]).exists()
+        ):
+            raise Conflict(
+                "A form needs at least one field before a version is published.", code="profile.empty"
+            )  # WP-112 D3
         return self._create(project, version)
 
     def create_base(self, project: Project, version: str = "1", version_iri: str | None = None) -> Release:
@@ -106,8 +143,9 @@ class ReleaseService:
     def local_ids(releases: QuerySet) -> QuerySet:
         """The local ids in the snapshots of `releases` (one row: a release), unnested in PostgreSQL, so the snapshot never
         leaves the database; usable as a subquery or with `values_list`."""
-        items = (releases.annotate(item=Func(F("snapshot__resources"), function="jsonb_array_elements"))
-                 .annotate(local_id=KeyTextTransform("local_id", "item")))
+        items = releases.annotate(item=Func(F("snapshot__resources"), function="jsonb_array_elements")).annotate(
+            local_id=KeyTextTransform("local_id", "item")
+        )
         return items.values("local_id")
 
     @staticmethod
@@ -131,4 +169,6 @@ class ReleaseService:
     @staticmethod
     def contains(project: Project, local_id: str) -> bool:
         """Whether any release of the project contains the resource ("published", ADR-0020)."""
-        return Release.objects.filter(project=project, snapshot__contains={"resources": [{"local_id": local_id}]}).exists()
+        return Release.objects.filter(
+            project=project, snapshot__contains={"resources": [{"local_id": local_id}]}
+        ).exists()

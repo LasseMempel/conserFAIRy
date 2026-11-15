@@ -15,13 +15,22 @@ describe("RecordDraftStore", () => {
   it("keeps the saved version the draft is based on (WP-074)", () => {
     const store = new RecordDraftStore("doc", "r1")
     store.write({ name: "mine" }, { data: { name: "A" }, updatedAt: "2026-11-10T10:00:00.000Z" })
-    expect(store.read()).toMatchObject({ data: { name: "mine" }, base: { data: { name: "A" }, updatedAt: "2026-11-10T10:00:00.000Z" } })
+    expect(store.read()).toMatchObject({
+      data: { name: "mine" },
+      base: { data: { name: "A" }, updatedAt: "2026-11-10T10:00:00.000Z" },
+    })
   })
 
   it("still reads drafts of the old format and ignores a broken base", () => {
-    window.localStorage.setItem("conserfairy.record-draft.doc.r1", JSON.stringify({ data: { name: "old" }, savedAt: "2026-11-01T00:00:00Z" }))
+    window.localStorage.setItem(
+      "conserfairy.record-draft.doc.r1",
+      JSON.stringify({ data: { name: "old" }, savedAt: "2026-11-01T00:00:00Z" })
+    )
     expect(new RecordDraftStore("doc", "r1").read()).toEqual({ data: { name: "old" }, savedAt: "2026-11-01T00:00:00Z" })
-    window.localStorage.setItem("conserfairy.record-draft.doc.r2", JSON.stringify({ data: {}, base: { data: null }, savedAt: "x" }))
+    window.localStorage.setItem(
+      "conserfairy.record-draft.doc.r2",
+      JSON.stringify({ data: {}, base: { data: null }, savedAt: "x" })
+    )
     expect(new RecordDraftStore("doc", "r2").read()).toEqual({ data: {}, savedAt: "x" })
   })
 

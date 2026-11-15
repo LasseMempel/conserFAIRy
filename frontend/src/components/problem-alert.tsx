@@ -25,7 +25,7 @@ export function ProblemAlert({ problem }: { problem: ApiProblem }) {
           )}
           {problem.technical.length > 0 && (
             <TechnicalDetails>
-              <ul className="list-disc break-all pl-4 font-mono text-xs">
+              <ul className="list-disc pl-4 font-mono text-xs break-all">
                 {problem.technical.map((text, index) => (
                   <li key={index}>{text}</li>
                 ))}

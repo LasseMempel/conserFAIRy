@@ -16,7 +16,9 @@ describe("ProjectHeader", () => {
   })
 
   it("does not show the mode of projects created in the app", () => {
-    renderWithProviders(<ProjectHeader project={projectFixture({ kind: "documentation", origin: "new", status: "draft" })} />)
+    renderWithProviders(
+      <ProjectHeader project={projectFixture({ kind: "documentation", origin: "new", status: "draft" })} />
+    )
     expect(screen.getByText("Documentation · only members · not published yet")).toBeInTheDocument()
   })
 

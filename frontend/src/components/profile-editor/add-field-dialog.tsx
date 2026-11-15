@@ -8,7 +8,15 @@ import { ProblemAlert } from "@/components/problem-alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
@@ -24,15 +32,29 @@ type Relation = "section" | "term"
  * definition; never web addresses). A value property is added at once; a relation asks whether it becomes a section with its own
  * fields or a vocabulary term (D2), and a term field opens its settings so the vocabulary can be chosen.
  */
-export function AddFieldDialog({ section, group, sectionName }: { section: ProfileField | null; group: string | null; sectionName: string }) {
+export function AddFieldDialog({
+  section,
+  group,
+  sectionName,
+}: {
+  section: ProfileField | null
+  group: string | null
+  sectionName: string
+}) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button type="button" variant="outline" size="sm" className="justify-self-start"
-          aria-label={t("designer.addFieldTo", { section: sectionName })}>
-          <Plus aria-hidden />{t("designer.addField")}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="justify-self-start"
+          aria-label={t("designer.addFieldTo", { section: sectionName })}
+        >
+          <Plus aria-hidden />
+          {t("designer.addField")}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
@@ -42,7 +64,15 @@ export function AddFieldDialog({ section, group, sectionName }: { section: Profi
   )
 }
 
-function AddFieldBody({ section, group, onDone }: { section: ProfileField | null; group: string | null; onDone: () => void }) {
+function AddFieldBody({
+  section,
+  group,
+  onDone,
+}: {
+  section: ProfileField | null
+  group: string | null
+  onDone: () => void
+}) {
   const { t, i18n } = useTranslation()
   const { slug, rootClass, draft, change, select } = useDesigner()
   const id = useId()
@@ -53,7 +83,8 @@ function AddFieldBody({ section, group, onDone }: { section: ProfileField | null
   const candidates = usePropertyCandidates(slug, section?.target_class ?? rootClass, inherited, true)
   const text = (map: Record<string, string> | undefined) => pickLang(map, i18n.language)?.text
   const labelOf = (c: PropertyCandidateOut) => text(c.label) ?? t("designer.unnamed")
-  const exists = (c: PropertyCandidateOut, choice: AddChoice) => Boolean(draft.find(fieldKey({ path: ProfileDraft.pathFor(section, c, choice) })))
+  const exists = (c: PropertyCandidateOut, choice: AddChoice) =>
+    Boolean(draft.find(fieldKey({ path: ProfileDraft.pathFor(section, c, choice) })))
   const choices = (c: PropertyCandidateOut): Relation[] =>
     (["section", "term"] as const).filter((r) => (r !== "section" || Boolean(c.range)) && !exists(c, r))
   const add = (c: PropertyCandidateOut, choice: AddChoice) => {
@@ -76,46 +107,78 @@ function AddFieldBody({ section, group, onDone }: { section: ProfileField | null
           <DialogTitle>{t("designer.addTitle")}</DialogTitle>
           <DialogDescription>{labelOf(relation)}</DialogDescription>
         </DialogHeader>
-        <ChoiceGroup legend={t("designer.howToFill", { label: labelOf(relation) })} value={how} onChange={setHow}
-          choices={available.map((r) => ({ value: r, label: t(r === "section" ? "designer.asSection" : "designer.asTerm"),
-            description: t(r === "section" ? "designer.asSectionHelp" : "designer.asTermHelp") }))} />
+        <ChoiceGroup
+          legend={t("designer.howToFill", { label: labelOf(relation) })}
+          value={how}
+          onChange={setHow}
+          choices={available.map((r) => ({
+            value: r,
+            label: t(r === "section" ? "designer.asSection" : "designer.asTerm"),
+            description: t(r === "section" ? "designer.asSectionHelp" : "designer.asTermHelp"),
+          }))}
+        />
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => setRelation(null)}>{t("designer.back")}</Button>
-          <Button type="button" onClick={() => add(relation, how)}>{t("designer.add")}</Button>
+          <Button type="button" variant="outline" onClick={() => setRelation(null)}>
+            {t("designer.back")}
+          </Button>
+          <Button type="button" onClick={() => add(relation, how)}>
+            {t("designer.add")}
+          </Button>
         </DialogFooter>
       </>
     )
   }
   const needle = search.trim().toLocaleLowerCase(i18n.language)
-  const visible = (candidates.data ?? []).filter((c) =>
-    !needle || `${labelOf(c)} ${text(c.definition) ?? ""}`.toLocaleLowerCase(i18n.language).includes(needle))
+  const visible = (candidates.data ?? []).filter(
+    (c) => !needle || `${labelOf(c)} ${text(c.definition) ?? ""}`.toLocaleLowerCase(i18n.language).includes(needle)
+  )
   return (
     <>
       <DialogHeader>
         <DialogTitle>{t("designer.addTitle")}</DialogTitle>
         <DialogDescription>{t("designer.addHint")}</DialogDescription>
       </DialogHeader>
-      <Input type="search" aria-label={t("designer.searchFields")} placeholder={t("designer.searchFields")} value={search}
-        maxLength={200} onChange={(e) => setSearch(e.target.value)} />
+      <Input
+        type="search"
+        aria-label={t("designer.searchFields")}
+        placeholder={t("designer.searchFields")}
+        value={search}
+        maxLength={200}
+        onChange={(e) => setSearch(e.target.value)}
+      />
       <div className="flex items-center gap-2">
-        <Checkbox id={`${id}-inherited`} checked={inherited} onCheckedChange={(checked) => setInherited(checked === true)} />
-        <Label htmlFor={`${id}-inherited`} className="font-normal">{t("designer.moreGeneral")}</Label>
+        <Checkbox
+          id={`${id}-inherited`}
+          checked={inherited}
+          onCheckedChange={(checked) => setInherited(checked === true)}
+        />
+        <Label htmlFor={`${id}-inherited`} className="font-normal">
+          {t("designer.moreGeneral")}
+        </Label>
       </div>
       {candidates.isLoading && <Spinner aria-label={t("common.loading")} />}
       {candidates.error && <ProblemAlert problem={toProblem(candidates.error)} />}
-      {candidates.data && !visible.length && <p className="text-sm text-muted-foreground">{t("designer.noCandidates")}</p>}
+      {candidates.data && !visible.length && (
+        <p className="text-sm text-muted-foreground">{t("designer.noCandidates")}</p>
+      )}
       <ul className="grid gap-1" aria-label={t("designer.addTitle")}>
         {visible.map((c) => {
           const full = c.kind === "datatype" ? exists(c, "value") : !choices(c).length
           return (
             <li key={c.uri}>
-              <button type="button" disabled={full} onClick={() => pick(c)}
-                className="grid w-full gap-0.5 rounded-md border p-2 text-left hover:bg-accent disabled:opacity-60 disabled:hover:bg-transparent">
+              <button
+                type="button"
+                disabled={full}
+                onClick={() => pick(c)}
+                className="grid w-full gap-0.5 rounded-md border p-2 text-left hover:bg-accent disabled:opacity-60 disabled:hover:bg-transparent"
+              >
                 <span className="flex flex-wrap items-center gap-2 font-medium">
                   {labelOf(c)}
                   {draft.uses(section, c.uri) && <Badge variant="secondary">{t("designer.alreadyUsed")}</Badge>}
                 </span>
-                {text(c.definition) && <span className="line-clamp-2 text-xs text-muted-foreground">{text(c.definition)}</span>}
+                {text(c.definition) && (
+                  <span className="line-clamp-2 text-xs text-muted-foreground">{text(c.definition)}</span>
+                )}
               </button>
             </li>
           )

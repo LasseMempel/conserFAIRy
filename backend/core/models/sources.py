@@ -1,4 +1,5 @@
 """Vocabulary sources (docs/domain-model.md § Vocabulary sources, ADR-0008, Q29)."""
+
 from django.conf import settings
 from django.db import models
 
@@ -32,7 +33,8 @@ class VocabularySource(models.Model):
         ordering = ["pk"]
         constraints = [
             models.CheckConstraint(
-                condition=models.Q(kind="internal", project__isnull=False) | (~models.Q(kind="internal") & models.Q(project__isnull=True)),
+                condition=models.Q(kind="internal", project__isnull=False)
+                | (~models.Q(kind="internal") & models.Q(project__isnull=True)),
                 name="source_project_iff_internal",
             ),
         ]

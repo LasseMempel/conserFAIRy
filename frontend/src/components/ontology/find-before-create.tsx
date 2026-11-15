@@ -8,7 +8,10 @@ import { toProblem } from "@/lib/api-errors"
 import { pickLang } from "@/lib/lang"
 
 type Props = {
-  slug: string; kind: ElementKind; builtOn: BuiltOn; taken: (uri: string) => boolean
+  slug: string
+  kind: ElementKind
+  builtOn: BuiltOn
+  taken: (uri: string) => boolean
   /** The chosen element is in this data model (taken now or before): open it. */
   onFound: (uri: string) => void
   /** Nothing fits: write an own class or property. */
@@ -32,19 +35,34 @@ export function FindBeforeCreate({ slug, kind, builtOn, taken, onFound, onOwn }:
   return (
     <div className="grid gap-3">
       <p className="text-sm text-muted-foreground">{t(`buildsOn.find.hint.${kind}`)}</p>
-      <Input type="search" autoFocus value={query} maxLength={200} onChange={(e) => setQuery(e.target.value)}
-        aria-label={t("buildsOn.find.search")} placeholder={t("buildsOn.find.search")} />
+      <Input
+        type="search"
+        autoFocus
+        value={query}
+        maxLength={200}
+        onChange={(e) => setQuery(e.target.value)}
+        aria-label={t("buildsOn.find.search")}
+        placeholder={t("buildsOn.find.search")}
+      />
       {hits.length > 0 && (
         <ul className="grid gap-1" aria-label={t("buildsOn.find.hits")}>
           {hits.map((element) => (
             <li key={element.uri}>
-              <button type="button" disabled={take.isPending} onClick={() => choose(element)}
-                className="grid w-full gap-0.5 rounded-md border p-2 text-left hover:bg-accent disabled:opacity-50">
+              <button
+                type="button"
+                disabled={take.isPending}
+                onClick={() => choose(element)}
+                className="grid w-full gap-0.5 rounded-md border p-2 text-left hover:bg-accent disabled:opacity-50"
+              >
                 <span className="font-medium">{text(element.label) ?? element.uri}</span>
                 <span className="text-xs text-muted-foreground">
-                  {taken(element.uri) ? t("buildsOn.taken") : t("buildsOn.find.from", { title: text(element.from.title) ?? element.from.project })}
+                  {taken(element.uri)
+                    ? t("buildsOn.taken")
+                    : t("buildsOn.find.from", { title: text(element.from.title) ?? element.from.project })}
                 </span>
-                {text(element.definition) && <span className="line-clamp-2 text-xs text-muted-foreground">{text(element.definition)}</span>}
+                {text(element.definition) && (
+                  <span className="line-clamp-2 text-xs text-muted-foreground">{text(element.definition)}</span>
+                )}
               </button>
             </li>
           ))}
@@ -52,7 +70,11 @@ export function FindBeforeCreate({ slug, kind, builtOn, taken, onFound, onOwn }:
       )}
       {query.trim() && !hits.length && <p className="text-sm text-muted-foreground">{t("buildsOn.noMatches")}</p>}
       {take.error && <ProblemAlert problem={toProblem(take.error)} />}
-      {query.trim() && <Button variant="outline" className="justify-self-start" onClick={onOwn}>{t("buildsOn.find.own")}</Button>}
+      {query.trim() && (
+        <Button variant="outline" className="justify-self-start" onClick={onOwn}>
+          {t("buildsOn.find.own")}
+        </Button>
+      )}
     </div>
   )
 }

@@ -5,6 +5,7 @@ Record keys (domain model § Resource data format): the local name of the step p
 `@` + the local name of the class when several sibling steps share the property (qualified steps); a local name that two sibling
 properties share (different namespaces) gets `~2`, `~3`, … in field order.
 """
+
 from collections import Counter
 from dataclasses import dataclass, field
 
@@ -48,7 +49,9 @@ class ProfileTree:
     def _insert(self, f: dict, sections: set) -> None:
         path, node = f["path"], self.root
         ids = tuple(map(step_id, path))
-        owned_from = max((i for i in range(1, len(path)) if ids[:i] in sections), default=0)  # steps after the enclosing section
+        owned_from = max(
+            (i for i in range(1, len(path)) if ids[:i] in sections), default=0
+        )  # steps after the enclosing section
         for i, step in enumerate(path):
             node = node.children.setdefault(ids[i], TreeNode(step))
             if f.get("repeat_at") == i:
@@ -67,7 +70,9 @@ class ProfileTree:
             if child.qualified:
                 key += "@" + local_name(step.get("class") or "value")
             base, n = key, 1
-            while key in used:  # same local name from different namespaces: number it (`name~2`); keys never contain `.` or `/`
+            while (
+                key in used
+            ):  # same local name from different namespaces: number it (`name~2`); keys never contain `.` or `/`
                 n += 1
                 key = f"{base}~{n}"
             used.add(key)

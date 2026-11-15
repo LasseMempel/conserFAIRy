@@ -1,4 +1,5 @@
 """The only place that traverses ResourceLink (ADR-0015)."""
+
 from django.db import connection
 from django.db.models import FilteredRelation, Q
 
@@ -102,22 +103,33 @@ class GraphService:
         whose `inverseOf` points here (ADR-0028 § 13: derived inside one project; the first by local id if several do)."""
         if own := resource.data.get("inverseOf"):
             return own
-        source = (Resource.objects.filter(project_id=resource.project_id, links_out__property=INVERSE_OF, links_out__target=resource)
-                  .exclude(pk=resource.pk).order_by("local_id").values_list("local_id", flat=True).first())
+        source = (
+            Resource.objects.filter(
+                project_id=resource.project_id, links_out__property=INVERSE_OF, links_out__target=resource
+            )
+            .exclude(pk=resource.pk)
+            .order_by("local_id")
+            .values_list("local_id", flat=True)
+            .first()
+        )
         return {"ref": source} if source is not None else None
 
     @staticmethod
     def inverse_partners(resource: Resource):
         """The properties of the same project that `resource` names as `inverseOf` or that name it (WP-150)."""
         links = ResourceLink.objects.filter(property=INVERSE_OF)
-        ids = (links.filter(target=resource).values("source_id").union(links.filter(source=resource).values("target_id")))
+        ids = links.filter(target=resource).values("source_id").union(links.filter(source=resource).values("target_id"))
         return Resource.objects.filter(pk__in=ids, project_id=resource.project_id).exclude(pk=resource.pk)
 
     @staticmethod
     def detach_foreign_links(project: Project, resource: Resource | None = None) -> int:
         """Links from other projects to `resource` (or to any resource of `project`) lose their target and keep `target_uri`:
         they become unresolved `{uri}` links, the data of the linking resources is unchanged (WP-072 D9)."""
-        links = ResourceLink.objects.filter(target=resource) if resource is not None else ResourceLink.objects.filter(target__project=project)
+        links = (
+            ResourceLink.objects.filter(target=resource)
+            if resource is not None
+            else ResourceLink.objects.filter(target__project=project)
+        )
         return links.exclude(source__project=project).update(target=None)
 
     def project_tree(self, project: Project, type_iri: str, label_field: str = "prefLabel") -> list[dict]:
@@ -130,4 +142,7 @@ class GraphService:
             .order_by("local_id", "parent_link__target__local_id")
             .distinct()
         )
-        return [{"local_id": lid, "labels": labels or {}, "parent": par, "status": status} for lid, labels, par, status in rows]
+        return [
+            {"local_id": lid, "labels": labels or {}, "parent": par, "status": status}
+            for lid, labels, par, status in rows
+        ]

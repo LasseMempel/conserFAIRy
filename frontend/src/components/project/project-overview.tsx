@@ -41,8 +41,10 @@ function BuildsOn({ project }: { project: ProjectDetailOut }) {
       <ul className="grid gap-1">
         {project.imports.map((release) => (
           <li key={release.project}>
-            <Link className="underline" to={`/p/${release.project}`}><LangText value={release.title} /></Link>
-            {" "}<span className="text-muted-foreground">{t("overview.versionOf", { version: release.version })}</span>
+            <Link className="underline" to={`/p/${release.project}`}>
+              <LangText value={release.title} />
+            </Link>{" "}
+            <span className="text-muted-foreground">{t("overview.versionOf", { version: release.version })}</span>
           </li>
         ))}
       </ul>
@@ -56,7 +58,9 @@ function BuildsOn({ project }: { project: ProjectDetailOut }) {
  */
 export function ProjectOverview({ project }: { project: ProjectDetailOut }) {
   const { t, i18n } = useTranslation()
-  const languages = project.languages.map((lang) => new Intl.DisplayNames([i18n.language], { type: "language" }).of(lang) ?? lang)
+  const languages = project.languages.map(
+    (lang) => new Intl.DisplayNames([i18n.language], { type: "language" }).of(lang) ?? lang
+  )
   return (
     <div className="grid gap-6">
       {project.kind === "documentation" && <PinnedProfile project={project} />}
@@ -64,19 +68,41 @@ export function ProjectOverview({ project }: { project: ProjectDetailOut }) {
       {project.import_report && <ImportSummary report={project.import_report} done />}
       <dl className="grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-4 gap-y-2 text-sm">
         <Row label={t("project.description")}>
-          {Object.keys(project.description).length ? <LangText value={project.description} /> : <span className="text-muted-foreground">{t("overview.noDescription")}</span>}
+          {Object.keys(project.description).length ? (
+            <LangText value={project.description} />
+          ) : (
+            <span className="text-muted-foreground">{t("overview.noDescription")}</span>
+          )}
         </Row>
-        <Row label={t("project.license")}>{project.license ? <ExternalLink href={project.license}>{licenseName(project.license)}</ExternalLink> : t("common.none")}</Row>
+        <Row label={t("project.license")}>
+          {project.license ? (
+            <ExternalLink href={project.license}>{licenseName(project.license)}</ExternalLink>
+          ) : (
+            t("common.none")
+          )}
+        </Row>
         <Row label={t("project.languages")}>{languages.join(", ")}</Row>
         <BuildsOn project={project} />
       </dl>
-      <TechnicalDetails rows={[
-        { label: t("project.uri"), value: project.effective_uri, copy: project.effective_uri, mono: true },
-        { label: t("project.namespace"), value: project.effective_namespace, copy: project.effective_namespace, mono: true },
-        { label: t("project.versionUri"), value: project.version_iri, copy: project.version_iri ?? undefined, mono: true },
-        { label: t("project.slug"), value: project.slug, mono: true },
-        { label: t("project.created"), value: new Date(project.created_at).toLocaleString(i18n.language) },
-      ]}>
+      <TechnicalDetails
+        rows={[
+          { label: t("project.uri"), value: project.effective_uri, copy: project.effective_uri, mono: true },
+          {
+            label: t("project.namespace"),
+            value: project.effective_namespace,
+            copy: project.effective_namespace,
+            mono: true,
+          },
+          {
+            label: t("project.versionUri"),
+            value: project.version_iri,
+            copy: project.version_iri ?? undefined,
+            mono: true,
+          },
+          { label: t("project.slug"), value: project.slug, mono: true },
+          { label: t("project.created"), value: new Date(project.created_at).toLocaleString(i18n.language) },
+        ]}
+      >
         {project.import_report && (
           <section className="grid gap-2">
             <h2 className="text-sm font-medium">{t("project.importReport")}</h2>

@@ -1,4 +1,5 @@
 """Shared import use case (WP-014, WP-015, ADR-0020): mapped file → project + resources + import report (+ base release)."""
+
 from datetime import UTC, datetime
 
 from django.db import transaction
@@ -19,8 +20,10 @@ from core.services.headers import ProjectHeaderService
 from core.services.uri_overlaps import UriOverlapService
 
 MAX_LANGUAGES = 20
-PLATFORM_KEPT = ("These web addresses belong to conserFAIRy and are defined by the project that published them. To bring in a newer "
-                 "edition, publish a new version of that project; to build on it, import the file as \"reused\".")
+PLATFORM_KEPT = (
+    "These web addresses belong to conserFAIRy and are defined by the project that published them. To bring in a newer "
+    'edition, publish a new version of that project; to build on it, import the file as "reused".'
+)
 
 
 def element_items(uris: list[str]) -> list[ErrorItem]:
@@ -52,8 +55,17 @@ class ProjectImportService:
         """Called inside the transaction after the resources are stored."""
 
     # --- use case ----------------------------------------------------------------
-    def run(self, content: bytes, filename: str, slug: str, mode: str, namespace: str | None = None,
-            visibility: str = "private", dry_run: bool = False, license: str | None = None) -> tuple[Project | None, dict]:
+    def run(
+        self,
+        content: bytes,
+        filename: str,
+        slug: str,
+        mode: str,
+        namespace: str | None = None,
+        visibility: str = "private",
+        dry_run: bool = False,
+        license: str | None = None,
+    ) -> tuple[Project | None, dict]:
         """license: used when the file states none (seeds whose licence is known from elsewhere, WP-120)."""
         result = self.map(RdfReader().read(content, filename), mode)
         result.report["mode"] = mode
@@ -61,7 +73,9 @@ class ProjectImportService:
             result.header["license"] = license
             result.report["license"]["found"] = license
         if Project.objects.filter(slug=slug).exists():
-            raise Conflict(f"Slug {slug!r} is already taken.", field="slug", code="project.slug_taken", params={"slug": slug})
+            raise Conflict(
+                f"Slug {slug!r} is already taken.", field="slug", code="project.slug_taken", params={"slug": slug}
+            )
         self.refuse_platform_uris(result, mode)
         self.prepare(result)
         data = self._project_data(result, slug, mode, self._namespace(result, mode, namespace), visibility)
@@ -85,8 +99,11 @@ class ProjectImportService:
         mode mints new ones or only references them (reused, ADR-0020; reused ontology elements: `OntologyImportService`)."""
         if mode == Project.Origin.REUSED:
             return []
-        return [result.source_uri, *([result.version_iri] if result.version_iri else []),
-                *(local_id for _, local_id, _ in result.items)]
+        return [
+            result.source_uri,
+            *([result.version_iri] if result.version_iri else []),
+            *(local_id for _, local_id, _ in result.items),
+        ]
 
     def refuse_platform_uris(self, result: MappedImport, mode: str) -> None:
         """A conserFAIRy URI is defined by one project only (ADR-0025 B1); the message names no project (no existence leak)."""
@@ -101,8 +118,10 @@ class ProjectImportService:
         Reused ontologies keep element URIs on purpose; their project URI is new (ADR-0020)."""
         reused = mode == Project.Origin.REUSED
         overlaps = UriOverlapService(self.user).overlaps(
-            uri=None if reused else result.source_uri, namespace=namespace,
-            element_uris=() if reused else [local_id for _, local_id, _ in result.items])
+            uri=None if reused else result.source_uri,
+            namespace=namespace,
+            element_uris=() if reused else [local_id for _, local_id, _ in result.items],
+        )
         return [{"code": "uri_overlap", **entry} for entry in overlaps]
 
     def _namespace(self, result: MappedImport, mode: str, given: str | None) -> str | None:
@@ -111,14 +130,21 @@ class ProjectImportService:
             return None
         namespace = given or (result.detected_namespace if mode == Project.Origin.CONTINUED else None)
         if namespace is None and mode == Project.Origin.CONTINUED:
-            raise Invalid("No namespace found.", [ErrorItem("Give the namespace for new elements (ends with '/' or '#').",
-                                                            "import.namespace_hint")], field="namespace", code="import.namespace_missing")
+            raise Invalid(
+                "No namespace found.",
+                [ErrorItem("Give the namespace for new elements (ends with '/' or '#').", "import.namespace_hint")],
+                field="namespace",
+                code="import.namespace_missing",
+            )
         if namespace is None:
             return None
         try:
             return TypeAdapter(Namespace).validate_python(namespace)
         except ValidationError as exc:
-            items = [ErrorItem(e["msg"], item.code, item.params) for e, item in zip(exc.errors(), ErrorItem.from_validation(exc))]
+            items = [
+                ErrorItem(e["msg"], item.code, item.params)
+                for e, item in zip(exc.errors(), ErrorItem.from_validation(exc))
+            ]
             raise Invalid("Invalid namespace.", items, field="namespace", code="import.namespace_invalid") from None
 
     def languages(self, result: MappedImport) -> list[str]:
@@ -129,16 +155,27 @@ class ProjectImportService:
     def provenance(result: MappedImport, title: str) -> dict:
         """The provenance entry of one imported file (ADR-0009); an edition appends one (WP-098)."""
         publisher = "; ".join(agent["name"] for agent in result.header.get("publisher", []))
-        return {"source_uri": result.source_uri, "title": title, "license": result.report["license"]["found"],
-                "attribution": publisher, "retrieved_at": datetime.now(UTC).isoformat()}
+        return {
+            "source_uri": result.source_uri,
+            "title": title,
+            "license": result.report["license"]["found"],
+            "attribution": publisher,
+            "retrieved_at": datetime.now(UTC).isoformat(),
+        }
 
     def _project_data(self, result: MappedImport, slug: str, mode: str, namespace: str | None, visibility: str) -> dict:
         fields = ProjectHeaderService.project_fields(result.header)
         provenance = self.provenance(result, next(iter(fields["title"].values()), slug))
         return {
-            "slug": slug, "kind": self.kind, "origin": mode, "namespace": namespace, "visibility": visibility,
+            "slug": slug,
+            "kind": self.kind,
+            "origin": mode,
+            "namespace": namespace,
+            "visibility": visibility,
             # reused: the project gets a new URI (derived from the namespace); otherwise the file's IRI is kept
             "uri": None if mode == Project.Origin.REUSED else result.source_uri,
-            "languages": self.languages(result), "provenance": [provenance],
-            "import_report": result.report, **fields,
+            "languages": self.languages(result),
+            "provenance": [provenance],
+            "import_report": result.report,
+            **fields,
         }

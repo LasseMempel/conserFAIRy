@@ -24,8 +24,13 @@ export type Shape = {
 }
 
 type Props = {
-  slug: string; target: Target; properties: PropertyOut[]; context: FieldContext; shape?: Shape
-  onDone: (localId: string | null) => void; onDirtyChange?: (dirty: boolean) => void
+  slug: string
+  target: Target
+  properties: PropertyOut[]
+  context: FieldContext
+  shape?: Shape
+  onDone: (localId: string | null) => void
+  onDirtyChange?: (dirty: boolean) => void
 }
 
 /** Create or save one concept, class or property with its conflict handling (`RegistryForm`, ADR-0024). */
@@ -39,24 +44,51 @@ export function EntryForm({ slug, target, properties, context, shape = {}, onDon
   const stale = staleResource(save.error)
   const shown = shape.shown ?? ((data: Record<string, unknown>) => data)
   const texts: FormTexts = {
-    title: t("resources.form.title"), refreshed: t("resources.form.refreshed"), unsavedDescription: t("resources.form.unsavedDescription"),
-    conflictTitle: t("resources.form.conflictTitle"), conflictDescription: t("resources.form.conflictDescription"),
+    title: t("resources.form.title"),
+    refreshed: t("resources.form.refreshed"),
+    unsavedDescription: t("resources.form.unsavedDescription"),
+    conflictTitle: t("resources.form.conflictTitle"),
+    conflictDescription: t("resources.form.conflictDescription"),
   }
   const onSave = async (fields: Record<string, unknown>, base: string | number | null) => {
     const next = shape.prepare ? shape.prepare(fields) : { type, data: fields }
     setAttempt(next)
     if (!("resource" in target)) return (await create.mutateAsync(next)).local_id
     const changedType = next.type !== target.resource.type ? next.type : undefined
-    return (await update.mutateAsync({ localId: target.resource.local_id ?? "", data: next.data, updatedAt: String(base ?? ""), type: changedType })).local_id
+    return (
+      await update.mutateAsync({
+        localId: target.resource.local_id ?? "",
+        data: next.data,
+        updatedAt: String(base ?? ""),
+        type: changedType,
+      })
+    ).local_id
   }
   return (
-    <RegistryForm properties={properties} context={context} texts={texts} header={shape.header} changed={shape.changed}
-      notice={save.error && !stale ? shape.notice?.(save.error, attempt) : null} onDirtyChange={onDirtyChange}
+    <RegistryForm
+      properties={properties}
+      context={context}
+      texts={texts}
+      header={shape.header}
+      changed={shape.changed}
+      notice={save.error && !stale ? shape.notice?.(save.error, attempt) : null}
+      onDirtyChange={onDirtyChange}
       stored={"resource" in target ? { data: shown(target.resource.data), version: target.resource.updated_at } : null}
-      initial={"resource" in target ? undefined : { ...newValues(formFields(properties), HIERARCHY[type], target.parent), ...target.values }}
-      saving={save.isPending} error={save.error} adapt={(problem, error) => placeHierarchyError(problem, error, HIERARCHY[type])}
-      conflict={stale && { data: shown(stale.data), version: stale.updated_at }} onSave={onSave} onReset={() => save.reset()}
-      onReload={() => { if (stale) shape.onReload?.({ data: stale.data, version: stale.updated_at }) }}
-      onDone={(saved) => onDone(saved ?? ("resource" in target ? target.resource.local_id : null))} />
+      initial={
+        "resource" in target
+          ? undefined
+          : { ...newValues(formFields(properties), HIERARCHY[type], target.parent), ...target.values }
+      }
+      saving={save.isPending}
+      error={save.error}
+      adapt={(problem, error) => placeHierarchyError(problem, error, HIERARCHY[type])}
+      conflict={stale && { data: shown(stale.data), version: stale.updated_at }}
+      onSave={onSave}
+      onReset={() => save.reset()}
+      onReload={() => {
+        if (stale) shape.onReload?.({ data: stale.data, version: stale.updated_at })
+      }}
+      onDone={(saved) => onDone(saved ?? ("resource" in target ? target.resource.local_id : null))}
+    />
   )
 }

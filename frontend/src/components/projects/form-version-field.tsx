@@ -12,7 +12,13 @@ import { formOrder, RECOMMENDED_FORM } from "@/lib/forms"
  * The form a new documentation project documents with (WP-071 B5): the instance's recommended form first, the newest published version preselected.
  * `value` is empty until a form with a version exists; the project can then still be created and choose its form later.
  */
-export function FormVersionField({ value, onChange }: { value: FormVersion | null; onChange: (value: FormVersion | null) => void }) {
+export function FormVersionField({
+  value,
+  onChange,
+}: {
+  value: FormVersion | null
+  onChange: (value: FormVersion | null) => void
+}) {
   const { t } = useTranslation()
   const profiles = useProjects("profile")
   const sorted = formOrder(profiles.data ?? [])
@@ -23,17 +29,30 @@ export function FormVersionField({ value, onChange }: { value: FormVersion | nul
   useEffect(() => {
     if (profile && newest && !value) onChange({ profile, version: newest })
   }, [profile, newest, value, onChange])
-  if (profiles.data && !profiles.data.length) return <p className="text-sm text-muted-foreground">{t("pin.noProfiles")}</p>
+  if (profiles.data && !profiles.data.length)
+    return <p className="text-sm text-muted-foreground">{t("pin.noProfiles")}</p>
   return (
     <div className="grid gap-2">
       <div className="grid gap-1">
         <Label htmlFor="create-form">{t("pin.profile")}</Label>
-        <Select value={profile} onValueChange={(next) => { setChosen(next); onChange(null) }}>
-          <SelectTrigger id="create-form"><SelectValue placeholder={t("recordForm.choose")} /></SelectTrigger>
+        <Select
+          value={profile}
+          onValueChange={(next) => {
+            setChosen(next)
+            onChange(null)
+          }}
+        >
+          <SelectTrigger id="create-form">
+            <SelectValue placeholder={t("recordForm.choose")} />
+          </SelectTrigger>
           <SelectContent>
             {sorted.map((p, index) => (
               <SelectItem key={p.slug} value={p.slug}>
-                <LangText value={p.title} />{index === 0 && RECOMMENDED_FORM && p.effective_uri === RECOMMENDED_FORM && ` ${t("create.recommended")}`}
+                <LangText value={p.title} />
+                {index === 0 &&
+                  RECOMMENDED_FORM &&
+                  p.effective_uri === RECOMMENDED_FORM &&
+                  ` ${t("create.recommended")}`}
               </SelectItem>
             ))}
           </SelectContent>
@@ -41,14 +60,25 @@ export function FormVersionField({ value, onChange }: { value: FormVersion | nul
       </div>
       <div className="grid gap-1">
         <Label htmlFor="create-form-version">{t("pin.version")}</Label>
-        <Select value={value?.version ?? ""} disabled={!releases.data?.length}
-          onValueChange={(version) => onChange({ profile, version })}>
-          <SelectTrigger id="create-form-version" className="w-40"><SelectValue placeholder={t("recordForm.choose")} /></SelectTrigger>
+        <Select
+          value={value?.version ?? ""}
+          disabled={!releases.data?.length}
+          onValueChange={(version) => onChange({ profile, version })}
+        >
+          <SelectTrigger id="create-form-version" className="w-40">
+            <SelectValue placeholder={t("recordForm.choose")} />
+          </SelectTrigger>
           <SelectContent>
-            {(releases.data ?? []).map((r) => <SelectItem key={r.version} value={r.version}>{r.version}</SelectItem>)}
+            {(releases.data ?? []).map((r) => (
+              <SelectItem key={r.version} value={r.version}>
+                {r.version}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
-        <p className="text-xs text-muted-foreground">{releases.data && !releases.data.length ? t("pin.noReleases") : t("create.formHint")}</p>
+        <p className="text-xs text-muted-foreground">
+          {releases.data && !releases.data.length ? t("pin.noReleases") : t("create.formHint")}
+        </p>
       </div>
     </div>
   )

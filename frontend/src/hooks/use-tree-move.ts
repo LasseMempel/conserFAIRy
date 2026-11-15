@@ -11,7 +11,9 @@ export function useMovedText(tree: Tree | undefined) {
   const { t } = useTranslation()
   const label = (id: string) => (tree ? labelOf(tree, id) : id)
   return (id: string, to: string | null) =>
-    to ? t("resources.move.movedUnder", { label: label(id), parent: label(to) }) : t("resources.move.movedTop", { label: label(id) })
+    to
+      ? t("resources.move.movedUnder", { label: label(id), parent: label(to) })
+      : t("resources.move.movedTop", { label: label(id) })
 }
 
 /**
@@ -25,7 +27,10 @@ export function useTreeMove(project: ProjectOut, tree: Tree | undefined) {
   const [dirty, setDirtyId] = useState<string | null>(null)
   const onMove: OnMove = (localId, from, to) => {
     setNotice(null)
-    mutation.mutateAsync({ localId, from, to, replace: false }).then(() => setNotice(movedText(localId, to)), () => {})
+    mutation.mutateAsync({ localId, from, to, replace: false }).then(
+      () => setNotice(movedText(localId, to)),
+      () => {}
+    )
   }
   const treeProps = mayEditResource(project, null)
     ? { onMove, canMove: (id: string) => id !== dirty && mayEditResource(project, id) && !mutation.isPending }

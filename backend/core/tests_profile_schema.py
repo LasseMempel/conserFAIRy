@@ -1,4 +1,5 @@
 """WP-017: JSON Schemas + UI schema from profiles, record validation (block vs warn, ADR-0021), SHACL export and round trip."""
+
 import json
 from pathlib import Path
 
@@ -22,26 +23,73 @@ XSD = "http://www.w3.org/2001/XMLSchema#"
 
 
 def field(path, kind, **extra):
-    widget = {"text": "text", "number": "number", "date": "date", "uri": "text", "text_or_uri": "text", "concept": "picker",
-              "entity": "details"}[kind]
-    return {"path": [{"property": p} if isinstance(p, str) else p for p in path], "value_kind": kind, "widget": widget, **extra}
+    widget = {
+        "text": "text",
+        "number": "number",
+        "date": "date",
+        "uri": "text",
+        "text_or_uri": "text",
+        "concept": "picker",
+        "entity": "details",
+    }[kind]
+    return {
+        "path": [{"property": p} if isinstance(p, str) else p for p in path],
+        "value_kind": kind,
+        "widget": widget,
+        **extra,
+    }
 
 
-FIELDS = ProfileService.validate([
-    field([EX + "title"], "text", label={"en": "Title"}, obligation="mandatory", order=1),
-    field([CRM + "P4_has_time-span", CRM + "P82_at_some_time_within"], "date", label={"en": "Date"}, order=2),
-    field([CRM + "P2_has_type"], "concept", label={"en": "Type"}, order=3,
-          bindings=[{"scheme": "https://example.org/voc", "roots": []}]),
-    field([CRM + "P43_has_dimension"], "number", label={"en": "Size"}, repeat_at=0, obligation="recommended", order=4),
-    field([{"property": CRM + "P70_documents", "class": EX + "Part"}], "entity", label={"en": "Part"}, nesting="inline",
-          target_class=EX + "Part", repeat_at=0, order=5),
-    field([{"property": CRM + "P70_documents", "class": EX + "Part"}, CRM + "P3_has_note"], "text", label={"en": "Note"},
-          obligation="mandatory", order=6),
-    field([{"property": CRM + "P70_documents", "class": EX + "Obj"}], "entity", label={"en": "Object"}, nesting="reference",
-          target_class=EX + "Obj", order=7),
-    field([CRM + "P91_has_unit"], "uri", label={"en": "Unit"}, options=["http://qudt.org/vocab/unit/M"], widget="select", order=8),
-    field([CRM + "P67_refers_to"], "uri", label={"en": "See also"}, order=9),
-], [])["fields"]
+FIELDS = ProfileService.validate(
+    [
+        field([EX + "title"], "text", label={"en": "Title"}, obligation="mandatory", order=1),
+        field([CRM + "P4_has_time-span", CRM + "P82_at_some_time_within"], "date", label={"en": "Date"}, order=2),
+        field(
+            [CRM + "P2_has_type"],
+            "concept",
+            label={"en": "Type"},
+            order=3,
+            bindings=[{"scheme": "https://example.org/voc", "roots": []}],
+        ),
+        field(
+            [CRM + "P43_has_dimension"], "number", label={"en": "Size"}, repeat_at=0, obligation="recommended", order=4
+        ),
+        field(
+            [{"property": CRM + "P70_documents", "class": EX + "Part"}],
+            "entity",
+            label={"en": "Part"},
+            nesting="inline",
+            target_class=EX + "Part",
+            repeat_at=0,
+            order=5,
+        ),
+        field(
+            [{"property": CRM + "P70_documents", "class": EX + "Part"}, CRM + "P3_has_note"],
+            "text",
+            label={"en": "Note"},
+            obligation="mandatory",
+            order=6,
+        ),
+        field(
+            [{"property": CRM + "P70_documents", "class": EX + "Obj"}],
+            "entity",
+            label={"en": "Object"},
+            nesting="reference",
+            target_class=EX + "Obj",
+            order=7,
+        ),
+        field(
+            [CRM + "P91_has_unit"],
+            "uri",
+            label={"en": "Unit"},
+            options=["http://qudt.org/vocab/unit/M"],
+            widget="select",
+            order=8,
+        ),
+        field([CRM + "P67_refers_to"], "uri", label={"en": "See also"}, order=9),
+    ],
+    [],
+)["fields"]
 IRIS = json.loads((Path(__file__).resolve().parents[2] / "frontend/src/test/fixtures/iri-samples.json").read_text())
 
 
@@ -65,7 +113,9 @@ class TestBuilder:
         assert props["P2_has_type"] == {"$ref": "#/$defs/concept"}
         assert props["P43_has_dimension"] == {"type": "array", "items": {"type": "number"}}
         part = props["P70_documents@Part"]
-        assert part["type"] == "array" and part["items"]["properties"] == {"P3_has_note": {"type": "string", "maxLength": 10_000}}
+        assert part["type"] == "array" and part["items"]["properties"] == {
+            "P3_has_note": {"type": "string", "maxLength": 10_000}
+        }
         assert props["P70_documents@Obj"] == {"$ref": "#/$defs/reference"} and schema["additionalProperties"] is False
         assert "required" not in schema
 
@@ -80,7 +130,10 @@ class TestBuilder:
         ui = ProfileSchemaBuilder(FIELDS).ui()
         assert ui["ui:order"][:3] == ["title", "P4_has_time-span", "P2_has_type"]
         assert ui["title"] == {"ui:title": {"en": "Title"}, "ui:widget": "text", "ui:obligation": "mandatory"}
-        assert ui["P4_has_time-span"]["ui:step"] is True and ui["P4_has_time-span"]["P82_at_some_time_within"]["ui:widget"] == "date"
+        assert (
+            ui["P4_has_time-span"]["ui:step"] is True
+            and ui["P4_has_time-span"]["P82_at_some_time_within"]["ui:widget"] == "date"
+        )
         assert ui["P70_documents@Part"]["items"]["P3_has_note"]["ui:title"] == {"en": "Note"}
         assert ui["P2_has_type"]["ui:bindings"][0]["scheme"] == "https://example.org/voc"
 
@@ -90,11 +143,18 @@ class TestBuilder:
 class TestValidator:
     def test_empty_record_warns_per_missing_top_level_field(self):
         assert codes(RecordValidator(FIELDS).check({})) == [
-            ("/title", "warning", "field.missing"), ("/P43_has_dimension", "info", "field.recommended")]
+            ("/title", "warning", "field.missing"),
+            ("/P43_has_dimension", "info", "field.recommended"),
+        ]
 
     def test_wrong_value_shapes_block(self):
         validator = RecordValidator(FIELDS)
-        for record in ({"P2_has_type": 5}, {"unknown": "x"}, {"P43_has_dimension": [{"a": 1}]}, {"P2_has_type": {"text": ""}}):
+        for record in (
+            {"P2_has_type": 5},
+            {"unknown": "x"},
+            {"P43_has_dimension": [{"a": 1}]},
+            {"P2_has_type": {"text": ""}},
+        ):
             with pytest.raises(Invalid, match="structure"):
                 validator.check(record)
 
@@ -103,32 +163,55 @@ class TestValidator:
         assert codes(RecordValidator(FIELDS).check(record)) == [("/P2_has_type", "warning", "concept.free_text")]
         record["P2_has_type"] = {"uri": "https://example.org/voc/x", "unverified": True}
         assert codes(RecordValidator(FIELDS).check(record)) == [  # no source for the scheme: cannot be verified
-            ("/P2_has_type", "info", "concept.unverified"), ("/P2_has_type", "warning", "binding.outside")]
+            ("/P2_has_type", "info", "concept.unverified"),
+            ("/P2_has_type", "warning", "binding.outside"),
+        ]
 
     def test_nested_formats_and_options(self):
-        record = {"title": "t", "P43_has_dimension": [2], "P4_has_time-span": {"P82_at_some_time_within": "um 1900"},
-                  "P70_documents@Part": [{}, {"P3_has_note": "ok"}], "P91_has_unit": "http://qudt.org/vocab/unit/KM"}
+        record = {
+            "title": "t",
+            "P43_has_dimension": [2],
+            "P4_has_time-span": {"P82_at_some_time_within": "um 1900"},
+            "P70_documents@Part": [{}, {"P3_has_note": "ok"}],
+            "P91_has_unit": "http://qudt.org/vocab/unit/KM",
+        }
         assert codes(RecordValidator(FIELDS).check(record)) == [
             ("/P4_has_time-span/P82_at_some_time_within", "warning", "value.format"),
             ("/P70_documents@Part/0/P3_has_note", "warning", "field.missing"),
-            ("/P91_has_unit", "warning", "value.option")]
+            ("/P91_has_unit", "warning", "value.option"),
+        ]
 
-
-    def test_number_values_match_literal_options_numerically(self):  # WP-069 review: `sh:in ( 1.0 2 )` on a decimal field
-        fields = ProfileService.validate([field([EX + "grade"], "number", label={"en": "Grade"}, options=[{"value": "1.0"}, {"value": "2"}])], [])
+    def test_number_values_match_literal_options_numerically(
+        self,
+    ):  # WP-069 review: `sh:in ( 1.0 2 )` on a decimal field
+        fields = ProfileService.validate(
+            [field([EX + "grade"], "number", label={"en": "Grade"}, options=[{"value": "1.0"}, {"value": "2"}])], []
+        )
         validator = RecordValidator(fields["fields"])
         assert codes(validator.check({"grade": 1})) == [] and codes(validator.check({"grade": 2})) == []
         assert codes(validator.check({"grade": 3})) == [("/grade", "warning", "value.option")]
 
     @pytest.mark.parametrize("iri", IRIS["valid"])
     def test_good_iris_pass(self, iri):  # WP-070 (Q45)
-        record = {"title": "t", "P43_has_dimension": [1], "P2_has_type": {"uri": iri, "label": {"en": "x"}},
-                  "P70_documents@Obj": {"uri": iri}, "P67_refers_to": iri}
+        record = {
+            "title": "t",
+            "P43_has_dimension": [1],
+            "P2_has_type": {"uri": iri, "label": {"en": "x"}},
+            "P70_documents@Obj": {"uri": iri},
+            "P67_refers_to": iri,
+        }
         assert "value.format" not in [c for _, _, c in codes(RecordValidator(FIELDS).check(record))]
 
     @pytest.mark.parametrize("iri", IRIS["invalid"])
-    @pytest.mark.parametrize("record", [lambda iri: {"P2_has_type": {"uri": iri}}, lambda iri: {"P2_has_type": {"uri": iri, "unverified": True}},
-                                        lambda iri: {"P70_documents@Obj": {"uri": iri}}], ids=["picked", "manual", "reference"])
+    @pytest.mark.parametrize(
+        "record",
+        [
+            lambda iri: {"P2_has_type": {"uri": iri}},
+            lambda iri: {"P2_has_type": {"uri": iri, "unverified": True}},
+            lambda iri: {"P70_documents@Obj": {"uri": iri}},
+        ],
+        ids=["picked", "manual", "reference"],
+    )
     def test_bad_concept_and_reference_iris_block(self, iri, record):
         with pytest.raises(Invalid, match="structure") as exc:
             RecordValidator(FIELDS).check(record(iri))
@@ -159,7 +242,9 @@ def test_kur_schemas_and_empty_record(kur):
     levels = {"mandatory": "warning", "recommended": "info"}  # WP-046: the seed has all four obligation levels
     assert all(i["level"] == levels[requirement[i["path"].lstrip("/")]] for i in issues)
     assert {i["level"] for i in issues} == {"warning", "info"}
-    assert len(list(Draft202012Validator(builder.conformance()).iter_errors({}))) == len(issues)  # backend and ajv agree
+    assert len(list(Draft202012Validator(builder.conformance()).iter_errors({}))) == len(
+        issues
+    )  # backend and ajv agree
 
 
 def test_round_trip_kur(kur):
@@ -176,21 +261,28 @@ def test_exported_shapes_are_valid_shacl(kur):
     from pyshacl import validate
 
     shapes = Graph().parse(data=ShaclProfileWriter(kur).write(), format="turtle")
-    conforms, _, text = validate(Graph(), shacl_graph=shapes, meta_shacl=True)  # shapes graph checked against SHACL-SHACL
+    conforms, _, text = validate(
+        Graph(), shacl_graph=shapes, meta_shacl=True
+    )  # shapes graph checked against SHACL-SHACL
     assert conforms, text
 
 
 # --- API ----------------------------------------------------------------------------------------------
 class TestApi:
-    @pytest.mark.parametrize("actor,slug,expected", [
-        ("anonymous", "pub", 200), ("anonymous", "priv", 404), ("other", "priv", 404), ("viewer", "priv", 200)])
+    @pytest.mark.parametrize(
+        "actor,slug,expected",
+        [("anonymous", "pub", 200), ("anonymous", "priv", 404), ("other", "priv", 404), ("viewer", "priv", 200)],
+    )
     def test_permissions(self, world, ontology, actor, slug, expected):
         users, _ = world
         import_profile(users["owner"], slug="pub", mode="continued", visibility="public")
         private, _ = import_profile(users["owner"], slug="priv", mode="continued")
         Membership.objects.create(project=private, user=users["viewer"], role="viewer")
         client = client_for(actor, users)
-        for url in (f"/api/projects/{slug}/profile/schema?kind=conformance", f"/api/projects/{slug}/profile/shapes.ttl"):
+        for url in (
+            f"/api/projects/{slug}/profile/schema?kind=conformance",
+            f"/api/projects/{slug}/profile/shapes.ttl",
+        ):
             assert client.get(url).status_code == expected
 
     def test_etag_and_formats(self, world, ontology):
@@ -199,7 +291,12 @@ class TestApi:
         client = client_for("anonymous", users)
         response = client.get("/api/projects/pub/profile/schema", {"kind": "ui"})
         assert response.status_code == 200 and "ui:order" in response.json()
-        assert client.get("/api/projects/pub/profile/schema", {"kind": "ui"}, HTTP_IF_NONE_MATCH=response["ETag"]).status_code == 304
+        assert (
+            client.get(
+                "/api/projects/pub/profile/schema", {"kind": "ui"}, HTTP_IF_NONE_MATCH=response["ETag"]
+            ).status_code
+            == 304
+        )
         shapes = client.get("/api/projects/pub/profile/shapes.ttl")
         assert shapes["Content-Type"].startswith("text/turtle") and b"cfy:Profile" in shapes.content
         assert client.get("/api/projects/pub/profile/schema", {"kind": "other"}).status_code == 422

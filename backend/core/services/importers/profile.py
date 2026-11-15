@@ -1,4 +1,5 @@
 """SHACL profile import in modes frozen/continued (WP-016, ADR-0019, Q33): profile project + Profile + base release."""
+
 from typing import Literal
 
 from django.contrib.auth.models import AnonymousUser
@@ -40,23 +41,42 @@ class ProfileImportService(ProjectImportService):
         iri = result.extra["ontology"]
         project = next((p for p in ontologies if same_iri(uris.project_uri(p), iri)), None)
         if project is None:
-            raise Invalid("Import the ontology first.", [ErrorItem(f"No ontology project with the IRI {iri} is available to you.",
-                                                                   "import.ontology_not_available")], code="import.ontology_first")
+            raise Invalid(
+                "Import the ontology first.",
+                [
+                    ErrorItem(
+                        f"No ontology project with the IRI {iri} is available to you.", "import.ontology_not_available"
+                    )
+                ],
+                code="import.ontology_first",
+            )
         self.ontology_release = Release.objects.filter(project=project).order_by("created_at", "pk").last()
         if self.ontology_release is None:
-            raise Invalid("The ontology has no release yet.", [ErrorItem(
-                f"Create a release of {project.slug!r} first; profiles reference releases.", "import.ontology_publish_first",
-                {"title": project.title})], code="import.ontology_unreleased")
+            raise Invalid(
+                "The ontology has no release yet.",
+                [
+                    ErrorItem(
+                        f"Create a release of {project.slug!r} first; profiles reference releases.",
+                        "import.ontology_publish_first",
+                        {"title": project.title},
+                    )
+                ],
+                code="import.ontology_unreleased",
+            )
         known = ReleaseService.resources_by_uri(self.ontology_release)  # by URI, not local id (Q80)
         outside = sorted({step["property"] for f in result.extra["fields"] for step in f["path"]} - known.keys())
         sources = VocabularySourceService(user)
         schemes = sorted({b["scheme"] for f in result.extra["fields"] for b in f.get("bindings", [])})
         result.report.update(
-            ontology_project=project.slug, ontology_version=self.ontology_release.version,
-            properties_outside_ontology=outside[:MAX_LISTED], properties_outside_ontology_total=len(outside),
+            ontology_project=project.slug,
+            ontology_version=self.ontology_release.version,
+            properties_outside_ontology=outside[:MAX_LISTED],
+            properties_outside_ontology_total=len(outside),
             bindings_without_source=[s for s in schemes if sources.by_scheme(s) is None],
         )
 
     def after_create(self, project: Project, result: MappedImport) -> None:
         extra = result.extra
-        ProfileService(self.user).create(project, self.ontology_release, extra["root_class"], extra["fields"], extra["groups"])
+        ProfileService(self.user).create(
+            project, self.ontology_release, extra["root_class"], extra["fields"], extra["groups"]
+        )

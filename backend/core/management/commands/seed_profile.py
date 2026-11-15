@@ -1,4 +1,5 @@
 """Install a profile from a SHACL file (WP-016), e.g. the KuR profile. Its ontology must be installed first (seed_ontology)."""
+
 from core.management.seed import SeedCommand
 from core.services.importers.profile import ProfileImportService
 

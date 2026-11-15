@@ -1,4 +1,5 @@
 """Shared input field types (ADR-0018). Extended by later packages (URIs, references)."""
+
 import re
 import unicodedata
 from typing import Annotated
@@ -20,8 +21,10 @@ def clean_text(value: str) -> str:
     if any(ch in _FORBIDDEN_CONTROL for ch in value):
         raise CodedValueError("text.control_characters", "control characters are not allowed")
     if any(unicodedata.category(ch) == "Cf" and ch not in _ALLOWED_FORMAT for ch in value):
-        raise CodedValueError("text.invisible_characters",
-                              "invisible characters (such as text direction marks or zero-width spaces) are not allowed")
+        raise CodedValueError(
+            "text.invisible_characters",
+            "invisible characters (such as text direction marks or zero-width spaces) are not allowed",
+        )
     return value
 
 
@@ -63,8 +66,10 @@ def _check_http_uri(value: str) -> str:
 # schemas (JSON Schema `pattern`, so the form's ajv and the backend's jsonschema agree) and the `uri` field check.
 # Python and JS must read it the same: whitespace is listed explicitly (`\s` differs, e.g. U+FEFF, U+0085), and the end is `(?![\s\S])`
 # because Python's `$` also matches before a trailing newline.
-IRI_PATTERN = (r'^[A-Za-z][A-Za-z0-9+.\-]*:'
-               r'[^\u0000-\u0020\u007f-\u00a0<>"{}|\\^`\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+(?![\s\S])')
+IRI_PATTERN = (
+    r"^[A-Za-z][A-Za-z0-9+.\-]*:"
+    r'[^\u0000-\u0020\u007f-\u00a0<>"{}|\\^`\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+(?![\s\S])'
+)
 _IRI = re.compile(IRI_PATTERN)
 
 

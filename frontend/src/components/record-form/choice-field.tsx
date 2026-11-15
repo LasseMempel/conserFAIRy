@@ -30,19 +30,43 @@ type Props = {
 export function ChoiceField({ id, value, options, onChange, disabled, describedBy, kind = "string" }: Props) {
   const { t, i18n } = useTranslation()
   const labelOf = (option: ChoiceOption) =>
-    pickLang(option.label, i18n.language)?.text ?? (/^[a-z][a-z0-9+.-]*:/i.test(option.value) ? shortUri(option.value) : option.value)
-  const choices: { value: string; label: string }[] = kind === "boolean"
-    ? [{ value: "true", label: t("recordForm.yes") }, { value: "false", label: t("recordForm.no") }]
-    : options.map((option) => ({ value: kind === "number" ? String(Number(option.value)) : option.value, label: labelOf(option) }))
+    pickLang(option.label, i18n.language)?.text ??
+    (/^[a-z][a-z0-9+.-]*:/i.test(option.value) ? shortUri(option.value) : option.value)
+  const choices: { value: string; label: string }[] =
+    kind === "boolean"
+      ? [
+          { value: "true", label: t("recordForm.yes") },
+          { value: "false", label: t("recordForm.no") },
+        ]
+      : options.map((option) => ({
+          value: kind === "number" ? String(Number(option.value)) : option.value,
+          label: labelOf(option),
+        }))
   const current = value === undefined || value === null ? undefined : String(value)
   const known = current === undefined || choices.some((c) => c.value === current)
-  const all = known ? choices : [...choices, { value: current, label: shortUri(current) }]  // legacy value outside the list stays visible
+  const all = known ? choices : [...choices, { value: current, label: shortUri(current) }] // legacy value outside the list stays visible
   const change = (next: string | undefined) =>
-    onChange(next === undefined || next === NOT_STATED ? undefined
-      : kind === "boolean" ? next === "true" : kind === "number" ? Number(next) : next)
+    onChange(
+      next === undefined || next === NOT_STATED
+        ? undefined
+        : kind === "boolean"
+          ? next === "true"
+          : kind === "number"
+            ? Number(next)
+            : next
+    )
 
   if (all.length <= RADIO_LIMIT) {
-    return <ChoiceRadios id={id} value={current} choices={all} onChange={change} disabled={disabled} describedBy={describedBy} />
+    return (
+      <ChoiceRadios
+        id={id}
+        value={current}
+        choices={all}
+        onChange={change}
+        disabled={disabled}
+        describedBy={describedBy}
+      />
+    )
   }
   return (
     <div className="flex items-center gap-2">
@@ -51,29 +75,57 @@ export function ChoiceField({ id, value, options, onChange, disabled, describedB
           <SelectValue placeholder={t("recordForm.choose")} />
         </SelectTrigger>
         <SelectContent>
-          {all.map((choice) => <SelectItem key={choice.value} value={choice.value}>{choice.label}</SelectItem>)}
+          {all.map((choice) => (
+            <SelectItem key={choice.value} value={choice.value}>
+              {choice.label}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
-      {current !== undefined && !disabled &&
-        <Button type="button" variant="ghost" size="sm" onClick={() => change(undefined)}>{t("recordForm.clear")}</Button>}
+      {current !== undefined && !disabled && (
+        <Button type="button" variant="ghost" size="sm" onClick={() => change(undefined)}>
+          {t("recordForm.clear")}
+        </Button>
+      )}
     </div>
   )
 }
 
-function ChoiceRadios({ id, value, choices, onChange, disabled, describedBy }: {
-  id: string; value: string | undefined; choices: { value: string; label: string }[]; onChange: (next: string) => void
-  disabled: boolean; describedBy?: string
+function ChoiceRadios({
+  id,
+  value,
+  choices,
+  onChange,
+  disabled,
+  describedBy,
+}: {
+  id: string
+  value: string | undefined
+  choices: { value: string; label: string }[]
+  onChange: (next: string) => void
+  disabled: boolean
+  describedBy?: string
 }) {
   const { t } = useTranslation()
   const prefix = useId()
   const items = [...choices, { value: NOT_STATED, label: t("recordForm.notStated") }]
   return (
-    <RadioGroup id={id} aria-labelledby={`${id}-label`} aria-describedby={describedBy} value={value ?? NOT_STATED} onValueChange={onChange} disabled={disabled}
-      className="flex flex-wrap gap-x-4 gap-y-2">
+    <RadioGroup
+      id={id}
+      aria-labelledby={`${id}-label`}
+      aria-describedby={describedBy}
+      value={value ?? NOT_STATED}
+      onValueChange={onChange}
+      disabled={disabled}
+      className="flex flex-wrap gap-x-4 gap-y-2"
+    >
       {items.map((choice, index) => (
         <div key={choice.value} className="flex items-center gap-2">
           <RadioGroupItem id={`${prefix}-${index}`} value={choice.value} />
-          <Label htmlFor={`${prefix}-${index}`} className={choice.value === NOT_STATED ? "font-normal text-muted-foreground" : "font-normal"}>
+          <Label
+            htmlFor={`${prefix}-${index}`}
+            className={choice.value === NOT_STATED ? "font-normal text-muted-foreground" : "font-normal"}
+          >
             {choice.label}
           </Label>
         </div>

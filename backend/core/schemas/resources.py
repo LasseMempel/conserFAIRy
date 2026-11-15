@@ -1,4 +1,5 @@
 """Request/response schemas for resources and the registry."""
+
 from datetime import datetime
 
 from ninja import Schema
@@ -16,16 +17,24 @@ class ResourceCreate(Schema):
 
 class ResourceUpdate(Schema):
     local_id: LocalId | None = Field(None, description="Must equal the current local_id; changing it returns 409")
-    type: str | None = Field(None, max_length=500, examples=["owl:ObjectProperty"],
-                             description="Only between owl:DatatypeProperty and owl:ObjectProperty, while the property is in no "
-                                         "release; other changes answer 409 (`resource.type_fixed`, `resource.type_released`)")
+    type: str | None = Field(
+        None,
+        max_length=500,
+        examples=["owl:ObjectProperty"],
+        description="Only between owl:DatatypeProperty and owl:ObjectProperty, while the property is in no "
+        "release; other changes answer 409 (`resource.type_fixed`, `resource.type_released`)",
+    )
     data: dict
-    updated_at: datetime = Field(description="The `updated_at` the client read; a newer resource answers 409 with `current`")
+    updated_at: datetime = Field(
+        description="The `updated_at` the client read; a newer resource answers 409 with `current`"
+    )
 
 
 class DeprecateIn(Schema):
     replaced_by: Ref | None = Field(None, description='{"ref": local_id} in this project, or {"uri": …} anywhere else')
-    updated_at: datetime = Field(description="The `updated_at` the client read; a newer resource answers 409 with `current`")
+    updated_at: datetime = Field(
+        description="The `updated_at` the client read; a newer resource answers 409 with `current`"
+    )
 
 
 class ResourceOut(Schema):
@@ -37,8 +46,11 @@ class ResourceOut(Schema):
     replaced_by: Ref | None = None
     created_at: datetime
     updated_at: datetime
-    inverse: Ref | None = Field(None, description="Properties, single entry only: the reverse side, stored here or on the other "
-                                                  "property (`inverseOf`, ADR-0029 § 6)")
+    inverse: Ref | None = Field(
+        None,
+        description="Properties, single entry only: the reverse side, stored here or on the other "
+        "property (`inverseOf`, ADR-0029 § 6)",
+    )
 
 
 class TreeNode(Schema):

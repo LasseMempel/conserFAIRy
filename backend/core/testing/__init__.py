@@ -1,4 +1,5 @@
 """Shared test helpers: actors with ORCID iDs, a private and a public project with every role, HTTP helpers."""
+
 import json
 
 from django.contrib.auth import get_user_model
@@ -12,15 +13,18 @@ ORCID = {name: f"0000-0000-0000-{i:04d}" for i, name in enumerate(ACTORS + ["tar
 
 
 def make_user(name: str, superuser: bool = False):
-    return get_user_model().objects.create_user(username=name, orcid=ORCID[name], is_superuser=superuser, is_staff=superuser)
+    return get_user_model().objects.create_user(
+        username=name, orcid=ORCID[name], is_superuser=superuser, is_staff=superuser
+    )
 
 
 def build_world():
     users = {name: make_user(name, superuser=(name == "superuser")) for name in ACTORS[1:] + ["target", "newbie"]}
     projects = {}
     for visibility in ("private", "public"):
-        project = Project.objects.create(slug=f"{visibility}-vocab", kind="vocabulary", title={"en": visibility},
-                                         visibility=visibility)
+        project = Project.objects.create(
+            slug=f"{visibility}-vocab", kind="vocabulary", title={"en": visibility}, visibility=visibility
+        )
         for name, role in MEMBER_ROLES.items():
             Membership.objects.create(project=project, user=users[name], role=role)
         Membership.objects.create(project=project, user=users["target"], role="contributor")

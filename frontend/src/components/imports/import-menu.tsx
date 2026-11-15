@@ -4,7 +4,11 @@ import { Link } from "react-router-dom"
 import { ChevronDownIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { ImportDialog } from "@/components/imports/import-dialog"
 import type { ImportKind } from "@/hooks/use-import"
@@ -19,17 +23,32 @@ export function ImportMenu() {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline">{t("imports.menu")}<ChevronDownIcon /></Button>
+          <Button variant="outline">
+            {t("imports.menu")}
+            <ChevronDownIcon />
+          </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           {KINDS.map((k) => (
-            <DropdownMenuItem key={k} onSelect={() => setKind(k)}>{t(`imports.trigger.${k}`)}</DropdownMenuItem>
+            <DropdownMenuItem key={k} onSelect={() => setKind(k)}>
+              {t(`imports.trigger.${k}`)}
+            </DropdownMenuItem>
           ))}
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild><Link to="/setup">{t("setup.trigger")}</Link></DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link to="/setup">{t("setup.trigger")}</Link>
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      {kind && <ImportDialog kind={kind} open onOpenChange={(open) => { if (!open) setKind(null) }} />}
+      {kind && (
+        <ImportDialog
+          kind={kind}
+          open
+          onOpenChange={(open) => {
+            if (!open) setKind(null)
+          }}
+        />
+      )}
     </>
   )
 }

@@ -49,15 +49,36 @@ export function RecordList({ project }: { project: ProjectDetailOut }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">
           <Label htmlFor="record-filter">{t("records.filter.label")}</Label>
-          <Select value={filter} onValueChange={(next) => { setFilter(next as Filter); setOffset(0) }}>
-            <SelectTrigger id="record-filter" className="w-48"><SelectValue /></SelectTrigger>
-            <SelectContent>{FILTERS.map((f) => <SelectItem key={f} value={f}>{t(`records.filter.${f}`)}</SelectItem>)}</SelectContent>
+          <Select
+            value={filter}
+            onValueChange={(next) => {
+              setFilter(next as Filter)
+              setOffset(0)
+            }}
+          >
+            <SelectTrigger id="record-filter" className="w-48">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {FILTERS.map((f) => (
+                <SelectItem key={f} value={f}>
+                  {t(`records.filter.${f}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
           </Select>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {hasRecords && <DownloadMenu label={t("exports.downloadAll")} downloads={linkedDataDownloads((format) => projectExportUrl(project.slug, format), t)} />}
+          {hasRecords && (
+            <DownloadMenu
+              label={t("exports.downloadAll")}
+              downloads={linkedDataDownloads((format) => projectExportUrl(project.slug, format), t)}
+            />
+          )}
           {canEdit(project) && project.pinned_profile && (
-            <Button asChild><Link to={`/p/${project.slug}/records/new`}>{t("records.new")}</Link></Button>
+            <Button asChild>
+              <Link to={`/p/${project.slug}/records/new`}>{t("records.new")}</Link>
+            </Button>
           )}
         </div>
       </div>
@@ -69,7 +90,9 @@ export function RecordList({ project }: { project: ProjectDetailOut }) {
       )}
       {records.isLoading && <Spinner aria-label={t("common.loading")} />}
       {records.error && <ProblemAlert problem={toProblem(records.error)} />}
-      {records.data && !records.data.items.length && <p className="text-sm text-muted-foreground">{t("records.empty")}</p>}
+      {records.data && !records.data.items.length && (
+        <p className="text-sm text-muted-foreground">{t("records.empty")}</p>
+      )}
       {records.data && records.data.items.length > 0 && (
         <>
           <Table>
@@ -85,9 +108,13 @@ export function RecordList({ project }: { project: ProjectDetailOut }) {
               {records.data.items.map((record) => (
                 <TableRow key={record.id}>
                   <TableCell>
-                    <Link to={`/p/${project.slug}/records/${record.id}`} className="underline underline-offset-2">{recordTitle(record, t)}</Link>
+                    <Link to={`/p/${project.slug}/records/${record.id}`} className="underline underline-offset-2">
+                      {recordTitle(record, t)}
+                    </Link>
                   </TableCell>
-                  <TableCell><IssueBadges issues={record.issues} /></TableCell>
+                  <TableCell>
+                    <IssueBadges issues={record.issues} />
+                  </TableCell>
                   <TableCell>{new Date(record.updated_at).toLocaleString(i18n.language)}</TableCell>
                   <TableCell>{record.created_by ?? t("common.none")}</TableCell>
                 </TableRow>
@@ -96,9 +123,23 @@ export function RecordList({ project }: { project: ProjectDetailOut }) {
           </Table>
           {total > PAGE_SIZE && (
             <div className="flex items-center gap-2 text-sm">
-              <Button variant="outline" size="sm" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}>{t("records.previous")}</Button>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={offset === 0}
+                onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
+              >
+                {t("records.previous")}
+              </Button>
               <span>{t("records.page", { from: offset + 1, to: Math.min(offset + PAGE_SIZE, total), total })}</span>
-              <Button variant="outline" size="sm" disabled={offset + PAGE_SIZE >= total} onClick={() => setOffset(offset + PAGE_SIZE)}>{t("records.next")}</Button>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={offset + PAGE_SIZE >= total}
+                onClick={() => setOffset(offset + PAGE_SIZE)}
+              >
+                {t("records.next")}
+              </Button>
             </div>
           )}
           <CompletenessCheck slug={project.slug} schemas={schemas.data} labels={labels} />

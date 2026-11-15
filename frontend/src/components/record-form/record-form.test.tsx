@@ -15,13 +15,30 @@ const structure = fixture.structure as unknown as Schema
 const conformance = fixture.conformance as unknown as Schema
 const ui = fixture.ui as unknown as RootUi
 
-function Harness({ initial = {}, readOnly = false, issues = [] }: { initial?: Json; readOnly?: boolean; issues?: StoredIssue[] }) {
+function Harness({
+  initial = {},
+  readOnly = false,
+  issues = [],
+}: {
+  initial?: Json
+  readOnly?: boolean
+  issues?: StoredIssue[]
+}) {
   const [data, setData] = useState<Json>(initial)
   const findings = useRecordFindings(structure, conformance, data)
   return (
     <>
-      <RecordForm slug="doc" structure={structure} ui={ui} data={data} onChange={setData} errors={findings.errors} missing={findings.missing}
-        issues={issues} readOnly={readOnly} />
+      <RecordForm
+        slug="doc"
+        structure={structure}
+        ui={ui}
+        data={data}
+        onChange={setData}
+        errors={findings.errors}
+        missing={findings.missing}
+        issues={issues}
+        readOnly={readOnly}
+      />
       <output data-testid="data">{JSON.stringify(findings.data)}</output>
     </>
   )
@@ -58,10 +75,10 @@ describe("RecordForm constructs", () => {
     fireEvent.change(screen.getByLabelText("Note"), { target: { value: "long\ntext" } })
     fireEvent.change(screen.getByLabelText("Count"), { target: { value: "3" } })
     const flag = screen.getByRole("radiogroup", { name: "Flag" })
-    expect(within(flag).getByRole("radio", { name: "Not stated" })).toBeChecked()  // WP-069 D2: nothing stored by default
+    expect(within(flag).getByRole("radio", { name: "Not stated" })).toBeChecked() // WP-069 D2: nothing stored by default
     expect(saved()).not.toHaveProperty("flag")
     fireEvent.click(within(flag).getByRole("radio", { name: "No" }))
-    expect(saved()).toMatchObject({ note: "long\ntext", count: 3, flag: false })  // "No" is a value
+    expect(saved()).toMatchObject({ note: "long\ntext", count: 3, flag: false }) // "No" is a value
     fireEvent.click(within(flag).getByRole("radio", { name: "Not stated" }))
     expect(saved()).not.toHaveProperty("flag")
   })
@@ -90,7 +107,11 @@ describe("RecordForm constructs", () => {
     show()
     showLevel("Optional")
     const unit = screen.getByRole("radiogroup", { name: "Unit" })
-    expect(within(unit).getAllByRole("radio").map((r) => r.closest("div")?.textContent)).toEqual(["metre", "CentiM", "Not stated"])
+    expect(
+      within(unit)
+        .getAllByRole("radio")
+        .map((r) => r.closest("div")?.textContent)
+    ).toEqual(["metre", "CentiM", "Not stated"])
     fireEvent.click(within(unit).getByRole("radio", { name: "metre" }))
     expect(saved()).toMatchObject({ unit: "http://qudt.org/vocab/unit/M" })
   })
@@ -105,7 +126,11 @@ describe("RecordForm constructs", () => {
   it("more than five options: a select", async () => {
     show()
     showLevel("Optional")
-    fireEvent.pointerDown(screen.getByRole("combobox", { name: "Stage" }), { button: 0, ctrlKey: false, pointerType: "mouse" })
+    fireEvent.pointerDown(screen.getByRole("combobox", { name: "Stage" }), {
+      button: 0,
+      ctrlKey: false,
+      pointerType: "mouse",
+    })
     fireEvent.click(await screen.findByRole("option", { name: "six" }))
     expect(saved()).toMatchObject({ stage: "six" })
   })
@@ -146,7 +171,9 @@ describe("RecordForm constructs", () => {
     fireEvent.click(await within(reference).findByRole("button", { name: "X878732" }))
     expect(saved()).toMatchObject({ "P70_documents@Obj": { identifier: "X878732" } })
     await waitFor(() => expect(recordIdentifiers).toHaveBeenCalled())
-    expect(vi.mocked(recordIdentifiers).mock.calls[0][0]).toMatchObject({ query: { class: "https://example.org/onto/Obj", q: "X87" } })
+    expect(vi.mocked(recordIdentifiers).mock.calls[0][0]).toMatchObject({
+      query: { class: "https://example.org/onto/Obj", q: "X87" },
+    })
     fireEvent.click(within(reference).getByRole("button", { name: "Web address" }))
     fireEvent.change(within(reference).getByLabelText("Object"), { target: { value: "ftp://x" } })
     expect(within(reference).getByText("Enter a web address starting with http:// or https://.")).toBeInTheDocument()
@@ -176,7 +203,11 @@ describe("RecordForm behaviour", () => {
   it("groups become a section navigation", () => {
     show()
     const nav = screen.getByRole("navigation", { name: "Sections of the form" })
-    expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual(["Basics", "Parts"])
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((a) => a.textContent)
+    ).toEqual(["Basics", "Parts"])
   })
 
   it("filled fields and fields with structure errors are always shown", () => {
@@ -194,7 +225,10 @@ describe("RecordForm behaviour", () => {
   })
 
   it("shows stored issues other than missing values", () => {
-    show({ initial: { site: "x" }, issues: [{ path: "/site", level: "warning", code: "value.format", message: "issues.value_format" }] })
+    show({
+      initial: { site: "x" },
+      issues: [{ path: "/site", level: "warning", code: "value.format", message: "issues.value_format" }],
+    })
     expect(within(field("/site")).getByRole("note")).toHaveTextContent("Value does not have the expected format.")
   })
 

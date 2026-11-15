@@ -1,4 +1,5 @@
 """WP-020: the e2e session command creates a working login and refuses to run outside development/CI."""
+
 import pytest
 from django.core.management import CommandError, call_command
 from django.conf import settings
@@ -7,6 +8,7 @@ from django.test import Client, override_settings
 
 def run(orcid: str = "0000-0002-1825-0097") -> str:
     from io import StringIO
+
     out = StringIO()
     call_command("e2e_session", orcid=orcid, stdout=out)
     return out.getvalue().strip()
@@ -28,6 +30,7 @@ def test_reuses_the_user():
     run()
     run()
     from django.contrib.auth import get_user_model
+
     assert get_user_model().objects.filter(orcid="0000-0002-1825-0097").count() == 1
 
 

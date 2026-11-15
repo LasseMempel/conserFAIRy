@@ -9,7 +9,10 @@ import type { TermClasses } from "@/hooks/use-term-classes"
 import { toProblem } from "@/lib/api-errors"
 
 type Props = {
-  slug: string; target: Target; context: FieldContext; onDone: (localId: string | null) => void
+  slug: string
+  target: Target
+  context: FieldContext
+  onDone: (localId: string | null) => void
   onDirtyChange?: (dirty: boolean) => void
   /** The term classes of an ontology: classes and properties then get their plain-language inputs (WP-124). */
   terms?: TermClasses
@@ -28,7 +31,8 @@ export function ResourceForm({ slug, target, context, onDone, onDirtyChange, ter
   if (registry.isLoading) return <Spinner aria-label={t("common.loading")} />
   if (!registry.data) return <ProblemAlert problem={toProblem(registry.error)} />
   const shared = { slug, target, properties: registry.data, context, onDone, onDirtyChange }
-  if (terms && (type === OBJECT_PROPERTY || type === DATATYPE_PROPERTY)) return <PropertyForm {...shared} terms={terms} onReplace={onReplace} />
+  if (terms && (type === OBJECT_PROPERTY || type === DATATYPE_PROPERTY))
+    return <PropertyForm {...shared} terms={terms} onReplace={onReplace} />
   if (terms && type === CLASS) return <ClassForm {...shared} terms={terms} />
   return <EntryForm {...shared} />
 }

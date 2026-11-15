@@ -12,16 +12,28 @@ vi.mock("@/hooks/use-session", () => ({ useSession: vi.fn() }))
 
 const KUR = "https://www.w3id.org/conservation/terms/ontology/"
 const EMPTY: ProfileOut = {
-  revision: 2, widgets: { text: ["text"] }, ontology: { project: "kur", version: "0.1" }, root_class: KUR + "Objekt", fields: [], groups: [],
+  revision: 2,
+  widgets: { text: ["text"] },
+  ontology: { project: "kur", version: "0.1" },
+  root_class: KUR + "Objekt",
+  fields: [],
+  groups: [],
 }
 const MISSING = { detail: "This form has not been started yet.", code: "profile.missing" }
-const formProject = (role: "editor" | "viewer") => projectFixture({ slug: "new-form", kind: "profile", origin: "new", status: "draft", role })
+const formProject = (role: "editor" | "viewer") =>
+  projectFixture({ slug: "new-form", kind: "profile", origin: "new", status: "draft", role })
 
 beforeEach(() => {
   vi.mocked(listSources).mockResolvedValue({ data: [] } as never)
-  vi.mocked(listProjects).mockResolvedValue({ data: [projectFixture({ slug: "kur", kind: "ontology", title: { en: "KuR data model" } })] } as never)
-  vi.mocked(listReleases).mockResolvedValue({ data: [{ version: "0.1", created_at: "2026-11-10T10:00:00Z", created_by: null }] } as never)
-  vi.mocked(releaseClasses).mockResolvedValue({ data: [{ uri: KUR + "Objekt", label: { en: "Object" }, definition: {} }] } as never)
+  vi.mocked(listProjects).mockResolvedValue({
+    data: [projectFixture({ slug: "kur", kind: "ontology", title: { en: "KuR data model" } })],
+  } as never)
+  vi.mocked(listReleases).mockResolvedValue({
+    data: [{ version: "0.1", created_at: "2026-11-10T10:00:00Z", created_by: null }],
+  } as never)
+  vi.mocked(releaseClasses).mockResolvedValue({
+    data: [{ uri: KUR + "Objekt", label: { en: "Object" }, definition: {} }],
+  } as never)
   vi.mocked(useSession).mockReturnValue(sessionFixture(true) as never)
 })
 
@@ -37,7 +49,9 @@ describe("a form without a form yet (WP-112)", () => {
     fireEvent.click(start)
     await waitFor(() => expect(startProfile).toHaveBeenCalled())
     expect(vi.mocked(startProfile).mock.calls[0][0]).toMatchObject({
-      path: { slug: "new-form" }, body: { ontology: "kur", version: "0.1", root_class: KUR + "Objekt" } })
+      path: { slug: "new-form" },
+      body: { ontology: "kur", version: "0.1", root_class: KUR + "Objekt" },
+    })
     expect(await screen.findByRole("button", { name: /^Add field/ })).toBeInTheDocument()
     expect(screen.queryByRole("alert")).toBeNull()
   })

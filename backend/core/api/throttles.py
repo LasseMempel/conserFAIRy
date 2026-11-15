@@ -1,6 +1,7 @@
 """Request throttles (WP-080, audit S-2, S-3), counted in the shared Django cache (database cache, D4). A throttled request
 answers 429 in the service-error shape (`throttle.too_many`, core/api/__init__.py). Clients are identified by ninja's `get_ident`:
 with `NINJA_NUM_PROXIES` it takes the address our outermost proxy saw, never an entry a client forged into `X-Forwarded-For` (D5)."""
+
 from django.http import HttpRequest
 from django.utils.crypto import salted_hmac
 from ninja.throttling import SimpleRateThrottle
@@ -25,7 +26,10 @@ class AnonymousThrottle(SimpleRateThrottle):
     def get_cache_key(self, request: HttpRequest) -> str | None:
         if request.user.is_authenticated:
             return None
-        return self.cache_format % {"scope": self.scope, "ident": salted_hmac(self.scope, str(self.get_ident(request))).hexdigest()}
+        return self.cache_format % {
+            "scope": self.scope,
+            "ident": salted_hmac(self.scope, str(self.get_ident(request))).hexdigest(),
+        }
 
 
 # One instance per group: the endpoints of a group share the bucket.

@@ -12,12 +12,40 @@ describe("PropertyTable", () => {
     vi.mocked(listResources).mockImplementation(async (options) => {
       const object = options.query?.type === "owl:ObjectProperty"
       const item = object
-        ? { local_id: "dok", type: "owl:ObjectProperty", data: { label: { en: "documents" }, domain: [{ ref: "K1" }], range: [{ uri: "http://www.cidoc-crm.org/cidoc-crm/E22" }] } }
-        : { local_id: "ziel", type: "owl:DatatypeProperty", data: { label: { en: "objective" }, domain: [{ ref: "K1" }], range: [{ uri: "http://www.w3.org/2000/01/rdf-schema#Literal" }] } }
-      return { data: { count: 1, items: [{ ...item, uri: null, status: "active", replaced_by: null, created_at: "", updated_at: "" }] } } as never
+        ? {
+            local_id: "dok",
+            type: "owl:ObjectProperty",
+            data: {
+              label: { en: "documents" },
+              domain: [{ ref: "K1" }],
+              range: [{ uri: "http://www.cidoc-crm.org/cidoc-crm/E22" }],
+            },
+          }
+        : {
+            local_id: "ziel",
+            type: "owl:DatatypeProperty",
+            data: {
+              label: { en: "objective" },
+              domain: [{ ref: "K1" }],
+              range: [{ uri: "http://www.w3.org/2000/01/rdf-schema#Literal" }],
+            },
+          }
+      return {
+        data: {
+          count: 1,
+          items: [{ ...item, uri: null, status: "active", replaced_by: null, created_at: "", updated_at: "" }],
+        },
+      } as never
     })
-    vi.mocked(resourceTree).mockImplementation(async (options) =>
-      ({ data: options.query?.type === "owl:Class" ? [{ local_id: "K1", label: "Erhaltungskonzept", parent: null, status: "active" }] : [] }) as never)
+    vi.mocked(resourceTree).mockImplementation(
+      async (options) =>
+        ({
+          data:
+            options.query?.type === "owl:Class"
+              ? [{ local_id: "K1", label: "Erhaltungskonzept", parent: null, status: "active" }]
+              : [],
+        }) as never
+    )
     renderWithProviders(<PropertyTable project={projectFixture()} />)
     expect(await screen.findByText("documents")).toBeInTheDocument()
     expect(screen.queryByText("Object property")).toBeNull()
@@ -29,16 +57,28 @@ describe("PropertyTable", () => {
 
   describe("every property, never cut off (WP-116)", () => {
     const property = (type: string, i: number) => ({
-      local_id: `${type}-${i}`, uri: null, type, status: "active", replaced_by: null, created_at: "", updated_at: "",
+      local_id: `${type}-${i}`,
+      uri: null,
+      type,
+      status: "active",
+      replaced_by: null,
+      created_at: "",
+      updated_at: "",
       data: { label: { en: `${type === "owl:ObjectProperty" ? "relation" : "value"} ${i}` } },
     })
-    const serve = (objects: number, datatypes: number) => vi.mocked(listResources).mockImplementation(async (options) => {
-      const type = options.query?.type ?? ""
-      const total = type === "owl:ObjectProperty" ? objects : datatypes
-      const offset = options.query?.offset ?? 0
-      const end = Math.min(total, offset + (options.query?.limit ?? 100))
-      return { data: { count: total, items: Array.from({ length: Math.max(0, end - offset) }, (_, k) => property(type, offset + k)) } } as never
-    })
+    const serve = (objects: number, datatypes: number) =>
+      vi.mocked(listResources).mockImplementation(async (options) => {
+        const type = options.query?.type ?? ""
+        const total = type === "owl:ObjectProperty" ? objects : datatypes
+        const offset = options.query?.offset ?? 0
+        const end = Math.min(total, offset + (options.query?.limit ?? 100))
+        return {
+          data: {
+            count: total,
+            items: Array.from({ length: Math.max(0, end - offset) }, (_, k) => property(type, offset + k)),
+          },
+        } as never
+      })
 
     it("loads the next page when there are 501 object properties and shows the total", async () => {
       vi.mocked(listResources).mockReset()
@@ -48,7 +88,10 @@ describe("PropertyTable", () => {
       expect(await screen.findByText("relation 500")).toBeInTheDocument()
       expect(screen.getByText("relation 0")).toBeInTheDocument()
       expect(screen.getByRole("status")).toHaveTextContent("503 properties")
-      const offsets = vi.mocked(listResources).mock.calls.filter(([o]) => o.query?.type === "owl:ObjectProperty").map(([o]) => o.query?.offset)
+      const offsets = vi
+        .mocked(listResources)
+        .mock.calls.filter(([o]) => o.query?.type === "owl:ObjectProperty")
+        .map(([o]) => o.query?.offset)
       expect(offsets).toEqual([0, 500])
     })
 

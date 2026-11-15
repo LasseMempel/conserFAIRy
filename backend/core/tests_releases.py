@@ -1,4 +1,5 @@
 """WP-013: releases — determinism, immutability, published vs. unpublished deletes, frozen guard, permissions."""
+
 import time
 
 import pytest
@@ -91,12 +92,15 @@ class TestFrozen:
         project.refresh_from_db()
         return ResourceService(project)
 
-    @pytest.mark.parametrize("write", [
-        lambda s: s.create("skos:Concept", None, {"prefLabel": {"de": "x"}}),
-        lambda s: s.update("AAAAAA", {"prefLabel": {"de": "x"}}),
-        lambda s: s.deprecate("AAAAAA"),
-        lambda s: s.delete("AAAAAA"),
-    ])
+    @pytest.mark.parametrize(
+        "write",
+        [
+            lambda s: s.create("skos:Concept", None, {"prefLabel": {"de": "x"}}),
+            lambda s: s.update("AAAAAA", {"prefLabel": {"de": "x"}}),
+            lambda s: s.deprecate("AAAAAA"),
+            lambda s: s.delete("AAAAAA"),
+        ],
+    )
     def test_resource_writes_are_refused(self, frozen, write):
         with pytest.raises(Conflict, match="read-only"):
             write(frozen)
@@ -108,8 +112,12 @@ class TestFrozen:
 
     def test_api_write_returns_409_even_for_the_owner(self, frozen, world):
         users, _ = world
-        response = call(client_for("owner", users), "post", "/api/projects/private-vocab/resources",
-                        {"type": "skos:Concept", "data": {"prefLabel": {"de": "x"}}})
+        response = call(
+            client_for("owner", users),
+            "post",
+            "/api/projects/private-vocab/resources",
+            {"type": "skos:Concept", "data": {"prefLabel": {"de": "x"}}},
+        )
         assert response.status_code == 409
 
 

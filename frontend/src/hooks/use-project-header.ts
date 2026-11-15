@@ -26,17 +26,20 @@ export function useProjectHeader(project: HeaderProject) {
  * Title, description and license are project columns: the project header and lists are refetched. */
 export function useUpdateProjectHeader(project: HeaderProject) {
   const queryClient = useQueryClient()
-  const refetch = () => Promise.all([
-    queryClient.invalidateQueries({ queryKey: queryOptions(project).queryKey }),
-    invalidateProjects(queryClient),
-  ])
+  const refetch = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryOptions(project).queryKey }),
+      invalidateProjects(queryClient),
+    ])
   return useMutation({
     mutationFn: async ({ data, revision }: { data: Record<string, unknown>; revision: number }): Promise<HeaderOut> => {
       const options = { path: { slug: project.slug }, body: { data, revision } as never, throwOnError: true as const }
       return (project.kind === "ontology" ? await updateOntologyHeader(options) : await updateScheme(options)).data
     },
     onSuccess: refetch,
-    onError: (error) => { if (staleHeader(error)) return refetch() },
+    onError: (error) => {
+      if (staleHeader(error)) return refetch()
+    },
   })
 }
 
@@ -44,5 +47,7 @@ export function useUpdateProjectHeader(project: HeaderProject) {
 export function staleHeader(error: unknown): HeaderOut | null {
   if (!error || typeof error !== "object" || !("current" in error)) return null
   const current = (error as { current?: unknown }).current
-  return current && typeof current === "object" && "revision" in current && "data" in current ? current as HeaderOut : null
+  return current && typeof current === "object" && "revision" in current && "data" in current
+    ? (current as HeaderOut)
+    : null
 }

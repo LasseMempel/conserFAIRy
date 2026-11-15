@@ -1,6 +1,7 @@
 """Route sweep (WP-084, audit 2026-11 § 02 "Permissions on every router"): every operation of the live OpenAPI schema with a
 `{slug}` hides private projects from strangers, refuses anonymous and viewer writes and lets anyone read public projects. A new
 operation is covered without editing this file; an operation that differs on purpose goes into an allow-list with its reason."""
+
 import re
 from urllib.parse import urlencode
 
@@ -12,8 +13,12 @@ from core.testing import ORCID, client_for
 
 SAFE = {"get", "head", "options"}
 # Placeholders for the other path parameters: the permission check runs before the item is looked up.
-PARAMS = {"record_id": "00000000-0000-4000-8000-000000000000", "version": "1.0", "project": "missing-project",
-          "orcid": ORCID["target"]}
+PARAMS = {
+    "record_id": "00000000-0000-4000-8000-000000000000",
+    "version": "1.0",
+    "project": "missing-project",
+    "orcid": ORCID["target"],
+}
 # Strings are absolute URIs unless their name asks for something else.
 STRINGS = {"slug": "sweep-project", "project": "missing-project", "orcid": ORCID["target"], "version": "1.0"}
 # These check the project kind before the role (the answer reveals nothing the caller cannot read): the sweep runs them on a
@@ -57,8 +62,11 @@ class Sample:
 
     def request(self, client, method: str, path: str, operation: dict, slug: str):
         target = re.sub(r"\{(\w+)\}", lambda m: slug if m.group(1) == "slug" else PARAMS[m.group(1)], path)
-        query = {p["name"]: self.value(p["schema"], p["name"]) for p in operation.get("parameters", [])
-                 if p["in"] == "query" and p.get("required")}
+        query = {
+            p["name"]: self.value(p["schema"], p["name"])
+            for p in operation.get("parameters", [])
+            if p["in"] == "query" and p.get("required")
+        }
         target += f"?{urlencode(query)}" if query else ""
         content = operation.get("requestBody", {}).get("content", {})
         if "multipart/form-data" in content:
@@ -74,8 +82,13 @@ SAMPLE = Sample(SCHEMA)
 
 
 def operations(slug_only: bool = True, safe: bool | None = None) -> list[tuple[str, str]]:
-    return sorted((method, path) for path, methods in SCHEMA["paths"].items() if slug_only == ("{slug}" in path)
-                  for method in methods if safe is None or safe == (method in SAFE))
+    return sorted(
+        (method, path)
+        for path, methods in SCHEMA["paths"].items()
+        if slug_only == ("{slug}" in path)
+        for method in methods
+        if safe is None or safe == (method in SAFE)
+    )
 
 
 def ids(op) -> str:
@@ -108,7 +121,9 @@ def test_viewer_and_stranger_cannot_write(world, op, visibility):
     if ids(op) in KIND_FIRST:
         project.kind = KIND_FIRST[ids(op)]
         project.save(update_fields=["kind"])
-    refused = {} if ids(op) in READ_ACCESS_WRITES else {"viewer": 403} | ({"other": 403} if visibility == "public" else {})
+    refused = (
+        {} if ids(op) in READ_ACCESS_WRITES else {"viewer": 403} | ({"other": 403} if visibility == "public" else {})
+    )
     actors = refused | ({"anonymous": 401} if visibility == "public" else {})
     for actor, wanted in actors.items():
         code, body = status(actor, users, op, project.slug)

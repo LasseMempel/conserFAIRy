@@ -5,6 +5,7 @@ ontology and carry a new version (given in the upload when the file has none). T
 title, description, license and further metadata come from the file, a provenance entry is appended and `import_report` replaced.
 Authorization (owner) is done by the caller.
 """
+
 from django.db import transaction
 from rdflib import OWL, Graph, URIRef
 
@@ -28,30 +29,48 @@ class EditionImportService:
     def __init__(self, user=None):
         self.user = user
 
-    def run(self, project: Project, content: bytes, filename: str, version: str | None = None, dry_run: bool = False) -> dict:
+    def run(
+        self, project: Project, content: bytes, filename: str, version: str | None = None, dry_run: bool = False
+    ) -> dict:
         if project.kind not in IMPORTERS:
             raise Invalid("Only vocabularies and ontologies receive newer editions.", code="edition.wrong_kind")
         if project.origin != FROZEN:
-            raise Conflict("Only projects imported as read-only receive newer editions; publish a new version instead.",
-                           code="edition.not_frozen")
+            raise Conflict(
+                "Only projects imported as read-only receive newer editions; publish a new version instead.",
+                code="edition.not_frozen",
+            )
         importer = IMPORTERS[project.kind](self.user)
         graph = RdfReader().read(content, filename)
         result = importer.map(graph, FROZEN)
         result.report["mode"] = FROZEN
         if not same_iri(result.source_uri, UriBuilder().project_uri(project)):
-            raise Invalid("This file describes something else.",
-                          [ErrorItem(f"The file is about {result.source_uri}; this project is {UriBuilder().project_uri(project)}.",
-                                     "edition.other_subject_hint")], field="file", code="edition.other_subject")
+            raise Invalid(
+                "This file describes something else.",
+                [
+                    ErrorItem(
+                        f"The file is about {result.source_uri}; this project is {UriBuilder().project_uri(project)}.",
+                        "edition.other_subject_hint",
+                    )
+                ],
+                field="file",
+                code="edition.other_subject",
+            )
         version = self._version(graph, result, version)
         importer.refuse_platform_uris(result, FROZEN)
         importer.prepare(result)
         report = {}
         try:
             with transaction.atomic():
-                locked = Project.objects.select_for_update().get(pk=project.pk)  # one edition or write at a time (ADR-0024)
+                locked = Project.objects.select_for_update().get(
+                    pk=project.pk
+                )  # one edition or write at a time (ADR-0024)
                 if Release.objects.filter(project=locked, version=version).exists():
-                    raise Conflict(f"Version {version!r} already exists.", field="version", code="edition.version_exists",
-                                   params={"version": version})
+                    raise Conflict(
+                        f"Version {version!r} already exists.",
+                        field="version",
+                        code="edition.version_exists",
+                        params={"version": version},
+                    )
                 diff = EditionWriter(locked, self.user).apply(result.items, result.deprecations)
                 self._update_project(locked, importer, result)
                 importer.after_create(locked, result)  # ontologies: `imports` follow the edition's owl:imports
@@ -69,8 +88,12 @@ class EditionImportService:
         stated = graph.value(URIRef(result.source_uri), OWL.versionInfo)
         version = (given or "").strip() or (result.version if stated is not None else "")
         if not version:
-            raise Invalid("This file has no version.", [ErrorItem("Give the version of this edition.", "edition.version_hint")],
-                          field="version", code="edition.version_missing")
+            raise Invalid(
+                "This file has no version.",
+                [ErrorItem("Give the version of this edition.", "edition.version_hint")],
+                field="version",
+                code="edition.version_missing",
+            )
         return version
 
     @staticmethod
@@ -79,6 +102,9 @@ class EditionImportService:
         for name, value in fields.items():
             setattr(project, name, value)
         project.languages = importer.languages(result)
-        project.provenance = [*project.provenance, importer.provenance(result, next(iter(fields["title"].values()), project.slug))]
+        project.provenance = [
+            *project.provenance,
+            importer.provenance(result, next(iter(fields["title"].values()), project.slug)),
+        ]
         project.import_report = result.report
         project.save(update_fields=[*fields, "languages", "provenance", "import_report", "updated_at"])

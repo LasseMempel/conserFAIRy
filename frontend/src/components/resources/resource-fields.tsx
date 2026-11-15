@@ -21,7 +21,13 @@ function groupFields(data: Record<string, unknown>, properties: PropertyOut[]): 
   return [...groups.values()]
 }
 
-type FieldsProps = { data: Record<string, unknown>; properties: PropertyOut[]; refs: RefHandler; technicalOnly?: string[]; technicalRows?: TechnicalRow[] }
+type FieldsProps = {
+  data: Record<string, unknown>
+  properties: PropertyOut[]
+  refs: RefHandler
+  technicalOnly?: string[]
+  technicalRows?: TechnicalRow[]
+}
 
 /**
  * All stored values of a resource, with the plain labels of the edit form; property names and IRIs in "Technical details" (D1).
@@ -30,20 +36,33 @@ type FieldsProps = { data: Record<string, unknown>; properties: PropertyOut[]; r
  */
 export function ResourceFields({ data, properties, refs, technicalOnly = [], technicalRows = [] }: FieldsProps) {
   const label = usePropertyLabel()
-  const groups = groupFields(Object.fromEntries(Object.entries(data).filter(([key]) => !technicalOnly.includes(key))), properties)
-  const notes = technicalOnly.filter((key) => typeof data[key] === "string").map((key) => ({ label: label(key), value: data[key] as string }))
-  const technical = [...technicalRows, ...notes, ...groups.flatMap((group) => group.entries).filter((entry) => entry.property)
-    .map(({ key, property }) => ({ label: label(key), value: `${key} · ${property!.iri}`, mono: true }))]
+  const groups = groupFields(
+    Object.fromEntries(Object.entries(data).filter(([key]) => !technicalOnly.includes(key))),
+    properties
+  )
+  const notes = technicalOnly
+    .filter((key) => typeof data[key] === "string")
+    .map((key) => ({ label: label(key), value: data[key] as string }))
+  const technical = [
+    ...technicalRows,
+    ...notes,
+    ...groups
+      .flatMap((group) => group.entries)
+      .filter((entry) => entry.property)
+      .map(({ key, property }) => ({ label: label(key), value: `${key} · ${property!.iri}`, mono: true })),
+  ]
   return (
     <div className="grid gap-4">
       {groups.map((group) => (
         <section key={group.name} className="grid gap-1">
-          {group.name && <h3 className="text-xs font-medium uppercase text-muted-foreground">{group.name}</h3>}
+          {group.name && <h3 className="text-xs font-medium text-muted-foreground uppercase">{group.name}</h3>}
           <dl className="grid grid-cols-[minmax(7rem,auto)_1fr] gap-x-3 gap-y-1 text-sm">
             {group.entries.map(({ key, value, property }) => (
               <div key={key} className="contents">
                 <dt className="font-medium">{property ? label(key) : key}</dt>
-                <dd className="min-w-0"><PropertyValue value={value} refs={refs} /></dd>
+                <dd className="min-w-0">
+                  <PropertyValue value={value} refs={refs} />
+                </dd>
               </div>
             ))}
           </dl>

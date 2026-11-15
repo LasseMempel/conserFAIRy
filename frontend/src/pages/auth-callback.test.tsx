@@ -19,7 +19,7 @@ describe("AuthCallbackPage", () => {
         <Route path="/auth/callback" element={<AuthCallbackPage />} />
         <Route path="/auth/error" element={<Where />} />
       </Routes>,
-      { route: "/auth/callback?error=cancelled&error_process=login" },
+      { route: "/auth/callback?error=cancelled&error_process=login" }
     )
     await waitFor(() => expect(screen.getByText("/auth/error?error=cancelled")).toBeInTheDocument())
     expect(getSession).not.toHaveBeenCalled()

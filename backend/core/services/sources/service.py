@@ -1,4 +1,5 @@
 """Vocabulary source use cases (WP-018): internal sources of vocabulary projects, lookup with permissions, adapters."""
+
 from django.db.models import Exists, OuterRef
 
 from core.models import Project, Release, VocabularySource
@@ -8,7 +9,9 @@ from core.services.identifiers import UriBuilder
 from core.services.sources.base import VocabularyAdapter
 from core.services.sources.internal import InternalAdapter
 
-ADAPTERS: dict[str, type[VocabularyAdapter]] = {VocabularySource.Kind.INTERNAL: InternalAdapter}  # jskos/sparql: WP-060/061
+ADAPTERS: dict[str, type[VocabularyAdapter]] = {
+    VocabularySource.Kind.INTERNAL: InternalAdapter
+}  # jskos/sparql: WP-060/061
 
 
 class VocabularySourceService:
@@ -20,7 +23,9 @@ class VocabularySourceService:
         """Called for every new project (explicit, no signal; Q29); only vocabulary projects get a source."""
         if project.kind != Project.Kind.VOCABULARY:
             return None
-        source, _ = VocabularySource.objects.get_or_create(project=project, defaults={"kind": VocabularySource.Kind.INTERNAL})
+        source, _ = VocabularySource.objects.get_or_create(
+            project=project, defaults={"kind": VocabularySource.Kind.INTERNAL}
+        )
         return source
 
     def list(self):
@@ -47,7 +52,9 @@ class VocabularySourceService:
         """Usable sources whose scheme URI is `scheme`: published ones first, then internal ones, then oldest. URIs are not unique
         across projects (WP-072): several copies of one vocabulary can match."""
         uris = UriBuilder()
-        candidates = sorted(self.list(), key=lambda s: (not self.published(s), s.kind != VocabularySource.Kind.INTERNAL, s.pk))
+        candidates = sorted(
+            self.list(), key=lambda s: (not self.published(s), s.kind != VocabularySource.Kind.INTERNAL, s.pk)
+        )
         return [s for s in candidates if (uris.project_uri(s.project) if s.project else s.scheme_uri) == scheme]
 
     def by_scheme(self, scheme: str) -> VocabularySource | None:
@@ -74,10 +81,24 @@ class VocabularySourceService:
         """Title, scheme and license; read from the project for internal sources, never copied."""
         if source.project is not None:
             project = source.project
-            return {"id": source.pk, "kind": source.kind, "title": project.title, "scheme_uri": UriBuilder().project_uri(project),
-                    "project": project.slug, "license": project.license or None, "published": cls.published(source),
-                    "capabilities": sorted(ADAPTERS[source.kind].capabilities)}
+            return {
+                "id": source.pk,
+                "kind": source.kind,
+                "title": project.title,
+                "scheme_uri": UriBuilder().project_uri(project),
+                "project": project.slug,
+                "license": project.license or None,
+                "published": cls.published(source),
+                "capabilities": sorted(ADAPTERS[source.kind].capabilities),
+            }
         adapter = ADAPTERS.get(source.kind)
-        return {"id": source.pk, "kind": source.kind, "title": source.title, "scheme_uri": source.scheme_uri, "project": None,
-                "license": source.license_info.get("license"), "published": True,
-                "capabilities": sorted(adapter.capabilities) if adapter else []}
+        return {
+            "id": source.pk,
+            "kind": source.kind,
+            "title": source.title,
+            "scheme_uri": source.scheme_uri,
+            "project": None,
+            "license": source.license_info.get("license"),
+            "published": True,
+            "capabilities": sorted(adapter.capabilities) if adapter else [],
+        }

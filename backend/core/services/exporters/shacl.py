@@ -2,6 +2,7 @@
 
 Inverse of `ShaclProfileMapper`: importing the written file yields the same `fields` and `groups` (round trip).
 """
+
 from dataclasses import dataclass
 from urllib.parse import quote
 
@@ -38,13 +39,17 @@ class ProfileSource:
 
     @classmethod
     def of(cls, profile: Profile) -> "ProfileSource":
-        return cls(profile.project, profile.root_class, profile.fields, profile.groups, profile.ontology_release.project, None)
+        return cls(
+            profile.project, profile.root_class, profile.fields, profile.groups, profile.ontology_release.project, None
+        )
 
     @classmethod
     def of_release(cls, release: Release) -> "ProfileSource":
         content = release.snapshot["profile"]
         ontology = Project.objects.get(slug=content["ontology"]["project"])
-        return cls(release.project, content["root_class"], content["fields"], content["groups"], ontology, release.version)
+        return cls(
+            release.project, content["root_class"], content["fields"], content["groups"], ontology, release.version
+        )
 
 
 class ShaclProfileWriter:
@@ -57,7 +62,15 @@ class ShaclProfileWriter:
         self.ontology = URIRef(uris.project_uri(self.profile.ontology_project))
         self.graph = Graph()
         self.shape_names: set[str] = set()
-        for prefix, ns in (("sh", SH), ("cfy", CFY), ("dash", DASH), ("dcterms", DCTERMS), ("owl", OWL), ("rdfs", RDFS), ("xsd", XSD)):
+        for prefix, ns in (
+            ("sh", SH),
+            ("cfy", CFY),
+            ("dash", DASH),
+            ("dcterms", DCTERMS),
+            ("owl", OWL),
+            ("rdfs", RDFS),
+            ("xsd", XSD),
+        ):
             self.graph.bind(prefix, ns)
         self.graph.bind("shape", Namespace(self.namespace))
 
@@ -183,7 +196,11 @@ class ShaclProfileWriter:
                 _literals(g, members[-1], RDFS.label, option["label"])
             else:
                 datatype = f.get("datatype")
-                members.append(Literal(option["value"], datatype=URIRef(datatype) if datatype and datatype != str(XSD.string) else None))
+                members.append(
+                    Literal(
+                        option["value"], datatype=URIRef(datatype) if datatype and datatype != str(XSD.string) else None
+                    )
+                )
         head = BNode()
         Collection(g, head, members)
         g.add((value, SH["in"], head))

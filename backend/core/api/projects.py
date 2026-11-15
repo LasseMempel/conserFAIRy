@@ -1,4 +1,5 @@
 """Project and membership endpoints (WP-010). Logic lives in core.services.projects."""
+
 from django.http import HttpRequest
 from ninja import Router, Status
 from ninja.security import SessionAuth
@@ -26,14 +27,30 @@ session = SessionAuth()
 router = Router(tags=["projects"])
 
 
-COMPUTED = {"role", "member", "effective_namespace", "effective_uri", "pinned_profile", "warnings", "version_iri", "imports"}
+COMPUTED = {
+    "role",
+    "member",
+    "effective_namespace",
+    "effective_uri",
+    "pinned_profile",
+    "warnings",
+    "version_iri",
+    "imports",
+}
 
 
-def project_out(project: Project, role: str | None, schema: type[ProjectOut] = ProjectOut, member: bool = False) -> dict:
+def project_out(
+    project: Project, role: str | None, schema: type[ProjectOut] = ProjectOut, member: bool = False
+) -> dict:
     data = {field: getattr(project, field) for field in schema.model_fields if field not in COMPUTED}
     uris = UriBuilder()
-    return {**data, "role": role, "member": member, "effective_namespace": uris.project_namespace(project),
-            "effective_uri": uris.project_uri(project)}
+    return {
+        **data,
+        "role": role,
+        "member": member,
+        "effective_namespace": uris.project_namespace(project),
+        "effective_uri": uris.project_uri(project),
+    }
 
 
 def _member_out(service: MembershipService, slug: str, orcid: str) -> dict:
@@ -61,10 +78,16 @@ def get_project(request: HttpRequest, slug: str):
     profile = pinned and {"project": pinned.project.slug, "version": pinned.version, "title": pinned.project.title}
     uris, releases = UriBuilder(), ReleaseService(request.user)
     latest = releases.latest(project)
-    imports = [{"project": r.project.slug, "version": r.version, "title": r.project.title, "version_iri": uris.version_uri(r)}
-               for r in releases.imported(project)]
-    return {**project_out(project, perms.role, ProjectDetailOut, member=perms.member), "pinned_profile": profile,
-            "version_iri": latest and uris.version_uri(latest), "imports": imports}
+    imports = [
+        {"project": r.project.slug, "version": r.version, "title": r.project.title, "version_iri": uris.version_uri(r)}
+        for r in releases.imported(project)
+    ]
+    return {
+        **project_out(project, perms.role, ProjectDetailOut, member=perms.member),
+        "pinned_profile": profile,
+        "version_iri": latest and uris.version_uri(latest),
+        "imports": imports,
+    }
 
 
 @router.patch("/{slug}", response=ProjectWriteOut, auth=session)

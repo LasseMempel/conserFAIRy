@@ -34,11 +34,17 @@ describe("App routes", () => {
     expect(screen.getByRole("button", { name: "New project" })).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Import from file" }))
     expect(screen.getByRole("menuitem", { name: "Form…" })).toBeInTheDocument()
-    expect(screen.getByRole("menuitem", { name: "Set up from files (step by step)…" })).toHaveAttribute("href", "/setup")
+    expect(screen.getByRole("menuitem", { name: "Set up from files (step by step)…" })).toHaveAttribute(
+      "href",
+      "/setup"
+    )
   })
 
   it("opens documentation projects on their records", async () => {
-    vi.mocked(getProject).mockResolvedValue({ data: projectFixture({ kind: "documentation", origin: "new" }), response: { status: 200 } } as never)
+    vi.mocked(getProject).mockResolvedValue({
+      data: projectFixture({ kind: "documentation", origin: "new" }),
+      response: { status: 200 },
+    } as never)
     renderWithProviders(<App />, { route: "/p/kur" })
     expect(await screen.findByText("Choose the form first: records are filled in with it.")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Overview" })).toHaveAttribute("href", "/p/kur/overview")
@@ -50,7 +56,11 @@ describe("App routes", () => {
   })
 
   it("shows not found for a project the API answers 404 for", async () => {
-    vi.mocked(getProject).mockResolvedValue({ data: undefined, error: { detail: "Not Found" }, response: { status: 404 } } as never)
+    vi.mocked(getProject).mockResolvedValue({
+      data: undefined,
+      error: { detail: "Not Found" },
+      response: { status: 404 },
+    } as never)
     renderWithProviders(<App />, { route: "/p/secret" })
     expect(await screen.findByRole("heading", { name: "Not found" })).toBeInTheDocument()
   })
@@ -63,6 +73,9 @@ describe("App routes", () => {
     renderWithProviders(<App />, { route: "/p/kur/releases" })
     expect(await screen.findByText("0.1-entwurf")).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Download" }))
-    expect(screen.getByRole("menuitem", { name: "as JSON" })).toHaveAttribute("href", "/api/projects/kur/releases/0.1-entwurf")
+    expect(screen.getByRole("menuitem", { name: "as JSON" })).toHaveAttribute(
+      "href",
+      "/api/projects/kur/releases/0.1-entwurf"
+    )
   })
 })

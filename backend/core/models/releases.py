@@ -1,4 +1,5 @@
 """Releases: immutable snapshots of a project (docs/domain-model.md § Resources and links, ADR-0004)."""
+
 from django.conf import settings
 from django.db import models
 

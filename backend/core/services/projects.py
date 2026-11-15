@@ -1,4 +1,5 @@
 """Project and membership use cases (WP-010). Authorization via ProjectPermissions only."""
+
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 
@@ -40,7 +41,7 @@ class ProjectService:
 
     @staticmethod
     def _clear_empty_uris(data: dict) -> dict:
-        """"" in namespace/uri means "not stored" (the derived conserFAIRy value applies)."""
+        """ "" in namespace/uri means "not stored" (the derived conserFAIRy value applies)."""
         return {**data, **{f: None for f in URI_FIELDS if f in data and not data[f]}}
 
     @staticmethod
@@ -48,15 +49,22 @@ class ProjectService:
         """Q24: namespace and uri change only until the first release; the namespace also not once minted URIs exist."""
         changed = [f for f in URI_FIELDS if f in changes and changes[f] != getattr(project, f)]
         if changed and project.status == Project.Status.RELEASED:
-            raise Conflict("The namespace and project URI cannot change after the first release.", code="project.uri_fixed")
+            raise Conflict(
+                "The namespace and project URI cannot change after the first release.", code="project.uri_fixed"
+            )
         minted = Resource.objects.filter(project=project, local_id__isnull=False).exclude(KEPT_URI)
         if "namespace" in changed and minted.exists():
-            raise Conflict("The namespace cannot change once the project has resources with minted URIs.", field="namespace",
-                           code="project.namespace_fixed")
+            raise Conflict(
+                "The namespace cannot change once the project has resources with minted URIs.",
+                field="namespace",
+                code="project.namespace_fixed",
+            )
 
     @staticmethod
     def _slug_taken(slug: str) -> Conflict:
-        return Conflict(f"Slug {slug!r} is already taken.", field="slug", code="project.slug_taken", params={"slug": slug})
+        return Conflict(
+            f"Slug {slug!r} is already taken.", field="slug", code="project.slug_taken", params={"slug": slug}
+        )
 
     @transaction.atomic
     def create(self, data: dict) -> Project:
@@ -64,7 +72,9 @@ class ProjectService:
         data = self._clear_empty_uris(data)
         builds_on = data.pop("builds_on", None) or []
         if builds_on and data.get("kind") != Project.Kind.ONTOLOGY:
-            raise Invalid("Only ontologies can build on other ontologies.", field="builds_on", code="project.builds_on_kind")
+            raise Invalid(
+                "Only ontologies can build on other ontologies.", field="builds_on", code="project.builds_on_kind"
+            )
         if builds_on:
             data["origin"] = Project.Origin.REUSED
         try:
@@ -91,7 +101,9 @@ class ProjectService:
         new_slug = changes.get("slug")
         if new_slug and new_slug != project.slug:
             if project.status == Project.Status.RELEASED:
-                raise Conflict("The slug cannot change after the first release.", field="slug", code="project.slug_fixed")
+                raise Conflict(
+                    "The slug cannot change after the first release.", field="slug", code="project.slug_fixed"
+                )
             if Project.objects.filter(slug=new_slug).exists():
                 raise self._slug_taken(new_slug)
         for field, value in changes.items():
@@ -108,7 +120,9 @@ class ProjectService:
         project, perms = self.get(slug)
         self.require(perms.can_delete())
         if project.status == Project.Status.RELEASED:
-            raise Conflict("A released project cannot be deleted; deprecate its resources instead.", code="project.released")
+            raise Conflict(
+                "A released project cannot be deleted; deprecate its resources instead.", code="project.released"
+            )
         GraphService.detach_foreign_links(project)  # links from other projects never block a delete (WP-072 D9)
         project.delete()
 

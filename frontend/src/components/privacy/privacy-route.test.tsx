@@ -21,8 +21,15 @@ describe("/privacy (WP-108)", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Privacy notice" })).toBeInTheDocument()
     const footer = screen.getByRole("contentinfo")
     expect(within(footer).getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy")
-    fireEvent.pointerDown(screen.getByRole("button", { name: /Sign in/ }), { button: 0, ctrlKey: false, pointerType: "mouse" })
+    fireEvent.pointerDown(screen.getByRole("button", { name: /Sign in/ }), {
+      button: 0,
+      ctrlKey: false,
+      pointerType: "mouse",
+    })
     expect(await screen.findByRole("menuitem", { name: "Sign in with ORCID" })).toBeInTheDocument()
-    expect(screen.getByRole("menuitem", { name: "Sign-in with ORCID — privacy notice" })).toHaveAttribute("href", "/privacy")
+    expect(screen.getByRole("menuitem", { name: "Sign-in with ORCID — privacy notice" })).toHaveAttribute(
+      "href",
+      "/privacy"
+    )
   })
 })

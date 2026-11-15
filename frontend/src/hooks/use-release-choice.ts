@@ -17,10 +17,17 @@ export function useReleaseChoice(initial: ReleaseRef | null = null, exclude: str
   const [chosenVersion, setChosenVersion] = useState(initial?.version ?? "")
   const version = chosenVersion || releases.data?.at(-1)?.version || ""
   return {
-    loading: ontologies.isLoading, released, project, version, releases: releases.data ?? [],
+    loading: ontologies.isLoading,
+    released,
+    project,
+    version,
+    releases: releases.data ?? [],
     /** The chosen release, or null while nothing can be chosen. */
     value: project && version ? { project, version } : null,
-    chooseProject: (next: string) => { setModel(next); setChosenVersion("") },
+    chooseProject: (next: string) => {
+      setModel(next)
+      setChosenVersion("")
+    },
     chooseVersion: setChosenVersion,
   }
 }

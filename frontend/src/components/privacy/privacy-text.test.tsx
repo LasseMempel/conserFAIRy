@@ -44,15 +44,23 @@ describe("PrivacyPage (WP-108)", () => {
   })
 
   it("renders links as plain anchors and unsafe addresses as text; markup stays text", () => {
-    const sections = [{ heading: "Links", blocks: [
-      { type: "links" as const, links: [
-        { label: "Site", href: "https://example.org/" },
-        { label: "Mail", href: "mailto:dpo@example.org" },
-        { label: "Evil", href: "javascript:alert(1)" },
-        { label: "Data", href: "data:text/html,<b>x</b>" },
-      ] },
-      { type: "paragraph" as const, text: "<img src=x onerror=alert(1)>" },
-    ] }]
+    const sections = [
+      {
+        heading: "Links",
+        blocks: [
+          {
+            type: "links" as const,
+            links: [
+              { label: "Site", href: "https://example.org/" },
+              { label: "Mail", href: "mailto:dpo@example.org" },
+              { label: "Evil", href: "javascript:alert(1)" },
+              { label: "Data", href: "data:text/html,<b>x</b>" },
+            ],
+          },
+          { type: "paragraph" as const, text: "<img src=x onerror=alert(1)>" },
+        ],
+      },
+    ]
     const { container } = renderWithProviders(<PrivacyPage current={withText({ sections })} />)
     const links = within(container.querySelector("article")!).getAllByRole("link")
     expect(links.map((a) => [a.textContent, a.getAttribute("href"), a.getAttribute("rel")])).toEqual([

@@ -1,4 +1,5 @@
 """Vocabulary RDF import in modes frozen/continued (WP-014, ADR-0020): project + concepts + import report + base release."""
+
 from typing import Literal
 
 from rdflib import Graph

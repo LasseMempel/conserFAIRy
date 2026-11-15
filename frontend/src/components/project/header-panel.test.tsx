@@ -1,7 +1,13 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
-  getOntologyHeader, getProject, getScheme, registryProperties, resourceTree, updateOntologyHeader, updateScheme,
+  getOntologyHeader,
+  getProject,
+  getScheme,
+  registryProperties,
+  resourceTree,
+  updateOntologyHeader,
+  updateScheme,
 } from "@/api/app/sdk.gen"
 import type { ProjectDetailOut } from "@/api/app/types.gen"
 import { HeaderPanel } from "@/components/project/header-panel"
@@ -13,18 +19,46 @@ import { renderWithProviders } from "@/test/render"
 vi.mock("@/api/app/sdk.gen")
 
 const prop = (name: string, patch: Record<string, unknown> = {}) => ({
-  name, iri: `http://purl.org/dc/terms/${name}`, group: "dcterms", kind: "literal", lang: false, multi: false, visible: true,
-  derived: false, csv_header: name, ...patch,
+  name,
+  iri: `http://purl.org/dc/terms/${name}`,
+  group: "dcterms",
+  kind: "literal",
+  lang: false,
+  multi: false,
+  visible: true,
+  derived: false,
+  csv_header: name,
+  ...patch,
 })
-const HEADER_PROPS = [prop("title", { lang: true }), prop("license", { kind: "uri" }), prop("creator", { kind: "agent", multi: true })]
+const HEADER_PROPS = [
+  prop("title", { lang: true }),
+  prop("license", { kind: "uri" }),
+  prop("creator", { kind: "agent", multi: true }),
+]
 const SCHEME_PROPS = [...HEADER_PROPS, prop("hasTopConcept", { kind: "ref", multi: true, derived: true })]
 const LICENSE = "https://creativecommons.org/licenses/by/4.0/"
-const VOCAB = projectFixture({ slug: "thes", kind: "vocabulary", origin: "new", status: "draft", title: { en: "Materials" }, role: "owner" })
-const ONTO = projectFixture({ slug: "onto", kind: "ontology", origin: "new", status: "draft", title: { en: "Damage" }, role: "owner" })
+const VOCAB = projectFixture({
+  slug: "thes",
+  kind: "vocabulary",
+  origin: "new",
+  status: "draft",
+  title: { en: "Materials" },
+  role: "owner",
+})
+const ONTO = projectFixture({
+  slug: "onto",
+  kind: "ontology",
+  origin: "new",
+  status: "draft",
+  title: { en: "Damage" },
+  role: "owner",
+})
 const scheme = (revision: number, title = "Materials") => ({ revision, data: { title: { en: title } } })
 
 beforeEach(() => {
-  vi.mocked(registryProperties).mockImplementation(async ({ path }) => ({ data: path.type === "owl:Ontology" ? HEADER_PROPS : SCHEME_PROPS }) as never)
+  vi.mocked(registryProperties).mockImplementation(
+    async ({ path }) => ({ data: path.type === "owl:Ontology" ? HEADER_PROPS : SCHEME_PROPS }) as never
+  )
   vi.mocked(resourceTree).mockResolvedValue({ data: [] } as never)
   vi.mocked(getScheme).mockResolvedValue({ data: scheme(4) } as never)
   vi.mocked(getOntologyHeader).mockResolvedValue({ data: { revision: 7, data: { title: { en: "Damage" } } } } as never)
@@ -33,7 +67,12 @@ beforeEach(() => {
 /** The project header above the panel, both read from the project query, as on the project page. */
 function Page({ fallback }: { fallback: ProjectDetailOut }) {
   const project = useProject(fallback.slug).data ?? fallback
-  return <><ProjectHeader project={project} /><HeaderPanel project={project} /></>
+  return (
+    <>
+      <ProjectHeader project={project} />
+      <HeaderPanel project={project} />
+    </>
+  )
 }
 
 const title = () => within(screen.getByRole("group", { name: "Title" }))
@@ -41,23 +80,33 @@ const title = () => within(screen.getByRole("group", { name: "Title" }))
 describe("HeaderPanel", () => {
   it("an owner edits title and license with the revision read; the project header then shows the new title", async () => {
     vi.mocked(getProject).mockResolvedValue({ data: VOCAB, response: { status: 200 } } as never)
-    vi.mocked(updateScheme).mockImplementation(async ({ body }) => ({ data: { revision: 5, data: body.data } }) as never)
+    vi.mocked(updateScheme).mockImplementation(
+      async ({ body }) => ({ data: { revision: 5, data: body.data } }) as never
+    )
     renderWithProviders(<Page fallback={VOCAB} />)
     fireEvent.click(await screen.findByRole("button", { name: "Edit description" }))
     fireEvent.change(title().getByLabelText("English"), { target: { value: "Building materials" } })
     fireEvent.change(screen.getByLabelText("License"), { target: { value: LICENSE } })
-    vi.mocked(getProject).mockResolvedValue({ data: { ...VOCAB, title: { en: "Building materials" } }, response: { status: 200 } } as never)
+    vi.mocked(getProject).mockResolvedValue({
+      data: { ...VOCAB, title: { en: "Building materials" } },
+      response: { status: 200 },
+    } as never)
     fireEvent.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() => expect(updateScheme).toHaveBeenCalled())
     expect(vi.mocked(updateScheme).mock.calls[0][0]).toMatchObject({
-      path: { slug: "thes" }, body: { revision: 4, data: { title: { en: "Building materials" }, license: LICENSE } },
+      path: { slug: "thes" },
+      body: { revision: 4, data: { title: { en: "Building materials" }, license: LICENSE } },
     })
     expect(await screen.findByRole("heading", { name: "Building materials" })).toBeInTheDocument()
     expect(screen.queryByRole("form")).toBeNull()
   })
 
   it("a stale save opens the conflict dialog; reload shows the current description", async () => {
-    vi.mocked(updateScheme).mockRejectedValue({ detail: "Changed.", code: "header.stale", current: scheme(6, "Werkstoffe") })
+    vi.mocked(updateScheme).mockRejectedValue({
+      detail: "Changed.",
+      code: "header.stale",
+      current: scheme(6, "Werkstoffe"),
+    })
     renderWithProviders(<HeaderPanel project={VOCAB} />)
     fireEvent.click(await screen.findByRole("button", { name: "Edit description" }))
     fireEvent.change(title().getByLabelText("English"), { target: { value: "Mine" } })
@@ -79,7 +128,9 @@ describe("HeaderPanel", () => {
   })
 
   it("describes a data model through its own endpoint, without top concepts", async () => {
-    vi.mocked(updateOntologyHeader).mockImplementation(async ({ body }) => ({ data: { revision: 8, data: body.data } }) as never)
+    vi.mocked(updateOntologyHeader).mockImplementation(
+      async ({ body }) => ({ data: { revision: 8, data: body.data } }) as never
+    )
     renderWithProviders(<HeaderPanel project={ONTO} />)
     fireEvent.click(await screen.findByRole("button", { name: "Edit description" }))
     expect(getScheme).not.toHaveBeenCalled()
@@ -87,12 +138,17 @@ describe("HeaderPanel", () => {
     fireEvent.change(title().getByLabelText("English"), { target: { value: "Damage atlas" } })
     fireEvent.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() => expect(updateOntologyHeader).toHaveBeenCalled())
-    expect(vi.mocked(updateOntologyHeader).mock.calls[0][0].body).toEqual({ revision: 7, data: { title: { en: "Damage atlas" } } })
+    expect(vi.mocked(updateOntologyHeader).mock.calls[0][0].body).toEqual({
+      revision: 7,
+      data: { title: { en: "Damage atlas" } },
+    })
   })
 
   it("shows the prose version note of an imported data model only in the technical details (WP-120 D3)", async () => {
     const note = "RDFs Implementation (February 2024) of CIDOC-CRM 7.1.3"
-    vi.mocked(getOntologyHeader).mockResolvedValue({ data: { revision: 7, data: { title: { und: "cidoc-crm" }, versionInfo: note } } } as never)
+    vi.mocked(getOntologyHeader).mockResolvedValue({
+      data: { revision: 7, data: { title: { und: "cidoc-crm" }, versionInfo: note } },
+    } as never)
     renderWithProviders(<HeaderPanel project={{ ...ONTO, role: "viewer" }} />)
     expect(await screen.findByText("cidoc-crm")).toBeInTheDocument()
     expect(screen.queryByText(note)).toBeNull()

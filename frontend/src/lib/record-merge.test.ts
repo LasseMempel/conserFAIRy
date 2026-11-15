@@ -41,7 +41,11 @@ describe("mergeRecords", () => {
   })
 
   it("treats repeating lists and concept values as whole units", () => {
-    const mine = { ...base, list: [{ v: 1 }, { v: 2 }], part: { ...base.part, type: { uri: "https://x/2", label: { de: "Zwei" } } } }
+    const mine = {
+      ...base,
+      list: [{ v: 1 }, { v: 2 }],
+      part: { ...base.part, type: { uri: "https://x/2", label: { de: "Zwei" } } },
+    }
     const theirs = { ...base, list: [{ v: 3 }] }
     const result = mergeRecords(base, mine, theirs)
     expect(result.conflicts.map((c) => c.pointer)).toEqual(["/list"])
@@ -57,25 +61,38 @@ describe("mergeRecords", () => {
   })
 
   it("takes value objects from the schema: references are whole, sections with value-like field names are not (AUDIT-22)", () => {
-    const start = { object: { identifier: "INV-1" }, section: { identifier: "S-1", text: "t", uri: "u", ref: "r", note: "n" } }
+    const start = {
+      object: { identifier: "INV-1" },
+      section: { identifier: "S-1", text: "t", uri: "u", ref: "r", note: "n" },
+    }
     const mine = { object: { ref: "rec-2" }, section: { ...start.section, identifier: "S-2", text: "mine" } }
     const theirs = { object: { identifier: "INV-1" }, section: { ...start.section, uri: "theirs", note: "theirs" } }
     const result = mergeRecords(start, mine, theirs)
     expect(result.conflicts).toEqual([])
-    expect(result.merged).toEqual({ object: { ref: "rec-2" }, section: { identifier: "S-2", text: "mine", uri: "theirs", ref: "r", note: "theirs" } })
+    expect(result.merged).toEqual({
+      object: { ref: "rec-2" },
+      section: { identifier: "S-2", text: "mine", uri: "theirs", ref: "r", note: "theirs" },
+    })
     const both = mergeRecords(start, { ...start, object: { ref: "a" } }, { ...start, object: { identifier: "INV-9" } })
     expect(both.conflicts.map((c) => c.pointer)).toEqual(["/object"])
   })
 
   it("merges the own value and the inner steps of a field separately (@value nodes)", () => {
     const start = { title: { "@value": "T", lang: "de" } }
-    const result = mergeRecords(start, { title: { "@value": "Mine", lang: "de" } }, { title: { "@value": "T", lang: "en" } })
+    const result = mergeRecords(
+      start,
+      { title: { "@value": "Mine", lang: "de" } },
+      { title: { "@value": "T", lang: "en" } }
+    )
     expect(result).toEqual({ merged: { title: { "@value": "Mine", lang: "en" } }, conflicts: [] })
   })
 
   it("without a schema every object is a section", () => {
-    const result = merge({ c: { uri: "a", label: "A" } }, { c: { uri: "b", label: "A" } }, { c: { uri: "a", label: "Z" } })
+    const result = merge(
+      { c: { uri: "a", label: "A" } },
+      { c: { uri: "b", label: "A" } },
+      { c: { uri: "a", label: "Z" } }
+    )
     expect(result.merged).toEqual({ c: { uri: "b", label: "Z" } })
   })
 })
-

@@ -13,7 +13,13 @@ export function SidebarToggle() {
   const { t } = useTranslation()
   return (
     <>
-      <Button className="h-8 w-8" variant="ghost" size="icon" onClick={toggleSidebar} aria-label={t("nav.toggleSidebar")}>
+      <Button
+        className="h-8 w-8"
+        variant="ghost"
+        size="icon"
+        onClick={toggleSidebar}
+        aria-label={t("nav.toggleSidebar")}
+      >
         <PanelLeftIcon />
       </Button>
       <Separator orientation="vertical" className="mr-2 data-vertical:h-4 data-vertical:self-auto" />
@@ -29,16 +35,24 @@ export function SiteHeader({ start, current = buildTheme }: { start?: ReactNode;
       <div className="flex h-(--header-height) w-full items-center gap-2 px-4">
         {start}
         {host && (
-          <a href={host.portal.url} target="_blank" rel="noopener noreferrer"
-            className="flex items-center gap-1.5 rounded-sm font-bold underline-offset-4 hover:underline">
+          <a
+            href={host.portal.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 rounded-sm font-bold underline-offset-4 hover:underline"
+          >
             <SettingsIcon aria-hidden className="size-4" />
             {host.portal.name}
           </a>
         )}
         <div className="ml-auto flex items-center gap-3">
           {host && (
-            <a href={host.department.url} target="_blank" rel="noopener noreferrer"
-              className="hidden rounded-sm text-sm underline-offset-4 hover:underline sm:inline">
+            <a
+              href={host.department.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden rounded-sm text-sm underline-offset-4 hover:underline sm:inline"
+            >
               {host.department.name}
             </a>
           )}

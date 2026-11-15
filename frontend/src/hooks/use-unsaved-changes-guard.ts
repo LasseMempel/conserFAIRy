@@ -9,13 +9,22 @@ import { useBlocker } from "react-router-dom"
  */
 export function useUnsavedChangesGuard(dirty: boolean, { search = false }: { search?: boolean } = {}) {
   const allowed = useRef(false)
-  const blocker = useBlocker(({ currentLocation, nextLocation }) =>
-    dirty && !allowed.current && (currentLocation.pathname !== nextLocation.pathname || (search && currentLocation.search !== nextLocation.search)))
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      dirty &&
+      !allowed.current &&
+      (currentLocation.pathname !== nextLocation.pathname || (search && currentLocation.search !== nextLocation.search))
+  )
   useEffect(() => {
     if (!dirty) return
     const beforeUnload = (event: BeforeUnloadEvent) => event.preventDefault()
     window.addEventListener("beforeunload", beforeUnload)
     return () => window.removeEventListener("beforeunload", beforeUnload)
   }, [dirty])
-  return { blocker, allow: () => { allowed.current = true } }
+  return {
+    blocker,
+    allow: () => {
+      allowed.current = true
+    },
+  }
 }

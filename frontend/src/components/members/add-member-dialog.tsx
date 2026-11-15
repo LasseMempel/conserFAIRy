@@ -3,7 +3,15 @@ import { useTranslation } from "react-i18next"
 import { RoleSelect } from "@/components/members/role-select"
 import { ProblemAlert } from "@/components/problem-alert"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useMemberMutations, type Role } from "@/hooks/use-members"
@@ -21,13 +29,31 @@ export function AddMemberDialog({ slug }: { slug: string }) {
   const trimmed = orcid.trim()
   const formatError = trimmed && !isValidOrcid(trimmed) ? t("members.orcidInvalid") : undefined
   const orcidError = problem?.fields.orcid ?? formatError
-  const reset = () => { setOrcid(""); setRole("viewer"); add.reset() }
+  const reset = () => {
+    setOrcid("")
+    setRole("viewer")
+    add.reset()
+  }
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    add.mutate({ orcid: trimmed, role }, { onSuccess: () => { setOpen(false); reset() } })
+    add.mutate(
+      { orcid: trimmed, role },
+      {
+        onSuccess: () => {
+          setOpen(false)
+          reset()
+        },
+      }
+    )
   }
   return (
-    <Dialog open={open} onOpenChange={(next) => { setOpen(next); if (!next) reset() }}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next)
+        if (!next) reset()
+      }}
+    >
       <DialogTrigger asChild>
         <Button size="sm">{t("members.add")}</Button>
       </DialogTrigger>
@@ -39,8 +65,13 @@ export function AddMemberDialog({ slug }: { slug: string }) {
           </DialogHeader>
           <div className="grid gap-1">
             <Label htmlFor="member-orcid">{t("members.orcid")}</Label>
-            <Input id="member-orcid" value={orcid} placeholder="0000-0000-0000-0000" aria-invalid={Boolean(orcidError)}
-              onChange={(e) => setOrcid(e.target.value)} />
+            <Input
+              id="member-orcid"
+              value={orcid}
+              placeholder="0000-0000-0000-0000"
+              aria-invalid={Boolean(orcidError)}
+              onChange={(e) => setOrcid(e.target.value)}
+            />
             {orcidError && <p className="text-xs text-destructive">{orcidError}</p>}
           </div>
           <div className="grid gap-1">
@@ -49,7 +80,9 @@ export function AddMemberDialog({ slug }: { slug: string }) {
           </div>
           {problem && needsAlert(problem) && <ProblemAlert problem={problem} />}
           <DialogFooter>
-            <Button type="submit" disabled={!isValidOrcid(trimmed) || add.isPending}>{t("members.addSubmit")}</Button>
+            <Button type="submit" disabled={!isValidOrcid(trimmed) || add.isPending}>
+              {t("members.addSubmit")}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

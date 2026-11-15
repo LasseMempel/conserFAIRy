@@ -6,7 +6,15 @@ import type { FitReportOut, ProjectDetailOut } from "@/api/app/types.gen"
 import { ProblemAlert } from "@/components/problem-alert"
 import { FitReport } from "@/components/records/fit-report"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { LangText } from "@/components/values/lang-text"
@@ -38,7 +46,14 @@ export function PinDialog({ project }: { project: ProjectDetailOut }) {
     else pin.mutate({ profile, version, dry_run: true }, { onSuccess: (data) => setReport(data.report) })
   }
   return (
-    <Dialog open={open} onOpenChange={(next) => { setOpen(next); setReport(null); pin.reset() }}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next)
+        setReport(null)
+        pin.reset()
+      }}
+    >
       <DialogTrigger asChild>
         <Button size="sm" variant={project.pinned_profile ? "outline" : "default"}>
           {project.pinned_profile ? t("pin.change") : t("pin.pin")}
@@ -50,14 +65,20 @@ export function PinDialog({ project }: { project: ProjectDetailOut }) {
             <DialogTitle>{t("pin.title")}</DialogTitle>
             <DialogDescription>{t("pin.description")}</DialogDescription>
           </DialogHeader>
-          {profiles.data && !profiles.data.length && <p className="text-sm text-muted-foreground">{t("pin.noProfiles")}</p>}
+          {profiles.data && !profiles.data.length && (
+            <p className="text-sm text-muted-foreground">{t("pin.noProfiles")}</p>
+          )}
           <div className="grid gap-1">
             <Label htmlFor="pin-profile">{t("pin.profile")}</Label>
             <Select value={profile} onValueChange={(next) => choose(next, "")}>
-              <SelectTrigger id="pin-profile"><SelectValue placeholder={t("recordForm.choose")} /></SelectTrigger>
+              <SelectTrigger id="pin-profile">
+                <SelectValue placeholder={t("recordForm.choose")} />
+              </SelectTrigger>
               <SelectContent>
                 {(profiles.data ?? []).map((p) => (
-                  <SelectItem key={p.slug} value={p.slug}><LangText value={p.title} /></SelectItem>
+                  <SelectItem key={p.slug} value={p.slug}>
+                    <LangText value={p.title} />
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -65,17 +86,28 @@ export function PinDialog({ project }: { project: ProjectDetailOut }) {
           <div className="grid gap-1">
             <Label htmlFor="pin-version">{t("pin.version")}</Label>
             <Select value={version} onValueChange={(next) => choose(profile, next)} disabled={!profile}>
-              <SelectTrigger id="pin-version"><SelectValue placeholder={t("recordForm.choose")} /></SelectTrigger>
+              <SelectTrigger id="pin-version">
+                <SelectValue placeholder={t("recordForm.choose")} />
+              </SelectTrigger>
               <SelectContent>
-                {(releases.data ?? []).map((r) => <SelectItem key={r.version} value={r.version}>{r.version}</SelectItem>)}
+                {(releases.data ?? []).map((r) => (
+                  <SelectItem key={r.version} value={r.version}>
+                    {r.version}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
-            {profile && releases.data && !releases.data.length && <p className="text-xs text-muted-foreground">{t("pin.noReleases")}</p>}
+            {profile && releases.data && !releases.data.length && (
+              <p className="text-xs text-muted-foreground">{t("pin.noReleases")}</p>
+            )}
           </div>
           {report && <FitReport report={report} />}
           {pin.error && <ProblemAlert problem={toProblem(pin.error)} />}
           <DialogFooter>
-            <Button type="submit" disabled={!profile || !version || pin.isPending || (report !== null && report.not_fitting_total > 0)}>
+            <Button
+              type="submit"
+              disabled={!profile || !version || pin.isPending || (report !== null && report.not_fitting_total > 0)}
+            >
               {report ? t("pin.submit") : t("pin.check")}
             </Button>
           </DialogFooter>
@@ -92,8 +124,13 @@ export function PinnedProfile({ project }: { project: ProjectDetailOut }) {
   return (
     <section className="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-card p-3 text-sm">
       {pinned ? (
-        <span><span className="font-medium">{t("pin.pinned")}:</span> <LangText value={pinned.title} />{t("pin.versionSuffix", { version: pinned.version })}</span>
-      ) : <span>{t("pin.none")}</span>}
+        <span>
+          <span className="font-medium">{t("pin.pinned")}:</span> <LangText value={pinned.title} />
+          {t("pin.versionSuffix", { version: pinned.version })}
+        </span>
+      ) : (
+        <span>{t("pin.none")}</span>
+      )}
       {canManage(project) && <PinDialog project={project} />}
     </section>
   )

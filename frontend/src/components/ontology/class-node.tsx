@@ -11,7 +11,12 @@ const LABEL = "line-clamp-2 min-w-0 flex-1 leading-5 break-words hyphens-auto"
 
 /** `start`: a connection may be drawn from this class; `end`: one may end on it (WP-118). */
 export type ClassNodeData = {
-  node: GraphNode; selected: boolean; start: boolean; end: boolean; onOpen: (id: string) => void; onExpand: (id: string) => void
+  node: GraphNode
+  selected: boolean
+  start: boolean
+  end: boolean
+  onOpen: (id: string) => void
+  onExpand: (id: string) => void
 }
 export type ClassFlowNode = Node<ClassNodeData, "class">
 
@@ -26,38 +31,82 @@ export function ClassNode({ data: { node, selected, start, end, onOpen, onExpand
   const connecting = useStore((state) => state.connection.inProgress || state.connectionClickStartHandle !== null)
   const shown = node.attributes.length > MAX_ATTRIBUTES ? node.attributes.slice(0, MAX_ATTRIBUTES - 1) : node.attributes
   return (
-    <div data-testid="class-node" className={cn("flex h-full flex-col overflow-hidden rounded-2xl border bg-card px-3 py-2 text-sm",
-      "text-card-foreground shadow-sm", node.foreign && "border-dashed bg-muted text-muted-foreground shadow-none",
-      node.deprecated && "border-dashed", selected && "ring-2 ring-ring")}>
-      <Handle type="target" position={Position.Bottom} isConnectable={end} isConnectableStart={false} isConnectableEnd={end}
-        className="opacity-0" style={connecting && end ? COVER : undefined} />
+    <div
+      data-testid="class-node"
+      className={cn(
+        "flex h-full flex-col overflow-hidden rounded-2xl border bg-card px-3 py-2 text-sm",
+        "text-card-foreground shadow-sm",
+        node.foreign && "border-dashed bg-muted text-muted-foreground shadow-none",
+        node.deprecated && "border-dashed",
+        selected && "ring-2 ring-ring"
+      )}
+    >
+      <Handle
+        type="target"
+        position={Position.Bottom}
+        isConnectable={end}
+        isConnectableStart={false}
+        isConnectableEnd={end}
+        className="opacity-0"
+        style={connecting && end ? COVER : undefined}
+      />
       <div className="flex items-start gap-1">
-        {node.foreign
-          ? <span className={cn(LABEL, "italic")} title={node.label}>{node.label}</span>
-          : (
-            <button type="button" className={cn(LABEL, "text-left font-medium underline-offset-2 hover:underline",
-              node.deprecated && "line-through")} title={node.label} onClick={() => onOpen(node.id)}>
-              {node.label}
-            </button>
-          )}
+        {node.foreign ? (
+          <span className={cn(LABEL, "italic")} title={node.label}>
+            {node.label}
+          </span>
+        ) : (
+          <button
+            type="button"
+            className={cn(
+              LABEL,
+              "text-left font-medium underline-offset-2 hover:underline",
+              node.deprecated && "line-through"
+            )}
+            title={node.label}
+            onClick={() => onOpen(node.id)}
+          >
+            {node.label}
+          </button>
+        )}
         {node.expandable && (
-          <Button type="button" size="icon-xs" variant="ghost" className="nodrag" aria-label={t("ontology.graph.showMore", { label: node.label })}
-            title={t("ontology.graph.showMore", { label: node.label })} onClick={() => onExpand(node.id)}>
+          <Button
+            type="button"
+            size="icon-xs"
+            variant="ghost"
+            className="nodrag"
+            aria-label={t("ontology.graph.showMore", { label: node.label })}
+            title={t("ontology.graph.showMore", { label: node.label })}
+            onClick={() => onExpand(node.id)}
+          >
             <Plus />
           </Button>
         )}
       </div>
       {shown.length > 0 && (
         <ul className="mt-1 grid gap-0 text-xs text-muted-foreground">
-          {shown.map((label, i) => <li key={i} className="truncate leading-5">{label}</li>)}
+          {shown.map((label, i) => (
+            <li key={i} className="truncate leading-5">
+              {label}
+            </li>
+          ))}
           {shown.length < node.attributes.length && (
-            <li className="leading-5">{t("ontology.graph.moreValues", { count: node.attributes.length - shown.length })}</li>
+            <li className="leading-5">
+              {t("ontology.graph.moreValues", { count: node.attributes.length - shown.length })}
+            </li>
           )}
         </ul>
       )}
-      <Handle type="source" position={Position.Top} isConnectable={start} isConnectableStart={start} isConnectableEnd={false}
-        className={start ? "cfy-connect" : "opacity-0"} title={start ? t("ontology.graph.connectFrom", { label: node.label }) : undefined}
-        aria-label={start ? t("ontology.graph.connectFrom", { label: node.label }) : undefined} />
+      <Handle
+        type="source"
+        position={Position.Top}
+        isConnectable={start}
+        isConnectableStart={start}
+        isConnectableEnd={false}
+        className={start ? "cfy-connect" : "opacity-0"}
+        title={start ? t("ontology.graph.connectFrom", { label: node.label }) : undefined}
+        aria-label={start ? t("ontology.graph.connectFrom", { label: node.label }) : undefined}
+      />
     </div>
   )
 }

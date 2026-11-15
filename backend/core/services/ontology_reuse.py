@@ -5,6 +5,7 @@ properties of it as read-only copies: `local_id` = the element's full URI, so Re
 (`_foreign`). The copies keep the release they came from through the `imports` row (no extra field). Authorization of the reusing
 project is done by the caller (core/api/reuse.py); the imported project must be readable by `user`, else it is reported as missing.
 """
+
 import copy
 
 from django.db import transaction
@@ -45,7 +46,9 @@ class OntologyReuseService:
     # --- guards --------------------------------------------------------------
     def _require_reusing(self) -> None:
         if self.project.kind != Project.Kind.ONTOLOGY or self.project.origin != Project.Origin.REUSED:
-            raise Conflict("Only ontologies created to build on others can take elements from them.", code="reuse.not_reusing")
+            raise Conflict(
+                "Only ontologies created to build on others can take elements from them.", code="reuse.not_reusing"
+            )
 
     def _lock(self) -> None:
         """Dependent writes take the project row first (ADR-0024 A4), so two adds or removes run one after another."""
@@ -67,8 +70,12 @@ class OntologyReuseService:
         self._lock()
         current = self.project.imports.filter(project=release.project).first()
         if current is not None and current.pk != release.pk:
-            raise Conflict("This ontology already builds on another version of that project.", field="version",
-                           code="reuse.import_exists", params={"version": current.version})
+            raise Conflict(
+                "This ontology already builds on another version of that project.",
+                field="version",
+                code="reuse.import_exists",
+                params={"version": current.version},
+            )
         self.project.imports.add(release)
         return release
 
@@ -84,8 +91,11 @@ class OntologyReuseService:
         own = ReleaseService.resources_by_uri(release).keys() - others
         remaining = Resource.objects.filter(project=self.project, local_id__in=own).count()
         if remaining:
-            raise Conflict("Remove the elements taken from this ontology first.", code="reuse.import_in_use",
-                           params={"count": remaining})
+            raise Conflict(
+                "Remove the elements taken from this ontology first.",
+                code="reuse.import_in_use",
+                params={"count": remaining},
+            )
         self.project.imports.remove(release)
 
     # --- elements ------------------------------------------------------------
@@ -99,22 +109,36 @@ class OntologyReuseService:
         rows = ReleaseService.resources_by_uri(release)
         unknown = sorted({uri for uri in uris if uri not in rows or rows[uri]["type"] not in ELEMENT_TYPES})
         if unknown:
-            raise Invalid("These are not classes or properties of that version.", element_items(unknown[:MAX_LISTED]),
-                          field="uris", code="reuse.elements_unknown")
+            raise Invalid(
+                "These are not classes or properties of that version.",
+                element_items(unknown[:MAX_LISTED]),
+                field="uris",
+                code="reuse.elements_unknown",
+            )
         namespace = ReleaseService.namespace(release)
         wanted = self._with_superclasses(uris, rows, namespace)
-        present = set(Resource.objects.filter(project=self.project, local_id__in=wanted).values_list("local_id", flat=True))
+        present = set(
+            Resource.objects.filter(project=self.project, local_id__in=wanted).values_list("local_id", flat=True)
+        )
         new = [uri for uri in wanted if uri not in present]
         if not new:
             return []
         referenced = {target for uri in new for target in self._targets(rows[uri], namespace)}
-        local = set(new) | set(Resource.objects.filter(project=self.project, local_id__in=referenced)
-                               .values_list("local_id", flat=True))
+        local = set(new) | set(
+            Resource.objects.filter(project=self.project, local_id__in=referenced).values_list("local_id", flat=True)
+        )
         items = [(rows[uri]["type"], uri, self._data(rows[uri], namespace, local)) for uri in new]
-        deprecations = {uri: self._replacement(rows[uri], namespace) for uri in new
-                        if rows[uri]["status"] == Resource.Status.DEPRECATED}
+        deprecations = {
+            uri: self._replacement(rows[uri], namespace)
+            for uri in new
+            if rows[uri]["status"] == Resource.Status.DEPRECATED
+        }
         ResourceService(self.project, self.user).bulk_create(items, deprecations)
-        return list(Resource.objects.filter(project=self.project, local_id__in=new).select_related("project").order_by("local_id"))
+        return list(
+            Resource.objects.filter(project=self.project, local_id__in=new)
+            .select_related("project")
+            .order_by("local_id")
+        )
 
     @transaction.atomic
     def remove_element(self, release: Release, uri: str) -> None:

@@ -14,14 +14,20 @@ const isRef = (value: unknown, id?: string): boolean =>
   typeof value === "object" && value !== null && "ref" in value && (id === undefined || (value as Value).ref === id)
 
 const same = (value: unknown, target: Value): boolean =>
-  typeof value === "object" && value !== null && (target.ref ? (value as Value).ref === target.ref : (value as Value).uri === target.uri)
+  typeof value === "object" &&
+  value !== null &&
+  (target.ref ? (value as Value).ref === target.ref : (value as Value).uri === target.uri)
 
 /**
  * The entry's data after a move. A single parent (`broader`) is replaced. Several parents (`subClassOf`): a drag swaps only the parent
  * it was dragged from (dropping on a parent it already has just removes the old one), "Move to…" replaces every parent in this
  * project; parents outside the project (web addresses) are not in the tree and stay.
  */
-export function movedData(data: Record<string, unknown>, field: { name: string; multi: boolean }, move: Move): Record<string, unknown> {
+export function movedData(
+  data: Record<string, unknown>,
+  field: { name: string; multi: boolean },
+  move: Move
+): Record<string, unknown> {
   const { [field.name]: current, ...rest } = data
   const target: Value | null = move.to ? (move.external ? { uri: move.to } : { ref: move.to }) : null
   if (!field.multi) return target ? { ...rest, [field.name]: target } : rest

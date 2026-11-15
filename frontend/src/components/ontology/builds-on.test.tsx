@@ -2,7 +2,18 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
-  addImport, addReusedElements, createResource, listProjects, listReleases, getProject, getRelease, getResource, listResources, registryProperties, removeReusedElement, resourceTree,
+  addImport,
+  addReusedElements,
+  createResource,
+  listProjects,
+  listReleases,
+  getProject,
+  getRelease,
+  getResource,
+  listResources,
+  registryProperties,
+  removeReusedElement,
+  resourceTree,
 } from "@/api/app/sdk.gen"
 import type { ProjectDetailOut, ResourceOut } from "@/api/app/types.gen"
 import { ClassBrowser } from "@/components/ontology/class-browser"
@@ -12,8 +23,16 @@ import { renderWithProviders } from "@/test/render"
 vi.mock("@/api/app/sdk.gen")
 
 const prop = (name: string, patch: Record<string, unknown> = {}) => ({
-  name, iri: `http://example.org/${name}`, group: "rdfs", kind: "ref", lang: false, multi: true, visible: true, derived: false,
-  csv_header: name, ...patch,
+  name,
+  iri: `http://example.org/${name}`,
+  group: "rdfs",
+  kind: "ref",
+  lang: false,
+  multi: true,
+  visible: true,
+  derived: false,
+  csv_header: name,
+  ...patch,
 })
 const CLASS_PROPS = [prop("label", { kind: "literal", lang: true, multi: false }), prop("subClassOf")]
 const CRM = "http://www.cidoc-crm.org/cidoc-crm/"
@@ -24,11 +43,23 @@ const SNAPSHOT = {
   project: { slug: "crm", namespace: CRM },
   resources: [
     { local_id: "E1_CRM_Entity", type: "owl:Class", status: "active", data: { label: { en: "E1 CRM Entity" } } },
-    { local_id: "E22_Human-Made_Object", type: "owl:Class", status: "active",
-      data: { label: { en: "E22 Human-Made Object" }, definition: { en: "Physical objects purposely created by human activity." },
-        subClassOf: [{ ref: "E1_CRM_Entity" }] } },
+    {
+      local_id: "E22_Human-Made_Object",
+      type: "owl:Class",
+      status: "active",
+      data: {
+        label: { en: "E22 Human-Made Object" },
+        definition: { en: "Physical objects purposely created by human activity." },
+        subClassOf: [{ ref: "E1_CRM_Entity" }],
+      },
+    },
     { local_id: "E5_Event", type: "owl:Class", status: "active", data: { label: { en: "E5 Event" } } },
-    { local_id: "P108_has_produced", type: "owl:ObjectProperty", status: "active", data: { label: { en: "P108 has produced" } } },
+    {
+      local_id: "P108_has_produced",
+      type: "owl:ObjectProperty",
+      status: "active",
+      data: { label: { en: "P108 has produced" } },
+    },
   ],
 }
 const IMPORT = { project: "crm", version: "7.1.3", title: { en: "CIDOC CRM" } }
@@ -38,13 +69,20 @@ const project = (patch: Partial<ProjectDetailOut> = {}) =>
 /** A small fake server: the project's classes by local id (copies: the full URI); the tree is derived from `subClassOf`. */
 let store: Map<string, ResourceOut>
 const cls = (id: string, label: string, parent?: string): ResourceOut => ({
-  local_id: id, uri: id.startsWith("http") ? id : null, type: "owl:Class", status: "active", replaced_by: null, created_at: "",
-  updated_at: "t1", data: { label: { en: label }, ...(parent ? { subClassOf: [{ ref: parent }] } : {}) },
+  local_id: id,
+  uri: id.startsWith("http") ? id : null,
+  type: "owl:Class",
+  status: "active",
+  replaced_by: null,
+  created_at: "",
+  updated_at: "t1",
+  data: { label: { en: label }, ...(parent ? { subClassOf: [{ ref: parent }] } : {}) },
 })
-const rows = () => [...store.values()].map((r) => {
-  const parent = ((r.data.subClassOf ?? []) as { ref?: string }[])[0]?.ref ?? null
-  return { local_id: r.local_id!, label: (r.data.label as { en: string }).en, parent, status: "active" }
-})
+const rows = () =>
+  [...store.values()].map((r) => {
+    const parent = ((r.data.subClassOf ?? []) as { ref?: string }[])[0]?.ref ?? null
+    return { local_id: r.local_id!, label: (r.data.label as { en: string }).en, parent, status: "active" }
+  })
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -56,7 +94,9 @@ beforeEach(() => {
   vi.mocked(getRelease).mockResolvedValue({ data: SNAPSHOT } as never)
   vi.mocked(getProject).mockResolvedValue({ data: projectFixture({ slug: "crm", effective_namespace: CRM }) } as never)
   vi.mocked(addReusedElements).mockImplementation(async ({ body }) => {
-    const added = body.uris.map((uri) => cls(uri, SNAPSHOT.resources.find((r) => CRM + r.local_id === uri)!.data.label.en))
+    const added = body.uris.map((uri) =>
+      cls(uri, SNAPSHOT.resources.find((r) => CRM + r.local_id === uri)!.data.label.en)
+    )
     for (const copy of added) store.set(copy.local_id!, copy)
     return { data: added } as never
   })
@@ -84,12 +124,20 @@ describe("taking classes from a data model this one builds on", () => {
     fireEvent.change(within(dialog).getByRole("searchbox"), { target: { value: "event" } })
     fireEvent.click(within(dialog).getByRole("checkbox", { name: /E5 Event/ }))
     fireEvent.click(within(dialog).getByRole("button", { name: "Take 2" }))
-    await waitFor(() => expect(addReusedElements).toHaveBeenCalledWith(expect.objectContaining({
-      path: { slug: "mine", project: "crm" }, body: { uris: [E22, E5] },
-    })))
+    await waitFor(() =>
+      expect(addReusedElements).toHaveBeenCalledWith(
+        expect.objectContaining({
+          path: { slug: "mine", project: "crm" },
+          body: { uris: [E22, E5] },
+        })
+      )
+    )
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
-    expect(await within(screen.getByRole("tree", { name: "Class hierarchy" })).findByRole("button", { name: "E22 Human-Made Object" }))
-      .toBeInTheDocument()
+    expect(
+      await within(screen.getByRole("tree", { name: "Class hierarchy" })).findByRole("button", {
+        name: "E22 Human-Made Object",
+      })
+    ).toBeInTheDocument()
   })
 
   it("shows taken classes as already there", async () => {
@@ -119,22 +167,36 @@ describe("taking classes from a data model this one builds on", () => {
 
 describe("adding another data model to build on", () => {
   it("offers published data models other than this one and those it builds on; the newest version is preselected", async () => {
-    vi.mocked(listProjects).mockResolvedValue({ data: [
-      projectFixture({ slug: "mine", kind: "ontology", title: { en: "My model" } }),
-      projectFixture({ slug: "crm", kind: "ontology", title: { en: "CIDOC CRM" } }),
-      projectFixture({ slug: "crmsci", kind: "ontology", title: { en: "CRMsci" } }),
-    ] } as never)
-    vi.mocked(listReleases).mockResolvedValue({ data: [{ version: "1.2", created_at: "", created_by: null }, { version: "2.0", created_at: "", created_by: null }] } as never)
-    vi.mocked(addImport).mockResolvedValue({ data: { project: "crmsci", version: "2.0", title: { en: "CRMsci" } } } as never)
+    vi.mocked(listProjects).mockResolvedValue({
+      data: [
+        projectFixture({ slug: "mine", kind: "ontology", title: { en: "My model" } }),
+        projectFixture({ slug: "crm", kind: "ontology", title: { en: "CIDOC CRM" } }),
+        projectFixture({ slug: "crmsci", kind: "ontology", title: { en: "CRMsci" } }),
+      ],
+    } as never)
+    vi.mocked(listReleases).mockResolvedValue({
+      data: [
+        { version: "1.2", created_at: "", created_by: null },
+        { version: "2.0", created_at: "", created_by: null },
+      ],
+    } as never)
+    vi.mocked(addImport).mockResolvedValue({
+      data: { project: "crmsci", version: "2.0", title: { en: "CRMsci" } },
+    } as never)
     render()
     fireEvent.click(screen.getByRole("button", { name: "Add another data model" }))
     const dialog = await screen.findByRole("dialog", { name: "Build on another data model" })
     await waitFor(() => expect(within(dialog).getByRole("combobox", { name: "Version" })).toHaveTextContent("2.0"))
     expect(within(dialog).getByRole("combobox", { name: "Data model" })).toHaveTextContent("CRMsci")
     fireEvent.click(within(dialog).getByRole("button", { name: "Build on it" }))
-    await waitFor(() => expect(addImport).toHaveBeenCalledWith(expect.objectContaining({
-      path: { slug: "mine" }, body: { project: "crmsci", version: "2.0" },
-    })))
+    await waitFor(() =>
+      expect(addImport).toHaveBeenCalledWith(
+        expect.objectContaining({
+          path: { slug: "mine" },
+          body: { project: "crmsci", version: "2.0" },
+        })
+      )
+    )
   })
 })
 
@@ -143,21 +205,31 @@ describe("removing a taken class", () => {
     store.set(E22, cls(E22, "E22 Human-Made Object"))
     store.set("C1", cls("C1", "Restoration object", E22))
     vi.mocked(removeReusedElement).mockRejectedValue({
-      detail: "Other resources still reference this one; deprecate it instead.", code: "resource.referenced", errors: ["C1"],
+      detail: "Other resources still reference this one; deprecate it instead.",
+      code: "resource.referenced",
+      errors: ["C1"],
     })
     render(project(), `/?item=${encodeURIComponent(E22)}`)
     const user = userEvent.setup()
     await user.click(await screen.findByRole("button", { name: "More actions for this entry" }))
     const menu = screen.getByRole("menu")
-    expect(within(menu).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Remove from this data model…"])
+    expect(
+      within(menu)
+        .getAllByRole("menuitem")
+        .map((item) => item.textContent)
+    ).toEqual(["Remove from this data model…"])
     expect(screen.queryByRole("button", { name: "Edit" })).toBeNull()
     await user.click(within(menu).getByRole("menuitem"))
     const dialog = screen.getByRole("alertdialog", { name: "Remove from this data model?" })
     await user.click(within(dialog).getByRole("button", { name: "Remove" }))
-    expect(await within(dialog).findByText("Your own entries still use it. Change or remove them first:")).toBeInTheDocument()
+    expect(
+      await within(dialog).findByText("Your own entries still use it. Change or remove them first:")
+    ).toBeInTheDocument()
     expect(within(dialog).getByRole("button", { name: "Restoration object" })).toBeInTheDocument()
     expect(dialog).not.toHaveTextContent("no longer in use")
-    expect(removeReusedElement).toHaveBeenCalledWith(expect.objectContaining({ path: { slug: "mine", project: "crm" }, query: { uri: E22 } }))
+    expect(removeReusedElement).toHaveBeenCalledWith(
+      expect.objectContaining({ path: { slug: "mine", project: "crm" }, query: { uri: E22 } })
+    )
   })
 })
 
@@ -172,8 +244,12 @@ describe("find before create (D2)", () => {
     const own = screen.getByRole("button", { name: "Create my own" })
     expect(hit.compareDocumentPosition(own) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     fireEvent.click(hit)
-    await waitFor(() => expect(addReusedElements).toHaveBeenCalledWith(expect.objectContaining({ body: { uris: [E22] } })))
-    await waitFor(() => expect(getResource).toHaveBeenLastCalledWith(expect.objectContaining({ query: { local_id: E22 } })))
+    await waitFor(() =>
+      expect(addReusedElements).toHaveBeenCalledWith(expect.objectContaining({ body: { uris: [E22] } }))
+    )
+    await waitFor(() =>
+      expect(getResource).toHaveBeenLastCalledWith(expect.objectContaining({ query: { local_id: E22 } }))
+    )
   })
 
   it("an own subclass of a CRM class not taken yet: the parent is taken in first, the class saved and shown under it", async () => {
@@ -186,12 +262,18 @@ describe("find before create (D2)", () => {
     const parent = screen.getByRole("group", { name: "Subclass of" })
     fireEvent.change(within(parent).getByRole("searchbox"), { target: { value: "human" } })
     fireEvent.click(within(parent).getByRole("button", { name: "E22 Human-Made Object from CIDOC CRM" }))
-    await waitFor(() => expect(addReusedElements).toHaveBeenCalledWith(expect.objectContaining({ body: { uris: [E22] } })))
+    await waitFor(() =>
+      expect(addReusedElements).toHaveBeenCalledWith(expect.objectContaining({ body: { uris: [E22] } }))
+    )
     expect(await within(parent).findByRole("button", { name: "E22 Human-Made Object" })).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Save" }))
-    await waitFor(() => expect(createResource).toHaveBeenCalledWith(expect.objectContaining({
-      body: { type: "owl:Class", data: { label: { en: "Restoration object" }, subClassOf: [{ ref: E22 }] } },
-    })))
+    await waitFor(() =>
+      expect(createResource).toHaveBeenCalledWith(
+        expect.objectContaining({
+          body: { type: "owl:Class", data: { label: { en: "Restoration object" }, subClassOf: [{ ref: E22 }] } },
+        })
+      )
+    )
     fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" })
     const tree = await screen.findByRole("tree", { name: "Class hierarchy" })
     const top = await within(tree).findByRole("treeitem", { expanded: false })

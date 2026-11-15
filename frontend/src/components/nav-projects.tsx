@@ -1,6 +1,12 @@
 import { useTranslation } from "react-i18next"
 import { Link, useParams } from "react-router-dom"
-import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
+import {
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar"
 import { LangText } from "@/components/values/lang-text"
 import { useProjects } from "@/hooks/use-projects"
 
@@ -20,7 +26,9 @@ export function NavProjects() {
         {own.slice(0, SHOWN).map((project) => (
           <SidebarMenuItem key={project.slug}>
             <SidebarMenuButton asChild isActive={project.slug === slug}>
-              <Link to={`/p/${project.slug}`}><LangText value={project.title} className="truncate" /></Link>
+              <Link to={`/p/${project.slug}`}>
+                <LangText value={project.title} className="truncate" />
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         ))}

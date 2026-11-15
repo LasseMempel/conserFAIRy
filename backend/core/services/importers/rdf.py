@@ -1,4 +1,5 @@
 """Safe RDF parsing for uploads (ADR-0018): bytes in memory, format whitelist, size limit, never any network access."""
+
 import json
 import pyexpat
 
@@ -47,8 +48,12 @@ class RdfReader:
         suffix = "." + filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
         if suffix not in FORMATS:
             allowed = ", ".join(sorted(FORMATS))
-            raise Invalid("Unsupported file type.", [ErrorItem(f"Use one of: {allowed}.", "import.file_type_hint", {"allowed": allowed})],
-                          code="import.file_type", params={"allowed": allowed})
+            raise Invalid(
+                "Unsupported file type.",
+                [ErrorItem(f"Use one of: {allowed}.", "import.file_type_hint", {"allowed": allowed})],
+                code="import.file_type",
+                params={"allowed": allowed},
+            )
         return FORMATS[suffix]
 
     @staticmethod
@@ -56,7 +61,9 @@ class RdfReader:
         """Also called by the API before the upload is read into memory."""
         if size > max_bytes:
             megabytes = max_bytes // (1024 * 1024)
-            raise TooLarge(f"The file is larger than {megabytes} MB.", code="import.too_large", params={"max_mb": megabytes})
+            raise TooLarge(
+                f"The file is larger than {megabytes} MB.", code="import.too_large", params={"max_mb": megabytes}
+            )
 
     def read(self, content: bytes, filename: str) -> Graph:
         self.check_size(len(content), self.max_bytes)
@@ -90,6 +97,13 @@ class RdfReader:
         except RecursionError:
             raise unreadable("JSON nested too deeply") from None
         if remote:
-            raise Invalid("Remote JSON-LD contexts are not supported.",
-                          [ErrorItem("Embed the @context in the file; conserFAIRy never loads files from the network.",
-                                     "import.remote_context_hint")], code="import.remote_context")
+            raise Invalid(
+                "Remote JSON-LD contexts are not supported.",
+                [
+                    ErrorItem(
+                        "Embed the @context in the file; conserFAIRy never loads files from the network.",
+                        "import.remote_context_hint",
+                    )
+                ],
+                code="import.remote_context",
+            )

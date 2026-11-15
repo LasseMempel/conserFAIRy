@@ -1,8 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import {
-  getAllauthByClientV1AuthSession,
-  postAllauthByClientV1AuthProviderSignup,
-} from "@/api/allauth/sdk.gen"
+import { getAllauthByClientV1AuthSession, postAllauthByClientV1AuthProviderSignup } from "@/api/allauth/sdk.gen"
 import { authCallbackUrl, completeProviderSignup, getSession, redirectToProvider } from "@/lib/auth-client"
 
 vi.mock("@/api/allauth/sdk.gen", () => ({
@@ -59,7 +56,9 @@ describe("provider redirect under the path prefix (WP-105)", () => {
     redirectToProvider("orcid", authCallbackUrl())
     const form = document.querySelector("form")!
     expect(new URL(form.action).pathname).toBe(action)
-    expect((form.elements.namedItem("callback_url") as HTMLInputElement).value).toBe(`${window.location.origin}${callback}`)
+    expect((form.elements.namedItem("callback_url") as HTMLInputElement).value).toBe(
+      `${window.location.origin}${callback}`
+    )
     expect(submit).toHaveBeenCalled()
   })
 })

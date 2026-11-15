@@ -2,6 +2,7 @@
 
 Writes need an editor of the reusing project; the imported project must be readable, else it answers 404 like a missing one.
 """
+
 from django.http import HttpRequest
 from ninja import Router, Status
 from ninja.security import SessionAuth
@@ -27,8 +28,12 @@ def _service(request: HttpRequest, slug: str) -> OntologyReuseService:
 
 
 def _imported_out(release: Release) -> dict:
-    return {"project": release.project.slug, "version": release.version, "title": release.project.title,
-            "version_iri": UriBuilder().version_uri(release)}
+    return {
+        "project": release.project.slug,
+        "version": release.version,
+        "title": release.project.title,
+        "version_iri": UriBuilder().version_uri(release),
+    }
 
 
 @router.post("/{slug}/imports", response={201: ImportedRelease}, auth=session)

@@ -32,7 +32,10 @@ export function useGraphEdit(project: ProjectOut, tree: Tree, blocked: string | 
   const save = (localId: string, change: Change, done: string) => {
     setNotice(null)
     setRefusal(null)
-    mutation.mutateAsync({ localId, change }).then(() => setNotice(done), () => {})
+    mutation.mutateAsync({ localId, change }).then(
+      () => setNotice(done),
+      () => {}
+    )
   }
   /** "A is a kind of B": B joins A's superclasses. A cycle is refused here before any request; the server still checks. */
   const kindOf = ({ source, target }: Connection) => {
@@ -42,25 +45,38 @@ export function useGraphEdit(project: ProjectOut, tree: Tree, blocked: string | 
       return
     }
     const external = target.foreign && target.uri !== null
-    save(source.id, movedChange({ from: null, to: external ? target.uri : target.id, replace: false, external }),
-      t("ontology.graph.connected", { label: source.label, parent: target.label }))
+    save(
+      source.id,
+      movedChange({ from: null, to: external ? target.uri : target.id, replace: false, external }),
+      t("ontology.graph.connected", { label: source.label, parent: target.label })
+    )
   }
   /** "Use an existing relation" (WP-132 D3): the two classes join the property's "applies to" and "value" lists. */
   const relate = ({ source, target }: Connection, property: { id: string; label: string }) => {
-    save(property.id, (current) => relationWith(tree, current.data, refOf(source), refOf(target)),
-      t("ontology.graph.related", { label: property.label, source: source.label, target: target.label }))
+    save(
+      property.id,
+      (current) => relationWith(tree, current.data, refOf(source), refOf(target)),
+      t("ontology.graph.related", { label: property.label, source: source.label, target: target.label })
+    )
   }
   /** Removes a superclass from the class, or one end of a relation from its property (`end`: the one the user chose, D3). */
   const remove = (edge: GraphEdge, end?: RelationEnd) => {
     const localId = owner(edge)
     if (!localId) return
-    const change: Change = edge.kind === "kindOf"
-      ? movedChange({ from: edge.target, to: null, replace: false })
-      : (current) => relationWithout(tree, current.data, edge.source, edge.target, end)
+    const change: Change =
+      edge.kind === "kindOf"
+        ? movedChange({ from: edge.target, to: null, replace: false })
+        : (current) => relationWithout(tree, current.data, edge.source, edge.target, end)
     save(localId, change, t("ontology.graph.removed"))
   }
   return {
-    mutation, notice, refusal, kindOf, relate, remove, editable,
+    mutation,
+    notice,
+    refusal,
+    kindOf,
+    relate,
+    remove,
+    editable,
     /** Own classes start a connection (D1). */
     canStart: (node: GraphNode) => !node.foreign && free(node.id),
     /** Any class of the project ends one, and a class outside it when its web address is known. */

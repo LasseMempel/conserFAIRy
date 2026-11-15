@@ -1,5 +1,6 @@
 """Project header endpoints (WP-027, WP-040): `…/scheme` of vocabularies, `…/header` (`owl:Ontology`) of ontologies.
 Logic lives in core.services.headers; every route checks the project kind."""
+
 from django.http import HttpRequest
 from ninja import Router
 from ninja.security import SessionAuth

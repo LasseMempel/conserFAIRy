@@ -1,4 +1,5 @@
 """WP-107: `manage.py make_site_admin <orcid>` promotes and revokes site admins, never the last one."""
+
 from io import StringIO
 
 import pytest
@@ -69,8 +70,18 @@ def test_unknown_orcid():
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("orcid", ["0000-0002-1825-009", "0000-0002-1825-0097 ", "x0000-0002-1825-0097", "0000-0002-1825-009x",
-                                   "%", "0000000218250097", ""])
+@pytest.mark.parametrize(
+    "orcid",
+    [
+        "0000-0002-1825-009",
+        "0000-0002-1825-0097 ",
+        "x0000-0002-1825-0097",
+        "0000-0002-1825-009x",
+        "%",
+        "0000000218250097",
+        "",
+    ],
+)
 def test_malformed_orcid(orcid):
     make_user(ORCID)
     with pytest.raises(CommandError, match="Not an ORCID iD") as error:

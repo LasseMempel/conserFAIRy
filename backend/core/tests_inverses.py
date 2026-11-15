@@ -1,4 +1,5 @@
 """WP-133: inverse properties (stored once, read from both sides) and equivalent classes/properties as links."""
+
 import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
@@ -36,14 +37,21 @@ def sausages(world):
     service = ResourceService(project, users["owner"])
     sausage = service.create("owl:Class", None, {"label": {"en": "Sausage"}})
     factory = service.create("owl:Class", None, {"label": {"en": "Factory"}})
-    made_by = service.create("owl:ObjectProperty", None, {"label": {"en": "made by"}, "domain": [{"ref": sausage.local_id}],
-                                                          "range": [{"ref": factory.local_id}]})
+    made_by = service.create(
+        "owl:ObjectProperty",
+        None,
+        {"label": {"en": "made by"}, "domain": [{"ref": sausage.local_id}], "range": [{"ref": factory.local_id}]},
+    )
     return users, project, service, sausage, factory, made_by
 
 
 def made(sausage, factory, made_by) -> dict:
-    return {"label": {"en": "made"}, "domain": [{"ref": factory.local_id}], "range": [{"ref": sausage.local_id}],
-            "inverseOf": {"ref": made_by.local_id}}
+    return {
+        "label": {"en": "made"},
+        "domain": [{"ref": factory.local_id}],
+        "range": [{"ref": sausage.local_id}],
+        "inverseOf": {"ref": made_by.local_id},
+    }
 
 
 class TestInverseOf:
@@ -75,19 +83,29 @@ class TestInverseOf:
 
     def test_a_crm_uri_resolves_to_the_connected_crm_project(self, world):
         users, _ = world
-        crm, _ = OntologyImportService(users["owner"]).run(CRM_TTL.encode(), "crm.ttl", "crm", "frozen", visibility="public")
+        crm, _ = OntologyImportService(users["owner"]).run(
+            CRM_TTL.encode(), "crm.ttl", "crm", "frozen", visibility="public"
+        )
         mine = ProjectService(users["owner"]).create({"slug": "mine", "kind": "ontology", "title": {"en": "m"}})
         mine.imports.add(crm.releases.get())
-        prop = ResourceService(mine, users["owner"]).create("owl:ObjectProperty", None, {
-            "label": {"en": "named by"}, "inverseOf": {"uri": CRM + "P1i_identifies"},
-            "equivalentProperty": [{"uri": CRM + "P1_is_identified_by"}]})
+        prop = ResourceService(mine, users["owner"]).create(
+            "owl:ObjectProperty",
+            None,
+            {
+                "label": {"en": "named by"},
+                "inverseOf": {"uri": CRM + "P1i_identifies"},
+                "equivalentProperty": [{"uri": CRM + "P1_is_identified_by"}],
+            },
+        )
         links = {link.property: link for link in ResourceLink.objects.filter(source=prop)}
         assert links[INVERSE_OF].target == crm.resources.get(local_id=CRM + "P1i_identifies")
         assert links[expand("owl:equivalentProperty")].target.project == crm
 
     def test_equivalent_class_rows(self, sausages):
         _, _, service, sausage, _, _ = sausages
-        same = service.create("owl:Class", None, {"label": {"en": "Wurst"}, "equivalentClass": [{"ref": sausage.local_id}]})
+        same = service.create(
+            "owl:Class", None, {"label": {"en": "Wurst"}, "equivalentClass": [{"ref": sausage.local_id}]}
+        )
         assert ResourceLink.objects.get(source=same, property=expand("owl:equivalentClass")).target == sausage
         with pytest.raises(Conflict) as exc:
             service.delete(sausage.local_id)
@@ -110,11 +128,17 @@ class TestApi:
         users, project, _, sausage, factory, made_by = sausages
         owner = client_for("owner", users)
         before = made_by.updated_at
-        response = call(owner, "post", f"/api/projects/{project.slug}/resources",
-                        {"type": "owl:ObjectProperty", "data": made(sausage, factory, made_by)})
+        response = call(
+            owner,
+            "post",
+            f"/api/projects/{project.slug}/resources",
+            {"type": "owl:ObjectProperty", "data": made(sausage, factory, made_by)},
+        )
         assert response.status_code == 201
         created = response.json()
-        assert created["data"]["domain"] == [{"ref": factory.local_id}] and created["data"]["range"] == [{"ref": sausage.local_id}]
+        assert created["data"]["domain"] == [{"ref": factory.local_id}] and created["data"]["range"] == [
+            {"ref": sausage.local_id}
+        ]
         body = owner.get(self.item(project, made_by.local_id)).json()
         assert body["inverse"] == {"ref": created["local_id"]} and "inverseOf" not in body["data"]
         made_by.refresh_from_db()
@@ -125,7 +149,9 @@ class TestApi:
     def test_permissions(self, sausages):
         users, project, _, sausage, factory, made_by = sausages
         payload = {"type": "owl:ObjectProperty", "data": made(sausage, factory, made_by)}
-        assert call(client_for("viewer", users), "post", f"/api/projects/{project.slug}/resources", payload).status_code in (403, 404)
+        assert call(
+            client_for("viewer", users), "post", f"/api/projects/{project.slug}/resources", payload
+        ).status_code in (403, 404)
         assert client_for("other", users).get(self.item(project, made_by.local_id)).status_code == 404  # private
         response = call(client_for("owner", users), "delete", self.item(project, made_by.local_id))
         assert response.status_code == 204  # no referrer yet
@@ -133,13 +159,21 @@ class TestApi:
 
 @pytest.fixture
 def pair(sausages):
-    """"made by" (Sausage, Pork → Factory) and its reverse "made" (Factory → Sausage, Pork), stored on "made"."""
+    """ "made by" (Sausage, Pork → Factory) and its reverse "made" (Factory → Sausage, Pork), stored on "made"."""
     users, project, service, sausage, factory, made_by = sausages
     pork = service.create("owl:Class", None, {"label": {"en": "Pork"}})
     lists = {"domain": [{"ref": sausage.local_id}, {"ref": pork.local_id}], "range": [{"ref": factory.local_id}]}
     made_by = service.update(made_by.local_id, {"label": {"en": "made by"}, **lists})
-    reverse = service.create("owl:ObjectProperty", None, {"label": {"en": "made"}, "domain": lists["range"], "range": lists["domain"],
-                                                          "inverseOf": {"ref": made_by.local_id}})
+    reverse = service.create(
+        "owl:ObjectProperty",
+        None,
+        {
+            "label": {"en": "made"},
+            "domain": lists["range"],
+            "range": lists["domain"],
+            "inverseOf": {"ref": made_by.local_id},
+        },
+    )
     return users, project, service, (sausage, pork, factory), made_by, reverse
 
 
@@ -149,17 +183,30 @@ class TestPairsFollow:
     def test_the_reverse_follows_the_lists(self, pair):
         users, project, service, (sausage, pork, factory), made_by, reverse = pair
         before = reverse.updated_at
-        service.update(made_by.local_id, {"label": {"en": "made by"}, "domain": [{"ref": pork.local_id}],
-                                          "range": [{"ref": factory.local_id}]})
+        service.update(
+            made_by.local_id,
+            {"label": {"en": "made by"}, "domain": [{"ref": pork.local_id}], "range": [{"ref": factory.local_id}]},
+        )
         reverse.refresh_from_db()
-        assert reverse.data["range"] == [{"ref": pork.local_id}] and reverse.data["domain"] == [{"ref": factory.local_id}]
+        assert reverse.data["range"] == [{"ref": pork.local_id}] and reverse.data["domain"] == [
+            {"ref": factory.local_id}
+        ]
         assert reverse.data["inverseOf"] == {"ref": made_by.local_id} and reverse.updated_at > before
-        assert set(ResourceLink.objects.filter(source=reverse, property=expand("rdfs:range")).values_list("target", flat=True)) == {pork.pk}
+        assert set(
+            ResourceLink.objects.filter(source=reverse, property=expand("rdfs:range")).values_list("target", flat=True)
+        ) == {pork.pk}
 
     def test_the_stored_side_also_pulls_the_other(self, pair):
         _, _, service, (sausage, _, factory), made_by, reverse = pair
-        service.update(reverse.local_id, {"label": {"en": "made"}, "domain": [{"ref": factory.local_id}],
-                                          "range": [{"ref": sausage.local_id}], "inverseOf": {"ref": made_by.local_id}})
+        service.update(
+            reverse.local_id,
+            {
+                "label": {"en": "made"},
+                "domain": [{"ref": factory.local_id}],
+                "range": [{"ref": sausage.local_id}],
+                "inverseOf": {"ref": made_by.local_id},
+            },
+        )
         made_by.refresh_from_db()
         assert made_by.data["domain"] == [{"ref": sausage.local_id}]
 
@@ -179,8 +226,10 @@ class TestPairsFollow:
     def test_an_open_form_of_the_reverse_is_stale_afterwards(self, pair):
         _, _, service, (_, pork, factory), made_by, reverse = pair
         read_at = reverse.updated_at
-        service.update(made_by.local_id, {"label": {"en": "made by"}, "domain": [{"ref": pork.local_id}],
-                                          "range": [{"ref": factory.local_id}]})
+        service.update(
+            made_by.local_id,
+            {"label": {"en": "made by"}, "domain": [{"ref": pork.local_id}], "range": [{"ref": factory.local_id}]},
+        )
         with pytest.raises(Conflict) as exc:
             service.update(reverse.local_id, reverse.data, base=read_at)
         assert exc.value.code == "resource.stale"
@@ -195,15 +244,21 @@ class TestPairsFollow:
 
     def test_the_own_reverse_name_goes_with_the_switch(self, pair):
         _, _, service, _, made_by, reverse = pair
-        data = {"label": {"en": "made"}, "range": [{"uri": "http://www.w3.org/2001/XMLSchema#string"}],
-                "inverseOf": {"ref": made_by.local_id}}
+        data = {
+            "label": {"en": "made"},
+            "range": [{"uri": "http://www.w3.org/2001/XMLSchema#string"}],
+            "inverseOf": {"ref": made_by.local_id},
+        }
         assert "inverseOf" not in service.update(reverse.local_id, data, type_iri="owl:DatatypeProperty").data
 
     def test_a_partner_in_another_project_is_never_written(self, world, sausages):
         users, _, service, sausage, factory, made_by = sausages
         other = ProjectService(users["owner"]).create({"slug": "others", "kind": "ontology", "title": {"en": "O"}})
         outside = ResourceService(other, users["owner"]).create(
-            "owl:ObjectProperty", None, {"label": {"en": "makes"}, "inverseOf": {"uri": ResourceService.describe(made_by)["uri"]}})
+            "owl:ObjectProperty",
+            None,
+            {"label": {"en": "makes"}, "inverseOf": {"uri": ResourceService.describe(made_by)["uri"]}},
+        )
         before = outside.updated_at
         service.update(made_by.local_id, {"label": {"en": "made by"}, "domain": [{"ref": factory.local_id}]})
         outside.refresh_from_db()
@@ -211,10 +266,22 @@ class TestPairsFollow:
 
     def test_the_api_swaps_the_change_into_the_reverse(self, pair):
         users, project, _, (sausage, pork, factory), made_by, reverse = pair
-        body = {"type": "owl:ObjectProperty", "data": {"label": {"en": "made by"}, "domain": [{"ref": pork.local_id}],
-                                                       "range": [{"ref": factory.local_id}]}, "updated_at": made_by.updated_at.isoformat()}
+        body = {
+            "type": "owl:ObjectProperty",
+            "data": {
+                "label": {"en": "made by"},
+                "domain": [{"ref": pork.local_id}],
+                "range": [{"ref": factory.local_id}],
+            },
+            "updated_at": made_by.updated_at.isoformat(),
+        }
         owner = client_for("owner", users)
-        assert call(owner, "put", f"/api/projects/{project.slug}/resources/item?local_id={made_by.local_id}", body).status_code == 200
+        assert (
+            call(
+                owner, "put", f"/api/projects/{project.slug}/resources/item?local_id={made_by.local_id}", body
+            ).status_code
+            == 200
+        )
         shown = owner.get(f"/api/projects/{project.slug}/resources/item?local_id={reverse.local_id}").json()
         assert shown["data"]["range"] == [{"ref": pork.local_id}]
 
@@ -231,18 +298,24 @@ class TestPairsFollow:
                 service.deprecate(pork.local_id)
             else:
                 service.delete(ham.local_id)
-        locks = [q["sql"] for q in queries if q["sql"].startswith("SELECT") and "FOR UPDATE" in q["sql"]
-                 or q["sql"].startswith(("UPDATE", "DELETE"))]
-        assert locks and locks[0].startswith('SELECT') and 'FROM "core_project"' in locks[0]
+        locks = [
+            q["sql"]
+            for q in queries
+            if q["sql"].startswith("SELECT") and "FOR UPDATE" in q["sql"] or q["sql"].startswith(("UPDATE", "DELETE"))
+        ]
+        assert locks and locks[0].startswith("SELECT") and 'FROM "core_project"' in locks[0]
 
 
 class TestValues:
     """WP-150 (Q111): a value has no reverse name and no class of this data model as its value."""
 
-    @pytest.mark.parametrize("data, code", [
-        ({"inverseOf": {"ref": "x"}}, "resource.value_inverse"),
-        ({"range": [{"ref": "x"}]}, "resource.value_class_range"),
-    ])
+    @pytest.mark.parametrize(
+        "data, code",
+        [
+            ({"inverseOf": {"ref": "x"}}, "resource.value_inverse"),
+            ({"range": [{"ref": "x"}]}, "resource.value_class_range"),
+        ],
+    )
     def test_refused(self, sausages, data, code):
         _, _, service, _, _, made_by = sausages
         with pytest.raises(Invalid) as exc:
@@ -253,21 +326,41 @@ class TestValues:
         """The switch drops `inverseOf`, but a class as value is the caller's mistake: refused, nothing written."""
         _, _, service, _, factory, made_by = sausages
         with pytest.raises(Invalid):
-            service.update(made_by.local_id, {"label": {"en": "made by"}, "range": [{"ref": factory.local_id}]},
-                           type_iri="owl:DatatypeProperty")
+            service.update(
+                made_by.local_id,
+                {"label": {"en": "made by"}, "range": [{"ref": factory.local_id}]},
+                type_iri="owl:DatatypeProperty",
+            )
         made_by.refresh_from_db()
         assert made_by.type == expand("owl:ObjectProperty")
 
     def test_a_datatype_or_outside_address_is_a_value(self, sausages):
         _, _, service, _, _, _ = sausages
-        created = service.create("owl:DatatypeProperty", None, {"label": {"en": "name"}, "range": [
-            {"uri": "http://www.w3.org/2001/XMLSchema#string"}, {"uri": "http://www.opengis.net/ont/geosparql#wktLiteral"}]})
+        created = service.create(
+            "owl:DatatypeProperty",
+            None,
+            {
+                "label": {"en": "name"},
+                "range": [
+                    {"uri": "http://www.w3.org/2001/XMLSchema#string"},
+                    {"uri": "http://www.opengis.net/ont/geosparql#wktLiteral"},
+                ],
+            },
+        )
         assert len(created.data["range"]) == 2
 
     def test_api_answers_422_with_the_code(self, sausages):
         users, project, _, _, _, made_by = sausages
-        body = {"type": "owl:DatatypeProperty", "data": {"label": {"en": "made by"}, "range": [{"ref": "x"}]},
-                "updated_at": made_by.updated_at.isoformat()}
-        response = call(client_for("owner", users), "put", f"/api/projects/{project.slug}/resources/item?local_id={made_by.local_id}", body)
+        body = {
+            "type": "owl:DatatypeProperty",
+            "data": {"label": {"en": "made by"}, "range": [{"ref": "x"}]},
+            "updated_at": made_by.updated_at.isoformat(),
+        }
+        response = call(
+            client_for("owner", users),
+            "put",
+            f"/api/projects/{project.slug}/resources/item?local_id={made_by.local_id}",
+            body,
+        )
         assert response.status_code == 422 and response.json()["code"] == "resource.invalid"
         assert [item["code"] for item in response.json()["items"]] == ["resource.value_class_range"]

@@ -1,4 +1,5 @@
 """WP-112: start an empty form (POST /profile), the classes of a release, the designer's 404 code and the empty-form release guard."""
+
 import pytest
 
 from core.models import Membership, Profile, Project
@@ -21,7 +22,9 @@ def _offline(no_network):
 def setup(world):
     """A public data model `onto` (release 1.0) and a private profile project `form` without a form, with every member role."""
     users, _ = world
-    OntologyImportService(users["owner"]).run(DOMAIN_ONTOLOGY.encode(), "o.ttl", "onto", "continued", visibility="public")
+    OntologyImportService(users["owner"]).run(
+        DOMAIN_ONTOLOGY.encode(), "o.ttl", "onto", "continued", visibility="public"
+    )
     form = ProjectService(users["owner"]).create({"slug": "form", "kind": "profile", "title": {"en": "Form"}})
     for role in ("viewer", "contributor", "editor"):
         Membership.objects.create(project=form, user=users[role], role=role)
@@ -39,7 +42,11 @@ class TestStart:
         assert response.status_code == 201, response.content
         body = response.json()
         assert (body["ontology"], body["root_class"], body["fields"], body["groups"]) == (
-            {"project": "onto", "version": "1.0"}, EX + "Doc", [], [])
+            {"project": "onto", "version": "1.0"},
+            EX + "Doc",
+            [],
+            [],
+        )
         form.refresh_from_db()
         assert body["revision"] == form.revision
         assert client_for("viewer", users).get(URL).json()["fields"] == []
@@ -84,7 +91,9 @@ class TestStart:
     def test_unknown_release_and_vocabulary_as_data_model(self, setup):
         users, _ = setup
         assert start(users, version="9.9").json()["code"] == "release.not_found"
-        ProjectService(users["owner"]).create({"slug": "voc", "kind": "vocabulary", "title": {"en": "V"}, "visibility": "public"})
+        ProjectService(users["owner"]).create(
+            {"slug": "voc", "kind": "vocabulary", "title": {"en": "V"}, "visibility": "public"}
+        )
         ReleaseService(users["owner"]).create(Project.objects.get(slug="voc"), "1")
         response = start(users, ontology="voc", version="1")
         assert (response.status_code, response.json()["code"]) == (422, "profile.ontology_kind")
@@ -121,7 +130,9 @@ class TestReleaseClasses:
     def test_classes_by_label_with_definitions(self, setup):
         users, _ = setup
         classes = client_for("anonymous", users).get(self.URL).json()
-        assert [c["uri"] for c in classes] == [EX + n for n in ("Doc", "Obj", "Part", "Sample", "SubSample", "Thing")]  # no label: local name
+        assert [c["uri"] for c in classes] == [
+            EX + n for n in ("Doc", "Obj", "Part", "Sample", "SubSample", "Thing")
+        ]  # no label: local name
         assert [classes[i]["label"] for i in (2, 5)] == [{"en": "Part"}, {"en": "Thing"}]
 
     def test_private_data_model(self, setup):
@@ -148,6 +159,10 @@ class TestPublishEmptyForm:
     def test_form_with_a_field_can_be_published(self, setup):
         users, _ = setup
         start(users)
-        Profile.objects.filter(project__slug="form").update(fields=[
-            {"path": [{"property": EX + "name"}], "value_kind": "text", "widget": "text", "order": 1}])
-        assert call(client_for("editor", users), "post", "/api/projects/form/releases", {"version": "1"}).status_code == 201
+        Profile.objects.filter(project__slug="form").update(
+            fields=[{"path": [{"property": EX + "name"}], "value_kind": "text", "widget": "text", "order": 1}]
+        )
+        assert (
+            call(client_for("editor", users), "post", "/api/projects/form/releases", {"version": "1"}).status_code
+            == 201
+        )

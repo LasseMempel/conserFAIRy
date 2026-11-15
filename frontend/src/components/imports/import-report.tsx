@@ -18,7 +18,8 @@ function KeyLabel({ name }: { name: string }) {
 
 function Scalar({ value }: { value: unknown }) {
   const { t } = useTranslation()
-  if (value === null || value === undefined || value === "") return <span className="text-muted-foreground">{t("common.none")}</span>
+  if (value === null || value === undefined || value === "")
+    return <span className="text-muted-foreground">{t("common.none")}</span>
   if (typeof value === "boolean") return <>{value ? t("common.yes") : t("common.no")}</>
   const text = typeof value === "string" || typeof value === "number" ? String(value) : JSON.stringify(value)
   return safeHttpUrl(text) ? <ExternalLink href={text} /> : <span className="break-words">{text}</span>
@@ -71,7 +72,7 @@ function Entries({ report, depth }: { report: Report; depth: number }) {
               <Value value={report[key]} depth={depth} total={report[key + TOTAL_SUFFIX] as number | undefined} />
             </dd>
           </div>
-        ),
+        )
       )}
     </dl>
   )
@@ -87,8 +88,17 @@ export function ImportReport({ report }: { report: Report }) {
 
 /** Report entries that are notes for the reader (dropped, ignored or unsupported content), counted for the summary line. */
 const NOTE_KEYS = [
-  "dropped_literal_links", "unknown_predicates", "ignored_axioms", "ignored_subjects", "unsupported", "properties_outside_ontology",
-  "bindings_without_source", "literals_without_language", "properties_without_domain", "properties_without_range", "notes",
+  "dropped_literal_links",
+  "unknown_predicates",
+  "ignored_axioms",
+  "ignored_subjects",
+  "unsupported",
+  "properties_outside_ontology",
+  "bindings_without_source",
+  "literals_without_language",
+  "properties_without_domain",
+  "properties_without_range",
+  "notes",
   "shortened_texts",
 ] as const
 
@@ -97,9 +107,13 @@ type ImportEntry = { status?: string; project?: string; version?: string }
 /** Imports that resolved to another version than the file names (WP-120): the version used, in plain words. */
 function OtherVersions({ imports }: { imports: unknown }) {
   const { t } = useTranslation()
-  const other = (Array.isArray(imports) ? (imports as ImportEntry[]) : []).filter((entry) => entry.status === "other_version")
+  const other = (Array.isArray(imports) ? (imports as ImportEntry[]) : []).filter(
+    (entry) => entry.status === "other_version"
+  )
   return other.map((entry) => (
-    <p key={entry.project} className="text-muted-foreground">{t("importSummary.otherVersion", { project: entry.project, version: entry.version })}</p>
+    <p key={entry.project} className="text-muted-foreground">
+      {t("importSummary.otherVersion", { project: entry.project, version: entry.version })}
+    </p>
   ))
 }
 
@@ -107,7 +121,8 @@ function count(value: unknown, total: unknown): number {
   if (typeof total === "number") return total
   if (Array.isArray(value)) return value.length
   if (typeof value === "number") return value
-  if (value && typeof value === "object") return Object.values(value).reduce<number>((sum, v) => sum + count(v, undefined), 0)
+  if (value && typeof value === "object")
+    return Object.values(value).reduce<number>((sum, v) => sum + count(v, undefined), 0)
   return 0
 }
 
@@ -116,7 +131,11 @@ function contentLine(report: Report, t: TFunction): string {
   const n = (key: string) => count(report[key], undefined)
   if ("concepts" in report) return t("importSummary.terms", { count: n("concepts") })
   if ("fields" in report) return t("importSummary.fields", { count: n("fields"), sections: n("sections") })
-  if ("classes" in report) return t("importSummary.classes", { count: n("classes"), properties: n("object_properties") + n("datatype_properties") })
+  if ("classes" in report)
+    return t("importSummary.classes", {
+      count: n("classes"),
+      properties: n("object_properties") + n("datatype_properties"),
+    })
   return ""
 }
 
@@ -129,13 +148,20 @@ export function ImportSummary({ report, done = false }: { report: Report; done?:
   const notes = NOTE_KEYS.reduce((sum, key) => sum + count(report[key], report[key + TOTAL_SUFFIX]), 0)
   const license = report.license as { found?: string } | undefined
   const found = license?.found && license.found !== "unknown" ? license.found : null // the importer reports a missing license as "unknown"
-  const what = [contentLine(report, t), notes ? t("importSummary.notes", { count: notes }) : ""].filter(Boolean).join(", ")
+  const what = [contentLine(report, t), notes ? t("importSummary.notes", { count: notes }) : ""]
+    .filter(Boolean)
+    .join(", ")
   return (
     <div className="grid gap-1 rounded-md border bg-card p-3 text-sm">
       <p className="font-medium">{t(done ? "importSummary.done" : "importSummary.ready", { what })}</p>
-      {license && (found
-        ? <p className="text-muted-foreground">{t("importSummary.license")} <ExternalLink href={found}>{licenseName(found)}</ExternalLink></p>
-        : <p className="text-muted-foreground">{t("importSummary.noLicense")}</p>)}
+      {license &&
+        (found ? (
+          <p className="text-muted-foreground">
+            {t("importSummary.license")} <ExternalLink href={found}>{licenseName(found)}</ExternalLink>
+          </p>
+        ) : (
+          <p className="text-muted-foreground">{t("importSummary.noLicense")}</p>
+        ))}
       <OtherVersions imports={report.imports} />
       <UriOverlapNotice warnings={report.warnings} />
     </div>

@@ -77,15 +77,30 @@ describe("ImportFlow", () => {
     fireEvent.click(screen.getByRole("button", { name: "Check file" }))
     expect(await screen.findByText("Ready to import: 30 classes and 0 properties")).toBeInTheDocument()
     expect(screen.queryByText("Classes")).toBeNull() // the full report stays in the closed technical details
-    expect(body(importOntology)).toEqual({ file, slug: "kur-ontologie", visibility: "private", dry_run: true, mode: "frozen", namespace: undefined })
+    expect(body(importOntology)).toEqual({
+      file,
+      slug: "kur-ontologie",
+      visibility: "private",
+      dry_run: true,
+      mode: "frozen",
+      namespace: undefined,
+    })
     fireEvent.click(screen.getByRole("button", { name: "Import" }))
     await waitFor(() => expect(onImported).toHaveBeenCalledWith(expect.objectContaining({ project: projectFixture() })))
     expect(body(importOntology, 1).dry_run).toBe(false)
   })
 
   it("names readable projects that already use the web addresses in plain words; the import stays possible (WP-072)", async () => {
-    const warnings = [{ code: "uri_overlap", project: "thesaurus", title: { en: "Conservation thesaurus" }, uri: true, namespace: false,
-      elements: 1024 }]
+    const warnings = [
+      {
+        code: "uri_overlap",
+        project: "thesaurus",
+        title: { en: "Conservation thesaurus" },
+        uri: true,
+        namespace: false,
+        elements: 1024,
+      },
+    ]
     vi.mocked(importOntology).mockResolvedValue({ data: { project: null, report: { ...REPORT, warnings } } } as never)
     setup()
     fireEvent.click(screen.getByRole("button", { name: "Check file" }))
@@ -93,7 +108,9 @@ describe("ImportFlow", () => {
     expect(report).toHaveTextContent("Another project already uses these web addresses")
     expect(screen.getByRole("link", { name: "Conservation thesaurus" })).toHaveAttribute("href", "/p/thesaurus")
     expect(report).toHaveTextContent("same web address, 1024 entries with the same web address")
-    expect(screen.getByText("Ready to import: 30 classes and 0 properties").parentElement).not.toHaveTextContent(/URI|[Nn]amespace|https?:/)
+    expect(screen.getByText("Ready to import: 30 classes and 0 properties").parentElement).not.toHaveTextContent(
+      /URI|[Nn]amespace|https?:/
+    )
     expect(screen.getByRole("button", { name: "Import" })).toBeEnabled()
   })
 
@@ -126,15 +143,23 @@ describe("ImportFlow", () => {
   })
 
   it("translates a throttled import (429) into plain words", async () => {
-    vi.mocked(importOntology).mockRejectedValue({ detail: "Too many requests; try again in 4 min.", code: "throttle.too_many",
-      params: { minutes: 4 } })
+    vi.mocked(importOntology).mockRejectedValue({
+      detail: "Too many requests; try again in 4 min.",
+      code: "throttle.too_many",
+      params: { minutes: 4 },
+    })
     setup()
     fireEvent.click(screen.getByRole("button", { name: "Check file" }))
-    expect(await screen.findByRole("alert")).toHaveTextContent("Too many requests in a short time. Please try again in 4 min.")
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Too many requests in a short time. Please try again in 4 min."
+    )
   })
 
   it("shows the backend message when the import is refused", async () => {
-    vi.mocked(importProfile).mockRejectedValue({ detail: "Import the ontology first.", errors: ["No ontology project with the IRI x"] })
+    vi.mocked(importProfile).mockRejectedValue({
+      detail: "Import the ontology first.",
+      errors: ["No ontology project with the IRI x"],
+    })
     setup("profile")
     fireEvent.click(screen.getByRole("button", { name: "Check file" }))
     const alert = await screen.findByRole("alert")
@@ -150,10 +175,19 @@ describe("ImportFlow", () => {
   })
 
   it("explains a refused file type in a translated sentence (W-3)", async () => {
-    vi.mocked(importVocabulary).mockRejectedValue({ detail: "Unsupported file type.", code: "import.file_type",
-      params: { allowed: ".json, .jsonld, .owl, .rdf, .ttl, .xml" }, errors: ["Use one of: .json, .jsonld, .owl, .rdf, .ttl, .xml."],
-      items: [{ code: "import.file_type_hint", params: { allowed: ".json, .jsonld, .owl, .rdf, .ttl, .xml" },
-        text: "Use one of: .json, .jsonld, .owl, .rdf, .ttl, .xml." }] })
+    vi.mocked(importVocabulary).mockRejectedValue({
+      detail: "Unsupported file type.",
+      code: "import.file_type",
+      params: { allowed: ".json, .jsonld, .owl, .rdf, .ttl, .xml" },
+      errors: ["Use one of: .json, .jsonld, .owl, .rdf, .ttl, .xml."],
+      items: [
+        {
+          code: "import.file_type_hint",
+          params: { allowed: ".json, .jsonld, .owl, .rdf, .ttl, .xml" },
+          text: "Use one of: .json, .jsonld, .owl, .rdf, .ttl, .xml.",
+        },
+      ],
+    })
     await i18n.changeLanguage("de")
     renderWithProviders(<ImportFlow kind="vocabulary" onImported={vi.fn()} />)
     fireEvent.change(screen.getByLabelText("Datei"), { target: { files: [new File(["a,b"], "begriffe.csv")] } })
@@ -166,8 +200,13 @@ describe("ImportFlow", () => {
 
   it("names the term and the language of a duplicate preferred term; the web address only in the technical details (W-3)", async () => {
     const text = "https://example.org/hausliste/c prefLabel: more than one value in language 'de'"
-    vi.mocked(importVocabulary).mockRejectedValue({ detail: "Import rejected.", code: "import.rejected", params: {}, errors: [text],
-      items: [{ code: "skos.pref_label_twice", params: { label: { de: "Riss" }, lang: "de" }, text }] })
+    vi.mocked(importVocabulary).mockRejectedValue({
+      detail: "Import rejected.",
+      code: "import.rejected",
+      params: {},
+      errors: [text],
+      items: [{ code: "skos.pref_label_twice", params: { label: { de: "Riss" }, lang: "de" }, text }],
+    })
     await i18n.changeLanguage("de")
     renderWithProviders(<ImportFlow kind="vocabulary" onImported={vi.fn()} />)
     fireEvent.change(screen.getByLabelText("Datei"), { target: { files: [new File(["x"], "hausliste.ttl")] } })
@@ -190,7 +229,9 @@ describe("ImportFlow", () => {
   })
 
   it("shows validation errors of fields without an input in the alert", async () => {
-    vi.mocked(importVocabulary).mockRejectedValue({ detail: [{ loc: ["form", "visibility"], msg: "Input should be 'private' or 'public'" }] })
+    vi.mocked(importVocabulary).mockRejectedValue({
+      detail: [{ loc: ["form", "visibility"], msg: "Input should be 'private' or 'public'" }],
+    })
     setup("vocabulary")
     fireEvent.click(screen.getByRole("button", { name: "Check file" }))
     expect(await screen.findByRole("alert")).toHaveTextContent("Input should be 'private' or 'public'")

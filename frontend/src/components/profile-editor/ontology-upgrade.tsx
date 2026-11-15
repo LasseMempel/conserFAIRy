@@ -25,20 +25,33 @@ export function OntologyUpgrade({ slug, profile, dirty }: { slug: string; profil
   const newest = current >= 0 && current < list.length - 1 ? list[list.length - 1].version : null
   if (!newest) return null
   const checked = report?.version === newest ? report.report : null
-  const check = () => move.mutate({ version: newest, revision: profile.revision, dry_run: true },
-    { onSuccess: (result) => setReport({ version: newest, report: result.report }) })
+  const check = () =>
+    move.mutate(
+      { version: newest, revision: profile.revision, dry_run: true },
+      { onSuccess: (result) => setReport({ version: newest, report: result.report }) }
+    )
   const use = () => move.mutate({ version: newest, revision: profile.revision }, { onSuccess: () => setReport(null) })
   return (
     <Alert>
       <AlertDescription className="grid gap-2">
         <div className="flex flex-wrap items-center gap-3">
           <span>{t("designer.upgrade.available", { version: newest })}</span>
-          {dirty ? <span className="text-muted-foreground">{t("designer.upgrade.saveFirst")}</span> : checked ? (
-            <Button type="button" size="sm" variant="outline" onClick={use} disabled={checked.missing_total > 0 || move.isPending}>
+          {dirty ? (
+            <span className="text-muted-foreground">{t("designer.upgrade.saveFirst")}</span>
+          ) : checked ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={use}
+              disabled={checked.missing_total > 0 || move.isPending}
+            >
               {t("designer.upgrade.use", { version: newest })}
             </Button>
           ) : (
-            <Button type="button" size="sm" variant="outline" onClick={check} disabled={move.isPending}>{t("designer.upgrade.check")}</Button>
+            <Button type="button" size="sm" variant="outline" onClick={check} disabled={move.isPending}>
+              {t("designer.upgrade.check")}
+            </Button>
           )}
         </div>
         {checked && !dirty && <UpgradeReport report={checked} />}
@@ -59,7 +72,11 @@ function UpgradeReport({ report }: { report: UpgradeReportOut }) {
       <Elements title={t("designer.upgrade.deprecated")} items={report.deprecated} total={report.deprecated_total} />
       {all.length > 0 && (
         <TechnicalDetails>
-          <ul className="grid gap-1 font-mono text-xs">{all.map((e) => <li key={e.uri}>{e.uri}</li>)}</ul>
+          <ul className="grid gap-1 font-mono text-xs">
+            {all.map((e) => (
+              <li key={e.uri}>{e.uri}</li>
+            ))}
+          </ul>
         </TechnicalDetails>
       )}
     </section>
@@ -75,13 +92,25 @@ function Elements({ title, items, total }: { title: string; items: UsedElement[]
       <ul className="grid gap-1">
         {items.map((e) => (
           <li key={e.uri}>
-            <span className="font-medium"><LangText value={e.label} /></span>:{" "}
-            {[...(e.root ? [t("designer.upgrade.root")] : []), ...e.fields.map((label, i) => <LangText key={i} value={label} />)]
-              .map((part, i) => <span key={i}>{i > 0 && ", "}{part}</span>)}
+            <span className="font-medium">
+              <LangText value={e.label} />
+            </span>
+            :{" "}
+            {[
+              ...(e.root ? [t("designer.upgrade.root")] : []),
+              ...e.fields.map((label, i) => <LangText key={i} value={label} />),
+            ].map((part, i) => (
+              <span key={i}>
+                {i > 0 && ", "}
+                {part}
+              </span>
+            ))}
           </li>
         ))}
       </ul>
-      {total > items.length && <p className="text-muted-foreground">{t("designer.upgrade.more", { count: total - items.length })}</p>}
+      {total > items.length && (
+        <p className="text-muted-foreground">{t("designer.upgrade.more", { count: total - items.length })}</p>
+      )}
     </div>
   )
 }

@@ -43,17 +43,40 @@ function TreeItem({ tree, id, parent, path, expanded, visible, selected, onToggl
     <li role="treeitem" aria-expanded={children.length ? open : undefined} aria-selected={selected === id}>
       <div className="flex items-center gap-1">
         {children.length > 0 ? (
-          <button type="button" onClick={() => onToggle(key)} aria-label={open ? t("resources.collapse") : t("resources.expand")}
-            className="rounded p-0.5 hover:bg-muted">
+          <button
+            type="button"
+            onClick={() => onToggle(key)}
+            aria-label={open ? t("resources.collapse") : t("resources.expand")}
+            className="rounded p-0.5 hover:bg-muted"
+          >
             <ChevronRightIcon className={cn("size-4 transition-transform", open && "rotate-90")} />
           </button>
-        ) : <span className="w-5" />}
-        <button type="button" onClick={() => onSelect(id)} draggable={draggable || undefined}
-          onDragStart={draggable ? (event) => { event.dataTransfer?.setData("text/plain", id); drag.start(id, parent) } : undefined}
+        ) : (
+          <span className="w-5" />
+        )}
+        <button
+          type="button"
+          onClick={() => onSelect(id)}
+          draggable={draggable || undefined}
+          onDragStart={
+            draggable
+              ? (event) => {
+                  event.dataTransfer?.setData("text/plain", id)
+                  drag.start(id, parent)
+                }
+              : undefined
+          }
           onDragEnd={draggable ? drag.end : undefined}
-          onDragOver={(event) => drag.enter(id, event)} onDrop={(event) => drag.drop(id, event)}
-          className={cn("rounded px-1 text-left text-sm hover:bg-muted", selected === id && "bg-muted font-medium",
-            deprecated && "line-through text-muted-foreground", draggable && "cursor-grab", drag.over === id && "ring-2 ring-ring")}>
+          onDragOver={(event) => drag.enter(id, event)}
+          onDrop={(event) => drag.drop(id, event)}
+          className={cn(
+            "rounded px-1 text-left text-sm hover:bg-muted",
+            selected === id && "bg-muted font-medium",
+            deprecated && "text-muted-foreground line-through",
+            draggable && "cursor-grab",
+            drag.over === id && "ring-2 ring-ring"
+          )}
+        >
           {labelOf(tree, id)}
         </button>
         {deprecated && <span className="sr-only">{t("resources.deprecated")}</span>}
@@ -61,7 +84,13 @@ function TreeItem({ tree, id, parent, path, expanded, visible, selected, onToggl
       {open && children.length > 0 && (
         <ul role="group" className="ml-4">
           {children.map((child) => (
-            <TreeItem key={child} {...{ tree, expanded, visible, selected, onToggle, onSelect, drag }} id={child} parent={id} path={key} />
+            <TreeItem
+              key={child}
+              {...{ tree, expanded, visible, selected, onToggle, onSelect, drag }}
+              id={child}
+              parent={id}
+              path={key}
+            />
           ))}
         </ul>
       )}
@@ -74,10 +103,17 @@ function useDrag(tree: Tree, onMove?: OnMove, canMove?: (id: string) => boolean)
   const [dragging, setDragging] = useState<Drag["dragging"]>(null)
   const [over, setOver] = useState<string | null>(null)
   const allowed = (target: string | null) =>
-    Boolean(dragging) && (target === null ? dragging!.from !== null : target !== dragging!.from && !dragging!.invalid.has(target))
-  const end = () => { setDragging(null); setOver(null) }
+    Boolean(dragging) &&
+    (target === null ? dragging!.from !== null : target !== dragging!.from && !dragging!.invalid.has(target))
+  const end = () => {
+    setDragging(null)
+    setOver(null)
+  }
   return {
-    canMove: onMove ? canMove ?? (() => true) : undefined, dragging, over, end,
+    canMove: onMove ? (canMove ?? (() => true)) : undefined,
+    dragging,
+    over,
+    end,
     start: (id, from) => setDragging({ id, from, invalid: new Set([id, ...descendantsOf(tree, id)]) }),
     enter: (target, event) => {
       if (!allowed(target)) return
@@ -94,7 +130,10 @@ function useDrag(tree: Tree, onMove?: OnMove, canMove?: (id: string) => boolean)
 }
 
 type Props = {
-  tree: Tree; selected: string | null; onSelect: (id: string) => void; label: string
+  tree: Tree
+  selected: string | null
+  onSelect: (id: string) => void
+  label: string
   /** When set, entries can be dragged onto another entry or the top-level zone (editors only). */
   onMove?: OnMove
   /** Which entries may be dragged (e.g. not imported ones, not one with unsaved changes). */
@@ -109,28 +148,56 @@ export function ResourceTree({ tree, selected, onSelect, label, onMove, canMove 
   const drag = useDrag(tree, onMove, canMove)
   const filter = useMemo(() => (query.trim().length >= 2 ? filterTree(tree, query) : null), [tree, query])
   const roots = tree.roots.filter((id) => !filter || filter.visible.has(id))
-  const toggle = (key: string) => setExpanded((current) => {
-    const next = new Set(current)
-    if (next.has(key)) next.delete(key)
-    else next.add(key)
-    return next
-  })
+  const toggle = (key: string) =>
+    setExpanded((current) => {
+      const next = new Set(current)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
   return (
     <div className="grid gap-2">
-      <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("resources.filterTree")}
-        aria-label={t("resources.filterTree")} className="max-w-sm" />
-      {filter && <p className="text-xs text-muted-foreground">{t("resources.matches", { count: filter.matches.size })}</p>}
+      <Input
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={t("resources.filterTree")}
+        aria-label={t("resources.filterTree")}
+        className="max-w-sm"
+      />
+      {filter && (
+        <p className="text-xs text-muted-foreground">{t("resources.matches", { count: filter.matches.size })}</p>
+      )}
       {drag.dragging && drag.dragging.from !== null && (
-        <div onDragOver={(event) => drag.enter(null, event)} onDrop={(event) => drag.drop(null, event)}
-          className={cn("rounded-md border border-dashed p-2 text-sm text-muted-foreground", drag.over === TOP && "ring-2 ring-ring")}>
+        <div
+          onDragOver={(event) => drag.enter(null, event)}
+          onDrop={(event) => drag.drop(null, event)}
+          className={cn(
+            "rounded-md border border-dashed p-2 text-sm text-muted-foreground",
+            drag.over === TOP && "ring-2 ring-ring"
+          )}
+        >
           {t("resources.move.topZone")}
         </div>
       )}
-      {roots.length === 0 ? <p className="text-sm text-muted-foreground">{t("resources.empty")}</p> : (
+      {roots.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t("resources.empty")}</p>
+      ) : (
         <ul role="tree" aria-label={label}>
           {roots.map((id) => (
-            <TreeItem key={id} tree={tree} id={id} parent={null} path="" expanded={expanded} visible={filter?.visible ?? null}
-              selected={selected} onToggle={toggle} onSelect={onSelect} drag={drag} />
+            <TreeItem
+              key={id}
+              tree={tree}
+              id={id}
+              parent={null}
+              path=""
+              expanded={expanded}
+              visible={filter?.visible ?? null}
+              selected={selected}
+              onToggle={toggle}
+              onSelect={onSelect}
+              drag={drag}
+            />
           ))}
         </ul>
       )}

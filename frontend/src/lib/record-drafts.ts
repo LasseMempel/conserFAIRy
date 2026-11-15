@@ -25,7 +25,8 @@ export class RecordDraftStore {
   read(): RecordDraft | null {
     try {
       const value = JSON.parse(window.localStorage.getItem(this.key) ?? "null") as RecordDraft | null
-      if (!value || typeof value.data !== "object" || value.data === null || typeof value.savedAt !== "string") return null
+      if (!value || typeof value.data !== "object" || value.data === null || typeof value.savedAt !== "string")
+        return null
       return { data: value.data, savedAt: value.savedAt, ...(isBase(value.base) ? { base: value.base } : {}) }
     } catch {
       return null

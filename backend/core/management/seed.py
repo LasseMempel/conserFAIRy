@@ -1,4 +1,5 @@
 """Shared base of the seed commands (WP-014, WP-015): import a file as a public project without owner (Q4, Q18)."""
+
 from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
@@ -37,8 +38,16 @@ class SeedCommand(BaseCommand):
             return None
         return Project.objects.filter(uri=uri).exclude(memberships__role=Membership.Role.OWNER).order_by("pk").first()
 
-    def handle(self, file: str, slug: str, mode: str, namespace: str | None, visibility: str, license: str | None = None,
-               **options):
+    def handle(
+        self,
+        file: str,
+        slug: str,
+        mode: str,
+        namespace: str | None,
+        visibility: str,
+        license: str | None = None,
+        **options,
+    ):
         if license is not None:
             try:  # validated like a `dcterms:license` of the file (ADR-0018)
                 license = str(TypeAdapter(HttpUri).validate_python(license))

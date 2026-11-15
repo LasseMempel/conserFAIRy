@@ -1,4 +1,5 @@
 """Install an ontology from an RDF file (WP-015), e.g. the KuR ontology. Idempotent: an existing slug is left alone."""
+
 from core.management.seed import SeedCommand
 from core.services.importers.ontology import OntologyImportService
 

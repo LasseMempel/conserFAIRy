@@ -5,6 +5,7 @@
 `concept.free_text`, `concept.unverified`, `binding.outside`, `value.format`, `value.option`, `reference.identifier`. Missing values are reported only where the parent exists
 (as the conformance schema's `required`), so an empty record lists the missing fields of its top level.
 """
+
 import re
 from datetime import date
 
@@ -39,8 +40,11 @@ class RecordValidator:
         """bindings: effective binding overrides by record pointer of the field (WP-064); default: the profile's bindings."""
         errors = sorted(self.structure.iter_errors(data), key=lambda e: list(e.absolute_path))
         if errors:
-            raise Invalid("The record does not match the profile structure.",
-                          [f"{_pointer(e.absolute_path) or '/'}: {e.message[:200]}" for e in errors[:MAX_ERRORS]], code="record.structure")
+            raise Invalid(
+                "The record does not match the profile structure.",
+                [f"{_pointer(e.absolute_path) or '/'}: {e.message[:200]}" for e in errors[:MAX_ERRORS]],
+                code="record.structure",
+            )
         issues: list[dict] = []
         self._walk(self.builder.tree.root, data, [], issues, bindings or {})
         return issues
@@ -50,7 +54,11 @@ class RecordValidator:
             item = value.get(child.key)
             if item is None or item == [] or item == "":
                 if child.requirement:
-                    level, code = ("warning", "field.missing") if child.requirement == "mandatory" else ("info", "field.recommended")
+                    level, code = (
+                        ("warning", "field.missing")
+                        if child.requirement == "mandatory"
+                        else ("info", "field.recommended")
+                    )
                     issues.append(_issue(_pointer(at + [child.key]), level, code))
                 continue
             items = list(enumerate(item)) if child.repeat else [(None, item)]

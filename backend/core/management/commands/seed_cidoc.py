@@ -3,6 +3,7 @@
 Each file goes through `seed_ontology` in a fixed order; imports whose target came later (CRMinf → CRMsci) are linked in a second
 pass, where the versions that are not shipped get the shipped release named in `INSTEAD` (Q110: set by hand, the importer never guesses). The six FORTH files are CC BY 4.0 (stated in their comments, not as `dcterms:license`); CPM states no licence (Q93 b).
 """
+
 from django.conf import settings
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
@@ -36,6 +37,8 @@ class Command(BaseCommand):
             call_command("seed_ontology", str(folder / file), slug=slug, license=license, stdout=self.stdout)
         service = OntologyImportService()
         for project in Project.objects.filter(slug__in=[slug for _, slug, _ in SEEDS]):
-            unresolved = [e["iri"] for e in (project.import_report or {}).get("imports", []) if e["status"] == "unresolved"]
+            unresolved = [
+                e["iri"] for e in (project.import_report or {}).get("imports", []) if e["status"] == "unresolved"
+            ]
             for release in service.link_imports(project, unresolved, INSTEAD) if unresolved else []:
                 self.stdout.write(f"{project.slug!r} now imports {release.project.slug!r} {release.version}.")

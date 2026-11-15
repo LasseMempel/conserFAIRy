@@ -11,7 +11,15 @@ import { renderWithProviders } from "@/test/render"
 vi.mock("@/api/app/sdk.gen")
 
 const prop = (name: string, kind: string, lang: boolean, multi: boolean) => ({
-  name, iri: `http://example.org/${name}`, group: "g", kind, lang, multi, visible: true, derived: false, csv_header: name,
+  name,
+  iri: `http://example.org/${name}`,
+  group: "g",
+  kind,
+  lang,
+  multi,
+  visible: true,
+  derived: false,
+  csv_header: name,
 })
 const PROPS: Record<string, unknown[]> = {
   "skos:Concept": [prop("prefLabel", "literal", true, false), prop("broader", "ref", false, false)],
@@ -32,11 +40,17 @@ const parentsIn = (resource: ResourceOut): string[] => {
   const value = resource.data[FIELD[resource.type]]
   return (Array.isArray(value) ? value : value ? [value] : []).flatMap((v: { ref?: string }) => (v.ref ? [v.ref] : []))
 }
-const rows = () => [...store.values()].flatMap((resource) => {
-  const label = Object.values(resource.data.prefLabel ?? resource.data.label ?? {})[0] as string
-  const parents = parentsIn(resource)
-  return (parents.length ? parents : [null]).map((parent) => ({ local_id: resource.local_id!, label, parent, status: "active" }))
-})
+const rows = () =>
+  [...store.values()].flatMap((resource) => {
+    const label = Object.values(resource.data.prefLabel ?? resource.data.label ?? {})[0] as string
+    const parents = parentsIn(resource)
+    return (parents.length ? parents : [null]).map((parent) => ({
+      local_id: resource.local_id!,
+      label,
+      parent,
+      status: "active",
+    }))
+  })
 
 beforeEach(() => {
   vi.mocked(registryProperties).mockImplementation(async ({ path }) => ({ data: PROPS[path.type] }) as never)
@@ -57,14 +71,17 @@ const row = (label: string, under?: string): HTMLElement => {
   const scope = under ? within(row(under).closest("li")!) : within(tree())
   return scope.getAllByRole("button", { name: label, hidden: true }).find((b) => b.textContent === label)!
 }
-const expand = (label: string) => fireEvent.click(within(row(label).parentElement!).getByRole("button", { name: "Expand", hidden: true }))
+const expand = (label: string) =>
+  fireEvent.click(within(row(label).parentElement!).getByRole("button", { name: "Expand", hidden: true }))
 const lastBody = () => vi.mocked(updateResource).mock.calls.at(-1)![0].body
 
 const VOCAB = projectFixture({ slug: "thes", kind: "vocabulary", origin: "new", role: "editor" })
 const concepts = () => {
   store = new Map([
-    ["R", entry("skos:Concept", "R", "Werkstoffe")], ["S", entry("skos:Concept", "S", "Stoffe")],
-    ["M", entry("skos:Concept", "M", "Metal", ["R"])], ["E", entry("skos:Concept", "E", "Eisen", ["M"])],
+    ["R", entry("skos:Concept", "R", "Werkstoffe")],
+    ["S", entry("skos:Concept", "S", "Stoffe")],
+    ["M", entry("skos:Concept", "M", "Metal", ["R"])],
+    ["E", entry("skos:Concept", "E", "Eisen", ["M"])],
   ])
 }
 const openConcepts = async (project: ProjectDetailOut = VOCAB, route = "/") => {
@@ -118,7 +135,9 @@ describe("moving a term by drag and drop", () => {
 
   it("shows a cycle the server still finds in plain words", async () => {
     vi.mocked(updateResource).mockRejectedValueOnce({
-      detail: "Invalid hierarchy.", code: "resource.hierarchy", params: {},
+      detail: "Invalid hierarchy.",
+      code: "resource.hierarchy",
+      params: {},
       items: [{ code: "resource.cycle", params: { label: "Stoffe" }, text: "broader: 'S' would create a cycle" }],
     })
     await openConcepts()
@@ -129,7 +148,11 @@ describe("moving a term by drag and drop", () => {
   })
 
   it("an entry changed meanwhile meets the conflict dialog and the tree is fetched again", async () => {
-    vi.mocked(updateResource).mockRejectedValueOnce({ detail: "stale", code: "resource.stale", current: { ...store.get("M")!, updated_at: "t3" } })
+    vi.mocked(updateResource).mockRejectedValueOnce({
+      detail: "stale",
+      code: "resource.stale",
+      current: { ...store.get("M")!, updated_at: "t3" },
+    })
     await openConcepts()
     const calls = vi.mocked(resourceTree).mock.calls.length
     fireEvent.dragStart(row("Metal"))
@@ -172,8 +195,11 @@ describe("read-only trees", () => {
 const ONTOLOGY = projectFixture({ slug: "onto", kind: "ontology", origin: "new", role: "editor" })
 const classes = (parents = ["A", "B"]) => {
   store = new Map([
-    ["A", entry("owl:Class", "A", "Alpha")], ["B", entry("owl:Class", "B", "Beta")], ["C", entry("owl:Class", "C", "Gamma")],
-    ["D", entry("owl:Class", "D", "Delta")], ["X", entry("owl:Class", "X", "Xylem", parents)],
+    ["A", entry("owl:Class", "A", "Alpha")],
+    ["B", entry("owl:Class", "B", "Beta")],
+    ["C", entry("owl:Class", "C", "Gamma")],
+    ["D", entry("owl:Class", "D", "Delta")],
+    ["X", entry("owl:Class", "X", "Xylem", parents)],
   ])
 }
 const openClasses = async (project: ProjectDetailOut = ONTOLOGY, route = "/") => {
@@ -198,7 +224,7 @@ describe("moving a class with several parents", () => {
     expect(lastBody().data).toEqual({ label: { en: "Xylem" }, subClassOf: [{ ref: "C" }] })
   })
 
-  it("\"Move to…\" works by keyboard alone and puts the class under the chosen one only", async () => {
+  it('"Move to…" works by keyboard alone and puts the class under the chosen one only', async () => {
     classes()
     await openClasses(ONTOLOGY, "/?item=X")
     const user = userEvent.setup()
@@ -227,9 +253,11 @@ describe("moving a class with several parents", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("Moved “Xylem” under “Delta”.")
   })
 
-  it("\"Move to…\" does not offer the class itself or what lies below it", async () => {
+  it('"Move to…" does not offer the class itself or what lies below it', async () => {
     store = new Map([
-      ["A", entry("owl:Class", "A", "Alpha")], ["X", entry("owl:Class", "X", "Xylem", ["A"])], ["Y", entry("owl:Class", "Y", "Xylophon", ["X"])],
+      ["A", entry("owl:Class", "A", "Alpha")],
+      ["X", entry("owl:Class", "X", "Xylem", ["A"])],
+      ["Y", entry("owl:Class", "Y", "Xylophon", ["X"])],
     ])
     await openClasses(ONTOLOGY, "/?item=X")
     const user = userEvent.setup()
@@ -241,11 +269,15 @@ describe("moving a class with several parents", () => {
     expect(within(dialog).getByRole("button", { name: "Move" })).toBeDisabled()
   })
 
-  it("imported classes of a reused project are not draggable and have no \"Move to…\"; own ones are", async () => {
+  it('imported classes of a reused project are not draggable and have no "Move to…"; own ones are', async () => {
     store = new Map([
-      ["http://example.org/I", entry("owl:Class", "http://example.org/I", "Imported")], ["C1", entry("owl:Class", "C1", "Own")],
+      ["http://example.org/I", entry("owl:Class", "http://example.org/I", "Imported")],
+      ["C1", entry("owl:Class", "C1", "Own")],
     ])
-    await openClasses(projectFixture({ slug: "onto", kind: "ontology", origin: "reused", role: "editor" }), "/?item=http%3A%2F%2Fexample.org%2FI")
+    await openClasses(
+      projectFixture({ slug: "onto", kind: "ontology", origin: "reused", role: "editor" }),
+      "/?item=http%3A%2F%2Fexample.org%2FI"
+    )
     expect(await screen.findByRole("heading", { name: "Imported" })).toBeInTheDocument()
     expect(row("Imported")).not.toHaveAttribute("draggable")
     expect(row("Own")).toHaveAttribute("draggable", "true")

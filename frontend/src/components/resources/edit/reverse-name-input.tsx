@@ -20,14 +20,22 @@ export type ReverseContext = { slug: string; resource: ResourceOut }
 function reverseData(resource: ResourceOut, label: LangMap): Record<string, unknown> {
   const { domain, range } = resource.data as { domain?: Ref[]; range?: Ref[] }
   return {
-    label, ...(range?.length ? { domain: range } : {}), ...(domain?.length ? { range: domain } : {}),
+    label,
+    ...(range?.length ? { domain: range } : {}),
+    ...(domain?.length ? { range: domain } : {}),
     inverseOf: { ref: resource.local_id ?? "" },
   }
 }
 
 type Props = {
-  label: string; value: Ref | null; onChange: (next: Ref | null) => void; reverse: ReverseContext
-  languages: string[]; tree?: Tree; refs: RefHandler; self: string | null
+  label: string
+  value: Ref | null
+  onChange: (next: Ref | null) => void
+  reverse: ReverseContext
+  languages: string[]
+  tree?: Tree
+  refs: RefHandler
+  self: string | null
 }
 
 /**
@@ -43,23 +51,46 @@ export function ReverseNameInput({ label, value, onChange, reverse, languages, t
   const stored = reverse.resource.data.inverseOf ? null : reverse.resource.inverse
   const derived = created ? { ref: created } : stored
   if (derived) {
-    return <p className="text-sm"><PropertyValue value={derived} refs={refs} /> <span className="text-muted-foreground">{t("resources.reverse.storedThere")}</span>
-      <span className="block text-xs text-muted-foreground">{t("resources.reverse.follows")}</span></p>
+    return (
+      <p className="text-sm">
+        <PropertyValue value={derived} refs={refs} />{" "}
+        <span className="text-muted-foreground">{t("resources.reverse.storedThere")}</span>
+        <span className="block text-xs text-muted-foreground">{t("resources.reverse.follows")}</span>
+      </p>
+    )
   }
   const submit = () => {
-    create.mutateAsync({ type: reverse.resource.type, data: reverseData(reverse.resource, name) })
-      .then((saved) => setCreated(saved.local_id ?? null), () => {})
+    create.mutateAsync({ type: reverse.resource.type, data: reverseData(reverse.resource, name) }).then(
+      (saved) => setCreated(saved.local_id ?? null),
+      () => {}
+    )
   }
   return (
     <div className="grid gap-2">
-      <RefInput label={label} value={value} multi={false} onChange={(next) => onChange(next as Ref | null)} tree={tree} refs={refs} self={self} />
-      {value?.ref && !isAbsoluteId(value.ref) && <p className="text-xs text-muted-foreground">{t("resources.reverse.follows")}</p>}
+      <RefInput
+        label={label}
+        value={value}
+        multi={false}
+        onChange={(next) => onChange(next as Ref | null)}
+        tree={tree}
+        refs={refs}
+        self={self}
+      />
+      {value?.ref && !isAbsoluteId(value.ref) && (
+        <p className="text-xs text-muted-foreground">{t("resources.reverse.follows")}</p>
+      )}
       {!value && (
         <div className="grid gap-2 rounded-md border p-2">
           <LangInputs legend={t("resources.reverse.newName")} value={name} onChange={setName} languages={languages} />
           <p className="text-xs text-muted-foreground">{t("resources.reverse.swapped")}</p>
           <div>
-            <Button type="button" size="sm" variant="outline" disabled={create.isPending || !Object.keys(name).length} onClick={submit}>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={create.isPending || !Object.keys(name).length}
+              onClick={submit}
+            >
               {t("resources.reverse.create")}
             </Button>
           </div>

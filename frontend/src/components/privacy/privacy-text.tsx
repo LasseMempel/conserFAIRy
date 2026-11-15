@@ -9,7 +9,11 @@ import type { PrivacyBlock, PrivacyLink, PrivacyText as Text } from "@/themes/pr
 function TextLink({ link }: { link: PrivacyLink }) {
   const href = safeLinkUrl(link.href)
   if (!href) return <span>{link.label}</span>
-  return <a href={href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{link.label}</a>
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+      {link.label}
+    </a>
+  )
 }
 
 function Block({ block }: { block: PrivacyBlock }) {
@@ -18,9 +22,23 @@ function Block({ block }: { block: PrivacyBlock }) {
     case "paragraph":
       return <p>{block.text}</p>
     case "list":
-      return <ul className="list-disc space-y-1 pl-5">{block.items.map((item) => <li key={item}>{item}</li>)}</ul>
+      return (
+        <ul className="list-disc space-y-1 pl-5">
+          {block.items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      )
     case "links":
-      return <ul className="space-y-1">{block.links.map((link) => <li key={link.href}><TextLink link={link} /></li>)}</ul>
+      return (
+        <ul className="space-y-1">
+          {block.links.map((link) => (
+            <li key={link.href}>
+              <TextLink link={link} />
+            </li>
+          ))}
+        </ul>
+      )
     case "placeholder":
       return (
         <p className="rounded-md border border-dashed border-destructive p-2 text-destructive" data-placeholder>
@@ -34,7 +52,11 @@ function ApprovalNote({ approvedOn }: { approvedOn: string | null }) {
   const { t, i18n } = useTranslation()
   const date = parseIsoDate(approvedOn ?? undefined)
   if (!date) {
-    return <Alert variant="destructive"><AlertDescription>{t("privacy.draft")}</AlertDescription></Alert>
+    return (
+      <Alert variant="destructive">
+        <AlertDescription>{t("privacy.draft")}</AlertDescription>
+      </Alert>
+    )
   }
   const formatted = new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: "long" }).format(date)
   return <p className="text-sm text-muted-foreground">{t("privacy.approvedOn", { date: formatted })}</p>
@@ -48,7 +70,9 @@ export function PrivacyText({ text }: { text: Text }) {
       {text.sections.map((section) => (
         <section key={section.heading} className="grid gap-2 text-sm">
           <h2 className="text-base font-semibold">{section.heading}</h2>
-          {section.blocks.map((block, index) => <Block key={index} block={block} />)}
+          {section.blocks.map((block, index) => (
+            <Block key={index} block={block} />
+          ))}
         </section>
       ))}
     </article>

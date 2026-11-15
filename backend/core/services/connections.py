@@ -1,4 +1,5 @@
 """Projects another project is connected to (WP-072 D5): where its `{uri}` links look first, before any public project."""
+
 from core.models import Profile, Project, VocabularySource
 from core.permissions import ProjectPermissions
 from core.services.sources.service import VocabularySourceService
@@ -35,7 +36,9 @@ class ProjectConnections:
         """Projects of the internal sources the fields' bindings name, or find by scheme URI (Q33)."""
         bindings = [b for f in fields for b in f.get("bindings") or []]
         explicit = {b["source"] for b in bindings if b.get("source") is not None}
-        ids = set(VocabularySource.objects.filter(pk__in=explicit, project__isnull=False).values_list("project_id", flat=True))
+        ids = set(
+            VocabularySource.objects.filter(pk__in=explicit, project__isnull=False).values_list("project_id", flat=True)
+        )
         sources = VocabularySourceService(self.user)
         for scheme in {b["scheme"] for b in bindings if b.get("source") is None and b.get("scheme")}:
             found = sources.by_scheme(scheme)

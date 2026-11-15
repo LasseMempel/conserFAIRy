@@ -1230,15 +1230,7 @@ export type PropertyCandidateOut = {
    *
    * Suggested value kind of a datatype property (D2); null: object property
    */
-  value_kind?:
-    | "text"
-    | "number"
-    | "date"
-    | "uri"
-    | "text_or_uri"
-    | "concept"
-    | "entity"
-    | null
+  value_kind?: "text" | "number" | "date" | "uri" | "text_or_uri" | "concept" | "entity" | null
   /**
    * Datatype
    */
@@ -1827,8 +1819,7 @@ export type ImportVocabularyResponses = {
   201: ImportOut
 }
 
-export type ImportVocabularyResponse =
-  ImportVocabularyResponses[keyof ImportVocabularyResponses]
+export type ImportVocabularyResponse = ImportVocabularyResponses[keyof ImportVocabularyResponses]
 
 export type ImportOntologyData = {
   /**
@@ -1882,8 +1873,7 @@ export type ImportOntologyResponses = {
   201: ImportOut
 }
 
-export type ImportOntologyResponse =
-  ImportOntologyResponses[keyof ImportOntologyResponses]
+export type ImportOntologyResponse = ImportOntologyResponses[keyof ImportOntologyResponses]
 
 export type ImportProfileData = {
   /**
@@ -1931,8 +1921,7 @@ export type ImportProfileResponses = {
   201: ImportOut
 }
 
-export type ImportProfileResponse =
-  ImportProfileResponses[keyof ImportProfileResponses]
+export type ImportProfileResponse = ImportProfileResponses[keyof ImportProfileResponses]
 
 export type ImportEditionData = {
   /**
@@ -1973,8 +1962,7 @@ export type ImportEditionResponses = {
   200: EditionOut
 }
 
-export type ImportEditionResponse =
-  ImportEditionResponses[keyof ImportEditionResponses]
+export type ImportEditionResponse = ImportEditionResponses[keyof ImportEditionResponses]
 
 export type ListProjectsData = {
   body?: never
@@ -1997,8 +1985,7 @@ export type ListProjectsResponses = {
   200: Array<ProjectOut>
 }
 
-export type ListProjectsResponse =
-  ListProjectsResponses[keyof ListProjectsResponses]
+export type ListProjectsResponse = ListProjectsResponses[keyof ListProjectsResponses]
 
 export type CreateProjectData = {
   body: ProjectCreate
@@ -2014,8 +2001,7 @@ export type CreateProjectResponses = {
   201: ProjectWriteOut
 }
 
-export type CreateProjectResponse =
-  CreateProjectResponses[keyof CreateProjectResponses]
+export type CreateProjectResponse = CreateProjectResponses[keyof CreateProjectResponses]
 
 export type DeleteProjectData = {
   body?: never
@@ -2036,8 +2022,7 @@ export type DeleteProjectResponses = {
   204: void
 }
 
-export type DeleteProjectResponse =
-  DeleteProjectResponses[keyof DeleteProjectResponses]
+export type DeleteProjectResponse = DeleteProjectResponses[keyof DeleteProjectResponses]
 
 export type GetProjectData = {
   body?: never
@@ -2079,8 +2064,7 @@ export type UpdateProjectResponses = {
   200: ProjectWriteOut
 }
 
-export type UpdateProjectResponse =
-  UpdateProjectResponses[keyof UpdateProjectResponses]
+export type UpdateProjectResponse = UpdateProjectResponses[keyof UpdateProjectResponses]
 
 export type ListMembersData = {
   body?: never
@@ -2103,8 +2087,7 @@ export type ListMembersResponses = {
   200: Array<MemberOut>
 }
 
-export type ListMembersResponse =
-  ListMembersResponses[keyof ListMembersResponses]
+export type ListMembersResponse = ListMembersResponses[keyof ListMembersResponses]
 
 export type AddMemberData = {
   body: MemberIn
@@ -2150,8 +2133,7 @@ export type RemoveMemberResponses = {
   204: void
 }
 
-export type RemoveMemberResponse =
-  RemoveMemberResponses[keyof RemoveMemberResponses]
+export type RemoveMemberResponse = RemoveMemberResponses[keyof RemoveMemberResponses]
 
 export type ChangeMemberRoleData = {
   body: RoleIn
@@ -2176,8 +2158,7 @@ export type ChangeMemberRoleResponses = {
   200: MemberOut
 }
 
-export type ChangeMemberRoleResponse =
-  ChangeMemberRoleResponses[keyof ChangeMemberRoleResponses]
+export type ChangeMemberRoleResponse = ChangeMemberRoleResponses[keyof ChangeMemberRoleResponses]
 
 export type ListResourcesData = {
   body?: never
@@ -2239,8 +2220,7 @@ export type ListResourcesResponses = {
   200: PagedResourceOut
 }
 
-export type ListResourcesResponse =
-  ListResourcesResponses[keyof ListResourcesResponses]
+export type ListResourcesResponse = ListResourcesResponses[keyof ListResourcesResponses]
 
 export type CreateResourceData = {
   body: ResourceCreate
@@ -2261,8 +2241,7 @@ export type CreateResourceResponses = {
   201: ResourceOut
 }
 
-export type CreateResourceResponse =
-  CreateResourceResponses[keyof CreateResourceResponses]
+export type CreateResourceResponse = CreateResourceResponses[keyof CreateResourceResponses]
 
 export type ResourceTreeData = {
   body?: never
@@ -2294,8 +2273,7 @@ export type ResourceTreeResponses = {
   200: Array<TreeNode>
 }
 
-export type ResourceTreeResponse =
-  ResourceTreeResponses[keyof ResourceTreeResponses]
+export type ResourceTreeResponse = ResourceTreeResponses[keyof ResourceTreeResponses]
 
 export type DeleteResourceData = {
   body?: never
@@ -2321,8 +2299,7 @@ export type DeleteResourceResponses = {
   204: void
 }
 
-export type DeleteResourceResponse =
-  DeleteResourceResponses[keyof DeleteResourceResponses]
+export type DeleteResourceResponse = DeleteResourceResponses[keyof DeleteResourceResponses]
 
 export type GetResourceData = {
   body?: never
@@ -2348,8 +2325,7 @@ export type GetResourceResponses = {
   200: ResourceOut
 }
 
-export type GetResourceResponse =
-  GetResourceResponses[keyof GetResourceResponses]
+export type GetResourceResponse = GetResourceResponses[keyof GetResourceResponses]
 
 export type UpdateResourceData = {
   body: ResourceUpdate
@@ -2375,8 +2351,7 @@ export type UpdateResourceResponses = {
   200: ResourceOut
 }
 
-export type UpdateResourceResponse =
-  UpdateResourceResponses[keyof UpdateResourceResponses]
+export type UpdateResourceResponse = UpdateResourceResponses[keyof UpdateResourceResponses]
 
 export type DeprecateResourceData = {
   body: DeprecateIn
@@ -2402,8 +2377,7 @@ export type DeprecateResourceResponses = {
   200: ResourceOut
 }
 
-export type DeprecateResourceResponse =
-  DeprecateResourceResponses[keyof DeprecateResourceResponses]
+export type DeprecateResourceResponse = DeprecateResourceResponses[keyof DeprecateResourceResponses]
 
 export type GetSchemeData = {
   body?: never
@@ -2445,8 +2419,7 @@ export type UpdateSchemeResponses = {
   200: SchemeOut
 }
 
-export type UpdateSchemeResponse =
-  UpdateSchemeResponses[keyof UpdateSchemeResponses]
+export type UpdateSchemeResponse = UpdateSchemeResponses[keyof UpdateSchemeResponses]
 
 export type GetOntologyHeaderData = {
   body?: never
@@ -2467,8 +2440,7 @@ export type GetOntologyHeaderResponses = {
   200: OntologyHeaderOut
 }
 
-export type GetOntologyHeaderResponse =
-  GetOntologyHeaderResponses[keyof GetOntologyHeaderResponses]
+export type GetOntologyHeaderResponse = GetOntologyHeaderResponses[keyof GetOntologyHeaderResponses]
 
 export type UpdateOntologyHeaderData = {
   body: OntologyHeaderIn
@@ -2489,8 +2461,7 @@ export type UpdateOntologyHeaderResponses = {
   200: OntologyHeaderOut
 }
 
-export type UpdateOntologyHeaderResponse =
-  UpdateOntologyHeaderResponses[keyof UpdateOntologyHeaderResponses]
+export type UpdateOntologyHeaderResponse = UpdateOntologyHeaderResponses[keyof UpdateOntologyHeaderResponses]
 
 export type AddImportData = {
   body: ReleaseRef
@@ -2536,8 +2507,7 @@ export type RemoveImportResponses = {
   204: void
 }
 
-export type RemoveImportResponse =
-  RemoveImportResponses[keyof RemoveImportResponses]
+export type RemoveImportResponse = RemoveImportResponses[keyof RemoveImportResponses]
 
 export type RemoveReusedElementData = {
   body?: never
@@ -2567,8 +2537,7 @@ export type RemoveReusedElementResponses = {
   204: void
 }
 
-export type RemoveReusedElementResponse =
-  RemoveReusedElementResponses[keyof RemoveReusedElementResponses]
+export type RemoveReusedElementResponse = RemoveReusedElementResponses[keyof RemoveReusedElementResponses]
 
 export type AddReusedElementsData = {
   body: ReusedElementsIn
@@ -2595,8 +2564,7 @@ export type AddReusedElementsResponses = {
   200: Array<ResourceOut>
 }
 
-export type AddReusedElementsResponse =
-  AddReusedElementsResponses[keyof AddReusedElementsResponses]
+export type AddReusedElementsResponse = AddReusedElementsResponses[keyof AddReusedElementsResponses]
 
 export type ListReleasesData = {
   body?: never
@@ -2619,8 +2587,7 @@ export type ListReleasesResponses = {
   200: Array<ReleaseOut>
 }
 
-export type ListReleasesResponse =
-  ListReleasesResponses[keyof ListReleasesResponses]
+export type ListReleasesResponse = ListReleasesResponses[keyof ListReleasesResponses]
 
 export type CreateReleaseData = {
   body: ReleaseIn
@@ -2641,8 +2608,7 @@ export type CreateReleaseResponses = {
   201: ReleaseOut
 }
 
-export type CreateReleaseResponse =
-  CreateReleaseResponses[keyof CreateReleaseResponses]
+export type CreateReleaseResponse = CreateReleaseResponses[keyof CreateReleaseResponses]
 
 export type GetReleaseData = {
   body?: never
@@ -2698,8 +2664,7 @@ export type ReleaseClassesResponses = {
   200: Array<ReleaseClassOut>
 }
 
-export type ReleaseClassesResponse =
-  ReleaseClassesResponses[keyof ReleaseClassesResponses]
+export type ReleaseClassesResponse = ReleaseClassesResponses[keyof ReleaseClassesResponses]
 
 export type GetProfileData = {
   body?: never
@@ -2741,8 +2706,7 @@ export type StartProfileResponses = {
   201: ProfileOut
 }
 
-export type StartProfileResponse =
-  StartProfileResponses[keyof StartProfileResponses]
+export type StartProfileResponse = StartProfileResponses[keyof StartProfileResponses]
 
 export type UpdateProfileData = {
   body: ProfileUpdate
@@ -2763,8 +2727,7 @@ export type UpdateProfileResponses = {
   200: ProfileOut
 }
 
-export type UpdateProfileResponse =
-  UpdateProfileResponses[keyof UpdateProfileResponses]
+export type UpdateProfileResponse = UpdateProfileResponses[keyof UpdateProfileResponses]
 
 export type ProfilePropertiesData = {
   body?: never
@@ -2796,8 +2759,7 @@ export type ProfilePropertiesResponses = {
   200: Array<PropertyCandidateOut>
 }
 
-export type ProfilePropertiesResponse =
-  ProfilePropertiesResponses[keyof ProfilePropertiesResponses]
+export type ProfilePropertiesResponse = ProfilePropertiesResponses[keyof ProfilePropertiesResponses]
 
 export type ProfileSchemaData = {
   body?: never
@@ -2827,8 +2789,7 @@ export type ProfileSchemaResponses = {
   }
 }
 
-export type ProfileSchemaResponse =
-  ProfileSchemaResponses[keyof ProfileSchemaResponses]
+export type ProfileSchemaResponse = ProfileSchemaResponses[keyof ProfileSchemaResponses]
 
 export type ProfileShapesData = {
   body?: never
@@ -2868,8 +2829,7 @@ export type MoveProfileOntologyResponses = {
   200: OntologyMoveOut
 }
 
-export type MoveProfileOntologyResponse =
-  MoveProfileOntologyResponses[keyof MoveProfileOntologyResponses]
+export type MoveProfileOntologyResponse = MoveProfileOntologyResponses[keyof MoveProfileOntologyResponses]
 
 export type DeriveProfileData = {
   body: DeriveIn
@@ -2890,8 +2850,7 @@ export type DeriveProfileResponses = {
   201: ProjectOut
 }
 
-export type DeriveProfileResponse =
-  DeriveProfileResponses[keyof DeriveProfileResponses]
+export type DeriveProfileResponse = DeriveProfileResponses[keyof DeriveProfileResponses]
 
 export type PinProfileData = {
   body: PinIn
@@ -2952,8 +2911,7 @@ export type ListRecordsResponses = {
   200: PagedRecordOut
 }
 
-export type ListRecordsResponse =
-  ListRecordsResponses[keyof ListRecordsResponses]
+export type ListRecordsResponse = ListRecordsResponses[keyof ListRecordsResponses]
 
 export type CreateRecordData = {
   body: RecordIn
@@ -2974,8 +2932,7 @@ export type CreateRecordResponses = {
   201: RecordOut
 }
 
-export type CreateRecordResponse =
-  CreateRecordResponses[keyof CreateRecordResponses]
+export type CreateRecordResponse = CreateRecordResponses[keyof CreateRecordResponses]
 
 export type RecordSchemaData = {
   body?: never
@@ -3005,8 +2962,7 @@ export type RecordSchemaResponses = {
   }
 }
 
-export type RecordSchemaResponse =
-  RecordSchemaResponses[keyof RecordSchemaResponses]
+export type RecordSchemaResponse = RecordSchemaResponses[keyof RecordSchemaResponses]
 
 export type RecordIdentifiersData = {
   body?: never
@@ -3038,8 +2994,7 @@ export type RecordIdentifiersResponses = {
   200: Array<string>
 }
 
-export type RecordIdentifiersResponse =
-  RecordIdentifiersResponses[keyof RecordIdentifiersResponses]
+export type RecordIdentifiersResponse = RecordIdentifiersResponses[keyof RecordIdentifiersResponses]
 
 export type DeleteRecordData = {
   body?: never
@@ -3064,8 +3019,7 @@ export type DeleteRecordResponses = {
   204: void
 }
 
-export type DeleteRecordResponse =
-  DeleteRecordResponses[keyof DeleteRecordResponses]
+export type DeleteRecordResponse = DeleteRecordResponses[keyof DeleteRecordResponses]
 
 export type GetRecordData = {
   body?: never
@@ -3115,8 +3069,7 @@ export type UpdateRecordResponses = {
   200: RecordOut
 }
 
-export type UpdateRecordResponse =
-  UpdateRecordResponses[keyof UpdateRecordResponses]
+export type UpdateRecordResponse = UpdateRecordResponses[keyof UpdateRecordResponses]
 
 export type ExportRecordData = {
   body?: never
@@ -3226,8 +3179,7 @@ export type RecordShaclResponses = {
   200: ShaclReportOut
 }
 
-export type RecordShaclResponse =
-  RecordShaclResponses[keyof RecordShaclResponses]
+export type RecordShaclResponse = RecordShaclResponses[keyof RecordShaclResponses]
 
 export type RecordsShaclData = {
   body?: never
@@ -3253,8 +3205,7 @@ export type RecordsShaclResponses = {
   200: ShaclReportOut
 }
 
-export type RecordsShaclResponse =
-  RecordsShaclResponses[keyof RecordsShaclResponses]
+export type RecordsShaclResponse = RecordsShaclResponses[keyof RecordsShaclResponses]
 
 export type RegistryPropertiesData = {
   body?: never
@@ -3277,8 +3228,7 @@ export type RegistryPropertiesResponses = {
   200: Array<PropertyOut>
 }
 
-export type RegistryPropertiesResponse =
-  RegistryPropertiesResponses[keyof RegistryPropertiesResponses]
+export type RegistryPropertiesResponse = RegistryPropertiesResponses[keyof RegistryPropertiesResponses]
 
 export type ListSourcesData = {
   body?: never
@@ -3296,8 +3246,7 @@ export type ListSourcesResponses = {
   200: Array<SourceOut>
 }
 
-export type ListSourcesResponse =
-  ListSourcesResponses[keyof ListSourcesResponses]
+export type ListSourcesResponse = ListSourcesResponses[keyof ListSourcesResponses]
 
 export type SearchConceptsData = {
   body?: never
@@ -3341,8 +3290,7 @@ export type SearchConceptsResponses = {
   200: Array<ConceptRefOut>
 }
 
-export type SearchConceptsResponse =
-  SearchConceptsResponses[keyof SearchConceptsResponses]
+export type SearchConceptsResponse = SearchConceptsResponses[keyof SearchConceptsResponses]
 
 export type SourceRootsData = {
   body?: never
@@ -3370,8 +3318,7 @@ export type SourceRootsResponses = {
   200: Array<ConceptRefOut>
 }
 
-export type SourceRootsResponse =
-  SourceRootsResponses[keyof SourceRootsResponses]
+export type SourceRootsResponse = SourceRootsResponses[keyof SourceRootsResponses]
 
 export type ConceptChildrenData = {
   body?: never
@@ -3403,8 +3350,7 @@ export type ConceptChildrenResponses = {
   200: Array<ConceptRefOut>
 }
 
-export type ConceptChildrenResponse =
-  ConceptChildrenResponses[keyof ConceptChildrenResponses]
+export type ConceptChildrenResponse = ConceptChildrenResponses[keyof ConceptChildrenResponses]
 
 export type ConceptAncestorsData = {
   body?: never
@@ -3432,8 +3378,7 @@ export type ConceptAncestorsResponses = {
   200: Array<ConceptRefOut>
 }
 
-export type ConceptAncestorsResponse =
-  ConceptAncestorsResponses[keyof ConceptAncestorsResponses]
+export type ConceptAncestorsResponse = ConceptAncestorsResponses[keyof ConceptAncestorsResponses]
 
 export type GetConceptData = {
   body?: never

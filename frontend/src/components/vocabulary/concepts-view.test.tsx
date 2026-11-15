@@ -9,20 +9,55 @@ vi.mock("@/api/app/sdk.gen")
 
 const PROJECT = projectFixture({ slug: "thes", kind: "vocabulary" })
 const concept = (id: string, label: Record<string, string>, broader?: string) => ({
-  local_id: id, uri: `https://example.org/${id}`, type: "skos:Concept", status: "active", replaced_by: null,
-  data: { prefLabel: label, ...(broader ? { broader: { ref: broader } } : {}), definition: { de: `Def ${id}` } }, created_at: "", updated_at: "",
+  local_id: id,
+  uri: `https://example.org/${id}`,
+  type: "skos:Concept",
+  status: "active",
+  replaced_by: null,
+  data: { prefLabel: label, ...(broader ? { broader: { ref: broader } } : {}), definition: { de: `Def ${id}` } },
+  created_at: "",
+  updated_at: "",
 })
 
 beforeEach(() => {
-  vi.mocked(registryProperties).mockResolvedValue({ data: [
-    { name: "prefLabel", iri: "skos:prefLabel", group: "skos", kind: "literal", lang: true, multi: false, visible: true, derived: false, csv_header: "prefLabel" },
-    { name: "broader", iri: "skos:broader", group: "skos", kind: "ref", lang: false, multi: false, visible: true, derived: false, csv_header: "broader" },
-  ] } as never)
+  vi.mocked(registryProperties).mockResolvedValue({
+    data: [
+      {
+        name: "prefLabel",
+        iri: "skos:prefLabel",
+        group: "skos",
+        kind: "literal",
+        lang: true,
+        multi: false,
+        visible: true,
+        derived: false,
+        csv_header: "prefLabel",
+      },
+      {
+        name: "broader",
+        iri: "skos:broader",
+        group: "skos",
+        kind: "ref",
+        lang: false,
+        multi: false,
+        visible: true,
+        derived: false,
+        csv_header: "broader",
+      },
+    ],
+  } as never)
   vi.mocked(listResources).mockImplementation(async (options) => {
     const offset = options.query?.offset ?? 0
-    return { data: { count: 120, items: [concept(`C${offset}`, { de: `Konzept ${offset}` }, "R"), concept("R", { de: "Wurzel", en: "Root" })] } } as never
+    return {
+      data: {
+        count: 120,
+        items: [concept(`C${offset}`, { de: `Konzept ${offset}` }, "R"), concept("R", { de: "Wurzel", en: "Root" })],
+      },
+    } as never
   })
-  vi.mocked(resourceTree).mockResolvedValue({ data: [{ local_id: "R", label: "Wurzel", parent: null, status: "active" }] } as never)
+  vi.mocked(resourceTree).mockResolvedValue({
+    data: [{ local_id: "R", label: "Wurzel", parent: null, status: "active" }],
+  } as never)
 })
 
 afterEach(() => window.localStorage.clear())
@@ -34,7 +69,9 @@ describe("ConceptsView", () => {
     expect(await screen.findAllByText("Wurzel")).not.toHaveLength(0)
     fireEvent.click(screen.getByRole("button", { name: "Next" }))
     expect(await screen.findByText("51–100 of 120")).toBeInTheDocument()
-    expect(vi.mocked(listResources)).toHaveBeenLastCalledWith(expect.objectContaining({ query: expect.objectContaining({ offset: 50, limit: 50 }) }))
+    expect(vi.mocked(listResources)).toHaveBeenLastCalledWith(
+      expect.objectContaining({ query: expect.objectContaining({ offset: 50, limit: 50 }) })
+    )
   })
 
   it("switches the display language and marks fallbacks", async () => {

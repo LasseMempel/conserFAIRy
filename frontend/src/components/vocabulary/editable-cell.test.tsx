@@ -10,11 +10,23 @@ import { renderWithProviders } from "@/test/render"
 vi.mock("@/api/app/sdk.gen")
 
 const prop = (name: string, extra: Partial<PropertyOut> = {}): PropertyOut => ({
-  name, iri: `skos:${name}`, group: "skos", kind: "literal", lang: false, multi: false, visible: false, derived: false, csv_header: name, ...extra,
+  name,
+  iri: `skos:${name}`,
+  group: "skos",
+  kind: "literal",
+  lang: false,
+  multi: false,
+  visible: false,
+  derived: false,
+  csv_header: name,
+  ...extra,
 })
 const PROPERTIES = [
-  prop("prefLabel", { lang: true, visible: true }), prop("notation", { visible: true }), prop("altLabel", { lang: true, multi: true }),
-  prop("definition", { lang: true, visible: true }), prop("broader", { kind: "ref", visible: true }),
+  prop("prefLabel", { lang: true, visible: true }),
+  prop("notation", { visible: true }),
+  prop("altLabel", { lang: true, multi: true }),
+  prop("definition", { lang: true, visible: true }),
+  prop("broader", { kind: "ref", visible: true }),
   prop("narrower", { kind: "ref", multi: true, derived: true }),
 ]
 const TREE = buildTree([
@@ -22,23 +34,39 @@ const TREE = buildTree([
   { local_id: "E", label: "Eisen", parent: "M", status: "active" },
   { local_id: "H", label: "Holz", parent: "M", status: "active" },
 ])
-const DATA = { prefLabel: { de: "Holz", en: "Wood" }, altLabel: { de: ["Nutzholz"] }, definition: { de: "Faserstoff", en: "Fibrous" }, broader: { ref: "M" } }
+const DATA = {
+  prefLabel: { de: "Holz", en: "Wood" },
+  altLabel: { de: ["Nutzholz"] },
+  definition: { de: "Faserstoff", en: "Fibrous" },
+  broader: { ref: "M" },
+}
 const HOLZ = {
-  local_id: "H", uri: "https://example.org/H", type: "skos:Concept", status: "active", replaced_by: null, created_at: "",
-  updated_at: "2026-11-13T10:00:00Z", data: DATA,
+  local_id: "H",
+  uri: "https://example.org/H",
+  type: "skos:Concept",
+  status: "active",
+  replaced_by: null,
+  created_at: "",
+  updated_at: "2026-11-13T10:00:00Z",
+  data: DATA,
 }
 const sent = () => vi.mocked(updateResource).mock.lastCall?.[0]
 
 function renderTable(mayEdit: (id: string) => boolean = () => true) {
-  return renderWithProviders(<ConceptTable slug="thes" lang="de" languages={["de", "en"]} tree={TREE} onSelect={vi.fn()} mayEdit={mayEdit} />)
+  return renderWithProviders(
+    <ConceptTable slug="thes" lang="de" languages={["de", "en"]} tree={TREE} onSelect={vi.fn()} mayEdit={mayEdit} />
+  )
 }
-const showColumns = (columns: string[]) => window.localStorage.setItem("conserfairy:table:thes", JSON.stringify({ v: 1, columns }))
+const showColumns = (columns: string[]) =>
+  window.localStorage.setItem("conserfairy:table:thes", JSON.stringify({ v: 1, columns }))
 const edit = async (label: string) => fireEvent.click(await screen.findByRole("button", { name: `Edit ${label}` }))
 
 beforeEach(() => {
   vi.mocked(registryProperties).mockResolvedValue({ data: PROPERTIES } as never)
   vi.mocked(listResources).mockResolvedValue({ data: { count: 1, items: [HOLZ] } } as never)
-  vi.mocked(updateResource).mockImplementation(async (options) => ({ data: { ...HOLZ, data: options.body.data, updated_at: "t2" } }) as never)
+  vi.mocked(updateResource).mockImplementation(
+    async (options) => ({ data: { ...HOLZ, data: options.body.data, updated_at: "t2" } }) as never
+  )
 })
 
 afterEach(() => {
@@ -52,12 +80,18 @@ describe("EditableCell", () => {
     await edit("Definition (German)")
     const input = screen.getByRole("textbox", { name: "Definition (German)" })
     expect(input).toHaveValue("Faserstoff")
-    vi.mocked(listResources).mockResolvedValue({ data: { count: 1, items: [{ ...HOLZ, data: { ...DATA, definition: { de: "Holzfaser", en: "Fibrous" } } }] } } as never)
+    vi.mocked(listResources).mockResolvedValue({
+      data: { count: 1, items: [{ ...HOLZ, data: { ...DATA, definition: { de: "Holzfaser", en: "Fibrous" } } }] },
+    } as never)
     fireEvent.change(input, { target: { value: "Holzfaser" } })
     fireEvent.keyDown(input, { key: "Enter" })
     expect(await screen.findByText("Holzfaser")).toBeInTheDocument()
     expect(screen.queryByRole("textbox", { name: "Definition (German)" })).toBeNull()
-    expect(sent()).toMatchObject({ path: { slug: "thes" }, query: { local_id: "H" }, body: { updated_at: "2026-11-13T10:00:00Z" } })
+    expect(sent()).toMatchObject({
+      path: { slug: "thes" },
+      query: { local_id: "H" },
+      body: { updated_at: "2026-11-13T10:00:00Z" },
+    })
     expect(sent()?.body.data).toEqual({ ...DATA, definition: { de: "Holzfaser", en: "Fibrous" } })
   })
 
@@ -92,7 +126,9 @@ describe("EditableCell", () => {
     await edit("Other names (German)")
     const popover = await screen.findByRole("dialog", { name: "Other names (German)" })
     fireEvent.click(within(popover).getByRole("button", { name: /^Add/ }))
-    fireEvent.change(within(popover).getByRole("textbox", { name: "Other names (German) 2" }), { target: { value: "Bauholz" } })
+    fireEvent.change(within(popover).getByRole("textbox", { name: "Other names (German) 2" }), {
+      target: { value: "Bauholz" },
+    })
     fireEvent.click(within(popover).getByRole("button", { name: "Remove: Other names (German) 1" }))
     fireEvent.click(within(popover).getByRole("button", { name: "Save" }))
     await waitFor(() => expect(sent()?.body.data.altLabel).toEqual({ de: ["Bauholz"] }))
@@ -110,7 +146,11 @@ describe("EditableCell", () => {
   })
 
   it("a stale save meets the conflict dialog and the table is fetched again", async () => {
-    vi.mocked(updateResource).mockRejectedValue({ detail: "stale", code: "resource.stale", current: { ...HOLZ, updated_at: "t3" } })
+    vi.mocked(updateResource).mockRejectedValue({
+      detail: "stale",
+      code: "resource.stale",
+      current: { ...HOLZ, updated_at: "t3" },
+    })
     renderTable()
     await edit("Definition (German)")
     const calls = vi.mocked(listResources).mock.calls.length
@@ -129,16 +169,28 @@ describe("EditableCell", () => {
     await waitFor(() => expect(invalidate).toHaveBeenCalled())
     const predicate = (invalidate.mock.calls[0][0] as { predicate: (query: Query) => boolean }).predicate
     const query = (_id: string) => ({ queryKey: [{ _id, path: { slug: "thes" } }] }) as unknown as Query
-    expect(["listResources", "resourceTree", "getResource"].map((id) => predicate(query(id)))).toEqual([true, true, true])
+    expect(["listResources", "resourceTree", "getResource"].map((id) => predicate(query(id)))).toEqual([
+      true,
+      true,
+      true,
+    ])
   })
 
   it("on a filtered page the row stays in place until the page is fetched again", async () => {
-    window.localStorage.setItem("conserfairy:table:thes", JSON.stringify({ v: 1, columns: ["definition"], missing: "definition" }))
-    vi.mocked(listResources).mockResolvedValue({ data: { count: 1, items: [{ ...HOLZ, data: { prefLabel: { de: "Holz" } } }] } } as never)
+    window.localStorage.setItem(
+      "conserfairy:table:thes",
+      JSON.stringify({ v: 1, columns: ["definition"], missing: "definition" })
+    )
+    vi.mocked(listResources).mockResolvedValue({
+      data: { count: 1, items: [{ ...HOLZ, data: { prefLabel: { de: "Holz" } } }] },
+    } as never)
     let finish = () => {}
-    vi.mocked(updateResource).mockImplementation(((options: { body: { data: unknown } }) => new Promise((resolve) => {
-      finish = () => resolve({ data: { ...HOLZ, data: options.body.data } })
-    })) as never)
+    vi.mocked(updateResource).mockImplementation(
+      ((options: { body: { data: unknown } }) =>
+        new Promise((resolve) => {
+          finish = () => resolve({ data: { ...HOLZ, data: options.body.data } })
+        })) as never
+    )
     renderTable()
     await edit("Definition (German)")
     const input = screen.getByRole("textbox", { name: "Definition (German)" })

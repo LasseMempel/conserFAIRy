@@ -3,6 +3,7 @@
 A value (`owl:DatatypeProperty`) has no reverse name and no class of this data model as its value. The two properties of an inverse
 pair follow each other: "applies to" of one is "value" of the other. Imports are not checked (files keep what they state).
 """
+
 from core.models import Resource
 from core.schemas.owl import DATATYPE_PROPERTY, OBJECT_PROPERTY
 from core.services.errors import ErrorItem, Invalid
@@ -26,7 +27,9 @@ class PropertyRules:
         if "inverseOf" in data:
             errors.append(ErrorItem("inverseOf: a value has no reverse name", "resource.value_inverse"))
         if any("ref" in entry for entry in data.get("range") or []):
-            errors.append(ErrorItem("range: a value cannot be a class of this data model", "resource.value_class_range"))
+            errors.append(
+                ErrorItem("range: a value cannot be a class of this data model", "resource.value_class_range")
+            )
         if errors:
             raise Invalid("Invalid resource data.", errors, code="resource.invalid")
         return data

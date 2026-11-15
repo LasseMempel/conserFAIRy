@@ -1,4 +1,5 @@
 """Record export and SHACL report (WP-025): RDF per value kind and step type, round trips, pyshacl reports, release exports, permissions."""
+
 import pytest
 from django.core.management import call_command
 from rdflib import RDF, RDFS, BNode, Graph, Literal, URIRef
@@ -28,8 +29,18 @@ def fixture_writer(db) -> RecordRdfWriter:
     """A writer over the frontend fixture profile (every construct), without database rows for the profile."""
     project = Project.objects.create(slug="fixture-doc", kind="documentation", title={"en": "d"})
     content = ProfileService.validate(FIXTURE_FIELDS, FIXTURE_GROUPS)
-    release = Release(project=project, version="x", snapshot={"profile": {
-        "root_class": EX + "Doc", "fields": content["fields"], "groups": content["groups"], "ontology": {"project": "none", "version": "1"}}})
+    release = Release(
+        project=project,
+        version="x",
+        snapshot={
+            "profile": {
+                "root_class": EX + "Doc",
+                "fields": content["fields"],
+                "groups": content["groups"],
+                "ontology": {"project": "none", "version": "1"},
+            }
+        },
+    )
     return RecordRdfWriter(project, release)
 
 
@@ -41,11 +52,18 @@ def one(graph: Graph, s=None, p=None, o=None):
 
 class TestWriter:
     DATA = {
-        "name": "Record 1", "count": 3, "flag": True, "P4_has_time-span": {"P82_at_some_time_within": "2026-01-02"},
-        "unit": "http://qudt.org/vocab/unit/M", "site": "not a uri", "^P94_has_created": "Jane Doe",
+        "name": "Record 1",
+        "count": 3,
+        "flag": True,
+        "P4_has_time-span": {"P82_at_some_time_within": "2026-01-02"},
+        "unit": "http://qudt.org/vocab/unit/M",
+        "site": "not a uri",
+        "^P94_has_created": "Jane Doe",
         "type": [{"uri": "https://example.org/voc/1", "label": {"de": "Eins"}}, {"text": "Korrosion", "lang": "de"}],
-        "P70_documents@Part": [{"partNote": "a"}, {"partNote": "b"}], "P70_documents@Obj": {"identifier": "X878732"},
-        "a": {"b": {"c": {"d": {"deep": "deep"}}}}, "title": {"@value": "T", "lang": "de"},
+        "P70_documents@Part": [{"partNote": "a"}, {"partNote": "b"}],
+        "P70_documents@Obj": {"identifier": "X878732"},
+        "a": {"b": {"c": {"d": {"deep": "deep"}}}},
+        "title": {"@value": "T", "lang": "de"},
     }
 
     def test_value_kinds_and_steps(self, db):
@@ -57,12 +75,20 @@ class TestWriter:
         assert (record, URIRef(EX + "count"), Literal(3, datatype=XSD.integer)) in g
         assert (record, URIRef(EX + "flag"), Literal(True)) in g
         span = one(g, record, CRM["P4_has_time-span"])[2]
-        assert (span, RDF.type, CRM["E52_Time-Span"]) in g and (span, P82, Literal("2026-01-02", datatype=XSD.date)) in g
+        assert (span, RDF.type, CRM["E52_Time-Span"]) in g and (
+            span,
+            P82,
+            Literal("2026-01-02", datatype=XSD.date),
+        ) in g
         assert (record, URIRef(EX + "unit"), URIRef("http://qudt.org/vocab/unit/M")) in g
         assert (record, URIRef(EX + "site"), Literal("not a uri")) in g  # dirty value stays exportable as text
         creator = one(g, None, P94, record)[0]  # inverse step: written in its direction
         name = one(g, creator, CRM.P1_is_identified_by)[2]
-        assert (name, RDF.type, CRM.E41_Appellation) in g and (name, CRM.P190_has_symbolic_content, Literal("Jane Doe")) in g
+        assert (name, RDF.type, CRM.E41_Appellation) in g and (
+            name,
+            CRM.P190_has_symbolic_content,
+            Literal("Jane Doe"),
+        ) in g
         concept = URIRef("https://example.org/voc/1")
         assert (record, URIRef(EX + "type"), concept) in g and (concept, RDFS.label, Literal("Eins", lang="de")) in g
         free = [o for o in g.objects(record, URIRef(EX + "type")) if isinstance(o, BNode)]
@@ -80,15 +106,27 @@ class TestWriter:
 
     def test_a_list_range_types_free_text_by_its_first_class(self, db):
         project = Project.objects.create(slug="onto-x", kind="ontology", title={"en": "o"})
-        Release.objects.create(project=project, version="1", snapshot={"resources": [
-            {"local_id": EX + "either", "data": {"range": [{"uri": EX + "Part"}, {"uri": EX + "Obj"}]}},
-            {"local_id": EX + "none", "data": {}}]})
+        Release.objects.create(
+            project=project,
+            version="1",
+            snapshot={
+                "resources": [
+                    {"local_id": EX + "either", "data": {"range": [{"uri": EX + "Part"}, {"uri": EX + "Obj"}]}},
+                    {"local_id": EX + "none", "data": {}},
+                ]
+            },
+        )
         assert RecordRdfWriter._ranges({"project": "onto-x", "version": "1"}) == {EX + "either": EX + "Part"}
 
     def test_dirty_dates_and_reference_iris(self, db):
         writer = fixture_writer(db)
-        record = writer.add("rec-2", {"P4_has_time-span": {"P82_at_some_time_within": "1990er"},
-                                      "P70_documents@Obj": {"uri": "https://example.org/objects/1"}})
+        record = writer.add(
+            "rec-2",
+            {
+                "P4_has_time-span": {"P82_at_some_time_within": "1990er"},
+                "P70_documents@Obj": {"uri": "https://example.org/objects/1"},
+            },
+        )
         span = writer.graph.value(record, CRM["P4_has_time-span"])
         assert writer.graph.value(span, P82) == Literal("1990er")
         target = URIRef("https://example.org/objects/1")
@@ -98,8 +136,15 @@ class TestWriter:
         """Stored values that are no valid IRI (`format: uri` is only an annotation) never break the Turtle export (review WP-025)."""
         writer = fixture_writer(db)
         bad = "http://a b/>"
-        record = writer.add("rec-3", {"unit": bad, "^P94_has_created": bad, "type": [{"uri": bad, "label": {"de": "X"}}],
-                                      "P70_documents@Obj": {"uri": bad}})
+        record = writer.add(
+            "rec-3",
+            {
+                "unit": bad,
+                "^P94_has_created": bad,
+                "type": [{"uri": bad, "label": {"de": "X"}}],
+                "P70_documents@Obj": {"uri": bad},
+            },
+        )
         other = writer.add("rec-4", {"P70_documents@Obj": {"ref": "not a record id"}})
         writer.header([record, other])
         parsed = Graph().parse(data=writer.serialize("ttl"), format="turtle")
@@ -128,7 +173,9 @@ def test_shacl_report_maps_violations_to_fields(setup):
     report = RecordExportService.shacl(RecordExportService(doc).record(empty.local_id))
     assert not report.conforms
     assert {(r["record"], r["pointer"], r["severity"]) for r in report.results} == {
-        (empty.local_id, f"/{NAME}", "violation"), (empty.local_id, f"/{PART}", "violation")}
+        (empty.local_id, f"/{NAME}", "violation"),
+        (empty.local_id, f"/{PART}", "violation"),
+    }
     filled = RecordService(doc, users["editor"]).create({NAME: "x", PART: {"P3_has_note": ["n"]}})
     assert RecordExportService.shacl(RecordExportService(doc).record(filled.local_id)).conforms
 
@@ -199,7 +246,10 @@ def test_release_export_is_the_snapshot(setup):
     records.update(record.local_id, {NAME: "changed later"}, record.updated_at)
     released = RecordExportService(doc).release("1").graph
     assert (None, None, Literal("released")) in released and (None, None, Literal("changed later")) not in released
-    assert Release.objects.get(project=doc, version="1").snapshot["pinned_profile"] == {"project": "prof", "version": "0.1"}
+    assert Release.objects.get(project=doc, version="1").snapshot["pinned_profile"] == {
+        "project": "prof",
+        "version": "0.1",
+    }
 
 
 def test_release_without_pinned_profile_is_refused(setup):
@@ -220,8 +270,13 @@ def test_api_permissions(setup, actor, expected):
     record = RecordService(doc, users["editor"]).create({NAME: "x"})
     ReleaseService(users["owner"]).create(doc, "1")
     client = client_for(actor, users)
-    for url in (f"/api/projects/doc/records/{record.local_id}/export", "/api/projects/doc/export?format=jsonld",
-                "/api/projects/doc/releases/1/export", f"/api/projects/doc/records/{record.local_id}/shacl", "/api/projects/doc/shacl"):
+    for url in (
+        f"/api/projects/doc/records/{record.local_id}/export",
+        "/api/projects/doc/export?format=jsonld",
+        "/api/projects/doc/releases/1/export",
+        f"/api/projects/doc/records/{record.local_id}/shacl",
+        "/api/projects/doc/shacl",
+    ):
         assert client.get(url).status_code == expected, url
 
 

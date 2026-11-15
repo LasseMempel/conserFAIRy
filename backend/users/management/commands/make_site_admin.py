@@ -3,6 +3,7 @@
 Site admins are Django superusers with staff access. The account must exist, i.e. the person signed in once with ORCID; only an
 exact, valid ORCID iD selects it. Revoking never removes the last active superuser, so the instance cannot be locked out.
 """
+
 import re
 
 from django.contrib.auth import get_user_model
@@ -28,7 +29,9 @@ class Command(BaseCommand):
             list(users.select_for_update().filter(is_superuser=True))
             user = users.select_for_update().filter(orcid=orcid).first()
             if user is None:
-                raise CommandError(f"No account has the ORCID iD {orcid} yet: the person must sign in once with ORCID first.")
+                raise CommandError(
+                    f"No account has the ORCID iD {orcid} yet: the person must sign in once with ORCID first."
+                )
             if revoke:
                 self._revoke(users, user)
             else:

@@ -2,6 +2,7 @@
 core.services.record_export. `format=ttl|jsonld` for RDF; reports are JSON, or the raw `sh:ValidationReport` with `format=ttl`.
 Open to anonymous visitors of public projects (open data, WP-080 D3), throttled for them; the project-wide report and export are
 cached per project state, always after the permission check in `_service`."""
+
 import uuid
 from typing import Literal
 
@@ -27,8 +28,11 @@ def _service(request: HttpRequest, slug: str) -> RecordExportService:
 def _download(body: str, fmt: str, name: str) -> HttpResponse:
     _, content_type, extension = FORMATS[fmt]
     # name is built from validated slugs, UUIDs and versions only, so it needs no further encoding.
-    return HttpResponse(body, content_type=f"{content_type}; charset=utf-8",
-                        headers={"Content-Disposition": f'attachment; filename="{name}.{extension}"'})
+    return HttpResponse(
+        body,
+        content_type=f"{content_type}; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{name}.{extension}"'},
+    )
 
 
 def _report_body(writer: RecordRdfWriter, fmt: str) -> dict | str:
@@ -55,8 +59,12 @@ def export_records(request: HttpRequest, slug: str, format: RdfFormat = "ttl"):
 
 
 @router.get("/{slug}/releases/{version}/export", auth=None, response={200: None}, throttle=ANONYMOUS_EXPORTS)
-def export_release(request: HttpRequest, slug: str, version: str = Path(..., pattern=rf"^{VERSION_PATTERN.pattern}$"),
-                   format: RdfFormat = "ttl"):
+def export_release(
+    request: HttpRequest,
+    slug: str,
+    version: str = Path(..., pattern=rf"^{VERSION_PATTERN.pattern}$"),
+    format: RdfFormat = "ttl",
+):
     """The records of a documentation release, exactly as released."""
     return _download(_service(request, slug).release(version).serialize(format), format, f"{slug}-{version}")
 

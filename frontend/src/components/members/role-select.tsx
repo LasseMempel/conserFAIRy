@@ -3,8 +3,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ROLES, type Role } from "@/hooks/use-members"
 
 /** A role picker with the translated role names. */
-export function RoleSelect({ id, value, onChange, disabled, label }: {
-  id?: string; value: Role; onChange: (role: Role) => void; disabled?: boolean; label?: string
+export function RoleSelect({
+  id,
+  value,
+  onChange,
+  disabled,
+  label,
+}: {
+  id?: string
+  value: Role
+  onChange: (role: Role) => void
+  disabled?: boolean
+  label?: string
 }) {
   const { t } = useTranslation()
   return (
@@ -13,7 +23,11 @@ export function RoleSelect({ id, value, onChange, disabled, label }: {
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        {ROLES.map((role) => <SelectItem key={role} value={role}>{t(`roles.${role}`)}</SelectItem>)}
+        {ROLES.map((role) => (
+          <SelectItem key={role} value={role}>
+            {t(`roles.${role}`)}
+          </SelectItem>
+        ))}
       </SelectContent>
     </Select>
   )

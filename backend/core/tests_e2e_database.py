@@ -1,4 +1,5 @@
 """WP-057: the e2e database is the `_e2e` sibling of the configured one and is only recreated in development/CI."""
+
 import psycopg
 from psycopg import sql
 import pytest

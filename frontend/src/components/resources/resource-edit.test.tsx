@@ -1,7 +1,14 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { focusManager } from "@tanstack/react-query"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { createResource, getResource, listResources, registryProperties, resourceTree, updateResource } from "@/api/app/sdk.gen"
+import {
+  createResource,
+  getResource,
+  listResources,
+  registryProperties,
+  resourceTree,
+  updateResource,
+} from "@/api/app/sdk.gen"
 import type { ResourceOut } from "@/api/app/types.gen"
 import { ClassBrowser } from "@/components/ontology/class-browser"
 import { ConceptsView } from "@/components/vocabulary/concepts-view"
@@ -11,18 +18,36 @@ import { renderWithProviders } from "@/test/render"
 vi.mock("@/api/app/sdk.gen")
 
 const prop = (name: string, patch: Record<string, unknown> = {}) => ({
-  name, iri: `http://www.w3.org/2004/02/skos/core#${name}`, group: "skos", kind: "literal", lang: false, multi: false, visible: true,
-  derived: false, csv_header: name, ...patch,
+  name,
+  iri: `http://www.w3.org/2004/02/skos/core#${name}`,
+  group: "skos",
+  kind: "literal",
+  lang: false,
+  multi: false,
+  visible: true,
+  derived: false,
+  csv_header: name,
+  ...patch,
 })
 const CONCEPT_PROPS = [
-  prop("prefLabel", { lang: true }), prop("notation"), prop("definition", { lang: true }), prop("broader", { kind: "ref" }),
+  prop("prefLabel", { lang: true }),
+  prop("notation"),
+  prop("definition", { lang: true }),
+  prop("broader", { kind: "ref" }),
   prop("narrower", { kind: "ref", multi: true, derived: true }),
 ]
 const CLASS_PROPS = [prop("label", { lang: true }), prop("subClassOf", { kind: "ref", multi: true })]
 const VOCAB = projectFixture({ slug: "thes", kind: "vocabulary", origin: "new", role: "editor" })
 const concept = (patch: Partial<ResourceOut> = {}): ResourceOut => ({
-  local_id: "M", uri: "https://example.org/thes/M", type: "skos:Concept", status: "active", replaced_by: null,
-  data: { prefLabel: { de: "Metall", en: "Metal" }, broader: { ref: "R" } }, created_at: "", updated_at: "2026-11-13T10:00:00Z", ...patch,
+  local_id: "M",
+  uri: "https://example.org/thes/M",
+  type: "skos:Concept",
+  status: "active",
+  replaced_by: null,
+  data: { prefLabel: { de: "Metall", en: "Metal" }, broader: { ref: "R" } },
+  created_at: "",
+  updated_at: "2026-11-13T10:00:00Z",
+  ...patch,
 })
 const TREE = [
   { local_id: "R", label: "Werkstoffe", parent: null, status: "active" },
@@ -31,7 +56,9 @@ const TREE = [
 ]
 
 beforeEach(() => {
-  vi.mocked(registryProperties).mockImplementation(async ({ path }) => ({ data: path.type === "owl:Class" ? CLASS_PROPS : CONCEPT_PROPS }) as never)
+  vi.mocked(registryProperties).mockImplementation(
+    async ({ path }) => ({ data: path.type === "owl:Class" ? CLASS_PROPS : CONCEPT_PROPS }) as never
+  )
   vi.mocked(resourceTree).mockResolvedValue({ data: TREE } as never)
   vi.mocked(listResources).mockResolvedValue({ data: { count: 0, items: [] } } as never)
   vi.mocked(getResource).mockResolvedValue({ data: concept() } as never)
@@ -43,11 +70,15 @@ const field = (legend: string) => screen.getByRole("group", { name: legend })
 
 describe("editing an entry in the detail panel", () => {
   it("saves a changed definition with the version it was read at; the panel then shows it", async () => {
-    vi.mocked(updateResource).mockImplementation(async ({ body }) => ({ data: concept({ data: body.data, updated_at: "t2" }) }) as never)
+    vi.mocked(updateResource).mockImplementation(
+      async ({ body }) => ({ data: concept({ data: body.data, updated_at: "t2" }) }) as never
+    )
     openConcept()
     await startEditing()
     fireEvent.change(within(field("Definition")).getByLabelText("English"), { target: { value: "A shiny material" } })
-    vi.mocked(getResource).mockResolvedValue({ data: concept({ data: { ...concept().data, definition: { en: "A shiny material" } } }) } as never)
+    vi.mocked(getResource).mockResolvedValue({
+      data: concept({ data: { ...concept().data, definition: { en: "A shiny material" } } }),
+    } as never)
     fireEvent.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() => expect(updateResource).toHaveBeenCalled())
     const call = vi.mocked(updateResource).mock.calls[0][0]
@@ -72,7 +103,8 @@ describe("editing an entry in the detail panel", () => {
 
   it("shows a translated cycle error at the parent field", async () => {
     vi.mocked(updateResource).mockRejectedValue({
-      detail: "Invalid hierarchy.", code: "resource.hierarchy",
+      detail: "Invalid hierarchy.",
+      code: "resource.hierarchy",
       items: [{ code: "resource.cycle", params: { label: "Eisen" }, text: "broader: 'E' would create a cycle" }],
     })
     openConcept()
@@ -88,7 +120,11 @@ describe("editing an entry in the detail panel", () => {
 
   it("a stale save opens the conflict dialog; reload shows the current data", async () => {
     const current = concept({ data: { prefLabel: { de: "Metall", en: "Metals" } }, updated_at: "t3" })
-    vi.mocked(updateResource).mockRejectedValue({ detail: "This entry was changed by someone else.", code: "resource.stale", current })
+    vi.mocked(updateResource).mockRejectedValue({
+      detail: "This entry was changed by someone else.",
+      code: "resource.stale",
+      current,
+    })
     openConcept()
     await startEditing()
     const english = within(field("Term")).getByLabelText("English")
@@ -102,8 +138,13 @@ describe("editing an entry in the detail panel", () => {
 
   describe("a newer version arriving while the form is open (ADR-0024 A2)", () => {
     const refetch = async () => {
-      vi.mocked(getResource).mockResolvedValue({ data: concept({ data: { prefLabel: { de: "Metall", en: "Metals" } }, updated_at: "t2" }) } as never)
-      await act(async () => { focusManager.setFocused(false); focusManager.setFocused(true) })
+      vi.mocked(getResource).mockResolvedValue({
+        data: concept({ data: { prefLabel: { de: "Metall", en: "Metals" } }, updated_at: "t2" }),
+      } as never)
+      await act(async () => {
+        focusManager.setFocused(false)
+        focusManager.setFocused(true)
+      })
       await waitFor(() => expect(getResource).toHaveBeenCalledTimes(2))
     }
 
@@ -116,7 +157,11 @@ describe("editing an entry in the detail panel", () => {
     })
 
     it("keeps a changed form on its old version, so the save is refused", async () => {
-      vi.mocked(updateResource).mockRejectedValue({ detail: "stale", code: "resource.stale", current: concept({ updated_at: "t2" }) })
+      vi.mocked(updateResource).mockRejectedValue({
+        detail: "stale",
+        code: "resource.stale",
+        current: concept({ updated_at: "t2" }),
+      })
       openConcept()
       await startEditing()
       fireEvent.change(within(field("Term")).getByLabelText("German"), { target: { value: "Metalle" } })
@@ -130,7 +175,9 @@ describe("editing an entry in the detail panel", () => {
   })
 
   it("shows a field that only the registry knows, without frontend changes", async () => {
-    vi.mocked(registryProperties).mockResolvedValue({ data: [...CONCEPT_PROPS, prop("colour", { group: "x" })] } as never)
+    vi.mocked(registryProperties).mockResolvedValue({
+      data: [...CONCEPT_PROPS, prop("colour", { group: "x" })],
+    } as never)
     openConcept()
     await startEditing()
     expect(screen.getByRole("textbox", { name: "colour" })).toBeInTheDocument()
@@ -149,42 +196,86 @@ describe("editing an entry in the detail panel", () => {
   it("offers no edit button for an imported element of a reused project", async () => {
     const id = "http://www.cidoc-crm.org/cidoc-crm/E22"
     vi.mocked(getResource).mockResolvedValue({
-      data: { local_id: id, uri: id, type: "owl:Class", status: "active", replaced_by: null, data: { label: { en: "Human-Made Object" } },
-        created_at: "", updated_at: "t1" },
+      data: {
+        local_id: id,
+        uri: id,
+        type: "owl:Class",
+        status: "active",
+        replaced_by: null,
+        data: { label: { en: "Human-Made Object" } },
+        created_at: "",
+        updated_at: "t1",
+      },
     } as never)
-    renderWithProviders(<ClassBrowser project={projectFixture({ origin: "reused", role: "owner" })} />, { route: `/?item=${encodeURIComponent(id)}` })
+    renderWithProviders(<ClassBrowser project={projectFixture({ origin: "reused", role: "owner" })} />, {
+      route: `/?item=${encodeURIComponent(id)}`,
+    })
     expect(await screen.findByText("imported (read-only)")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Edit" })).toBeNull()
-    expect(screen.getByRole("button", { name: "New class", hidden: true })).toBeInTheDocument()  // behind the open panel
+    expect(screen.getByRole("button", { name: "New class", hidden: true })).toBeInTheDocument() // behind the open panel
   })
 })
 
 describe("creating entries", () => {
   it("creates a term from the tab's primary action and opens it", async () => {
-    vi.mocked(createResource).mockImplementation(async ({ body }) => ({ data: concept({ local_id: "NEW123", data: body.data }) }) as never)
+    vi.mocked(createResource).mockImplementation(
+      async ({ body }) => ({ data: concept({ local_id: "NEW123", data: body.data }) }) as never
+    )
     renderWithProviders(<ConceptsView project={VOCAB} />)
     fireEvent.click(await screen.findByRole("button", { name: "New term" }))
     expect(await screen.findByRole("heading", { name: "New term" })).toBeInTheDocument()
-    fireEvent.change(within(await screen.findByRole("group", { name: "Term" })).getByLabelText("German"), { target: { value: "Holz" } })
-    vi.mocked(getResource).mockResolvedValue({ data: concept({ local_id: "NEW123", data: { prefLabel: { de: "Holz" } } }) } as never)
+    fireEvent.change(within(await screen.findByRole("group", { name: "Term" })).getByLabelText("German"), {
+      target: { value: "Holz" },
+    })
+    vi.mocked(getResource).mockResolvedValue({
+      data: concept({ local_id: "NEW123", data: { prefLabel: { de: "Holz" } } }),
+    } as never)
     fireEvent.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() => expect(createResource).toHaveBeenCalled())
-    expect(vi.mocked(createResource).mock.calls[0][0].body).toEqual({ type: "skos:Concept", data: { prefLabel: { de: "Holz" } } })
-    await waitFor(() => expect(getResource).toHaveBeenLastCalledWith(expect.objectContaining({ query: { local_id: "NEW123" } })))
+    expect(vi.mocked(createResource).mock.calls[0][0].body).toEqual({
+      type: "skos:Concept",
+      data: { prefLabel: { de: "Holz" } },
+    })
+    await waitFor(() =>
+      expect(getResource).toHaveBeenLastCalledWith(expect.objectContaining({ query: { local_id: "NEW123" } }))
+    )
   })
 
   it("a new class created as child of the selected class appears under it in the class tree", async () => {
     const classes = [{ local_id: "C1", label: "Object", parent: null, status: "active" }]
     vi.mocked(resourceTree).mockResolvedValue({ data: classes } as never)
     vi.mocked(getResource).mockResolvedValue({
-      data: { local_id: "C1", uri: "https://example.org/kur/C1", type: "owl:Class", status: "active", replaced_by: null,
-        data: { label: { en: "Object" } }, created_at: "", updated_at: "t1" },
+      data: {
+        local_id: "C1",
+        uri: "https://example.org/kur/C1",
+        type: "owl:Class",
+        status: "active",
+        replaced_by: null,
+        data: { label: { en: "Object" } },
+        created_at: "",
+        updated_at: "t1",
+      },
     } as never)
     vi.mocked(createResource).mockImplementation(async ({ body }) => {
-      vi.mocked(resourceTree).mockResolvedValue({ data: [...classes, { local_id: "C2", label: "Painting", parent: "C1", status: "active" }] } as never)
-      return { data: { local_id: "C2", uri: null, type: "owl:Class", status: "active", replaced_by: null, data: body.data, created_at: "", updated_at: "t2" } } as never
+      vi.mocked(resourceTree).mockResolvedValue({
+        data: [...classes, { local_id: "C2", label: "Painting", parent: "C1", status: "active" }],
+      } as never)
+      return {
+        data: {
+          local_id: "C2",
+          uri: null,
+          type: "owl:Class",
+          status: "active",
+          replaced_by: null,
+          data: body.data,
+          created_at: "",
+          updated_at: "t2",
+        },
+      } as never
     })
-    renderWithProviders(<ClassBrowser project={projectFixture({ origin: "new", role: "editor" })} />, { route: "/?item=C1" })
+    renderWithProviders(<ClassBrowser project={projectFixture({ origin: "new", role: "editor" })} />, {
+      route: "/?item=C1",
+    })
     fireEvent.click(await screen.findByRole("button", { name: "New child here" }))
     const subClassOf = await screen.findByRole("group", { name: "Subclass of" })
     expect(within(subClassOf).getByRole("button", { name: "Object" })).toBeInTheDocument()
@@ -192,9 +283,12 @@ describe("creating entries", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() => expect(createResource).toHaveBeenCalled())
     expect(vi.mocked(createResource).mock.calls[0][0].body).toEqual({
-      type: "owl:Class", data: { label: { en: "Painting" }, subClassOf: [{ ref: "C1" }] },
+      type: "owl:Class",
+      data: { label: { en: "Painting" }, subClassOf: [{ ref: "C1" }] },
     })
-    await waitFor(() => expect(getResource).toHaveBeenLastCalledWith(expect.objectContaining({ query: { local_id: "C2" } })))
+    await waitFor(() =>
+      expect(getResource).toHaveBeenLastCalledWith(expect.objectContaining({ query: { local_id: "C2" } }))
+    )
     fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" })
     const tree = await screen.findByRole("tree", { name: "Class hierarchy" })
     const parent = await within(tree).findByRole("treeitem", { expanded: false })

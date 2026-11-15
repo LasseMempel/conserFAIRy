@@ -27,7 +27,7 @@ describe("ImportReport", () => {
           license: { found: "https://creativecommons.org/licenses/by/4.0/", warning: "Check the license." },
           imports: [{ iri: "javascript:alert(1)", status: "unresolved" }],
         }}
-      />,
+      />
     )
     expect(screen.getByRole("link", { name: /creativecommons/ })).toBeInTheDocument()
     expect(screen.getByRole("alert")).toHaveTextContent("Check the license.")
@@ -39,7 +39,7 @@ describe("ImportReport", () => {
     expect(screen.getAllByText("—")).toHaveLength(2)
   })
 
-  it("says in plain words that the file names no license (W-3: no raw \"unknown\")", () => {
+  it('says in plain words that the file names no license (W-3: no raw "unknown")', () => {
     renderWithProviders(<ImportSummary report={{ concepts: 3, license: { found: "unknown", warning: "Check." } }} />)
     expect(screen.getByText(/No license found in the file/)).toBeInTheDocument()
     expect(screen.queryByText("unknown")).toBeNull()
@@ -48,11 +48,18 @@ describe("ImportReport", () => {
 
   it("notes an import that resolved to another version than the file names (WP-120)", () => {
     const imports = [
-      { iri: "http://www.cidoc-crm.org/cidoc-crm/7.1.2/", status: "other_version", project: "cidoc-crm", version: "7.1.3" },
+      {
+        iri: "http://www.cidoc-crm.org/cidoc-crm/7.1.2/",
+        status: "other_version",
+        project: "cidoc-crm",
+        version: "7.1.3",
+      },
       { iri: "http://www.cidoc-crm.org/extensions/crmsci/3.2/", status: "resolved", project: "crmsci", version: "3.2" },
     ]
     renderWithProviders(<ImportSummary report={{ classes: 1, imports }} />)
-    expect(screen.getByText("Builds on another version of “cidoc-crm” than the file names: version 7.1.3 is used.")).toBeInTheDocument()
+    expect(
+      screen.getByText("Builds on another version of “cidoc-crm” than the file names: version 7.1.3 is used.")
+    ).toBeInTheDocument()
     expect(screen.queryByText(/crmsci/)).toBeNull()
     expect(screen.queryByText(/http/)).toBeNull()
   })

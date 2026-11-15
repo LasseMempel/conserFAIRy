@@ -1,4 +1,5 @@
 """Ontology RDF import in modes frozen/continued/reused (WP-015, ADR-0014, ADR-0020)."""
+
 from typing import Literal
 
 from django.contrib.auth.models import AnonymousUser
@@ -14,8 +15,10 @@ from core.services.importers.owl import OwlMapper
 from core.services.releases import ReleaseService
 
 Mode = Literal["frozen", "continued", "reused"]
-PLATFORM_REFERENCE = ("These conserFAIRy web addresses are not in a published version you can read. Reuse builds on published "
-                      "versions only: ask the project to publish a version, or leave these elements out.")
+PLATFORM_REFERENCE = (
+    "These conserFAIRy web addresses are not in a published version you can read. Reuse builds on published "
+    "versions only: ask the project to publish a version, or leave these elements out."
+)
 
 
 class OntologyImportService(ProjectImportService):
@@ -45,9 +48,16 @@ class OntologyImportService(ProjectImportService):
         one release per project (ADR-0025 B3): a version IRI names that release; a project URI the latest release, unless a
         version IRI of the same project already chose one. No guessing (Q110): `instead` (seeds only) maps an import IRI that is not
         here (`…/cidoc-crm/7.1.2/`) to the ontology IRI whose latest release stands in for it (`other_version`). Updates the entries."""
-        releases = list(Release.objects.filter(project__in=visible).select_related("project").order_by("project__slug", "created_at"))
+        releases = list(
+            Release.objects.filter(project__in=visible)
+            .select_related("project")
+            .order_by("project__slug", "created_at")
+        )
         uris = UriBuilder()
-        exact = {e["iri"]: next((r for r in releases if (v := uris.version_uri(r)) and same_iri(v, e["iri"])), None) for e in entries}
+        exact = {
+            e["iri"]: next((r for r in releases if (v := uris.version_uri(r)) and same_iri(v, e["iri"])), None)
+            for e in entries
+        }
         chosen = {r.project_id: r for r in exact.values() if r is not None}
         for entry in entries:
             status, release = "resolved", exact[entry["iri"]] or self._latest(entry["iri"], releases, uris)
@@ -70,7 +80,9 @@ class OntologyImportService(ProjectImportService):
         project.imports.add(*added)
         if project.import_report and added:
             resolved = {e["iri"]: e for e in entries if e["status"] != "unresolved"}
-            project.import_report["imports"] = [resolved.get(e["iri"], e) for e in project.import_report.get("imports", [])]
+            project.import_report["imports"] = [
+                resolved.get(e["iri"], e) for e in project.import_report.get("imports", [])
+            ]
             Project.objects.filter(pk=project.pk).update(import_report=project.import_report)
         return added
 
@@ -94,13 +106,18 @@ class OntologyImportService(ProjectImportService):
         for slug, elements in wanted.items():
             project = defining.get(slug)
             release = project and (chosen.get(project.pk) or ReleaseService.latest(project))
-            released = set(ReleaseService.local_ids(Release.objects.filter(pk=release.pk)).values_list("local_id", flat=True)) \
-                if release else set()
+            released = (
+                set(ReleaseService.local_ids(Release.objects.filter(pk=release.pk)).values_list("local_id", flat=True))
+                if release
+                else set()
+            )
             refused += [uri for local_id, uri in elements.items() if local_id not in released]
             if release and not refused:
                 chosen.setdefault(project.pk, release)
         if refused:
-            raise Invalid(PLATFORM_REFERENCE, element_items(sorted(refused)[:MAX_LISTED]), code="import.platform_uris_unreleased")
+            raise Invalid(
+                PLATFORM_REFERENCE, element_items(sorted(refused)[:MAX_LISTED]), code="import.platform_uris_unreleased"
+            )
 
     @staticmethod
     def _latest(iri: str, releases: list[Release], uris: UriBuilder) -> Release | None:

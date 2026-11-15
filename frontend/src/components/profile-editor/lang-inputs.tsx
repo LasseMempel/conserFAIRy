@@ -8,9 +8,22 @@ import { languageName, type LangMap } from "@/lib/lang"
 const DEFAULT_LANGUAGES = ["de", "en"]
 
 /** A text in several languages (a language map; default German and English); empty languages are dropped. */
-export function LangInputs({ legend, value, onChange, multiline = false, disabled = false, languages = DEFAULT_LANGUAGES, error }: {
-  legend: string; value: LangMap | undefined; onChange: (next: LangMap) => void; multiline?: boolean; disabled?: boolean
-  languages?: string[]; error?: string
+export function LangInputs({
+  legend,
+  value,
+  onChange,
+  multiline = false,
+  disabled = false,
+  languages = DEFAULT_LANGUAGES,
+  error,
+}: {
+  legend: string
+  value: LangMap | undefined
+  onChange: (next: LangMap) => void
+  multiline?: boolean
+  disabled?: boolean
+  languages?: string[]
+  error?: string
 }) {
   const { i18n } = useTranslation()
   const id = useId()
@@ -25,13 +38,33 @@ export function LangInputs({ legend, value, onChange, multiline = false, disable
       <legend className="mb-1 text-sm font-medium">{legend}</legend>
       {languages.map((lang) => (
         <div key={lang} className="grid gap-1">
-          <Label htmlFor={`${id}-${lang}`} className="text-xs font-normal text-muted-foreground">{languageName(lang, i18n.language)}</Label>
-          {multiline
-            ? <Textarea id={`${id}-${lang}`} lang={lang} value={value?.[lang] ?? ""} disabled={disabled} onChange={(e) => set(lang, e.target.value)} />
-            : <Input id={`${id}-${lang}`} lang={lang} value={value?.[lang] ?? ""} disabled={disabled} onChange={(e) => set(lang, e.target.value)} />}
+          <Label htmlFor={`${id}-${lang}`} className="text-xs font-normal text-muted-foreground">
+            {languageName(lang, i18n.language)}
+          </Label>
+          {multiline ? (
+            <Textarea
+              id={`${id}-${lang}`}
+              lang={lang}
+              value={value?.[lang] ?? ""}
+              disabled={disabled}
+              onChange={(e) => set(lang, e.target.value)}
+            />
+          ) : (
+            <Input
+              id={`${id}-${lang}`}
+              lang={lang}
+              value={value?.[lang] ?? ""}
+              disabled={disabled}
+              onChange={(e) => set(lang, e.target.value)}
+            />
+          )}
         </div>
       ))}
-      {error && <p id={`${id}-error`} className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <p id={`${id}-error`} className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
     </fieldset>
   )
 }

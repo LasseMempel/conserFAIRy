@@ -18,27 +18,69 @@ export function ScalarField({ id, path, schema, ui, describedBy }: Props) {
   const change = (next: Json) => set(path, next)
   const widget = ui["ui:widget"] ?? "text"
   if (schema.$ref === "#/$defs/concept") {
-    return <VocabularyPicker id={id} value={value as ConceptValue | undefined} onChange={change} bindings={ui["ui:bindings"] ?? []}
-      disabled={readOnly} />
+    return (
+      <VocabularyPicker
+        id={id}
+        value={value as ConceptValue | undefined}
+        onChange={change}
+        bindings={ui["ui:bindings"] ?? []}
+        disabled={readOnly}
+      />
+    )
   }
   if (ui["ui:options"]?.length || schema.type === "boolean") {
-    const kind = schema.type === "boolean" ? "boolean" : schema.type === "number" || schema.type === "integer" ? "number" : "string"
-    return <ChoiceField id={id} value={value} options={ui["ui:options"] ?? []} kind={kind}
-      onChange={change} disabled={readOnly} describedBy={describedBy} />
+    const kind =
+      schema.type === "boolean"
+        ? "boolean"
+        : schema.type === "number" || schema.type === "integer"
+          ? "number"
+          : "string"
+    return (
+      <ChoiceField
+        id={id}
+        value={value}
+        options={ui["ui:options"] ?? []}
+        kind={kind}
+        onChange={change}
+        disabled={readOnly}
+        describedBy={describedBy}
+      />
+    )
   }
   if (widget === "date") {
-    return <DateField id={id} value={value as string | undefined} onChange={change} readOnly={readOnly} describedBy={describedBy} />
+    return (
+      <DateField
+        id={id}
+        value={value as string | undefined}
+        onChange={change}
+        readOnly={readOnly}
+        describedBy={describedBy}
+      />
+    )
   }
   if (widget === "textarea") {
-    return <Textarea id={id} value={(value as string | undefined) ?? ""} readOnly={readOnly} aria-describedby={describedBy}
-      onChange={(e) => change(e.target.value)} />
+    return (
+      <Textarea
+        id={id}
+        value={(value as string | undefined) ?? ""}
+        readOnly={readOnly}
+        aria-describedby={describedBy}
+        onChange={(e) => change(e.target.value)}
+      />
+    )
   }
   const numeric = schema.type === "number" || schema.type === "integer"
   return (
-    <Input id={id} aria-describedby={describedBy} readOnly={readOnly}
-      type={numeric ? "number" : "text"} step={schema.type === "integer" ? 1 : "any"} inputMode={numeric ? "decimal" : undefined}
+    <Input
+      id={id}
+      aria-describedby={describedBy}
+      readOnly={readOnly}
+      type={numeric ? "number" : "text"}
+      step={schema.type === "integer" ? 1 : "any"}
+      inputMode={numeric ? "decimal" : undefined}
       placeholder={schema.format === "uri" ? t("recordForm.uriPlaceholder") : undefined}
       value={value === undefined || value === null ? "" : String(value)}
-      onChange={(e) => change(e.target.value === "" ? undefined : numeric ? Number(e.target.value) : e.target.value)} />
+      onChange={(e) => change(e.target.value === "" ? undefined : numeric ? Number(e.target.value) : e.target.value)}
+    />
   )
 }

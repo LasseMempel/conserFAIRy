@@ -210,8 +210,7 @@ const createQueryKey = <TOptions extends Options>(
 ): [QueryKey<TOptions>[0]] => {
   const params: QueryKey<TOptions>[0] = {
     _id: id,
-    baseUrl:
-      options?.baseUrl || (options?.client ?? client).getConfig().baseUrl,
+    baseUrl: options?.baseUrl || (options?.client ?? client).getConfig().baseUrl,
   } as QueryKey<TOptions>[0]
   if (infinite) {
     params._infinite = infinite
@@ -234,19 +233,13 @@ const createQueryKey = <TOptions extends Options>(
   return [params]
 }
 
-export const healthQueryKey = (options?: Options<HealthData>) =>
-  createQueryKey("health", options)
+export const healthQueryKey = (options?: Options<HealthData>) => createQueryKey("health", options)
 
 /**
  * Health
  */
 export const healthOptions = (options?: Options<HealthData>) =>
-  queryOptions<
-    HealthResponse,
-    DefaultError,
-    HealthResponse,
-    ReturnType<typeof healthQueryKey>
-  >({
+  queryOptions<HealthResponse, DefaultError, HealthResponse, ReturnType<typeof healthQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await health({
         ...options,
@@ -266,16 +259,8 @@ export const healthOptions = (options?: Options<HealthData>) =>
  */
 export const importVocabularyMutation = (
   options?: Partial<Options<ImportVocabularyData>>
-): UseMutationOptions<
-  ImportVocabularyResponse,
-  DefaultError,
-  Options<ImportVocabularyData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    ImportVocabularyResponse,
-    DefaultError,
-    Options<ImportVocabularyData>
-  > = {
+): UseMutationOptions<ImportVocabularyResponse, DefaultError, Options<ImportVocabularyData>> => {
+  const mutationOptions: UseMutationOptions<ImportVocabularyResponse, DefaultError, Options<ImportVocabularyData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await importVocabulary({
         ...options,
@@ -295,16 +280,8 @@ export const importVocabularyMutation = (
  */
 export const importOntologyMutation = (
   options?: Partial<Options<ImportOntologyData>>
-): UseMutationOptions<
-  ImportOntologyResponse,
-  DefaultError,
-  Options<ImportOntologyData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    ImportOntologyResponse,
-    DefaultError,
-    Options<ImportOntologyData>
-  > = {
+): UseMutationOptions<ImportOntologyResponse, DefaultError, Options<ImportOntologyData>> => {
+  const mutationOptions: UseMutationOptions<ImportOntologyResponse, DefaultError, Options<ImportOntologyData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await importOntology({
         ...options,
@@ -324,16 +301,8 @@ export const importOntologyMutation = (
  */
 export const importProfileMutation = (
   options?: Partial<Options<ImportProfileData>>
-): UseMutationOptions<
-  ImportProfileResponse,
-  DefaultError,
-  Options<ImportProfileData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    ImportProfileResponse,
-    DefaultError,
-    Options<ImportProfileData>
-  > = {
+): UseMutationOptions<ImportProfileResponse, DefaultError, Options<ImportProfileData>> => {
+  const mutationOptions: UseMutationOptions<ImportProfileResponse, DefaultError, Options<ImportProfileData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await importProfile({
         ...options,
@@ -353,16 +322,8 @@ export const importProfileMutation = (
  */
 export const importEditionMutation = (
   options?: Partial<Options<ImportEditionData>>
-): UseMutationOptions<
-  ImportEditionResponse,
-  DefaultError,
-  Options<ImportEditionData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    ImportEditionResponse,
-    DefaultError,
-    Options<ImportEditionData>
-  > = {
+): UseMutationOptions<ImportEditionResponse, DefaultError, Options<ImportEditionData>> => {
+  const mutationOptions: UseMutationOptions<ImportEditionResponse, DefaultError, Options<ImportEditionData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await importEdition({
         ...options,
@@ -375,19 +336,13 @@ export const importEditionMutation = (
   return mutationOptions
 }
 
-export const listProjectsQueryKey = (options?: Options<ListProjectsData>) =>
-  createQueryKey("listProjects", options)
+export const listProjectsQueryKey = (options?: Options<ListProjectsData>) => createQueryKey("listProjects", options)
 
 /**
  * List Projects
  */
 export const listProjectsOptions = (options?: Options<ListProjectsData>) =>
-  queryOptions<
-    ListProjectsResponse,
-    DefaultError,
-    ListProjectsResponse,
-    ReturnType<typeof listProjectsQueryKey>
-  >({
+  queryOptions<ListProjectsResponse, DefaultError, ListProjectsResponse, ReturnType<typeof listProjectsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await listProjects({
         ...options,
@@ -405,16 +360,8 @@ export const listProjectsOptions = (options?: Options<ListProjectsData>) =>
  */
 export const createProjectMutation = (
   options?: Partial<Options<CreateProjectData>>
-): UseMutationOptions<
-  CreateProjectResponse,
-  DefaultError,
-  Options<CreateProjectData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    CreateProjectResponse,
-    DefaultError,
-    Options<CreateProjectData>
-  > = {
+): UseMutationOptions<CreateProjectResponse, DefaultError, Options<CreateProjectData>> => {
+  const mutationOptions: UseMutationOptions<CreateProjectResponse, DefaultError, Options<CreateProjectData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await createProject({
         ...options,
@@ -432,16 +379,8 @@ export const createProjectMutation = (
  */
 export const deleteProjectMutation = (
   options?: Partial<Options<DeleteProjectData>>
-): UseMutationOptions<
-  DeleteProjectResponse,
-  DefaultError,
-  Options<DeleteProjectData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    DeleteProjectResponse,
-    DefaultError,
-    Options<DeleteProjectData>
-  > = {
+): UseMutationOptions<DeleteProjectResponse, DefaultError, Options<DeleteProjectData>> => {
+  const mutationOptions: UseMutationOptions<DeleteProjectResponse, DefaultError, Options<DeleteProjectData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await deleteProject({
         ...options,
@@ -454,19 +393,13 @@ export const deleteProjectMutation = (
   return mutationOptions
 }
 
-export const getProjectQueryKey = (options: Options<GetProjectData>) =>
-  createQueryKey("getProject", options)
+export const getProjectQueryKey = (options: Options<GetProjectData>) => createQueryKey("getProject", options)
 
 /**
  * Get Project
  */
 export const getProjectOptions = (options: Options<GetProjectData>) =>
-  queryOptions<
-    GetProjectResponse,
-    DefaultError,
-    GetProjectResponse,
-    ReturnType<typeof getProjectQueryKey>
-  >({
+  queryOptions<GetProjectResponse, DefaultError, GetProjectResponse, ReturnType<typeof getProjectQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await getProject({
         ...options,
@@ -484,16 +417,8 @@ export const getProjectOptions = (options: Options<GetProjectData>) =>
  */
 export const updateProjectMutation = (
   options?: Partial<Options<UpdateProjectData>>
-): UseMutationOptions<
-  UpdateProjectResponse,
-  DefaultError,
-  Options<UpdateProjectData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    UpdateProjectResponse,
-    DefaultError,
-    Options<UpdateProjectData>
-  > = {
+): UseMutationOptions<UpdateProjectResponse, DefaultError, Options<UpdateProjectData>> => {
+  const mutationOptions: UseMutationOptions<UpdateProjectResponse, DefaultError, Options<UpdateProjectData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await updateProject({
         ...options,
@@ -506,19 +431,13 @@ export const updateProjectMutation = (
   return mutationOptions
 }
 
-export const listMembersQueryKey = (options: Options<ListMembersData>) =>
-  createQueryKey("listMembers", options)
+export const listMembersQueryKey = (options: Options<ListMembersData>) => createQueryKey("listMembers", options)
 
 /**
  * List Members
  */
 export const listMembersOptions = (options: Options<ListMembersData>) =>
-  queryOptions<
-    ListMembersResponse,
-    DefaultError,
-    ListMembersResponse,
-    ReturnType<typeof listMembersQueryKey>
-  >({
+  queryOptions<ListMembersResponse, DefaultError, ListMembersResponse, ReturnType<typeof listMembersQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await listMembers({
         ...options,
@@ -536,16 +455,8 @@ export const listMembersOptions = (options: Options<ListMembersData>) =>
  */
 export const addMemberMutation = (
   options?: Partial<Options<AddMemberData>>
-): UseMutationOptions<
-  AddMemberResponse,
-  DefaultError,
-  Options<AddMemberData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    AddMemberResponse,
-    DefaultError,
-    Options<AddMemberData>
-  > = {
+): UseMutationOptions<AddMemberResponse, DefaultError, Options<AddMemberData>> => {
+  const mutationOptions: UseMutationOptions<AddMemberResponse, DefaultError, Options<AddMemberData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await addMember({
         ...options,
@@ -563,16 +474,8 @@ export const addMemberMutation = (
  */
 export const removeMemberMutation = (
   options?: Partial<Options<RemoveMemberData>>
-): UseMutationOptions<
-  RemoveMemberResponse,
-  DefaultError,
-  Options<RemoveMemberData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    RemoveMemberResponse,
-    DefaultError,
-    Options<RemoveMemberData>
-  > = {
+): UseMutationOptions<RemoveMemberResponse, DefaultError, Options<RemoveMemberData>> => {
+  const mutationOptions: UseMutationOptions<RemoveMemberResponse, DefaultError, Options<RemoveMemberData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await removeMember({
         ...options,
@@ -590,16 +493,8 @@ export const removeMemberMutation = (
  */
 export const changeMemberRoleMutation = (
   options?: Partial<Options<ChangeMemberRoleData>>
-): UseMutationOptions<
-  ChangeMemberRoleResponse,
-  DefaultError,
-  Options<ChangeMemberRoleData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    ChangeMemberRoleResponse,
-    DefaultError,
-    Options<ChangeMemberRoleData>
-  > = {
+): UseMutationOptions<ChangeMemberRoleResponse, DefaultError, Options<ChangeMemberRoleData>> => {
+  const mutationOptions: UseMutationOptions<ChangeMemberRoleResponse, DefaultError, Options<ChangeMemberRoleData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await changeMemberRole({
         ...options,
@@ -612,8 +507,7 @@ export const changeMemberRoleMutation = (
   return mutationOptions
 }
 
-export const listResourcesQueryKey = (options: Options<ListResourcesData>) =>
-  createQueryKey("listResources", options)
+export const listResourcesQueryKey = (options: Options<ListResourcesData>) => createQueryKey("listResources", options)
 
 /**
  * List Resources
@@ -622,12 +516,7 @@ export const listResourcesQueryKey = (options: Options<ListResourcesData>) =>
  * `missing`: a property without a value. `under`: all entries below one (the entry excluded). `q`: label or code.
  */
 export const listResourcesOptions = (options: Options<ListResourcesData>) =>
-  queryOptions<
-    ListResourcesResponse,
-    DefaultError,
-    ListResourcesResponse,
-    ReturnType<typeof listResourcesQueryKey>
-  >({
+  queryOptions<ListResourcesResponse, DefaultError, ListResourcesResponse, ReturnType<typeof listResourcesQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await listResources({
         ...options,
@@ -640,9 +529,7 @@ export const listResourcesOptions = (options: Options<ListResourcesData>) =>
     queryKey: listResourcesQueryKey(options),
   })
 
-const createInfiniteParams = <
-  K extends Pick<QueryKey<Options>[0], "body" | "headers" | "path" | "query">,
->(
+const createInfiniteParams = <K extends Pick<QueryKey<Options>[0], "body" | "headers" | "path" | "query">>(
   queryKey: QueryKey<Options>,
   page: K
 ) => {
@@ -676,8 +563,7 @@ const createInfiniteParams = <
 
 export const listResourcesInfiniteQueryKey = (
   options: Options<ListResourcesData>
-): QueryKey<Options<ListResourcesData>> =>
-  createQueryKey("listResources", options, true)
+): QueryKey<Options<ListResourcesData>> => createQueryKey("listResources", options, true)
 
 /**
  * List Resources
@@ -685,28 +571,19 @@ export const listResourcesInfiniteQueryKey = (
  * `sort`: `code` or a stored property of `type` (`-` descending; language maps by `lang`, else any language).
  * `missing`: a property without a value. `under`: all entries below one (the entry excluded). `q`: label or code.
  */
-export const listResourcesInfiniteOptions = (
-  options: Options<ListResourcesData>
-) => {
+export const listResourcesInfiniteOptions = (options: Options<ListResourcesData>) => {
   const opts = infiniteQueryOptions<
     ListResourcesResponse,
     DefaultError,
     InfiniteData<ListResourcesResponse>,
     QueryKey<Options<ListResourcesData>>,
-    | number
-    | Pick<
-        QueryKey<Options<ListResourcesData>>[0],
-        "body" | "headers" | "path" | "query"
-      >
+    number | Pick<QueryKey<Options<ListResourcesData>>[0], "body" | "headers" | "path" | "query">
   >(
     // @ts-ignore
     {
       queryFn: async ({ pageParam, queryKey, signal }) => {
         // @ts-ignore
-        const page: Pick<
-          QueryKey<Options<ListResourcesData>>[0],
-          "body" | "headers" | "path" | "query"
-        > =
+        const page: Pick<QueryKey<Options<ListResourcesData>>[0], "body" | "headers" | "path" | "query"> =
           typeof pageParam === "object"
             ? pageParam
             : {
@@ -734,16 +611,8 @@ export const listResourcesInfiniteOptions = (
  */
 export const createResourceMutation = (
   options?: Partial<Options<CreateResourceData>>
-): UseMutationOptions<
-  CreateResourceResponse,
-  DefaultError,
-  Options<CreateResourceData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    CreateResourceResponse,
-    DefaultError,
-    Options<CreateResourceData>
-  > = {
+): UseMutationOptions<CreateResourceResponse, DefaultError, Options<CreateResourceData>> => {
+  const mutationOptions: UseMutationOptions<CreateResourceResponse, DefaultError, Options<CreateResourceData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await createResource({
         ...options,
@@ -756,8 +625,7 @@ export const createResourceMutation = (
   return mutationOptions
 }
 
-export const resourceTreeQueryKey = (options: Options<ResourceTreeData>) =>
-  createQueryKey("resourceTree", options)
+export const resourceTreeQueryKey = (options: Options<ResourceTreeData>) => createQueryKey("resourceTree", options)
 
 /**
  * Resource Tree
@@ -766,12 +634,7 @@ export const resourceTreeQueryKey = (options: Options<ResourceTreeData>) =>
  * A node with several parents inside the project appears once per parent.
  */
 export const resourceTreeOptions = (options: Options<ResourceTreeData>) =>
-  queryOptions<
-    ResourceTreeResponse,
-    DefaultError,
-    ResourceTreeResponse,
-    ReturnType<typeof resourceTreeQueryKey>
-  >({
+  queryOptions<ResourceTreeResponse, DefaultError, ResourceTreeResponse, ReturnType<typeof resourceTreeQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await resourceTree({
         ...options,
@@ -789,16 +652,8 @@ export const resourceTreeOptions = (options: Options<ResourceTreeData>) =>
  */
 export const deleteResourceMutation = (
   options?: Partial<Options<DeleteResourceData>>
-): UseMutationOptions<
-  DeleteResourceResponse,
-  DefaultError,
-  Options<DeleteResourceData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    DeleteResourceResponse,
-    DefaultError,
-    Options<DeleteResourceData>
-  > = {
+): UseMutationOptions<DeleteResourceResponse, DefaultError, Options<DeleteResourceData>> => {
+  const mutationOptions: UseMutationOptions<DeleteResourceResponse, DefaultError, Options<DeleteResourceData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await deleteResource({
         ...options,
@@ -811,19 +666,13 @@ export const deleteResourceMutation = (
   return mutationOptions
 }
 
-export const getResourceQueryKey = (options: Options<GetResourceData>) =>
-  createQueryKey("getResource", options)
+export const getResourceQueryKey = (options: Options<GetResourceData>) => createQueryKey("getResource", options)
 
 /**
  * Get Resource
  */
 export const getResourceOptions = (options: Options<GetResourceData>) =>
-  queryOptions<
-    GetResourceResponse,
-    DefaultError,
-    GetResourceResponse,
-    ReturnType<typeof getResourceQueryKey>
-  >({
+  queryOptions<GetResourceResponse, DefaultError, GetResourceResponse, ReturnType<typeof getResourceQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await getResource({
         ...options,
@@ -841,16 +690,8 @@ export const getResourceOptions = (options: Options<GetResourceData>) =>
  */
 export const updateResourceMutation = (
   options?: Partial<Options<UpdateResourceData>>
-): UseMutationOptions<
-  UpdateResourceResponse,
-  DefaultError,
-  Options<UpdateResourceData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    UpdateResourceResponse,
-    DefaultError,
-    Options<UpdateResourceData>
-  > = {
+): UseMutationOptions<UpdateResourceResponse, DefaultError, Options<UpdateResourceData>> => {
+  const mutationOptions: UseMutationOptions<UpdateResourceResponse, DefaultError, Options<UpdateResourceData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await updateResource({
         ...options,
@@ -868,16 +709,8 @@ export const updateResourceMutation = (
  */
 export const deprecateResourceMutation = (
   options?: Partial<Options<DeprecateResourceData>>
-): UseMutationOptions<
-  DeprecateResourceResponse,
-  DefaultError,
-  Options<DeprecateResourceData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    DeprecateResourceResponse,
-    DefaultError,
-    Options<DeprecateResourceData>
-  > = {
+): UseMutationOptions<DeprecateResourceResponse, DefaultError, Options<DeprecateResourceData>> => {
+  const mutationOptions: UseMutationOptions<DeprecateResourceResponse, DefaultError, Options<DeprecateResourceData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await deprecateResource({
         ...options,
@@ -890,19 +723,13 @@ export const deprecateResourceMutation = (
   return mutationOptions
 }
 
-export const getSchemeQueryKey = (options: Options<GetSchemeData>) =>
-  createQueryKey("getScheme", options)
+export const getSchemeQueryKey = (options: Options<GetSchemeData>) => createQueryKey("getScheme", options)
 
 /**
  * Get Scheme
  */
 export const getSchemeOptions = (options: Options<GetSchemeData>) =>
-  queryOptions<
-    GetSchemeResponse,
-    DefaultError,
-    GetSchemeResponse,
-    ReturnType<typeof getSchemeQueryKey>
-  >({
+  queryOptions<GetSchemeResponse, DefaultError, GetSchemeResponse, ReturnType<typeof getSchemeQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await getScheme({
         ...options,
@@ -920,16 +747,8 @@ export const getSchemeOptions = (options: Options<GetSchemeData>) =>
  */
 export const updateSchemeMutation = (
   options?: Partial<Options<UpdateSchemeData>>
-): UseMutationOptions<
-  UpdateSchemeResponse,
-  DefaultError,
-  Options<UpdateSchemeData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    UpdateSchemeResponse,
-    DefaultError,
-    Options<UpdateSchemeData>
-  > = {
+): UseMutationOptions<UpdateSchemeResponse, DefaultError, Options<UpdateSchemeData>> => {
+  const mutationOptions: UseMutationOptions<UpdateSchemeResponse, DefaultError, Options<UpdateSchemeData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await updateScheme({
         ...options,
@@ -942,16 +761,13 @@ export const updateSchemeMutation = (
   return mutationOptions
 }
 
-export const getOntologyHeaderQueryKey = (
-  options: Options<GetOntologyHeaderData>
-) => createQueryKey("getOntologyHeader", options)
+export const getOntologyHeaderQueryKey = (options: Options<GetOntologyHeaderData>) =>
+  createQueryKey("getOntologyHeader", options)
 
 /**
  * Get Ontology Header
  */
-export const getOntologyHeaderOptions = (
-  options: Options<GetOntologyHeaderData>
-) =>
+export const getOntologyHeaderOptions = (options: Options<GetOntologyHeaderData>) =>
   queryOptions<
     GetOntologyHeaderResponse,
     DefaultError,
@@ -975,11 +791,7 @@ export const getOntologyHeaderOptions = (
  */
 export const updateOntologyHeaderMutation = (
   options?: Partial<Options<UpdateOntologyHeaderData>>
-): UseMutationOptions<
-  UpdateOntologyHeaderResponse,
-  DefaultError,
-  Options<UpdateOntologyHeaderData>
-> => {
+): UseMutationOptions<UpdateOntologyHeaderResponse, DefaultError, Options<UpdateOntologyHeaderData>> => {
   const mutationOptions: UseMutationOptions<
     UpdateOntologyHeaderResponse,
     DefaultError,
@@ -1002,16 +814,8 @@ export const updateOntologyHeaderMutation = (
  */
 export const addImportMutation = (
   options?: Partial<Options<AddImportData>>
-): UseMutationOptions<
-  AddImportResponse,
-  DefaultError,
-  Options<AddImportData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    AddImportResponse,
-    DefaultError,
-    Options<AddImportData>
-  > = {
+): UseMutationOptions<AddImportResponse, DefaultError, Options<AddImportData>> => {
+  const mutationOptions: UseMutationOptions<AddImportResponse, DefaultError, Options<AddImportData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await addImport({
         ...options,
@@ -1029,16 +833,8 @@ export const addImportMutation = (
  */
 export const removeImportMutation = (
   options?: Partial<Options<RemoveImportData>>
-): UseMutationOptions<
-  RemoveImportResponse,
-  DefaultError,
-  Options<RemoveImportData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    RemoveImportResponse,
-    DefaultError,
-    Options<RemoveImportData>
-  > = {
+): UseMutationOptions<RemoveImportResponse, DefaultError, Options<RemoveImportData>> => {
+  const mutationOptions: UseMutationOptions<RemoveImportResponse, DefaultError, Options<RemoveImportData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await removeImport({
         ...options,
@@ -1056,11 +852,7 @@ export const removeImportMutation = (
  */
 export const removeReusedElementMutation = (
   options?: Partial<Options<RemoveReusedElementData>>
-): UseMutationOptions<
-  RemoveReusedElementResponse,
-  DefaultError,
-  Options<RemoveReusedElementData>
-> => {
+): UseMutationOptions<RemoveReusedElementResponse, DefaultError, Options<RemoveReusedElementData>> => {
   const mutationOptions: UseMutationOptions<
     RemoveReusedElementResponse,
     DefaultError,
@@ -1085,16 +877,8 @@ export const removeReusedElementMutation = (
  */
 export const addReusedElementsMutation = (
   options?: Partial<Options<AddReusedElementsData>>
-): UseMutationOptions<
-  AddReusedElementsResponse,
-  DefaultError,
-  Options<AddReusedElementsData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    AddReusedElementsResponse,
-    DefaultError,
-    Options<AddReusedElementsData>
-  > = {
+): UseMutationOptions<AddReusedElementsResponse, DefaultError, Options<AddReusedElementsData>> => {
+  const mutationOptions: UseMutationOptions<AddReusedElementsResponse, DefaultError, Options<AddReusedElementsData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await addReusedElements({
         ...options,
@@ -1107,19 +891,13 @@ export const addReusedElementsMutation = (
   return mutationOptions
 }
 
-export const listReleasesQueryKey = (options: Options<ListReleasesData>) =>
-  createQueryKey("listReleases", options)
+export const listReleasesQueryKey = (options: Options<ListReleasesData>) => createQueryKey("listReleases", options)
 
 /**
  * List Releases
  */
 export const listReleasesOptions = (options: Options<ListReleasesData>) =>
-  queryOptions<
-    ListReleasesResponse,
-    DefaultError,
-    ListReleasesResponse,
-    ReturnType<typeof listReleasesQueryKey>
-  >({
+  queryOptions<ListReleasesResponse, DefaultError, ListReleasesResponse, ReturnType<typeof listReleasesQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await listReleases({
         ...options,
@@ -1137,16 +915,8 @@ export const listReleasesOptions = (options: Options<ListReleasesData>) =>
  */
 export const createReleaseMutation = (
   options?: Partial<Options<CreateReleaseData>>
-): UseMutationOptions<
-  CreateReleaseResponse,
-  DefaultError,
-  Options<CreateReleaseData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    CreateReleaseResponse,
-    DefaultError,
-    Options<CreateReleaseData>
-  > = {
+): UseMutationOptions<CreateReleaseResponse, DefaultError, Options<CreateReleaseData>> => {
+  const mutationOptions: UseMutationOptions<CreateReleaseResponse, DefaultError, Options<CreateReleaseData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await createRelease({
         ...options,
@@ -1159,8 +929,7 @@ export const createReleaseMutation = (
   return mutationOptions
 }
 
-export const getReleaseQueryKey = (options: Options<GetReleaseData>) =>
-  createQueryKey("getRelease", options)
+export const getReleaseQueryKey = (options: Options<GetReleaseData>) => createQueryKey("getRelease", options)
 
 /**
  * Get Release
@@ -1168,12 +937,7 @@ export const getReleaseQueryKey = (options: Options<GetReleaseData>) =>
  * The snapshot as a JSON download; sorted keys, so the bytes depend only on the released state.
  */
 export const getReleaseOptions = (options: Options<GetReleaseData>) =>
-  queryOptions<
-    GetReleaseResponse,
-    DefaultError,
-    GetReleaseResponse,
-    ReturnType<typeof getReleaseQueryKey>
-  >({
+  queryOptions<GetReleaseResponse, DefaultError, GetReleaseResponse, ReturnType<typeof getReleaseQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await getRelease({
         ...options,
@@ -1195,37 +959,28 @@ export const releaseClassesQueryKey = (options: Options<ReleaseClassesData>) =>
  * Readers of the project: the classes of one of its releases, by label (WP-112: what a new form can document).
  */
 export const releaseClassesOptions = (options: Options<ReleaseClassesData>) =>
-  queryOptions<
-    ReleaseClassesResponse,
-    DefaultError,
-    ReleaseClassesResponse,
-    ReturnType<typeof releaseClassesQueryKey>
-  >({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await releaseClasses({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      })
-      return data
-    },
-    queryKey: releaseClassesQueryKey(options),
-  })
+  queryOptions<ReleaseClassesResponse, DefaultError, ReleaseClassesResponse, ReturnType<typeof releaseClassesQueryKey>>(
+    {
+      queryFn: async ({ queryKey, signal }) => {
+        const { data } = await releaseClasses({
+          ...options,
+          ...queryKey[0],
+          signal,
+          throwOnError: true,
+        })
+        return data
+      },
+      queryKey: releaseClassesQueryKey(options),
+    }
+  )
 
-export const getProfileQueryKey = (options: Options<GetProfileData>) =>
-  createQueryKey("getProfile", options)
+export const getProfileQueryKey = (options: Options<GetProfileData>) => createQueryKey("getProfile", options)
 
 /**
  * Get Profile
  */
 export const getProfileOptions = (options: Options<GetProfileData>) =>
-  queryOptions<
-    GetProfileResponse,
-    DefaultError,
-    GetProfileResponse,
-    ReturnType<typeof getProfileQueryKey>
-  >({
+  queryOptions<GetProfileResponse, DefaultError, GetProfileResponse, ReturnType<typeof getProfileQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await getProfile({
         ...options,
@@ -1246,16 +1001,8 @@ export const getProfileOptions = (options: Options<GetProfileData>) =>
  */
 export const startProfileMutation = (
   options?: Partial<Options<StartProfileData>>
-): UseMutationOptions<
-  StartProfileResponse,
-  DefaultError,
-  Options<StartProfileData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    StartProfileResponse,
-    DefaultError,
-    Options<StartProfileData>
-  > = {
+): UseMutationOptions<StartProfileResponse, DefaultError, Options<StartProfileData>> => {
+  const mutationOptions: UseMutationOptions<StartProfileResponse, DefaultError, Options<StartProfileData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await startProfile({
         ...options,
@@ -1275,16 +1022,8 @@ export const startProfileMutation = (
  */
 export const updateProfileMutation = (
   options?: Partial<Options<UpdateProfileData>>
-): UseMutationOptions<
-  UpdateProfileResponse,
-  DefaultError,
-  Options<UpdateProfileData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    UpdateProfileResponse,
-    DefaultError,
-    Options<UpdateProfileData>
-  > = {
+): UseMutationOptions<UpdateProfileResponse, DefaultError, Options<UpdateProfileData>> => {
+  const mutationOptions: UseMutationOptions<UpdateProfileResponse, DefaultError, Options<UpdateProfileData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await updateProfile({
         ...options,
@@ -1297,9 +1036,8 @@ export const updateProfileMutation = (
   return mutationOptions
 }
 
-export const profilePropertiesQueryKey = (
-  options: Options<ProfilePropertiesData>
-) => createQueryKey("profileProperties", options)
+export const profilePropertiesQueryKey = (options: Options<ProfilePropertiesData>) =>
+  createQueryKey("profileProperties", options)
 
 /**
  * Profile Properties
@@ -1307,9 +1045,7 @@ export const profilePropertiesQueryKey = (
  * Readers of the profile: properties of its data model release that a section of class `class` may add as fields (WP-094);
  * `inherited` adds those of more general classes and those without a domain. Unknown class: empty list.
  */
-export const profilePropertiesOptions = (
-  options: Options<ProfilePropertiesData>
-) =>
+export const profilePropertiesOptions = (options: Options<ProfilePropertiesData>) =>
   queryOptions<
     ProfilePropertiesResponse,
     DefaultError,
@@ -1328,8 +1064,7 @@ export const profilePropertiesOptions = (
     queryKey: profilePropertiesQueryKey(options),
   })
 
-export const profileSchemaQueryKey = (options: Options<ProfileSchemaData>) =>
-  createQueryKey("profileSchema", options)
+export const profileSchemaQueryKey = (options: Options<ProfileSchemaData>) => createQueryKey("profileSchema", options)
 
 /**
  * Profile Schema
@@ -1337,12 +1072,7 @@ export const profileSchemaQueryKey = (options: Options<ProfileSchemaData>) =>
  * JSON Schema 2020-12 (structure: blocks writes; conformance: adds the warnings) or the UI schema of the form (ADR-0017).
  */
 export const profileSchemaOptions = (options: Options<ProfileSchemaData>) =>
-  queryOptions<
-    ProfileSchemaResponse,
-    DefaultError,
-    ProfileSchemaResponse,
-    ReturnType<typeof profileSchemaQueryKey>
-  >({
+  queryOptions<ProfileSchemaResponse, DefaultError, ProfileSchemaResponse, ReturnType<typeof profileSchemaQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await profileSchema({
         ...options,
@@ -1355,8 +1085,7 @@ export const profileSchemaOptions = (options: Options<ProfileSchemaData>) =>
     queryKey: profileSchemaQueryKey(options),
   })
 
-export const profileShapesQueryKey = (options: Options<ProfileShapesData>) =>
-  createQueryKey("profileShapes", options)
+export const profileShapesQueryKey = (options: Options<ProfileShapesData>) => createQueryKey("profileShapes", options)
 
 /**
  * Profile Shapes
@@ -1364,12 +1093,7 @@ export const profileShapesQueryKey = (options: Options<ProfileShapesData>) =>
  * The profile as a SHACL file (docs/import-formats.md § SHACL profile); importing it gives the same profile.
  */
 export const profileShapesOptions = (options: Options<ProfileShapesData>) =>
-  queryOptions<
-    unknown,
-    DefaultError,
-    unknown,
-    ReturnType<typeof profileShapesQueryKey>
-  >({
+  queryOptions<unknown, DefaultError, unknown, ReturnType<typeof profileShapesQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await profileShapes({
         ...options,
@@ -1390,11 +1114,7 @@ export const profileShapesOptions = (options: Options<ProfileShapesData>) =>
  */
 export const moveProfileOntologyMutation = (
   options?: Partial<Options<MoveProfileOntologyData>>
-): UseMutationOptions<
-  MoveProfileOntologyResponse,
-  DefaultError,
-  Options<MoveProfileOntologyData>
-> => {
+): UseMutationOptions<MoveProfileOntologyResponse, DefaultError, Options<MoveProfileOntologyData>> => {
   const mutationOptions: UseMutationOptions<
     MoveProfileOntologyResponse,
     DefaultError,
@@ -1419,16 +1139,8 @@ export const moveProfileOntologyMutation = (
  */
 export const deriveProfileMutation = (
   options?: Partial<Options<DeriveProfileData>>
-): UseMutationOptions<
-  DeriveProfileResponse,
-  DefaultError,
-  Options<DeriveProfileData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    DeriveProfileResponse,
-    DefaultError,
-    Options<DeriveProfileData>
-  > = {
+): UseMutationOptions<DeriveProfileResponse, DefaultError, Options<DeriveProfileData>> => {
+  const mutationOptions: UseMutationOptions<DeriveProfileResponse, DefaultError, Options<DeriveProfileData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await deriveProfile({
         ...options,
@@ -1449,16 +1161,8 @@ export const deriveProfileMutation = (
  */
 export const pinProfileMutation = (
   options?: Partial<Options<PinProfileData>>
-): UseMutationOptions<
-  PinProfileResponse,
-  DefaultError,
-  Options<PinProfileData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    PinProfileResponse,
-    DefaultError,
-    Options<PinProfileData>
-  > = {
+): UseMutationOptions<PinProfileResponse, DefaultError, Options<PinProfileData>> => {
+  const mutationOptions: UseMutationOptions<PinProfileResponse, DefaultError, Options<PinProfileData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await pinProfile({
         ...options,
@@ -1471,19 +1175,13 @@ export const pinProfileMutation = (
   return mutationOptions
 }
 
-export const listRecordsQueryKey = (options: Options<ListRecordsData>) =>
-  createQueryKey("listRecords", options)
+export const listRecordsQueryKey = (options: Options<ListRecordsData>) => createQueryKey("listRecords", options)
 
 /**
  * List Records
  */
 export const listRecordsOptions = (options: Options<ListRecordsData>) =>
-  queryOptions<
-    ListRecordsResponse,
-    DefaultError,
-    ListRecordsResponse,
-    ReturnType<typeof listRecordsQueryKey>
-  >({
+  queryOptions<ListRecordsResponse, DefaultError, ListRecordsResponse, ReturnType<typeof listRecordsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await listRecords({
         ...options,
@@ -1496,36 +1194,25 @@ export const listRecordsOptions = (options: Options<ListRecordsData>) =>
     queryKey: listRecordsQueryKey(options),
   })
 
-export const listRecordsInfiniteQueryKey = (
-  options: Options<ListRecordsData>
-): QueryKey<Options<ListRecordsData>> =>
+export const listRecordsInfiniteQueryKey = (options: Options<ListRecordsData>): QueryKey<Options<ListRecordsData>> =>
   createQueryKey("listRecords", options, true)
 
 /**
  * List Records
  */
-export const listRecordsInfiniteOptions = (
-  options: Options<ListRecordsData>
-) => {
+export const listRecordsInfiniteOptions = (options: Options<ListRecordsData>) => {
   const opts = infiniteQueryOptions<
     ListRecordsResponse,
     DefaultError,
     InfiniteData<ListRecordsResponse>,
     QueryKey<Options<ListRecordsData>>,
-    | number
-    | Pick<
-        QueryKey<Options<ListRecordsData>>[0],
-        "body" | "headers" | "path" | "query"
-      >
+    number | Pick<QueryKey<Options<ListRecordsData>>[0], "body" | "headers" | "path" | "query">
   >(
     // @ts-ignore
     {
       queryFn: async ({ pageParam, queryKey, signal }) => {
         // @ts-ignore
-        const page: Pick<
-          QueryKey<Options<ListRecordsData>>[0],
-          "body" | "headers" | "path" | "query"
-        > =
+        const page: Pick<QueryKey<Options<ListRecordsData>>[0], "body" | "headers" | "path" | "query"> =
           typeof pageParam === "object"
             ? pageParam
             : {
@@ -1553,16 +1240,8 @@ export const listRecordsInfiniteOptions = (
  */
 export const createRecordMutation = (
   options?: Partial<Options<CreateRecordData>>
-): UseMutationOptions<
-  CreateRecordResponse,
-  DefaultError,
-  Options<CreateRecordData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    CreateRecordResponse,
-    DefaultError,
-    Options<CreateRecordData>
-  > = {
+): UseMutationOptions<CreateRecordResponse, DefaultError, Options<CreateRecordData>> => {
+  const mutationOptions: UseMutationOptions<CreateRecordResponse, DefaultError, Options<CreateRecordData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await createRecord({
         ...options,
@@ -1575,8 +1254,7 @@ export const createRecordMutation = (
   return mutationOptions
 }
 
-export const recordSchemaQueryKey = (options: Options<RecordSchemaData>) =>
-  createQueryKey("recordSchema", options)
+export const recordSchemaQueryKey = (options: Options<RecordSchemaData>) => createQueryKey("recordSchema", options)
 
 /**
  * Record Schema
@@ -1584,12 +1262,7 @@ export const recordSchemaQueryKey = (options: Options<RecordSchemaData>) =>
  * The schemas of the pinned profile release (ADR-0017); ETag by release, so a re-pin changes it.
  */
 export const recordSchemaOptions = (options: Options<RecordSchemaData>) =>
-  queryOptions<
-    RecordSchemaResponse,
-    DefaultError,
-    RecordSchemaResponse,
-    ReturnType<typeof recordSchemaQueryKey>
-  >({
+  queryOptions<RecordSchemaResponse, DefaultError, RecordSchemaResponse, ReturnType<typeof recordSchemaQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await recordSchema({
         ...options,
@@ -1602,18 +1275,15 @@ export const recordSchemaOptions = (options: Options<RecordSchemaData>) =>
     queryKey: recordSchemaQueryKey(options),
   })
 
-export const recordIdentifiersQueryKey = (
-  options: Options<RecordIdentifiersData>
-) => createQueryKey("recordIdentifiers", options)
+export const recordIdentifiersQueryKey = (options: Options<RecordIdentifiersData>) =>
+  createQueryKey("recordIdentifiers", options)
 
 /**
  * Record Identifiers
  *
  * Identifiers already used in this project's reference fields to `class`, best matches first (WP-024 D4).
  */
-export const recordIdentifiersOptions = (
-  options: Options<RecordIdentifiersData>
-) =>
+export const recordIdentifiersOptions = (options: Options<RecordIdentifiersData>) =>
   queryOptions<
     RecordIdentifiersResponse,
     DefaultError,
@@ -1637,16 +1307,8 @@ export const recordIdentifiersOptions = (
  */
 export const deleteRecordMutation = (
   options?: Partial<Options<DeleteRecordData>>
-): UseMutationOptions<
-  DeleteRecordResponse,
-  DefaultError,
-  Options<DeleteRecordData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    DeleteRecordResponse,
-    DefaultError,
-    Options<DeleteRecordData>
-  > = {
+): UseMutationOptions<DeleteRecordResponse, DefaultError, Options<DeleteRecordData>> => {
+  const mutationOptions: UseMutationOptions<DeleteRecordResponse, DefaultError, Options<DeleteRecordData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await deleteRecord({
         ...options,
@@ -1659,19 +1321,13 @@ export const deleteRecordMutation = (
   return mutationOptions
 }
 
-export const getRecordQueryKey = (options: Options<GetRecordData>) =>
-  createQueryKey("getRecord", options)
+export const getRecordQueryKey = (options: Options<GetRecordData>) => createQueryKey("getRecord", options)
 
 /**
  * Get Record
  */
 export const getRecordOptions = (options: Options<GetRecordData>) =>
-  queryOptions<
-    GetRecordResponse,
-    DefaultError,
-    GetRecordResponse,
-    ReturnType<typeof getRecordQueryKey>
-  >({
+  queryOptions<GetRecordResponse, DefaultError, GetRecordResponse, ReturnType<typeof getRecordQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await getRecord({
         ...options,
@@ -1689,16 +1345,8 @@ export const getRecordOptions = (options: Options<GetRecordData>) =>
  */
 export const updateRecordMutation = (
   options?: Partial<Options<UpdateRecordData>>
-): UseMutationOptions<
-  UpdateRecordResponse,
-  DefaultError,
-  Options<UpdateRecordData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    UpdateRecordResponse,
-    DefaultError,
-    Options<UpdateRecordData>
-  > = {
+): UseMutationOptions<UpdateRecordResponse, DefaultError, Options<UpdateRecordData>> => {
+  const mutationOptions: UseMutationOptions<UpdateRecordResponse, DefaultError, Options<UpdateRecordData>> = {
     mutationFn: async (fnOptions) => {
       const { data } = await updateRecord({
         ...options,
@@ -1711,19 +1359,13 @@ export const updateRecordMutation = (
   return mutationOptions
 }
 
-export const exportRecordQueryKey = (options: Options<ExportRecordData>) =>
-  createQueryKey("exportRecord", options)
+export const exportRecordQueryKey = (options: Options<ExportRecordData>) => createQueryKey("exportRecord", options)
 
 /**
  * Export Record
  */
 export const exportRecordOptions = (options: Options<ExportRecordData>) =>
-  queryOptions<
-    unknown,
-    DefaultError,
-    unknown,
-    ReturnType<typeof exportRecordQueryKey>
-  >({
+  queryOptions<unknown, DefaultError, unknown, ReturnType<typeof exportRecordQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await exportRecord({
         ...options,
@@ -1736,8 +1378,7 @@ export const exportRecordOptions = (options: Options<ExportRecordData>) =>
     queryKey: exportRecordQueryKey(options),
   })
 
-export const exportRecordsQueryKey = (options: Options<ExportRecordsData>) =>
-  createQueryKey("exportRecords", options)
+export const exportRecordsQueryKey = (options: Options<ExportRecordsData>) => createQueryKey("exportRecords", options)
 
 /**
  * Export Records
@@ -1745,12 +1386,7 @@ export const exportRecordsQueryKey = (options: Options<ExportRecordsData>) =>
  * All records of the project as they are now.
  */
 export const exportRecordsOptions = (options: Options<ExportRecordsData>) =>
-  queryOptions<
-    unknown,
-    DefaultError,
-    unknown,
-    ReturnType<typeof exportRecordsQueryKey>
-  >({
+  queryOptions<unknown, DefaultError, unknown, ReturnType<typeof exportRecordsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await exportRecords({
         ...options,
@@ -1763,8 +1399,7 @@ export const exportRecordsOptions = (options: Options<ExportRecordsData>) =>
     queryKey: exportRecordsQueryKey(options),
   })
 
-export const exportReleaseQueryKey = (options: Options<ExportReleaseData>) =>
-  createQueryKey("exportRelease", options)
+export const exportReleaseQueryKey = (options: Options<ExportReleaseData>) => createQueryKey("exportRelease", options)
 
 /**
  * Export Release
@@ -1772,12 +1407,7 @@ export const exportReleaseQueryKey = (options: Options<ExportReleaseData>) =>
  * The records of a documentation release, exactly as released.
  */
 export const exportReleaseOptions = (options: Options<ExportReleaseData>) =>
-  queryOptions<
-    unknown,
-    DefaultError,
-    unknown,
-    ReturnType<typeof exportReleaseQueryKey>
-  >({
+  queryOptions<unknown, DefaultError, unknown, ReturnType<typeof exportReleaseQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await exportRelease({
         ...options,
@@ -1790,19 +1420,13 @@ export const exportReleaseOptions = (options: Options<ExportReleaseData>) =>
     queryKey: exportReleaseQueryKey(options),
   })
 
-export const recordShaclQueryKey = (options: Options<RecordShaclData>) =>
-  createQueryKey("recordShacl", options)
+export const recordShaclQueryKey = (options: Options<RecordShaclData>) => createQueryKey("recordShacl", options)
 
 /**
  * Record Shacl
  */
 export const recordShaclOptions = (options: Options<RecordShaclData>) =>
-  queryOptions<
-    RecordShaclResponse,
-    DefaultError,
-    RecordShaclResponse,
-    ReturnType<typeof recordShaclQueryKey>
-  >({
+  queryOptions<RecordShaclResponse, DefaultError, RecordShaclResponse, ReturnType<typeof recordShaclQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await recordShacl({
         ...options,
@@ -1815,19 +1439,13 @@ export const recordShaclOptions = (options: Options<RecordShaclData>) =>
     queryKey: recordShaclQueryKey(options),
   })
 
-export const recordsShaclQueryKey = (options: Options<RecordsShaclData>) =>
-  createQueryKey("recordsShacl", options)
+export const recordsShaclQueryKey = (options: Options<RecordsShaclData>) => createQueryKey("recordsShacl", options)
 
 /**
  * Records Shacl
  */
 export const recordsShaclOptions = (options: Options<RecordsShaclData>) =>
-  queryOptions<
-    RecordsShaclResponse,
-    DefaultError,
-    RecordsShaclResponse,
-    ReturnType<typeof recordsShaclQueryKey>
-  >({
+  queryOptions<RecordsShaclResponse, DefaultError, RecordsShaclResponse, ReturnType<typeof recordsShaclQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await recordsShacl({
         ...options,
@@ -1840,16 +1458,13 @@ export const recordsShaclOptions = (options: Options<RecordsShaclData>) =>
     queryKey: recordsShaclQueryKey(options),
   })
 
-export const registryPropertiesQueryKey = (
-  options: Options<RegistryPropertiesData>
-) => createQueryKey("registryProperties", options)
+export const registryPropertiesQueryKey = (options: Options<RegistryPropertiesData>) =>
+  createQueryKey("registryProperties", options)
 
 /**
  * Registry Properties
  */
-export const registryPropertiesOptions = (
-  options: Options<RegistryPropertiesData>
-) =>
+export const registryPropertiesOptions = (options: Options<RegistryPropertiesData>) =>
   queryOptions<
     RegistryPropertiesResponse,
     DefaultError,
@@ -1868,19 +1483,13 @@ export const registryPropertiesOptions = (
     queryKey: registryPropertiesQueryKey(options),
   })
 
-export const listSourcesQueryKey = (options?: Options<ListSourcesData>) =>
-  createQueryKey("listSources", options)
+export const listSourcesQueryKey = (options?: Options<ListSourcesData>) => createQueryKey("listSources", options)
 
 /**
  * List Sources
  */
 export const listSourcesOptions = (options?: Options<ListSourcesData>) =>
-  queryOptions<
-    ListSourcesResponse,
-    DefaultError,
-    ListSourcesResponse,
-    ReturnType<typeof listSourcesQueryKey>
-  >({
+  queryOptions<ListSourcesResponse, DefaultError, ListSourcesResponse, ReturnType<typeof listSourcesQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await listSources({
         ...options,
@@ -1902,37 +1511,28 @@ export const searchConceptsQueryKey = (options: Options<SearchConceptsData>) =>
  * Labels (prefLabel, altLabel) matching `q` by substring or fuzzy similarity, best first; `roots` restricts to branches.
  */
 export const searchConceptsOptions = (options: Options<SearchConceptsData>) =>
-  queryOptions<
-    SearchConceptsResponse,
-    DefaultError,
-    SearchConceptsResponse,
-    ReturnType<typeof searchConceptsQueryKey>
-  >({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await searchConcepts({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      })
-      return data
-    },
-    queryKey: searchConceptsQueryKey(options),
-  })
+  queryOptions<SearchConceptsResponse, DefaultError, SearchConceptsResponse, ReturnType<typeof searchConceptsQueryKey>>(
+    {
+      queryFn: async ({ queryKey, signal }) => {
+        const { data } = await searchConcepts({
+          ...options,
+          ...queryKey[0],
+          signal,
+          throwOnError: true,
+        })
+        return data
+      },
+      queryKey: searchConceptsQueryKey(options),
+    }
+  )
 
-export const sourceRootsQueryKey = (options: Options<SourceRootsData>) =>
-  createQueryKey("sourceRoots", options)
+export const sourceRootsQueryKey = (options: Options<SourceRootsData>) => createQueryKey("sourceRoots", options)
 
 /**
  * Source Roots
  */
 export const sourceRootsOptions = (options: Options<SourceRootsData>) =>
-  queryOptions<
-    SourceRootsResponse,
-    DefaultError,
-    SourceRootsResponse,
-    ReturnType<typeof sourceRootsQueryKey>
-  >({
+  queryOptions<SourceRootsResponse, DefaultError, SourceRootsResponse, ReturnType<typeof sourceRootsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await sourceRoots({
         ...options,
@@ -1945,9 +1545,8 @@ export const sourceRootsOptions = (options: Options<SourceRootsData>) =>
     queryKey: sourceRootsQueryKey(options),
   })
 
-export const conceptChildrenQueryKey = (
-  options: Options<ConceptChildrenData>
-) => createQueryKey("conceptChildren", options)
+export const conceptChildrenQueryKey = (options: Options<ConceptChildrenData>) =>
+  createQueryKey("conceptChildren", options)
 
 /**
  * Concept Children
@@ -1971,18 +1570,15 @@ export const conceptChildrenOptions = (options: Options<ConceptChildrenData>) =>
     queryKey: conceptChildrenQueryKey(options),
   })
 
-export const conceptAncestorsQueryKey = (
-  options: Options<ConceptAncestorsData>
-) => createQueryKey("conceptAncestors", options)
+export const conceptAncestorsQueryKey = (options: Options<ConceptAncestorsData>) =>
+  createQueryKey("conceptAncestors", options)
 
 /**
  * Concept Ancestors
  *
  * From the top concept down to the parent of `uri`.
  */
-export const conceptAncestorsOptions = (
-  options: Options<ConceptAncestorsData>
-) =>
+export const conceptAncestorsOptions = (options: Options<ConceptAncestorsData>) =>
   queryOptions<
     ConceptAncestorsResponse,
     DefaultError,
@@ -2001,19 +1597,13 @@ export const conceptAncestorsOptions = (
     queryKey: conceptAncestorsQueryKey(options),
   })
 
-export const getConceptQueryKey = (options: Options<GetConceptData>) =>
-  createQueryKey("getConcept", options)
+export const getConceptQueryKey = (options: Options<GetConceptData>) => createQueryKey("getConcept", options)
 
 /**
  * Get Concept
  */
 export const getConceptOptions = (options: Options<GetConceptData>) =>
-  queryOptions<
-    GetConceptResponse,
-    DefaultError,
-    GetConceptResponse,
-    ReturnType<typeof getConceptQueryKey>
-  >({
+  queryOptions<GetConceptResponse, DefaultError, GetConceptResponse, ReturnType<typeof getConceptQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
       const { data } = await getConcept({
         ...options,

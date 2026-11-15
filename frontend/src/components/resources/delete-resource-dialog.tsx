@@ -1,8 +1,14 @@
 import { useTranslation } from "react-i18next"
 import { ProblemAlert } from "@/components/problem-alert"
 import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
-  AlertDialogHeader, AlertDialogTitle,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { PropertyValue, type RefHandler } from "@/components/resources/property-value"
 import { useDeleteResource } from "@/hooks/use-resources"
@@ -13,11 +19,17 @@ import { toProblem } from "@/lib/api-errors"
 function referrersOf(error: unknown): string[] {
   if (!error || typeof error !== "object") return []
   const { code, errors } = error as { code?: unknown; errors?: unknown }
-  return code === "resource.referenced" && Array.isArray(errors) ? errors.filter((e): e is string => typeof e === "string") : []
+  return code === "resource.referenced" && Array.isArray(errors)
+    ? errors.filter((e): e is string => typeof e === "string")
+    : []
 }
 
 type Props = {
-  slug: string; localId: string; refs: RefHandler; onClose: () => void; onDeleted: () => void
+  slug: string
+  localId: string
+  refs: RefHandler
+  onClose: () => void
+  onDeleted: () => void
   /** Remove a copy taken from this built-on data model (slug) instead of deleting an own entry (WP-119). */
   reusedFrom?: string
 }
@@ -35,9 +47,20 @@ export function DeleteResourceDialog({ slug, localId, refs, onClose, onDeleted, 
   const texts = reusedFrom ? "buildsOn.remove" : "resources.delete"
   const referrers = referrersOf(mutation.error)
   const problem = mutation.error && !(reusedFrom && referrers.length) ? toProblem(mutation.error) : null
-  const openReferrer: RefHandler = { label: refs.label, open: (id) => { onClose(); refs.open(id) } }
+  const openReferrer: RefHandler = {
+    label: refs.label,
+    open: (id) => {
+      onClose()
+      refs.open(id)
+    },
+  }
   return (
-    <AlertDialog open onOpenChange={(open) => { if (!open) onClose() }}>
+    <AlertDialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose()
+      }}
+    >
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{t(`${texts}.title`)}</AlertDialogTitle>
@@ -48,17 +71,25 @@ export function DeleteResourceDialog({ slug, localId, refs, onClose, onDeleted, 
           <section className="grid gap-1 text-sm">
             <h3 className="font-medium">{t(`${texts}.referrers`)}</h3>
             <ul className="grid gap-1">
-              {referrers.map((id) => <li key={id}><PropertyValue value={{ ref: id }} refs={openReferrer} /></li>)}
+              {referrers.map((id) => (
+                <li key={id}>
+                  <PropertyValue value={{ ref: id }} refs={openReferrer} />
+                </li>
+              ))}
             </ul>
           </section>
         )}
         <AlertDialogFooter>
           <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" disabled={mutation.isPending || referrers.length > 0} onClick={(event) => {
-            event.preventDefault()
-            if (reusedFrom) removal.mutate({ source: reusedFrom, uri: localId }, { onSuccess: onDeleted })
-            else deletion.mutate(localId, { onSuccess: onDeleted })
-          }}>
+          <AlertDialogAction
+            variant="destructive"
+            disabled={mutation.isPending || referrers.length > 0}
+            onClick={(event) => {
+              event.preventDefault()
+              if (reusedFrom) removal.mutate({ source: reusedFrom, uri: localId }, { onSuccess: onDeleted })
+              else deletion.mutate(localId, { onSuccess: onDeleted })
+            }}
+          >
             {t(`${texts}.confirm`)}
           </AlertDialogAction>
         </AlertDialogFooter>

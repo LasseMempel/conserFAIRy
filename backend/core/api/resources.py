@@ -1,4 +1,5 @@
 """Resource endpoints under /api/projects/{slug}/resources (WP-011). local_id is a query parameter (it may be a URI)."""
+
 from typing import Literal
 
 from django.http import HttpRequest, JsonResponse
@@ -50,12 +51,18 @@ _NAME = r"^[A-Za-z][A-Za-z0-9_]*$"
 
 @router.get("/{slug}/resources", response=list[ResourceOut], auth=None)
 @paginate(LimitOffsetPagination)
-def list_resources(request: HttpRequest, slug: str, type: str | None = Query(None, max_length=200),
-                   parent: LocalId | None = None, q: str | None = Query(None, max_length=200),
-                   sort: str | None = Query(None, max_length=200, pattern=r"^-?" + _NAME[1:]),
-                   lang: str = Query("de", pattern=LANG_TAG.pattern),
-                   missing: str | None = Query(None, max_length=200, pattern=_NAME),
-                   status: Literal["active", "deprecated"] | None = None, under: LocalId | None = None):
+def list_resources(
+    request: HttpRequest,
+    slug: str,
+    type: str | None = Query(None, max_length=200),
+    parent: LocalId | None = None,
+    q: str | None = Query(None, max_length=200),
+    sort: str | None = Query(None, max_length=200, pattern=r"^-?" + _NAME[1:]),
+    lang: str = Query("de", pattern=LANG_TAG.pattern),
+    missing: str | None = Query(None, max_length=200, pattern=_NAME),
+    status: Literal["active", "deprecated"] | None = None,
+    under: LocalId | None = None,
+):
     """`sort`: `code` or a stored property of `type` (`-` descending; language maps by `lang`, else any language).
     `missing`: a property without a value. `under`: all entries below one (the entry excluded). `q`: label or code."""
     query = ResourceQuery(_project(request, slug), type)
@@ -82,8 +89,12 @@ def _hierarchy(type_curie: str) -> tuple[str, str, str]:
 
 
 @router.get("/{slug}/resources/tree", response={200: list[TreeNode], 304: None}, auth=None)
-def resource_tree(request: HttpRequest, slug: str, lang: str = Query("de", pattern=LANG_TAG.pattern),
-                  type: str = Query(CONCEPT_CURIE, max_length=200)):
+def resource_tree(
+    request: HttpRequest,
+    slug: str,
+    lang: str = Query("de", pattern=LANG_TAG.pattern),
+    type: str = Query(CONCEPT_CURIE, max_length=200),
+):
     """All resources of a type with a hierarchy (`broader`, `subClassOf`, `subPropertyOf`) as flat nodes with their parent.
     A node with several parents inside the project appears once per parent."""
     project = _project(request, slug)
@@ -92,8 +103,10 @@ def resource_tree(request: HttpRequest, slug: str, lang: str = Query("de", patte
     if request.headers.get("If-None-Match") == etag:
         return Status(304, None)
     nodes = GraphService(hierarchy).project_tree(project, type_iri, label_field)
-    body = [{"local_id": n["local_id"], "label": _label(n["labels"], lang), "parent": n["parent"], "status": n["status"]}
-            for n in nodes]
+    body = [
+        {"local_id": n["local_id"], "label": _label(n["labels"], lang), "parent": n["parent"], "status": n["status"]}
+        for n in nodes
+    ]
     # Serialized directly: validating 50 000 rows against TreeNode would double the response time (spike WP-011).
     return JsonResponse(body, safe=False, headers={"ETag": etag})
 
@@ -101,7 +114,9 @@ def resource_tree(request: HttpRequest, slug: str, lang: str = Query("de", patte
 @router.get("/{slug}/resources/item", response=ResourceOut, auth=None)
 def get_resource(request: HttpRequest, slug: str, local_id: LocalId):
     resource = ResourceService(_project(request, slug)).get(local_id)
-    inverse = GraphService.inverse_of(resource) if compact(resource.type) in INVERSE_TYPES else None  # records: user classes
+    inverse = (
+        GraphService.inverse_of(resource) if compact(resource.type) in INVERSE_TYPES else None
+    )  # records: user classes
     return _out(resource) | {"inverse": inverse}
 
 
@@ -114,8 +129,9 @@ def create_resource(request: HttpRequest, slug: str, payload: ResourceCreate):
 @router.put("/{slug}/resources/item", response=ResourceOut, auth=session)
 def update_resource(request: HttpRequest, slug: str, local_id: LocalId, payload: ResourceUpdate):
     service = ResourceService(_project(request, slug, write=True), request.user)
-    return _out(service.update(local_id, payload.data, payload.local_id, base=payload.updated_at,
-                                type_iri=payload.type))
+    return _out(
+        service.update(local_id, payload.data, payload.local_id, base=payload.updated_at, type_iri=payload.type)
+    )
 
 
 @router.post("/{slug}/resources/item/deprecate", response=ResourceOut, auth=session)

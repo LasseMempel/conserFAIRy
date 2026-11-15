@@ -1,4 +1,5 @@
 """WP-094: properties a form section may add (PropertyCandidates, D1-D3), the endpoint's permissions, and added fields round trip."""
+
 import pytest
 from django.core.management import call_command
 
@@ -24,7 +25,9 @@ def _offline(no_network):
 def setup(world):
     """A data model `onto` and an editable profile `prof` on it (root class ex:Doc), both public unless a test says otherwise."""
     users, _ = world
-    OntologyImportService(users["owner"]).run(DOMAIN_ONTOLOGY.encode(), "o.ttl", "onto", "continued", visibility="public")
+    OntologyImportService(users["owner"]).run(
+        DOMAIN_ONTOLOGY.encode(), "o.ttl", "onto", "continued", visibility="public"
+    )
     prof, _ = import_profile(users["owner"], slug="prof", mode="continued", visibility="public")
     Membership.objects.create(project=prof, user=users["editor"], role="editor")
     return users, prof
@@ -56,8 +59,13 @@ class TestCandidates:
     def test_value_kind_by_range(self, setup):
         by_label = {c["label"]["en"]: c for c in candidates(EX + "Doc")}
         assert {k: (c["value_kind"], c["datatype"]) for k, c in by_label.items()} == {
-            "Name": ("text", XSD + "string"), "Count": ("number", XSD + "integer"), "Year": ("date", XSD + "gYear"),
-            "Page": ("uri", None), "Flag": ("text", XSD + "boolean"), "has part": (None, None)}
+            "Name": ("text", XSD + "string"),
+            "Count": ("number", XSD + "integer"),
+            "Year": ("date", XSD + "gYear"),
+            "Page": ("uri", None),
+            "Flag": ("text", XSD + "boolean"),
+            "has part": (None, None),
+        }
         part = by_label["has part"]
         assert (part["kind"], part["range"], part["range_label"]) == ("object", EX + "Part", {"en": "Part"})
         assert part["ranges"] == [EX + "Part"]
@@ -68,7 +76,11 @@ class TestCandidates:
         for cls in ("Obj", "Sample"):
             (either,) = candidates(EX + cls)
             assert (either["label"], either["inherited"]) == ({"en": "Either"}, False)
-        assert (either["range"], either["ranges"], either["range_label"]) == (EX + "Part", [EX + "Part", EX + "Thing"], {"en": "Part"})
+        assert (either["range"], either["ranges"], either["range_label"]) == (
+            EX + "Part",
+            [EX + "Part", EX + "Thing"],
+            {"en": "Part"},
+        )
 
     def test_a_superclass_in_the_domain_list_fits_when_inherited(self, setup):
         assert candidates(EX + "SubSample") == []
@@ -114,12 +126,31 @@ class TestEndpoint:
 
 
 # --- added fields: save, reload, record form, SHACL round trip ------------------------------------------------------------------------
-COUNT = {"path": [{"property": EX + "count"}], "label": {"en": "Count"}, "value_kind": "number", "datatype": XSD + "integer",
-         "widget": "number", "order": 200}
-PART = {"path": [{"property": EX + "hasPart", "class": EX + "Part"}], "label": {"en": "has part"}, "value_kind": "entity",
-        "nesting": "inline", "target_class": EX + "Part", "widget": "details", "order": 210}
-PART_NOTE = {"path": [{"property": EX + "hasPart", "class": EX + "Part"}, {"property": EX + "partNote"}], "label": {"en": "Part note"},
-             "value_kind": "text", "datatype": XSD + "string", "widget": "text", "order": 220}
+COUNT = {
+    "path": [{"property": EX + "count"}],
+    "label": {"en": "Count"},
+    "value_kind": "number",
+    "datatype": XSD + "integer",
+    "widget": "number",
+    "order": 200,
+}
+PART = {
+    "path": [{"property": EX + "hasPart", "class": EX + "Part"}],
+    "label": {"en": "has part"},
+    "value_kind": "entity",
+    "nesting": "inline",
+    "target_class": EX + "Part",
+    "widget": "details",
+    "order": 210,
+}
+PART_NOTE = {
+    "path": [{"property": EX + "hasPart", "class": EX + "Part"}, {"property": EX + "partNote"}],
+    "label": {"en": "Part note"},
+    "value_kind": "text",
+    "datatype": XSD + "string",
+    "widget": "text",
+    "order": 220,
+}
 
 
 def save_added(users, prof, *added) -> Profile:
@@ -142,8 +173,13 @@ class TestAddedFields:
 
     def test_same_property_with_another_class_gets_its_own_key(self, setup):
         users, prof = setup
-        other = {**PART, "path": [{"property": CRM + "P70_documents", "class": EX + "Thing"}], "target_class": EX + "Thing",
-                 "label": {"en": "Thing"}, "order": 230}
+        other = {
+            **PART,
+            "path": [{"property": CRM + "P70_documents", "class": EX + "Thing"}],
+            "target_class": EX + "Thing",
+            "label": {"en": "Thing"},
+            "order": 230,
+        }
         save_added(users, prof, other)
         keys = ProfileSchemaBuilder(Profile.objects.get(project=prof).fields).structure()["properties"]
         assert {"P70_documents@Part", "P70_documents@Obj", "P70_documents@Thing"} <= set(keys)
@@ -179,4 +215,4 @@ def test_kur_object_section(db):
     assert own and all(not c["inherited"] for c in own)
     assert "https://www.w3id.org/conservation/terms/ontology/ansprechperson" in {c["uri"] for c in own}
     more = PropertyCandidates(release).for_class(objekt, inherited=True)
-    assert more[:len(own)] == own
+    assert more[: len(own)] == own

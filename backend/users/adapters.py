@@ -1,4 +1,5 @@
 """Keeps User.orcid and User.display_name in sync with the ORCID login (WP-005) and exposes them to the SPA (WP-004)."""
+
 import dataclasses
 import re
 from typing import Optional
@@ -22,7 +23,9 @@ def orcid_name(record: dict) -> str:
     """Given + family name from the ORCID record, else the credit name; empty when the name is private."""
     given = _value(record, "person", "name", "given-names", "value")
     family = _value(record, "person", "name", "family-name", "value")
-    return " ".join(part for part in (given, family) if part) or _value(record, "person", "name", "credit-name", "value")
+    return " ".join(part for part in (given, family) if part) or _value(
+        record, "person", "name", "credit-name", "value"
+    )
 
 
 def kept_record(record: dict) -> dict:
@@ -91,10 +94,15 @@ class HeadlessAdapter(DefaultHeadlessAdapter):
     """Adds the ORCID iD to allauth's user payload; the dataclass keeps the OpenAPI spec (and the generated client) in sync."""
 
     def get_user_dataclass(self):
-        orcid = dataclasses.field(default=None, metadata={"description": "The ORCID iD.", "example": "0000-0002-1825-0097"})
+        orcid = dataclasses.field(
+            default=None, metadata={"description": "The ORCID iD.", "example": "0000-0002-1825-0097"}
+        )
         # typing.Optional (not `str | None`): allauth's spec builder recognizes it as an optional field.
-        return dataclasses.make_dataclass("User", [("orcid", Optional[str], orcid)],  # noqa: UP045
-                                          bases=(super().get_user_dataclass(),))
+        return dataclasses.make_dataclass(
+            "User",
+            [("orcid", Optional[str], orcid)],  # noqa: UP045
+            bases=(super().get_user_dataclass(),),
+        )
 
     def user_as_dataclass(self, user):
         return dataclasses.replace(super().user_as_dataclass(user), orcid=getattr(user, "orcid", None))

@@ -33,13 +33,27 @@ const PROPERTY_TYPES = [OBJECT_PROPERTY, DATATYPE_PROPERTY]
 function RefList({ ids, refs }: { ids: string[]; refs: RefHandler }) {
   return (
     <ul className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
-      {ids.map((id) => <li key={id}><PropertyValue value={{ ref: id }} refs={refs} /></li>)}
+      {ids.map((id) => (
+        <li key={id}>
+          <PropertyValue value={{ ref: id }} refs={refs} />
+        </li>
+      ))}
     </ul>
   )
 }
 
-function Body({ project, tree, resource, refs, terms }: {
-  project: ReusingProject; tree?: Tree; resource: ResourceOut; refs: RefHandler; terms?: TermClasses
+function Body({
+  project,
+  tree,
+  resource,
+  refs,
+  terms,
+}: {
+  project: ReusingProject
+  tree?: Tree
+  resource: ResourceOut
+  refs: RefHandler
+  terms?: TermClasses
 }) {
   const { t } = useTranslation()
   const registry = useRegistry(resource.type)
@@ -50,10 +64,12 @@ function Body({ project, tree, resource, refs, terms }: {
   const notation = notationOf(resource)
   // A property's value in plain words; its OWL type and range address only in "Technical details" (WP-124).
   const property = Boolean(terms) && PROPERTY_TYPES.includes(resource.type)
-  const technicalRows = property ? [
-    { label: t("valueTypes.owlType"), value: resource.type, mono: true },
-    { label: t("valueTypes.rangeAddress"), value: refIds(resource.data.range).join(" · "), mono: true },
-  ] : []
+  const technicalRows = property
+    ? [
+        { label: t("valueTypes.owlType"), value: resource.type, mono: true },
+        { label: t("valueTypes.rangeAddress"), value: refIds(resource.data.range).join(" · "), mono: true },
+      ]
+    : []
   return (
     <div className="grid gap-4 px-4 pb-4 text-sm">
       {(resource.status === "deprecated" || isForeign(project, resource.local_id)) && (
@@ -63,35 +79,69 @@ function Body({ project, tree, resource, refs, terms }: {
         </div>
       )}
       {resource.replaced_by && (
-        <p><span className="text-muted-foreground">{t("resources.replacedBy")}: </span><PropertyValue value={resource.replaced_by} refs={refs} /></p>
+        <p>
+          <span className="text-muted-foreground">{t("resources.replacedBy")}: </span>
+          <PropertyValue value={resource.replaced_by} refs={refs} />
+        </p>
       )}
       {path.length > 0 && (
         <nav aria-label={t("resources.path")}>
           <ol className="flex flex-wrap items-center gap-1 text-xs">
-            {path.map((ancestor) => <li key={ancestor} className="after:ml-1 after:content-['›']"><PropertyValue value={{ ref: ancestor }} refs={refs} /></li>)}
+            {path.map((ancestor) => (
+              <li key={ancestor} className="after:ml-1 after:content-['›']">
+                <PropertyValue value={{ ref: ancestor }} refs={refs} />
+              </li>
+            ))}
           </ol>
         </nav>
       )}
       {property && terms && (
-        <p><span className="font-medium">{label("range")}: </span><ValueSummary property={resource} terms={terms} refs={refs} /></p>
+        <p>
+          <span className="font-medium">{label("range")}: </span>
+          <ValueSummary property={resource} terms={terms} refs={refs} />
+        </p>
       )}
       {resource.type === CLASS && terms?.terms.has(id) && (
-        <p><span className="font-medium">{t("valueTypes.entries")}: </span>{t("valueTypes.termEntries")}</p>
+        <p>
+          <span className="font-medium">{t("valueTypes.entries")}: </span>
+          {t("valueTypes.termEntries")}
+        </p>
       )}
-      {registry.data && <ResourceFields data={resource.data} properties={registry.data} refs={refs}
-        technicalOnly={property ? ["range"] : undefined} technicalRows={technicalRows} />}
+      {registry.data && (
+        <ResourceFields
+          data={resource.data}
+          properties={registry.data}
+          refs={refs}
+          technicalOnly={property ? ["range"] : undefined}
+          technicalRows={technicalRows}
+        />
+      )}
       {resource.inverse && !resource.data.inverseOf && (
-        <p><span className="font-medium">{label("inverseOf")}: </span><PropertyValue value={resource.inverse} refs={refs} /></p>
+        <p>
+          <span className="font-medium">{label("inverseOf")}: </span>
+          <PropertyValue value={resource.inverse} refs={refs} />
+        </p>
       )}
       {narrower.length > 0 && (
         <section className="grid gap-1">
-          <h3 className="text-xs font-medium uppercase text-muted-foreground">{t("resources.children", { count: narrower.length })}</h3>
+          <h3 className="text-xs font-medium text-muted-foreground uppercase">
+            {t("resources.children", { count: narrower.length })}
+          </h3>
           <RefList ids={narrower} refs={refs} />
         </section>
       )}
       <p className="flex flex-wrap items-center gap-x-2 border-t pt-3 text-xs text-muted-foreground">
-        {notation && <span>{t("resources.notation")}: <span className="font-mono">{notation}</span></span>}
-        {resource.uri && <span className="flex items-center gap-1"><span className="font-mono break-all">{resource.uri}</span><CopyButton value={resource.uri} /></span>}
+        {notation && (
+          <span>
+            {t("resources.notation")}: <span className="font-mono">{notation}</span>
+          </span>
+        )}
+        {resource.uri && (
+          <span className="flex items-center gap-1">
+            <span className="font-mono break-all">{resource.uri}</span>
+            <CopyButton value={resource.uri} />
+          </span>
+        )}
         {!property && <span className="font-mono">{resource.type}</span>}
       </p>
     </div>
@@ -99,9 +149,13 @@ function Body({ project, tree, resource, refs, terms }: {
 }
 
 type Props = {
-  project: ReusingProject; tree?: Tree; localId: string | null; onSelect: (localId: string | null) => void
+  project: ReusingProject
+  tree?: Tree
+  localId: string | null
+  onSelect: (localId: string | null) => void
   /** A new entry being written (from the URL, `useSelectedItem`); `onCreate` starts one ("New child here"). */
-  creating?: NewItem | null; onCreate?: (item: NewItem) => void
+  creating?: NewItem | null
+  onCreate?: (item: NewItem) => void
   /** "Add property" on a class: a new property that applies to it (WP-124 task 4); the values are not kept in the URL. */
   onNewProperty?: (values: Record<string, unknown>) => void
   /** Reports whether the edit form of an entry has unsaved changes (a tree move of that entry waits, WP-033). */
@@ -110,7 +164,19 @@ type Props = {
 
 type Shared = { refs: RefHandler; builtOn: BuiltOn; context: FieldContext; terms?: TermClasses }
 
-function Existing({ project, tree, localId, onSelect, onCreate, onNewProperty, onDirtyChange, refs, builtOn, context, terms }: Props & Shared & { localId: string }) {
+function Existing({
+  project,
+  tree,
+  localId,
+  onSelect,
+  onCreate,
+  onNewProperty,
+  onDirtyChange,
+  refs,
+  builtOn,
+  context,
+  terms,
+}: Props & Shared & { localId: string }) {
   const { t } = useTranslation()
   const resource = useResource(project.slug, localId)
   const [editing, setEditing] = useState(false)
@@ -120,8 +186,10 @@ function Existing({ project, tree, localId, onSelect, onCreate, onNewProperty, o
   const title = (loaded?.data.prefLabel ?? loaded?.data.label) as Record<string, string> | undefined
   const mayEdit = loaded && mayEditResource(project, localId)
   // A copy taken from a built-on data model can only be removed again (WP-119); the server refuses while own entries use it.
-  const reusedFrom = loaded && canEdit(project) && isForeign(project, localId)
-    ? builtOn.sourceOf(localId) ?? (builtOn.imports.length === 1 ? builtOn.imports[0].project : null) : null
+  const reusedFrom =
+    loaded && canEdit(project) && isForeign(project, localId)
+      ? (builtOn.sourceOf(localId) ?? (builtOn.imports.length === 1 ? builtOn.imports[0].project : null))
+      : null
   return (
     <>
       <SheetHeader>
@@ -129,36 +197,84 @@ function Existing({ project, tree, localId, onSelect, onCreate, onNewProperty, o
         <SheetDescription className="sr-only">{t("resources.detail")}</SheetDescription>
         {mayEdit && !editing && (
           <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" variant="outline" onClick={() => setEditing(true)}>{t("resources.edit")}</Button>
+            <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
+              {t("resources.edit")}
+            </Button>
             {onCreate && HIERARCHY[loaded.type] && (
-              <Button size="sm" variant="outline" onClick={() => onCreate({ type: loaded.type, parent: localId })}>{t("resources.newChild")}</Button>
+              <Button size="sm" variant="outline" onClick={() => onCreate({ type: loaded.type, parent: localId })}>
+                {t("resources.newChild")}
+              </Button>
             )}
             {onNewProperty && loaded.type === CLASS && (
-              <Button size="sm" variant="outline" onClick={() => onNewProperty({ domain: [{ ref: localId }] })}>{t("valueTypes.addProperty")}</Button>
+              <Button size="sm" variant="outline" onClick={() => onNewProperty({ domain: [{ ref: localId }] })}>
+                {t("valueTypes.addProperty")}
+              </Button>
             )}
-            <ResourceMenu slug={project.slug} resource={loaded} tree={tree} refs={refs} onDeleted={() => onSelect(null)} onMoved={setMoved} />
+            <ResourceMenu
+              slug={project.slug}
+              resource={loaded}
+              tree={tree}
+              refs={refs}
+              onDeleted={() => onSelect(null)}
+              onMoved={setMoved}
+            />
           </div>
         )}
         {reusedFrom && loaded && (
           <div className="flex justify-end">
-            <ResourceMenu slug={project.slug} resource={loaded} refs={refs} onDeleted={() => onSelect(null)} onMoved={setMoved} reusedFrom={reusedFrom} />
+            <ResourceMenu
+              slug={project.slug}
+              resource={loaded}
+              refs={refs}
+              onDeleted={() => onSelect(null)}
+              onMoved={setMoved}
+              reusedFrom={reusedFrom}
+            />
           </div>
         )}
-        {moved && !editing && <p role="status" className="text-sm text-muted-foreground">{moved}</p>}
+        {moved && !editing && (
+          <p role="status" className="text-sm text-muted-foreground">
+            {moved}
+          </p>
+        )}
       </SheetHeader>
       {resource.isLoading && <Spinner aria-label={t("common.loading")} className="mx-4" />}
-      {resource.error && <div className="px-4"><ProblemAlert problem={toProblem(resource.error)} /></div>}
+      {resource.error && (
+        <div className="px-4">
+          <ProblemAlert problem={toProblem(resource.error)} />
+        </div>
+      )}
       {loaded && editing && !replacing && (
         <div className="px-4">
-          <ResourceForm slug={project.slug} target={{ resource: loaded }} context={{ ...context, self: localId, reverse: { slug: project.slug, resource: loaded } }}
-            terms={terms} onReplace={setReplacing} onDirtyChange={onDirtyChange && ((dirty) => onDirtyChange(localId, dirty))}
-            onDone={(id) => { setEditing(false); setMoved(null); if (id !== localId) onSelect(id) }} />
+          <ResourceForm
+            slug={project.slug}
+            target={{ resource: loaded }}
+            context={{ ...context, self: localId, reverse: { slug: project.slug, resource: loaded } }}
+            terms={terms}
+            onReplace={setReplacing}
+            onDirtyChange={onDirtyChange && ((dirty) => onDirtyChange(localId, dirty))}
+            onDone={(id) => {
+              setEditing(false)
+              setMoved(null)
+              if (id !== localId) onSelect(id)
+            }}
+          />
         </div>
       )}
       {loaded && replacing && (
         <div className="px-4">
-          <ReplaceProperty slug={project.slug} old={loaded} attempt={replacing} context={context} terms={terms}
-            onDone={(id) => { setReplacing(null); setEditing(false); if (id) onSelect(id) }} />
+          <ReplaceProperty
+            slug={project.slug}
+            old={loaded}
+            attempt={replacing}
+            context={context}
+            terms={terms}
+            onDone={(id) => {
+              setReplacing(null)
+              setEditing(false)
+              if (id) onSelect(id)
+            }}
+          />
         </div>
       )}
       {loaded && !editing && <Body project={project} tree={tree} resource={loaded} refs={refs} terms={terms} />}
@@ -167,8 +283,20 @@ function Existing({ project, tree, localId, onSelect, onCreate, onNewProperty, o
 }
 
 /** A new entry: in a data model that builds on others, a new top-level class or property first searches those (D2, WP-119). */
-function NewEntry({ project, writing, onSelect, builtOn, taken, context, terms }: Props & {
-  writing: NewItem; builtOn: BuiltOn; taken: (uri: string) => boolean; context: FieldContext; terms?: TermClasses
+function NewEntry({
+  project,
+  writing,
+  onSelect,
+  builtOn,
+  taken,
+  context,
+  terms,
+}: Props & {
+  writing: NewItem
+  builtOn: BuiltOn
+  taken: (uri: string) => boolean
+  context: FieldContext
+  terms?: TermClasses
 }) {
   const { t } = useTranslation()
   const [own, setOwn] = useState(false)
@@ -182,7 +310,14 @@ function NewEntry({ project, writing, onSelect, builtOn, taken, context, terms }
       </SheetHeader>
       <div className="px-4">
         {findFirst ? (
-          <FindBeforeCreate slug={project.slug} kind={kind} builtOn={builtOn} taken={taken} onFound={onSelect} onOwn={() => setOwn(true)} />
+          <FindBeforeCreate
+            slug={project.slug}
+            kind={kind}
+            builtOn={builtOn}
+            taken={taken}
+            onFound={onSelect}
+            onOwn={() => setOwn(true)}
+          />
         ) : (
           <ResourceForm slug={project.slug} target={writing} context={context} terms={terms} onDone={onSelect} />
         )}
@@ -208,8 +343,28 @@ export function ResourceDetail(props: Props) {
   return (
     <Sheet open={Boolean(localId || writing)} onOpenChange={(open) => !open && onSelect(null)}>
       <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
-        {writing && <NewEntry key={writing.type} {...props} writing={writing} builtOn={builtOn} taken={taken} context={context} terms={terms} />}
-        {!writing && localId && <Existing key={localId} {...props} localId={localId} refs={refs} builtOn={builtOn} context={context} terms={terms} />}
+        {writing && (
+          <NewEntry
+            key={writing.type}
+            {...props}
+            writing={writing}
+            builtOn={builtOn}
+            taken={taken}
+            context={context}
+            terms={terms}
+          />
+        )}
+        {!writing && localId && (
+          <Existing
+            key={localId}
+            {...props}
+            localId={localId}
+            refs={refs}
+            builtOn={builtOn}
+            context={context}
+            terms={terms}
+          />
+        )}
       </SheetContent>
     </Sheet>
   )

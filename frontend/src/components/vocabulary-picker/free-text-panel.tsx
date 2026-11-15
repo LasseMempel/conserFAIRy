@@ -16,11 +16,24 @@ export function FreeTextPanel({ onPick }: { onPick: (value: FreeText) => void })
   return (
     <form onSubmit={submit} className="grid gap-2 p-2">
       <div className="flex gap-2">
-        <Input value={text} onChange={(e) => setText(e.target.value)} aria-label={t("picker.freeText")} maxLength={500} />
-        <Input value={lang} onChange={(e) => setLang(e.target.value)} aria-label={t("picker.language")} className="w-16" maxLength={8} />
+        <Input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          aria-label={t("picker.freeText")}
+          maxLength={500}
+        />
+        <Input
+          value={lang}
+          onChange={(e) => setLang(e.target.value)}
+          aria-label={t("picker.language")}
+          className="w-16"
+          maxLength={8}
+        />
       </div>
       <p className="text-xs text-muted-foreground">{t("picker.freeTextHint")}</p>
-      <Button type="submit" size="sm" disabled={!text.trim()}>{t("picker.useText")}</Button>
+      <Button type="submit" size="sm" disabled={!text.trim()}>
+        {t("picker.useText")}
+      </Button>
     </form>
   )
 }

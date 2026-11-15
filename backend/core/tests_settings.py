@@ -1,4 +1,5 @@
 """Settings guards (WP-002, WP-081): PostgreSQL only, production cookie flags, no placeholder secret outside DEBUG."""
+
 import os
 import subprocess
 import sys
@@ -31,7 +32,9 @@ def test_production_cookies_are_secure():
 
 
 def test_development_cookies_are_not_secure():
-    result = read_settings({"ENVIRONMENT": "development", "DEBUG": "True"}, "s.SESSION_COOKIE_SECURE, s.CSRF_COOKIE_SECURE")
+    result = read_settings(
+        {"ENVIRONMENT": "development", "DEBUG": "True"}, "s.SESSION_COOKIE_SECURE, s.CSRF_COOKIE_SECURE"
+    )
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "False False"
 
@@ -86,11 +89,14 @@ def test_system_checks_pass():
 def test_production_requires_base_uri_and_it_is_normalized():
     missing = read_settings({"ENVIRONMENT": "production", "SECRET_KEY": "x" * 50, "BASE_URI": ""}, "s.BASE_URI")
     assert missing.returncode != 0 and "BASE_URI must be set in production" in missing.stderr
-    ok = read_settings({"ENVIRONMENT": "production", "SECRET_KEY": "x" * 50, "BASE_URI": "https://example.org/id"}, "s.BASE_URI")
+    ok = read_settings(
+        {"ENVIRONMENT": "production", "SECRET_KEY": "x" * 50, "BASE_URI": "https://example.org/id"}, "s.BASE_URI"
+    )
     assert ok.stdout.strip() == "https://example.org/id/"
 
 
 # --- WP-105: the app under a path prefix ---------------------------------------------------------------------------------
+
 
 @pytest.mark.parametrize("prefix", ["/conserfairy/", "conserfairy", "/ConserFAIRy", "/a/b", "/x y", "//evil.example"])
 def test_url_prefix_is_validated(prefix):
@@ -115,13 +121,20 @@ def test_url_prefix_sets_script_name_static_and_cookie_paths():
     )
     assert result.returncode == 0, result.stderr
     assert result.stdout.split() == [
-        "/conserfairy", "/conserfairy/static/", "/conserfairy/", "/conserfairy/", "conserfairy_sessionid", "conserfairy_csrftoken",
+        "/conserfairy",
+        "/conserfairy/static/",
+        "/conserfairy/",
+        "/conserfairy/",
+        "conserfairy_sessionid",
+        "conserfairy_csrftoken",
     ]
 
 
 def test_orcid_callback_url_carries_the_prefix():
     """The redirect URI registered at ORCID: <host>/conserfairy/accounts/orcid/login/callback/."""
-    result = read_settings({"URL_PREFIX": "/conserfairy"}, "__import__('django.urls', fromlist=['reverse']).reverse('orcid_callback')")
+    result = read_settings(
+        {"URL_PREFIX": "/conserfairy"}, "__import__('django.urls', fromlist=['reverse']).reverse('orcid_callback')"
+    )
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "/conserfairy/accounts/orcid/login/callback/"
 

@@ -5,7 +5,10 @@ import iris from "@/test/fixtures/iri-samples.json"
 import fixture from "@/test/fixtures/record-schemas.json"
 
 /** WP-070 (Q45): the form blocks the same concept/reference IRIs as the backend (shared sample table, generator-made schema). */
-const validator = new RecordSchemaValidator(fixture.structure as unknown as Schema, fixture.conformance as unknown as Schema)
+const validator = new RecordSchemaValidator(
+  fixture.structure as unknown as Schema,
+  fixture.conformance as unknown as Schema
+)
 
 const records = {
   picked: (uri: string) => ({ type: [{ uri, label: { en: "x" } }] }),

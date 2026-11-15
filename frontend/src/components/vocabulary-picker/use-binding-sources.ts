@@ -14,9 +14,10 @@ export function isUsable(resolved: ResolvedBinding): resolved is UsableBinding {
 export function resolveBindings(bindings: Binding[], sources: SourceOut[]): ResolvedBinding[] {
   return bindings.map((binding) => ({
     binding,
-    source: binding.source != null
-      ? (sources.find((s) => s.id === binding.source) ?? null)
-      : (sources.find((s) => sameIri(s.scheme_uri, binding.scheme)) ?? null),
+    source:
+      binding.source != null
+        ? (sources.find((s) => s.id === binding.source) ?? null)
+        : (sources.find((s) => sameIri(s.scheme_uri, binding.scheme)) ?? null),
   }))
 }
 

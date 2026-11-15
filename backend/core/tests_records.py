@@ -1,4 +1,5 @@
 """Records of documentation projects (WP-024): service rules, pin re-validation, identifier suggestions, API permissions."""
+
 import pytest
 
 from core.models import Project, Resource
@@ -36,7 +37,10 @@ class TestService:
     def test_empty_record_saves_with_warnings(self, setup):
         record = service(setup).create({})
         assert record.type == "https://example.org/onto/Doc" and len(record.local_id) == 36
-        assert sorted((i["path"], i["level"]) for i in record.issues) == [(f"/{PART}", "warning"), (f"/{NAME}", "warning")]
+        assert sorted((i["path"], i["level"]) for i in record.issues) == [
+            (f"/{PART}", "warning"),
+            (f"/{NAME}", "warning"),
+        ]
 
     def test_structure_error_is_rejected(self, setup):
         with pytest.raises(Invalid) as exc:
@@ -70,7 +74,9 @@ class TestService:
             records.update(record.local_id, {NAME: "second"}, loaded)
         assert exc.value.extra["current"]["data"] == {NAME: "first"}
         assert Resource.objects.get(local_id=record.local_id).data == {NAME: "first"}
-        assert records.update(record.local_id, {NAME: "third"}, exc.value.extra["current"]["updated_at"]).data == {NAME: "third"}
+        assert records.update(record.local_id, {NAME: "third"}, exc.value.extra["current"]["updated_at"]).data == {
+            NAME: "third"
+        }
 
     def test_released_records_cannot_be_deleted(self, setup):
         users, doc = setup
@@ -82,9 +88,15 @@ class TestService:
             records.delete(kept.local_id)
 
     def test_identifier_reference_is_info(self, setup):
-        record = service(setup).create({NAME: "n", OBJECTS: [{"identifier": "X878732"}, {"uri": "https://example.org/o/1"}]})
-        assert {"path": f"/{OBJECTS}/0", "level": "info", "code": "reference.identifier",
-                "message": "issues.reference_identifier"} in record.issues
+        record = service(setup).create(
+            {NAME: "n", OBJECTS: [{"identifier": "X878732"}, {"uri": "https://example.org/o/1"}]}
+        )
+        assert {
+            "path": f"/{OBJECTS}/0",
+            "level": "info",
+            "code": "reference.identifier",
+            "message": "issues.reference_identifier",
+        } in record.issues
 
     def test_identifier_suggestions(self, setup):
         records = service(setup)
@@ -100,8 +112,10 @@ class TestService:
         warned = records.create({})
         info = records.create({NAME: "n", PART: {}, OBJECTS: [{"identifier": "A"}]})
         clean = records.create({NAME: "n", PART: {}})
+
         def ids(level):
             return {r.local_id for r in records.records(level)}
+
         assert ids("warning") == {warned.local_id}
         assert ids("info") == {info.local_id}
         assert ids("none") == {clean.local_id}
@@ -136,8 +150,14 @@ class TestDryRun:
         release, report = ProfileService(users["owner"]).pin(doc, "prof", "2", dry_run=True)
         assert release.version == "2"
         assert report.as_dict()["fitting"] == 1 and report.not_fitting_total == 1
-        assert report.not_fitting == [{"id": named.local_id, "label": "keeps a name", "fields": [{"en": "Name", "de": "Name"}],
-                                       "errors": report.not_fitting[0]["errors"]}]
+        assert report.not_fitting == [
+            {
+                "id": named.local_id,
+                "label": "keeps a name",
+                "fields": [{"en": "Name", "de": "Name"}],
+                "errors": report.not_fitting[0]["errors"],
+            }
+        ]
         doc.refresh_from_db()
         assert doc.pinned_profile_release.version == "0.1"
         assert Resource.objects.get(local_id=kept.local_id).issues == kept.issues
@@ -148,8 +168,9 @@ class TestDryRun:
         release_without_name(users)
         ProfileService(users["owner"]).pin(doc, "prof", "2")
         prof = Project.objects.get(slug="prof")
-        ProfileService(users["owner"]).update(prof, ReleaseService.get(prof, "0.1").snapshot["profile"]["fields"],
-                                              ProfileService.get(prof).groups)
+        ProfileService(users["owner"]).update(
+            prof, ReleaseService.get(prof, "0.1").snapshot["profile"]["fields"], ProfileService.get(prof).groups
+        )
         ReleaseService(users["owner"]).create(prof, "3")
         doc.refresh_from_db()
         _, report = ProfileService(users["owner"]).pin(doc, "prof", "3", dry_run=True)
@@ -172,8 +193,12 @@ class TestDryRun:
         users, _ = setup
         service(setup).create({NAME: "keeps a name"})
         release_without_name(users)
-        response = call(client_for(actor, users), "put", "/api/projects/doc/profile/pin",
-                        {"profile": "prof", "version": "2", "dry_run": True})
+        response = call(
+            client_for(actor, users),
+            "put",
+            "/api/projects/doc/profile/pin",
+            {"profile": "prof", "version": "2", "dry_run": True},
+        )
         assert response.status_code == expected
         if expected == 200:
             assert response.json()["report"]["not_fitting_total"] == 1
@@ -202,7 +227,10 @@ class TestApi:
         assert response.status_code == expected
         if expected == 200:
             assert NAME in response.json()["ui:order"]
-            assert client.get("/api/projects/doc/records/schema?kind=ui", HTTP_IF_NONE_MATCH=response["ETag"]).status_code == 304
+            assert (
+                client.get("/api/projects/doc/records/schema?kind=ui", HTTP_IF_NONE_MATCH=response["ETag"]).status_code
+                == 304
+            )
 
     @pytest.mark.parametrize("actor,expected", READERS)
     def test_identifiers(self, setup, actor, expected):

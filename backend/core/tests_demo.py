@@ -1,4 +1,5 @@
 """WP-026: `seed_demo` loads the seeds and the invented example once; the example records are valid KuR records."""
+
 import pytest
 from django.core.management import call_command
 
@@ -11,7 +12,10 @@ BROOCH, NECKLACE = "EX-2026-0112-D1", "EX-2026-0113-D1"
 
 
 def records_by_label() -> dict[str, Resource]:
-    return {r.data["P1_is_identified_by"]["P190_has_symbolic_content"]: r for r in Resource.objects.filter(project__slug="kur-example")}
+    return {
+        r.data["P1_is_identified_by"]["P190_has_symbolic_content"]: r
+        for r in Resource.objects.filter(project__slug="kur-example")
+    }
 
 
 def test_seed_demo_is_idempotent_and_the_example_is_valid():
@@ -44,9 +48,10 @@ def test_seed_demo_reads_the_fixtures_dir(settings, tmp_path):
         shutil.copytree(repo_fixtures / part, tmp_path / part)
     settings.FIXTURES_DIR = tmp_path
     call_command("seed_demo")
-    assert {"conservation-thesaurus", "kur-data-model", "kur-form", "kur-example"} <= set(Project.objects.values_list("slug", flat=True))
+    assert {"conservation-thesaurus", "kur-data-model", "kur-form", "kur-example"} <= set(
+        Project.objects.values_list("slug", flat=True)
+    )
     assert set(records_by_label()) == {BROOCH, NECKLACE}
-
 
 
 def test_seed_demo_without_fixtures_in_the_fixtures_dir_fails(settings, tmp_path):

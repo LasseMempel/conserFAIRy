@@ -10,17 +10,26 @@ import { resolveTheme } from "@/themes"
 function mockSystemDark(initial: boolean) {
   const listeners = new Set<() => void>()
   const state = { dark: initial }
-  vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({
-    get matches() { return query.includes("dark") && state.dark },
-    media: query,
-    onchange: null,
-    addEventListener: (_: string, fn: () => void) => listeners.add(fn),
-    removeEventListener: (_: string, fn: () => void) => listeners.delete(fn),
-    addListener: () => {},
-    removeListener: () => {},
-    dispatchEvent: () => false,
-  }) as unknown as MediaQueryList)
-  return (dark: boolean) => act(() => { state.dark = dark; listeners.forEach((fn) => fn()) })
+  vi.spyOn(window, "matchMedia").mockImplementation(
+    (query: string) =>
+      ({
+        get matches() {
+          return query.includes("dark") && state.dark
+        },
+        media: query,
+        onchange: null,
+        addEventListener: (_: string, fn: () => void) => listeners.add(fn),
+        removeEventListener: (_: string, fn: () => void) => listeners.delete(fn),
+        addListener: () => {},
+        removeListener: () => {},
+        dispatchEvent: () => false,
+      }) as unknown as MediaQueryList
+  )
+  return (dark: boolean) =>
+    act(() => {
+      state.dark = dark
+      listeners.forEach((fn) => fn())
+    })
 }
 
 const isDark = () => document.documentElement.classList.contains("dark")

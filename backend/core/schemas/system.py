@@ -1,4 +1,5 @@
 """Schemas of system endpoints."""
+
 from typing import Literal
 
 from ninja import Schema

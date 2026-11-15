@@ -2,7 +2,11 @@ import { useMemo, useState } from "react"
 import { useMutation, useQueries, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
 import { createRecord, deleteRecord, pinProfile, updateRecord } from "@/api/app/sdk.gen"
 import {
-  getProjectQueryKey, getRecordOptions, listRecordsOptions, recordIdentifiersOptions, recordSchemaOptions,
+  getProjectQueryKey,
+  getRecordOptions,
+  listRecordsOptions,
+  recordIdentifiersOptions,
+  recordSchemaOptions,
 } from "@/api/app/@tanstack/react-query.gen"
 import type { ListRecordsData, RecordOut } from "@/api/app/types.gen"
 import type { RootUi, Schema } from "@/components/record-form/schema"
@@ -18,7 +22,10 @@ function invalidateRecords(queryClient: QueryClient, slug: string) {
     queryClient.invalidateQueries({
       predicate: (query) => {
         const key = query.queryKey[0] as { _id?: string; path?: { slug?: string } } | undefined
-        return ["listRecords", "getRecord", "recordSchema", "recordIdentifiers"].includes(key?._id ?? "") && key?.path?.slug === slug
+        return (
+          ["listRecords", "getRecord", "recordSchema", "recordIdentifiers"].includes(key?._id ?? "") &&
+          key?.path?.slug === slug
+        )
       },
     }),
     queryClient.invalidateQueries({ queryKey: getProjectQueryKey({ path: { slug } }) }),
@@ -42,13 +49,19 @@ export function useRecordSchemas(slug: string, pinned: string | undefined) {
   const results = useQueries({
     queries: (["structure", "conformance", "ui"] as const).map((kind) => {
       const options = recordSchemaOptions({ path: { slug }, query: { kind } })
-      return { ...options, queryKey: [...options.queryKey, { pinned }] as unknown as typeof options.queryKey,
-        enabled: Boolean(pinned), staleTime: Infinity }
+      return {
+        ...options,
+        queryKey: [...options.queryKey, { pinned }] as unknown as typeof options.queryKey,
+        enabled: Boolean(pinned),
+        staleTime: Infinity,
+      }
     }),
   })
   const [structure, conformance, ui] = results.map((r) => r.data)
   const current = useMemo(
-    () => (structure && conformance && ui ? { structure, conformance, ui } as RecordSchemas : undefined), [structure, conformance, ui])
+    () => (structure && conformance && ui ? ({ structure, conformance, ui } as RecordSchemas) : undefined),
+    [structure, conformance, ui]
+  )
   const [last, setLast] = useState(current)
   if (current && current !== last) setLast(current)
   const data = current ?? last
@@ -72,12 +85,14 @@ export function useRecordMutations(slug: string) {
   const queryClient = useQueryClient()
   const refresh = () => invalidateRecords(queryClient, slug)
   const create = useMutation({
-    mutationFn: async (data: Record<string, unknown>) => (await createRecord({ path: { slug }, body: { data }, throwOnError: true })).data,
+    mutationFn: async (data: Record<string, unknown>) =>
+      (await createRecord({ path: { slug }, body: { data }, throwOnError: true })).data,
     onSuccess: refresh,
   })
   const update = useMutation({
     mutationFn: async ({ id, data, updatedAt }: { id: string; data: Record<string, unknown>; updatedAt: string }) =>
-      (await updateRecord({ path: { slug, record_id: id }, body: { data, updated_at: updatedAt }, throwOnError: true })).data,
+      (await updateRecord({ path: { slug, record_id: id }, body: { data, updated_at: updatedAt }, throwOnError: true }))
+        .data,
     onSuccess: refresh,
   })
   const remove = useMutation({
@@ -95,7 +110,9 @@ export function staleCurrent(error: unknown): Pick<RecordOut, "data" | "updated_
   const current = (error as { current?: unknown }).current
   if (!current || typeof current !== "object") return null
   const { data, updated_at } = current as { data?: unknown; updated_at?: unknown }
-  return data && typeof data === "object" && typeof updated_at === "string" ? { data: data as Record<string, unknown>, updated_at } : null
+  return data && typeof data === "object" && typeof updated_at === "string"
+    ? { data: data as Record<string, unknown>, updated_at }
+    : null
 }
 
 export function usePinProfile(slug: string) {
@@ -103,6 +120,6 @@ export function usePinProfile(slug: string) {
   return useMutation({
     mutationFn: async (body: { profile: string; version: string; dry_run?: boolean }) =>
       (await pinProfile({ path: { slug }, body, throwOnError: true })).data,
-    onSuccess: (_, body) => body.dry_run ? undefined : invalidateRecords(queryClient, slug),
+    onSuccess: (_, body) => (body.dry_run ? undefined : invalidateRecords(queryClient, slug)),
   })
 }

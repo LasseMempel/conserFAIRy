@@ -1,7 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { createRelease, deriveProfile, moveProfileOntology, startProfile, updateProfile } from "@/api/app/sdk.gen"
 import {
-  getProfileOptions, getProfileQueryKey, getProjectQueryKey, listReleasesQueryKey, profilePropertiesOptions, releaseClassesOptions,
+  getProfileOptions,
+  getProfileQueryKey,
+  getProjectQueryKey,
+  listReleasesQueryKey,
+  profilePropertiesOptions,
+  releaseClassesOptions,
 } from "@/api/app/@tanstack/react-query.gen"
 import type { ProfileOut } from "@/api/app/types.gen"
 import { invalidateProjects } from "@/hooks/use-projects"
@@ -14,12 +19,20 @@ export function useProfile(slug: string) {
 
 /** Properties of the form's data model that a section of class `cls` may add as fields (WP-094); loaded while `enabled`. */
 export function usePropertyCandidates(slug: string, cls: string, inherited: boolean, enabled: boolean) {
-  return useQuery({ ...profilePropertiesOptions({ path: { slug }, query: { class: cls, inherited } }), enabled, staleTime: 5 * 60_000 })
+  return useQuery({
+    ...profilePropertiesOptions({ path: { slug }, query: { class: cls, inherited } }),
+    enabled,
+    staleTime: 5 * 60_000,
+  })
 }
 
 /** The classes of a data model release (WP-112): what a new form can document; loaded once both are chosen. */
 export function useReleaseClasses(slug: string, version: string) {
-  return useQuery({ ...releaseClassesOptions({ path: { slug, version } }), enabled: Boolean(slug && version), staleTime: 5 * 60_000 })
+  return useQuery({
+    ...releaseClassesOptions({ path: { slug, version } }),
+    enabled: Boolean(slug && version),
+    staleTime: 5 * 60_000,
+  })
 }
 
 /** What a new form builds on (WP-112): a data model release and the class the form documents. */
@@ -73,18 +86,20 @@ export function useReplaceProfile(slug: string) {
 export function staleProfile(error: unknown): ProfileOut | null {
   if (!error || typeof error !== "object" || !("current" in error)) return null
   const current = (error as { current?: unknown }).current
-  return current && typeof current === "object" && "revision" in current ? current as ProfileOut : null
+  return current && typeof current === "object" && "revision" in current ? (current as ProfileOut) : null
 }
 
 /** Publish a version (release) of any project kind. */
 export function usePublishVersion(slug: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (version: string) => (await createRelease({ path: { slug }, body: { version }, throwOnError: true })).data,
-    onSuccess: () => Promise.all([
-      queryClient.invalidateQueries({ queryKey: listReleasesQueryKey({ path: { slug } }) }),
-      queryClient.invalidateQueries({ queryKey: getProjectQueryKey({ path: { slug } }) }),
-    ]),
+    mutationFn: async (version: string) =>
+      (await createRelease({ path: { slug }, body: { version }, throwOnError: true })).data,
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: listReleasesQueryKey({ path: { slug } }) }),
+        queryClient.invalidateQueries({ queryKey: getProjectQueryKey({ path: { slug } }) }),
+      ]),
   })
 }
 

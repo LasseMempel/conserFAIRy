@@ -3,7 +3,14 @@ import "./class-graph.css"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
-  Controls, MarkerType, Position, ReactFlow, type Connection as FlowConnection, type Edge, type NodeChange, type NodeHandle,
+  Controls,
+  MarkerType,
+  Position,
+  ReactFlow,
+  type Connection as FlowConnection,
+  type Edge,
+  type NodeChange,
+  type NodeHandle,
 } from "@xyflow/react"
 import type { ProjectOut } from "@/api/app/types.gen"
 import { ClassNode, type ClassFlowNode, type ClassNodeData } from "@/components/ontology/class-node"
@@ -30,7 +37,10 @@ function handlesOf(width: number, height: number): NodeHandle[] {
 }
 
 type Props = {
-  project: ProjectOut; tree: Tree; selected: string | null; onSelect: (localId: string) => void
+  project: ProjectOut
+  tree: Tree
+  selected: string | null
+  onSelect: (localId: string) => void
   /** The class whose edit form has unsaved changes: no connection starts from it (WP-118). */
   blocked: string | null
   /** "New relation from A to B": opens the form of a new relation with these values (domain A, range B). */
@@ -41,10 +51,20 @@ type Props = {
 function LegendLine({ kind }: { kind: GraphEdge["kind"] }) {
   return (
     <svg className="h-3 w-9 text-muted-foreground" viewBox="0 0 36 12" aria-hidden="true">
-      <line x1="1" y1="6" x2="28" y2="6" stroke="currentColor" strokeWidth="1.5" strokeDasharray={kind === "relation" ? "4 3" : undefined} />
-      {kind === "kindOf"
-        ? <path d="M27 1 L35 6 L27 11 Z" fill="currentColor" />
-        : <path d="M28 1 L35 6 L28 11" fill="none" stroke="currentColor" strokeWidth="1.5" />}
+      <line
+        x1="1"
+        y1="6"
+        x2="28"
+        y2="6"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeDasharray={kind === "relation" ? "4 3" : undefined}
+      />
+      {kind === "kindOf" ? (
+        <path d="M27 1 L35 6 L27 11 Z" fill="currentColor" />
+      ) : (
+        <path d="M28 1 L35 6 L28 11" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      )}
     </svg>
   )
 }
@@ -52,11 +72,25 @@ function LegendLine({ kind }: { kind: GraphEdge["kind"] }) {
 function Legend() {
   const { t } = useTranslation()
   return (
-    <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-label={t("ontology.graph.legend")}>
-      <div className="flex items-center gap-1.5"><dt><LegendLine kind="kindOf" /></dt><dd>{t("ontology.graph.legendKindOf")}</dd></div>
-      <div className="flex items-center gap-1.5"><dt><LegendLine kind="relation" /></dt><dd>{t("ontology.graph.legendRelation")}</dd></div>
+    <dl
+      className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"
+      aria-label={t("ontology.graph.legend")}
+    >
       <div className="flex items-center gap-1.5">
-        <dt className="inline-block h-3 w-5 rounded-md border border-dashed bg-muted" aria-hidden="true" /><dd>{t("ontology.graph.legendForeign")}</dd>
+        <dt>
+          <LegendLine kind="kindOf" />
+        </dt>
+        <dd>{t("ontology.graph.legendKindOf")}</dd>
+      </div>
+      <div className="flex items-center gap-1.5">
+        <dt>
+          <LegendLine kind="relation" />
+        </dt>
+        <dd>{t("ontology.graph.legendRelation")}</dd>
+      </div>
+      <div className="flex items-center gap-1.5">
+        <dt className="inline-block h-3 w-5 rounded-md border border-dashed bg-muted" aria-hidden="true" />
+        <dd>{t("ontology.graph.legendForeign")}</dd>
       </div>
     </dl>
   )
@@ -68,28 +102,49 @@ const ARROW = { color: "var(--muted-foreground)", width: 16, height: 16 }
  * relations dashed with an open arrow to the range and the property's label on a plate. */
 function flowEdges(graph: OntologyGraph, kindOf: string): Edge[] {
   return graph.edges.map((edge) => ({
-    id: edge.id, source: edge.source, target: edge.target, label: edge.label ?? undefined, ariaLabel: edge.label ?? kindOf,
+    id: edge.id,
+    source: edge.source,
+    target: edge.target,
+    label: edge.label ?? undefined,
+    ariaLabel: edge.label ?? kindOf,
     markerEnd: { ...ARROW, type: edge.kind === "relation" ? MarkerType.Arrow : MarkerType.ArrowClosed },
     style: edge.kind === "relation" ? { strokeDasharray: "6 4", strokeWidth: 1.5 } : { strokeWidth: 1.5 },
-    labelBgPadding: [6, 3] as [number, number], labelBgBorderRadius: 4,
-    focusable: false, selectable: false,
+    labelBgPadding: [6, 3] as [number, number],
+    labelBgBorderRadius: 4,
+    focusable: false,
+    selectable: false,
   }))
 }
 
 type Moved = Record<string, { x: number; y: number }>
 
 /** React Flow nodes at their layout place, or where the user dragged them in this session (positions are never stored). */
-type Callbacks = Pick<ClassNodeData, "onOpen" | "onExpand"> & { canStart: (node: GraphNode) => boolean; canEnd: (node: GraphNode) => boolean }
+type Callbacks = Pick<ClassNodeData, "onOpen" | "onExpand"> & {
+  canStart: (node: GraphNode) => boolean
+  canEnd: (node: GraphNode) => boolean
+}
 
-function flowNodes(graph: OntologyGraph, positions: Map<string, LayoutBox>, moved: Moved, { canStart, canEnd, ...data }: Callbacks,
-  selected: string | null): ClassFlowNode[] {
+function flowNodes(
+  graph: OntologyGraph,
+  positions: Map<string, LayoutBox>,
+  moved: Moved,
+  { canStart, canEnd, ...data }: Callbacks,
+  selected: string | null
+): ClassFlowNode[] {
   return graph.nodes.map((node) => {
     const { x, y, width, height } = positions.get(node.id)!
     const start = canStart(node)
     const end = canEnd(node)
     return {
-      id: node.id, type: "class", position: moved[node.id] ?? { x, y }, width, height, handles: handlesOf(width, height),
-      connectable: start || end, selectable: false, data: { ...data, node, start, end, selected: node.id === selected },
+      id: node.id,
+      type: "class",
+      position: moved[node.id] ?? { x, y },
+      width,
+      height,
+      handles: handlesOf(width, height),
+      connectable: start || end,
+      selectable: false,
+      data: { ...data, node, start, end, selected: node.id === selected },
     }
   })
 }
@@ -106,8 +161,11 @@ export function ClassGraph({ project, tree, selected, onSelect, blocked, onRelat
   const lang = i18n.language.split("-")[0]
   const { graph, positions, relations, error } = useClassGraph(project.slug, tree, focus, lang)
   const edit = useGraphEdit(project, tree, blocked)
-  const own = relations.flatMap((r) => (r.local_id && edit.canRelate(r.local_id)
-    ? [{ id: r.local_id, label: pickLang(r.data.label as LangMap | undefined, lang)?.text ?? r.local_id }] : []))
+  const own = relations.flatMap((r) =>
+    r.local_id && edit.canRelate(r.local_id)
+      ? [{ id: r.local_id, label: pickLang(r.data.label as LangMap | undefined, lang)?.text ?? r.local_id }]
+      : []
+  )
   const nodeOf = (id: string) => graph?.nodes.find((n) => n.id === id)
   const valid = ({ source, target }: Pick<FlowConnection, "source" | "target">) => {
     const [from, to] = [nodeOf(source), nodeOf(target)]
@@ -133,28 +191,65 @@ export function ClassGraph({ project, tree, selected, onSelect, blocked, onRelat
     <div className="grid gap-2">
       <Legend />
       <MoveFeedback notice={edit.notice} mutation={edit.mutation} />
-      {edit.refusal && <Alert variant="destructive"><AlertDescription>{edit.refusal}</AlertDescription></Alert>}
-      {graph.truncated && <p className="text-sm text-muted-foreground" role="status">{t("ontology.graph.truncated", { count: NODE_CAP })}</p>}
+      {edit.refusal && (
+        <Alert variant="destructive">
+          <AlertDescription>{edit.refusal}</AlertDescription>
+        </Alert>
+      )}
+      {graph.truncated && (
+        <p className="text-sm text-muted-foreground" role="status">
+          {t("ontology.graph.truncated", { count: NODE_CAP })}
+        </p>
+      )}
       <div className="h-[32rem] overflow-hidden rounded-md border" role="region" aria-label={t("ontology.graph.label")}>
-        <ReactFlow className="cfy-graph" edges={flowEdges(graph, t("ontology.graph.kindOf"))} nodeTypes={NODE_TYPES}
-          nodes={flowNodes(graph, positions, moved, { onOpen: onSelect, onExpand, canStart: edit.canStart, canEnd: edit.canEnd }, selected)}
-          onNodesChange={onNodesChange} nodesConnectable={edit.editable} isValidConnection={valid} onConnect={onConnect}
-          onEdgeClick={(_, e) => onEdgeClick(e.id)} elementsSelectable={false} fitView minZoom={0.1}
+        <ReactFlow
+          className="cfy-graph"
+          edges={flowEdges(graph, t("ontology.graph.kindOf"))}
+          nodeTypes={NODE_TYPES}
+          nodes={flowNodes(
+            graph,
+            positions,
+            moved,
+            { onOpen: onSelect, onExpand, canStart: edit.canStart, canEnd: edit.canEnd },
+            selected
+          )}
+          onNodesChange={onNodesChange}
+          nodesConnectable={edit.editable}
+          isValidConnection={valid}
+          onConnect={onConnect}
+          onEdgeClick={(_, e) => onEdgeClick(e.id)}
+          elementsSelectable={false}
+          fitView
+          minZoom={0.1}
           ariaLabelConfig={{
-            "controls.ariaLabel": t("ontology.graph.controls"), "controls.zoomIn.ariaLabel": t("ontology.graph.zoomIn"),
-            "controls.zoomOut.ariaLabel": t("ontology.graph.zoomOut"), "controls.fitView.ariaLabel": t("ontology.graph.fitView"),
-          }}>
+            "controls.ariaLabel": t("ontology.graph.controls"),
+            "controls.zoomIn.ariaLabel": t("ontology.graph.zoomIn"),
+            "controls.zoomOut.ariaLabel": t("ontology.graph.zoomOut"),
+            "controls.fitView.ariaLabel": t("ontology.graph.fitView"),
+          }}
+        >
           <Controls showInteractive={false} />
         </ReactFlow>
       </div>
       {connection && (
-        <ConnectDialog connection={connection} relations={own} onClose={() => setConnection(null)} onKindOf={() => edit.kindOf(connection)}
+        <ConnectDialog
+          connection={connection}
+          relations={own}
+          onClose={() => setConnection(null)}
+          onKindOf={() => edit.kindOf(connection)}
           onRelation={() => onRelation({ domain: [refOf(connection.source)], range: [refOf(connection.target)] })}
-          onExisting={(relation) => edit.relate(connection, relation)} />
+          onExisting={(relation) => edit.relate(connection, relation)}
+        />
       )}
       {edge && (
-        <EdgeDialog edge={edge} source={nodeOf(edge.source)?.label ?? edge.source} target={nodeOf(edge.target)?.label ?? edge.target}
-          onRemove={edit.canRemove(edge) ? (end) => edit.remove(edge, end) : null} onOpen={onSelect} onClose={() => setEdge(null)} />
+        <EdgeDialog
+          edge={edge}
+          source={nodeOf(edge.source)?.label ?? edge.source}
+          target={nodeOf(edge.target)?.label ?? edge.target}
+          onRemove={edit.canRemove(edge) ? (end) => edit.remove(edge, end) : null}
+          onOpen={onSelect}
+          onClose={() => setEdge(null)}
+        />
       )}
     </div>
   )

@@ -8,7 +8,12 @@ export type NewItem = { type: string; parent: string | null; values?: Record<str
  * The resource opened in the detail panel, kept in the URL (`?item=<local_id>`, or `?new=<type>&parent=<local_id>` while a new entry
  * is written) so a reload or link reopens it. Selecting an entry ends the new one and vice versa.
  */
-export function useSelectedItem(): [string | null, (localId: string | null) => void, NewItem | null, (item: NewItem) => void] {
+export function useSelectedItem(): [
+  string | null,
+  (localId: string | null) => void,
+  NewItem | null,
+  (item: NewItem) => void,
+] {
   const [params, setParams] = useSearchParams()
   const update = (set: (next: URLSearchParams) => void) =>
     setParams((current) => {
@@ -17,11 +22,15 @@ export function useSelectedItem(): [string | null, (localId: string | null) => v
       set(next)
       return next
     })
-  const select = (localId: string | null) => update((next) => { if (localId) next.set("item", localId) })
-  const create = ({ type, parent }: NewItem) => update((next) => {
-    next.set("new", type)
-    if (parent) next.set("parent", parent)
-  })
+  const select = (localId: string | null) =>
+    update((next) => {
+      if (localId) next.set("item", localId)
+    })
+  const create = ({ type, parent }: NewItem) =>
+    update((next) => {
+      next.set("new", type)
+      if (parent) next.set("parent", parent)
+    })
   const type = params.get("new")
   return [params.get("item"), select, type ? { type, parent: params.get("parent") } : null, create]
 }

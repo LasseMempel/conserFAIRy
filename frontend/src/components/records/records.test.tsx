@@ -2,7 +2,16 @@ import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
-  createRecord, getRecord, listProjects, listRecords, listReleases, listSources, pinProfile, recordSchema, recordShacl, recordsShacl,
+  createRecord,
+  getRecord,
+  listProjects,
+  listRecords,
+  listReleases,
+  listSources,
+  pinProfile,
+  recordSchema,
+  recordShacl,
+  recordsShacl,
   updateRecord,
 } from "@/api/app/sdk.gen"
 import type { RecordOut } from "@/api/app/types.gen"
@@ -18,11 +27,21 @@ vi.mock("@/api/app/sdk.gen")
 
 const ID = "6f1c1d2e-0000-4000-8000-000000000001"
 const PINNED = { project: "kur-standard", version: "0.2", title: { en: "KuR profile" } }
-const doc = (patch = {}) => projectFixture({ slug: "doc", kind: "documentation", role: "editor", pinned_profile: PINNED, ...patch })
+const doc = (patch = {}) =>
+  projectFixture({ slug: "doc", kind: "documentation", role: "editor", pinned_profile: PINNED, ...patch })
 
 function record(patch: Partial<RecordOut> = {}): RecordOut {
-  return { id: ID, type: "https://example.org/onto/Doc", data: { name: "A" }, issues: [], label: "A", created_by: "Jane",
-    created_at: "2026-11-10T10:00:00.000Z", updated_at: "2026-11-10T10:00:00.000Z", ...patch }
+  return {
+    id: ID,
+    type: "https://example.org/onto/Doc",
+    data: { name: "A" },
+    issues: [],
+    label: "A",
+    created_by: "Jane",
+    created_at: "2026-11-10T10:00:00.000Z",
+    updated_at: "2026-11-10T10:00:00.000Z",
+    ...patch,
+  }
 }
 
 beforeEach(() => {
@@ -33,17 +52,32 @@ beforeEach(() => {
 
 describe("RecordList", () => {
   it("shows labels and issue badges, filters by hint level", async () => {
-    vi.mocked(listRecords).mockResolvedValue({ data: { count: 1, items: [record({ issues: [
-      { path: "/name", level: "warning", code: "field.missing", message: "issues.field_missing" },
-      { path: "/x", level: "info", code: "reference.identifier", message: "issues.reference_identifier" },
-    ] })] } } as never)
+    vi.mocked(listRecords).mockResolvedValue({
+      data: {
+        count: 1,
+        items: [
+          record({
+            issues: [
+              { path: "/name", level: "warning", code: "field.missing", message: "issues.field_missing" },
+              { path: "/x", level: "info", code: "reference.identifier", message: "issues.reference_identifier" },
+            ],
+          }),
+        ],
+      },
+    } as never)
     renderWithProviders(<RecordList project={doc()} />)
     expect(await screen.findByRole("link", { name: "A" })).toHaveAttribute("href", `/p/doc/records/${ID}`)
     expect(screen.getByText("1 needs attention")).toBeInTheDocument()
     expect(screen.getByText("1 note")).toBeInTheDocument()
-    fireEvent.pointerDown(screen.getByRole("combobox", { name: "Show" }), { button: 0, ctrlKey: false, pointerType: "mouse" })
+    fireEvent.pointerDown(screen.getByRole("combobox", { name: "Show" }), {
+      button: 0,
+      ctrlKey: false,
+      pointerType: "mouse",
+    })
     fireEvent.click(await screen.findByRole("option", { name: "Needing attention" }))
-    await waitFor(() => expect(vi.mocked(listRecords).mock.calls.at(-1)![0]).toMatchObject({ query: { issues: "warning" } }))
+    await waitFor(() =>
+      expect(vi.mocked(listRecords).mock.calls.at(-1)![0]).toMatchObject({ query: { issues: "warning" } })
+    )
   })
 
   it("no new record without a form; owners can choose it right there", async () => {
@@ -89,7 +123,10 @@ describe("RecordEditor", () => {
   it("merges a concurrent change to another field and saves on the new version", async () => {
     vi.mocked(getRecord).mockResolvedValue({ data: record() } as never)
     vi.mocked(updateRecord)
-      .mockRejectedValueOnce({ detail: "This record was changed by someone else.", current: { data: { name: "A", note: "theirs" }, updated_at: "t2" } })
+      .mockRejectedValueOnce({
+        detail: "This record was changed by someone else.",
+        current: { data: { name: "A", note: "theirs" }, updated_at: "t2" },
+      })
       .mockResolvedValueOnce({ data: record({ data: { name: "B", note: "theirs" }, updated_at: "t3" }) } as never)
     renderWithProviders(<RecordEditor project={doc()} recordId={ID} />)
     fireEvent.change(await screen.findByLabelText("Name"), { target: { value: "B" } })
@@ -99,12 +136,17 @@ describe("RecordEditor", () => {
     expect(screen.getByLabelText("Name")).toHaveValue("B")
     fireEvent.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() => expect(updateRecord).toHaveBeenCalledTimes(2))
-    expect(vi.mocked(updateRecord).mock.calls[1][0]).toMatchObject({ body: { data: { name: "B", note: "theirs" }, updated_at: "t2" } })
+    expect(vi.mocked(updateRecord).mock.calls[1][0]).toMatchObject({
+      body: { data: { name: "B", note: "theirs" }, updated_at: "t2" },
+    })
   })
 
   it("asks which value to keep when both changed the same field", async () => {
     vi.mocked(getRecord).mockResolvedValue({ data: record() } as never)
-    vi.mocked(updateRecord).mockRejectedValueOnce({ detail: "changed", current: { data: { name: "C" }, updated_at: "t2" } })
+    vi.mocked(updateRecord).mockRejectedValueOnce({
+      detail: "changed",
+      current: { data: { name: "C" }, updated_at: "t2" },
+    })
     renderWithProviders(<RecordEditor project={doc()} recordId={ID} />)
     fireEvent.change(await screen.findByLabelText("Name"), { target: { value: "B" } })
     fireEvent.click(screen.getByRole("button", { name: "Save" }))
@@ -123,27 +165,49 @@ describe("RecordEditor", () => {
 })
 
 describe("PinnedProfile", () => {
-  const REPORT = { total: 2, fitting: 1, not_fitting_total: 1, new_required: [{ label: { en: "Date" }, records: 1 }],
-    not_fitting: [{ id: ID, label: "A", fields: [{ en: "Name" }], errors: ["/name: additional property"] }] }
+  const REPORT = {
+    total: 2,
+    fitting: 1,
+    not_fitting_total: 1,
+    new_required: [{ label: { en: "Date" }, records: 1 }],
+    not_fitting: [{ id: ID, label: "A", fields: [{ en: "Name" }], errors: ["/name: additional property"] }],
+  }
 
   async function chooseVersion() {
-    vi.mocked(listProjects).mockResolvedValue({ data: [projectFixture({ slug: "kur-standard", kind: "profile", title: { en: "KuR profile" } })] } as never)
-    vi.mocked(listReleases).mockResolvedValue({ data: [{ version: "0.2", created_at: "2026-11-10T10:00:00Z", created_by: null }] } as never)
+    vi.mocked(listProjects).mockResolvedValue({
+      data: [projectFixture({ slug: "kur-standard", kind: "profile", title: { en: "KuR profile" } })],
+    } as never)
+    vi.mocked(listReleases).mockResolvedValue({
+      data: [{ version: "0.2", created_at: "2026-11-10T10:00:00Z", created_by: null }],
+    } as never)
     renderWithProviders(<PinnedProfile project={doc({ role: "owner", pinned_profile: null })} />)
     fireEvent.click(screen.getByRole("button", { name: "Choose form" }))
     const dialog = screen.getByRole("dialog", { name: "Choose the form version" })
-    fireEvent.pointerDown(screen.getByRole("combobox", { name: "Form" }), { button: 0, ctrlKey: false, pointerType: "mouse" })
+    fireEvent.pointerDown(screen.getByRole("combobox", { name: "Form" }), {
+      button: 0,
+      ctrlKey: false,
+      pointerType: "mouse",
+    })
     fireEvent.click(await screen.findByRole("option", { name: "KuR profile" }))
-    fireEvent.pointerDown(screen.getByRole("combobox", { name: "Version" }), { button: 0, ctrlKey: false, pointerType: "mouse" })
+    fireEvent.pointerDown(screen.getByRole("combobox", { name: "Version" }), {
+      button: 0,
+      ctrlKey: false,
+      pointerType: "mouse",
+    })
     fireEvent.click(await screen.findByRole("option", { name: "0.2" }))
     fireEvent.click(screen.getByRole("button", { name: "Check records" }))
     await waitFor(() => expect(pinProfile).toHaveBeenCalled())
-    expect(vi.mocked(pinProfile).mock.calls[0][0]).toMatchObject({ path: { slug: "doc" }, body: { profile: "kur-standard", version: "0.2", dry_run: true } })
+    expect(vi.mocked(pinProfile).mock.calls[0][0]).toMatchObject({
+      path: { slug: "doc" },
+      body: { profile: "kur-standard", version: "0.2", dry_run: true },
+    })
     return dialog
   }
 
   it("the check lists records that do not fit by field label, in plain words; switching stays disabled", async () => {
-    vi.mocked(pinProfile).mockResolvedValue({ data: { project: "kur-standard", version: "0.2", report: REPORT } } as never)
+    vi.mocked(pinProfile).mockResolvedValue({
+      data: { project: "kur-standard", version: "0.2", report: REPORT },
+    } as never)
     const dialog = await chooseVersion()
     const report = await within(dialog).findByRole("region", { name: "Check result" })
     expect(report).toHaveTextContent("1 of 2 records fit this version.")
@@ -154,8 +218,13 @@ describe("PinnedProfile", () => {
   })
 
   it("when every record fits, the second step switches the version", async () => {
-    vi.mocked(pinProfile).mockResolvedValue({ data: { project: "kur-standard", version: "0.2",
-      report: { ...REPORT, fitting: 2, not_fitting_total: 0, not_fitting: [] } } } as never)
+    vi.mocked(pinProfile).mockResolvedValue({
+      data: {
+        project: "kur-standard",
+        version: "0.2",
+        report: { ...REPORT, fitting: 2, not_fitting_total: 0, not_fitting: [] },
+      },
+    } as never)
     const dialog = await chooseVersion()
     const use = await within(dialog).findByRole("button", { name: "Use this version" })
     expect(use).toBeEnabled()
@@ -175,13 +244,31 @@ describe("PinnedProfile", () => {
 describe("Downloads and completeness check (WP-025, WP-071)", () => {
   it("record page: downloads in the menu; the check shows field labels and severity in words, SHACL details closed", async () => {
     vi.mocked(getRecord).mockResolvedValue({ data: record() } as never)
-    vi.mocked(recordShacl).mockResolvedValue({ data: { conforms: false, results: [
-      { record: ID, pointer: "/P70_documents@Part", severity: "violation", message: "Less than 1 values", path: "http://x/P70", focus: null },
-    ] } } as never)
+    vi.mocked(recordShacl).mockResolvedValue({
+      data: {
+        conforms: false,
+        results: [
+          {
+            record: ID,
+            pointer: "/P70_documents@Part",
+            severity: "violation",
+            message: "Less than 1 values",
+            path: "http://x/P70",
+            focus: null,
+          },
+        ],
+      },
+    } as never)
     renderWithProviders(<RecordEditor project={doc()} recordId={ID} />)
     await userEvent.click(await screen.findByRole("button", { name: "More actions" }))
-    expect(screen.getByRole("menuitem", { name: "as linked data (Turtle)" })).toHaveAttribute("href", `/api/projects/doc/records/${ID}/export?format=ttl`)
-    expect(screen.getByRole("menuitem", { name: "as linked data (JSON-LD)" })).toHaveAttribute("href", `/api/projects/doc/records/${ID}/export?format=jsonld`)
+    expect(screen.getByRole("menuitem", { name: "as linked data (Turtle)" })).toHaveAttribute(
+      "href",
+      `/api/projects/doc/records/${ID}/export?format=ttl`
+    )
+    expect(screen.getByRole("menuitem", { name: "as linked data (JSON-LD)" })).toHaveAttribute(
+      "href",
+      `/api/projects/doc/records/${ID}/export?format=jsonld`
+    )
     expect(screen.getByRole("menuitem", { name: "Delete record…" })).toBeInTheDocument()
     await userEvent.keyboard("{Escape}")
     expect(recordShacl).not.toHaveBeenCalled()
@@ -195,12 +282,27 @@ describe("Downloads and completeness check (WP-025, WP-071)", () => {
 
   it("record list: download all in a menu; the check groups results by record label", async () => {
     vi.mocked(listRecords).mockResolvedValue({ data: { count: 1, items: [record()] } } as never)
-    vi.mocked(recordsShacl).mockResolvedValue({ data: { conforms: false, results: [
-      { record: ID, pointer: "/P70_documents@Part", severity: "warning", message: "x", path: "http://x/P70", focus: null },
-    ] } } as never)
+    vi.mocked(recordsShacl).mockResolvedValue({
+      data: {
+        conforms: false,
+        results: [
+          {
+            record: ID,
+            pointer: "/P70_documents@Part",
+            severity: "warning",
+            message: "x",
+            path: "http://x/P70",
+            focus: null,
+          },
+        ],
+      },
+    } as never)
     renderWithProviders(<RecordList project={doc()} />)
     await userEvent.click(await screen.findByRole("button", { name: "Download all" }))
-    expect(screen.getByRole("menuitem", { name: "as linked data (Turtle)" })).toHaveAttribute("href", "/api/projects/doc/export?format=ttl")
+    expect(screen.getByRole("menuitem", { name: "as linked data (Turtle)" })).toHaveAttribute(
+      "href",
+      "/api/projects/doc/export?format=ttl"
+    )
     await userEvent.keyboard("{Escape}")
     fireEvent.click(screen.getByRole("button", { name: "Check all records" }))
     const check = await screen.findByRole("region", { name: "Completeness check" })
@@ -217,10 +319,15 @@ describe("Downloads and completeness check (WP-025, WP-071)", () => {
   })
 
   it("documentation versions offer linked data next to JSON in one menu", async () => {
-    vi.mocked(listReleases).mockResolvedValue({ data: [{ version: "1", created_at: "2026-11-10T10:00:00Z", created_by: null }] } as never)
+    vi.mocked(listReleases).mockResolvedValue({
+      data: [{ version: "1", created_at: "2026-11-10T10:00:00Z", created_by: null }],
+    } as never)
     renderWithProviders(<ReleaseList slug="doc" kind="documentation" />)
     await userEvent.click(await screen.findByRole("button", { name: "Download" }))
-    expect(screen.getByRole("menuitem", { name: "as linked data (Turtle)" })).toHaveAttribute("href", "/api/projects/doc/releases/1/export?format=ttl")
+    expect(screen.getByRole("menuitem", { name: "as linked data (Turtle)" })).toHaveAttribute(
+      "href",
+      "/api/projects/doc/releases/1/export?format=ttl"
+    )
     expect(screen.getByRole("menuitem", { name: "as JSON" })).toHaveAttribute("href", "/api/projects/doc/releases/1")
   })
 })
@@ -231,7 +338,10 @@ describe("Unsaved changes (WP-024 follow-up)", () => {
 
   it("asks before leaving, also on browser back; staying keeps the input", async () => {
     vi.mocked(getRecord).mockResolvedValue({ data: record() } as never)
-    const { router } = renderWithProviders(<RecordEditor project={doc()} recordId={ID} />, { route: url, history: ["/p/doc/records"] })
+    const { router } = renderWithProviders(<RecordEditor project={doc()} recordId={ID} />, {
+      route: url,
+      history: ["/p/doc/records"],
+    })
     fireEvent.change(await screen.findByLabelText("Name"), { target: { value: "unsaved" } })
     await act(() => router.navigate(-1))
     const dialog = await screen.findByRole("alertdialog", { name: "Leave without saving?" })
@@ -247,7 +357,9 @@ describe("Unsaved changes (WP-024 follow-up)", () => {
     vi.mocked(getRecord).mockResolvedValue({ data: record() } as never)
     const first = renderWithProviders(<RecordEditor project={doc()} recordId={ID} />, { route: url })
     fireEvent.change(await screen.findByLabelText("Name"), { target: { value: "draft text" } })
-    await waitFor(() => expect(JSON.parse(window.localStorage.getItem(draftKey) ?? "null")?.data).toEqual({ name: "draft text" }))
+    await waitFor(() =>
+      expect(JSON.parse(window.localStorage.getItem(draftKey) ?? "null")?.data).toEqual({ name: "draft text" })
+    )
     first.unmount()
     renderWithProviders(<RecordEditor project={doc()} recordId={ID} />, { route: url })
     expect(await screen.findByText(/Unsaved changes from .* were found in this browser/)).toBeInTheDocument()
@@ -257,13 +369,17 @@ describe("Unsaved changes (WP-024 follow-up)", () => {
   })
 
   it("saving removes the draft", async () => {
-    window.localStorage.setItem(draftKey, JSON.stringify({ data: { name: "old draft" }, savedAt: "2026-11-10T09:00:00Z" }))
+    window.localStorage.setItem(
+      draftKey,
+      JSON.stringify({ data: { name: "old draft" }, savedAt: "2026-11-10T09:00:00Z" })
+    )
     vi.mocked(getRecord).mockResolvedValue({ data: record() } as never)
-    vi.mocked(updateRecord).mockResolvedValue({ data: record({ data: { name: "old draft" }, updated_at: "t2" }) } as never)
+    vi.mocked(updateRecord).mockResolvedValue({
+      data: record({ data: { name: "old draft" }, updated_at: "t2" }),
+    } as never)
     renderWithProviders(<RecordEditor project={doc()} recordId={ID} />, { route: url })
     fireEvent.click(await screen.findByRole("button", { name: "Restore" }))
     fireEvent.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() => expect(window.localStorage.getItem(draftKey)).toBeNull())
   })
 })
-

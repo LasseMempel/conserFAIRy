@@ -1,4 +1,5 @@
 """The user (docs/domain-model.md § Users and projects). Created through the ORCID login only (WP-005, Q22)."""
+
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
@@ -12,8 +13,10 @@ class User(AbstractUser):
 
     class Meta:
         constraints = [
-            models.CheckConstraint(condition=models.Q(orcid__regex=rf"^{ORCID_REGEX}$") | models.Q(orcid__isnull=True),
-                                   name="user_orcid_format"),
+            models.CheckConstraint(
+                condition=models.Q(orcid__regex=rf"^{ORCID_REGEX}$") | models.Q(orcid__isnull=True),
+                name="user_orcid_format",
+            ),
         ]
 
     def __str__(self) -> str:

@@ -1,4 +1,5 @@
 """Hierarchy cycles within one import batch (split from `ResourceService`, WP-150)."""
+
 from collections.abc import Callable
 
 from core.schemas.registry import registry
@@ -31,8 +32,13 @@ class HierarchyCycles:
                     state[node] = 2
                     stack.pop()
                 elif state.get(parent) == 1:
-                    errors.append(ErrorItem(f"{start}: hierarchy cycle via {parent!r}", "resource.cycle",
-                                            {"label": self.label(data_of[start], start)}))
+                    errors.append(
+                        ErrorItem(
+                            f"{start}: hierarchy cycle via {parent!r}",
+                            "resource.cycle",
+                            {"label": self.label(data_of[start], start)},
+                        )
+                    )
                 elif parent not in state and parent in parents:
                     state[parent] = 1
                     stack.append((parent, iter(parents[parent])))

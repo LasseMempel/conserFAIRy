@@ -1,5 +1,6 @@
 """WP-072: the same URIs in several projects — overlap warnings (readable projects only), link resolution order, seeds, deletes
 that detach links from other projects, explicit binding sources."""
+
 import pytest
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -47,8 +48,9 @@ class TestOverlaps:
     def test_each_kind_for_a_readable_project(self, world):
         users, _ = world
         first = vocabulary(users["owner"], "first")
-        mine = ProjectService(users["owner"]).create({"slug": "own-ns", "kind": "vocabulary", "title": {"en": "n"},
-                                                      "namespace": "https://example.org/ns/"})
+        mine = ProjectService(users["owner"]).create(
+            {"slug": "own-ns", "kind": "vocabulary", "title": {"en": "n"}, "namespace": "https://example.org/ns/"}
+        )
         service = UriOverlapService(users["owner"])
         by_uri = service.overlaps(uri=first.uri, element_uris=[CONCEPT, VOC + "b", "AAAAAA"])
         assert by_uri == [{"project": "first", "title": first.title, "uri": True, "namespace": False, "elements": 2}]
@@ -75,25 +77,37 @@ class TestImportWarnings:
     def test_thesaurus_imported_twice_reports_the_first(self, world):
         users, _ = world
         call_command("seed_vocabulary", SEED, slug="conservationthesaurus")
-        project, report = VocabularyImportService(users["owner"]).run(open(SEED, "rb").read(), "t.ttl", "copy", "frozen")
+        project, report = VocabularyImportService(users["owner"]).run(
+            open(SEED, "rb").read(), "t.ttl", "copy", "frozen"
+        )
         warning = report["warnings"][0]
-        assert (warning["code"], warning["project"], warning["uri"], warning["elements"]) == ("uri_overlap", "conservationthesaurus",
-                                                                                               True, 1024)
-        assert project is not None and "warnings" not in project.import_report  # never stored: other readers see the report
+        assert (warning["code"], warning["project"], warning["uri"], warning["elements"]) == (
+            "uri_overlap",
+            "conservationthesaurus",
+            True,
+            1024,
+        )
+        assert (
+            project is not None and "warnings" not in project.import_report
+        )  # never stored: other readers see the report
 
     def test_reused_ontology_warns_only_for_its_namespace(self, world):
         users, _ = world
         OntologyImportService(users["owner"]).run(REUSED.encode(), "o.ttl", "orig", "frozen", visibility="public")
-        ProjectService(users["owner"]).create({"slug": "own-ns", "kind": "ontology", "title": {"en": "n"},
-                                               "namespace": "https://example.org/own/"})
+        ProjectService(users["owner"]).create(
+            {"slug": "own-ns", "kind": "ontology", "title": {"en": "n"}, "namespace": "https://example.org/own/"}
+        )
         _, report = OntologyImportService(users["owner"]).run(REUSED.encode(), "o.ttl", "re", "reused", dry_run=True)
         assert report["warnings"] == []  # same elements as `orig`: expected when reusing
-        _, report = OntologyImportService(users["owner"]).run(REUSED.encode(), "o.ttl", "re", "reused", dry_run=True,
-                                                              namespace="https://example.org/own/")
+        _, report = OntologyImportService(users["owner"]).run(
+            REUSED.encode(), "o.ttl", "re", "reused", dry_run=True, namespace="https://example.org/own/"
+        )
         assert [(w["project"], w["namespace"], w["elements"]) for w in report["warnings"]] == [("own-ns", True, 0)]
 
-    @pytest.mark.parametrize("actor,visibility,reported", [("owner", "private", True), ("other", "private", False),
-                                                           ("other", "public", True)])
+    @pytest.mark.parametrize(
+        "actor,visibility,reported",
+        [("owner", "private", True), ("other", "private", False), ("other", "public", True)],
+    )
     def test_api_dry_run(self, world, actor, visibility, reported):
         users, _ = world
         vocabulary(users["owner"], "first", visibility=visibility)
@@ -106,12 +120,21 @@ class TestImportWarnings:
 class TestProjectWarnings:
     NS = "https://example.org/shared/"
 
-    @pytest.mark.parametrize("visibility,actor,reported", [("public", "other", True), ("private", "other", False),
-                                                           ("private", "owner", True)])
+    @pytest.mark.parametrize(
+        "visibility,actor,reported",
+        [("public", "other", True), ("private", "other", False), ("private", "owner", True)],
+    )
     def test_create_with_an_own_namespace(self, world, visibility, actor, reported):
         users, _ = world
-        ProjectService(users["owner"]).create({"slug": "taken", "kind": "vocabulary", "title": {"en": "t"},
-                                               "namespace": self.NS, "visibility": visibility})
+        ProjectService(users["owner"]).create(
+            {
+                "slug": "taken",
+                "kind": "vocabulary",
+                "title": {"en": "t"},
+                "namespace": self.NS,
+                "visibility": visibility,
+            }
+        )
         body = {"slug": "mine", "kind": "vocabulary", "title": {"en": "m"}, "namespace": self.NS}
         response = call(client_for(actor, users), "post", "/api/projects", body)
         assert response.status_code == 201
@@ -119,12 +142,19 @@ class TestProjectWarnings:
 
     def test_update_warns_only_when_the_namespace_changes(self, world):
         users, _ = world
-        ProjectService(users["owner"]).create({"slug": "taken", "kind": "vocabulary", "title": {"en": "t"}, "namespace": self.NS})
+        ProjectService(users["owner"]).create(
+            {"slug": "taken", "kind": "vocabulary", "title": {"en": "t"}, "namespace": self.NS}
+        )
         client = client_for("owner", users)
         response = call(client, "patch", "/api/projects/private-vocab", {"namespace": self.NS})
         assert response.status_code == 200 and response.json()["warnings"][0]["namespace"]
         assert call(client, "patch", "/api/projects/private-vocab", {"title": {"en": "x"}}).json()["warnings"] == []
-        assert call(client_for("viewer", users), "patch", "/api/projects/private-vocab", {"namespace": self.NS}).status_code == 403
+        assert (
+            call(
+                client_for("viewer", users), "patch", "/api/projects/private-vocab", {"namespace": self.NS}
+            ).status_code
+            == 403
+        )
 
 
 # --- link resolution (D5) ---------------------------------------------------------------------------------------------
@@ -148,34 +178,47 @@ class TestResolution:
         doc = documentation(users, ontology, [field([step(EX + "name")], "text", "text", "Name")], slug="free")
         assert resolve(doc, users["owner"], CONCEPT) is None
         source = VocabularySource.objects.get(project=second).pk
-        bound = documentation(users, ontology, [field([step(EX + "type")], "concept", "picker", "Type",
-                                                      bindings=[{"source": source, "scheme": SCHEME}])], slug="bound")
+        bound = documentation(
+            users,
+            ontology,
+            [field([step(EX + "type")], "concept", "picker", "Type", bindings=[{"source": source, "scheme": SCHEME}])],
+            slug="bound",
+        )
         assert resolve(bound, users["owner"], CONCEPT).project == second
 
     def test_many_public_copies_do_not_hide_the_connected_one(self, world, ontology):
         """Review 2026-11-12: public copies created first must not crowd the connected match out of a capped query."""
         users, _ = world
         for n in range(25):
-            copy = Project.objects.create(slug=f"squat-{n}", kind=Project.Kind.VOCABULARY, title={"en": "s"},
-                                          visibility=Project.Visibility.PUBLIC)
+            copy = Project.objects.create(
+                slug=f"squat-{n}", kind=Project.Kind.VOCABULARY, title={"en": "s"}, visibility=Project.Visibility.PUBLIC
+            )
             copy.resources.create(type="skos:Concept", local_id=CONCEPT, data={})
         bound_copy = vocabulary(users["owner"], "bound-copy")
         source = VocabularySource.objects.get(project=bound_copy).pk
-        doc = documentation(users, ontology, [field([step(EX + "type")], "concept", "picker", "Type",
-                                                    bindings=[{"source": source, "scheme": SCHEME}])])
+        doc = documentation(
+            users,
+            ontology,
+            [field([step(EX + "type")], "concept", "picker", "Type", bindings=[{"source": source, "scheme": SCHEME}])],
+        )
         assert resolve(doc, users["owner"], CONCEPT).project == bound_copy
 
     def test_binding_to_an_unreadable_source_does_not_connect(self, world, ontology):
         users, _ = world
         public = vocabulary(users["owner"], "public-copy")
         hidden = VocabularySource.objects.get(project=vocabulary(users["other"], "hidden", visibility="private")).pk
-        doc = documentation(users, ontology, [field([step(EX + "type")], "concept", "picker", "Type",
-                                                    bindings=[{"source": hidden, "scheme": SCHEME}])])
+        doc = documentation(
+            users,
+            ontology,
+            [field([step(EX + "type")], "concept", "picker", "Type", bindings=[{"source": hidden, "scheme": SCHEME}])],
+        )
         assert resolve(doc, users["owner"], CONCEPT).project == public
 
     def test_ontology_imports_choose_among_public_copies(self, world):
         users, _ = world
-        first, _ = OntologyImportService(users["owner"]).run(REUSED.encode(), "o.ttl", "o1", "frozen", visibility="public")
+        first, _ = OntologyImportService(users["owner"]).run(
+            REUSED.encode(), "o.ttl", "o1", "frozen", visibility="public"
+        )
         OntologyImportService(users["owner"]).run(REUSED.encode(), "o.ttl", "o2", "frozen", visibility="public")
         mine = ProjectService(users["owner"]).create({"slug": "mine", "kind": "ontology", "title": {"en": "m"}})
         child = {"label": {"en": "C"}, "subClassOf": [{"uri": CLASS_A}]}
@@ -190,7 +233,10 @@ class TestResolution:
         vocabulary(users["owner"], "public-copy")
         own = vocabulary(users["owner"], "own", mode="continued")
         local = own.resources.get(local_id=CONCEPT)
-        assert LinkBuilder(own, lambda lid: local if lid == CONCEPT else None, users["owner"]).resolve_uri(CONCEPT) == local
+        assert (
+            LinkBuilder(own, lambda lid: local if lid == CONCEPT else None, users["owner"]).resolve_uri(CONCEPT)
+            == local
+        )
 
 
 # --- seeds (D7) -------------------------------------------------------------------------------------------------------
@@ -211,8 +257,11 @@ class TestSeeds:
         assert Project.objects.filter(slug="seed-1").exists()
 
     def test_demo_on_seeds_under_other_slugs(self, db):
-        for command, file, slug in (("seed_vocabulary", "conservationthesaurus.ttl", "conservationthesaurus"),
-                                    ("seed_ontology", "kur-ontologie.ttl", "kur"), ("seed_profile", "kur-shapes.ttl", "kur-standard")):
+        for command, file, slug in (
+            ("seed_vocabulary", "conservationthesaurus.ttl", "conservationthesaurus"),
+            ("seed_ontology", "kur-ontologie.ttl", "kur"),
+            ("seed_profile", "kur-shapes.ttl", "kur-standard"),
+        ):
             call_command(command, f"../fixtures/seeds/{file}", slug=slug)
         before = Project.objects.count()
         call_command("seed_demo")
@@ -224,11 +273,14 @@ class TestSeeds:
 def linked(world):
     """`owner`'s unreleased reused ontology; `other` links to class A from a public and from a private project of their own."""
     users, _ = world
-    project, _ = OntologyImportService(users["owner"]).run(REUSED.encode(), "o.ttl", "reused-onto", "reused", visibility="public")
+    project, _ = OntologyImportService(users["owner"]).run(
+        REUSED.encode(), "o.ttl", "reused-onto", "reused", visibility="public"
+    )
     sources = []
     for visibility in ("public", "private"):
-        foreign = ProjectService(users["other"]).create({"slug": f"from-{visibility}", "kind": "ontology", "title": {"en": "f"},
-                                                         "visibility": visibility})
+        foreign = ProjectService(users["other"]).create(
+            {"slug": f"from-{visibility}", "kind": "ontology", "title": {"en": "f"}, "visibility": visibility}
+        )
         data = {"label": {"en": "B"}, "subClassOf": [{"uri": CLASS_A}]}
         sources.append(ResourceService(foreign, users["other"]).create("owl:Class", None, data))
     assert all(ResourceLink.objects.get(source=s).target is not None for s in sources)
@@ -260,7 +312,9 @@ class TestDeletes:
 
     def test_same_project_referrers_still_block_and_are_the_only_ones_named(self, linked):
         users, project, _ = linked
-        own = ResourceService(project, users["owner"]).create("owl:Class", None, {"label": {"en": "C"}, "subClassOf": [{"ref": CLASS_A}]})
+        own = ResourceService(project, users["owner"]).create(
+            "owl:Class", None, {"label": {"en": "C"}, "subClassOf": [{"ref": CLASS_A}]}
+        )
         with pytest.raises(Conflict) as exc:
             ResourceService(project, users["owner"]).delete(CLASS_A)
         assert exc.value.errors == [own.local_id]
@@ -270,7 +324,9 @@ class TestDeletes:
 class TestBindingSource:
     def _profile(self, users, ontology_project):
         profile = ProjectService(users["owner"]).create({"slug": "pp", "kind": "profile", "title": {"en": "p"}})
-        ProfileService(users["owner"]).create(profile, Release.objects.filter(project=ontology_project).last(), EX + "Doc", [], [])
+        ProfileService(users["owner"]).create(
+            profile, Release.objects.filter(project=ontology_project).last(), EX + "Doc", [], []
+        )
         return profile
 
     def _save(self, users, profile) -> dict:
@@ -281,7 +337,10 @@ class TestBindingSource:
         users, _ = world
         first = vocabulary(users["owner"], "copy-1")
         vocabulary(users["owner"], "copy-2")
-        assert self._save(users, self._profile(users, ontology))["source"] == VocabularySource.objects.get(project=first).pk
+        assert (
+            self._save(users, self._profile(users, ontology))["source"]
+            == VocabularySource.objects.get(project=first).pk
+        )
 
     def test_unique_scheme_stays_without_source(self, world, ontology):
         users, _ = world

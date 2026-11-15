@@ -6,7 +6,13 @@ import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { RegistryForm, type FormTexts } from "@/components/resources/edit/registry-form"
 import { ResourceFields } from "@/components/resources/resource-fields"
-import { headerType, staleHeader, useProjectHeader, useUpdateProjectHeader, type HeaderOut } from "@/hooks/use-project-header"
+import {
+  headerType,
+  staleHeader,
+  useProjectHeader,
+  useUpdateProjectHeader,
+  type HeaderOut,
+} from "@/hooks/use-project-header"
 import { CONCEPT, useRegistry, useResourceTree } from "@/hooks/use-resources"
 import { toProblem } from "@/lib/api-errors"
 import { mayEditHeader } from "@/lib/resources"
@@ -42,26 +48,48 @@ export function HeaderPanel({ project }: { project: ProjectOut }) {
   if (!header.data || !registry.data) return <ProblemAlert problem={toProblem(registry.error)} />
   const kind = project.kind === "ontology" ? "ontology" : "vocabulary"
   const texts: FormTexts = {
-    title: t(`header.${kind}.edit`), refreshed: t("header.refreshed"), unsavedDescription: t("header.unsavedDescription"),
-    conflictTitle: t("header.conflictTitle"), conflictDescription: t("resources.form.conflictDescription"),
+    title: t(`header.${kind}.edit`),
+    refreshed: t("header.refreshed"),
+    unsavedDescription: t("header.unsavedDescription"),
+    conflictTitle: t("header.conflictTitle"),
+    conflictDescription: t("resources.form.conflictDescription"),
   }
   const stale = staleHeader(save.error)
   if (editing) {
     return (
-      <RegistryForm properties={registry.data} stored={stored(header.data)} texts={texts}
+      <RegistryForm
+        properties={registry.data}
+        stored={stored(header.data)}
+        texts={texts}
         context={{ languages: project.languages, refs: NO_REFS, self: null }}
-        saving={save.isPending} error={save.error} conflict={stale && stored(stale)} onReset={() => save.reset()}
-        onSave={(data, base) => save.mutateAsync({ data, revision: Number(base) })} onDone={() => { save.reset(); setEditing(false) }} />
+        saving={save.isPending}
+        error={save.error}
+        conflict={stale && stored(stale)}
+        onReset={() => save.reset()}
+        onSave={(data, base) => save.mutateAsync({ data, revision: Number(base) })}
+        onDone={() => {
+          save.reset()
+          setEditing(false)
+        }}
+      />
     )
   }
   return (
     <div className="grid gap-4">
       {mayEditHeader(project) && (
-        <div><Button size="sm" variant="outline" onClick={() => setEditing(true)}>{t(`header.${kind}.edit`)}</Button></div>
+        <div>
+          <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
+            {t(`header.${kind}.edit`)}
+          </Button>
+        </div>
       )}
       {project.kind === "vocabulary" && <TopConcepts slug={project.slug} />}
-      <ResourceFields data={header.data.data as Record<string, unknown>} properties={registry.data} refs={NO_REFS}
-        technicalOnly={TECHNICAL_ONLY} />
+      <ResourceFields
+        data={header.data.data as Record<string, unknown>}
+        properties={registry.data}
+        refs={NO_REFS}
+        technicalOnly={TECHNICAL_ONLY}
+      />
     </div>
   )
 }

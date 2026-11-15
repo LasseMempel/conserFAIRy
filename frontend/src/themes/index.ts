@@ -86,7 +86,11 @@ const THEMES: Record<string, Theme> = {
       privacy: "https://www.leiza.de/datenschutz",
     },
     publishers: [
-      ...publisher("nfdi4objects", "nfdi4objects", { name: "NFDI4Objects", url: "https://www.nfdi4objects.net/", height: "h-10" }),
+      ...publisher("nfdi4objects", "nfdi4objects", {
+        name: "NFDI4Objects",
+        url: "https://www.nfdi4objects.net/",
+        height: "h-10",
+      }),
       ...publisher("nfdi4objects", "leiza", { name: "LEIZA", url: "https://www.leiza.de/", height: "h-10" }),
     ],
     privacy: privacyTexts("nfdi4objects"),

@@ -1,4 +1,5 @@
 """Shared helpers of the e2e management commands (WP-020, WP-057): guard and the throw-away e2e database."""
+
 import os
 from urllib.parse import quote
 
@@ -38,8 +39,13 @@ class E2eDatabase:
         if not self.name.endswith(SUFFIX):
             raise CommandError(f"Refusing to drop {self.name!r}: the e2e database name must end in {SUFFIX!r}.")
         c = self.config
-        params = {"dbname": "postgres", "user": c.get("USER"), "password": c.get("PASSWORD"),
-                  "host": c.get("HOST") or "127.0.0.1", "port": c.get("PORT") or None}
+        params = {
+            "dbname": "postgres",
+            "user": c.get("USER"),
+            "password": c.get("PASSWORD"),
+            "host": c.get("HOST") or "127.0.0.1",
+            "port": c.get("PORT") or None,
+        }
         with psycopg.connect(**{k: v for k, v in params.items() if v}, autocommit=True) as conn:
             name = sql.Identifier(self.name)
             conn.execute(sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(name))

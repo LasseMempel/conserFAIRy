@@ -46,8 +46,13 @@ export function useEdition(slug: string) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (request: { file: File; version?: string; dryRun: boolean }) =>
-      (await importEdition({ path: { slug }, body: { file: request.file, version: request.version?.trim() || undefined,
-        dry_run: request.dryRun }, throwOnError: true })).data,
+      (
+        await importEdition({
+          path: { slug },
+          body: { file: request.file, version: request.version?.trim() || undefined, dry_run: request.dryRun },
+          throwOnError: true,
+        })
+      ).data,
     onSuccess: (_, request) => {
       if (request.dryRun) return
       return Promise.all([

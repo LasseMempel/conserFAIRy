@@ -24,11 +24,26 @@ type Hinted = (typeof HINTED)[number]
 
 /** `reverse`: the property's reverse name, which a plain value ends (WP-150). */
 type Props = {
-  slug: string; value: ValueChoice; onChange: (next: ValueChoice) => void; terms: TermClasses; context: FieldContext; reverse?: Ref | null
+  slug: string
+  value: ValueChoice
+  onChange: (next: ValueChoice) => void
+  terms: TermClasses
+  context: FieldContext
+  reverse?: Ref | null
 }
 
 /** "New kind of term": a class marked as term class (ADR-0029 § 4), created on the spot and picked (D2). No nested form element. */
-function NewTermClass({ slug, root, language, onCreated }: { slug: string; root: string; language: string; onCreated: (ref: Ref) => void }) {
+function NewTermClass({
+  slug,
+  root,
+  language,
+  onCreated,
+}: {
+  slug: string
+  root: string
+  language: string
+  onCreated: (ref: Ref) => void
+}) {
   const { t } = useTranslation()
   const id = useId()
   const [name, setName] = useState("")
@@ -36,15 +51,31 @@ function NewTermClass({ slug, root, language, onCreated }: { slug: string; root:
   const submit = () => {
     const label = name.trim()
     if (!label) return
-    create.mutateAsync({ type: CLASS, data: { label: { [language]: label }, subClassOf: [{ uri: root }] } })
-      .then((created) => { if (created.local_id) onCreated({ ref: created.local_id }); setName("") }, () => {})
+    create.mutateAsync({ type: CLASS, data: { label: { [language]: label }, subClassOf: [{ uri: root }] } }).then(
+      (created) => {
+        if (created.local_id) onCreated({ ref: created.local_id })
+        setName("")
+      },
+      () => {}
+    )
   }
   return (
     <div className="grid gap-1">
-      <Label htmlFor={id} className="text-xs text-muted-foreground">{t("valueTypes.newTermClassName")}</Label>
+      <Label htmlFor={id} className="text-xs text-muted-foreground">
+        {t("valueTypes.newTermClassName")}
+      </Label>
       <div className="flex gap-1">
-        <Input id={id} value={name} onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); submit() } }} />
+        <Input
+          id={id}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault()
+              submit()
+            }
+          }}
+        />
         <Button type="button" size="sm" variant="outline" disabled={!name.trim() || create.isPending} onClick={submit}>
           {t("valueTypes.createTermClass")}
         </Button>
@@ -63,7 +94,9 @@ export function ValueTypeChoice({ slug, value, onChange, terms, context, reverse
   const classes = useResourceTree(slug, CLASS, i18n.language.split("-")[0])
   const ids = VALUE_TYPES.map((v) => v.id).concat(value.id === "other" ? ["other"] : [])
   const choices: Choice<ValueTypeId>[] = ids.map((id) => ({
-    value: id, label: t(`valueTypes.choices.${id}`), description: HINTED.includes(id as Hinted) ? t(`valueTypes.hints.${id as Hinted}`) : undefined,
+    value: id,
+    label: t(`valueTypes.choices.${id}`),
+    description: HINTED.includes(id as Hinted) ? t(`valueTypes.hints.${id as Hinted}`) : undefined,
   }))
   const picked = value.classes.filter((ref) => !TERM_ROOTS.includes(refId(ref) ?? ""))
   const setClasses = (next: Ref[]) => onChange({ ...value, classes: next })
@@ -72,19 +105,40 @@ export function ValueTypeChoice({ slug, value, onChange, terms, context, reverse
   const label = t(term ? "valueTypes.termClass" : "valueTypes.thingClass")
   return (
     <div className="grid gap-3">
-      <ChoiceGroup legend={t("valueTypes.question")} value={value.id} choices={choices} onChange={(id) => onChange({ id, classes: [] })} />
+      <ChoiceGroup
+        legend={t("valueTypes.question")}
+        value={value.id}
+        choices={choices}
+        onChange={(id) => onChange({ id, classes: [] })}
+      />
       {reverse && isPlainValue(value.id) && (
-        <p className="text-sm">{t("valueTypes.reverseEnds")} <PropertyValue value={reverse} refs={context.refs} /></p>
+        <p className="text-sm">
+          {t("valueTypes.reverseEnds")} <PropertyValue value={reverse} refs={context.refs} />
+        </p>
       )}
       {(term || value.id === "thing") && (
         <fieldset className="grid gap-2 rounded-md border p-2">
           <legend className="px-1 text-sm font-medium">{label}</legend>
-          <RefInput label={label} value={picked} multi onChange={(next) => setClasses(next as Ref[])} tree={tree} refs={context.refs}
-            self={null} reuse={!term && context.reuse ? { field: "range", search: context.reuse } : undefined} />
-          {picked.length === 0 && <p className="text-xs text-muted-foreground">{t(term ? "valueTypes.anyTerm" : "valueTypes.everyThing")}</p>}
+          <RefInput
+            label={label}
+            value={picked}
+            multi
+            onChange={(next) => setClasses(next as Ref[])}
+            tree={tree}
+            refs={context.refs}
+            self={null}
+            reuse={!term && context.reuse ? { field: "range", search: context.reuse } : undefined}
+          />
+          {picked.length === 0 && (
+            <p className="text-xs text-muted-foreground">{t(term ? "valueTypes.anyTerm" : "valueTypes.everyThing")}</p>
+          )}
           {term && (
-            <NewTermClass slug={slug} root={terms.root} language={context.languages[0] ?? i18n.language.split("-")[0]}
-              onCreated={(ref) => setClasses([...picked, ref])} />
+            <NewTermClass
+              slug={slug}
+              root={terms.root}
+              language={context.languages[0] ?? i18n.language.split("-")[0]}
+              onCreated={(ref) => setClasses([...picked, ref])}
+            />
           )}
         </fieldset>
       )}

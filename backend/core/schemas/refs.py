@@ -1,4 +1,5 @@
 """References between resources (docs/domain-model.md § Resource data format)."""
+
 from pydantic import BaseModel, ConfigDict, model_serializer, model_validator
 
 from core.schemas.errors import CodedValueError

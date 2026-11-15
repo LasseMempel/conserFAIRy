@@ -18,7 +18,11 @@ export function ProjectMembers({ project }: { project: ProjectOut }) {
   if (members.error) return <ProblemAlert problem={toProblem(members.error)} />
   return (
     <section className="grid gap-4">
-      {canManage(project) && <div className="flex justify-end"><AddMemberDialog slug={project.slug} /></div>}
+      {canManage(project) && (
+        <div className="flex justify-end">
+          <AddMemberDialog slug={project.slug} />
+        </div>
+      )}
       <MemberTable project={project} members={members.data ?? []} ownOrcid={user?.orcid ?? null} />
     </section>
   )

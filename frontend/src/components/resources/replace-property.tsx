@@ -10,7 +10,11 @@ import type { TermClasses } from "@/hooks/use-term-classes"
 import { toProblem } from "@/lib/api-errors"
 
 type Props = {
-  slug: string; old: ResourceOut; attempt: Attempt; context: FieldContext; terms?: TermClasses
+  slug: string
+  old: ResourceOut
+  attempt: Attempt
+  context: FieldContext
+  terms?: TermClasses
   /** The new property once the old one points to it, or null on cancel. */
   onDone: (localId: string | null) => void
 }
@@ -28,15 +32,25 @@ export function ReplaceProperty({ slug, old, attempt, context, terms, onDone }: 
   const finish = (localId: string | null) => {
     if (!localId) return onDone(null)
     setCreated(localId)
-    deprecate.mutateAsync({ localId: old.local_id ?? "", replacedBy: { ref: localId }, updatedAt: old.updated_at }).then(() => onDone(localId), () => {})
+    deprecate
+      .mutateAsync({ localId: old.local_id ?? "", replacedBy: { ref: localId }, updatedAt: old.updated_at })
+      .then(
+        () => onDone(localId),
+        () => {}
+      )
   }
   return (
     <section className="grid gap-3" aria-label={t("valueTypes.replace")}>
       <h3 className="text-sm font-medium">{t("valueTypes.replace")}</h3>
       {deprecate.error ? <ProblemAlert problem={toProblem(deprecate.error)} /> : null}
       {!created && (
-        <ResourceForm slug={slug} target={{ type: attempt.type, parent: null, values }} context={{ ...context, self: null, reverse: undefined }}
-          terms={terms} onDone={finish} />
+        <ResourceForm
+          slug={slug}
+          target={{ type: attempt.type, parent: null, values }}
+          context={{ ...context, self: null, reverse: undefined }}
+          terms={terms}
+          onDone={finish}
+        />
       )}
     </section>
   )

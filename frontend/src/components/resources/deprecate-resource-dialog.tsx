@@ -4,7 +4,14 @@ import type { ResourceOut } from "@/api/app/types.gen"
 import { ConflictDialog } from "@/components/conflict-dialog"
 import { ProblemAlert } from "@/components/problem-alert"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { RefInput } from "@/components/resources/edit/ref-input"
 import type { RefHandler } from "@/components/resources/property-value"
 import { staleResource, useDeprecateResource } from "@/hooks/use-resources"
@@ -27,7 +34,12 @@ export function DeprecateResourceDialog({ slug, resource, tree, refs, onClose }:
   const conflict = staleResource(mutation.error)
   const submit = () => mutation.mutate({ localId, replacedBy: replacement, updatedAt: base }, { onSuccess: onClose })
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose() }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose()
+      }}
+    >
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("resources.deprecate.title")}</DialogTitle>
@@ -35,18 +47,35 @@ export function DeprecateResourceDialog({ slug, resource, tree, refs, onClose }:
         </DialogHeader>
         <fieldset className="grid gap-2">
           <legend className="mb-2 text-sm font-medium">{t("resources.deprecate.replacement")}</legend>
-          <RefInput label={t("resources.deprecate.replacement")} value={replacement} multi={false}
-            onChange={(next) => setReplacement(next as Ref | null)} tree={tree} refs={refs} self={localId} />
+          <RefInput
+            label={t("resources.deprecate.replacement")}
+            value={replacement}
+            multi={false}
+            onChange={(next) => setReplacement(next as Ref | null)}
+            tree={tree}
+            refs={refs}
+            self={localId}
+          />
         </fieldset>
         {mutation.error && !conflict && <ProblemAlert problem={toProblem(mutation.error)} />}
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>{t("common.cancel")}</Button>
-          <Button variant="destructive" disabled={mutation.isPending} onClick={submit}>{t("resources.deprecate.confirm")}</Button>
+          <Button variant="ghost" onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+          <Button variant="destructive" disabled={mutation.isPending} onClick={submit}>
+            {t("resources.deprecate.confirm")}
+          </Button>
         </DialogFooter>
         {conflict && (
-          <ConflictDialog title={t("resources.form.conflictTitle")} description={t("resources.deprecate.conflictDescription")}
+          <ConflictDialog
+            title={t("resources.form.conflictTitle")}
+            description={t("resources.deprecate.conflictDescription")}
             onKeepEditing={() => mutation.reset()}
-            onReload={() => { setBase(conflict.updated_at); mutation.reset() }} />
+            onReload={() => {
+              setBase(conflict.updated_at)
+              mutation.reset()
+            }}
+          />
         )}
       </DialogContent>
     </Dialog>

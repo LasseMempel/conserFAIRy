@@ -1,4 +1,5 @@
 """WP-053 (ADR-0020, ADR-0025 B3): an ontology built in the app on releases of other ontologies, with read-only copies."""
+
 from urllib.parse import quote
 
 import pytest
@@ -28,17 +29,24 @@ def cls(uri: str, *parents: str) -> tuple[str, str, dict]:
 
 def ontology_release(user, slug: str, items: list, visibility: str = "public", version: str = "1") -> Project:
     """A frozen ontology with kept URIs and its base release."""
-    project = ProjectService(user).create({"slug": slug, "kind": "ontology", "title": {"en": slug}, "visibility": visibility,
-                                           "origin": "frozen"})
+    project = ProjectService(user).create(
+        {"slug": slug, "kind": "ontology", "title": {"en": slug}, "visibility": visibility, "origin": "frozen"}
+    )
     ResourceService(project, user).bulk_create(items)
     ReleaseService(user).create_base(project, version)
     return project
 
 
 def reusing(users, slug: str, visibility: str = "private", builds_on=(("crm", "1"),)) -> Project:
-    project = ProjectService(users["owner"]).create({"slug": slug, "kind": "ontology", "title": {"en": slug},
-                                                     "visibility": visibility,
-                                                     "builds_on": [{"project": p, "version": v} for p, v in builds_on]})
+    project = ProjectService(users["owner"]).create(
+        {
+            "slug": slug,
+            "kind": "ontology",
+            "title": {"en": slug},
+            "visibility": visibility,
+            "builds_on": [{"project": p, "version": v} for p, v in builds_on],
+        }
+    )
     for role in ("viewer", "contributor", "editor"):
         project.memberships.create(user=users[role], role=role)
     return project
@@ -47,8 +55,15 @@ def reusing(users, slug: str, visibility: str = "private", builds_on=(("crm", "1
 @pytest.fixture
 def crm(world):
     users, _ = world
-    items = [cls(E1), cls(E18, E1), cls(E19, E18), cls(E24, E18), cls(E22, E19, E24), cls(E55, E1),
-             ("owl:ObjectProperty", P2, {"label": {"en": "has type"}, "domain": [{"ref": E1}], "range": [{"ref": E55}]})]
+    items = [
+        cls(E1),
+        cls(E18, E1),
+        cls(E19, E18),
+        cls(E24, E18),
+        cls(E22, E19, E24),
+        cls(E55, E1),
+        ("owl:ObjectProperty", P2, {"label": {"en": "has type"}, "domain": [{"ref": E1}], "range": [{"ref": E55}]}),
+    ]
     ontology_release(users["target"], "crm", items)
     return users
 
@@ -124,7 +139,9 @@ class TestService:
 
     def test_minted_platform_elements_are_copied_by_full_uri(self, world):
         users, _ = world
-        kur = ProjectService(users["owner"]).create({"slug": "kur", "kind": "ontology", "title": {"en": "k"}, "visibility": "public"})
+        kur = ProjectService(users["owner"]).create(
+            {"slug": "kur", "kind": "ontology", "title": {"en": "k"}, "visibility": "public"}
+        )
         writer = ResourceService(kur, users["owner"])
         parent = writer.create("owl:Class", None, {"label": {"en": "A"}})
         child = writer.create("owl:Class", None, {"label": {"en": "B"}, "subClassOf": [{"ref": parent.local_id}]})
@@ -141,7 +158,9 @@ class TestService:
 class TestLocks:
     def test_two_adds_of_the_same_element_run_one_after_another(self, app):
         users, project, release = app
-        add = lambda: OntologyReuseService(Project.objects.get(pk=project.pk), users["editor"]).add_elements(release, [E22])  # noqa: E731
+        add = lambda: OntologyReuseService(Project.objects.get(pk=project.pk), users["editor"]).add_elements(
+            release, [E22]
+        )  # noqa: E731
         blocked, result = second_waits(add, add)
         assert blocked and result == []
         assert Resource.objects.filter(project=project, local_id=E22).count() == 1
@@ -156,10 +175,17 @@ class TestApi:
         read = call(client, "get", item).json()
         put = call(client, "put", item, {"data": {"label": {"en": "mine"}}, "updated_at": read["updated_at"]})
         assert put.status_code == 409 and put.json()["code"] == "resource.reused_read_only"
-        own = call(client, "post", "/api/projects/app/resources",
-                   {"type": "owl:Class", "data": {"label": {"en": "Painting"}, "subClassOf": [{"ref": E22}]}})
+        own = call(
+            client,
+            "post",
+            "/api/projects/app/resources",
+            {"type": "owl:Class", "data": {"label": {"en": "Painting"}, "subClassOf": [{"ref": E22}]}},
+        )
         assert own.status_code == 201, own.content
-        tree = {n["local_id"]: n["parent"] for n in call(client, "get", "/api/projects/app/resources/tree?type=owl:Class").json()}
+        tree = {
+            n["local_id"]: n["parent"]
+            for n in call(client, "get", "/api/projects/app/resources/tree?type=owl:Class").json()
+        }
         assert tree[own.json()["local_id"]] == E22 and tree[E1] is None
         remove = elements_url("app") + f"?uri={quote(E22, safe='')}"
         refused = call(client, "delete", remove)
@@ -171,14 +197,24 @@ class TestApi:
 
     def test_create_with_builds_on(self, crm):
         client = client_for("editor", crm)
-        body = {"slug": "mine", "kind": "ontology", "title": {"en": "m"}, "builds_on": [{"project": "crm", "version": "1"}]}
+        body = {
+            "slug": "mine",
+            "kind": "ontology",
+            "title": {"en": "m"},
+            "builds_on": [{"project": "crm", "version": "1"}],
+        }
         response = call(client, "post", "/api/projects", body)
         assert response.status_code == 201 and response.json()["origin"] == "reused"
         detail = call(client, "get", "/api/projects/mine").json()
         assert [(i["project"], i["version"]) for i in detail["imports"]] == [("crm", "1")]
 
     def test_builds_on_other_kinds_is_refused(self, crm):
-        body = {"slug": "voc", "kind": "vocabulary", "title": {"en": "v"}, "builds_on": [{"project": "crm", "version": "1"}]}
+        body = {
+            "slug": "voc",
+            "kind": "vocabulary",
+            "title": {"en": "v"},
+            "builds_on": [{"project": "crm", "version": "1"}],
+        }
         response = call(client_for("editor", crm), "post", "/api/projects", body)
         assert response.status_code == 422 and response.json()["code"] == "project.builds_on_kind"
         assert not Project.objects.filter(slug="voc").exists()
@@ -191,24 +227,36 @@ class TestApi:
         missing = call(client, "post", "/api/projects/app/imports", {"project": "nothere", "version": "1"})
         assert hidden.status_code == missing.status_code == 404
         assert hidden.json() == missing.json()
-        body = {"slug": "mine", "kind": "ontology", "title": {"en": "m"}, "builds_on": [{"project": "secret", "version": "1"}]}
+        body = {
+            "slug": "mine",
+            "kind": "ontology",
+            "title": {"en": "m"},
+            "builds_on": [{"project": "secret", "version": "1"}],
+        }
         created = call(client, "post", "/api/projects", body)
         assert created.status_code == 404 and created.json() == missing.json()
         assert not Project.objects.filter(slug="mine").exists()
-        assert call(client, "post", elements_url("app", "secret"), {"uris": [CRM + "X1"]}).json()["code"] == "reuse.import_not_found"
+        assert (
+            call(client, "post", elements_url("app", "secret"), {"uris": [CRM + "X1"]}).json()["code"]
+            == "reuse.import_not_found"
+        )
 
     def test_only_releases_and_one_release_per_project(self, app):
         users, _, _ = app
         crm = Project.objects.get(slug="crm")
         ReleaseService(users["target"]).create_base(crm, "2")
-        ProjectService(users["target"]).create({"slug": "draft-onto", "kind": "ontology", "title": {"en": "d"}, "visibility": "public"})
+        ProjectService(users["target"]).create(
+            {"slug": "draft-onto", "kind": "ontology", "title": {"en": "d"}, "visibility": "public"}
+        )
         client = client_for("editor", users)
         url = "/api/projects/app/imports"
         unreleased = call(client, "post", url, {"project": "draft-onto", "version": "1"})
         assert unreleased.status_code == 404 and unreleased.json()["code"] == "release.not_found"
         second = call(client, "post", url, {"project": "crm", "version": "2"})
         assert second.status_code == 409 and second.json()["code"] == "reuse.import_exists"
-        assert call(client, "post", url, {"project": "crm", "version": "1"}).status_code == 201  # the same release: no change
+        assert (
+            call(client, "post", url, {"project": "crm", "version": "1"}).status_code == 201
+        )  # the same release: no change
         ReleaseService(users["owner"]).create(Project.objects.get(slug="public-vocab"), "1")
         vocab = call(client, "post", url, {"project": "public-vocab", "version": "1"})
         assert vocab.status_code == 422 and vocab.json()["code"] == "reuse.not_ontology"
@@ -217,7 +265,9 @@ class TestApi:
         users, _, _ = app
         ontology_release(users["owner"], "secret", [cls(CRM + "X1")], visibility="private")
         reusing(users, "open", visibility="public", builds_on=[("crm", "1"), ("secret", "1")])
-        listed = lambda actor: [i["project"] for i in call(client_for(actor, users), "get", "/api/projects/open").json()["imports"]]  # noqa: E731
+        listed = lambda actor: [
+            i["project"] for i in call(client_for(actor, users), "get", "/api/projects/open").json()["imports"]
+        ]  # noqa: E731
         assert listed("owner") == ["crm", "secret"]
         assert listed("other") == listed("anonymous") == ["crm"]
 
@@ -235,7 +285,12 @@ def both(crm):
 class TestPermissions:
     def test_add_import(self, both, actor, visibility):
         users, _ = both
-        response = call(client_for(actor, users), "post", f"/api/projects/{visibility}-app/imports", {"project": "sci", "version": "1"})
+        response = call(
+            client_for(actor, users),
+            "post",
+            f"/api/projects/{visibility}-app/imports",
+            {"project": "sci", "version": "1"},
+        )
         assert response.status_code == expected_write(actor, visibility, 201, EDITORS), response.content
 
     def test_remove_import(self, both, actor, visibility):

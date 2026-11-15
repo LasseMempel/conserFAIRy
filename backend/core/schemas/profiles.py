@@ -1,4 +1,5 @@
 """Profile field configuration (docs/domain-model.md § Profiles and records, ADR-0010, ADR-0019, Q28, Q33)."""
+
 import json
 from typing import Literal
 
@@ -19,11 +20,25 @@ MAX_FIELDS = 2000
 MAX_STEPS = 30
 
 # Default widget per value kind; `dash:editor` is only written/read when the widget differs (lossless round trip).
-DEFAULT_WIDGET = {"text": "text", "number": "number", "date": "date", "uri": "text", "text_or_uri": "text",
-                  "concept": "picker", "entity": "details"}
+DEFAULT_WIDGET = {
+    "text": "text",
+    "number": "number",
+    "date": "date",
+    "uri": "text",
+    "text_or_uri": "text",
+    "concept": "picker",
+    "entity": "details",
+}
 # Widgets that fit a value kind (WP-022 E5; served to the profile editor). `select` needs options, `checkbox` an xsd:boolean field.
-WIDGETS_BY_KIND = {"text": ["text", "textarea", "select", "checkbox"], "number": ["number", "select"], "date": ["date", "select"],
-                   "uri": ["text", "select"], "text_or_uri": ["text"], "concept": ["picker", "select"], "entity": ["details"]}
+WIDGETS_BY_KIND = {
+    "text": ["text", "textarea", "select", "checkbox"],
+    "number": ["number", "select"],
+    "date": ["date", "select"],
+    "uri": ["text", "select"],
+    "text_or_uri": ["text"],
+    "concept": ["picker", "select"],
+    "entity": ["details"],
+}
 
 
 def widget_problem(value_kind: str, widget: str, datatype: str | None, has_options: bool) -> str | None:
@@ -209,7 +224,9 @@ class PropertyCandidateOut(Schema):
     range: str | None = Field(None, description="First class of the range (the one a new field uses for now)")
     ranges: list[str] = Field(description="All classes of the range (union)")
     range_label: LangMap = Field(description="Label of the range class inside the release (empty if unknown)")
-    value_kind: ValueKind | None = Field(None, description="Suggested value kind of a datatype property (D2); null: object property")
+    value_kind: ValueKind | None = Field(
+        None, description="Suggested value kind of a datatype property (D2); null: object property"
+    )
     datatype: str | None = None
     inherited: bool = Field(description="Fits through a more general class or has no domain")
 
@@ -223,7 +240,9 @@ class ProfileStartIn(Schema):
 
 
 class ProfileUpdate(Schema):
-    revision: int = Field(description="The revision the edit is based on; 409 with `current` when the profile changed since")
+    revision: int = Field(
+        description="The revision the edit is based on; 409 with `current` when the profile changed since"
+    )
     fields: list[dict]
     groups: list[dict] = []
 
@@ -280,7 +299,9 @@ class UsedElement(Schema):
 class UpgradeReportOut(Schema):
     missing: list[UsedElement] = Field(description="Used elements the newer release no longer has (block); at most 100")
     missing_total: int
-    deprecated: list[UsedElement] = Field(description="Used elements the newer release marks deprecated (warn); at most 100")
+    deprecated: list[UsedElement] = Field(
+        description="Used elements the newer release marks deprecated (warn); at most 100"
+    )
     deprecated_total: int
 
 

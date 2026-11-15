@@ -15,7 +15,15 @@ import { cn } from "@/lib/utils"
 export function FieldCards({ fields }: { fields: ProfileField[] }) {
   const { t } = useTranslation()
   if (!fields.length) return <p className="text-sm text-muted-foreground">{t("designer.emptySection")}</p>
-  return <ul className="grid gap-2">{fields.map((f) => <li key={fieldKey(f)}><FieldCard field={f} /></li>)}</ul>
+  return (
+    <ul className="grid gap-2">
+      {fields.map((f) => (
+        <li key={fieldKey(f)}>
+          <FieldCard field={f} />
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 /** One field as the person adapting the form sees it: label, input type, importance; a section shows its fields inside. */
@@ -24,39 +32,88 @@ function FieldCard({ field }: { field: ProfileField }) {
   const { draft, editable, selected, select, change, labelOf, sources } = useDesigner()
   const section = isSection(field)
   const inside = section ? draft.childrenOf(field) : []
-  const [open, setOpen] = useState(() => editable && section && !inside.length)  // a new section opens at its "Add field"
+  const [open, setOpen] = useState(() => editable && section && !inside.length) // a new section opens at its "Add field"
   const key = fieldKey(field)
   const label = labelOf(field)
   const vocabularies = resolveBindings(field.bindings ?? [], sources)
-    .map((r) => (r.source ? pickLang(r.source.title, i18n.language)?.text : null)).filter(Boolean)
+    .map((r) => (r.source ? pickLang(r.source.title, i18n.language)?.text : null))
+    .filter(Boolean)
   return (
     <div className={cn("rounded-md border bg-card p-3", selected === key && "ring-2 ring-ring")} data-field={key}>
       <div className="flex flex-wrap items-center gap-2">
         {section && (
-          <Button type="button" variant="ghost" size="icon" className="size-7" aria-expanded={open}
-            aria-label={open ? t("designer.closeSection") : t("designer.openSection")} onClick={() => setOpen(!open)}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-7"
+            aria-expanded={open}
+            aria-label={open ? t("designer.closeSection") : t("designer.openSection")}
+            onClick={() => setOpen(!open)}
+          >
             {open ? <ChevronDown aria-hidden /> : <ChevronRight aria-hidden />}
           </Button>
         )}
-        <button type="button" className="min-w-0 flex-1 text-left font-medium underline-offset-2 hover:underline"
-          aria-label={`${t("designer.edit")}: ${label}`} onClick={() => select(key)}>
+        <button
+          type="button"
+          className="min-w-0 flex-1 text-left font-medium underline-offset-2 hover:underline"
+          aria-label={`${t("designer.edit")}: ${label}`}
+          onClick={() => select(key)}
+        >
           {label}
         </button>
         <Badge variant="outline">{t(`designer.widget.${field.widget}`)}</Badge>
         {field.obligation !== "optional" && (
-          <Badge variant={field.obligation === "mandatory" ? "default" : "secondary"}>{t(`recordForm.levels.${field.obligation}`)}</Badge>
+          <Badge variant={field.obligation === "mandatory" ? "default" : "secondary"}>
+            {t(`recordForm.levels.${field.obligation}`)}
+          </Badge>
         )}
         {field.repeat_at != null && <Badge variant="secondary">{t("designer.moreThanOnce")}</Badge>}
-        {vocabularies.map((name) => <Badge key={name} variant="secondary">{t("designer.vocabulary", { name })}</Badge>)}
-        {section && <span className="text-xs text-muted-foreground">{t("designer.fieldsInside", { count: inside.length })}</span>}
+        {vocabularies.map((name) => (
+          <Badge key={name} variant="secondary">
+            {t("designer.vocabulary", { name })}
+          </Badge>
+        ))}
+        {section && (
+          <span className="text-xs text-muted-foreground">{t("designer.fieldsInside", { count: inside.length })}</span>
+        )}
         {editable && (
           <span className="flex items-center">
-            <Button type="button" variant="ghost" size="icon" className="size-7" aria-label={`${t("designer.moveUp")}: ${label}`}
-              onClick={() => change(draft.move(key, -1))}><ArrowUp aria-hidden /></Button>
-            <Button type="button" variant="ghost" size="icon" className="size-7" aria-label={`${t("designer.moveDown")}: ${label}`}
-              onClick={() => change(draft.move(key, 1))}><ArrowDown aria-hidden /></Button>
-            <RemoveFieldDialog label={label} section={section} onConfirm={() => { change(draft.remove(key)); if (selected === key) select(null) }}>
-              <Button type="button" variant="ghost" size="icon" className="size-7" aria-label={`${t("designer.remove")}: ${label}`}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-7"
+              aria-label={`${t("designer.moveUp")}: ${label}`}
+              onClick={() => change(draft.move(key, -1))}
+            >
+              <ArrowUp aria-hidden />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-7"
+              aria-label={`${t("designer.moveDown")}: ${label}`}
+              onClick={() => change(draft.move(key, 1))}
+            >
+              <ArrowDown aria-hidden />
+            </Button>
+            <RemoveFieldDialog
+              label={label}
+              section={section}
+              onConfirm={() => {
+                change(draft.remove(key))
+                if (selected === key) select(null)
+              }}
+            >
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-7"
+                aria-label={`${t("designer.remove")}: ${label}`}
+              >
                 <Trash2 aria-hidden />
               </Button>
             </RemoveFieldDialog>

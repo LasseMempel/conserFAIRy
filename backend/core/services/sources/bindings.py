@@ -2,6 +2,7 @@
 
 Called by the record validator (WP-017) for each concept value; returns conformance issues, never blocks a write.
 """
+
 from core.services.errors import NotFound
 from core.services.sources.service import VocabularySourceService
 

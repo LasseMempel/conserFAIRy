@@ -1,5 +1,6 @@
 """File import endpoints (WP-014, WP-015). Logic lives in core.services.importers; every import (dry runs and editions
 included) counts against the per-user throttle (WP-080 D2)."""
+
 from django.conf import settings
 from django.http import HttpRequest
 from ninja import File, Form, Router, Status, UploadedFile
@@ -7,7 +8,14 @@ from ninja.security import SessionAuth
 
 from core.api.projects import project_out
 from core.api.throttles import IMPORTS
-from core.schemas.imports import EditionImportIn, EditionOut, ImportOut, OntologyImportIn, ProfileImportIn, VocabularyImportIn
+from core.schemas.imports import (
+    EditionImportIn,
+    EditionOut,
+    ImportOut,
+    OntologyImportIn,
+    ProfileImportIn,
+    VocabularyImportIn,
+)
 from core.services.projects import ProjectService
 from core.services.importers.base import ProjectImportService
 from core.services.importers.edition import EditionImportService
@@ -26,8 +34,15 @@ def _limit(file: UploadedFile) -> None:
 
 def _run(service: ProjectImportService, payload, file: UploadedFile):
     _limit(file)
-    project, report = service.run(file.read(), file.name or "", payload.slug, payload.mode, getattr(payload, "namespace", None),
-                                  payload.visibility, payload.dry_run)
+    project, report = service.run(
+        file.read(),
+        file.name or "",
+        payload.slug,
+        payload.mode,
+        getattr(payload, "namespace", None),
+        payload.visibility,
+        payload.dry_run,
+    )
     if project is None:
         return Status(200, {"project": None, "report": report})
     return Status(201, {"project": project_out(project, "owner", member=True), "report": report})
@@ -58,5 +73,7 @@ def import_edition(request: HttpRequest, slug: str, payload: Form[EditionImportI
     project, perms = projects.get(slug)
     projects.require(perms.can_manage())
     _limit(file)
-    report = EditionImportService(request.user).run(project, file.read(), file.name or "", payload.version, payload.dry_run)
+    report = EditionImportService(request.user).run(
+        project, file.read(), file.name or "", payload.version, payload.dry_run
+    )
     return {"report": report}

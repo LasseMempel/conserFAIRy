@@ -9,6 +9,7 @@ queue (roadmap § Order of the next batches) names an unknown package or keeps a
 packages, or if docs/STATUS.md is far longer than a page. Over the soft limit it only warns: the batch end compacts STATUS once
 (AGENTS.md § Batch cycle), so single packages never trim it.
 """
+
 import re
 import subprocess
 import sys
@@ -20,9 +21,17 @@ STATUSES = {"draft", "ready", "review", "done"}
 SATISFIED = {"review", "done"}
 TIER = re.compile(r"^Tier:\s*(cheap|strong)(\s*\+\s*review)?\b", re.M)
 # AGENTS.md § Security-sensitive areas, as paths: commits of a package that touch them need `review` in its tier.
-SENSITIVE = ("backend/users/", "backend/core/permissions.py", "backend/core/api/", "backend/core/services/importers/",
-             "backend/core/services/links.py", "backend/djangoproject/settings.py", "frontend/src/lib/urls.ts",
-             "frontend/src/lib/api-client.ts", "frontend/nginx.conf")
+SENSITIVE = (
+    "backend/users/",
+    "backend/core/permissions.py",
+    "backend/core/api/",
+    "backend/core/services/importers/",
+    "backend/core/services/links.py",
+    "backend/djangoproject/settings.py",
+    "frontend/src/lib/urls.ts",
+    "frontend/src/lib/api-client.ts",
+    "frontend/nginx.conf",
+)
 STATUS_WORDS = 950  # one page: above it `make next` warns, the batch end compacts the file
 STATUS_HARD_WORDS = 1200  # a forgotten compaction: fails
 QUEUE = re.compile(r"^## Order of the next batches.*?\n(.*?)(?=^## )", re.M | re.S)
@@ -53,7 +62,9 @@ class Roadmap:
         text = path.read_text("utf-8")
         status = re.search(r"^Status:\s*(\w+)", text, re.M)
         deps = re.search(r"Depends on:\s*([^·\n]+)", text)
-        return (status.group(1) if status else "missing"), sorted(re.findall(r"WP-\d{3}", deps.group(1) if deps else ""))
+        return (status.group(1) if status else "missing"), sorted(
+            re.findall(r"WP-\d{3}", deps.group(1) if deps else "")
+        )
 
     def check(self) -> None:
         for wid, deps in self.rows.items():
@@ -86,15 +97,20 @@ class Roadmap:
         for qid, needed in QUESTION.findall((self.docs / "open-questions.md").read_text("utf-8")):
             wids = re.findall(r"WP-\d{3}", needed)
             if wids and all(self.packages.get(w, ("outline",))[0] == "done" for w in wids):
-                self.errors.append(f"{qid} is open but waits only for finished {', '.join(wids)}: decide it or retarget it")
+                self.errors.append(
+                    f"{qid} is open but waits only for finished {', '.join(wids)}: decide it or retarget it"
+                )
 
     def _check_status_length(self) -> None:
         words = len((self.docs / "STATUS.md").read_text("utf-8").split())
         if words > STATUS_HARD_WORDS:
-            self.errors.append(f"docs/STATUS.md has {words} words (hard limit {STATUS_HARD_WORDS}): compact it (AGENTS.md § Batch cycle)")
+            self.errors.append(
+                f"docs/STATUS.md has {words} words (hard limit {STATUS_HARD_WORDS}): compact it (AGENTS.md § Batch cycle)"
+            )
         elif words > STATUS_WORDS:
-            self.warnings.append(f"docs/STATUS.md has {words} words (page {STATUS_WORDS}): compact it once at batch end, "
-                                 "not per package")
+            self.warnings.append(
+                f"docs/STATUS.md has {words} words (page {STATUS_WORDS}): compact it once at batch end, not per package"
+            )
 
     def _check_open_packages(self) -> None:
         """Packages still to be built: a valid tier and no size L (AGENTS.md § Batch cycle). Finished ones: a CHANGELOG entry."""
@@ -112,7 +128,9 @@ class Roadmap:
     def _check_tiers(self) -> None:
         """Commits since the tag `reviewed` whose subject starts with a package id and that touch a sensitive path need a
         `review` tier. Skipped without git history (shallow CI checkout): the pre-push hook has it."""
-        log = subprocess.run(["git", "log", "--name-only", "--format=@%s", "reviewed..HEAD"], cwd=ROOT, capture_output=True, text=True)
+        log = subprocess.run(
+            ["git", "log", "--name-only", "--format=@%s", "reviewed..HEAD"], cwd=ROOT, capture_output=True, text=True
+        )
         if log.returncode != 0:
             return
         wid = None
@@ -120,8 +138,14 @@ class Roadmap:
             if line.startswith("@"):
                 match = re.match(r"@(WP-\d{3})\b", line)
                 wid = match.group(1) if match else None
-            elif wid in self.texts and line.startswith(SENSITIVE) and "review" not in (TIER.search(self.texts[wid]) or [""])[0]:
-                self.errors.append(f"{wid}: touches {line} but its tier has no review (AGENTS.md § Security-sensitive areas)")
+            elif (
+                wid in self.texts
+                and line.startswith(SENSITIVE)
+                and "review" not in (TIER.search(self.texts[wid]) or [""])[0]
+            ):
+                self.errors.append(
+                    f"{wid}: touches {line} but its tier has no review (AGENTS.md § Security-sensitive areas)"
+                )
                 wid = None  # one error per commit
 
     def _check_cycles(self) -> None:

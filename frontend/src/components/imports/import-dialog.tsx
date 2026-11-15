@@ -5,7 +5,15 @@ import { ImportFlow } from "@/components/imports/import-flow"
 import type { ImportKind } from "@/hooks/use-import"
 
 /** Import one file of `kind` as a new project (opened from the import menu); opens the project page afterwards. */
-export function ImportDialog({ kind, open, onOpenChange }: { kind: ImportKind; open: boolean; onOpenChange: (open: boolean) => void }) {
+export function ImportDialog({
+  kind,
+  open,
+  onOpenChange,
+}: {
+  kind: ImportKind
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   return (
@@ -16,10 +24,13 @@ export function ImportDialog({ kind, open, onOpenChange }: { kind: ImportKind; o
           <DialogDescription>{t("imports.description")}</DialogDescription>
         </DialogHeader>
         {open && (
-          <ImportFlow kind={kind} onImported={({ project }) => {
-            onOpenChange(false)
-            navigate(`/p/${project.slug}`)
-          }} />
+          <ImportFlow
+            kind={kind}
+            onImported={({ project }) => {
+              onOpenChange(false)
+              navigate(`/p/${project.slug}`)
+            }}
+          />
         )}
       </DialogContent>
     </Dialog>

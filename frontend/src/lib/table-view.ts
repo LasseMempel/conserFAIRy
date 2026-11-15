@@ -17,7 +17,14 @@ export type TableView = {
   compare: string | null
 }
 
-export const DEFAULT_VIEW: TableView = { columns: null, sort: null, missing: null, status: null, under: null, compare: null }
+export const DEFAULT_VIEW: TableView = {
+  columns: null,
+  sort: null,
+  missing: null,
+  status: null,
+  under: null,
+  compare: null,
+}
 
 /** Not a registry property: the status column (filtered in the toolbar, not sortable). */
 export const STATUS_COLUMN = "status"
@@ -48,7 +55,12 @@ export function pickableColumns(properties: PropertyOut[]): PropertyOut[] {
 export function shownColumns(view: TableView, properties: PropertyOut[]): string[] {
   const known = new Set([...pickableColumns(properties).map((p) => p.name), STATUS_COLUMN])
   if (view.columns) return view.columns.filter((name) => known.has(name))
-  return [...pickableColumns(properties).filter((p) => p.visible && p.name !== NOTATION).map((p) => p.name), STATUS_COLUMN]
+  return [
+    ...pickableColumns(properties)
+      .filter((p) => p.visible && p.name !== NOTATION)
+      .map((p) => p.name),
+    STATUS_COLUMN,
+  ]
 }
 
 /** The width a cell of this column may take: language texts get more room and are cut at one line. */
@@ -69,9 +81,16 @@ export function isInline(field: FormField): boolean {
 type ListQuery = NonNullable<ListResourcesData["query"]>
 
 /** The view as WP-117 query parameters; `lang` orders language texts. */
-export function toQuery(view: TableView, lang: string): Pick<ListQuery, "sort" | "lang" | "missing" | "status" | "under"> {
+export function toQuery(
+  view: TableView,
+  lang: string
+): Pick<ListQuery, "sort" | "lang" | "missing" | "status" | "under"> {
   return {
-    sort: view.sort ?? undefined, lang, missing: view.missing ?? undefined, status: view.status ?? undefined, under: view.under ?? undefined,
+    sort: view.sort ?? undefined,
+    lang,
+    missing: view.missing ?? undefined,
+    status: view.status ?? undefined,
+    under: view.under ?? undefined,
   }
 }
 
@@ -89,9 +108,16 @@ export function parseView(raw: string | null): TableView | null {
   }
   if (typeof stored !== "object" || stored === null || (stored as { v?: unknown }).v !== VERSION) return null
   const s = stored as Record<string, unknown>
-  const columns = Array.isArray(s.columns) && s.columns.every(isText) ? s.columns as string[] : null
+  const columns = Array.isArray(s.columns) && s.columns.every(isText) ? (s.columns as string[]) : null
   const status = s.status === "active" || s.status === "deprecated" ? s.status : null
-  return { columns, sort: textOrNull(s.sort), missing: textOrNull(s.missing), status, under: textOrNull(s.under), compare: textOrNull(s.compare) }
+  return {
+    columns,
+    sort: textOrNull(s.sort),
+    missing: textOrNull(s.missing),
+    status,
+    under: textOrNull(s.under),
+    compare: textOrNull(s.compare),
+  }
 }
 
 export function readTableView(slug: string): TableView {

@@ -1,4 +1,5 @@
 """Property registry, introspected from the Pydantic models of built-in types (ADR-0016)."""
+
 from dataclasses import dataclass
 from typing import Any
 
@@ -23,12 +24,20 @@ def expand(curie_or_iri: str) -> str:
 def compact(iri: str) -> str:
     for prefix, base in PREFIXES.items():
         if iri.startswith(base):
-            return f"{prefix}:{iri[len(base):]}"
+            return f"{prefix}:{iri[len(base) :]}"
     return iri
 
 
-def rdf_field(curie: str, *, group: str, kind: str = "literal", lang: bool = False, multi: bool = False,
-              visible: bool = False, default: Any = None) -> Any:
+def rdf_field(
+    curie: str,
+    *,
+    group: str,
+    kind: str = "literal",
+    lang: bool = False,
+    multi: bool = False,
+    visible: bool = False,
+    default: Any = None,
+) -> Any:
     """Declare a model field together with its RDF/registry metadata.
 
     kind: "literal" | "uri" (web link) | "ref" (link to another resource, tracked in ResourceLink)
@@ -62,8 +71,14 @@ class PropertyRegistry:
         self._project_level: set[str] = set()
         self._hierarchy: dict[str, str] = {}
 
-    def register(self, type_curie: str, model: type[BaseModel], derived: list[PropertyInfo] = (),
-                 project_level: bool = False, hierarchy: str | None = None) -> None:
+    def register(
+        self,
+        type_curie: str,
+        model: type[BaseModel],
+        derived: list[PropertyInfo] = (),
+        project_level: bool = False,
+        hierarchy: str | None = None,
+    ) -> None:
         """project_level: the data is stored on the Project row (ConceptScheme, ADR-0011), never as a Resource.
         hierarchy: the field that links to parents (`broader`, `subClassOf`); kept acyclic by ResourceService."""
         self._models[expand(type_curie)] = model

@@ -17,13 +17,25 @@ import { CONCEPT, useRegistry, useResourcePage } from "@/hooks/use-resources"
 import { useTableView } from "@/hooks/use-table-view"
 import { toProblem } from "@/lib/api-errors"
 import { notationOf } from "@/lib/resources"
-import { columnAbilities, editableField, shownColumns, STATUS_COLUMN, TERM, toQuery, type TableView } from "@/lib/table-view"
+import {
+  columnAbilities,
+  editableField,
+  shownColumns,
+  STATUS_COLUMN,
+  TERM,
+  toQuery,
+  type TableView,
+} from "@/lib/table-view"
 import { labelOf, type Tree } from "@/lib/tree"
 
 const PAGE_SIZE = 50
 
 type Props = {
-  slug: string; lang: string; languages: string[]; tree?: Tree; onSelect: (localId: string) => void
+  slug: string
+  lang: string
+  languages: string[]
+  tree?: Tree
+  onSelect: (localId: string) => void
   /** Whether the caller may change this entry in the cells (WP-123; the same rule as the detail panel's edit button). */
   mayEdit?: (localId: string) => boolean
 }
@@ -33,18 +45,25 @@ type Column = { name: string; property?: PropertyOut; lang: string; first: boole
 function columnsOf(names: string[], properties: PropertyOut[], lang: string, compare: string | null): Column[] {
   const term = properties.find((p) => p.name === TERM)
   const termCompare = compare ? [{ name: TERM, property: term, lang: compare, first: false }] : []
-  return [...termCompare, ...names.flatMap((name) => {
-    const property = properties.find((p) => p.name === name)
-    const main = { name, property, lang, first: true }
-    return property?.lang && compare ? [main, { ...main, lang: compare, first: false }] : [main]
-  })]
+  return [
+    ...termCompare,
+    ...names.flatMap((name) => {
+      const property = properties.find((p) => p.name === name)
+      const main = { name, property, lang, first: true }
+      return property?.lang && compare ? [main, { ...main, lang: compare, first: false }] : [main]
+    }),
+  ]
 }
 
 /** The fixed first cell: the term (opens the entry) with its code as a secondary line (ADR-0023). */
 function TermCell({ concept, lang, onSelect }: { concept: ResourceOut; lang: string; onSelect: (id: string) => void }) {
   return (
     <TableCell className="grid gap-0.5">
-      <button type="button" className="text-left underline-offset-2 hover:underline" onClick={() => onSelect(concept.local_id ?? "")}>
+      <button
+        type="button"
+        className="text-left underline-offset-2 hover:underline"
+        onClick={() => onSelect(concept.local_id ?? "")}
+      >
         <LangText value={concept.data[TERM] as Record<string, string>} lang={lang} />
       </button>
       <span className="font-mono text-xs text-muted-foreground">{notationOf(concept)}</span>
@@ -52,31 +71,62 @@ function TermCell({ concept, lang, onSelect }: { concept: ResourceOut; lang: str
   )
 }
 
-type HeaderArgs = { properties: PropertyOut[]; columns: Column[]; names: string[]; lang: string; compare: string | null; view: TableView
-  change: (patch: Partial<TableView>) => void }
+type HeaderArgs = {
+  properties: PropertyOut[]
+  columns: Column[]
+  names: string[]
+  lang: string
+  compare: string | null
+  view: TableView
+  change: (patch: Partial<TableView>) => void
+}
 
 /** The header row: the fixed term column, then each shown column with the menu its abilities allow. */
 function useHeaders({ properties, columns, names, lang, compare, view, change }: HeaderArgs) {
   const { t } = useTranslation()
   const label = usePropertyLabel()
-  const hide = (name: string) => change({
-    columns: names.filter((column) => column !== name),
-    sort: view.sort?.replace(/^-/, "") === columnAbilities(name, properties).sort ? null : view.sort,
-    missing: view.missing === name ? null : view.missing,
-  })
+  const hide = (name: string) =>
+    change({
+      columns: names.filter((column) => column !== name),
+      sort: view.sort?.replace(/^-/, "") === columnAbilities(name, properties).sort ? null : view.sort,
+      missing: view.missing === name ? null : view.missing,
+    })
   const header = (column: Column) => {
     const text = column.name === STATUS_COLUMN ? t("resources.status") : label(column.name)
     if (!column.first) {
-      return <ColumnHeader key={`${column.name}@${column.lang}`} label={`${text} (${column.lang})`} sortKey={null} missingKey={null} view={view} onChange={change} />
+      return (
+        <ColumnHeader
+          key={`${column.name}@${column.lang}`}
+          label={`${text} (${column.lang})`}
+          sortKey={null}
+          missingKey={null}
+          view={view}
+          onChange={change}
+        />
+      )
     }
     const abilities = columnAbilities(column.name, properties)
     return (
-      <ColumnHeader key={column.name} label={column.property?.lang && compare ? `${text} (${column.lang})` : text}
-        sortKey={abilities.sort} missingKey={abilities.missing ? column.name : null} view={view} onChange={change} onHide={() => hide(column.name)} />
+      <ColumnHeader
+        key={column.name}
+        label={column.property?.lang && compare ? `${text} (${column.lang})` : text}
+        sortKey={abilities.sort}
+        missingKey={abilities.missing ? column.name : null}
+        view={view}
+        onChange={change}
+        onHide={() => hide(column.name)}
+      />
     )
   }
   return [
-    <ColumnHeader key={TERM} label={compare ? `${label(TERM)} (${lang})` : label(TERM)} sortKey={columnAbilities(TERM, properties).sort} missingKey={null} view={view} onChange={change} />,
+    <ColumnHeader
+      key={TERM}
+      label={compare ? `${label(TERM)} (${lang})` : label(TERM)}
+      sortKey={columnAbilities(TERM, properties).sort}
+      missingKey={null}
+      view={view}
+      onChange={change}
+    />,
     ...columns.map(header),
   ]
 }
@@ -93,7 +143,10 @@ export function ConceptTable({ slug, lang, languages, tree, onSelect, mayEdit = 
   const compare = view.compare && view.compare !== lang && languages.includes(view.compare) ? view.compare : null
   const names = shownColumns(view, properties)
   const columns = columnsOf(names, properties, lang, compare)
-  const change = (patch: Partial<TableView>) => { setView(patch); setOffset(0) }
+  const change = (patch: Partial<TableView>) => {
+    setView(patch)
+    setOffset(0)
+  }
   const headers = useHeaders({ properties, columns, names, lang, compare, view, change })
   const page = useResourcePage(slug, { type: CONCEPT, q, limit: PAGE_SIZE, offset, ...toQuery(view, lang) })
   const count = page.data?.count ?? 0
@@ -101,16 +154,29 @@ export function ConceptTable({ slug, lang, languages, tree, onSelect, mayEdit = 
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <Input type="search" value={q} placeholder={t("resources.searchLabels")} aria-label={t("resources.searchLabels")} className="max-w-sm"
-          onChange={(e) => { setQ(e.target.value); setOffset(0) }} />
+        <Input
+          type="search"
+          value={q}
+          placeholder={t("resources.searchLabels")}
+          aria-label={t("resources.searchLabels")}
+          className="max-w-sm"
+          onChange={(e) => {
+            setQ(e.target.value)
+            setOffset(0)
+          }}
+        />
         <StatusFilter value={view.status} onChange={change} />
         <BranchFilter value={view.under} tree={tree} onChange={change} />
         <CompareFilter value={compare} languages={languages} lang={lang} onChange={change} />
-        <span className="ml-auto"><ColumnPicker properties={properties} shown={names} onChange={(next) => change({ columns: next })} /></span>
+        <span className="ml-auto">
+          <ColumnPicker properties={properties} shown={names} onChange={(next) => change({ columns: next })} />
+        </span>
       </div>
       {page.error && <ProblemAlert problem={toProblem(page.error)} />}
       <Table>
-        <TableHeader><TableRow>{headers}</TableRow></TableHeader>
+        <TableHeader>
+          <TableRow>{headers}</TableRow>
+        </TableHeader>
         <TableBody>
           {page.data?.items.map((concept) => (
             <TableRow key={concept.local_id} className="group/row">
@@ -118,9 +184,17 @@ export function ConceptTable({ slug, lang, languages, tree, onSelect, mayEdit = 
               {columns.map((column) => {
                 const cell = { concept, name: column.name, property: column.property, lang: column.lang, tree, refs }
                 const field = mayEdit(concept.local_id ?? "") ? editableField(column.name, properties) : undefined
-                return field
-                  ? <EditableCell key={`${column.name}@${column.lang}`} {...cell} field={field} slug={slug} properties={properties} />
-                  : <ConceptCell key={`${column.name}@${column.lang}`} {...cell} />
+                return field ? (
+                  <EditableCell
+                    key={`${column.name}@${column.lang}`}
+                    {...cell}
+                    field={field}
+                    slug={slug}
+                    properties={properties}
+                  />
+                ) : (
+                  <ConceptCell key={`${column.name}@${column.lang}`} {...cell} />
+                )
               })}
             </TableRow>
           ))}
@@ -132,8 +206,22 @@ export function ConceptTable({ slug, lang, languages, tree, onSelect, mayEdit = 
           {t("resources.range", { from: count ? offset + 1 : 0, to: Math.min(offset + PAGE_SIZE, count), count })}
         </span>
         <div className="flex gap-1">
-          <Button size="sm" variant="outline" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}>{t("resources.previous")}</Button>
-          <Button size="sm" variant="outline" disabled={offset + PAGE_SIZE >= count} onClick={() => setOffset(offset + PAGE_SIZE)}>{t("resources.next")}</Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={offset === 0}
+            onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
+          >
+            {t("resources.previous")}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={offset + PAGE_SIZE >= count}
+            onClick={() => setOffset(offset + PAGE_SIZE)}
+          >
+            {t("resources.next")}
+          </Button>
         </div>
       </div>
     </div>

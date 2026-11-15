@@ -1,4 +1,5 @@
 """Resources and their links (docs/domain-model.md § Resources and links, ADR-0015)."""
+
 from django.conf import settings
 from django.contrib.postgres.indexes import GinIndex, OpClass
 from django.db import models

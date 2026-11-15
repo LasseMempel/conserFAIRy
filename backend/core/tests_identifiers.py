@@ -1,4 +1,5 @@
 """WP-012: notation generator, URI builder, generated local ids in the API, immutable local ids."""
+
 import random
 
 import pytest
@@ -48,11 +49,22 @@ class TestNotationGenerator:
         with pytest.raises(Conflict, match="free notation"):
             NotationGenerator(FixedRandom("A" * 6 * NotationGenerator.MAX_ATTEMPTS)).generate(project)
 
-    @pytest.mark.parametrize("value,legacy,ok", [
-        ("ABC234", False, True), ("abc234", False, False), ("ABC23", False, False), ("ABCD10", False, False),
-        ("A14228", False, False), ("A14228", True, True), ("my-id_1.2~", True, True), ("has space", True, False),
-        ("https://x.org/a", True, False), ("ABC234\n", False, False), ("my-id\n", True, False),
-    ])
+    @pytest.mark.parametrize(
+        "value,legacy,ok",
+        [
+            ("ABC234", False, True),
+            ("abc234", False, False),
+            ("ABC23", False, False),
+            ("ABCD10", False, False),
+            ("A14228", False, False),
+            ("A14228", True, True),
+            ("my-id_1.2~", True, True),
+            ("has space", True, False),
+            ("https://x.org/a", True, False),
+            ("ABC234\n", False, False),
+            ("my-id\n", True, False),
+        ],
+    )
     def test_validate(self, value, legacy, ok):
         if ok:
             assert NotationGenerator.validate(value, allow_legacy=legacy) == value
@@ -72,8 +84,9 @@ class TestUriBuilder:
 
     def test_kept_uris_and_minted_ids_in_one_project(self, db):
         """A continued vocabulary: imported concepts keep their URI, new ones use the stored namespace (ADR-0020)."""
-        own = Project.objects.create(slug="own", kind="vocabulary", origin="continued", title={"en": "o"},
-                                     namespace="https://x.org/c/")
+        own = Project.objects.create(
+            slug="own", kind="vocabulary", origin="continued", title={"en": "o"}, namespace="https://x.org/c/"
+        )
         service = ResourceService(own)
         service.bulk_create([("skos:Concept", "https://x.org/c/1", {"prefLabel": {"de": "x"}})])
         minted = service.create("skos:Concept", None, {"prefLabel": {"de": "y"}})
@@ -88,11 +101,14 @@ class TestUriBuilder:
         assert UriBuilder("https://a.org/").project_namespace(project) == "https://a.org/voc/"
         assert UriBuilder("https://b.org/").project_namespace(project) == "https://b.org/voc/"
 
-    @pytest.mark.parametrize("namespace,uri,expected", [
-        (None, None, "https://a.org/voc"),
-        ("https://own.org/v#", None, "https://own.org/v"),
-        ("https://own.org/v/", "https://own.org/scheme", "https://own.org/scheme"),
-    ])
+    @pytest.mark.parametrize(
+        "namespace,uri,expected",
+        [
+            (None, None, "https://a.org/voc"),
+            ("https://own.org/v#", None, "https://own.org/v"),
+            ("https://own.org/v/", "https://own.org/scheme", "https://own.org/scheme"),
+        ],
+    )
     def test_project_uri(self, project, namespace, uri, expected):
         project.namespace, project.uri = namespace, uri
         assert UriBuilder("https://a.org/").project_uri(project) == expected
@@ -105,7 +121,12 @@ class TestServiceRules:
         assert "notation" not in resource.data
 
     def test_notation_in_data_becomes_local_id(self, project):
-        assert ResourceService(project).create("skos:Concept", None, {"prefLabel": {"de": "x"}, "notation": "XYZ234"}).local_id == "XYZ234"
+        assert (
+            ResourceService(project)
+            .create("skos:Concept", None, {"prefLabel": {"de": "x"}, "notation": "XYZ234"})
+            .local_id
+            == "XYZ234"
+        )
 
     def test_invalid_or_duplicate_proposed_notation(self, project):
         service = ResourceService(project)
@@ -127,17 +148,40 @@ class TestApi:
     def test_create_without_local_id_returns_generated_id_and_uri(self, world):
         users, _ = world
         with override_settings(BASE_URI="https://w3id.example/cf/"):
-            response = call(client_for("owner", users), "post", "/api/projects/private-vocab/resources",
-                            {"type": "skos:Concept", "data": {"prefLabel": {"de": "Neu"}}})
+            response = call(
+                client_for("owner", users),
+                "post",
+                "/api/projects/private-vocab/resources",
+                {"type": "skos:Concept", "data": {"prefLabel": {"de": "Neu"}}},
+            )
         assert response.status_code == 201, response.content
         body = response.json()
         assert body["uri"] == f"https://w3id.example/cf/private-vocab/{body['local_id']}"
 
     def test_changing_local_id_returns_409(self, world):
         users, projects = world
-        base = ResourceService(projects["private"]).create("skos:Concept", "ABC234", {"prefLabel": {"de": "x"}}).updated_at.isoformat()
+        base = (
+            ResourceService(projects["private"])
+            .create("skos:Concept", "ABC234", {"prefLabel": {"de": "x"}})
+            .updated_at.isoformat()
+        )
         owner = client_for("owner", users)
         url = "/api/projects/private-vocab/resources/item?local_id=ABC234"
-        assert call(owner, "put", url, {"local_id": "XYZ234", "data": {"prefLabel": {"de": "x"}}, "updated_at": base}).status_code == 409
-        assert call(owner, "put", url, {"data": {"prefLabel": {"de": "x"}, "notation": "XYZ234"}, "updated_at": base}).status_code == 409
-        assert call(owner, "put", url, {"local_id": "ABC234", "data": {"prefLabel": {"de": "y"}}, "updated_at": base}).status_code == 200
+        assert (
+            call(
+                owner, "put", url, {"local_id": "XYZ234", "data": {"prefLabel": {"de": "x"}}, "updated_at": base}
+            ).status_code
+            == 409
+        )
+        assert (
+            call(
+                owner, "put", url, {"data": {"prefLabel": {"de": "x"}, "notation": "XYZ234"}, "updated_at": base}
+            ).status_code
+            == 409
+        )
+        assert (
+            call(
+                owner, "put", url, {"local_id": "ABC234", "data": {"prefLabel": {"de": "y"}}, "updated_at": base}
+            ).status_code
+            == 200
+        )

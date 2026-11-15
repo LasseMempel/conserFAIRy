@@ -9,8 +9,12 @@ export function useClassGraph(slug: string, tree: Tree, focus: string[], lang: s
   const objects = useAllResources(slug, OBJECT_PROPERTY)
   const datatypes = useAllResources(slug, DATATYPE_PROPERTY)
   const builder = useMemo(
-    () => (objects.data && datatypes.data ? new OntologyGraphBuilder(tree, [...objects.data.items, ...datatypes.data.items], lang) : null),
-    [tree, objects.data, datatypes.data, lang])
+    () =>
+      objects.data && datatypes.data
+        ? new OntologyGraphBuilder(tree, [...objects.data.items, ...datatypes.data.items], lang)
+        : null,
+    [tree, objects.data, datatypes.data, lang]
+  )
   const shown = useMemo(() => {
     if (!builder) return { graph: null, positions: null }
     const known = focus.filter((id) => tree.nodes.has(id))
@@ -19,4 +23,3 @@ export function useClassGraph(slug: string, tree: Tree, focus: string[], lang: s
   }, [builder, focus, tree])
   return { ...shown, relations: objects.data?.items ?? [], error: objects.error ?? datatypes.error }
 }
-

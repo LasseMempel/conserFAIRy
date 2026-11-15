@@ -15,8 +15,10 @@ const ALL = "all"
 export function StatusFilter({ value, onChange }: { value: Status | null; onChange: Change }) {
   const { t } = useTranslation()
   return (
-    <Select value={value ?? ALL} onValueChange={(next) => onChange({ status: next === ALL ? null : next as Status })}>
-      <SelectTrigger size="sm" aria-label={t("resources.status")}><SelectValue /></SelectTrigger>
+    <Select value={value ?? ALL} onValueChange={(next) => onChange({ status: next === ALL ? null : (next as Status) })}>
+      <SelectTrigger size="sm" aria-label={t("resources.status")}>
+        <SelectValue />
+      </SelectTrigger>
       <SelectContent>
         <SelectItem value={ALL}>{t("resources.table.allStatus")}</SelectItem>
         <SelectItem value="active">{t("resources.active")}</SelectItem>
@@ -41,42 +43,79 @@ export function BranchFilter({ value, tree, onChange }: { value: string | null; 
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button variant="outline" size="sm" aria-label={t("resources.table.branchFilter")}>
-          {t("resources.table.branch")}: {value ? (tree ? labelOf(tree, value) : value) : t("resources.table.anyBranch")}
+          {t("resources.table.branch")}:{" "}
+          {value ? (tree ? labelOf(tree, value) : value) : t("resources.table.anyBranch")}
           <ChevronDownIcon aria-hidden className="text-muted-foreground" />
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="grid gap-2">
-        <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("resources.table.findBranch")}
-          aria-label={t("resources.table.findBranch")} />
-        {query.trim() && hits.length === 0 && <p className="text-xs text-muted-foreground">{t("resources.form.noMatches")}</p>}
+        <Input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t("resources.table.findBranch")}
+          aria-label={t("resources.table.findBranch")}
+        />
+        {query.trim() && hits.length === 0 && (
+          <p className="text-xs text-muted-foreground">{t("resources.form.noMatches")}</p>
+        )}
         {hits.length > 0 && (
           <ul className="grid gap-0.5">
             {hits.map((id) => (
               <li key={id}>
-                <Button type="button" size="sm" variant="ghost" className="h-auto w-full justify-start whitespace-normal text-left" onClick={() => choose(id)}>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="h-auto w-full justify-start text-left whitespace-normal"
+                  onClick={() => choose(id)}
+                >
                   {labelOf(tree!, id)}
                 </Button>
               </li>
             ))}
           </ul>
         )}
-        {value && <Button type="button" size="sm" variant="outline" onClick={() => choose(null)}>{t("resources.table.allBranches")}</Button>}
+        {value && (
+          <Button type="button" size="sm" variant="outline" onClick={() => choose(null)}>
+            {t("resources.table.allBranches")}
+          </Button>
+        )}
       </PopoverContent>
     </Popover>
   )
 }
 
 /** A second language shown next to every language-text column, for translating (ADR-0012). */
-export function CompareFilter({ value, languages, lang, onChange }: { value: string | null; languages: string[]; lang: string; onChange: Change }) {
+export function CompareFilter({
+  value,
+  languages,
+  lang,
+  onChange,
+}: {
+  value: string | null
+  languages: string[]
+  lang: string
+  onChange: Change
+}) {
   const { t } = useTranslation()
   const others = languages.filter((tag) => tag !== lang)
   if (!others.length) return null
   return (
-    <Select value={value && others.includes(value) ? value : ALL} onValueChange={(next) => onChange({ compare: next === ALL ? null : next })}>
-      <SelectTrigger size="sm" aria-label={t("resources.table.compare")}><SelectValue /></SelectTrigger>
+    <Select
+      value={value && others.includes(value) ? value : ALL}
+      onValueChange={(next) => onChange({ compare: next === ALL ? null : next })}
+    >
+      <SelectTrigger size="sm" aria-label={t("resources.table.compare")}>
+        <SelectValue />
+      </SelectTrigger>
       <SelectContent>
         <SelectItem value={ALL}>{t("resources.table.noCompare")}</SelectItem>
-        {others.map((tag) => <SelectItem key={tag} value={tag}>{t("resources.table.compareWith", { lang: tag })}</SelectItem>)}
+        {others.map((tag) => (
+          <SelectItem key={tag} value={tag}>
+            {t("resources.table.compareWith", { lang: tag })}
+          </SelectItem>
+        ))}
       </SelectContent>
     </Select>
   )

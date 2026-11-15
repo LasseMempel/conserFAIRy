@@ -42,7 +42,9 @@ describe("ProjectMembers", () => {
   })
 
   it("owners add a member by ORCID iD, as viewer unless they choose more; an invalid format is rejected before sending", async () => {
-    vi.mocked(addMember).mockResolvedValue({ data: { orcid: "0000-0003-1415-9269", display_name: "New", role: "editor" } } as never)
+    vi.mocked(addMember).mockResolvedValue({
+      data: { orcid: "0000-0003-1415-9269", display_name: "New", role: "editor" },
+    } as never)
     show()
     fireEvent.click(await screen.findByRole("button", { name: "Add member" }))
     const input = screen.getByLabelText("ORCID iD")
@@ -52,11 +54,16 @@ describe("ProjectMembers", () => {
     fireEvent.change(input, { target: { value: "0000-0003-1415-926X" } })
     fireEvent.click(screen.getByRole("button", { name: "Add" }))
     await waitFor(() => expect(addMember).toHaveBeenCalled())
-    expect(vi.mocked(addMember).mock.calls[0][0]).toMatchObject({ path: { slug: "kur" }, body: { orcid: "0000-0003-1415-926X", role: "viewer" } })
+    expect(vi.mocked(addMember).mock.calls[0][0]).toMatchObject({
+      path: { slug: "kur" },
+      body: { orcid: "0000-0003-1415-926X", role: "viewer" },
+    })
   })
 
   it("shows the API message when the person is unknown", async () => {
-    vi.mocked(addMember).mockRejectedValue({ detail: "No user with this ORCID iD. The person must log in to conserFAIRy once." })
+    vi.mocked(addMember).mockRejectedValue({
+      detail: "No user with this ORCID iD. The person must log in to conserFAIRy once.",
+    })
     show()
     fireEvent.click(await screen.findByRole("button", { name: "Add member" }))
     fireEvent.change(screen.getByLabelText("ORCID iD"), { target: { value: "0000-0003-1415-9269" } })
@@ -71,14 +78,19 @@ describe("ProjectMembers", () => {
     fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false, pointerType: "mouse" })
     fireEvent.click(await screen.findByRole("option", { name: "Viewer" }))
     await waitFor(() => expect(changeMemberRole).toHaveBeenCalled())
-    expect(vi.mocked(changeMemberRole).mock.calls[0][0]).toMatchObject({ path: { slug: "kur", orcid: ME }, body: { role: "viewer" } })
+    expect(vi.mocked(changeMemberRole).mock.calls[0][0]).toMatchObject({
+      path: { slug: "kur", orcid: ME },
+      body: { role: "viewer" },
+    })
     expect(await screen.findByText("A project must keep at least one owner.")).toBeInTheDocument()
   })
 
   it("removing another member asks for confirmation", async () => {
     vi.mocked(removeMember).mockResolvedValue({ data: undefined } as never)
     show()
-    fireEvent.click(within(await screen.findByRole("row", { name: /Max Muster/ })).getByRole("button", { name: "Remove" }))
+    fireEvent.click(
+      within(await screen.findByRole("row", { name: /Max Muster/ })).getByRole("button", { name: "Remove" })
+    )
     expect(screen.getByText("Remove Max Muster from the project?")).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Remove" }))
     await waitFor(() => expect(removeMember).toHaveBeenCalled())
@@ -88,7 +100,9 @@ describe("ProjectMembers", () => {
   it("removing yourself warns that a private project becomes invisible", async () => {
     vi.mocked(removeMember).mockRejectedValue({ detail: "A project must keep at least one owner." })
     show()
-    fireEvent.click(within(await screen.findByRole("row", { name: /Jane Doe/ })).getByRole("button", { name: "Remove" }))
+    fireEvent.click(
+      within(await screen.findByRole("row", { name: /Jane Doe/ })).getByRole("button", { name: "Remove" })
+    )
     expect(screen.getByText("Leave this project?")).toBeInTheDocument()
     expect(screen.getByText(/A private project is no longer visible to you/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Remove" }))

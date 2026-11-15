@@ -2,6 +2,7 @@
 
 Reads follow the project's visibility (private: members only, 404 otherwise); writes need `can_edit`.
 """
+
 import uuid
 from typing import Literal
 
@@ -42,8 +43,12 @@ class _DescribedPage:
 
 @router.get("/{slug}/records", response=list[RecordOut], auth=None)
 @paginate(LimitOffsetPagination)
-def list_records(request: HttpRequest, slug: str, issues: Literal["warning", "info", "none"] | None = None,
-                 type: str | None = Query(None, max_length=2000, description="Class IRI of the records")):
+def list_records(
+    request: HttpRequest,
+    slug: str,
+    issues: Literal["warning", "info", "none"] | None = None,
+    type: str | None = Query(None, max_length=2000, description="Class IRI of the records"),
+):
     service = _service(request, slug)
     return _DescribedPage(service, service.records(issues, type))
 
@@ -63,8 +68,12 @@ def record_schema(request: HttpRequest, slug: str, kind: Literal["structure", "c
 
 
 @router.get("/{slug}/records/identifiers", response=list[str], auth=None)
-def record_identifiers(request: HttpRequest, slug: str, cls: str = Query(..., alias="class", max_length=2000),
-                       q: str = Query(..., min_length=2, max_length=200)):
+def record_identifiers(
+    request: HttpRequest,
+    slug: str,
+    cls: str = Query(..., alias="class", max_length=2000),
+    q: str = Query(..., min_length=2, max_length=200),
+):
     """Identifiers already used in this project's reference fields to `class`, best matches first (WP-024 D4)."""
     return _service(request, slug).identifiers(cls, q)
 

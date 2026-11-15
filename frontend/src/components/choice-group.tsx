@@ -5,7 +5,12 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 export type Choice<T extends string> = { value: T; label: string; description?: string }
 
 /** A question with a few exclusive answers (radio group with a legend). */
-export function ChoiceGroup<T extends string>({ legend, value, choices, onChange }: {
+export function ChoiceGroup<T extends string>({
+  legend,
+  value,
+  choices,
+  onChange,
+}: {
   legend: string
   value: T
   choices: Choice<T>[]

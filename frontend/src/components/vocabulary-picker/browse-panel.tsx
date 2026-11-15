@@ -25,20 +25,32 @@ function BrowseNode({ item, concept, lang, onPick }: NodeProps) {
     <li role="treeitem" aria-expanded={concept.has_children ? open : undefined}>
       <div className="flex items-center gap-1">
         {concept.has_children ? (
-          <button type="button" className="rounded p-0.5 hover:bg-muted" onClick={() => setOpen(!open)}
-            aria-label={open ? t("resources.collapse") : t("resources.expand")}>
+          <button
+            type="button"
+            className="rounded p-0.5 hover:bg-muted"
+            onClick={() => setOpen(!open)}
+            aria-label={open ? t("resources.collapse") : t("resources.expand")}
+          >
             <ChevronRightIcon className={cn("size-4 transition-transform", open && "rotate-90")} />
           </button>
-        ) : <span className="w-5" />}
-        <button type="button" disabled={!pickable} onClick={() => onPick(concept)}
-          className="rounded px-1 text-left text-sm hover:bg-muted disabled:cursor-default disabled:text-muted-foreground disabled:hover:bg-transparent">
+        ) : (
+          <span className="w-5" />
+        )}
+        <button
+          type="button"
+          disabled={!pickable}
+          onClick={() => onPick(concept)}
+          className="rounded px-1 text-left text-sm hover:bg-muted disabled:cursor-default disabled:text-muted-foreground disabled:hover:bg-transparent"
+        >
           {refLabel(concept, lang)}
         </button>
       </div>
       {open && children.isLoading && <Spinner aria-label={t("common.loading")} className="ml-6" />}
       {open && children.data && (
         <ul role="group" className="ml-4">
-          {children.data.map((child) => <BrowseNode key={child.uri} item={item} concept={child} lang={lang} onPick={onPick} />)}
+          {children.data.map((child) => (
+            <BrowseNode key={child.uri} item={item} concept={child} lang={lang} onPick={onPick} />
+          ))}
         </ul>
       )}
     </li>
@@ -51,19 +63,32 @@ function useStartNodes(item: UsableBinding, lang: string) {
   const branch = useQueries({
     queries: roots.map((uri) => getConceptOptions({ path: { source_id: item.source.id }, query: { uri } })),
   })
-  const top = useQuery({ ...sourceRootsOptions({ path: { source_id: item.source.id }, query: { lang } }), enabled: roots.length === 0 })
+  const top = useQuery({
+    ...sourceRootsOptions({ path: { source_id: item.source.id }, query: { lang } }),
+    enabled: roots.length === 0,
+  })
   if (roots.length === 0) return { nodes: top.data, isLoading: top.isLoading }
   return { nodes: branch.flatMap((r) => (r.data ? [r.data] : [])), isLoading: branch.some((r) => r.isLoading) }
 }
 
-function SourceTree({ item, lang, onPick }: { item: UsableBinding; lang: string; onPick: (ref: ConceptRefOut) => void }) {
+function SourceTree({
+  item,
+  lang,
+  onPick,
+}: {
+  item: UsableBinding
+  lang: string
+  onPick: (ref: ConceptRefOut) => void
+}) {
   const { t } = useTranslation()
   const start = useStartNodes(item, lang)
   if (start.isLoading) return <Spinner aria-label={t("common.loading")} />
   if (!start.nodes?.length) return <p className="text-xs text-muted-foreground">{t("picker.noResults")}</p>
   return (
     <ul role="tree" aria-label={t("picker.browse")} className="max-h-72 overflow-y-auto">
-      {start.nodes.map((concept) => <BrowseNode key={concept.uri} item={item} concept={concept} lang={lang} onPick={onPick} />)}
+      {start.nodes.map((concept) => (
+        <BrowseNode key={concept.uri} item={item} concept={concept} lang={lang} onPick={onPick} />
+      ))}
     </ul>
   )
 }
@@ -80,7 +105,13 @@ export function BrowsePanel({ bindings, onPick }: { bindings: UsableBinding[]; o
       {bindings.length > 1 && (
         <div className="flex flex-wrap gap-1" role="group" aria-label={t("picker.source")}>
           {bindings.map((b, i) => (
-            <Button key={`${b.source.id}-${i}`} size="sm" variant={i === index ? "secondary" : "ghost"} aria-pressed={i === index} onClick={() => setIndex(i)}>
+            <Button
+              key={`${b.source.id}-${i}`}
+              size="sm"
+              variant={i === index ? "secondary" : "ghost"}
+              aria-pressed={i === index}
+              onClick={() => setIndex(i)}
+            >
               <LangText value={b.source.title} />
             </Button>
           ))}

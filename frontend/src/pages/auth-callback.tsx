@@ -1,15 +1,15 @@
-import { useEffect } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
-import { useQueryClient } from '@tanstack/react-query'
-import { authQueryKeys } from '@/hooks/use-session'
-import { getSession, completeProviderSignup } from '@/lib/auth-client'
+import { useEffect } from "react"
+import { useNavigate, useSearchParams } from "react-router-dom"
+import { useTranslation } from "react-i18next"
+import { useQueryClient } from "@tanstack/react-query"
+import { authQueryKeys } from "@/hooks/use-session"
+import { getSession, completeProviderSignup } from "@/lib/auth-client"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Spinner } from "@/components/ui/spinner"
 
 /**
  * OAuth callback page - handles successful ORCID login redirect.
- * 
+ *
  * This page:
  * 1. Invalidates the session cache to trigger a fresh auth check
  * 2. Forwards a provider error (allauth redirects here with `?error=…`) to the error page
@@ -21,7 +21,7 @@ export function AuthCallbackPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [searchParams] = useSearchParams()
-  const providerError = searchParams.get('error')
+  const providerError = searchParams.get("error")
 
   useEffect(() => {
     async function handleCallback() {
@@ -36,20 +36,20 @@ export function AuthCallbackPage() {
 
         if (!session.isAuthenticated) {
           if (!(await completeProviderSignup())) {
-            navigate('/auth/error?error=signup_failed')
+            navigate("/auth/error?error=signup_failed")
             return
           }
           session = await getSession()
         }
 
         if (session.isAuthenticated) {
-          navigate('/')
+          navigate("/")
         } else {
-          navigate('/auth/error')
+          navigate("/auth/error")
         }
       } catch (error) {
-        console.error('Error handling OAuth callback:', error)
-        navigate('/auth/error?error=network_error')
+        console.error("Error handling OAuth callback:", error)
+        navigate("/auth/error?error=network_error")
       }
     }
 
@@ -59,7 +59,7 @@ export function AuthCallbackPage() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader>
-        <CardTitle>{t('auth.completing')}</CardTitle>
+        <CardTitle>{t("auth.completing")}</CardTitle>
       </CardHeader>
       <CardContent className="flex justify-center">
         <Spinner className="size-8" />

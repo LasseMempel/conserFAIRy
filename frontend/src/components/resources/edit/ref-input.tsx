@@ -25,29 +25,56 @@ function BuiltOnHits({ reuse, query, onAdd }: { reuse: Reuse; query: string; onA
   const pick = (element: BuiltOnElement) => {
     setTaking(true)
     setError(null)
-    reuse.search.take(element).then(() => onAdd({ ref: element.uri }), setError).finally(() => setTaking(false))
+    reuse.search
+      .take(element)
+      .then(() => onAdd({ ref: element.uri }), setError)
+      .finally(() => setTaking(false))
   }
   if (!hits.length && !error) return null
   return (
     <ul className="grid gap-0.5" aria-label={t("buildsOn.find.hits")}>
       {hits.map((element) => (
         <li key={element.uri}>
-          <Button type="button" size="sm" variant="ghost" disabled={taking} onClick={() => pick(element)}
-            className="h-auto w-full justify-start whitespace-normal text-left">
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={taking}
+            onClick={() => pick(element)}
+            className="h-auto w-full justify-start text-left whitespace-normal"
+          >
             {pickLang(element.label, i18n.language)?.text ?? element.uri}{" "}
-            <span className="text-xs text-muted-foreground">{t("buildsOn.find.from", { title: pickLang(element.from.title, i18n.language)?.text ?? element.from.project })}</span>
+            <span className="text-xs text-muted-foreground">
+              {t("buildsOn.find.from", {
+                title: pickLang(element.from.title, i18n.language)?.text ?? element.from.project,
+              })}
+            </span>
           </Button>
         </li>
       ))}
-      {error !== null && <li><ProblemAlert problem={toProblem(error)} /></li>}
+      {error !== null && (
+        <li>
+          <ProblemAlert problem={toProblem(error)} />
+        </li>
+      )}
     </ul>
   )
 }
 
 /** Adds one reference: search among this project's entries (and the built-on releases), or enter a web address (D3; other
  * vocabularies go in as addresses). */
-function RefAdder({ label, tree, self, reuse, onAdd }: {
-  label: string; tree?: Tree; self: string | null; reuse?: Reuse; onAdd: (ref: Ref) => void
+function RefAdder({
+  label,
+  tree,
+  self,
+  reuse,
+  onAdd,
+}: {
+  label: string
+  tree?: Tree
+  self: string | null
+  reuse?: Reuse
+  onAdd: (ref: Ref) => void
 }) {
   const { t } = useTranslation()
   const [query, setQuery] = useState("")
@@ -65,16 +92,38 @@ function RefAdder({ label, tree, self, reuse, onAdd }: {
   }
   return (
     <div className="grid gap-2 rounded-md border p-2">
-      <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("resources.form.search")}
-        aria-label={t("resources.form.searchFor", { label })} />
-      {reuse && <BuiltOnHits reuse={reuse} query={query} onAdd={(ref) => { onAdd(ref); setQuery("") }} />}
+      <Input
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={t("resources.form.search")}
+        aria-label={t("resources.form.searchFor", { label })}
+      />
+      {reuse && (
+        <BuiltOnHits
+          reuse={reuse}
+          query={query}
+          onAdd={(ref) => {
+            onAdd(ref)
+            setQuery("")
+          }}
+        />
+      )}
       {nothing && <p className="text-xs text-muted-foreground">{t("resources.form.noMatches")}</p>}
       {hits.length > 0 && (
         <ul className="grid gap-0.5">
           {hits.map((id) => (
             <li key={id}>
-              <Button type="button" size="sm" variant="ghost" className="h-auto w-full justify-start whitespace-normal text-left"
-                onClick={() => { onAdd({ ref: id }); setQuery("") }}>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="h-auto w-full justify-start text-left whitespace-normal"
+                onClick={() => {
+                  onAdd({ ref: id })
+                  setQuery("")
+                }}
+              >
                 {labelOf(tree!, id)}{" "}
                 {!isAbsoluteId(id) && <span className="font-mono text-xs text-muted-foreground">{id}</span>}
               </Button>
@@ -83,10 +132,23 @@ function RefAdder({ label, tree, self, reuse, onAdd }: {
         </ul>
       )}
       <div className="flex gap-1">
-        <Input type="url" value={uri} placeholder={t("picker.uriPlaceholder")} aria-label={t("resources.form.webAddressFor", { label })} aria-invalid={invalid}
-          onChange={(e) => { setUri(e.target.value); setInvalid(false) }}
-          onKeyDown={(e) => { if (e.key === "Enter") submitUri(e) }} />
-        <Button type="button" size="sm" variant="outline" disabled={!uri.trim()} onClick={submitUri}>{t("resources.form.useAddress")}</Button>
+        <Input
+          type="url"
+          value={uri}
+          placeholder={t("picker.uriPlaceholder")}
+          aria-label={t("resources.form.webAddressFor", { label })}
+          aria-invalid={invalid}
+          onChange={(e) => {
+            setUri(e.target.value)
+            setInvalid(false)
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") submitUri(e)
+          }}
+        />
+        <Button type="button" size="sm" variant="outline" disabled={!uri.trim()} onClick={submitUri}>
+          {t("resources.form.useAddress")}
+        </Button>
       </div>
       {invalid && <p className="text-xs text-destructive">{t("picker.invalidUri")}</p>}
     </div>
@@ -94,9 +156,24 @@ function RefAdder({ label, tree, self, reuse, onAdd }: {
 }
 
 /** One reference (`broader`) or several (`subClassOf`, `domain`, `exactMatch`): chosen values with remove buttons, then the adder. */
-export function RefInput({ label, value, multi, onChange, tree, refs, self, reuse }: {
-  label: string; value: Ref | Ref[] | null; multi: boolean; onChange: (next: Ref | Ref[] | null) => void
-  tree?: Tree; refs: RefHandler; self: string | null; reuse?: Reuse
+export function RefInput({
+  label,
+  value,
+  multi,
+  onChange,
+  tree,
+  refs,
+  self,
+  reuse,
+}: {
+  label: string
+  value: Ref | Ref[] | null
+  multi: boolean
+  onChange: (next: Ref | Ref[] | null) => void
+  tree?: Tree
+  refs: RefHandler
+  self: string | null
+  reuse?: Reuse
 }) {
   const { t } = useTranslation()
   const items = Array.isArray(value) ? value : value ? [value] : []
@@ -107,9 +184,16 @@ export function RefInput({ label, value, multi, onChange, tree, refs, self, reus
         <ul className="grid gap-1">
           {items.map((item, index) => (
             <li key={index} className="flex items-center gap-1">
-              <span className="min-w-0 flex-1"><PropertyValue value={item} refs={refs} /></span>
-              <Button type="button" size="icon" variant="ghost" aria-label={t("resources.form.remove", { label, n: index + 1 })}
-                onClick={() => remove(index)}>
+              <span className="min-w-0 flex-1">
+                <PropertyValue value={item} refs={refs} />
+              </span>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                aria-label={t("resources.form.remove", { label, n: index + 1 })}
+                onClick={() => remove(index)}
+              >
                 <XIcon />
               </Button>
             </li>
@@ -117,7 +201,13 @@ export function RefInput({ label, value, multi, onChange, tree, refs, self, reus
         </ul>
       )}
       {(multi || items.length === 0) && (
-        <RefAdder label={label} tree={tree} self={self} reuse={reuse} onAdd={(ref) => onChange(multi ? [...items, ref] : ref)} />
+        <RefAdder
+          label={label}
+          tree={tree}
+          self={self}
+          reuse={reuse}
+          onAdd={(ref) => onChange(multi ? [...items, ref] : ref)}
+        />
       )}
     </div>
   )

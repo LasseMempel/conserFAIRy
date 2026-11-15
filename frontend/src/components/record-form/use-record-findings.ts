@@ -10,10 +10,14 @@ export type RecordFindings = {
 }
 
 /** Live validation of the form state against the pinned profile's schemas (structure blocks saving, missing values are hints). */
-export function useRecordFindings(structure: Schema | undefined, conformance: Schema | undefined, raw: Json): RecordFindings {
+export function useRecordFindings(
+  structure: Schema | undefined,
+  conformance: Schema | undefined,
+  raw: Json
+): RecordFindings {
   const validator = useMemo(
     () => (structure && conformance ? new RecordSchemaValidator(structure, conformance) : null),
-    [structure, conformance],
+    [structure, conformance]
   )
   return useMemo(() => {
     const data = (compact(raw) as JsonObject | undefined) ?? {}

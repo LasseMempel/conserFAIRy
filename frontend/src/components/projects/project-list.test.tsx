@@ -24,13 +24,17 @@ describe("ProjectList", () => {
     renderWithProviders(<ProjectList />)
     await screen.findByText("KuR ontology")
     fireEvent.click(screen.getByRole("button", { name: "Vocabularies" }))
-    await waitFor(() => expect(listProjects).toHaveBeenLastCalledWith(expect.objectContaining({ query: { kind: "vocabulary" } })))
+    await waitFor(() =>
+      expect(listProjects).toHaveBeenLastCalledWith(expect.objectContaining({ query: { kind: "vocabulary" } }))
+    )
     expect(screen.getByRole("button", { name: "Vocabularies" })).toHaveAttribute("aria-pressed", "true")
   })
 
   it("reads the filter from the URL and ignores unknown kinds", async () => {
     renderWithProviders(<ProjectList />, { route: "/?kind=profile" })
-    await waitFor(() => expect(listProjects).toHaveBeenLastCalledWith(expect.objectContaining({ query: { kind: "profile" } })))
+    await waitFor(() =>
+      expect(listProjects).toHaveBeenLastCalledWith(expect.objectContaining({ query: { kind: "profile" } }))
+    )
   })
 
   it("shows the empty state", async () => {

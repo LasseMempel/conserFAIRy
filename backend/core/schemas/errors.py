@@ -1,4 +1,5 @@
 """Coded validator errors (ADR-0027)."""
+
 from pydantic_core import PydanticCustomError
 
 

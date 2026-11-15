@@ -13,8 +13,18 @@ export function ProjectLayout() {
   const { t } = useTranslation()
   const { slug = "" } = useParams()
   const project = useProject(slug)
-  if (project.isLoading) return <div className="p-4"><Spinner aria-label={t("common.loading")} /></div>
-  if (project.error) return <div className="p-4"><ProblemAlert problem={toProblem(project.error)} /></div>
+  if (project.isLoading)
+    return (
+      <div className="p-4">
+        <Spinner aria-label={t("common.loading")} />
+      </div>
+    )
+  if (project.error)
+    return (
+      <div className="p-4">
+        <ProblemAlert problem={toProblem(project.error)} />
+      </div>
+    )
   if (!project.data) return <NotFoundPage />
   return (
     <div className="flex flex-1 flex-col gap-4 p-4">

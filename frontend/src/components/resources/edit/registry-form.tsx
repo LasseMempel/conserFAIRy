@@ -16,7 +16,13 @@ export type Stored = { data: Record<string, unknown>; version: string | number }
 /** The edited values and the version they are based on, always set together (ADR-0024 A1); `base` null for a new entry. */
 type Copy = { values: FormValues; rest: Record<string, unknown>; base: Stored["version"] | null }
 /** Texts that name what is edited (an entry, the description of a vocabulary …). */
-export type FormTexts = { title: string; refreshed: string; unsavedDescription: string; conflictTitle: string; conflictDescription: string }
+export type FormTexts = {
+  title: string
+  refreshed: string
+  unsavedDescription: string
+  conflictTitle: string
+  conflictDescription: string
+}
 
 type Props<T> = {
   properties: PropertyOut[]
@@ -58,8 +64,23 @@ function copyOf(properties: PropertyOut[], stored: Stored | null, initial?: Form
  * clean form with a notice and leaves a changed one on its old base, so its save meets the conflict dialog (ADR-0024 A2).
  */
 export function RegistryForm<T>({
-  properties, stored, initial, context, texts, header, changed = false, notice, saving, error, adapt, conflict, onSave, onReset, onReload,
-  onDone, onDirtyChange,
+  properties,
+  stored,
+  initial,
+  context,
+  texts,
+  header,
+  changed = false,
+  notice,
+  saving,
+  error,
+  adapt,
+  conflict,
+  onSave,
+  onReset,
+  onReload,
+  onDone,
+  onDirtyChange,
 }: Props<T>) {
   const { t } = useTranslation()
   const label = usePropertyLabel()
@@ -79,7 +100,9 @@ export function RegistryForm<T>({
   }
   const guard = useUnsavedChangesGuard(dirty, { search: true })
   const report = useRef(onDirtyChange)
-  useEffect(() => { report.current = onDirtyChange })
+  useEffect(() => {
+    report.current = onDirtyChange
+  })
   useEffect(() => {
     report.current?.(dirty)
     return () => report.current?.(false)
@@ -97,27 +120,59 @@ export function RegistryForm<T>({
     setEdited(true)
     setRefreshed(false)
   }
-  const problem = error && !conflict
-    ? withoutFields(adapt ? adapt(toProblem(error), error) : toProblem(error), fields.map((f) => f.name))
-    : null
+  const problem =
+    error && !conflict
+      ? withoutFields(
+          adapt ? adapt(toProblem(error), error) : toProblem(error),
+          fields.map((f) => f.name)
+        )
+      : null
   return (
     <form onSubmit={submit} className="grid gap-4" aria-label={texts.title}>
       {header}
-      {refreshed && <p role="status" className="text-sm text-muted-foreground">{texts.refreshed}</p>}
+      {refreshed && (
+        <p role="status" className="text-sm text-muted-foreground">
+          {texts.refreshed}
+        </p>
+      )}
       {fields.map((field) => (
-        <FieldInput key={field.name} field={field} label={label(field.name)} value={copy.values[field.name]} context={context}
-          error={problem?.fields[field.name]} onChange={(value) => change(field.name, value)} />
+        <FieldInput
+          key={field.name}
+          field={field}
+          label={label(field.name)}
+          value={copy.values[field.name]}
+          context={context}
+          error={problem?.fields[field.name]}
+          onChange={(value) => change(field.name, value)}
+        />
       ))}
       {problem && needsAlert(problem) && <ProblemAlert problem={problem} />}
       {notice}
       <div className="sticky bottom-0 flex flex-wrap items-center gap-2 border-t bg-background py-2">
-        <Button type="submit" disabled={saving || (stored !== null && !dirty)}>{t("resources.form.save")}</Button>
-        <Button type="button" variant="ghost" onClick={() => finish(null)}>{t("common.cancel")}</Button>
-        {dirty && <span role="status" className="text-sm text-muted-foreground">{t("resources.form.unsaved")}</span>}
+        <Button type="submit" disabled={saving || (stored !== null && !dirty)}>
+          {t("resources.form.save")}
+        </Button>
+        <Button type="button" variant="ghost" onClick={() => finish(null)}>
+          {t("common.cancel")}
+        </Button>
+        {dirty && (
+          <span role="status" className="text-sm text-muted-foreground">
+            {t("resources.form.unsaved")}
+          </span>
+        )}
       </div>
       {conflict && (
-        <ConflictDialog title={texts.conflictTitle} description={texts.conflictDescription} onKeepEditing={onReset}
-          onReload={() => { setCopy(copyOf(properties, conflict)); setEdited(false); onReload?.(conflict); onReset() }} />
+        <ConflictDialog
+          title={texts.conflictTitle}
+          description={texts.conflictDescription}
+          onKeepEditing={onReset}
+          onReload={() => {
+            setCopy(copyOf(properties, conflict))
+            setEdited(false)
+            onReload?.(conflict)
+            onReset()
+          }}
+        />
       )}
       <UnsavedChangesDialog blocker={guard.blocker} description={texts.unsavedDescription} />
     </form>

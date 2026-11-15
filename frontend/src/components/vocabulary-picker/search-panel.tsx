@@ -24,7 +24,13 @@ export function SearchPanel({ bindings, onPick }: { bindings: UsableBinding[]; o
     queries: bindings.map(({ binding, source }) => ({
       ...searchConceptsOptions({
         path: { source_id: source.id },
-        query: { q, scheme: binding.scheme, roots: binding.roots?.length ? binding.roots : undefined, lang, limit: LIMIT },
+        query: {
+          q,
+          scheme: binding.scheme,
+          roots: binding.roots?.length ? binding.roots : undefined,
+          lang,
+          limit: LIMIT,
+        },
       }),
       enabled: active,
     })),
@@ -35,22 +41,34 @@ export function SearchPanel({ bindings, onPick }: { bindings: UsableBinding[]; o
       <CommandInput value={query} onValueChange={setQuery} placeholder={t("picker.searchPlaceholder")} />
       <CommandList>
         {!active && <p className="p-3 text-xs text-muted-foreground">{t("picker.minChars", { count: MIN_QUERY })}</p>}
-        {loading && <div className="p-3"><Spinner aria-label={t("common.loading")} /></div>}
+        {loading && (
+          <div className="p-3">
+            <Spinner aria-label={t("common.loading")} />
+          </div>
+        )}
         {active && !loading && <CommandEmpty>{t("picker.noResults")}</CommandEmpty>}
-        {active && bindings.map(({ binding, source }, index) => {
-          const refs = results[index]?.data ?? []
-          if (refs.length === 0) return null
-          return (
-            <CommandGroup key={`${source.id}-${binding.scheme}-${index}`} heading={<LangText value={source.title} />}>
-              {refs.map((ref) => (
-                <CommandItem key={ref.uri} value={ref.uri} disabled={!selectable(ref, binding.select)} onSelect={() => onPick(ref)}>
-                  <span className="truncate">{refLabel(ref, lang)}</span>
-                  {ref.notation && <span className="ml-auto font-mono text-xs text-muted-foreground">{ref.notation}</span>}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          )
-        })}
+        {active &&
+          bindings.map(({ binding, source }, index) => {
+            const refs = results[index]?.data ?? []
+            if (refs.length === 0) return null
+            return (
+              <CommandGroup key={`${source.id}-${binding.scheme}-${index}`} heading={<LangText value={source.title} />}>
+                {refs.map((ref) => (
+                  <CommandItem
+                    key={ref.uri}
+                    value={ref.uri}
+                    disabled={!selectable(ref, binding.select)}
+                    onSelect={() => onPick(ref)}
+                  >
+                    <span className="truncate">{refLabel(ref, lang)}</span>
+                    {ref.notation && (
+                      <span className="ml-auto font-mono text-xs text-muted-foreground">{ref.notation}</span>
+                    )}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            )
+          })}
       </CommandList>
     </Command>
   )

@@ -3,18 +3,33 @@ import { cn } from "@/lib/utils"
 import { theme as buildTheme, type Publisher, type Theme } from "@/themes"
 
 /** The publishers' logos side by side, with clear space between them (design README § Logos and layout). */
-export function PublisherLogos({ publishers = buildTheme.publishers, className }: { publishers?: Publisher[]; className?: string }) {
+export function PublisherLogos({
+  publishers = buildTheme.publishers,
+  className,
+}: {
+  publishers?: Publisher[]
+  className?: string
+}) {
   const { t } = useTranslation()
   if (publishers.length === 0) return null
   return (
-    <ul aria-label={t("branding.publishers")} className={cn("flex flex-wrap items-center justify-center gap-x-12 gap-y-4", className)}>
+    <ul
+      aria-label={t("branding.publishers")}
+      className={cn("flex flex-wrap items-center justify-center gap-x-12 gap-y-4", className)}
+    >
       {publishers.map((publisher) => (
         <li key={publisher.name}>
           <a href={publisher.url} target="_blank" rel="noopener noreferrer" className="block rounded-sm p-2">
-            <img src={publisher.logo.light} alt={t("branding.logoAlt", { name: publisher.name })}
-              className={cn(publisher.height, "w-auto dark:hidden")} />
-            <img src={publisher.logo.dark} alt={t("branding.logoAlt", { name: publisher.name })}
-              className={cn(publisher.height, "hidden w-auto dark:block")} />
+            <img
+              src={publisher.logo.light}
+              alt={t("branding.logoAlt", { name: publisher.name })}
+              className={cn(publisher.height, "w-auto dark:hidden")}
+            />
+            <img
+              src={publisher.logo.dark}
+              alt={t("branding.logoAlt", { name: publisher.name })}
+              className={cn(publisher.height, "hidden w-auto dark:block")}
+            />
           </a>
         </li>
       ))}

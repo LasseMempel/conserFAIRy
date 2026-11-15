@@ -6,7 +6,8 @@ describe("configureApiClient", () => {
   afterEach(() => {
     vi.unstubAllGlobals()
     vi.unstubAllEnvs()
-    for (const name of ["conserfairy_csrftoken", "csrftoken"]) document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT`
+    for (const name of ["conserfairy_csrftoken", "csrftoken"])
+      document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT`
   })
 
   async function send(method: "get" | "post") {

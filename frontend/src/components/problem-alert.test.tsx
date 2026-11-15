@@ -4,9 +4,19 @@ import { ProblemAlert } from "@/components/problem-alert"
 import { toProblem } from "@/lib/api-errors"
 import { renderWithProviders } from "@/test/render"
 
-const CYCLE = { detail: "Invalid hierarchy.", code: "resource.hierarchy", params: {},
+const CYCLE = {
+  detail: "Invalid hierarchy.",
+  code: "resource.hierarchy",
+  params: {},
   errors: ["broader: 'https://example.org/a' would create a cycle"],
-  items: [{ code: "resource.cycle", params: { label: { en: "<b>Crack</b>" } }, text: "broader: 'https://example.org/a' would create a cycle" }] }
+  items: [
+    {
+      code: "resource.cycle",
+      params: { label: { en: "<b>Crack</b>" } },
+      text: "broader: 'https://example.org/a' would create a cycle",
+    },
+  ],
+}
 
 describe("ProblemAlert", () => {
   it("shows the translated sentence; the server text only inside the closed technical details", () => {

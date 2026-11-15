@@ -1,4 +1,5 @@
 """Projects and memberships (docs/domain-model.md § Users and projects)."""
+
 from django.conf import settings
 from django.db import models
 
@@ -16,6 +17,7 @@ class Project(models.Model):
 
     class Origin(models.TextChoices):
         """Mode of the project, fixed at creation (ADR-0020)."""
+
         NEW = "new"
         FROZEN = "frozen"
         CONTINUED = "continued"

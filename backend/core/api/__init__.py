@@ -50,7 +50,9 @@ def throttled(request: HttpRequest, exc: Throttled):
     """429 in the service-error shape (WP-080), with the wait in whole minutes for the UI and in seconds in `Retry-After`."""
     seconds = max(1, math.ceil(exc.wait or 60))
     minutes = math.ceil(seconds / 60)
-    error = TooManyRequests(f"Too many requests; try again in {minutes} min.", code="throttle.too_many", params={"minutes": minutes})
+    error = TooManyRequests(
+        f"Too many requests; try again in {minutes} min.", code="throttle.too_many", params={"minutes": minutes}
+    )
     response = service_error(request, error)
     response["Retry-After"] = str(seconds)
     return response

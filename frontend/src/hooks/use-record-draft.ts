@@ -6,8 +6,15 @@ import { RecordDraftStore, type DraftBase, type RecordDraft } from "@/lib/record
  * (debounced) while it is dirty, together with the saved version the form state is based on (`base`, ADR-0024 A3), and cleared
  * when the form is clean, saved or deleted.
  */
-export function useRecordDraft(slug: string, recordId: string | undefined, loaded: unknown, data: Record<string, unknown>,
-  base: DraftBase | null, dirty: boolean, enabled: boolean) {
+export function useRecordDraft(
+  slug: string,
+  recordId: string | undefined,
+  loaded: unknown,
+  data: Record<string, unknown>,
+  base: DraftBase | null,
+  dirty: boolean,
+  enabled: boolean
+) {
   const store = useMemo(() => new RecordDraftStore(slug, recordId), [slug, recordId])
   const [offer, setOffer] = useState<RecordDraft | null>(() => {
     const draft = enabled ? store.read() : null
@@ -21,8 +28,14 @@ export function useRecordDraft(slug: string, recordId: string | undefined, loade
   return {
     offer,
     /** Returns the draft and stops offering it. */
-    take: (): RecordDraft => { setOffer(null); return offer ?? { data: {}, savedAt: "" } },
-    discard: () => { store.clear(); setOffer(null) },
+    take: (): RecordDraft => {
+      setOffer(null)
+      return offer ?? { data: {}, savedAt: "" }
+    },
+    discard: () => {
+      store.clear()
+      setOffer(null)
+    },
     clear: () => store.clear(),
   }
 }

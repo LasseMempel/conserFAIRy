@@ -1,4 +1,5 @@
 """Shared test data for ontologies and profiles: a small ontology and SHACL profile (WP-016), the profile import helpers."""
+
 from rdflib import Graph
 
 from core.models import Profile, Project
@@ -28,7 +29,9 @@ HEADER = """<https://example.org/shapes> a cfy:Profile ; dcterms:title "Test pro
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ; cfy:ontology <https://example.org/onto> ; cfy:rootShape s:DocShape .
 s:Admin a sh:PropertyGroup ; rdfs:label "Admin"@en ; sh:order 1 .
 """
-GOOD = HEADER + """
+GOOD = (
+    HEADER
+    + """
 s:DocShape a sh:NodeShape ; sh:targetClass ex:Doc ;
     sh:property [ sh:path ex:name ; sh:name "Name"@en, "Name"@de ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ;
                   sh:severity sh:Violation ; cfy:obligation cfy:mandatory ; sh:order 10 ; sh:group s:Admin ; sh:description "Help"@en ] ;
@@ -50,6 +53,7 @@ s:PartShape a sh:NodeShape ; sh:targetClass ex:Part ;
     sh:property [ sh:path crm:P3_has_note ; sh:name "Note"@en ; sh:datatype xsd:string ; dash:editor dash:TextAreaEditor ;
                   cfy:obligation cfy:optional ; sh:order 80 ] .
 """
+)
 
 
 def ttl(body: str) -> bytes:
@@ -66,9 +70,13 @@ def reimport(profile: Profile) -> dict:
     return ProfileService.validate(result.extra["fields"], result.extra["groups"])
 
 
-def platform_ontology(user, slug: str = "kur", visibility: str = "public", release: bool = True) -> tuple[Project, list[str]]:
+def platform_ontology(
+    user, slug: str = "kur", visibility: str = "public", release: bool = True
+) -> tuple[Project, list[str]]:
     """A conserFAIRy ontology with two minted classes; returns the project and the classes' URIs."""
-    project = ProjectService(user).create({"slug": slug, "kind": "ontology", "title": {"en": slug}, "visibility": visibility})
+    project = ProjectService(user).create(
+        {"slug": slug, "kind": "ontology", "title": {"en": slug}, "visibility": visibility}
+    )
     service = ResourceService(project, user)
     classes = [service.create("owl:Class", None, {"label": {"en": name}}) for name in ("A", "B")]
     if release:

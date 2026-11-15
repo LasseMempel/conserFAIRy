@@ -4,6 +4,7 @@ Strict (Q27): problems are collected in `errors` and the importer rejects the wh
 properties are dropped and reported. Fallbacks that help every upload (ADR-0029 § 1): an overlong comment or definition is
 shortened, a prose `owl:versionInfo` gives way to the last segment of `owl:versionIRI`.
 """
+
 import os
 import re
 from collections import Counter
@@ -27,8 +28,10 @@ LABELS = (SKOS.prefLabel, RDFS.label, SH.name, DCTERMS.title)  # the name of a s
 TEXT_LIMIT = 10_000  # `SafeText`
 SHORTENED = {"comment", "definition"}  # long texts that are cut instead of refused (ADR-0029 § 1)
 SHORT_LENGTH = 2_000
-RIGHTS_WARNING = ("You are responsible for checking that the license allows use, modification and republication "
-                  "of this {what} (ADR-0020).")
+RIGHTS_WARNING = (
+    "You are responsible for checking that the license allows use, modification and republication "
+    "of this {what} (ADR-0020)."
+)
 
 
 def shorten(text: str) -> str:
@@ -94,7 +97,9 @@ class RdfMapper:
 
     def fail(self, code: str, text: str, subject=None, **params) -> None:
         """Collect one problem of the file; `subject` becomes the `label` param."""
-        self.errors.append(ErrorItem(text, code, {**({"label": self.name(subject)} if subject is not None else {}), **params}))
+        self.errors.append(
+            ErrorItem(text, code, {**({"label": self.name(subject)} if subject is not None else {}), **params})
+        )
 
     def rejected(self) -> Invalid:
         return Invalid("Import rejected.", self.errors[:MAX_LISTED], code="import.rejected")
@@ -122,11 +127,20 @@ class RdfMapper:
             if prop.kind == "uri":  # Q27: the only tolerated problem
                 self.dropped.append({"subject": str(subject), "property": prop.name, "value": str(obj)[:200]})
             else:
-                self.fail("import.literal_not_iri", f"{subject} {prop.name}: {str(obj)[:60]!r} is a literal, an IRI is required",
-                          subject, property=prop.name)
+                self.fail(
+                    "import.literal_not_iri",
+                    f"{subject} {prop.name}: {str(obj)[:60]!r} is a literal, an IRI is required",
+                    subject,
+                    property=prop.name,
+                )
             return None
         if isinstance(obj, BNode):
-            self.fail("import.blank_node", f"{subject} {prop.name}: blank nodes are not supported", subject, property=prop.name)
+            self.fail(
+                "import.blank_node",
+                f"{subject} {prop.name}: blank nodes are not supported",
+                subject,
+                property=prop.name,
+            )
             return None
         if prop.kind == "uri":
             return str(obj)
@@ -136,8 +150,12 @@ class RdfMapper:
             match = ORCID_URI.fullmatch(str(obj)) if isinstance(obj, URIRef) else None
             return {"orcid": match.group(1), "name": match.group(1)} if match else {"name": str(obj)}
         if not isinstance(obj, Literal):
-            self.fail("import.iri_not_literal", f"{subject} {prop.name}: <{obj}> is an IRI, a literal is required", subject,
-                      property=prop.name)
+            self.fail(
+                "import.iri_not_literal",
+                f"{subject} {prop.name}: <{obj}> is an IRI, a literal is required",
+                subject,
+                property=prop.name,
+            )
             return None
         if prop.name in SHORTENED and len(str(obj)) > TEXT_LIMIT:
             self.shortened.add(str(subject))
@@ -161,8 +179,12 @@ class RdfMapper:
         elif prop.multi:
             data.setdefault(prop.name, []).append(value)
         elif data.setdefault(prop.name, value) != value:
-            self.fail("import.value_twice", f"{subject} {prop.name}: more than one value (MVP: single value)", subject,
-                      property=prop.name)
+            self.fail(
+                "import.value_twice",
+                f"{subject} {prop.name}: more than one value (MVP: single value)",
+                subject,
+                property=prop.name,
+            )
 
     def language_twice(self, subject, name: str, lang: str) -> None:
         text = f"{subject} {name}: more than one value in language {lang!r}"
@@ -177,7 +199,9 @@ class RdfMapper:
         try:
             return model.model_validate(data).model_dump(mode="json", exclude_none=True)
         except ValidationError as exc:
-            self.errors += [item.about(str(subject), self.name(subject), sep=" ") for item in ErrorItem.from_validation(exc)]
+            self.errors += [
+                item.about(str(subject), self.name(subject), sep=" ") for item in ErrorItem.from_validation(exc)
+            ]
             return {}
 
     # --- shared reads ------------------------------------------------------------------
@@ -185,10 +209,15 @@ class RdfMapper:
         """The one subject of a type the file must contain (concept scheme, ontology); a blank node counts as missing."""
         subjects = sorted(set(self.graph.subjects(RDF.type, type_iri)), key=str)
         if not subjects:
-            raise Invalid(f"The file contains no {name}.", [f"Exactly one {name} per file is required."], code=missing_code)
+            raise Invalid(
+                f"The file contains no {name}.", [f"Exactly one {name} per file is required."], code=missing_code
+            )
         if len(subjects) > 1:
-            raise Invalid(f"The file contains more than one {name}.",
-                          [ErrorItem(str(s), "import.element", {"label": self.name(s)}) for s in subjects[:20]], code=several_code)
+            raise Invalid(
+                f"The file contains more than one {name}.",
+                [ErrorItem(str(s), "import.element", {"label": self.name(s)}) for s in subjects[:20]],
+                code=several_code,
+            )
         if not isinstance(subjects[0], URIRef):
             raise Invalid(f"The {name} needs an IRI.", [f"The {name} is a blank node."], code=missing_code)
         return subjects[0]
@@ -205,8 +234,12 @@ class RdfMapper:
             self.version_source = "versionIRI"
             return from_iri
         if required and not VERSION_PATTERN.fullmatch(version):
-            self.fail("import.version_invalid", f"{subject} owl:versionInfo {version[:60]!r}: a release version is 1-50 letters, "
-                      "digits, '.' or '-' (Q25)", version=version[:60])
+            self.fail(
+                "import.version_invalid",
+                f"{subject} owl:versionInfo {version[:60]!r}: a release version is 1-50 letters, "
+                "digits, '.' or '-' (Q25)",
+                version=version[:60],
+            )
         return version
 
     def _version_from_iri(self, subject: URIRef) -> str | None:
@@ -241,14 +274,20 @@ class RdfMapper:
         result = {}
         for element in self.elements:
             flag = self.graph.value(element, OWL.deprecated)
-            if not (isinstance(flag, Literal) and str(flag).strip().lower() in ("true", "1")):  # "false", 0 or an IRI: not deprecated
+            if not (
+                isinstance(flag, Literal) and str(flag).strip().lower() in ("true", "1")
+            ):  # "false", 0 or an IRI: not deprecated
                 continue
             replacement = self.graph.value(element, DCTERMS.isReplacedBy)
             if replacement == element:
-                self.fail("import.replaces_itself", f"{element} isReplacedBy: an element cannot replace itself", element)
+                self.fail(
+                    "import.replaces_itself", f"{element} isReplacedBy: an element cannot replace itself", element
+                )
                 continue
             if isinstance(replacement, Literal):
-                self.dropped.append({"subject": str(element), "property": "isReplacedBy", "value": str(replacement)[:200]})
+                self.dropped.append(
+                    {"subject": str(element), "property": "isReplacedBy", "value": str(replacement)[:200]}
+                )
                 replacement = None
             result[str(element)] = None if replacement is None else self.reference(replacement)
         return result

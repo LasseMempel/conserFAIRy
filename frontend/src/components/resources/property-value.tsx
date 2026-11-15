@@ -16,8 +16,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isLangMap(value: Record<string, unknown>): boolean {
   const entries = Object.entries(value)
-  return entries.length > 0 && entries.every(([key, v]) =>
-    LANG_KEY.test(key) && (typeof v === "string" || (Array.isArray(v) && v.every((x) => typeof x === "string"))))
+  return (
+    entries.length > 0 &&
+    entries.every(
+      ([key, v]) =>
+        LANG_KEY.test(key) && (typeof v === "string" || (Array.isArray(v) && v.every((x) => typeof x === "string")))
+    )
+  )
 }
 
 function LangValues({ map }: { map: Record<string, unknown> }) {
@@ -33,7 +38,17 @@ function LangValues({ map }: { map: Record<string, unknown> }) {
   )
 }
 
-function ObjectValue({ value, refs, depth, compact }: { value: Record<string, unknown>; refs: RefHandler; depth: number; compact?: boolean }) {
+function ObjectValue({
+  value,
+  refs,
+  depth,
+  compact,
+}: {
+  value: Record<string, unknown>
+  refs: RefHandler
+  depth: number
+  compact?: boolean
+}) {
   if (typeof value.ref === "string") {
     const ref = value.ref
     return (
@@ -44,7 +59,13 @@ function ObjectValue({ value, refs, depth, compact }: { value: Record<string, un
   }
   if (typeof value.uri === "string") {
     const uri = value.uri
-    return compact ? <span title={uri}><ExternalLink href={uri}>{shortUri(uri)}</ExternalLink></span> : <ExternalLink href={uri} />
+    return compact ? (
+      <span title={uri}>
+        <ExternalLink href={uri}>{shortUri(uri)}</ExternalLink>
+      </span>
+    ) : (
+      <ExternalLink href={uri} />
+    )
   }
   if (isLangMap(value)) return <LangValues map={value} />
   return (
@@ -52,7 +73,9 @@ function ObjectValue({ value, refs, depth, compact }: { value: Record<string, un
       {Object.entries(value).map(([key, inner]) => (
         <div key={key} className="contents">
           <dt className="text-muted-foreground">{key}</dt>
-          <dd><PropertyValue value={inner} refs={refs} depth={depth + 1} /></dd>
+          <dd>
+            <PropertyValue value={inner} refs={refs} depth={depth + 1} />
+          </dd>
         </div>
       ))}
     </dl>
@@ -65,12 +88,17 @@ function ObjectValue({ value, refs, depth, compact }: { value: Record<string, un
  */
 export function PropertyValue({ value, refs, depth = 0, compact }: Props) {
   const { t } = useTranslation()
-  if (value === null || value === undefined || value === "") return <span className="text-muted-foreground">{t("common.none")}</span>
+  if (value === null || value === undefined || value === "")
+    return <span className="text-muted-foreground">{t("common.none")}</span>
   if (depth > MAX_DEPTH) return <span className="break-all">{JSON.stringify(value)}</span>
   if (Array.isArray(value)) {
     return (
       <ul className="grid gap-0.5">
-        {value.map((item, index) => <li key={index}><PropertyValue value={item} refs={refs} depth={depth + 1} compact={compact} /></li>)}
+        {value.map((item, index) => (
+          <li key={index}>
+            <PropertyValue value={item} refs={refs} depth={depth + 1} compact={compact} />
+          </li>
+        ))}
       </ul>
     )
   }

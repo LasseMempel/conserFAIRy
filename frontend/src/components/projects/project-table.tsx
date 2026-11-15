@@ -24,7 +24,9 @@ export function ProjectTable({ projects }: { projects: ProjectOut[] }) {
               <Link to={`/p/${project.slug}`} className="font-medium underline-offset-2 hover:underline">
                 <LangText value={project.title} />
               </Link>
-              <span className="text-xs text-muted-foreground"><ProjectMeta project={project} /></span>
+              <span className="text-xs text-muted-foreground">
+                <ProjectMeta project={project} />
+              </span>
             </TableCell>
             <TableCell>{project.role ? t(`roles.${project.role}`) : t("common.none")}</TableCell>
           </TableRow>

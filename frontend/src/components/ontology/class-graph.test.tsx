@@ -9,13 +9,29 @@ import { renderWithProviders } from "@/test/render"
 
 vi.mock("@/api/app/sdk.gen")
 
-const resource = (local_id: string, type: string, data: Record<string, unknown>): ResourceOut =>
-  ({ local_id, type, uri: null, status: "active", replaced_by: null, created_at: "", updated_at: "t1", data })
+const resource = (local_id: string, type: string, data: Record<string, unknown>): ResourceOut => ({
+  local_id,
+  type,
+  uri: null,
+  status: "active",
+  replaced_by: null,
+  created_at: "",
+  updated_at: "t1",
+  data,
+})
 // Thing > Actor > Person; Thing > Event; Person —carried out→ Event; Event —took place at→ E53_Place (outside the project).
 let classes: { local_id: string; label: string; parent: string | null; status: string }[]
 const objects = [
-  resource("carried", "owl:ObjectProperty", { label: { en: "carried out" }, domain: [{ ref: "person" }], range: [{ ref: "event" }] }),
-  resource("place", "owl:ObjectProperty", { label: { en: "took place at" }, domain: [{ ref: "event" }], range: [{ uri: "http://www.cidoc-crm.org/cidoc-crm/E53_Place" }] }),
+  resource("carried", "owl:ObjectProperty", {
+    label: { en: "carried out" },
+    domain: [{ ref: "person" }],
+    range: [{ ref: "event" }],
+  }),
+  resource("place", "owl:ObjectProperty", {
+    label: { en: "took place at" },
+    domain: [{ ref: "event" }],
+    range: [{ uri: "http://www.cidoc-crm.org/cidoc-crm/E53_Place" }],
+  }),
 ]
 const datatypes = [resource("name", "owl:DatatypeProperty", { label: { en: "has name" }, domain: [{ ref: "person" }] })]
 const project = projectFixture({ slug: "onto", origin: "new" })
@@ -28,8 +44,10 @@ beforeAll(() => {
 
 beforeEach(() => {
   classes = [
-    { local_id: "thing", label: "Thing", parent: null, status: "active" }, { local_id: "actor", label: "Actor", parent: "thing", status: "active" },
-    { local_id: "person", label: "Person", parent: "actor", status: "active" }, { local_id: "event", label: "Event", parent: "thing", status: "active" },
+    { local_id: "thing", label: "Thing", parent: null, status: "active" },
+    { local_id: "actor", label: "Actor", parent: "thing", status: "active" },
+    { local_id: "person", label: "Person", parent: "actor", status: "active" },
+    { local_id: "event", label: "Event", parent: "thing", status: "active" },
   ]
   vi.mocked(resourceTree).mockImplementation(async () => ({ data: classes }) as never)
   vi.mocked(listResources).mockImplementation(async ({ query }) => {
@@ -37,8 +55,14 @@ beforeEach(() => {
     return { data: { count: items.length, items } } as never
   })
   vi.mocked(registryProperties).mockResolvedValue({ data: [] } as never)
-  vi.mocked(getResource).mockImplementation(async ({ query }) =>
-    ({ data: resource(query.local_id, "owl:Class", { label: { en: classes.find((c) => c.local_id === query.local_id)?.label } }) }) as never)
+  vi.mocked(getResource).mockImplementation(
+    async ({ query }) =>
+      ({
+        data: resource(query.local_id, "owl:Class", {
+          label: { en: classes.find((c) => c.local_id === query.local_id)?.label },
+        }),
+      }) as never
+  )
 })
 
 afterEach(() => window.localStorage.clear())
@@ -77,7 +101,9 @@ describe("ClassBrowser graph view (WP-054)", () => {
 
     fireEvent.click(await node("Event"))
     expect(router.state.location.search).toBe("?item=event")
-    await waitFor(() => expect(getResource).toHaveBeenCalledWith(expect.objectContaining({ query: { local_id: "event" } })))
+    await waitFor(() =>
+      expect(getResource).toHaveBeenCalledWith(expect.objectContaining({ query: { local_id: "event" } }))
+    )
   })
 
   it("shows foreign targets muted and not selectable, and adds a node's neighbourhood on “show more”", async () => {
@@ -104,8 +130,15 @@ describe("ClassBrowser graph view (WP-054)", () => {
 
   it("renders at most 150 classes of an ontology with 500", async () => {
     window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
-    classes = [{ local_id: "root", label: "Root", parent: null, status: "active" },
-      ...Array.from({ length: 499 }, (_, i) => ({ local_id: `c${i}`, label: `Class ${i}`, parent: "root", status: "active" }))]
+    classes = [
+      { local_id: "root", label: "Root", parent: null, status: "active" },
+      ...Array.from({ length: 499 }, (_, i) => ({
+        local_id: `c${i}`,
+        label: `Class ${i}`,
+        parent: "root",
+        status: "active",
+      })),
+    ]
     const { container } = renderWithProviders(<ClassBrowser project={project} />)
     expect(await screen.findByText(/Only 150 classes are shown/)).toBeInTheDocument()
     expect(container.querySelectorAll(".react-flow__node")).toHaveLength(150)

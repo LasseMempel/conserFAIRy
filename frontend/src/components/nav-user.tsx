@@ -20,7 +20,17 @@ import { redirectToProvider, authCallbackUrl } from "@/lib/auth-client"
 
 const BUTTON_CLASS = "data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
 
-function UserLine({ avatar, fallback, title, subtitle }: { avatar?: string; fallback: string; title: string; subtitle?: string }) {
+function UserLine({
+  avatar,
+  fallback,
+  title,
+  subtitle,
+}: {
+  avatar?: string
+  fallback: string
+  title: string
+  subtitle?: string
+}) {
   return (
     <>
       <Avatar className="h-8 w-8 rounded-lg">
@@ -80,7 +90,11 @@ export function NavUser() {
 
   if (!isAuthenticated || !user) {
     return (
-      <UserMenu trigger={<UserLine fallback={t("user.orcidInitials")} title={t("user.signIn")} subtitle={t("user.withOrcid")} />}>
+      <UserMenu
+        trigger={
+          <UserLine fallback={t("user.orcidInitials")} title={t("user.signIn")} subtitle={t("user.withOrcid")} />
+        }
+      >
         <DropdownMenuItem onClick={() => redirectToProvider("orcid", authCallbackUrl())}>
           <LogInIcon />
           {t("user.signInWithOrcid")}
@@ -99,7 +113,9 @@ export function NavUser() {
   // Without a public ORCID email the ORCID iD identifies the user in the menu (Q7).
   const name = user.name || user.orcid || ""
   const subtitle = user.email ?? user.orcid ?? undefined
-  const line = <UserLine avatar={user.avatar ?? ""} fallback={name.charAt(0).toUpperCase()} title={name} subtitle={subtitle} />
+  const line = (
+    <UserLine avatar={user.avatar ?? ""} fallback={name.charAt(0).toUpperCase()} title={name} subtitle={subtitle} />
+  )
   return (
     <UserMenu trigger={line}>
       <DropdownMenuLabel className="p-0 font-normal">

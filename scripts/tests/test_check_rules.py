@@ -1,4 +1,5 @@
 """scripts/check_rules.py: one passing and one failing sample per rule, each in a temporary git repository (WP-084 D5)."""
+
 import json
 import subprocess
 import sys
@@ -79,7 +80,11 @@ def test_test_files_may_have_600_lines(repo):
 
 
 def test_exempt_paths(repo):
-    for path in ("backend/core/migrations/0001_x.py", "frontend/src/components/ui/a.tsx", "frontend/src/api/app/sdk.gen.ts"):
+    for path in (
+        "backend/core/migrations/0001_x.py",
+        "frontend/src/components/ui/a.tsx",
+        "frontend/src/api/app/sdk.gen.ts",
+    ):
         repo.write(path, lines(400))
     assert repo.violations() == []
 
@@ -105,8 +110,10 @@ def test_component_length(repo):
     repo.write("frontend/src/card.tsx", component(50, 71))
     assert repo.violations() == ["frontend/src/card.tsx:1 size: component Card has 121 lines (limit 120)"]
     repo.write("frontend/src/card.tsx", component(51, 10))
-    assert repo.violations() == ["frontend/src/card.tsx:1 size: component Card has 51 lines of logic before its return "
-                                 "(limit 50): move it into a hook"]
+    assert repo.violations() == [
+        "frontend/src/card.tsx:1 size: component Card has 51 lines of logic before its return "
+        "(limit 50): move it into a hook"
+    ]
 
 
 def test_function_allow_list_only_shrinks(repo):
@@ -114,8 +121,10 @@ def test_function_allow_list_only_shrinks(repo):
     repo.allow(functions={"frontend/src/a.tsx::useLong": "WP-999"})
     assert repo.violations() == []
     repo.write("frontend/src/a.tsx", ts_function(20))
-    assert repo.violations() == ["scripts/check_rules_allow.json:1 size: frontend/src/a.tsx::useLong is no longer over the "
-                                 "limit, remove its allow-list entry"]
+    assert repo.violations() == [
+        "scripts/check_rules_allow.json:1 size: frontend/src/a.tsx::useLong is no longer over the "
+        "limit, remove its allow-list entry"
+    ]
 
 
 def test_file_allow_list_only_shrinks(repo):
@@ -123,8 +132,10 @@ def test_file_allow_list_only_shrinks(repo):
     repo.allow(files={"backend/core/services/long.py": "WP-999"})
     assert repo.violations() == []
     repo.write("backend/core/services/long.py", lines(300))
-    assert repo.violations() == ["scripts/check_rules_allow.json:1 size: backend/core/services/long.py is no longer over "
-                                 "the limit, remove its allow-list entry"]
+    assert repo.violations() == [
+        "scripts/check_rules_allow.json:1 size: backend/core/services/long.py is no longer over "
+        "the limit, remove its allow-list entry"
+    ]
 
 
 def test_raw_sql(repo):
@@ -147,7 +158,8 @@ def test_published_standards_untouched(repo):
     (repo.root / "fixtures/seeds/cidoc/crm.rdf").unlink()
     assert repo.violations() == [
         "fixtures/seeds/cidoc/crm.rdf:1 seeds: deleted (published standards are never edited)",
-        f"fixtures/seeds/conservationthesaurus.ttl:1 seeds: modified since {first} (published standards are never edited)"]
+        f"fixtures/seeds/conservationthesaurus.ttl:1 seeds: modified since {first} (published standards are never edited)",
+    ]
 
 
 def test_generated_kur_seeds_follow_the_app(repo):
@@ -158,14 +170,17 @@ def test_generated_kur_seeds_follow_the_app(repo):
 
 
 def test_python_dependencies(repo):
-    repo.write("backend/pyproject.toml", '[project]\ndependencies = ["rdflib>=7", "django-ninja>=1", "gunicorn", '
-                                         '"psycopg[binary]>=3"]\n')
+    repo.write(
+        "backend/pyproject.toml",
+        '[project]\ndependencies = ["rdflib>=7", "django-ninja>=1", "gunicorn", "psycopg[binary]>=3"]\n',
+    )
     repo.write("backend/core/a.py", "import rdflib\nfrom ninja import Router\n")
     repo.allow(dependencies={"gunicorn": "CLI", "psycopg": "driver"})
     assert repo.violations() == []
     repo.write("backend/pyproject.toml", '[project]\ndependencies = ["rdflib", "pyoxigraph>=0.5"]\n')
-    assert repo.violations() == ["backend/pyproject.toml:1 dependency: pyoxigraph is never imported (remove it or "
-                                 "allow-list it with a reason)"]
+    assert repo.violations() == [
+        "backend/pyproject.toml:1 dependency: pyoxigraph is never imported (remove it or allow-list it with a reason)"
+    ]
 
 
 def test_python_dependency_named_in_settings_counts(repo):
@@ -177,9 +192,12 @@ def test_python_dependency_named_in_settings_counts(repo):
 def test_frontend_dependencies(repo):
     deps = {"react": "^19", "@tanstack/react-query": "^5", "tailwindcss": "^4"}
     repo.write("frontend/package.json", json.dumps({"dependencies": deps, "devDependencies": {"vitest": "^5"}}))
-    repo.write("frontend/src/a.tsx", 'import { useState } from "react"\nimport { useQuery } from "@tanstack/react-query"\n')
+    repo.write(
+        "frontend/src/a.tsx", 'import { useState } from "react"\nimport { useQuery } from "@tanstack/react-query"\n'
+    )
     repo.write("frontend/src/index.css", '@import "tailwindcss";\n')
     assert repo.violations() == []
     repo.write("frontend/package.json", json.dumps({"dependencies": deps | {"left-pad": "^1"}}))
-    assert repo.violations() == ["frontend/package.json:1 dependency: left-pad is never imported (remove it or "
-                                 "allow-list it with a reason)"]
+    assert repo.violations() == [
+        "frontend/package.json:1 dependency: left-pad is never imported (remove it or allow-list it with a reason)"
+    ]

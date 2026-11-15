@@ -1,4 +1,5 @@
 """Adapter interface of vocabulary sources (ADR-0008). One class per source kind; backend only."""
+
 from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass
 

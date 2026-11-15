@@ -35,7 +35,8 @@ export function UriOverlapNotice({ warnings }: { warnings: unknown }) {
               <Link className="underline" to={`/p/${overlap.project}`}>
                 {pickLang(overlap.title, i18n.language)?.text ?? overlap.project}
               </Link>
-              {": "}<What overlap={overlap} />
+              {": "}
+              <What overlap={overlap} />
             </li>
           ))}
         </ul>

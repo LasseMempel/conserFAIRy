@@ -3,6 +3,7 @@
 Only a management command (no HTTP route): whoever can run it already controls the server. It still refuses to run in production
 and outside DEBUG unless E2E=1 is set, so it cannot be used by accident on a deployed instance.
 """
+
 import re
 
 from django.conf import settings
@@ -25,7 +26,9 @@ class Command(BaseCommand):
         require_e2e_allowed("e2e_session")
         if not re.fullmatch(ORCID_REGEX, orcid):
             raise CommandError("--orcid must be an ORCID iD (0000-0000-0000-0000).")
-        user, _ = get_user_model().objects.get_or_create(orcid=orcid, defaults={"username": orcid, "display_name": name})
+        user, _ = get_user_model().objects.get_or_create(
+            orcid=orcid, defaults={"username": orcid, "display_name": name}
+        )
         session = SessionStore()
         session[SESSION_KEY] = str(user.pk)
         session[BACKEND_SESSION_KEY] = settings.AUTHENTICATION_BACKENDS[0]

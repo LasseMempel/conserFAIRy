@@ -1,4 +1,5 @@
 """WP-010: permission matrix, last-owner invariant, slug rules, CSRF for project and membership endpoints."""
+
 import threading
 from unittest import mock
 
@@ -58,8 +59,12 @@ def test_list_filters_by_kind(world):
 @pytest.mark.parametrize("actor,status", [(a, 401 if a == "anonymous" else 201) for a in ACTORS])
 def test_create_requires_login_and_makes_creator_owner(world, actor, status):
     users, _ = world
-    response = call(client_for(actor, users), "post", "/api/projects",
-                    {"slug": f"new-{actor}", "kind": "ontology", "title": {"de": "Neu"}})
+    response = call(
+        client_for(actor, users),
+        "post",
+        "/api/projects",
+        {"slug": f"new-{actor}", "kind": "ontology", "title": {"de": "Neu"}},
+    )
     assert response.status_code == status, response.content
     if status == 201:
         assert response.json()["role"] == "owner"
@@ -132,20 +137,34 @@ def test_two_owners_stepping_down_concurrently_keep_one_owner():
 
 
 class TestSlugs:
-    @pytest.mark.parametrize("slug", ["api", "admin", "comments", "ab", "Upper", "with_underscore", "-dash", "a" * 41, "abc\n"])
+    @pytest.mark.parametrize(
+        "slug", ["api", "admin", "comments", "ab", "Upper", "with_underscore", "-dash", "a" * 41, "abc\n"]
+    )
     def test_invalid_or_reserved_slug_is_rejected(self, world, slug):
         users, _ = world
-        response = call(client_for("other", users), "post", "/api/projects",
-                        {"slug": slug, "kind": "vocabulary", "title": {"en": "x"}})
+        response = call(
+            client_for("other", users),
+            "post",
+            "/api/projects",
+            {"slug": slug, "kind": "vocabulary", "title": {"en": "x"}},
+        )
         assert response.status_code == 422
 
     def test_duplicate_slug_returns_409(self, world):
         users, _ = world
-        response = call(client_for("other", users), "post", "/api/projects",
-                        {"slug": "public-vocab", "kind": "vocabulary", "title": {"en": "x"}})
+        response = call(
+            client_for("other", users),
+            "post",
+            "/api/projects",
+            {"slug": "public-vocab", "kind": "vocabulary", "title": {"en": "x"}},
+        )
         assert response.status_code == 409
-        assert response.json() == {"detail": "Slug 'public-vocab' is already taken.", "field": "slug", "code": "project.slug_taken",
-                                   "params": {"slug": "public-vocab"}}
+        assert response.json() == {
+            "detail": "Slug 'public-vocab' is already taken.",
+            "field": "slug",
+            "code": "project.slug_taken",
+            "params": {"slug": "public-vocab"},
+        }
 
     def test_slug_is_immutable_after_release(self, world):
         users, projects = world
@@ -153,20 +172,26 @@ class TestSlugs:
         response = call(client_for("owner", users), "patch", "/api/projects/private-vocab", {"slug": "renamed-vocab"})
         assert response.status_code == 409 and response.json()["field"] == "slug"
 
-
     def test_slug_taken_concurrently_returns_409(self, world):
         users, _ = world
-        with mock.patch("django.db.models.query.QuerySet.exists", return_value=False), \
-                mock.patch.object(Project, "save", side_effect=IntegrityError("duplicate key")):
-            response = call(client_for("owner", users), "patch", "/api/projects/private-vocab", {"slug": "public-vocab"})
+        with (
+            mock.patch("django.db.models.query.QuerySet.exists", return_value=False),
+            mock.patch.object(Project, "save", side_effect=IntegrityError("duplicate key")),
+        ):
+            response = call(
+                client_for("owner", users), "patch", "/api/projects/private-vocab", {"slug": "public-vocab"}
+            )
         assert response.status_code == 409 and response.json()["field"] == "slug"
-
 
     @pytest.mark.parametrize("languages", [["de\n"], ["en", "german"]])
     def test_invalid_language_tag_is_rejected(self, world, languages):
         users, _ = world
-        response = call(client_for("other", users), "post", "/api/projects",
-                        {"slug": "lang-test", "kind": "vocabulary", "title": {"en": "x"}, "languages": languages})
+        response = call(
+            client_for("other", users),
+            "post",
+            "/api/projects",
+            {"slug": "lang-test", "kind": "vocabulary", "title": {"en": "x"}, "languages": languages},
+        )
         assert response.status_code == 422
 
 
@@ -181,8 +206,12 @@ class TestLicense:
     @pytest.mark.parametrize("license_uri", ["CC BY 4.0", "javascript:alert(1)", "ftp://example.org/x", "https://"])
     def test_non_uri_is_rejected(self, world, license_uri):
         users, _ = world
-        response = call(client_for("other", users), "post", "/api/projects",
-                        {"slug": "lic-test", "kind": "vocabulary", "title": {"en": "x"}, "license": license_uri})
+        response = call(
+            client_for("other", users),
+            "post",
+            "/api/projects",
+            {"slug": "lic-test", "kind": "vocabulary", "title": {"en": "x"}, "license": license_uri},
+        )
         assert response.status_code == 422
 
 
@@ -195,8 +224,12 @@ def test_released_project_cannot_be_deleted(world):
 
 def test_adding_unknown_orcid_returns_404(world):
     users, _ = world
-    response = call(client_for("owner", users), "post", "/api/projects/private-vocab/members",
-                    {"orcid": "0000-0002-1825-0097", "role": "viewer"})
+    response = call(
+        client_for("owner", users),
+        "post",
+        "/api/projects/private-vocab/members",
+        {"orcid": "0000-0002-1825-0097", "role": "viewer"},
+    )
     assert response.status_code == 404
 
 
@@ -209,7 +242,9 @@ def test_unsafe_request_without_csrf_token_is_rejected(world):
     assert Project.objects.get(slug="private-vocab").title == {"en": "private"}
 
 
-@pytest.mark.parametrize("title,expected", [("A\u202eevil", 422), ("A\u200bB", 422), ("Stra\u00adße", 200), ("Auf\u200clage", 200)])
+@pytest.mark.parametrize(
+    "title,expected", [("A\u202eevil", 422), ("A\u200bB", 422), ("Stra\u00adße", 200), ("Auf\u200clage", 200)]
+)
 def test_title_rejects_invisible_characters(world, title, expected):  # WP-077, S-12: a non-import write
     users, _ = world
     response = call(client_for("owner", users), "patch", "/api/projects/private-vocab", {"title": {"de": title}})
@@ -221,9 +256,17 @@ def test_health_stays_open(db):
     assert Client().get("/api/health").status_code == 200
 
 
-@pytest.mark.parametrize("actor, member", [
-    ("anonymous", False), ("other", False), ("superuser", False), ("viewer", True), ("contributor", True), ("owner", True),
-])
+@pytest.mark.parametrize(
+    "actor, member",
+    [
+        ("anonymous", False),
+        ("other", False),
+        ("superuser", False),
+        ("viewer", True),
+        ("contributor", True),
+        ("owner", True),
+    ],
+)
 def test_member_flag_counts_only_memberships(world, actor, member):
     """WP-026 review finding: "My projects" lists memberships only; public access and site-admin rights are no membership."""
     users, _ = world

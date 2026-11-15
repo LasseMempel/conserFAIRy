@@ -1,4 +1,5 @@
 """WP-098: a newer edition of a frozen vocabulary or ontology becomes a new release (diff, deprecation, refusals, permissions, seed)."""
+
 import time
 from pathlib import Path
 
@@ -37,7 +38,12 @@ def status(local: str) -> str:
 class TestDiff:
     def test_added_changed_removed_unchanged(self, voc):
         report = edition(voc, vocabulary("2", {"a": "A", "b": "B new", "d": "D"}))["edition"]
-        assert (report["added"]["total"], report["changed"]["total"], report["removed"]["total"], report["unchanged"]) == (1, 1, 1, 1)
+        assert (
+            report["added"]["total"],
+            report["changed"]["total"],
+            report["removed"]["total"],
+            report["unchanged"],
+        ) == (1, 1, 1, 1)
         assert report["added"]["samples"] == [{"id": C + "d", "label": {"en": "D"}}]
         assert report["removed"]["samples"][0]["id"] == C + "c"
         assert status("c") == "deprecated" and Resource.objects.get(local_id=C + "c").replaced_by is None
@@ -89,8 +95,9 @@ class TestRefusals:
 
     def test_only_frozen_projects(self, world):
         users, _ = world
-        project, _ = VocabularyImportService(users["owner"]).run(vocabulary("1", {"a": "A"}), "v.ttl", "cont", "continued",
-                                                                 namespace=C)
+        project, _ = VocabularyImportService(users["owner"]).run(
+            vocabulary("1", {"a": "A"}), "v.ttl", "cont", "continued", namespace=C
+        )
         with pytest.raises(Conflict):
             EditionImportService(users["owner"]).run(project, vocabulary("2", {"a": "A"}), "v.ttl")
 
@@ -98,14 +105,15 @@ class TestRefusals:
 class TestOntology:
     def test_an_ontology_edition_adds_a_class(self, world):
         users, _ = world
-        head = ("@prefix owl: <http://www.w3.org/2002/07/owl#> . @prefix dcterms: <http://purl.org/dc/terms/> .\n"
-                '<https://example.org/o> a owl:Ontology ; dcterms:title "O"@en ; owl:versionInfo "{v}" .\n'
-                "<https://example.org/o/A> a owl:Class .\n")
+        head = (
+            "@prefix owl: <http://www.w3.org/2002/07/owl#> . @prefix dcterms: <http://purl.org/dc/terms/> .\n"
+            '<https://example.org/o> a owl:Ontology ; dcterms:title "O"@en ; owl:versionInfo "{v}" .\n'
+            "<https://example.org/o/A> a owl:Class .\n"
+        )
         project, _ = OntologyImportService(users["owner"]).run(head.format(v="1").encode(), "o.ttl", "o", "frozen")
         content = (head.format(v="2") + "<https://example.org/o/B> a owl:Class .\n").encode()
         report = EditionImportService(users["owner"]).run(project, content, "o.ttl")
         assert report["edition"]["added"]["total"] == 1 and ReleaseService.latest(project).version == "2"
-
 
     def test_the_same_kur_file_again_changes_nothing(self, world):
         """Stored rows and freshly mapped rows share the list shape of domain and range (WP-132)."""
@@ -117,12 +125,15 @@ class TestOntology:
 
 
 class TestApi:
-    @pytest.mark.parametrize("actor,expected", [
-        ("anonymous", 401), ("other", 404), ("viewer", 403), ("editor", 403), ("owner", 200)])
+    @pytest.mark.parametrize(
+        "actor,expected", [("anonymous", 401), ("other", 404), ("viewer", 403), ("editor", 403), ("owner", 200)]
+    )
     def test_permissions(self, voc, actor, expected):
         users, _ = voc
         upload = SimpleUploadedFile("v.ttl", vocabulary("2", {"a": "A"}), content_type="text/turtle")
-        response = client_for(actor, users).post("/api/projects/voc/import/edition", {"file": upload, "dry_run": "true"})
+        response = client_for(actor, users).post(
+            "/api/projects/voc/import/edition", {"file": upload, "dry_run": "true"}
+        )
         assert response.status_code == expected
         if expected == 200:
             assert response.json()["report"]["edition"]["removed"]["total"] == 2
@@ -135,7 +146,9 @@ def test_thesaurus_seed_edition(world):
     project, _ = VocabularyImportService(users["owner"]).run(content, SEED.name, "thesaurus", "frozen")
     graph = Graph().parse(data=content, format="turtle")
     parents = set(graph.objects(None, SKOS.broader))
-    other = {o for p, o in graph.predicate_objects() if p not in (SKOS.narrower, SKOS.hasTopConcept)}  # narrower is derived
+    other = {
+        o for p, o in graph.predicate_objects() if p not in (SKOS.narrower, SKOS.hasTopConcept)
+    }  # narrower is derived
     leaves = sorted(c for c in graph.subjects(RDF.type, SKOS.Concept) if c not in parents and c not in other)
     for concept in leaves[:3]:
         graph.add((concept, SKOS.altLabel, Literal("edition 2", lang="de")))
@@ -143,11 +156,16 @@ def test_thesaurus_seed_edition(world):
     for triple in list(graph.triples((removed, None, None))) + list(graph.triples((None, None, removed))):
         graph.remove(triple)
     added = URIRef(THESAURUS + "/NEW001")
-    graph += [(added, RDF.type, SKOS.Concept), (added, SKOS.inScheme, URIRef(THESAURUS)),
-              (added, SKOS.prefLabel, Literal("Neu", lang="de"))]
+    graph += [
+        (added, RDF.type, SKOS.Concept),
+        (added, SKOS.inScheme, URIRef(THESAURUS)),
+        (added, SKOS.prefLabel, Literal("Neu", lang="de")),
+    ]
     graph.add((URIRef(THESAURUS), OWL.versionInfo, Literal("2")))
     started = time.monotonic()
-    report = EditionImportService(users["owner"]).run(project, graph.serialize(format="turtle").encode(), "t.ttl")["edition"]
+    report = EditionImportService(users["owner"]).run(project, graph.serialize(format="turtle").encode(), "t.ttl")[
+        "edition"
+    ]
     assert time.monotonic() - started < 30
     assert (report["changed"]["total"], report["added"]["total"], report["removed"]["total"]) == (3, 1, 1)
     snapshot = {r["local_id"]: r["status"] for r in ReleaseService.get(project, "2").snapshot["resources"]}

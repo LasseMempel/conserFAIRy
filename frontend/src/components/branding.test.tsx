@@ -7,14 +7,27 @@ import { renderWithProviders as render } from "@/test/render"
 import { applyTheme, brandLogo, resolveTheme, type Publisher } from "@/themes"
 
 const PUBLISHERS: Publisher[] = [
-  { name: "NFDI4Objects", url: "https://www.nfdi4objects.net/", logo: { light: "/n4o.png", dark: "/n4o-white.png" }, height: "h-12" },
-  { name: "LEIZA", url: "https://www.leiza.de/", logo: { light: "/leiza.png", dark: "/leiza-white.png" }, height: "h-10" },
+  {
+    name: "NFDI4Objects",
+    url: "https://www.nfdi4objects.net/",
+    logo: { light: "/n4o.png", dark: "/n4o-white.png" },
+    height: "h-12",
+  },
+  {
+    name: "LEIZA",
+    url: "https://www.leiza.de/",
+    logo: { light: "/leiza.png", dark: "/leiza-white.png" },
+    height: "h-10",
+  },
 ]
 
 describe("branding", () => {
   it("footer shows each publisher's logo in a light and a dark variant, linked to its site", () => {
     render(<AppFooter current={{ ...resolveTheme("neutral"), publishers: PUBLISHERS }} />)
-    expect(screen.getAllByAltText("Logo of NFDI4Objects").map((img) => img.getAttribute("src"))).toEqual(["/n4o.png", "/n4o-white.png"])
+    expect(screen.getAllByAltText("Logo of NFDI4Objects").map((img) => img.getAttribute("src"))).toEqual([
+      "/n4o.png",
+      "/n4o-white.png",
+    ])
     expect(screen.getAllByAltText("Logo of LEIZA")).toHaveLength(2)
     const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href"))
     expect(hrefs).toEqual(expect.arrayContaining(["https://www.nfdi4objects.net/", "https://www.leiza.de/"]))
@@ -62,7 +75,12 @@ describe("themes", () => {
   })
 
   it("finds installed logos, prefers SVG, falls back to the light logo in dark mode, and skips missing ones", () => {
-    const files = { "./x/brand/a.png": "/a.png", "./x/brand/a.svg": "/a.svg", "./x/brand/b.png": "/b.png", "./x/brand/b-white.png": "/bw.png" }
+    const files = {
+      "./x/brand/a.png": "/a.png",
+      "./x/brand/a.svg": "/a.svg",
+      "./x/brand/b.png": "/b.png",
+      "./x/brand/b-white.png": "/bw.png",
+    }
     expect(brandLogo(files, "x", "a")).toEqual({ light: "/a.svg", dark: "/a.svg" })
     expect(brandLogo(files, "x", "b")).toEqual({ light: "/b.png", dark: "/bw.png" })
     expect(brandLogo(files, "x", "c")).toBeUndefined()

@@ -5,7 +5,14 @@ import { TakeDialog } from "@/components/ontology/take-dialog"
 import { ProblemAlert } from "@/components/problem-alert"
 import { ReleasePicker } from "@/components/projects/release-picker"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { useReleaseChoice } from "@/hooks/use-release-choice"
 import { isReusing, useAddImport, type BuiltOn, type ElementKind, type ReusingProject } from "@/hooks/use-reuse"
 import { toProblem } from "@/lib/api-errors"
@@ -22,18 +29,33 @@ function AddImportDialog({ project, onClose }: { project: ReusingProject; onClos
     if (choice.value) add.mutate(choice.value, { onSuccess: onClose })
   }
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose() }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose()
+      }}
+    >
       <DialogContent className="sm:max-w-md">
         <form onSubmit={submit} className="grid gap-4">
           <DialogHeader>
             <DialogTitle>{t("buildsOn.addTitle")}</DialogTitle>
             <DialogDescription>{t("buildsOn.addDescription")}</DialogDescription>
           </DialogHeader>
-          <ReleasePicker choice={choice} id="builds-on-add" label={t("buildsOn.model")} empty={t("buildsOn.noModels")} onPick={() => add.reset()} />
+          <ReleasePicker
+            choice={choice}
+            id="builds-on-add"
+            label={t("buildsOn.model")}
+            empty={t("buildsOn.noModels")}
+            onPick={() => add.reset()}
+          />
           {add.error && <ProblemAlert problem={toProblem(add.error)} />}
           <DialogFooter>
-            <Button type="button" variant="ghost" onClick={onClose}>{t("common.cancel")}</Button>
-            <Button type="submit" disabled={!choice.value || add.isPending}>{t("buildsOn.addSubmit")}</Button>
+            <Button type="button" variant="ghost" onClick={onClose}>
+              {t("common.cancel")}
+            </Button>
+            <Button type="submit" disabled={!choice.value || add.isPending}>
+              {t("buildsOn.addSubmit")}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -45,8 +67,16 @@ function AddImportDialog({ project, onClose }: { project: ReusingProject; onClos
  * "Builds on CRM 7.1.3" (D1) above the classes and properties of a data model created to build on others; editors take classes or
  * properties from each release ("Take from …") and add further data models to build on.
  */
-export function BuildsOn({ project, kind, builtOn, taken }: {
-  project: ReusingProject; kind: ElementKind; builtOn: BuiltOn; taken: (uri: string) => boolean
+export function BuildsOn({
+  project,
+  kind,
+  builtOn,
+  taken,
+}: {
+  project: ReusingProject
+  kind: ElementKind
+  builtOn: BuiltOn
+  taken: (uri: string) => boolean
 }) {
   const { t, i18n } = useTranslation()
   const [taking, setTaking] = useState<ImportedRelease | null>(null)
@@ -64,7 +94,9 @@ export function BuildsOn({ project, kind, builtOn, taken }: {
           <li key={from.project} className="flex flex-wrap items-center justify-between gap-2">
             <span>{t("buildsOn.release", { title: titleOf(from), version: from.version })}</span>
             {editor && (
-              <Button size="sm" variant="outline" onClick={() => setTaking(from)}>{t("buildsOn.take", { title: titleOf(from) })}</Button>
+              <Button size="sm" variant="outline" onClick={() => setTaking(from)}>
+                {t("buildsOn.take", { title: titleOf(from) })}
+              </Button>
             )}
           </li>
         ))}
@@ -74,7 +106,16 @@ export function BuildsOn({ project, kind, builtOn, taken }: {
           {imports.length ? t("buildsOn.add") : t("buildsOn.addFirst")}
         </Button>
       )}
-      {taking && <TakeDialog slug={project.slug} from={taking} kind={kind} builtOn={builtOn} taken={taken} onClose={() => setTaking(null)} />}
+      {taking && (
+        <TakeDialog
+          slug={project.slug}
+          from={taking}
+          kind={kind}
+          builtOn={builtOn}
+          taken={taken}
+          onClose={() => setTaking(null)}
+        />
+      )}
       {adding && <AddImportDialog project={project} onClose={() => setAdding(false)} />}
     </section>
   )

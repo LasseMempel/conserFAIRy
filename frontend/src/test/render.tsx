@@ -7,9 +7,14 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 
 /** Render a component with the app's providers (query client, data router as in main.tsx, theme, tooltips). `history`: earlier
  * entries, so tests can go back (`router.navigate(-1)`). */
-export function renderWithProviders(ui: ReactElement, { route = "/", history = [] }: { route?: string; history?: string[] } = {}) {
+export function renderWithProviders(
+  ui: ReactElement,
+  { route = "/", history = [] }: { route?: string; history?: string[] } = {}
+) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  const router = createMemoryRouter([{ path: "*", element: <TooltipProvider>{ui}</TooltipProvider> }], { initialEntries: [...history, route] })
+  const router = createMemoryRouter([{ path: "*", element: <TooltipProvider>{ui}</TooltipProvider> }], {
+    initialEntries: [...history, route],
+  })
   const result = render(
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>

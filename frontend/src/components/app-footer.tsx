@@ -4,7 +4,12 @@ import { PublisherLogos } from "@/components/branding"
 import { PrivacyLink } from "@/components/privacy/privacy-link"
 import { theme as buildTheme, themePrivacy, type Theme } from "@/themes"
 
-const SEP = <span aria-hidden className="whitespace-pre"> | </span>
+const SEP = (
+  <span aria-hidden className="whitespace-pre">
+    {" "}
+    |{" "}
+  </span>
+)
 const LINK = "whitespace-nowrap underline-offset-2 hover:underline"
 
 function External({ href, children }: { href: string; children: ReactNode }) {
@@ -31,12 +36,17 @@ export function AppFooter({ current = buildTheme }: { current?: Theme }) {
       <p className="font-bold">
         <External href={credits.license.url}>{credits.license.name}</External>
         {SEP}
-        <span className="whitespace-nowrap">{credits.holder} {credits.years}</span>
+        <span className="whitespace-nowrap">
+          {credits.holder} {credits.years}
+        </span>
       </p>
       {authors && (
         <p className="font-bold">
           {authors.map((author, index) => (
-            <span key={author} className="whitespace-nowrap">{author}{index < authors.length - 1 && ", "}</span>
+            <span key={author} className="whitespace-nowrap">
+              {author}
+              {index < authors.length - 1 && ", "}
+            </span>
           ))}
         </p>
       )}
@@ -45,7 +55,9 @@ export function AppFooter({ current = buildTheme }: { current?: Theme }) {
           <>
             {imprint && <External href={imprint}>{t("footer.imprint")}</External>}
             {imprint && privacy && SEP}
-            <PrivacyLink current={current} className={LINK}>{t(privacy?.internal ? "privacy.footerLink" : "footer.privacy")}</PrivacyLink>
+            <PrivacyLink current={current} className={LINK}>
+              {t(privacy?.internal ? "privacy.footerLink" : "footer.privacy")}
+            </PrivacyLink>
           </>
         ) : (
           <External href={credits.source}>{t("footer.source")}</External>

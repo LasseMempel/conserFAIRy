@@ -23,6 +23,9 @@ export function safeLinkUrl(value: string | null | undefined): string | null {
 
 /** The local part of a URI for compact display (`…/cidoc-crm/E22_Human-Made_Object` → `E22_Human-Made_Object`). */
 export function shortUri(uri: string): string {
-  const local = uri.replace(/[/#]+$/, "").split(/[/#]/).pop()
+  const local = uri
+    .replace(/[/#]+$/, "")
+    .split(/[/#]/)
+    .pop()
   return local || uri
 }

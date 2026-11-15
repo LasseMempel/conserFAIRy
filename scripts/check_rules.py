@@ -10,6 +10,7 @@
 - dependency: every runtime dependency of `backend/pyproject.toml` and `frontend/package.json` is imported somewhere.
 Prints one line per violation (`path:line rule`) and exits 1 if there is any. Run by `make test` before the suites.
 """
+
 import ast
 import json
 import re
@@ -20,21 +21,32 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FILE_LINES, TEST_FILE_LINES, FUNCTION_LINES, COMPONENT_LINES = 300, 600, 50, 120
-BODY_RETURN = re.compile(r"^  return\b")  # the component's own return (Prettier: two spaces), not one of a nested callback
+BODY_RETURN = re.compile(
+    r"^  return\b"
+)  # the component's own return (Prettier: two spaces), not one of a nested callback
 CODE = (".py", ".ts", ".tsx", ".js", ".mjs")
 EXEMPT = ("frontend/src/components/ui/", "frontend/src/api/", "/migrations/", "fixtures/")
 TEST = re.compile(r"(^|/)(tests?_[^/]*\.py|tests\.py|conftest\.py|[^/]*\.(test|spec)\.tsx?)$|(^|/)(tests?|e2e)/")
 RAW_SQL = re.compile(r"connection\.cursor|\.raw\(|\bRawSQL\b|\.extra\(")
-RAW_SQL_ALLOWED = ("backend/core/services/graph.py", "backend/core/services/records.py")  # GraphService CTEs, pg_trgm helpers
+RAW_SQL_ALLOWED = (
+    "backend/core/services/graph.py",
+    "backend/core/services/records.py",
+)  # GraphService CTEs, pg_trgm helpers
 # Seeds that are published standards: replaced only by a newer edition from their owners, never edited.
 FROZEN_SEEDS = ("fixtures/seeds/conservationthesaurus.ttl", "fixtures/seeds/cidoc/")
 # Exceptions with a reason or the package that removes them: files and functions over the limit, dependencies never imported
 # by name (plugins, drivers, CLIs). WP-084 D2, WP-149.
 ALLOW = "scripts/check_rules_allow.json"
-IMPORT_NAMES = {"django-allauth": "allauth", "django-cors-headers": "corsheaders", "django-environ": "environ",
-                "django-ninja": "ninja"}
-TOP_FUNCTION = re.compile(r"^(export\s+)?(default\s+)?(async\s+)?function\b|"
-                          r"^(export\s+)?const\s+\w+\s*(:[^=]+)?=\s*(async\s+)?(\([^)]*\)?|\w+)\s*(:[^=]+)?=>")
+IMPORT_NAMES = {
+    "django-allauth": "allauth",
+    "django-cors-headers": "corsheaders",
+    "django-environ": "environ",
+    "django-ninja": "ninja",
+}
+TOP_FUNCTION = re.compile(
+    r"^(export\s+)?(default\s+)?(async\s+)?function\b|"
+    r"^(export\s+)?const\s+\w+\s*(:[^=]+)?=\s*(async\s+)?(\([^)]*\)?|\w+)\s*(:[^=]+)?=>"
+)
 NAME = re.compile(r"function\s+(\w+)|const\s+(\w+)")
 
 
@@ -49,8 +61,11 @@ class RuleCheck:
         self.long_functions: set[str] = set()
         self.violations: list[str] = []
         self.warnings: list[str] = []
-        self.files = sorted(p for p in self._git("ls-files", "--cached", "--others", "--exclude-standard").splitlines()
-                            if (root / p).is_file())
+        self.files = sorted(
+            p
+            for p in self._git("ls-files", "--cached", "--others", "--exclude-standard").splitlines()
+            if (root / p).is_file()
+        )
 
     def _git(self, *args: str, check: bool = True) -> str:
         return subprocess.run(["git", *args], cwd=self.root, capture_output=True, text=True, check=check).stdout
@@ -66,7 +81,9 @@ class RuleCheck:
                 self._check_raw_sql(path)
         self._check_seeds()
         self._check_dependencies()
-        for entry in sorted(set(self.allowed_files) - self.long_files | set(self.allowed_functions) - self.long_functions):
+        for entry in sorted(
+            set(self.allowed_files) - self.long_files | set(self.allowed_functions) - self.long_functions
+        ):
             self.violations.append(f"{ALLOW}:1 size: {entry} is no longer over the limit, remove its allow-list entry")
 
     def _check_size(self, path: str) -> None:
@@ -82,11 +99,18 @@ class RuleCheck:
         functions = self._python_functions(text) if path.endswith(".py") else self._script_functions(text)
         for name, line, length, logic in functions:
             if path.endswith(".tsx") and name[:1].isupper():
-                problem = (f"component {name} has {length} lines (limit {COMPONENT_LINES})" if length > COMPONENT_LINES else
-                           f"component {name} has {logic} lines of logic before its return (limit {FUNCTION_LINES}): move it "
-                           "into a hook" if logic > FUNCTION_LINES else "")
+                problem = (
+                    f"component {name} has {length} lines (limit {COMPONENT_LINES})"
+                    if length > COMPONENT_LINES
+                    else f"component {name} has {logic} lines of logic before its return (limit {FUNCTION_LINES}): move it "
+                    "into a hook"
+                    if logic > FUNCTION_LINES
+                    else ""
+                )
             else:
-                problem = f"function {name} has {length} lines (limit {FUNCTION_LINES})" if length > FUNCTION_LINES else ""
+                problem = (
+                    f"function {name} has {length} lines (limit {FUNCTION_LINES})" if length > FUNCTION_LINES else ""
+                )
             if not problem:
                 continue
             self.long_functions.add(f"{path}::{name}")
@@ -96,8 +120,11 @@ class RuleCheck:
     @staticmethod
     def _python_functions(text: str) -> list[tuple[str, int, int, int]]:
         nodes = ast.walk(ast.parse(text))
-        return [(n.name, n.lineno, n.end_lineno - n.lineno + 1, 0) for n in nodes
-                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
+        return [
+            (n.name, n.lineno, n.end_lineno - n.lineno + 1, 0)
+            for n in nodes
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+        ]
 
     @staticmethod
     def _script_functions(text: str) -> list[tuple[str, int, int, int]]:
@@ -135,7 +162,9 @@ class RuleCheck:
         commit = ""
         if not self._git("rev-parse", "--verify", "-q", "HEAD", check=False):
             return  # no commit yet: nothing was added
-        for line in self._git("log", "--diff-filter=A", "--format=@%H", "--name-only", "--", *FROZEN_SEEDS).splitlines():
+        for line in self._git(
+            "log", "--diff-filter=A", "--format=@%H", "--name-only", "--", *FROZEN_SEEDS
+        ).splitlines():
             if line.startswith("@"):
                 commit = line[1:]
             elif line:
@@ -144,13 +173,17 @@ class RuleCheck:
             if not (self.root / path).is_file():
                 self.violations.append(f"{path}:1 seeds: deleted (published standards are never edited)")
             elif self._git("hash-object", path).strip() != self._git("rev-parse", f"{commit}:{path}").strip():
-                self.violations.append(f"{path}:1 seeds: modified since {commit[:7]} (published standards are never edited)")
+                self.violations.append(
+                    f"{path}:1 seeds: modified since {commit[:7]} (published standards are never edited)"
+                )
 
     def _check_dependencies(self) -> None:
         backend, frontend = self.root / "backend/pyproject.toml", self.root / "frontend/package.json"
         if backend.is_file():
-            names = [re.split(r"[\[<>=~!; ]", d, maxsplit=1)[0] for d in tomllib.loads(backend.read_text("utf-8"))
-                     ["project"].get("dependencies", [])]
+            names = [
+                re.split(r"[\[<>=~!; ]", d, maxsplit=1)[0]
+                for d in tomllib.loads(backend.read_text("utf-8"))["project"].get("dependencies", [])
+            ]
             sources = self._sources("backend/", (".py",))
             for name in names:
                 module = IMPORT_NAMES.get(name, name.replace("-", "_"))
@@ -167,11 +200,14 @@ class RuleCheck:
 
     def _require_import(self, manifest: str, name: str, pattern: str, sources: str) -> None:
         if name not in self.allowed_dependencies and not re.search(pattern, sources, re.M):
-            self.violations.append(f"{manifest}:1 dependency: {name} is never imported (remove it or allow-list it with a reason)")
+            self.violations.append(
+                f"{manifest}:1 dependency: {name} is never imported (remove it or allow-list it with a reason)"
+            )
 
 
 class BracketCounter:
     """Removes strings and comments from one line of TS/JS and counts the brackets that are left (approximate)."""
+
     TOKENS = re.compile(r"//.*$|/\*.*?\*/|\"(\\.|[^\"\\])*\"|'(\\.|[^'\\])*'|`(\\.|[^`\\])*`")
 
     @classmethod

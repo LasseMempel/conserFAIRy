@@ -1,4 +1,5 @@
 """Profile endpoints under /api/projects/{slug}/profile (WP-016). Logic lives in core.services.profiles."""
+
 from typing import Literal
 
 from django.http import HttpRequest, HttpResponse, JsonResponse
@@ -7,8 +8,17 @@ from ninja.security import SessionAuth
 
 from core.api.projects import project_out
 from core.schemas.fields import HttpUri
-from core.schemas.profiles import (DeriveIn, OntologyMoveIn, OntologyMoveOut, PinIn, PinOut, ProfileOut, ProfileStartIn,
-                                   ProfileUpdate, PropertyCandidateOut)
+from core.schemas.profiles import (
+    DeriveIn,
+    OntologyMoveIn,
+    OntologyMoveOut,
+    PinIn,
+    PinOut,
+    ProfileOut,
+    ProfileStartIn,
+    ProfileUpdate,
+    PropertyCandidateOut,
+)
 from core.schemas.projects import ProjectOut
 from core.services.exporters.shacl import ShaclProfileWriter
 from core.services.profile_schema import SCHEMA_VERSION, ProfileSchemaBuilder
@@ -26,7 +36,9 @@ def get_profile(request: HttpRequest, slug: str):
 
 
 @router.get("/{slug}/profile/properties", response=list[PropertyCandidateOut], auth=None)
-def profile_properties(request: HttpRequest, slug: str, class_: HttpUri = Query(..., alias="class"), inherited: bool = False):
+def profile_properties(
+    request: HttpRequest, slug: str, class_: HttpUri = Query(..., alias="class"), inherited: bool = False
+):
     """Readers of the profile: properties of its data model release that a section of class `class` may add as fields (WP-094);
     `inherited` adds those of more general classes and those without a domain. Unknown class: empty list."""
     project, _ = ProjectService(request.user).get(slug)
@@ -57,8 +69,11 @@ def profile_shapes(request: HttpRequest, slug: str):
     profile, etag, fresh = _etag(request, slug, "shapes")
     if fresh:
         return Status(304, None)
-    return HttpResponse(ShaclProfileWriter(profile).write(), content_type="text/turtle; charset=utf-8",
-                        headers={"ETag": etag, "Content-Disposition": f'attachment; filename="{slug}-shapes.ttl"'})
+    return HttpResponse(
+        ShaclProfileWriter(profile).write(),
+        content_type="text/turtle; charset=utf-8",
+        headers={"ETag": etag, "Content-Disposition": f'attachment; filename="{slug}-shapes.ttl"'},
+    )
 
 
 @router.post("/{slug}/profile", response={201: ProfileOut}, auth=session)
@@ -78,7 +93,9 @@ def update_profile(request: HttpRequest, slug: str, payload: ProfileUpdate):
     projects = ProjectService(request.user)
     project, perms = projects.get(slug)
     projects.require(perms.can_edit())
-    return ProfileService.describe(ProfileService(request.user).update(project, payload.fields, payload.groups, payload.revision))
+    return ProfileService.describe(
+        ProfileService(request.user).update(project, payload.fields, payload.groups, payload.revision)
+    )
 
 
 @router.put("/{slug}/profile/ontology", response=OntologyMoveOut, auth=session)
@@ -88,7 +105,9 @@ def move_profile_ontology(request: HttpRequest, slug: str, payload: OntologyMove
     projects = ProjectService(request.user)
     project, perms = projects.get(slug)
     projects.require(perms.can_edit())
-    profile, report = ProfileService(request.user).use_ontology_release(project, payload.version, payload.revision, payload.dry_run)
+    profile, report = ProfileService(request.user).use_ontology_release(
+        project, payload.version, payload.revision, payload.dry_run
+    )
     return {"report": report.as_dict(), "profile": ProfileService.describe(profile)}
 
 

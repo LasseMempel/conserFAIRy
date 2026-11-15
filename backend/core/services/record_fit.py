@@ -4,6 +4,7 @@ Record keys are the local names of path steps (`ProfileTree`), so unchanged path
 A record that does not fit names the keys the new release no longer has, by the field label of the release it is pinned to now.
 Mandatory fields that are new in the release only warn (ADR-0017); the report counts the records that would get that warning.
 """
+
 from dataclasses import dataclass, field
 
 from core.models import Resource
@@ -27,6 +28,7 @@ def _keys(tree: ProfileTree) -> dict[tuple[str, ...], TreeNode]:
         for child in node.ordered():
             found[at + (child.key,)] = child
             walk(child, at + (child.key,))
+
     walk(tree.root, ())
     return found
 
@@ -50,8 +52,13 @@ class FitReport:
         return self.not_fitting_total == 0
 
     def as_dict(self) -> dict:
-        return {"total": self.total, "fitting": self.total - self.not_fitting_total, "not_fitting": self.not_fitting,
-                "not_fitting_total": self.not_fitting_total, "new_required": self.new_required}
+        return {
+            "total": self.total,
+            "fitting": self.total - self.not_fitting_total,
+            "not_fitting": self.not_fitting,
+            "not_fitting_total": self.not_fitting_total,
+            "new_required": self.new_required,
+        }
 
 
 class RecordFit:
@@ -90,8 +97,11 @@ class RecordFit:
             issues.append(found)
             for path in {_key_path(i["path"]) for i in found if i["code"] == "field.missing"}:
                 warned[path] = warned.get(path, 0) + 1
-        report.new_required = [{"label": _label(node, path[-1]), "records": self._warned(warned, path)}
-                               for path, node in self.new_keys.items() if self._newly_mandatory(path, node)]
+        report.new_required = [
+            {"label": _label(node, path[-1]), "records": self._warned(warned, path)}
+            for path, node in self.new_keys.items()
+            if self._newly_mandatory(path, node)
+        ]
         return report, issues
 
     def _not_fitting(self, report: FitReport, record: Resource, name: str | None, exc: Invalid) -> None:
@@ -99,16 +109,19 @@ class RecordFit:
         if len(report.not_fitting) >= MAX_LISTED:
             return
         paths = list(dict.fromkeys(self.unknown(record.data)))
-        report.not_fitting.append({
-            "id": record.local_id, "label": name,
-            "fields": [_label(self.old_keys.get(p), p[-1]) for p in paths],
-            "errors": exc.errors[:5] or [exc.message],
-        })
+        report.not_fitting.append(
+            {
+                "id": record.local_id,
+                "label": name,
+                "fields": [_label(self.old_keys.get(p), p[-1]) for p in paths],
+                "errors": exc.errors[:5] or [exc.message],
+            }
+        )
 
     @staticmethod
     def _warned(warned: dict[tuple[str, ...], int], path: tuple[str, ...]) -> int:
         """A missing field is reported at its first missing step, so a warning at any prefix of its path counts."""
-        return sum(count for at, count in warned.items() if path[:len(at)] == at)
+        return sum(count for at, count in warned.items() if path[: len(at)] == at)
 
     def _newly_mandatory(self, path: tuple[str, ...], node: TreeNode) -> bool:
         if node.requirement != "mandatory" or node.field is None or self.first_pin:

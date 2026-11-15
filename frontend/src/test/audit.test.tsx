@@ -20,9 +20,21 @@ vi.mock("@/hooks/use-session", () => ({ useSession: vi.fn() }))
 
 const ONTO = "https://example.org/onto/"
 const profile = (revision: number, title: string): ProfileOut => ({
-  revision, widgets: { text: ["text", "textarea", "select", "checkbox"] }, ontology: { project: "onto", version: "1" },
-  root_class: ONTO + "Doc", groups: [],
-  fields: [{ path: [{ property: ONTO + "title" }], label: { en: title }, obligation: "optional", value_kind: "text", widget: "text", order: 10 }],
+  revision,
+  widgets: { text: ["text", "textarea", "select", "checkbox"] },
+  ontology: { project: "onto", version: "1" },
+  root_class: ONTO + "Doc",
+  groups: [],
+  fields: [
+    {
+      path: [{ property: ONTO + "title" }],
+      label: { en: title },
+      obligation: "optional",
+      value_kind: "text",
+      widget: "text",
+      order: 10,
+    },
+  ],
 })
 
 beforeEach(() => {
@@ -35,13 +47,18 @@ beforeEach(() => {
 describe("AUDIT-20: form designer and a profile someone else saved meanwhile", () => {
   it("does not overwrite the other save: a refetch moves the revision but not the edited copy", async () => {
     vi.mocked(getProfile).mockResolvedValue({ data: profile(7, "Title") } as never)
-    vi.mocked(updateProfile).mockImplementation(async ({ body }) => ({ data: { ...profile(9, "x"), ...body } }) as never)
+    vi.mocked(updateProfile).mockImplementation(
+      async ({ body }) => ({ data: { ...profile(9, "x"), ...body } }) as never
+    )
     const project = projectFixture({ slug: "prof", kind: "profile", origin: "continued", role: "editor" })
     renderWithProviders(<ProfileDesigner project={project} />)
     await screen.findByRole("button", { name: "Edit field: Title" })
     // Someone else renames the field (revision 8); the query refetches when the window gets the focus back.
     vi.mocked(getProfile).mockResolvedValue({ data: profile(8, "Renamed by a colleague") } as never)
-    await act(async () => { focusManager.setFocused(false); focusManager.setFocused(true) })
+    await act(async () => {
+      focusManager.setFocused(false)
+      focusManager.setFocused(true)
+    })
     await waitFor(() => expect(getProfile).toHaveBeenCalledTimes(2))
     // The copy was clean, so the designer took over revision 8 (WP-074 D1); a changed copy would have kept revision 7.
     fireEvent.click(await screen.findByRole("button", { name: "Edit field: Renamed by a colleague" }))
@@ -50,7 +67,10 @@ describe("AUDIT-20: form designer and a profile someone else saved meanwhile", (
     fireEvent.keyDown(panel, { key: "Escape" })
     fireEvent.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() => expect(updateProfile).toHaveBeenCalled())
-    const body = vi.mocked(updateProfile).mock.calls[0][0].body as { revision: number; fields: { label: { en: string } }[] }
+    const body = vi.mocked(updateProfile).mock.calls[0][0].body as {
+      revision: number
+      fields: { label: { en: string } }[]
+    }
     // Either the save is based on revision 7 (the server answers 409), or it contains the colleague's change. Today: 8 + "Title".
     expect(body.revision === 7 || body.fields[0].label.en === "Renamed by a colleague").toBe(true)
   })
@@ -59,17 +79,39 @@ describe("AUDIT-20: form designer and a profile someone else saved meanwhile", (
 describe("AUDIT-21: browser draft and a record someone else saved meanwhile", () => {
   const ID = "6f1c1d2e-0000-4000-8000-000000000001"
   const record = (patch: Partial<RecordOut>): RecordOut => ({
-    id: ID, type: ONTO + "Doc", data: { name: "A" }, issues: [], label: "A", created_by: "Jane",
-    created_at: "2026-11-10T10:00:00.000Z", updated_at: "2026-11-10T10:00:00.000Z", ...patch })
+    id: ID,
+    type: ONTO + "Doc",
+    data: { name: "A" },
+    issues: [],
+    label: "A",
+    created_by: "Jane",
+    created_at: "2026-11-10T10:00:00.000Z",
+    updated_at: "2026-11-10T10:00:00.000Z",
+    ...patch,
+  })
 
   it("restoring a draft keeps what the other person saved after the draft was written", async () => {
     // The draft was written on top of {name: "A"}; since then a colleague added the note and saved. Drafts keep their base (WP-074).
-    window.localStorage.setItem(`conserfairy.record-draft.doc.${ID}`, JSON.stringify({ data: { name: "my edit" },
-      base: { data: { name: "A" }, updatedAt: "2026-11-10T10:00:00.000Z" }, savedAt: "2026-11-10T10:05:00Z" }))
-    vi.mocked(getRecord).mockResolvedValue({ data: record({ data: { name: "A", note: "from a colleague" }, updated_at: "2026-11-10T11:00:00.000Z" }) } as never)
-    vi.mocked(updateRecord).mockImplementation(async ({ body }) => ({ data: record({ data: body.data as never, updated_at: "t3" }) }) as never)
-    const project = projectFixture({ slug: "doc", kind: "documentation", role: "editor",
-      pinned_profile: { project: "kur-standard", version: "0.2", title: { en: "KuR" } } })
+    window.localStorage.setItem(
+      `conserfairy.record-draft.doc.${ID}`,
+      JSON.stringify({
+        data: { name: "my edit" },
+        base: { data: { name: "A" }, updatedAt: "2026-11-10T10:00:00.000Z" },
+        savedAt: "2026-11-10T10:05:00Z",
+      })
+    )
+    vi.mocked(getRecord).mockResolvedValue({
+      data: record({ data: { name: "A", note: "from a colleague" }, updated_at: "2026-11-10T11:00:00.000Z" }),
+    } as never)
+    vi.mocked(updateRecord).mockImplementation(
+      async ({ body }) => ({ data: record({ data: body.data as never, updated_at: "t3" }) }) as never
+    )
+    const project = projectFixture({
+      slug: "doc",
+      kind: "documentation",
+      role: "editor",
+      pinned_profile: { project: "kur-standard", version: "0.2", title: { en: "KuR" } },
+    })
     renderWithProviders(<RecordEditor project={project} recordId={ID} />, { route: `/p/doc/records/${ID}` })
     fireEvent.click(await screen.findByRole("button", { name: "Restore" }))
     fireEvent.click(screen.getByRole("button", { name: "Save" }))

@@ -1,4 +1,5 @@
 """Filters and order of the resource list (WP-117). Property names come from the registry, never from raw input (ADR-0018)."""
+
 from django.db.models import F, Func, Q, QuerySet, TextField, Value
 from django.db.models.fields.json import KeyTextTransform, KeyTransform
 from django.db.models.functions import Cast, Coalesce, Lower, NullIf
@@ -56,8 +57,12 @@ class ResourceQuery:
         except KeyError:
             raise Invalid(f"Unknown type {self.type!r}.", field="type", code="resource.unknown_type") from None
         if name not in stored:
-            raise Invalid(f"Unknown property {name!r}.", field=parameter, code="resource.unknown_property",
-                          params={"property": name})
+            raise Invalid(
+                f"Unknown property {name!r}.",
+                field=parameter,
+                code="resource.unknown_property",
+                params={"property": name},
+            )
         return stored[name]
 
     @staticmethod
@@ -68,9 +73,12 @@ class ResourceQuery:
         except KeyError:
             prop = None
         if prop is None:
-            raise Invalid(f"No hierarchy for type {type_curie!r}.",
-                          ["Use skos:Concept, owl:Class, owl:ObjectProperty or owl:DatatypeProperty."],
-                          field="type", code="resource.no_hierarchy")
+            raise Invalid(
+                f"No hierarchy for type {type_curie!r}.",
+                ["Use skos:Concept, owl:Class, owl:ObjectProperty or owl:DatatypeProperty."],
+                field="type",
+                code="resource.no_hierarchy",
+            )
         return prop
 
     # --- filters ------------------------------------------------------------
@@ -95,7 +103,8 @@ class ResourceQuery:
             label = "prefLabel"
         term = term.lower()
         self.queryset = self.queryset.alias(_label=label_text(label)).filter(
-            Q(_label__contains=term) | Q(local_id__istartswith=term))
+            Q(_label__contains=term) | Q(local_id__istartswith=term)
+        )
         return self
 
     def status(self, status: str) -> "ResourceQuery":
@@ -105,7 +114,12 @@ class ResourceQuery:
     def missing(self, name: str) -> "ResourceQuery":
         """Value absent, null or empty (`""`, `{}`, `[]`)."""
         key = self._property(name, "missing").name
-        empty = Q(**{f"data__{key}": None}) | Q(**{f"data__{key}": ""}) | Q(**{f"data__{key}": {}}) | Q(**{f"data__{key}": []})
+        empty = (
+            Q(**{f"data__{key}": None})
+            | Q(**{f"data__{key}": ""})
+            | Q(**{f"data__{key}": {}})
+            | Q(**{f"data__{key}": []})
+        )
         self.queryset = self.queryset.filter(~Q(data__has_key=key) | empty)
         return self
 

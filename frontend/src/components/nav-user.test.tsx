@@ -20,14 +20,22 @@ function session(email: string | null) {
 describe("NavUser", () => {
   it("shows the ORCID iD when the email is private", () => {
     session(null)
-    renderWithProviders(<SidebarProvider><NavUser /></SidebarProvider>)
+    renderWithProviders(
+      <SidebarProvider>
+        <NavUser />
+      </SidebarProvider>
+    )
     expect(screen.getByText("Jane Doe")).toBeInTheDocument()
     expect(screen.getByText("0000-0002-1825-0097")).toBeInTheDocument()
   })
 
   it("shows the email when it is public", () => {
     session("jane@example.org")
-    renderWithProviders(<SidebarProvider><NavUser /></SidebarProvider>)
+    renderWithProviders(
+      <SidebarProvider>
+        <NavUser />
+      </SidebarProvider>
+    )
     expect(screen.getByText("jane@example.org")).toBeInTheDocument()
   })
 })

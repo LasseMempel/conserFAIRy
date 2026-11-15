@@ -30,7 +30,13 @@ export type Ui = {
   "ui:obligation"?: Obligation
   "ui:group"?: string
   "ui:options"?: { value: string; label?: LangMap }[]
-  "ui:bindings"?: { source?: number | null; scheme: string; roots?: string[]; select?: "leaf" | "any"; allow_manual?: boolean }[]
+  "ui:bindings"?: {
+    source?: number | null
+    scheme: string
+    roots?: string[]
+    select?: "leaf" | "any"
+    allow_manual?: boolean
+  }[]
   "ui:targetClass"?: string
   "ui:nesting"?: "inline" | "reference"
   "ui:step"?: boolean
@@ -73,7 +79,13 @@ export function getAt(data: Json, path: Path): Json {
 export function setAt(data: Json, path: Path, value: Json): Json {
   if (!path.length) return value
   const [head, ...rest] = path
-  const container = Array.isArray(data) ? [...data] : data && typeof data === "object" ? { ...(data as JsonObject) } : typeof head === "number" ? [] : {}
+  const container = Array.isArray(data)
+    ? [...data]
+    : data && typeof data === "object"
+      ? { ...(data as JsonObject) }
+      : typeof head === "number"
+        ? []
+        : {}
   const next = setAt((container as Record<string | number, unknown>)[head], rest, value)
   ;(container as Record<string | number, unknown>)[head] = next
   return container
@@ -93,7 +105,9 @@ export function compact(value: Json): Json {
     return items.length ? items : undefined
   }
   if (value && typeof value === "object") {
-    const entries = Object.entries(value as JsonObject).map(([k, v]) => [k, compact(v)] as const).filter(([, v]) => !isEmpty(v))
+    const entries = Object.entries(value as JsonObject)
+      .map(([k, v]) => [k, compact(v)] as const)
+      .filter(([, v]) => !isEmpty(v))
     return entries.length ? Object.fromEntries(entries) : undefined
   }
   return value === "" ? undefined : value
@@ -108,9 +122,13 @@ export function langText(map: LangMap | undefined, lang: string): string {
 export function nodeAt(schema: Schema, ui: Ui, path: Path): { schema: Schema; ui: Ui } {
   let node = { schema, ui }
   for (const part of path) {
-    node = typeof part === "number"
-      ? { schema: node.schema.items ?? {}, ui: { ...(node.ui.items ?? {}), "ui:title": node.ui["ui:title"], "ui:nesting": node.ui["ui:nesting"] } }
-      : { schema: node.schema.properties?.[part] ?? {}, ui: childUi(node.ui, part) }
+    node =
+      typeof part === "number"
+        ? {
+            schema: node.schema.items ?? {},
+            ui: { ...(node.ui.items ?? {}), "ui:title": node.ui["ui:title"], "ui:nesting": node.ui["ui:nesting"] },
+          }
+        : { schema: node.schema.properties?.[part] ?? {}, ui: childUi(node.ui, part) }
   }
   return node
 }

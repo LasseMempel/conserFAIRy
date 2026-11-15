@@ -24,12 +24,18 @@ function toPointer(path: string[]): string {
   return path.map((part) => "/" + part.replaceAll("~", "~0").replaceAll("/", "~1")).join("")
 }
 
-function units(value: unknown, schema: Schema | undefined, path: string[] = [], out = new Map<string, Unit>()): Map<string, Unit> {
+function units(
+  value: unknown,
+  schema: Schema | undefined,
+  path: string[] = [],
+  out = new Map<string, Unit>()
+): Map<string, Unit> {
   if (path.length && isUnit(value, schema)) {
     out.set(toPointer(path), { path, value })
     return out
   }
-  for (const [key, child] of Object.entries((value ?? {}) as Data)) units(child, schema?.properties?.[key], [...path, key], out)
+  for (const [key, child] of Object.entries((value ?? {}) as Data))
+    units(child, schema?.properties?.[key], [...path, key], out)
   return out
 }
 

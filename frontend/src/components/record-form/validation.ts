@@ -8,7 +8,10 @@ export type Finding = { path: string; keyword: string }
 function findings(errors: ErrorObject[] | null | undefined): Finding[] {
   return (errors ?? []).map((e) => ({
     // `required` and `minItems` report the parent or the list; point at the missing property instead.
-    path: e.keyword === "required" ? `${e.instancePath}/${(e.params as { missingProperty: string }).missingProperty}` : e.instancePath,
+    path:
+      e.keyword === "required"
+        ? `${e.instancePath}/${(e.params as { missingProperty: string }).missingProperty}`
+        : e.instancePath,
     keyword: e.keyword,
   }))
 }

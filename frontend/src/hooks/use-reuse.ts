@@ -14,7 +14,13 @@ export type ElementKind = "class" | "property"
 
 /** A class or property of a release the project builds on (`from`). */
 export type BuiltOnElement = {
-  uri: string; type: string; kind: ElementKind; label: LangMap; definition: LangMap; deprecated: boolean; from: ImportedRelease
+  uri: string
+  type: string
+  kind: ElementKind
+  label: LangMap
+  definition: LangMap
+  deprecated: boolean
+  from: ImportedRelease
 }
 
 type SnapshotRow = { local_id: string; type: string; status?: string; data?: { label?: LangMap; definition?: LangMap } }
@@ -30,14 +36,25 @@ export function elementKind(type: string): ElementKind | null {
 async function releaseElements(from: ImportedRelease, signal: AbortSignal): Promise<BuiltOnElement[]> {
   const { project, version } = from
   const snapshot = (await getRelease({ path: { slug: project, version }, signal, throwOnError: true })).data as Snapshot
-  const namespace = snapshot.project?.namespace
-    || (await getProject({ path: { slug: project }, signal, throwOnError: true })).data.effective_namespace
+  const namespace =
+    snapshot.project?.namespace ||
+    (await getProject({ path: { slug: project }, signal, throwOnError: true })).data.effective_namespace
   return (snapshot.resources ?? []).flatMap((row) => {
     const kind = elementKind(row.type)
     if (!kind) return []
     const uri = isAbsoluteId(row.local_id) ? row.local_id : namespace + row.local_id
     const deprecated = row.status === "deprecated"
-    return [{ uri, type: row.type, kind, label: row.data?.label ?? {}, definition: row.data?.definition ?? {}, deprecated, from }]
+    return [
+      {
+        uri,
+        type: row.type,
+        kind,
+        label: row.data?.label ?? {},
+        definition: row.data?.definition ?? {},
+        deprecated,
+        from,
+      },
+    ]
   })
 }
 
@@ -49,7 +66,7 @@ export function isReusing(project: Pick<ProjectOut, "kind" | "origin">): boolean
 /** The elements of every release the project builds on (none for other projects); `sourceOf` names the ontology (slug) a URI comes
  * from. */
 export function useBuiltOn(project: ReusingProject) {
-  const imports = isReusing(project) ? project.imports ?? [] : []
+  const imports = isReusing(project) ? (project.imports ?? []) : []
   return useQueries({
     queries: imports.map((ref) => ({
       queryKey: ["releaseElements", ref.project, ref.version] as const,
@@ -59,7 +76,8 @@ export function useBuiltOn(project: ReusingProject) {
     combine: (results) => {
       const elements = results.flatMap((r) => r.data ?? [])
       return {
-        imports, elements,
+        imports,
+        elements,
         isLoading: results.some((r) => r.isLoading),
         error: results.find((r) => r.error)?.error ?? null,
         sourceOf: (uri: string) => elements.find((e) => e.uri === uri)?.from.project ?? null,
@@ -101,30 +119,55 @@ export function useRemoveReused(slug: string) {
 }
 
 /** Elements of one kind in use whose name or definition contains `query` (case-insensitive), at most `limit`. */
-export function searchBuiltOn(elements: BuiltOnElement[], query: string, kind: ElementKind, lang: string, limit = 50): BuiltOnElement[] {
+export function searchBuiltOn(
+  elements: BuiltOnElement[],
+  query: string,
+  kind: ElementKind,
+  lang: string,
+  limit = 50
+): BuiltOnElement[] {
   const needle = query.trim().toLocaleLowerCase(lang)
   const text = (map: LangMap) => pickLang(map, lang)?.text ?? ""
   return elements
-    .filter((e) => e.kind === kind && !e.deprecated && `${text(e.label)} ${text(e.definition)}`.toLocaleLowerCase(lang).includes(needle))
+    .filter(
+      (e) =>
+        e.kind === kind &&
+        !e.deprecated &&
+        `${text(e.label)} ${text(e.definition)}`.toLocaleLowerCase(lang).includes(needle)
+    )
     .slice(0, limit)
 }
 
 /** The fields whose values may come from a built-on ontology, and what they point to. */
 const FIELD_KINDS: Record<string, ElementKind> = {
-  subClassOf: "class", domain: "class", range: "class", subPropertyOf: "property",
-  equivalentClass: "class", equivalentProperty: "property",
+  subClassOf: "class",
+  domain: "class",
+  range: "class",
+  subPropertyOf: "property",
+  equivalentClass: "class",
+  equivalentProperty: "property",
 }
 
 /** Search of the built-on releases for a reference field of the edit form (D2): hits not taken yet; `take` takes one in first. */
-export type ReuseSearch = { search: (field: string, query: string) => BuiltOnElement[]; take: (element: BuiltOnElement) => Promise<unknown> }
+export type ReuseSearch = {
+  search: (field: string, query: string) => BuiltOnElement[]
+  take: (element: BuiltOnElement) => Promise<unknown>
+}
 
-export function useReuseSearch(slug: string, builtOn: BuiltOn, taken: (uri: string) => boolean, lang: string): ReuseSearch | undefined {
+export function useReuseSearch(
+  slug: string,
+  builtOn: BuiltOn,
+  taken: (uri: string) => boolean,
+  lang: string
+): ReuseSearch | undefined {
   const take = useTakeElements(slug)
   if (!builtOn.elements.length) return undefined
   return {
     search: (field, query) => {
       const kind = FIELD_KINDS[field]
-      return kind && query.trim() ? searchBuiltOn(builtOn.elements, query, kind, lang, 10).filter((e) => !taken(e.uri)) : []
+      return kind && query.trim()
+        ? searchBuiltOn(builtOn.elements, query, kind, lang, 10).filter((e) => !taken(e.uri))
+        : []
     },
     take: (element) => take.mutateAsync({ source: element.from.project, uris: [element.uri] }),
   }

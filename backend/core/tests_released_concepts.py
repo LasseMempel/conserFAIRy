@@ -1,4 +1,5 @@
 """WP-097 (ADR-0025 B4, B6): other projects see the current vocabulary, limited to concepts in its latest release."""
+
 import pytest
 
 from core.models import Project
@@ -46,8 +47,11 @@ class TestOffered:
 
     def test_api_lists_the_published_flag(self, vocab):
         users, project, _ = vocab
-        flag = lambda: next(s for s in client_for("anonymous", users).get("/api/sources").json()  # noqa: E731
-                            if s["project"] == "thes")["published"]
+        flag = lambda: next(
+            s
+            for s in client_for("anonymous", users).get("/api/sources").json()  # noqa: E731
+            if s["project"] == "thes"
+        )["published"]
         assert flag() is False
         ReleaseService(users["owner"]).create(project, "1")
         assert flag() is True
@@ -60,15 +64,31 @@ class TestBindings:
         service.create("skos:Concept", "NEUXXX", {"prefLabel": {"de": "Neu"}})
         binding = [{"source": project.source.pk, "scheme": f"{NS}thes", "roots": [], "select": "any"}]
         assert BindingChecker().check("damage", {"uri": concept("RSTXXX")}, binding) == []
-        assert [i["code"] for i in BindingChecker().check("damage", {"uri": concept("NEUXXX")}, binding)] == ["binding.outside"]
+        assert [i["code"] for i in BindingChecker().check("damage", {"uri": concept("NEUXXX")}, binding)] == [
+            "binding.outside"
+        ]
 
     def test_by_scheme_prefers_a_published_copy(self, vocab):
         users, _, _ = vocab
         create = ProjectService(users["owner"]).create
-        draft = create({"slug": "thes0", "kind": "vocabulary", "title": {"en": "Draft"}, "visibility": "public",
-                        "uri": "https://example.org/scheme"})
-        published = create({"slug": "thes2", "kind": "vocabulary", "title": {"en": "Copy"}, "visibility": "public",
-                            "uri": "https://example.org/scheme"})
+        draft = create(
+            {
+                "slug": "thes0",
+                "kind": "vocabulary",
+                "title": {"en": "Draft"},
+                "visibility": "public",
+                "uri": "https://example.org/scheme",
+            }
+        )
+        published = create(
+            {
+                "slug": "thes2",
+                "kind": "vocabulary",
+                "title": {"en": "Copy"},
+                "visibility": "public",
+                "uri": "https://example.org/scheme",
+            }
+        )
         assert VocabularySourceService().by_scheme("https://example.org/scheme").project == draft  # oldest first
         ReleaseService(users["owner"]).create(published, "1")
         assert VocabularySourceService().by_scheme("https://example.org/scheme").project == published

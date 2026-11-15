@@ -19,7 +19,12 @@ function urlPrefix(value: string | undefined): string {
 export default defineConfig(({ mode }) => {
   const prefix = urlPrefix(process.env.URL_PREFIX ?? loadEnv(mode, "..", "URL_PREFIX").URL_PREFIX)
   // The dev proxy strips the prefix like nginx does; Django adds it back through FORCE_SCRIPT_NAME.
-  const proxied = { target: backend, changeOrigin: true, secure: false, rewrite: (path: string) => path.slice(prefix.length) }
+  const proxied = {
+    target: backend,
+    changeOrigin: true,
+    secure: false,
+    rewrite: (path: string) => path.slice(prefix.length),
+  }
   return {
     base: `${prefix}/`,
     plugins: [react(), tailwindcss()],

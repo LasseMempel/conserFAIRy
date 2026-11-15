@@ -1,5 +1,6 @@
 """Request/response schemas for records of documentation projects (WP-024). Record `data` is validated by the JSON Schemas
 generated from the pinned profile release (ADR-0017), not by a Pydantic model: its fields depend on the profile."""
+
 from datetime import datetime
 from typing import Literal
 
@@ -13,7 +14,9 @@ class RecordIn(Schema):
 
 class RecordUpdate(Schema):
     data: dict
-    updated_at: datetime = Field(description="The `updated_at` the client loaded; a newer record answers 409 with `current`")
+    updated_at: datetime = Field(
+        description="The `updated_at` the client loaded; a newer record answers 409 with `current`"
+    )
 
 
 class Issue(Schema):

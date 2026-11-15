@@ -1,4 +1,5 @@
 """Notations and URIs (ADR-0002, docs/domain-model.md § Identifiers)."""
+
 import posixpath
 import random
 import re
@@ -33,15 +34,20 @@ class NotationGenerator:
                 continue
             if not Resource.objects.filter(project=project, local_id=candidate).exists():
                 return candidate
-        raise Conflict(f"Could not find a free notation after {self.MAX_ATTEMPTS} attempts.", code="resource.notation_exhausted")
+        raise Conflict(
+            f"Could not find a free notation after {self.MAX_ATTEMPTS} attempts.", code="resource.notation_exhausted"
+        )
 
     @staticmethod
     def validate(notation: str, allow_legacy: bool = False) -> str:
         if STRICT.fullmatch(notation) or (allow_legacy and LEGACY.fullmatch(notation)):
             return notation
         rule = f"{LENGTH} characters from {ALPHABET}"
-        item = ErrorItem(f"notation: {notation!r} must be {rule}", "resource.notation_rule",
-                         {"notation": notation[:100], "length": LENGTH, "alphabet": ALPHABET})
+        item = ErrorItem(
+            f"notation: {notation!r} must be {rule}",
+            "resource.notation_rule",
+            {"notation": notation[:100], "length": LENGTH, "alphabet": ALPHABET},
+        )
         raise Invalid("Invalid notation.", [item], code="resource.notation_invalid")
 
 
@@ -94,7 +100,7 @@ class UriBuilder:
         prefix = urlsplit(self.base_uri).path.rstrip("/").lower()
         if path.lower() == prefix:
             return ""
-        return path[len(prefix) + 1:] if path.lower().startswith(prefix + "/") else None
+        return path[len(prefix) + 1 :] if path.lower().startswith(prefix + "/") else None
 
     def is_platform_uri(self, uri: str) -> bool:
         return self.platform_path(uri) is not None

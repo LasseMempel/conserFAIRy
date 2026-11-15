@@ -1,4 +1,5 @@
 """All authorization decisions (ADR-0005, docs/domain-model.md § Roles and permissions)."""
+
 from django.contrib.auth.models import AnonymousUser
 
 from django.db.models import Q
@@ -17,7 +18,8 @@ class ProjectPermissions:
         self.project = project
         self.member_role = (  # the caller's own membership; site-admin rights and public access are not memberships
             Membership.objects.filter(project=self.project, user=self.user).values_list("role", flat=True).first()
-            if self.user.is_authenticated else None
+            if self.user.is_authenticated
+            else None
         )
         self.member = self.member_role is not None
         self.role = self._effective_role()
@@ -78,4 +80,3 @@ class SourcePermissions:
         internal = Q(kind=VocabularySource.Kind.INTERNAL, project__in=ProjectPermissions.visible_projects(user))
         remote = ~Q(kind=VocabularySource.Kind.INTERNAL) if user.is_authenticated else Q(pk__in=[])
         return sources.filter(internal | remote).select_related("project")
-

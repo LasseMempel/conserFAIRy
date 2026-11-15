@@ -10,7 +10,17 @@ export function ProjectListPage() {
   const { isAuthenticated } = useSession()
   return (
     <div className="flex flex-1 flex-col gap-4 p-4">
-      <PageHeader title={t("projects.heading")} actions={isAuthenticated && <><ImportMenu /><CreateProjectDialog /></>} />
+      <PageHeader
+        title={t("projects.heading")}
+        actions={
+          isAuthenticated && (
+            <>
+              <ImportMenu />
+              <CreateProjectDialog />
+            </>
+          )
+        }
+      />
       <ProjectList />
     </div>
   )

@@ -2,6 +2,7 @@
 
 Stored fields only; derived properties are declared in the registry, not stored.
 """
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from core.schemas.errors import CodedValueError
@@ -49,8 +50,9 @@ class Concept(BaseModel):
 
 
 def _derived(name: str, curie: str, kind: str = "ref", multi: bool = True) -> PropertyInfo:
-    return PropertyInfo(name=name, iri=expand(curie), group="skos", kind=kind, lang=False, multi=multi,
-                        visible=False, derived=True)
+    return PropertyInfo(
+        name=name, iri=expand(curie), group="skos", kind=kind, lang=False, multi=multi, visible=False, derived=True
+    )
 
 
 class Agent(BaseModel):
@@ -88,11 +90,21 @@ CONCEPT = expand("skos:Concept")
 CONCEPT_SCHEME = expand("skos:ConceptScheme")
 BROADER = expand("skos:broader")
 
-registry.register("skos:Concept", Concept, hierarchy="broader", derived=[
-    _derived("narrower", "skos:narrower"),
-    _derived("inScheme", "skos:inScheme", multi=False),
-    _derived("topConceptOf", "skos:topConceptOf", multi=False),
-])
-registry.register("skos:ConceptScheme", ConceptScheme, project_level=True, derived=[
-    _derived("hasTopConcept", "skos:hasTopConcept"),
-])
+registry.register(
+    "skos:Concept",
+    Concept,
+    hierarchy="broader",
+    derived=[
+        _derived("narrower", "skos:narrower"),
+        _derived("inScheme", "skos:inScheme", multi=False),
+        _derived("topConceptOf", "skos:topConceptOf", multi=False),
+    ],
+)
+registry.register(
+    "skos:ConceptScheme",
+    ConceptScheme,
+    project_level=True,
+    derived=[
+        _derived("hasTopConcept", "skos:hasTopConcept"),
+    ],
+)

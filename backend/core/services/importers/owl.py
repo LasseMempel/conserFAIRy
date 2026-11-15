@@ -5,6 +5,7 @@ Strict (Q27) like the SKOS import; missing domain/range are only reported (Q28).
 class expressions, characteristics, disjointness, …) are ignored and counted by kind (ADR-0014). `owl:inverseOf` and equivalences
 between named elements are kept (WP-133); with a blank node as object they stay ignored axioms. `owl:imports` are listed, never fetched.
 """
+
 from collections import Counter
 
 from rdflib import RDF, RDFS, BNode, Literal, URIRef
@@ -19,11 +20,37 @@ CLASS_TYPES = {OWL.Class, RDFS.Class}
 PROPERTY_TYPES = {OWL.ObjectProperty, OWL.DatatypeProperty, RDF.Property}
 # Read by the importer itself: neither stored as data nor reported as unknown.
 HANDLED_ELEMENT = {RDF.type, OWL.deprecated, DCTERMS.isReplacedBy}
-HANDLED_ONTOLOGY = {RDF.type, OWL.imports, OWL.versionInfo, OWL.versionIRI, DCTERMS.rights, VANN.preferredNamespaceUri, RDFS.label, DC.title}
+HANDLED_ONTOLOGY = {
+    RDF.type,
+    OWL.imports,
+    OWL.versionInfo,
+    OWL.versionIRI,
+    DCTERMS.rights,
+    VANN.preferredNamespaceUri,
+    RDFS.label,
+    DC.title,
+}
 # Predicates of axioms the app does not model (ADR-0014): ignored and counted.
-AXIOMS = {OWL.disjointWith, OWL.disjointUnionOf, OWL.complementOf, OWL.unionOf, OWL.intersectionOf,
-          OWL.oneOf, OWL.hasKey, OWL.propertyDisjointWith, OWL.propertyChainAxiom}
-REFERENCE_FIELDS = ("subClassOf", "subPropertyOf", "domain", "range", "inverseOf", "equivalentClass", "equivalentProperty")
+AXIOMS = {
+    OWL.disjointWith,
+    OWL.disjointUnionOf,
+    OWL.complementOf,
+    OWL.unionOf,
+    OWL.intersectionOf,
+    OWL.oneOf,
+    OWL.hasKey,
+    OWL.propertyDisjointWith,
+    OWL.propertyChainAxiom,
+}
+REFERENCE_FIELDS = (
+    "subClassOf",
+    "subPropertyOf",
+    "domain",
+    "range",
+    "inverseOf",
+    "equivalentClass",
+    "equivalentProperty",
+)
 CLASS_LISTS = {RDFS.domain: "domain", RDFS.range: "range"}  # read by `_class_lists`, not by the generic value mapping
 
 
@@ -38,14 +65,17 @@ class OwlMapper(RdfMapper):
 
     # --- entry point -------------------------------------------------------------
     def map(self) -> MappedImport:
-        ontology = self.single_subject(OWL.Ontology, "owl:Ontology", missing_code="import.ontology_missing",
-                                       several_code="import.ontology_several")
+        ontology = self.single_subject(
+            OWL.Ontology, "owl:Ontology", missing_code="import.ontology_missing", several_code="import.ontology_several"
+        )
         types = self._element_types()
         self.elements = set(types)
         version = self.version(ontology, required=self.release)
         header = self._header(ontology)
-        items = [(type_iri, str(e), self._element_values(e, type_iri)) for e, type_iri in
-                 sorted(types.items(), key=lambda pair: str(pair[0]))]
+        items = [
+            (type_iri, str(e), self._element_values(e, type_iri))
+            for e, type_iri in sorted(types.items(), key=lambda pair: str(pair[0]))
+        ]
         for element in self.elements:
             for predicate in set(self.graph.predicates(element)) & AXIOMS:
                 self.ignored[compact(str(predicate))] += 1
@@ -56,8 +86,9 @@ class OwlMapper(RdfMapper):
         namespace = self.detected_namespace(ontology)
         imports = sorted(str(o) for o in self.graph.objects(ontology, OWL.imports) if isinstance(o, URIRef))
         report = self._report(ontology, items, deprecations, version, namespace, imports) | {"version_iri": version_iri}
-        return MappedImport(str(ontology), header, items, deprecations, version, namespace, report, imports,
-                            version_iri=version_iri)
+        return MappedImport(
+            str(ontology), header, items, deprecations, version, namespace, report, imports, version_iri=version_iri
+        )
 
     # --- elements ----------------------------------------------------------------
     def _element_types(self) -> dict[URIRef, str]:
@@ -72,7 +103,9 @@ class OwlMapper(RdfMapper):
                 self.fail("owl.class_and_property", f"{subject}: is typed as a class and as a property", subject)
                 continue
             if {OWL.ObjectProperty, OWL.DatatypeProperty} <= stated:
-                self.fail("owl.two_property_kinds", f"{subject}: is typed as an object and as a datatype property", subject)
+                self.fail(
+                    "owl.two_property_kinds", f"{subject}: is typed as an object and as a datatype property", subject
+                )
                 continue
             for extra in stated - CLASS_TYPES - PROPERTY_TYPES - {OWL.NamedIndividual}:
                 self.ignored[compact(str(extra))] += 1  # e.g. owl:FunctionalProperty, owl:TransitiveProperty
@@ -100,7 +133,11 @@ class OwlMapper(RdfMapper):
 
     def _inverse(self, element: URIRef) -> dict:
         """At most one `owl:inverseOf` (D3), naming a property: a class or another typed non-property is refused."""
-        named = [obj for obj in sorted(self.graph.objects(element, OWL.inverseOf), key=str) if not self.skip(element, None, obj)]
+        named = [
+            obj
+            for obj in sorted(self.graph.objects(element, OWL.inverseOf), key=str)
+            if not self.skip(element, None, obj)
+        ]
         if len(named) > 1:
             self.fail("owl.inverse_several", f"{element} inverseOf: more than one inverse property", element)
             return {}
@@ -108,12 +145,21 @@ class OwlMapper(RdfMapper):
             return {}
         target = named[0]
         if isinstance(target, Literal):
-            self.fail("import.literal_not_iri", f"{element} inverseOf: {str(target)[:60]!r} is a literal, an IRI is required",
-                      element, property="inverseOf")
+            self.fail(
+                "import.literal_not_iri",
+                f"{element} inverseOf: {str(target)[:60]!r} is a literal, an IRI is required",
+                element,
+                property="inverseOf",
+            )
             return {}
         stated = set(self.graph.objects(target, RDF.type)) - {OWL.NamedIndividual}
         if stated and not stated & PROPERTY_TYPES:
-            self.fail("owl.inverse_not_property", f"{element} inverseOf: {target} is not a property", element, target=str(target))
+            self.fail(
+                "owl.inverse_not_property",
+                f"{element} inverseOf: {target} is not a property",
+                element,
+                target=str(target),
+            )
             return {}
         return {"inverseOf": self.reference(target)}
 
@@ -125,16 +171,24 @@ class OwlMapper(RdfMapper):
             found = []
             for obj in sorted(self.graph.objects(element, predicate), key=str):
                 if isinstance(obj, Literal):
-                    self.fail("import.literal_not_iri", f"{element} {name}: {str(obj)[:60]!r} is a literal, an IRI is required",
-                              element, property=name)
+                    self.fail(
+                        "import.literal_not_iri",
+                        f"{element} {name}: {str(obj)[:60]!r} is a literal, an IRI is required",
+                        element,
+                        property=name,
+                    )
                 elif isinstance(obj, URIRef):
                     found.append([obj])
                 elif (members := self._union(element, name, obj)) is not None:
                     found.append(members)
                     self.unions[name] += 1
             if len(found) > 1:
-                self.fail("import.value_twice", f"{element} {name}: more than one value (several classes: owl:unionOf)", element,
-                          property=name)
+                self.fail(
+                    "import.value_twice",
+                    f"{element} {name}: more than one value (several classes: owl:unionOf)",
+                    element,
+                    property=name,
+                )
             elif found:
                 data[name] = [self.reference(member) for member in found[0]]
         return data
@@ -142,11 +196,20 @@ class OwlMapper(RdfMapper):
     def _union(self, element: URIRef, name: str, node: BNode) -> list[URIRef] | None:
         """The named classes of a blank node that is exactly `[ owl:unionOf (A B …) ]`; None (counted as ignored) otherwise."""
         head = self.graph.value(node, OWL.unionOf)
-        extra = set(self.graph.predicate_objects(node)) - {(RDF.type, OWL.Class), (RDF.type, RDFS.Class), (OWL.unionOf, head)}
+        extra = set(self.graph.predicate_objects(node)) - {
+            (RDF.type, OWL.Class),
+            (RDF.type, RDFS.Class),
+            (OWL.unionOf, head),
+        }
         members = self._rdf_list(head) if head is not None and not extra else None
         if members is not None and len(members) > MAX_UNION:
-            self.fail("owl.union_too_long", f"{element} {name}: owl:unionOf lists more than {MAX_UNION} classes", element,
-                      property=name, max=MAX_UNION)
+            self.fail(
+                "owl.union_too_long",
+                f"{element} {name}: owl:unionOf lists more than {MAX_UNION} classes",
+                element,
+                property=name,
+                max=MAX_UNION,
+            )
             return None
         if members is None or not members or not all(isinstance(m, URIRef) for m in members):
             self.skip(element, None, node)
@@ -200,10 +263,21 @@ class OwlMapper(RdfMapper):
     def _report(self, ontology: URIRef, items, deprecations, version: str, namespace: str | None, imports) -> dict:
         counts = Counter(type_iri for type_iri, _, _ in items)
         properties = [(lid, data) for type_iri, lid, data in items if type_iri != OWL_CLASS]
-        external = sorted({ref["uri"] for _, _, data in items for name in REFERENCE_FIELDS
-                           for ref in self._as_list(data.get(name)) if "uri" in ref})
-        subjects = Counter(compact(str(t)) for s in set(self.graph.subjects()) - self.elements - {ontology}
-                           if isinstance(s, URIRef) for t in self.graph.objects(s, RDF.type))
+        external = sorted(
+            {
+                ref["uri"]
+                for _, _, data in items
+                for name in REFERENCE_FIELDS
+                for ref in self._as_list(data.get(name))
+                if "uri" in ref
+            }
+        )
+        subjects = Counter(
+            compact(str(t))
+            for s in set(self.graph.subjects()) - self.elements - {ontology}
+            if isinstance(s, URIRef)
+            for t in self.graph.objects(s, RDF.type)
+        )
         return {
             "ontology": str(ontology),
             "classes": counts[OWL_CLASS],
@@ -227,4 +301,3 @@ class OwlMapper(RdfMapper):
             "ignored_subjects": dict(subjects.most_common(50)),
             **self.common_report(),
         }
-

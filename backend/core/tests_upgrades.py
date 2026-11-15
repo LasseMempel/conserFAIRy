@@ -1,4 +1,5 @@
 """WP-099: a profile moves to a newer release of its data model (UpgradeCheck by URI, Q80), and the Q80 fix in the profile import."""
+
 import pytest
 from django.conf import settings
 
@@ -25,7 +26,9 @@ def _offline(no_network):
 def setup(world):
     """An editable ontology `onto` (releases 1.0 and 2, `Obj` deprecated in 2) and a private profile `prof` on 1.0."""
     users, _ = world
-    onto, _ = OntologyImportService(users["owner"]).run(ONTOLOGY.encode(), "o.ttl", "onto", "continued", visibility="public")
+    onto, _ = OntologyImportService(users["owner"]).run(
+        ONTOLOGY.encode(), "o.ttl", "onto", "continued", visibility="public"
+    )
     prof, _ = import_profile(users["owner"], slug="prof", mode="continued")
     ResourceService(onto, users["owner"]).deprecate(EX + "Obj")
     ReleaseService(users["owner"]).create(onto, "2")
@@ -37,13 +40,18 @@ def setup(world):
 def move(setup, version="2", dry_run=False, actor="editor", revision=None):
     users, prof = setup
     prof.refresh_from_db()
-    return ProfileService(users[actor]).use_ontology_release(prof, version, prof.revision if revision is None else revision, dry_run)
+    return ProfileService(users[actor]).use_ontology_release(
+        prof, version, prof.revision if revision is None else revision, dry_run
+    )
 
 
 def without_name() -> None:
     """Release 2 lacks `name` (as after a reused element was removed, B7); snapshots are edited only in tests."""
     release = Release.objects.get(project__slug="onto", version="2")
-    snapshot = {**release.snapshot, "resources": [r for r in release.snapshot["resources"] if r["local_id"] != EX + "name"]}
+    snapshot = {
+        **release.snapshot,
+        "resources": [r for r in release.snapshot["resources"] if r["local_id"] != EX + "name"],
+    }
     Release.objects.filter(pk=release.pk).update(snapshot=snapshot)
 
 
@@ -52,10 +60,13 @@ class TestUpgradeCheck:
         without_name()
         onto = Project.objects.get(slug="onto")
         check = UpgradeCheck(ReleaseService.get(onto, "1.0"), ReleaseService.get(onto, "2"))
-        uses = UpgradeCheck.profile_uses(EX + "Doc", [
-            {"label": NAME, "path": [{"property": EX + "name"}]},
-            {"label": {"en": "Objects"}, "path": [{"property": "http://x/P70", "class": EX + "Obj"}]},
-        ])
+        uses = UpgradeCheck.profile_uses(
+            EX + "Doc",
+            [
+                {"label": NAME, "path": [{"property": EX + "name"}]},
+                {"label": {"en": "Objects"}, "path": [{"property": "http://x/P70", "class": EX + "Obj"}]},
+            ],
+        )
         report = check.check(uses)
         assert [(e["uri"], e["fields"]) for e in report.missing] == [(EX + "name", [NAME])]
         assert [(e["uri"], e["fields"]) for e in report.deprecated] == [(EX + "Obj", [{"en": "Objects"}])]
@@ -103,13 +114,19 @@ class TestMove:
 
 
 class TestApi:
-    @pytest.mark.parametrize("actor,expected", [
-        ("anonymous", 401), ("other", 404), ("viewer", 403), ("contributor", 403), ("editor", 200), ("owner", 200)])
+    @pytest.mark.parametrize(
+        "actor,expected",
+        [("anonymous", 401), ("other", 404), ("viewer", 403), ("contributor", 403), ("editor", 200), ("owner", 200)],
+    )
     def test_permissions(self, setup, actor, expected):
         users, prof = setup
         prof.refresh_from_db()
-        response = call(client_for(actor, users), "put", "/api/projects/prof/profile/ontology",
-                        {"version": "2", "revision": prof.revision})
+        response = call(
+            client_for(actor, users),
+            "put",
+            "/api/projects/prof/profile/ontology",
+            {"version": "2", "revision": prof.revision},
+        )
         assert response.status_code == expected
         if expected == 200:
             assert response.json()["profile"]["ontology"] == {"project": "onto", "version": "2"}
@@ -131,4 +148,3 @@ s:Root a sh:NodeShape ; sh:targetClass <{a}> ;
         _, report = ProfileImportService(users["owner"]).run(ttl(body), "p.ttl", "kur-prof", "continued", dry_run=True)
         assert report["ontology_project"] == "kur"
         assert report["properties_outside_ontology"] == [EX + "name"]
-

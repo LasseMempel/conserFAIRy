@@ -1,4 +1,5 @@
 """Shared helper for row-lock tests (ADR-0024 A4): whether a second transaction waits for the first."""
+
 import threading
 
 from django.db import connection, transaction

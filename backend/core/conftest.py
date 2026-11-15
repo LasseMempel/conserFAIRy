@@ -1,4 +1,5 @@
 """Fixtures shared by the `core` test modules. Their data and helpers live in `core/testing/` (WP-147)."""
+
 import socket
 
 import pytest
@@ -39,7 +40,9 @@ def no_network(monkeypatch):
 def ontology(world):
     """The small public ontology `onto` (release 1.0), frozen."""
     users, _ = world
-    project, _ = OntologyImportService(users["owner"]).run(ONTOLOGY.encode(), "o.ttl", "onto", "frozen", visibility="public")
+    project, _ = OntologyImportService(users["owner"]).run(
+        ONTOLOGY.encode(), "o.ttl", "onto", "frozen", visibility="public"
+    )
     return project
 
 
@@ -61,7 +64,9 @@ def setup(world, ontology):
 def voc(world):
     """A frozen vocabulary `voc` (version 1: a, b, c) with every role."""
     users, _ = world
-    project, _ = VocabularyImportService(users["owner"]).run(vocabulary("1", {"a": "A", "b": "B", "c": "C"}), "v.ttl", "voc", "frozen")
+    project, _ = VocabularyImportService(users["owner"]).run(
+        vocabulary("1", {"a": "A", "b": "B", "c": "C"}), "v.ttl", "voc", "frozen"
+    )
     for role in ("viewer", "contributor", "editor"):
         Membership.objects.create(project=project, user=users[role], role=role)
     return users, project
@@ -72,8 +77,9 @@ def vocab(world, settings):
     """A public platform vocabulary `thes` with two concepts (Rost, Korrosion below it), not released."""
     settings.BASE_URI = NS
     users, _ = world
-    project = ProjectService(users["owner"]).create({"slug": "thes", "kind": "vocabulary", "title": {"en": "Thesaurus"},
-                                                     "visibility": "public"})
+    project = ProjectService(users["owner"]).create(
+        {"slug": "thes", "kind": "vocabulary", "title": {"en": "Thesaurus"}, "visibility": "public"}
+    )
     service = ResourceService(project, users["owner"])
     service.create("skos:Concept", "RSTXXX", {"prefLabel": {"de": "Rost"}})
     service.create("skos:Concept", "KRRSNX", {"prefLabel": {"de": "Korrosion"}, "broader": {"ref": "RSTXXX"}})

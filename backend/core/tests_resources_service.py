@@ -1,4 +1,5 @@
 """WP-011: validation, hierarchy rules, link consistency, graph traversal, bulk import; WP-146: value ↔ relation."""
+
 import pytest
 
 from core.models import Project, Resource, ResourceLink
@@ -29,22 +30,27 @@ def concept(label: str, **extra) -> dict:
 
 
 def links_of(resource: Resource) -> set[tuple[str, str | None, str]]:
-    return {(link.property, link.target.local_id if link.target else None, link.target_uri)
-            for link in ResourceLink.objects.filter(source=resource).select_related("target")}
+    return {
+        (link.property, link.target.local_id if link.target else None, link.target_uri)
+        for link in ResourceLink.objects.filter(source=resource).select_related("target")
+    }
 
 
 class TestValidation:
-    @pytest.mark.parametrize("data,fragment", [
-        ({}, "prefLabel"),
-        ({"prefLabel": {"de": ""}}, "at least one language"),
-        ({"prefLabel": "Metall"}, "prefLabel"),
-        ({"prefLabel": {"german": "Metall"}}, "invalid language tag"),
-        ({"prefLabel": {"de": "x"}, "altLabel": {"de": "not a list"}}, "altLabel"),
-        ({"prefLabel": {"de": "x"}, "narrower": [{"ref": "AAAAAA"}]}, "narrower"),
-        ({"prefLabel": {"de": "x"}, "seeAlso": ["javascript:alert(1)"]}, "seeAlso"),
-        ({"prefLabel": {"de": "x"}, "broader": {"ref": "a", "uri": "https://x.org/a"}}, "exactly one"),
-        ({"prefLabel": {"de": "bad\x00char"}}, "control characters"),
-    ])
+    @pytest.mark.parametrize(
+        "data,fragment",
+        [
+            ({}, "prefLabel"),
+            ({"prefLabel": {"de": ""}}, "at least one language"),
+            ({"prefLabel": "Metall"}, "prefLabel"),
+            ({"prefLabel": {"german": "Metall"}}, "invalid language tag"),
+            ({"prefLabel": {"de": "x"}, "altLabel": {"de": "not a list"}}, "altLabel"),
+            ({"prefLabel": {"de": "x"}, "narrower": [{"ref": "AAAAAA"}]}, "narrower"),
+            ({"prefLabel": {"de": "x"}, "seeAlso": ["javascript:alert(1)"]}, "seeAlso"),
+            ({"prefLabel": {"de": "x"}, "broader": {"ref": "a", "uri": "https://x.org/a"}}, "exactly one"),
+            ({"prefLabel": {"de": "bad\x00char"}}, "control characters"),
+        ],
+    )
     def test_invalid_data_is_rejected_with_a_clear_message(self, service, data, fragment):
         with pytest.raises(Invalid) as exc:
             service.create("skos:Concept", "CCCCC2", data)
@@ -97,12 +103,21 @@ class TestLinks:
         service.create("skos:Concept", "BBBBBB", concept("b"))
         return service
 
-    @pytest.mark.parametrize("data,expected", [
-        (concept("c"), set()),
-        (concept("c", broader={"ref": "AAAAAA"}), {(BROADER, "AAAAAA", "")}),
-        (concept("c", broader={"ref": "AAAAAA"}, related=[{"ref": "BBBBBB"}]), {(BROADER, "AAAAAA", ""), (RELATED, "BBBBBB", "")}),
-        (concept("c", closeMatch=[{"uri": "http://vocab.getty.edu/aat/1"}]), {(CLOSE, None, "http://vocab.getty.edu/aat/1")}),
-    ])
+    @pytest.mark.parametrize(
+        "data,expected",
+        [
+            (concept("c"), set()),
+            (concept("c", broader={"ref": "AAAAAA"}), {(BROADER, "AAAAAA", "")}),
+            (
+                concept("c", broader={"ref": "AAAAAA"}, related=[{"ref": "BBBBBB"}]),
+                {(BROADER, "AAAAAA", ""), (RELATED, "BBBBBB", "")},
+            ),
+            (
+                concept("c", closeMatch=[{"uri": "http://vocab.getty.edu/aat/1"}]),
+                {(CLOSE, None, "http://vocab.getty.edu/aat/1")},
+            ),
+        ],
+    )
     def test_links_after_create_and_update(self, base, data, expected):
         created = base.create("skos:Concept", "CCCCCC", data)
         assert links_of(created) == expected
@@ -121,9 +136,13 @@ class TestLinks:
         assert exc.value.errors == ["CCCCCC"]
 
     def test_uri_reference_resolves_to_unique_resource_of_another_project(self, base, db):
-        frozen = Project.objects.create(slug="getty", kind="vocabulary", origin="frozen", title={"en": "g"}, visibility="public")
+        frozen = Project.objects.create(
+            slug="getty", kind="vocabulary", origin="frozen", title={"en": "g"}, visibility="public"
+        )
         ResourceService(frozen).bulk_create([("skos:Concept", "http://vocab.getty.edu/aat/1", concept("aat"))])
-        created = base.create("skos:Concept", "CCCCCC", concept("c", closeMatch=[{"uri": "http://vocab.getty.edu/aat/1"}]))
+        created = base.create(
+            "skos:Concept", "CCCCCC", concept("c", closeMatch=[{"uri": "http://vocab.getty.edu/aat/1"}])
+        )
         assert links_of(created) == {(CLOSE, "http://vocab.getty.edu/aat/1", "http://vocab.getty.edu/aat/1")}
 
 
@@ -138,8 +157,12 @@ def test_writes_increment_revision(service, project):
 class TestGraph:
     @pytest.fixture
     def chain(self, service):
-        service.bulk_create([("skos:Concept", f"n{i}", concept(f"n{i}", **({"broader": {"ref": f"n{i - 1}"}} if i else {})))
-                             for i in range(5)])
+        service.bulk_create(
+            [
+                ("skos:Concept", f"n{i}", concept(f"n{i}", **({"broader": {"ref": f"n{i - 1}"}} if i else {})))
+                for i in range(5)
+            ]
+        )
         return GraphService(BROADER)
 
     def test_ancestors_descendants_children(self, chain):
@@ -155,22 +178,29 @@ class TestGraph:
 
 class TestBulk:
     def test_parents_may_come_after_children(self, service):
-        count = service.bulk_create([("skos:Concept", "child", concept("c", broader={"ref": "root"})),
-                                     ("skos:Concept", "root", concept("r"))])
+        count = service.bulk_create(
+            [("skos:Concept", "child", concept("c", broader={"ref": "root"})), ("skos:Concept", "root", concept("r"))]
+        )
         assert count == 2
         assert links_of(Resource.objects.get(local_id="child")) == {(BROADER, "root", "")}
 
     def test_batch_cycle_is_rejected(self, service):
         with pytest.raises(Invalid) as exc:
-            service.bulk_create([("skos:Concept", "AAAAAA", concept("a", broader={"ref": "BBBBBB"})),
-                                 ("skos:Concept", "BBBBBB", concept("b", broader={"ref": "AAAAAA"}))])
+            service.bulk_create(
+                [
+                    ("skos:Concept", "AAAAAA", concept("a", broader={"ref": "BBBBBB"})),
+                    ("skos:Concept", "BBBBBB", concept("b", broader={"ref": "AAAAAA"})),
+                ]
+            )
         assert any("cycle" in e for e in exc.value.errors)
         assert not Resource.objects.exists()
 
     def test_batch_duplicates_are_rejected(self, service):
         service.create("skos:Concept", "AAAAAA", concept("a"))
-        for batch in ([("skos:Concept", "BBBBBB", concept("b")), ("skos:Concept", "BBBBBB", concept("b2"))],
-                      [("skos:Concept", "AAAAAA", concept("again"))]):
+        for batch in (
+            [("skos:Concept", "BBBBBB", concept("b")), ("skos:Concept", "BBBBBB", concept("b2"))],
+            [("skos:Concept", "AAAAAA", concept("again"))],
+        ):
             with pytest.raises(Invalid) as exc:
                 service.bulk_create(batch)
             assert any("duplicate" in e for e in exc.value.errors)
@@ -196,13 +226,21 @@ class TestTypeChange:
 
     def test_unreleased_value_becomes_a_relation_and_back(self, onto):
         _, _, service, factory, name = onto
-        changed = service.update(name.local_id, {"label": {"en": "name"}, "range": [{"ref": factory.local_id}]},
-                                 base=name.updated_at, type_iri="owl:ObjectProperty")
+        changed = service.update(
+            name.local_id,
+            {"label": {"en": "name"}, "range": [{"ref": factory.local_id}]},
+            base=name.updated_at,
+            type_iri="owl:ObjectProperty",
+        )
         changed.refresh_from_db()
         assert changed.type == OBJECT_PROPERTY and changed.data["range"] == [{"ref": factory.local_id}]
         assert (expand("rdfs:range"), factory.local_id, "") in links_of(changed)
-        back = service.update(name.local_id, {"label": {"en": "name"}, "range": [{"uri": XSD_STRING}]},
-                              base=changed.updated_at, type_iri="owl:DatatypeProperty")
+        back = service.update(
+            name.local_id,
+            {"label": {"en": "name"}, "range": [{"uri": XSD_STRING}]},
+            base=changed.updated_at,
+            type_iri="owl:DatatypeProperty",
+        )
         back.refresh_from_db()
         assert back.type == DATATYPE_PROPERTY
         assert not any(target == factory.local_id for _, target, _ in links_of(back))  # the class link is dropped
@@ -213,14 +251,20 @@ class TestTypeChange:
         service.create("owl:Class", None, {"label": {"en": "later"}})
         ReleaseService(users["owner"]).create(project, "1.1")
         with pytest.raises(Conflict) as exc:
-            service.update(name.local_id, {"label": {"en": "name"}, "range": [{"ref": factory.local_id}]},
-                           base=name.updated_at, type_iri="owl:ObjectProperty")
+            service.update(
+                name.local_id,
+                {"label": {"en": "name"}, "range": [{"ref": factory.local_id}]},
+                base=name.updated_at,
+                type_iri="owl:ObjectProperty",
+            )
         assert exc.value.code == "resource.type_released"
         name.refresh_from_db()
         assert name.type == DATATYPE_PROPERTY
 
-    @pytest.mark.parametrize("source,target", [("factory", "owl:ObjectProperty"), ("name", "owl:Class"),
-                                               ("name", "skos:Concept"), ("name", "ex:Unknown")])
+    @pytest.mark.parametrize(
+        "source,target",
+        [("factory", "owl:ObjectProperty"), ("name", "owl:Class"), ("name", "skos:Concept"), ("name", "ex:Unknown")],
+    )
     def test_other_type_changes_are_refused(self, onto, source, target):
         _, _, service, factory, name = onto
         resource = {"factory": factory, "name": name}[source]
@@ -233,8 +277,12 @@ class TestTypeChange:
     def test_the_same_type_is_no_change(self, onto):
         users, project, service, _, name = onto
         ReleaseService(users["owner"]).create(project, "1.0")
-        updated = service.update(name.local_id, {"label": {"en": "title"}, "range": [{"uri": XSD_STRING}]},
-                                 base=name.updated_at, type_iri="owl:DatatypeProperty")
+        updated = service.update(
+            name.local_id,
+            {"label": {"en": "title"}, "range": [{"uri": XSD_STRING}]},
+            base=name.updated_at,
+            type_iri="owl:DatatypeProperty",
+        )
         assert updated.data["label"] == {"en": "title"}
 
     def test_a_stale_base_answers_409_before_the_type_changes(self, onto):
@@ -242,8 +290,12 @@ class TestTypeChange:
         stale = name.updated_at
         service.update(name.local_id, {"label": {"en": "renamed"}, "range": [{"uri": XSD_STRING}]}, base=stale)
         with pytest.raises(Conflict) as exc:
-            service.update(name.local_id, {"label": {"en": "name"}, "range": [{"ref": factory.local_id}]},
-                           base=stale, type_iri="owl:ObjectProperty")
+            service.update(
+                name.local_id,
+                {"label": {"en": "name"}, "range": [{"ref": factory.local_id}]},
+                base=stale,
+                type_iri="owl:ObjectProperty",
+            )
         assert exc.value.code == "resource.stale"
         name.refresh_from_db()
         assert name.type == DATATYPE_PROPERTY

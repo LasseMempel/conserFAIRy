@@ -1,5 +1,6 @@
 """The header of a vocabulary or ontology project (ADR-0011, ADR-0016): the `skos:ConceptScheme` or `owl:Ontology` description,
 stored on the Project (title, description, license as columns, the rest in `metadata`) and validated by its Pydantic model only."""
+
 from dataclasses import dataclass
 
 from django.db import transaction
@@ -26,8 +27,12 @@ class HeaderKind:
     invalid: str
 
 
-SCHEME = HeaderKind(ConceptScheme, "Only vocabulary projects have a concept scheme.", "scheme.not_vocabulary", "scheme.invalid")
-ONTOLOGY = HeaderKind(OntologyHeader, "Only ontology projects have an ontology header.", "header.not_ontology", "header.invalid")
+SCHEME = HeaderKind(
+    ConceptScheme, "Only vocabulary projects have a concept scheme.", "scheme.not_vocabulary", "scheme.invalid"
+)
+ONTOLOGY = HeaderKind(
+    OntologyHeader, "Only ontology projects have an ontology header.", "header.not_ontology", "header.invalid"
+)
 KINDS = {Project.Kind.VOCABULARY: SCHEME, Project.Kind.ONTOLOGY: ONTOLOGY}
 
 
@@ -70,11 +75,17 @@ class ProjectHeaderService:
         if project.origin == Project.Origin.FROZEN:
             raise Conflict("Frozen projects are read-only.", code="project.frozen")
         if revision != project.revision:
-            raise Conflict("The description was changed by someone else.", extra={"current": self.get(project)}, code="header.stale")
+            raise Conflict(
+                "The description was changed by someone else.",
+                extra={"current": self.get(project)},
+                code="header.stale",
+            )
         try:
             clean = self.kind.model.model_validate(data).model_dump(mode="json", exclude_none=True)
         except ValidationError as exc:
-            raise Invalid("Invalid project description.", ErrorItem.from_validation(exc), code=self.kind.invalid) from None
+            raise Invalid(
+                "Invalid project description.", ErrorItem.from_validation(exc), code=self.kind.invalid
+            ) from None
         for name, value in self.project_fields(clean).items():
             setattr(project, name, value)
         project.revision = F("revision") + 1

@@ -1,4 +1,5 @@
 """WP-018: vocabulary sources — internal source lifecycle, internal adapter (search, tree, path), permissions (Q29), bindings."""
+
 import time
 
 import pytest
@@ -80,7 +81,10 @@ class TestInternalSource:
 class TestInternalAdapter:
     def test_substring_inside_compounds(self, sources):
         _, _, srcs = sources
-        assert labels(adapter(srcs["public"]).search("schaden", [], "de", 10))[:2] == ["Schaden", "Feuchtigkeitsschaden"]
+        assert labels(adapter(srcs["public"]).search("schaden", [], "de", 10))[:2] == [
+            "Schaden",
+            "Feuchtigkeitsschaden",
+        ]
 
     def test_fuzzy_match_with_a_typo(self, sources):
         _, _, srcs = sources
@@ -121,17 +125,24 @@ class TestApi:
         if response.status_code == 200:
             assert response.json()[0]["labels"] == {"de": "Korrosion"}
 
-    @pytest.mark.parametrize("actor,expected", [("anonymous", {"public"}), ("other", {"public"}), ("viewer", {"public", "private"})])
+    @pytest.mark.parametrize(
+        "actor,expected", [("anonymous", {"public"}), ("other", {"public"}), ("viewer", {"public", "private"})]
+    )
     def test_list_shows_usable_sources_only(self, sources, actor, expected):
         users, _, srcs = sources
-        VocabularySource.objects.create(kind="internal", project=Project.objects.create(slug="off", kind="vocabulary",
-                                        title={"en": "off"}, visibility="public"), enabled=False)
+        VocabularySource.objects.create(
+            kind="internal",
+            project=Project.objects.create(slug="off", kind="vocabulary", title={"en": "off"}, visibility="public"),
+            enabled=False,
+        )
         ids = {s["id"] for s in client_for(actor, users).get("/api/sources").json()}
         assert ids == {srcs[v].pk for v in expected}
 
     def test_remote_sources_only_for_logged_in_users(self, sources):
         users, _, _ = sources
-        remote = VocabularySource.objects.create(kind="jskos", endpoint="https://api.dante.gbv.de/", title={"en": "DANTE"})
+        remote = VocabularySource.objects.create(
+            kind="jskos", endpoint="https://api.dante.gbv.de/", title={"en": "DANTE"}
+        )
         assert client_for("anonymous", users).get(f"/api/sources/{remote.pk}/roots").status_code == 404
         assert remote.pk in {s["id"] for s in client_for("other", users).get("/api/sources").json()}
 
@@ -140,7 +151,10 @@ class TestApi:
         client, base, p = client_for("anonymous", users), f"/api/sources/{srcs['public'].pk}", projects["public"]
         assert [r["notation"] for r in client.get(f"{base}/roots").json()] == ["MATERL", "SCHADN"]
         assert client.get(f"{base}/children", {"uri": uri(p, "KRRSN2")}).json()[0]["notation"] == "LCHKRS"
-        assert [r["notation"] for r in client.get(f"{base}/ancestors", {"uri": uri(p, "LCHKRS")}).json()] == ["SCHADN", "KRRSN2"]
+        assert [r["notation"] for r in client.get(f"{base}/ancestors", {"uri": uri(p, "LCHKRS")}).json()] == [
+            "SCHADN",
+            "KRRSN2",
+        ]
         assert client.get(f"{base}/concept", {"uri": uri(p, "ESENXX")}).json()["labels"] == {"de": "Eisen"}
         assert client.get(f"{base}/concept", {"uri": "https://example.org/nope"}).status_code == 404
         assert client.get(f"{base}/search", {"q": "Eisen", "scheme": "https://example.org/other"}).json() == []
@@ -151,7 +165,12 @@ class TestApi:
 # --- bindings (ADR-0017: warnings, never errors) ----------------------------------------------
 class TestBindingChecker:
     def binding(self, source, project, roots=(), **extra):
-        return {"source": source.pk, "scheme": f"{NS}{project.slug}", "roots": [uri(project, r) for r in roots], **extra}
+        return {
+            "source": source.pk,
+            "scheme": f"{NS}{project.slug}",
+            "roots": [uri(project, r) for r in roots],
+            **extra,
+        }
 
     def test_value_outside_the_branch_is_a_warning(self, sources):
         _, projects, srcs = sources
@@ -159,15 +178,20 @@ class TestBindingChecker:
         binding = [self.binding(srcs["public"], p, roots=["SCHADN"])]
         assert checker.check("damage", {"uri": uri(p, "LCHKRS")}, binding) == []
         assert checker.check("damage", {"uri": uri(p, "ESENXX")}, binding) == [
-            {"path": "damage", "level": "warning", "code": "binding.outside", "message": "issues.binding_outside"}]
-        assert checker.check("damage", {"uri": "https://example.org/elsewhere"}, binding)[0]["code"] == "binding.outside"
+            {"path": "damage", "level": "warning", "code": "binding.outside", "message": "issues.binding_outside"}
+        ]
+        assert (
+            checker.check("damage", {"uri": "https://example.org/elsewhere"}, binding)[0]["code"] == "binding.outside"
+        )
 
     def test_whole_scheme_and_leaf_selection(self, sources):
         _, projects, srcs = sources
         p, checker = projects["public"], BindingChecker()
         assert checker.check("x", {"uri": uri(p, "ESENXX")}, [self.binding(srcs["public"], p)]) == []
         leaf_only = [self.binding(srcs["public"], p, select="leaf")]
-        assert checker.check("x", {"uri": uri(p, "KRRSN2")}, leaf_only) and not checker.check("x", {"uri": uri(p, "LCHKRS")}, leaf_only)
+        assert checker.check("x", {"uri": uri(p, "KRRSN2")}, leaf_only) and not checker.check(
+            "x", {"uri": uri(p, "LCHKRS")}, leaf_only
+        )
 
     def test_a_binding_never_grants_access(self, sources):
         users, projects, srcs = sources

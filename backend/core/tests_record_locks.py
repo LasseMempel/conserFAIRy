@@ -45,22 +45,26 @@ class TestLocks:
     def test_record_create_waiting_for_a_pin_is_checked_against_the_new_release(self, pinned):
         users, doc = pinned
         service = stale(doc, users["editor"])
-        blocked, result = second_waits(lambda: ProfileService(users["owner"]).pin(doc, "p1", "2"),
-                                       lambda: service.create({"name": "x"}))
+        blocked, result = second_waits(
+            lambda: ProfileService(users["owner"]).pin(doc, "p1", "2"), lambda: service.create({"name": "x"})
+        )
         assert blocked
         assert isinstance(result, Invalid), result
 
     def test_record_fitting_the_new_release_is_saved_after_the_pin(self, pinned):
         users, doc = pinned
         service = stale(doc, users["editor"])
-        blocked, result = second_waits(lambda: ProfileService(users["owner"]).pin(doc, "p1", "2"),
-                                       lambda: service.create({"other": "y"}))
+        blocked, result = second_waits(
+            lambda: ProfileService(users["owner"]).pin(doc, "p1", "2"), lambda: service.create({"other": "y"})
+        )
         assert blocked and result.data == {"other": "y"}
 
     def test_pin_waits_for_a_record_write_and_sees_it(self, pinned):
         users, doc = pinned
-        blocked, result = second_waits(lambda: RecordService(doc, users["editor"]).create({"name": "x"}),
-                                       lambda: ProfileService(users["owner"]).pin(Project.objects.get(pk=doc.pk), "p1", "2"))
+        blocked, result = second_waits(
+            lambda: RecordService(doc, users["editor"]).create({"name": "x"}),
+            lambda: ProfileService(users["owner"]).pin(Project.objects.get(pk=doc.pk), "p1", "2"),
+        )
         assert blocked
         assert isinstance(result, Conflict), result
         assert Project.objects.get(pk=doc.pk).pinned_profile_release.version == "1"
@@ -69,8 +73,9 @@ class TestLocks:
         users, doc = pinned
         record = RecordService(doc, users["editor"]).create({"name": "x"})
         lock = lambda: Project.objects.select_for_update().get(pk=doc.pk)  # noqa: E731
-        blocked, result = second_waits(lock, lambda: stale(doc, users["editor"]).update(record.local_id, {"name": "y"},
-                                                                                        record.updated_at))
+        blocked, result = second_waits(
+            lock, lambda: stale(doc, users["editor"]).update(record.local_id, {"name": "y"}, record.updated_at)
+        )
         assert blocked and result.data == {"name": "y"}
         blocked, result = second_waits(lock, lambda: stale(doc, users["editor"]).delete(record.local_id))
         assert blocked and result is None
@@ -84,9 +89,13 @@ class TestTypeFollowsThePin:
         record = RecordService(doc, users["owner"]).create({"name": "x"})
         assert record.issues == []
         other = ProjectService(users["owner"]).create({"slug": "p2", "kind": "profile", "title": {"en": "p2"}})
-        mandatory = [field([step(EX + "name")], "text", "text", "Name"), field([step(EX + "note")], "text", "text", "Note", 20,
-                                                                              "mandatory")]
-        ProfileService(users["owner"]).create(other, Release.objects.filter(project=ontology).last(), EX + "Part", mandatory, [])
+        mandatory = [
+            field([step(EX + "name")], "text", "text", "Name"),
+            field([step(EX + "note")], "text", "text", "Note", 20, "mandatory"),
+        ]
+        ProfileService(users["owner"]).create(
+            other, Release.objects.filter(project=ontology).last(), EX + "Part", mandatory, []
+        )
         ReleaseService(users["owner"]).create(other, "1")
         with CaptureQueriesContext(connection) as queries:
             ProfileService(users["owner"]).pin(doc, "p2", "1")
@@ -110,11 +119,20 @@ class TestResourcesApiOnDocumentation:
     def test_writes(self, setup, record, actor, expected):
         client, item = client_for(actor, setup[0]), f"/api/projects/doc/resources/item?local_id={record.local_id}"
         expected = expected or 404
-        assert call(client, "post", "/api/projects/doc/resources",
-                    {"type": "skos:Concept", "data": {"prefLabel": {"en": "intruder"}}}).status_code == expected
+        assert (
+            call(
+                client,
+                "post",
+                "/api/projects/doc/resources",
+                {"type": "skos:Concept", "data": {"prefLabel": {"en": "intruder"}}},
+            ).status_code
+            == expected
+        )
         base = record.updated_at.isoformat()
         assert call(client, "put", item, {"data": {}, "updated_at": base}).status_code == expected
-        assert call(client, "post", item.replace("item?", "item/deprecate?"), {"updated_at": base}).status_code == expected
+        assert (
+            call(client, "post", item.replace("item?", "item/deprecate?"), {"updated_at": base}).status_code == expected
+        )
         assert client.delete(item).status_code == expected
         assert setup[1].resources.count() == 1
 

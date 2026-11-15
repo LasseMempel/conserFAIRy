@@ -1,5 +1,6 @@
 """Audit 2026-11: reproducing tests for confirmed defects (docs/audit/2026-11/). Every test is a strict xfail named after its
 finding, so `make test` stays green and the fix flips it: remove the marker in the package that fixes the finding."""
+
 import json
 
 import pytest
@@ -51,23 +52,44 @@ def test_decimal_number_conforms_in_the_report(world, ontology):
 
 
 @audit(2)
-@pytest.mark.parametrize("kind,datatype,value", [("date", XSD + "gYear", "1990"), ("text", RDF_NS + "langString", "hallo")])
+@pytest.mark.parametrize(
+    "kind,datatype,value", [("date", XSD + "gYear", "1990"), ("text", RDF_NS + "langString", "hallo")]
+)
 def test_imported_datatypes_are_exported_with_their_type(world, ontology, kind, datatype, value):
     """`ShaclProfileMapper` accepts xsd:gYear and rdf:langString; the writer exports plain strings, so every value is a Violation."""
     users, _ = world
-    doc = documentation(users, ontology, [field([step(EX + "v")], kind, "date" if kind == "date" else "text", "V", datatype=datatype)])
+    doc = documentation(
+        users, ontology, [field([step(EX + "v")], kind, "date" if kind == "date" else "text", "V", datatype=datatype)]
+    )
     assert reports(doc, users["owner"], {"v": value})[1] == []
 
 
 @audit(3)
-@pytest.mark.parametrize("fields,data", [
-    ([field([step(EX + "type", EX + "T")], "concept", "picker", "Type")], {"type": {"uri": "https://example.org/c/1"}}),
-    ([field([step(EX + "u", EX + "Unit")], "uri", "text", "U")], {"u": "https://example.org/u"}),
-    ([field([step(EX + "by", EX + "Person")], "text_or_uri", "text", "P", 10, "mandatory"),
-      field([step(EX + "by", EX + "Org")], "text_or_uri", "text", "O", 20)], {"by@Person": "Jane"}),
-    ([field([step(EX + "type", EX + "A")], "concept", "picker", "A", 10, "mandatory"),
-      field([step(EX + "type", EX + "B")], "concept", "picker", "B", 20)], {"type@A": {"uri": "https://example.org/c/1"}}),
-], ids=["concept", "uri", "qualified-text-or-uri", "qualified-concept"])
+@pytest.mark.parametrize(
+    "fields,data",
+    [
+        (
+            [field([step(EX + "type", EX + "T")], "concept", "picker", "Type")],
+            {"type": {"uri": "https://example.org/c/1"}},
+        ),
+        ([field([step(EX + "u", EX + "Unit")], "uri", "text", "U")], {"u": "https://example.org/u"}),
+        (
+            [
+                field([step(EX + "by", EX + "Person")], "text_or_uri", "text", "P", 10, "mandatory"),
+                field([step(EX + "by", EX + "Org")], "text_or_uri", "text", "O", 20),
+            ],
+            {"by@Person": "Jane"},
+        ),
+        (
+            [
+                field([step(EX + "type", EX + "A")], "concept", "picker", "A", 10, "mandatory"),
+                field([step(EX + "type", EX + "B")], "concept", "picker", "B", 20),
+            ],
+            {"type@A": {"uri": "https://example.org/c/1"}},
+        ),
+    ],
+    ids=["concept", "uri", "qualified-text-or-uri", "qualified-concept"],
+)
 def test_values_at_steps_with_a_class_conform(world, ontology, fields, data):
     """The shapes demand `sh:class <step class>` but the writer types only sections and references: a filled field is reported as
     violating, a filled mandatory qualified field as missing."""
@@ -101,8 +123,14 @@ def test_empty_string_in_a_mandatory_field_is_missing_in_both_reports(world, ont
 def test_mandatory_field_with_inner_steps_needs_its_own_value(world, ontology):
     """`{"title": {}}` (no `@value`): neither RecordValidator nor SHACL reports the mandatory title as missing."""
     users, _ = world
-    doc = documentation(users, ontology, [field([step(EX + "title")], "text", "text", "Title", 10, "mandatory"),
-                                          field([step(EX + "title"), step(EX + "lang")], "text", "text", "Lang", 20)])
+    doc = documentation(
+        users,
+        ontology,
+        [
+            field([step(EX + "title")], "text", "text", "Title", 10, "mandatory"),
+            field([step(EX + "title"), step(EX + "lang")], "text", "text", "Lang", 20),
+        ],
+    )
     issues, _, _ = reports(doc, users["owner"], {"title": {}})
     assert [(i["path"], i["code"]) for i in issues] == [("/title", "field.missing")]
 
@@ -151,8 +179,12 @@ def test_resources_api_refuses_documentation_projects(setup):
     """`POST /resources` stores a `skos:Concept` row in a documentation project: it shows up as a record, is exported as one and
     makes every later (re-)pin fail ("Additional properties are not allowed ('prefLabel' …)")."""
     users, _ = setup
-    response = call(client_for("editor", users), "post", "/api/projects/doc/resources",
-                    {"type": "skos:Concept", "data": {"prefLabel": {"en": "intruder"}}})
+    response = call(
+        client_for("editor", users),
+        "post",
+        "/api/projects/doc/resources",
+        {"type": "skos:Concept", "data": {"prefLabel": {"en": "intruder"}}},
+    )
     assert response.status_code in (404, 409, 422)
 
 
@@ -160,10 +192,13 @@ def test_resources_api_refuses_documentation_projects(setup):
 def linked_by_a_stranger(world):
     """`owner` has an unreleased (reused) ontology; `other` links to one of its classes from a private project of their own."""
     users, _ = world
-    project, _ = OntologyImportService(users["owner"]).run(REUSED.encode(), "o.ttl", "reused-onto", "reused", visibility="public")
+    project, _ = OntologyImportService(users["owner"]).run(
+        REUSED.encode(), "o.ttl", "reused-onto", "reused", visibility="public"
+    )
     private = ProjectService(users["other"]).create({"slug": "strangers", "kind": "ontology", "title": {"en": "b"}})
     linking = ResourceService(private, users["other"]).create(
-        "owl:Class", None, {"label": {"en": "B"}, "subClassOf": [{"uri": "https://example.org/r/A"}]})
+        "owl:Class", None, {"label": {"en": "B"}, "subClassOf": [{"uri": "https://example.org/r/A"}]}
+    )
     return users, project, linking
 
 
@@ -205,10 +240,13 @@ def test_deeply_nested_json_ld_is_a_readable_error():
 def test_recursive_sh_in_list_is_a_readable_error(world, ontology):
     """rdflib's Collection raises ValueError on `rdf:rest` cycles; WP-077: an import error, not HTTP 500."""
     users, _ = world
-    body = HEADER + """@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+    body = (
+        HEADER
+        + """@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 s:DocShape a sh:NodeShape ; sh:targetClass ex:Doc ;
     sh:property [ sh:path ex:name ; sh:name "N"@en ; sh:nodeKind sh:IRI ; sh:in _:l ] .
 _:l rdf:first <http://e/1> ; rdf:rest _:l ."""
+    )
     with pytest.raises(ServiceError):
         import_profile(users["owner"], body=body, slug="hp", dry_run=True)
 
@@ -216,7 +254,10 @@ _:l rdf:first <http://e/1> ; rdf:rest _:l ."""
 def test_root_class_must_be_an_iri(world, ontology):
     """A literal `sh:targetClass` used to become `Profile.root_class` unchecked (WP-077: refused in dry run and import)."""
     users, _ = world
-    body = HEADER + 's:DocShape a sh:NodeShape ; sh:targetClass "not an iri <>" ; sh:property [ sh:path ex:name ; sh:name "N"@en ] .'
+    body = (
+        HEADER
+        + 's:DocShape a sh:NodeShape ; sh:targetClass "not an iri <>" ; sh:property [ sh:path ex:name ; sh:name "N"@en ] .'
+    )
     for dry_run in (True, False):
         with pytest.raises(ServiceError):
             import_profile(users["owner"], body=body, slug="hp", dry_run=dry_run)
@@ -224,7 +265,11 @@ def test_root_class_must_be_an_iri(world, ontology):
 
 def test_json_ld_scoped_remote_contexts_are_rejected():
     """Not a finding (kept as a regression test): remote contexts hidden in term definitions and in `@graph` never reach rdflib."""
-    scoped = {"@context": {"t": {"@id": "http://e/t", "@context": "http://evil.example/ctx"}}, "@id": "http://e/x", "t": {"@id": "http://e/y"}}
+    scoped = {
+        "@context": {"t": {"@id": "http://e/t", "@context": "http://evil.example/ctx"}},
+        "@id": "http://e/x",
+        "t": {"@id": "http://e/y"},
+    }
     nested = {"@graph": [{"@context": ["http://evil.example/c"], "@id": "http://e/x"}]}
     for document in (scoped, nested):
         with pytest.raises(ServiceError):

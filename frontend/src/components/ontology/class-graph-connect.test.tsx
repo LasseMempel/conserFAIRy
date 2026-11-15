@@ -1,7 +1,14 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
-import { createResource, getResource, listResources, registryProperties, resourceTree, updateResource } from "@/api/app/sdk.gen"
+import {
+  createResource,
+  getResource,
+  listResources,
+  registryProperties,
+  resourceTree,
+  updateResource,
+} from "@/api/app/sdk.gen"
 import type { ProjectDetailOut, ResourceOut } from "@/api/app/types.gen"
 import { ClassBrowser } from "@/components/ontology/class-browser"
 import { projectFixture } from "@/test/fixtures"
@@ -10,8 +17,16 @@ import { renderWithProviders } from "@/test/render"
 vi.mock("@/api/app/sdk.gen")
 
 const prop = (name: string, patch: Record<string, unknown> = {}) => ({
-  name, iri: `http://example.org/${name}`, group: "rdfs", kind: "ref", lang: false, multi: false, visible: true, derived: false,
-  csv_header: name, ...patch,
+  name,
+  iri: `http://example.org/${name}`,
+  group: "rdfs",
+  kind: "ref",
+  lang: false,
+  multi: false,
+  visible: true,
+  derived: false,
+  csv_header: name,
+  ...patch,
 })
 const LABEL = prop("label", { kind: "literal", lang: true })
 const PROPS: Record<string, unknown[]> = {
@@ -23,15 +38,34 @@ const E53 = "http://www.cidoc-crm.org/cidoc-crm/E53_Place"
 
 /** A small fake server: classes and properties by local id; the tree is derived from `subClassOf` like `GET …/resources/tree`. */
 let store: Map<string, ResourceOut>
-const entry = (type: string, id: string, data: Record<string, unknown>): ResourceOut =>
-  ({ local_id: id, uri: null, type, status: "active", replaced_by: null, created_at: "", updated_at: "t1", data })
-const cls = (id: string, label: string, parents: string[] = []) =>
-  entry("owl:Class", id, { label: { en: label }, ...(parents.length ? { subClassOf: parents.map((ref) => ({ ref })) } : {}) })
-const rows = () => [...store.values()].filter((r) => r.type === "owl:Class").flatMap((r) => {
-  const parents = ((r.data.subClassOf ?? []) as { ref?: string }[]).flatMap((v) => (v.ref ? [v.ref] : []))
-  const label = (r.data.label as { en: string }).en
-  return (parents.length ? parents : [null]).map((parent) => ({ local_id: r.local_id!, label, parent, status: "active" }))
+const entry = (type: string, id: string, data: Record<string, unknown>): ResourceOut => ({
+  local_id: id,
+  uri: null,
+  type,
+  status: "active",
+  replaced_by: null,
+  created_at: "",
+  updated_at: "t1",
+  data,
 })
+const cls = (id: string, label: string, parents: string[] = []) =>
+  entry("owl:Class", id, {
+    label: { en: label },
+    ...(parents.length ? { subClassOf: parents.map((ref) => ({ ref })) } : {}),
+  })
+const rows = () =>
+  [...store.values()]
+    .filter((r) => r.type === "owl:Class")
+    .flatMap((r) => {
+      const parents = ((r.data.subClassOf ?? []) as { ref?: string }[]).flatMap((v) => (v.ref ? [v.ref] : []))
+      const label = (r.data.label as { en: string }).en
+      return (parents.length ? parents : [null]).map((parent) => ({
+        local_id: r.local_id!,
+        label,
+        parent,
+        status: "active",
+      }))
+    })
 
 beforeAll(() => {
   const svg = SVGElement.prototype as SVGElement & { getBBox?: () => DOMRect }
@@ -43,10 +77,26 @@ beforeAll(() => {
 // Thing > Actor > Person; Thing > Event; Person —carried out→ Event; Event —took place at→ E53_Place (outside the project).
 beforeEach(() => {
   store = new Map([
-    ["thing", cls("thing", "Thing")], ["actor", cls("actor", "Actor", ["thing"])], ["person", cls("person", "Person", ["actor"])],
+    ["thing", cls("thing", "Thing")],
+    ["actor", cls("actor", "Actor", ["thing"])],
+    ["person", cls("person", "Person", ["actor"])],
     ["event", cls("event", "Event", ["thing"])],
-    ["carried", entry("owl:ObjectProperty", "carried", { label: { en: "carried out" }, domain: [{ ref: "person" }], range: [{ ref: "event" }] })],
-    ["place", entry("owl:ObjectProperty", "place", { label: { en: "took place at" }, domain: [{ ref: "event" }], range: [{ uri: E53 }] })],
+    [
+      "carried",
+      entry("owl:ObjectProperty", "carried", {
+        label: { en: "carried out" },
+        domain: [{ ref: "person" }],
+        range: [{ ref: "event" }],
+      }),
+    ],
+    [
+      "place",
+      entry("owl:ObjectProperty", "place", {
+        label: { en: "took place at" },
+        domain: [{ ref: "event" }],
+        range: [{ uri: E53 }],
+      }),
+    ],
   ])
   vi.mocked(registryProperties).mockImplementation(async ({ path }) => ({ data: PROPS[path.type] }) as never)
   vi.mocked(resourceTree).mockImplementation(async () => ({ data: rows() }) as never)
@@ -79,7 +129,8 @@ const open = async (project: ProjectDetailOut = EDITOR, route = "/?item=person")
   return view
 }
 const nodeEl = (id: string) => document.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(id)}"]`)!
-const handle = (id: string, type: "source" | "target") => nodeEl(id).querySelector<HTMLElement>(`.react-flow__handle.${type}`)!
+const handle = (id: string, type: "source" | "target") =>
+  nodeEl(id).querySelector<HTMLElement>(`.react-flow__handle.${type}`)!
 const edgeEl = (id: string) => document.querySelector<SVGElement>(`.react-flow__edge[data-id="${CSS.escape(id)}"]`)
 /** Click-to-connect (React Flow's `connectOnClick`): the source handle of one class, then the target handle of the other. */
 const connect = (from: string, to: string) => {
@@ -96,13 +147,21 @@ describe("connecting classes in the graph (WP-118)", () => {
     await userEvent.click(within(await menu()).getByRole("button", { name: "“Person” is a kind of “Event”" }))
     await waitFor(() => expect(updateResource).toHaveBeenCalled())
     expect(lastUpdate().query).toEqual({ local_id: "person" })
-    expect(lastUpdate().body).toEqual({ data: { label: { en: "Person" }, subClassOf: [{ ref: "actor" }, { ref: "event" }] }, updated_at: "t1" })
+    expect(lastUpdate().body).toEqual({
+      data: { label: { en: "Person" }, subClassOf: [{ ref: "actor" }, { ref: "event" }] },
+      updated_at: "t1",
+    })
     expect(await screen.findByText("“Person” is now a kind of “Event”.")).toBeInTheDocument()
     await waitFor(() => expect(edgeEl("kindOf:person>event")).not.toBeNull())
     fireEvent.click(screen.getByRole("button", { name: "List", ...hidden }))
     const tree = await screen.findByRole("tree", hidden)
-    const expand = (label: string) => fireEvent.click(within(within(tree).getByRole("button", { name: label, ...hidden }).parentElement!)
-      .getByRole("button", { name: "Expand", ...hidden }))
+    const expand = (label: string) =>
+      fireEvent.click(
+        within(within(tree).getByRole("button", { name: label, ...hidden }).parentElement!).getByRole("button", {
+          name: "Expand",
+          ...hidden,
+        })
+      )
     expand("Thing")
     expand("Event")
     expect(within(tree).getAllByRole("button", { name: "Person", ...hidden })).toHaveLength(1)
@@ -133,7 +192,8 @@ describe("connecting classes in the graph (WP-118)", () => {
     fireEvent.click(within(form).getByRole("button", { name: "Save" }))
     await waitFor(() => expect(createResource).toHaveBeenCalled())
     expect(vi.mocked(createResource).mock.calls[0][0].body).toEqual({
-      type: "owl:ObjectProperty", data: { label: { en: "admires" }, domain: [{ ref: "actor" }], range: [{ ref: "thing" }] },
+      type: "owl:ObjectProperty",
+      data: { label: { en: "admires" }, domain: [{ ref: "actor" }], range: [{ ref: "thing" }] },
     })
     await waitFor(() => expect(edgeEl("relation:rel:actor>thing")).not.toBeNull())
   })
@@ -142,18 +202,26 @@ describe("connecting classes in the graph (WP-118)", () => {
     await open()
     connect("actor", "event")
     await userEvent.click(within(await menu()).getByRole("button", { name: "Add to an existing relation…" }))
-    expect(within(await menu()).getByText("Which relation should also connect “Actor” and “Event”?")).toBeInTheDocument()
+    expect(
+      within(await menu()).getByText("Which relation should also connect “Actor” and “Event”?")
+    ).toBeInTheDocument()
     await userEvent.click(within(await menu()).getByRole("button", { name: "carried out" }))
     await waitFor(() => expect(updateResource).toHaveBeenCalled())
     expect(lastUpdate().query).toEqual({ local_id: "carried" })
     expect(lastUpdate().body).toEqual({
-      data: { label: { en: "carried out" }, domain: [{ ref: "person" }, { ref: "actor" }], range: [{ ref: "event" }] }, updated_at: "t1" })
+      data: { label: { en: "carried out" }, domain: [{ ref: "person" }, { ref: "actor" }], range: [{ ref: "event" }] },
+      updated_at: "t1",
+    })
     expect(await screen.findByText("“carried out” now also connects “Actor” and “Event”.")).toBeInTheDocument()
     await waitFor(() => expect(edgeEl("relation:carried:actor>event")).not.toBeNull())
   })
 
   it("an entry changed meanwhile meets the conflict dialog and the graph is fetched again", async () => {
-    vi.mocked(updateResource).mockRejectedValueOnce({ detail: "stale", code: "resource.stale", current: { ...store.get("person")!, updated_at: "t3" } })
+    vi.mocked(updateResource).mockRejectedValueOnce({
+      detail: "stale",
+      code: "resource.stale",
+      current: { ...store.get("person")!, updated_at: "t3" },
+    })
     await open()
     const calls = vi.mocked(resourceTree).mock.calls.length
     connect("person", "event")
@@ -198,21 +266,37 @@ describe("removing edges in the graph (WP-118)", () => {
   })
 
   it("removes only the class of the side that lists several (WP-132 D3)", async () => {
-    store.set("carried", entry("owl:ObjectProperty", "carried",
-      { label: { en: "carried out" }, domain: [{ ref: "person" }, { ref: "actor" }], range: [{ ref: "event" }] }))
+    store.set(
+      "carried",
+      entry("owl:ObjectProperty", "carried", {
+        label: { en: "carried out" },
+        domain: [{ ref: "person" }, { ref: "actor" }],
+        range: [{ ref: "event" }],
+      })
+    )
     await open()
     fireEvent.click(edgeEl("relation:carried:person>event")!)
     const dialog = await screen.findByRole("dialog", { name: "“Person” carried out “Event”" })
     await userEvent.click(within(dialog).getByRole("button", { name: "Remove…" }))
     await userEvent.click(within(dialog).getByRole("button", { name: "Remove" }))
     await waitFor(() => expect(updateResource).toHaveBeenCalled())
-    expect(lastUpdate().body.data).toEqual({ label: { en: "carried out" }, domain: [{ ref: "actor" }], range: [{ ref: "event" }] })
+    expect(lastUpdate().body.data).toEqual({
+      label: { en: "carried out" },
+      domain: [{ ref: "actor" }],
+      range: [{ ref: "event" }],
+    })
     await waitFor(() => expect(edgeEl("relation:carried:person>event")).toBeNull())
   })
 
   it("asks which end leaves when both sides list several classes", async () => {
-    store.set("carried", entry("owl:ObjectProperty", "carried",
-      { label: { en: "carried out" }, domain: [{ ref: "person" }, { ref: "actor" }], range: [{ ref: "event" }, { ref: "thing" }] }))
+    store.set(
+      "carried",
+      entry("owl:ObjectProperty", "carried", {
+        label: { en: "carried out" },
+        domain: [{ ref: "person" }, { ref: "actor" }],
+        range: [{ ref: "event" }, { ref: "thing" }],
+      })
+    )
     await open()
     fireEvent.click(edgeEl("relation:carried:person>event")!)
     const dialog = await screen.findByRole("dialog", { name: "“Person” carried out “Event”" })
@@ -222,7 +306,10 @@ describe("removing edges in the graph (WP-118)", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "Remove “Person” from “applies to”" }))
     await waitFor(() => expect(updateResource).toHaveBeenCalled())
     expect(lastUpdate().body.data).toEqual({
-      label: { en: "carried out" }, domain: [{ ref: "actor" }], range: [{ ref: "event" }, { ref: "thing" }] })
+      label: { en: "carried out" },
+      domain: [{ ref: "actor" }],
+      range: [{ ref: "event" }, { ref: "thing" }],
+    })
   })
 
   it("opens a relation, also one to a class outside the project; “is a kind of” has nothing to open", async () => {
@@ -232,8 +319,11 @@ describe("removing edges in the graph (WP-118)", () => {
     expect(within(dialog).queryByRole("button", { name: "Open relation" })).toBeNull()
     await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }))
     fireEvent.click(edgeEl(`relation:place:event>foreign:${E53}`)!)
-    await userEvent.click(within(await screen.findByRole("dialog", { name: "“Event” took place at “E53_Place”" }))
-      .getByRole("button", { name: "Open relation" }))
+    await userEvent.click(
+      within(await screen.findByRole("dialog", { name: "“Event” took place at “E53_Place”" })).getByRole("button", {
+        name: "Open relation",
+      })
+    )
     expect(router.state.location.search).toBe("?item=place")
   })
 })

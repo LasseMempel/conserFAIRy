@@ -54,7 +54,9 @@ export function isMarkedTermClass(data: Record<string, unknown>): boolean {
 /** The term roots plus every class of the project below one of them (through other classes of the project, cycles end the walk). */
 export function termClassesOf(classes: ClassRow[]): Set<string> {
   const terms = new Set(TERM_ROOTS)
-  const parents = new Map(classes.filter((c) => c.local_id).map((c) => [c.local_id as string, refIds(c.data.subClassOf)]))
+  const parents = new Map(
+    classes.filter((c) => c.local_id).map((c) => [c.local_id as string, refIds(c.data.subClassOf)])
+  )
   let grew = true
   while (grew) {
     grew = false
@@ -75,12 +77,17 @@ export function termRoot(buildsOnCrm: boolean): string {
 
 /** The superclasses of a class with its term mark set or removed (the other superclasses stay as they are). */
 export function withTermMark(subClassOf: unknown, marked: boolean, root: string): Ref[] {
-  const kept = (Array.isArray(subClassOf) ? subClassOf as Ref[] : []).filter((ref) => !TERM_ROOTS.includes(refId(ref) ?? ""))
+  const kept = (Array.isArray(subClassOf) ? (subClassOf as Ref[]) : []).filter(
+    (ref) => !TERM_ROOTS.includes(refId(ref) ?? "")
+  )
   return marked ? [...kept, { uri: root }] : kept
 }
 
 /** The value type of a stored property; a datatype range outside the table (or none) is "other", shown with its address. */
-export function valueTypeOf(resource: { type: string; data: Record<string, unknown> }, terms: ReadonlySet<string>): ValueTypeId {
+export function valueTypeOf(
+  resource: { type: string; data: Record<string, unknown> },
+  terms: ReadonlySet<string>
+): ValueTypeId {
   const ranges = refIds(resource.data.range)
   if (resource.type === DATATYPE) {
     const found = ranges.length === 1 ? VALUE_TYPES.find((v) => v.range === ranges[0]) : undefined

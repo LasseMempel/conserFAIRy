@@ -1,5 +1,6 @@
 """WP-111 (ADR-0024, ADR-0025 B4): resource writes carry their base version; other projects link to and browse released content only
 (Q81, Q82)."""
+
 import pytest
 
 from core.models import Resource, ResourceLink
@@ -27,8 +28,11 @@ def read(client, local_id: str) -> dict:
 
 
 def links(project, local_id: str) -> set[tuple[str, int | None, str]]:
-    return set(ResourceLink.objects.filter(source__project=project, source__local_id=local_id)
-               .values_list("property", "target_id", "target_uri"))
+    return set(
+        ResourceLink.objects.filter(source__project=project, source__local_id=local_id).values_list(
+            "property", "target_id", "target_uri"
+        )
+    )
 
 
 class TestBaseVersion:
@@ -36,11 +40,17 @@ class TestBaseVersion:
         users, project, _ = vocab
         client = client_for("owner", users)
         read_at = read(client, "KRRSNX")["updated_at"]
-        first = call(client, "put", ITEM.format("KRRSNX"), {"data": {"prefLabel": {"de": "Korrosion 2"}, "broader": {"ref": "RSTXXX"}},
-                                                             "updated_at": read_at})
+        first = call(
+            client,
+            "put",
+            ITEM.format("KRRSNX"),
+            {"data": {"prefLabel": {"de": "Korrosion 2"}, "broader": {"ref": "RSTXXX"}}, "updated_at": read_at},
+        )
         assert first.status_code == 200, first.content
         before = links(project, "KRRSNX")
-        stale = call(client, "put", ITEM.format("KRRSNX"), {"data": {"prefLabel": {"de": "Korrosion 3"}}, "updated_at": read_at})
+        stale = call(
+            client, "put", ITEM.format("KRRSNX"), {"data": {"prefLabel": {"de": "Korrosion 3"}}, "updated_at": read_at}
+        )
         assert stale.status_code == 409
         body = stale.json()
         assert body["code"] == "resource.stale"
@@ -60,17 +70,25 @@ class TestBaseVersion:
         fresh = call(client, "post", DEPRECATE.format("RSTXXX"), {"updated_at": read(client, "RSTXXX")["updated_at"]})
         assert fresh.status_code == 200 and fresh.json()["status"] == "deprecated"
 
-    @pytest.mark.parametrize("method,url,body", [("put", ITEM, {"data": {"prefLabel": {"de": "x"}}}), ("post", DEPRECATE, {})])
+    @pytest.mark.parametrize(
+        "method,url,body", [("put", ITEM, {"data": {"prefLabel": {"de": "x"}}}), ("post", DEPRECATE, {})]
+    )
     def test_the_base_version_is_required(self, vocab, method, url, body):
         users, _, _ = vocab
         assert call(client_for("owner", users), method, url.format("RSTXXX"), body).status_code == 422
 
-    @pytest.mark.parametrize("actor,status", [("editor", 200), ("viewer", 403), ("contributor", 403), ("other", 403),
-                                              ("anonymous", 401)])
+    @pytest.mark.parametrize(
+        "actor,status", [("editor", 200), ("viewer", 403), ("contributor", 403), ("other", 403), ("anonymous", 401)]
+    )
     def test_permissions_hold_with_a_fresh_base(self, team, actor, status):
         users, _, _ = team
         read_at = read(client_for("owner", users), "RSTXXX")["updated_at"]
-        put = call(client_for(actor, users), "put", ITEM.format("RSTXXX"), {"data": {"prefLabel": {"de": "x"}}, "updated_at": read_at})
+        put = call(
+            client_for(actor, users),
+            "put",
+            ITEM.format("RSTXXX"),
+            {"data": {"prefLabel": {"de": "x"}}, "updated_at": read_at},
+        )
         assert put.status_code == status
 
 
@@ -89,9 +107,12 @@ class TestOtherProjectsSeeReleasedContent:
 
     def test_the_defining_project_links_its_own_unreleased_concepts(self, vocab):
         users, thes, service = vocab
-        service.create("skos:Concept", "LCHKRS", {"prefLabel": {"de": "Loch"}, "closeMatch": [{"uri": concept("RSTXXX")}]})
+        service.create(
+            "skos:Concept", "LCHKRS", {"prefLabel": {"de": "Loch"}, "closeMatch": [{"uri": concept("RSTXXX")}]}
+        )
         ResourceService(thes, users["owner"]).bulk_create(
-            [("skos:Concept", "PTTNGX", {"prefLabel": {"de": "Pitting"}, "closeMatch": [{"uri": concept("RSTXXX")}]})])
+            [("skos:Concept", "PTTNGX", {"prefLabel": {"de": "Pitting"}, "closeMatch": [{"uri": concept("RSTXXX")}]})]
+        )
         rost = Resource.objects.get(project=thes, local_id="RSTXXX").pk
         assert links(thes, "LCHKRS") == links(thes, "PTTNGX") == {(CLOSE, rost, concept("RSTXXX"))}
 

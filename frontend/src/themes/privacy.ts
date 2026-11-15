@@ -45,7 +45,10 @@ export function pickPrivacyText(texts: PrivacyTexts | undefined, language: strin
 /** Where "privacy" links go: the own page when the theme has a text, else the external page of `credits.privacy`. */
 export type PrivacyTarget = { internal: true; to: "/privacy" } | { internal: false; href: string }
 
-export function privacyTarget(texts: PrivacyTexts | undefined, external: string | undefined): PrivacyTarget | undefined {
+export function privacyTarget(
+  texts: PrivacyTexts | undefined,
+  external: string | undefined
+): PrivacyTarget | undefined {
   if (texts) return { internal: true, to: "/privacy" }
   return external ? { internal: false, href: external } : undefined
 }

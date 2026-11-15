@@ -6,7 +6,7 @@ export function parseIsoDate(value: string | undefined): Date | undefined {
   const match = value ? ISO_DATE.exec(value) : null
   if (!match) return undefined
   const date = new Date(2000, 0, 1)
-  date.setFullYear(Number(match[1]), Number(match[2]) - 1, Number(match[3]))  // also years below 100 (the Date constructor maps them to 19xx)
+  date.setFullYear(Number(match[1]), Number(match[2]) - 1, Number(match[3])) // also years below 100 (the Date constructor maps them to 19xx)
   return date.getMonth() === Number(match[2]) - 1 ? date : undefined
 }
 

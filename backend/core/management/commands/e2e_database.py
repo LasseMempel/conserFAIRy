@@ -2,6 +2,7 @@
 
 Never the dev database: the name is the configured one plus `_e2e`. Same guard as `e2e_session`.
 """
+
 from django.core.management.base import BaseCommand
 
 from core.management.e2e import E2eDatabase, require_e2e_allowed

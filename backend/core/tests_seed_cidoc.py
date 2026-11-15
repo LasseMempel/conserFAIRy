@@ -1,4 +1,5 @@
 """WP-120: CIDOC CRM and its extensions as shipped ontologies (real files in fixtures/seeds/cidoc/, ADR-0029 § 1)."""
+
 from pathlib import Path
 
 import pytest
@@ -17,8 +18,13 @@ CRM = "http://www.cidoc-crm.org/cidoc-crm/"
 CC_BY = "https://creativecommons.org/licenses/by/4.0/"
 SLUGS = ("cidoc-crm", "crminf", "crmsci", "crmdig", "crmarchaeo", "crmtex", "cpm")
 COUNTS = {  # classes, properties per file (as the files give them)
-    "cidoc-crm": (76, 309), "crminf": (14, 52), "crmsci": (28, 77), "crmdig": (14, 43), "crmarchaeo": (10, 59),
-    "crmtex": (14, 34), "cpm": (52, 168),
+    "cidoc-crm": (76, 309),
+    "crminf": (14, 52),
+    "crmsci": (28, 77),
+    "crmdig": (14, 43),
+    "crmarchaeo": (10, 59),
+    "crmtex": (14, 34),
+    "cpm": (52, 168),
 }
 
 
@@ -40,15 +46,30 @@ def imported(project: Project) -> dict[str, str]:
 def test_seven_public_frozen_ontologies_and_idempotent(seeded):
     assert set(seeded) == set(SLUGS)
     for slug, project in seeded.items():
-        assert (project.kind, project.origin, project.visibility, project.memberships.count()) == ("ontology", "frozen", "public", 0)
+        assert (project.kind, project.origin, project.visibility, project.memberships.count()) == (
+            "ontology",
+            "frozen",
+            "public",
+            0,
+        )
         report = project.import_report
         assert (report["classes"], report["object_properties"] + report["datatype_properties"]) == COUNTS[slug], slug
         assert (project.license or None) == (None if slug == "cpm" else CC_BY), slug
-    before = (Project.objects.count(), Release.objects.count(), Resource.objects.count(), ResourceLink.objects.count(),
-              {slug: imported(p) for slug, p in seeded.items()})
+    before = (
+        Project.objects.count(),
+        Release.objects.count(),
+        Resource.objects.count(),
+        ResourceLink.objects.count(),
+        {slug: imported(p) for slug, p in seeded.items()},
+    )
     call_command("seed_cidoc")
-    after = (Project.objects.count(), Release.objects.count(), Resource.objects.count(), ResourceLink.objects.count(),
-             {slug: imported(p) for slug, p in seeded.items()})
+    after = (
+        Project.objects.count(),
+        Release.objects.count(),
+        Resource.objects.count(),
+        ResourceLink.objects.count(),
+        {slug: imported(p) for slug, p in seeded.items()},
+    )
     assert after == before
 
 
@@ -60,8 +81,11 @@ def test_crm_title_version_and_version_iri(seeded):
     assert crm.metadata["versionInfo"] == "RDFs Implementation (February 2024) of CIDOC-CRM 7.1.3"  # D3
     assert crm.import_report["version_source"] == "versionIRI"
     cpm = seeded["cpm"]
-    assert (cpm.releases.get().version, cpm.import_report["version_source"], cpm.import_report["license"]["found"]) == \
-        ("1", "default", "unknown")
+    assert (cpm.releases.get().version, cpm.import_report["version_source"], cpm.import_report["license"]["found"]) == (
+        "1",
+        "default",
+        "unknown",
+    )
 
 
 def test_imports_with_the_cycle_and_other_versions(seeded):
@@ -69,11 +93,18 @@ def test_imports_with_the_cycle_and_other_versions(seeded):
     assert imported(seeded["crminf"]) == {"cidoc-crm": "7.1.3", "crmsci": "3.2"}  # second pass
     assert imported(seeded["crmarchaeo"]) == {"cidoc-crm": "7.1.3", "crmsci": "3.2"}
     entries = {e["iri"]: e for e in seeded["crmarchaeo"].import_report["imports"]}
-    assert entries[CRM + "7.1.2/"] == {"iri": CRM + "7.1.2/", "status": "other_version", "project": "cidoc-crm", "version": "7.1.3"}
+    assert entries[CRM + "7.1.2/"] == {
+        "iri": CRM + "7.1.2/",
+        "status": "other_version",
+        "project": "cidoc-crm",
+        "version": "7.1.3",
+    }
     assert {e["status"] for e in seeded["crminf"].import_report["imports"]} == {"resolved"}
     assert imported(seeded["cpm"]) == {"cidoc-crm": "7.1.3", "crmsci": "3.2", "crminf": "1.2.1"}
     sci, inf = seeded["crmsci"], seeded["crminf"]
-    assert ProjectConnections(sci).project_ids() >= {inf.pk} and ProjectConnections(inf).project_ids() >= {sci.pk}  # terminates
+    assert ProjectConnections(sci).project_ids() >= {inf.pk} and ProjectConnections(inf).project_ids() >= {
+        sci.pk
+    }  # terminates
 
 
 def test_the_longest_crm_comment_is_shortened_at_a_paragraph_end(seeded):
@@ -84,7 +115,7 @@ def test_the_longest_crm_comment_is_shortened_at_a_paragraph_end(seeded):
     stored = crm.metadata["comment"]["en"][0]
     assert stored.endswith(" …") and len(stored) <= 2_002
     kept = stored.removesuffix(" …")
-    assert original.startswith(kept) and original[len(kept):].lstrip(" ").startswith("\n\n")
+    assert original.startswith(kept) and original[len(kept) :].lstrip(" ").startswith("\n\n")
     assert (crm.import_report["shortened_texts"], crm.import_report["shortened_texts_total"]) == ([CRM], 1)
 
 
@@ -108,6 +139,10 @@ def test_kur_builds_on_crm_after_seed_demo():
 def test_a_licence_that_is_no_web_address_is_refused():
     """Review WP-120: `--license` is validated like a licence in the file, before anything is imported."""
     with pytest.raises(CommandError, match="not a web address"):
-        call_command("seed_ontology", str(settings.FIXTURES_DIR / "seeds" / "cidoc" / "CPM.rdf"), slug="cpm",
-                     license="javascript:alert(1)")
+        call_command(
+            "seed_ontology",
+            str(settings.FIXTURES_DIR / "seeds" / "cidoc" / "CPM.rdf"),
+            slug="cpm",
+            license="javascript:alert(1)",
+        )
     assert not Project.objects.filter(slug="cpm").exists()

@@ -5,6 +5,7 @@ data or deprecation differ are changed, active ones missing from the edition are
 never deleted; the domain model stores no reason) and a deprecated entry that is back in the edition becomes active again.
 The caller holds the project lock and makes the release.
 """
+
 from dataclasses import dataclass, field
 
 from django.db.models import F
@@ -29,10 +30,19 @@ class EditionDiff:
     def report(self, version: str, label_field: str) -> dict:
         def part(rows: list[Resource]) -> dict:
             items = sorted(rows, key=lambda r: r.local_id)[:SAMPLES]
-            return {"total": len(rows), "samples": [{"id": r.local_id, "label": r.data.get(label_field) or {}} for r in items]}
+            return {
+                "total": len(rows),
+                "samples": [{"id": r.local_id, "label": r.data.get(label_field) or {}} for r in items],
+            }
 
-        return {"version": version, "added": part(self.added), "changed": part(self.changed),
-                "reactivated": part(self.reactivated), "removed": part(self.removed), "unchanged": self.unchanged}
+        return {
+            "version": version,
+            "added": part(self.added),
+            "changed": part(self.changed),
+            "reactivated": part(self.reactivated),
+            "removed": part(self.removed),
+            "unchanged": self.unchanged,
+        }
 
 
 class EditionWriter:
@@ -49,12 +59,24 @@ class EditionWriter:
             replaced_by = deprecations.get(local_id)
             resource = current.pop(local_id, None)
             if resource is None:
-                resource = Resource(project=self.project, type=type_iri, local_id=local_id, data=data, status=status,
-                                    replaced_by=replaced_by, created_by=self.user)
+                resource = Resource(
+                    project=self.project,
+                    type=type_iri,
+                    local_id=local_id,
+                    data=data,
+                    status=status,
+                    replaced_by=replaced_by,
+                    created_by=self.user,
+                )
                 diff.added.append(resource)
                 everything[local_id] = resource
                 continue
-            if (resource.type, resource.data, resource.status, resource.replaced_by) == (type_iri, data, status, replaced_by):
+            if (resource.type, resource.data, resource.status, resource.replaced_by) == (
+                type_iri,
+                data,
+                status,
+                replaced_by,
+            ):
                 diff.unchanged += 1
                 continue
             back = resource.status == Resource.Status.DEPRECATED and status == Resource.Status.ACTIVE

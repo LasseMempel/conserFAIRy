@@ -1,4 +1,5 @@
 """Request/response schemas for projects and memberships."""
+
 import re
 from datetime import datetime
 from typing import Annotated, Literal
@@ -15,10 +16,25 @@ from core.services.identifiers import UriBuilder
 
 SLUG_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 # Path segments the app or the URI scheme already uses (ADR-0002); never valid as a project slug.
-RESERVED_SLUGS = frozenset({
-    "accounts", "admin", "api", "assets", "auth", "comments", "id", "import", "new", "p", "projects",
-    "settings", "static", "terms", "_allauth",
-})
+RESERVED_SLUGS = frozenset(
+    {
+        "accounts",
+        "admin",
+        "api",
+        "assets",
+        "auth",
+        "comments",
+        "id",
+        "import",
+        "new",
+        "p",
+        "projects",
+        "settings",
+        "static",
+        "terms",
+        "_allauth",
+    }
+)
 
 Kind = Literal["vocabulary", "ontology", "profile", "documentation"]
 Visibility = Literal["private", "public"]
@@ -27,7 +43,9 @@ Role = Literal["owner", "editor", "contributor", "viewer"]
 
 def _check_slug(value: str) -> str:
     if not 3 <= len(value) <= 40 or not SLUG_PATTERN.fullmatch(value):
-        raise CodedValueError("project.slug_invalid", "slug: 3-40 characters, lowercase letters, digits and single hyphens")
+        raise CodedValueError(
+            "project.slug_invalid", "slug: 3-40 characters, lowercase letters, digits and single hyphens"
+        )
     if value in RESERVED_SLUGS:
         raise CodedValueError("project.slug_reserved", "slug '{slug}' is reserved", {"slug": value})
     return value
@@ -39,7 +57,10 @@ Slug = Annotated[str, AfterValidator(_check_slug)]
 def _not_platform_uri(value: str) -> str:
     """The conserFAIRy namespace is derived from the slug, never stored; storing it would let a project claim another one's URIs."""
     if UriBuilder().is_platform_uri(value):
-        raise CodedValueError("project.platform_uri", "URIs under the conserFAIRy base URI are derived from the slug; leave the field empty")
+        raise CodedValueError(
+            "project.platform_uri",
+            "URIs under the conserFAIRy base URI are derived from the slug; leave the field empty",
+        )
     return value
 
 
@@ -71,8 +92,13 @@ class ProjectCreate(Schema):
     license: HttpUri | Literal[""] = ""
     namespace: Namespace | Literal[""] | None = None
     uri: ProjectUri | Literal[""] | None = None
-    builds_on: list[ReleaseRef] = Field(default_factory=list, max_length=20, description=(
-        "Ontologies only: releases of other ontologies to build on; the project is created with origin `reused`"))
+    builds_on: list[ReleaseRef] = Field(
+        default_factory=list,
+        max_length=20,
+        description=(
+            "Ontologies only: releases of other ontologies to build on; the project is created with origin `reused`"
+        ),
+    )
 
 
 class ProjectUpdate(Schema):
@@ -101,7 +127,9 @@ class ProjectOut(Schema):
     effective_namespace: str
     effective_uri: str
     role: Role | None = None
-    member: bool = Field(False, description="The caller is a member (own projects); site-admin rights and public access do not count")
+    member: bool = Field(
+        False, description="The caller is a member (own projects); site-admin rights and public access do not count"
+    )
     created_at: datetime
     updated_at: datetime
 
@@ -118,7 +146,9 @@ class UriOverlapOut(Schema):
 
 
 class ProjectWriteOut(ProjectOut):
-    warnings: list[UriOverlapOut] = Field(default_factory=list, description="Readable projects that already use the namespace or URI")
+    warnings: list[UriOverlapOut] = Field(
+        default_factory=list, description="Readable projects that already use the namespace or URI"
+    )
 
 
 class PinnedRef(Schema):
@@ -135,15 +165,22 @@ class ImportedRelease(Schema):
 
 
 class ProjectDetailOut(ProjectOut):
-    import_report: dict | None = Field(None, description="Report of the file import that created the project; null if created in the app")
-    pinned_profile: PinnedRef | None = Field(None, description="Documentation projects: the pinned profile release (WP-024)")
+    import_report: dict | None = Field(
+        None, description="Report of the file import that created the project; null if created in the app"
+    )
+    pinned_profile: PinnedRef | None = Field(
+        None, description="Documentation projects: the pinned profile release (WP-024)"
+    )
     version_iri: str | None = Field(None, description="Version IRI of the latest release (ADR-0025 B2)")
-    imports: list[ImportedRelease] = Field(default_factory=list,
-                                           description="Ontologies: the releases it builds on, of projects the caller can read")
+    imports: list[ImportedRelease] = Field(
+        default_factory=list, description="Ontologies: the releases it builds on, of projects the caller can read"
+    )
 
 
 class ReusedElementsIn(Schema):
-    uris: list[HttpUri] = Field(min_length=1, max_length=200, description="Classes or properties of the imported release, by full URI")
+    uris: list[HttpUri] = Field(
+        min_length=1, max_length=200, description="Classes or properties of the imported release, by full URI"
+    )
 
 
 class MemberIn(Schema):

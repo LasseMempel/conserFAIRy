@@ -1,4 +1,5 @@
 """Base versions of editable copies (ADR-0024): a write names the `updated_at` it was read at; a newer row refuses it (409)."""
+
 from datetime import datetime
 
 

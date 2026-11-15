@@ -1,4 +1,5 @@
 """WP-117: sort and filter the resource list (`GET …/resources`), server-side."""
+
 import pytest
 
 from core.models import Resource, ResourceLink
@@ -16,11 +17,19 @@ def concepts(world):
     users, projects = world
     for project in projects.values():
         service = ResourceService(project)
-        service.create("skos:Concept", "AAAAAA", {"prefLabel": {"de": "Wurzel"}, "definition": {"en": "beta", "de": "zeta"}})
-        service.create("skos:Concept", "BBBBBB", {"prefLabel": {"de": "Ast"}, "broader": {"ref": "AAAAAA"},
-                                                  "definition": {"de": "alpha"}})
-        service.create("skos:Concept", "CCCCCC", {"prefLabel": {"de": "Blatt"}, "broader": {"ref": "BBBBBB"},
-                                                  "definition": {"en": "gamma"}})
+        service.create(
+            "skos:Concept", "AAAAAA", {"prefLabel": {"de": "Wurzel"}, "definition": {"en": "beta", "de": "zeta"}}
+        )
+        service.create(
+            "skos:Concept",
+            "BBBBBB",
+            {"prefLabel": {"de": "Ast"}, "broader": {"ref": "AAAAAA"}, "definition": {"de": "alpha"}},
+        )
+        service.create(
+            "skos:Concept",
+            "CCCCCC",
+            {"prefLabel": {"de": "Blatt"}, "broader": {"ref": "BBBBBB"}, "definition": {"en": "gamma"}},
+        )
         service.create("skos:Concept", "DDDDDD", {"prefLabel": {"de": "Stein"}})
     return users, projects
 
@@ -74,7 +83,8 @@ def test_missing(owner):
 def test_missing_counts_empty_values(concepts):
     users, projects = concepts
     Resource.objects.filter(project=projects["private"], local_id="AAAAAA").update(
-        data={"prefLabel": {"de": "Wurzel"}, "definition": {}})
+        data={"prefLabel": {"de": "Wurzel"}, "definition": {}}
+    )
     assert ids(client_for("owner", users), "?missing=definition") == ["AAAAAA", "DDDDDD"]
 
 
@@ -105,9 +115,17 @@ def test_under_is_capped_at_max_depth(world):
     users, projects = world
     service = ResourceService(projects["private"])
     level_id = "https://example.org/voc/L{:03}".format
-    service.bulk_create([("skos:Concept", level_id(0), {"prefLabel": {"de": "0"}})] + [
-        ("skos:Concept", level_id(level), {"prefLabel": {"de": str(level)}, "broader": {"ref": level_id(level - 1)}})
-        for level in range(1, MAX_DEPTH + 6)])
+    service.bulk_create(
+        [("skos:Concept", level_id(0), {"prefLabel": {"de": "0"}})]
+        + [
+            (
+                "skos:Concept",
+                level_id(level),
+                {"prefLabel": {"de": str(level)}, "broader": {"ref": level_id(level - 1)}},
+            )
+            for level in range(1, MAX_DEPTH + 6)
+        ]
+    )
     body = page(client_for("owner", users), f"?under={level_id(0)}&limit=500")
     assert body["count"] == MAX_DEPTH
     assert body["items"][-1]["local_id"] == level_id(MAX_DEPTH)
@@ -116,8 +134,12 @@ def test_under_is_capped_at_max_depth(world):
 def test_q_matches_the_label_property_of_the_type(concepts):
     users, projects = concepts
     service = ResourceService(projects["private"])
-    service.bulk_create([("owl:Class", "https://example.org/onto/Obj", {"label": {"en": "Physical Object"}}),
-                         ("owl:Class", "https://example.org/onto/Pl", {"label": {"en": "Place"}})])
+    service.bulk_create(
+        [
+            ("owl:Class", "https://example.org/onto/Obj", {"label": {"en": "Physical Object"}}),
+            ("owl:Class", "https://example.org/onto/Pl", {"label": {"en": "Place"}}),
+        ]
+    )
     owner = client_for("owner", users)
     assert ids(owner, "?type=owl:Class&q=Object") == ["https://example.org/onto/Obj"]
     assert ids(owner, "?q=Object") == []  # without a type: prefLabel
@@ -136,13 +158,16 @@ def test_filters_combine_with_paging(owner):
     assert [r["local_id"] for r in body["items"]] == ["DDDDDD", "CCCCCC"]
 
 
-@pytest.mark.parametrize("query,code", [
-    ("?sort=nope", "resource.unknown_property"),
-    ("?sort=-narrower", "resource.unknown_property"),  # derived, not stored
-    ("?missing=nope", "resource.unknown_property"),
-    ("?type=ex:Nope&sort=label", "resource.unknown_type"),
-    ("?type=dcterms:Agent&under=AAAAAA", "resource.no_hierarchy"),
-])
+@pytest.mark.parametrize(
+    "query,code",
+    [
+        ("?sort=nope", "resource.unknown_property"),
+        ("?sort=-narrower", "resource.unknown_property"),  # derived, not stored
+        ("?missing=nope", "resource.unknown_property"),
+        ("?type=ex:Nope&sort=label", "resource.unknown_type"),
+        ("?type=dcterms:Agent&under=AAAAAA", "resource.no_hierarchy"),
+    ],
+)
 def test_unknown_keys_are_coded_422(owner, query, code):
     response = owner.get(URL.format(slug="private-vocab") + query)
     assert response.status_code == 422, response.content
@@ -169,10 +194,23 @@ def test_under_visits_each_entry_once_in_a_polyhierarchy(world):
 
     users, projects = world
     project, levels = projects["private"], 30
-    rows = [[Resource.objects.create(project=project, type=expand("skos:Concept"), local_id=f"L{level:02}{side}", data={})
-             for side in "AB"] for level in range(levels)]
-    ResourceLink.objects.bulk_create([ResourceLink(source=child, property=BROADER, target=parent)
-                                      for upper, lower in zip(rows, rows[1:]) for child in lower for parent in upper])
+    rows = [
+        [
+            Resource.objects.create(
+                project=project, type=expand("skos:Concept"), local_id=f"L{level:02}{side}", data={}
+            )
+            for side in "AB"
+        ]
+        for level in range(levels)
+    ]
+    ResourceLink.objects.bulk_create(
+        [
+            ResourceLink(source=child, property=BROADER, target=parent)
+            for upper, lower in zip(rows, rows[1:])
+            for child in lower
+            for parent in upper
+        ]
+    )
     with connection.cursor() as cursor:
         cursor.execute("SET LOCAL statement_timeout = '5s'")
     body = page(client_for("owner", users), "?under=L00A&limit=1")

@@ -144,9 +144,7 @@ class OrcidOAuthFlowTests(TestCase):
         """An unknown/forged state must not complete a login."""
         self._mock_orcid()
         callback = reverse("orcid_callback")
-        response = self.client.get(
-            f"{callback}?{urlencode({'code': 'mock-code', 'state': 'forged-state'})}"
-        )
+        response = self.client.get(f"{callback}?{urlencode({'code': 'mock-code', 'state': 'forged-state'})}")
         # allauth redirects to the error page rather than creating a user.
         self.assertEqual(response.status_code, 302)
         self.assertEqual(get_user_model().objects.count(), 0)

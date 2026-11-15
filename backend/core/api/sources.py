@@ -1,4 +1,5 @@
 """Vocabulary source endpoints under /api/sources (WP-018). Logic lives in core.services.sources; visibility per Q29."""
+
 from django.http import HttpRequest
 from ninja import Query, Router
 
@@ -21,9 +22,15 @@ def list_sources(request: HttpRequest):
 
 
 @router.get("/{source_id}/search", response=list[ConceptRefOut], auth=None)
-def search_concepts(request: HttpRequest, source_id: int, q: str = Query(..., min_length=1, max_length=200),
-                    scheme: HttpUri | None = None, roots: list[HttpUri] = Query([], max_length=20),
-                    lang: str = Lang, limit: int = Query(20, ge=1, le=100)):
+def search_concepts(
+    request: HttpRequest,
+    source_id: int,
+    q: str = Query(..., min_length=1, max_length=200),
+    scheme: HttpUri | None = None,
+    roots: list[HttpUri] = Query([], max_length=20),
+    lang: str = Lang,
+    limit: int = Query(20, ge=1, le=100),
+):
     """Labels (prefLabel, altLabel) matching `q` by substring or fuzzy similarity, best first; `roots` restricts to branches."""
     adapter = VocabularySourceService(request.user).adapter(source_id)
     if scheme and VocabularySourceService.describe(adapter.source)["scheme_uri"] != scheme:

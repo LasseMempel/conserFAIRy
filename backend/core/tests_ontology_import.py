@@ -1,4 +1,5 @@
 """WP-015: ontology import — mapping, strictness, parser security, modes (incl. reused rules), imports, API, seed."""
+
 import json
 import time
 
@@ -27,7 +28,9 @@ PREFIXES = """@prefix owl: <http://www.w3.org/2002/07/owl#> . @prefix rdfs: <htt
 HEADER = """<https://example.org/onto> a owl:Ontology ; dcterms:title "Test ontology"@en ; owl:versionInfo "0.1" ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ; owl:imports <http://www.cidoc-crm.org/cidoc-crm/> .
 """
-GOOD = HEADER + """
+GOOD = (
+    HEADER
+    + """
 ex:Thing a owl:Class ; rdfs:label "Ding"@de, "thing"@en ; skos:definition "Etwas."@de ; rdfs:subClassOf crm:E1_CRM_Entity .
 ex:Width a owl:Class ; rdfs:label "Breite"@de ; rdfs:subClassOf ex:Thing, crm:E54_Dimension, [ a owl:Restriction ;
     owl:onProperty ex:has ; owl:someValuesFrom ex:Thing ] ; owl:equivalentClass ex:Breadth .
@@ -38,6 +41,7 @@ ex:name a owl:DatatypeProperty ; rdfs:label "Name"@de ; rdfs:domain ex:Thing ; r
 ex:loose a owl:ObjectProperty ; rdfs:label "lose"@de .
 ex:Old a owl:Class ; rdfs:label "Alt"@de ; owl:deprecated true ; dcterms:isReplacedBy ex:Thing ; ex:custom "x" .
 """
+)
 
 
 def ttl(body: str) -> bytes:
@@ -63,13 +67,24 @@ class TestMapping:
         result = mapped(GOOD)
         items = {lid.removeprefix(EX): (type_iri, data) for type_iri, lid, data in result.items}
         assert {k: t for k, (t, _) in items.items()} == {
-            "Thing": OWL_CLASS, "Width": OWL_CLASS, "Breadth": OWL_CLASS, "Old": OWL_CLASS,
-            "has": OBJECT_PROPERTY, "name": DATATYPE_PROPERTY, "loose": OBJECT_PROPERTY}
+            "Thing": OWL_CLASS,
+            "Width": OWL_CLASS,
+            "Breadth": OWL_CLASS,
+            "Old": OWL_CLASS,
+            "has": OBJECT_PROPERTY,
+            "name": DATATYPE_PROPERTY,
+            "loose": OBJECT_PROPERTY,
+        }
         assert items["Width"][1]["subClassOf"] == [{"uri": CRM + "E54_Dimension"}, {"ref": EX + "Thing"}]
-        assert items["has"][1]["domain"] == [{"ref": EX + "Thing"}] and items["has"][1]["range"] == [{"ref": EX + "Width"}]
+        assert items["has"][1]["domain"] == [{"ref": EX + "Thing"}] and items["has"][1]["range"] == [
+            {"ref": EX + "Width"}
+        ]
         assert items["name"][1]["range"] == [{"uri": "http://www.w3.org/2001/XMLSchema#string"}]
         assert items["Thing"][1]["definition"] == {"de": "Etwas."}
-        assert result.header == {"title": {"en": "Test ontology"}, "license": "https://creativecommons.org/licenses/by/4.0/"}
+        assert result.header == {
+            "title": {"en": "Test ontology"},
+            "license": "https://creativecommons.org/licenses/by/4.0/",
+        }
         assert result.deprecations == {EX + "Old": {"ref": EX + "Thing"}} and result.version == "0.1"
         assert result.imports == [CRM] and result.detected_namespace == EX
         report = result.report
@@ -81,22 +96,28 @@ class TestMapping:
         assert CRM + "E54_Dimension" in report["external_terms"] and report["unknown_predicates"] == {EX + "custom": 1}
 
     def test_union_domain_and_range_become_lists(self):
-        result = mapped(GOOD + """ex:u a owl:ObjectProperty ; rdfs:domain [ a owl:Class ; owl:unionOf (ex:Thing ex:Width) ] ;
-            rdfs:range [ owl:unionOf (ex:Breadth crm:E55_Type) ] .""")
+        result = mapped(
+            GOOD
+            + """ex:u a owl:ObjectProperty ; rdfs:domain [ a owl:Class ; owl:unionOf (ex:Thing ex:Width) ] ;
+            rdfs:range [ owl:unionOf (ex:Breadth crm:E55_Type) ] ."""
+        )
         data = {lid: d for _, lid, d in result.items}[EX + "u"]
         assert data["domain"] == [{"ref": EX + "Thing"}, {"ref": EX + "Width"}]
         assert data["range"] == [{"ref": EX + "Breadth"}, {"uri": CRM + "E55_Type"}]
         assert (result.report["union_domains"], result.report["union_ranges"]) == (1, 1)
         assert result.report["ignored_axioms"] == {"owl:Restriction": 1, "owl:FunctionalProperty": 1}
 
-    @pytest.mark.parametrize("expression,ignored", [
-        ("[ a owl:Restriction ; owl:onProperty ex:has ; owl:someValuesFrom ex:Thing ]", "owl:Restriction"),
-        ("[ a owl:Class ; owl:intersectionOf (ex:Thing ex:Width) ]", "owl:Class"),
-        ("[ owl:unionOf (ex:Thing [ owl:unionOf (ex:Width ex:Breadth) ]) ]", "anonymous class expression"),
-        ('[ owl:unionOf ("Thing" "Width") ]', "anonymous class expression"),
-        ("[ owl:unionOf (ex:Thing ex:Width) ; owl:complementOf ex:Breadth ]", "anonymous class expression"),
-        ("[ owl:unionOf () ]", "anonymous class expression"),
-    ])
+    @pytest.mark.parametrize(
+        "expression,ignored",
+        [
+            ("[ a owl:Restriction ; owl:onProperty ex:has ; owl:someValuesFrom ex:Thing ]", "owl:Restriction"),
+            ("[ a owl:Class ; owl:intersectionOf (ex:Thing ex:Width) ]", "owl:Class"),
+            ("[ owl:unionOf (ex:Thing [ owl:unionOf (ex:Width ex:Breadth) ]) ]", "anonymous class expression"),
+            ('[ owl:unionOf ("Thing" "Width") ]', "anonymous class expression"),
+            ("[ owl:unionOf (ex:Thing ex:Width) ; owl:complementOf ex:Breadth ]", "anonymous class expression"),
+            ("[ owl:unionOf () ]", "anonymous class expression"),
+        ],
+    )
     def test_other_class_expressions_stay_ignored_axioms(self, expression, ignored):
         result = mapped(GOOD + f"ex:u a owl:ObjectProperty ; rdfs:domain {expression} .")
         assert "domain" not in {lid: d for _, lid, d in result.items}[EX + "u"]
@@ -114,36 +135,53 @@ class TestMapping:
 
     def test_inverse_and_equivalents_between_named_elements_are_kept(self):
         """WP-133: CRM states both directions (`P1i owl:inverseOf P1` and back); both are kept, external targets as `{uri}`."""
-        result = mapped(GOOD + """ex:P1 a owl:ObjectProperty ; owl:inverseOf ex:P1i ; owl:equivalentProperty ex:has, crm:P43_has_dimension .
-            ex:P1i a owl:ObjectProperty ; owl:inverseOf ex:P1 . ex:out a owl:ObjectProperty ; owl:inverseOf crm:P2i_is_type_of .""")
+        result = mapped(
+            GOOD
+            + """ex:P1 a owl:ObjectProperty ; owl:inverseOf ex:P1i ; owl:equivalentProperty ex:has, crm:P43_has_dimension .
+            ex:P1i a owl:ObjectProperty ; owl:inverseOf ex:P1 . ex:out a owl:ObjectProperty ; owl:inverseOf crm:P2i_is_type_of ."""
+        )
         data = {lid.removeprefix(EX): d for _, lid, d in result.items}
         assert data["P1i"]["inverseOf"] == {"ref": EX + "P1"} and data["P1"]["inverseOf"] == {"ref": EX + "P1i"}
         assert data["P1"]["equivalentProperty"] == [{"uri": CRM + "P43_has_dimension"}, {"ref": EX + "has"}]
         assert data["out"]["inverseOf"] == {"uri": CRM + "P2i_is_type_of"}
         assert CRM + "P2i_is_type_of" in result.report["external_terms"]
-        assert not {"owl:inverseOf", "owl:equivalentClass", "owl:equivalentProperty"} & set(result.report["ignored_axioms"])
+        assert not {"owl:inverseOf", "owl:equivalentClass", "owl:equivalentProperty"} & set(
+            result.report["ignored_axioms"]
+        )
 
     def test_a_blank_node_equivalence_stays_an_ignored_axiom(self):
-        result = mapped(GOOD + """ex:U a owl:Class ; owl:equivalentClass [ owl:unionOf (ex:Thing ex:Width) ], ex:Thing .
-            ex:p a owl:ObjectProperty ; owl:inverseOf [ owl:inverseOf ex:has ] .""")
+        result = mapped(
+            GOOD
+            + """ex:U a owl:Class ; owl:equivalentClass [ owl:unionOf (ex:Thing ex:Width) ], ex:Thing .
+            ex:p a owl:ObjectProperty ; owl:inverseOf [ owl:inverseOf ex:has ] ."""
+        )
         data = {lid.removeprefix(EX): d for _, lid, d in result.items}
         assert data["U"]["equivalentClass"] == [{"ref": EX + "Thing"}] and "inverseOf" not in data["p"]
         assert result.report["ignored_axioms"]["anonymous class expression"] == 2
 
-    @pytest.mark.parametrize("body,code", [
-        ("ex:x a owl:ObjectProperty ; owl:inverseOf ex:Thing .", "owl.inverse_not_property"),
-        ("ex:i a owl:NamedIndividual, ex:Thing . ex:x a owl:ObjectProperty ; owl:inverseOf ex:i .", "owl.inverse_not_property"),
-        ("ex:x a owl:ObjectProperty ; owl:inverseOf ex:has, ex:loose .", "owl.inverse_several"),
-        ('ex:x a owl:ObjectProperty ; owl:inverseOf "has" .', "import.literal_not_iri"),
-    ])
+    @pytest.mark.parametrize(
+        "body,code",
+        [
+            ("ex:x a owl:ObjectProperty ; owl:inverseOf ex:Thing .", "owl.inverse_not_property"),
+            (
+                "ex:i a owl:NamedIndividual, ex:Thing . ex:x a owl:ObjectProperty ; owl:inverseOf ex:i .",
+                "owl.inverse_not_property",
+            ),
+            ("ex:x a owl:ObjectProperty ; owl:inverseOf ex:has, ex:loose .", "owl.inverse_several"),
+            ('ex:x a owl:ObjectProperty ; owl:inverseOf "has" .', "import.literal_not_iri"),
+        ],
+    )
     def test_an_inverse_must_be_one_property(self, body, code):
         with pytest.raises(Invalid) as exc:
             mapped(GOOD + body)
         assert [i.code for i in exc.value.items] == [code]
 
     def test_rdfs_terms(self):
-        result = mapped(HEADER + """ex:A a rdfs:Class ; rdfs:label "A"@en .
-            ex:p a rdf:Property ; rdfs:range rdfs:Literal . ex:q a rdf:Property ; rdfs:range ex:A .""")
+        result = mapped(
+            HEADER
+            + """ex:A a rdfs:Class ; rdfs:label "A"@en .
+            ex:p a rdf:Property ; rdfs:range rdfs:Literal . ex:q a rdf:Property ; rdfs:range ex:A ."""
+        )
         types = {lid.removeprefix(EX): t for t, lid, _ in result.items}
         assert types == {"A": OWL_CLASS, "p": DATATYPE_PROPERTY, "q": OBJECT_PROPERTY}
         assert result.report["rdfs_terms"] == 3
@@ -172,13 +210,22 @@ class TestFallbacks:
 
     def test_a_prose_version_gives_way_to_the_version_iri(self):
         result = mapped(self.BARE)
-        assert (result.version, result.version_iri, result.report["version_source"]) == ("2.0", EX + "2.0/", "versionIRI")
+        assert (result.version, result.version_iri, result.report["version_source"]) == (
+            "2.0",
+            EX + "2.0/",
+            "versionIRI",
+        )
         assert result.header["versionInfo"] == "Draft (May 2026) of the test ontology"
-        assert (mapped(GOOD).report["version_source"], "versionInfo" not in mapped(GOOD).header) == ("versionInfo", True)
+        assert (mapped(GOOD).report["version_source"], "versionInfo" not in mapped(GOOD).header) == (
+            "versionInfo",
+            True,
+        )
 
     @pytest.mark.parametrize("version_iri", ["", "owl:versionIRI <https://example.org/onto/latest%20draft/> ;"])
     def test_a_prose_version_without_a_usable_version_iri_is_refused(self, version_iri):
-        body = self.BARE.replace("owl:versionIRI <https://example.org/onto/2.0/> .", version_iri + " rdfs:comment \"x\" .")
+        body = self.BARE.replace(
+            "owl:versionIRI <https://example.org/onto/2.0/> .", version_iri + ' rdfs:comment "x" .'
+        )
         with pytest.raises(Invalid) as exc:
             mapped(body)
         assert [e.code for e in exc.value.items] == ["import.version_invalid"]
@@ -202,22 +249,32 @@ class TestFallbacks:
             mapped(long_description + 'ex:A a owl:Class ; rdfs:label "A"@en .')
         assert [e.code for e in exc.value.items] == ["validation.string_too_long"]
         with pytest.raises(Invalid) as exc:  # the shortened text is cleaned like any literal
-            run(None, "frozen", HEADER + f'ex:A a owl:Class ; rdfs:label "A"@en ; rdfs:comment "\u202e{"z " * 6_000}"@en .',
-                dry_run=True)
+            run(
+                None,
+                "frozen",
+                HEADER + f'ex:A a owl:Class ; rdfs:label "A"@en ; rdfs:comment "\u202e{"z " * 6_000}"@en .',
+                dry_run=True,
+            )
         assert [e.code for e in exc.value.items] == ["text.invisible_characters"]
 
 
 class TestStrictness:
-    @pytest.mark.parametrize("body,needle", [
-        ("ex:x a owl:Class, owl:ObjectProperty .", "class and as a property"),
-        ("ex:x a owl:ObjectProperty, owl:DatatypeProperty .", "object and as a datatype"),
-        ("ex:x a owl:ObjectProperty ; rdfs:domain ex:Thing, ex:Width .", "more than one value"),
-        ("ex:x a owl:ObjectProperty ; rdfs:range ex:Thing, [ owl:unionOf (ex:Width ex:Breadth) ] .", "more than one value"),
-        ('ex:x a owl:ObjectProperty ; rdfs:domain "Thing" .', "an IRI is required"),
-        ('ex:x a owl:Class ; rdfs:label "a"@de, "b"@de .', "more than one value in language 'de'"),
-        ('ex:x a owl:Class ; rdfs:subClassOf "Thing" .', "an IRI is required"),
-        ('ex:x a owl:Class ; rdfs:label <https://example.org/l> .', "a literal is required"),
-    ])
+    @pytest.mark.parametrize(
+        "body,needle",
+        [
+            ("ex:x a owl:Class, owl:ObjectProperty .", "class and as a property"),
+            ("ex:x a owl:ObjectProperty, owl:DatatypeProperty .", "object and as a datatype"),
+            ("ex:x a owl:ObjectProperty ; rdfs:domain ex:Thing, ex:Width .", "more than one value"),
+            (
+                "ex:x a owl:ObjectProperty ; rdfs:range ex:Thing, [ owl:unionOf (ex:Width ex:Breadth) ] .",
+                "more than one value",
+            ),
+            ('ex:x a owl:ObjectProperty ; rdfs:domain "Thing" .', "an IRI is required"),
+            ('ex:x a owl:Class ; rdfs:label "a"@de, "b"@de .', "more than one value in language 'de'"),
+            ('ex:x a owl:Class ; rdfs:subClassOf "Thing" .', "an IRI is required"),
+            ("ex:x a owl:Class ; rdfs:label <https://example.org/l> .", "a literal is required"),
+        ],
+    )
     def test_invalid_content_rejects_the_file(self, body, needle):
         with pytest.raises(Invalid) as exc:
             mapped(GOOD + body)
@@ -225,7 +282,7 @@ class TestStrictness:
 
     def test_one_ontology_is_required(self):
         with pytest.raises(Invalid, match="no owl:Ontology"):
-            mapped('ex:A a owl:Class .')
+            mapped("ex:A a owl:Class .")
         with pytest.raises(Invalid, match="more than one"):
             mapped(GOOD + "<https://example.org/other> a owl:Ontology .")
 
@@ -263,7 +320,12 @@ class TestModes:
     def test_frozen(self, world):
         users, _ = world
         project, report = run(users["other"], "frozen")
-        assert (project.kind, project.origin, project.uri, project.namespace) == ("ontology", "frozen", "https://example.org/onto", None)
+        assert (project.kind, project.origin, project.uri, project.namespace) == (
+            "ontology",
+            "frozen",
+            "https://example.org/onto",
+            None,
+        )
         assert project.releases.get().version == "0.1" and {**project.import_report, "warnings": []} == report
         assert project.title == {"en": "Test ontology"} and project.languages == ["de", "en"]
         with pytest.raises(Conflict, match="read-only"):
@@ -314,8 +376,9 @@ class TestModes:
 
     def test_imports_resolve_to_visible_ontology_projects(self, world):
         users, _ = world
-        crm = Project.objects.create(slug="crm", kind="ontology", origin="frozen", uri=CRM.rstrip("/"),
-                                     title={"en": "CRM"}, visibility="private")
+        crm = Project.objects.create(
+            slug="crm", kind="ontology", origin="frozen", uri=CRM.rstrip("/"), title={"en": "CRM"}, visibility="private"
+        )
         Membership.objects.create(project=crm, user=users["owner"], role="owner")
         base = ReleaseService().create_base(crm, "7.1")
         _, hidden = run(users["other"], "frozen", dry_run=True)
@@ -327,8 +390,9 @@ class TestModes:
     def test_a_version_iri_of_a_missing_version_is_not_guessed(self, world):
         """Q110: a version that is not here stays unresolved; only a stand-in named by the seed (`instead`) links another one."""
         users, _ = world
-        crm = Project.objects.create(slug="crm", kind="ontology", origin="frozen", uri=CRM, title={"en": "CRM"},
-                                     visibility="private")
+        crm = Project.objects.create(
+            slug="crm", kind="ontology", origin="frozen", uri=CRM, title={"en": "CRM"}, visibility="private"
+        )
         Membership.objects.create(project=crm, user=users["owner"], role="owner")
         base = ReleaseService().create_base(crm, "7.1.3", CRM + "7.1.3/")
         body = GOOD.replace("owl:imports <http://www.cidoc-crm.org/cidoc-crm/>", f"owl:imports <{CRM}7.1.2/>")
@@ -337,22 +401,29 @@ class TestModes:
         assert list(project.imports.all()) == []
         hidden = OntologyImportService(users["other"]).link_imports(project, [CRM + "7.1.2/"], {CRM + "7.1.2/": CRM})
         assert hidden == []  # only among visible projects
-        assert OntologyImportService(users["owner"]).link_imports(project, [CRM + "7.1.2/"], {CRM + "7.1.2/": CRM}) == [base]
+        assert OntologyImportService(users["owner"]).link_imports(project, [CRM + "7.1.2/"], {CRM + "7.1.2/": CRM}) == [
+            base
+        ]
         project.refresh_from_db()
-        assert project.import_report["imports"] == [{"iri": CRM + "7.1.2/", "status": "other_version", "project": "crm",
-                                                     "version": "7.1.3"}]
+        assert project.import_report["imports"] == [
+            {"iri": CRM + "7.1.2/", "status": "other_version", "project": "crm", "version": "7.1.3"}
+        ]
 
     def test_link_imports_adds_only_missing_releases(self, world):
         users, _ = world
         project, report = run(users["owner"], "frozen")
         assert report["imports"][0]["status"] == "unresolved"
-        crm = Project.objects.create(slug="crm", kind="ontology", origin="frozen", uri=CRM, title={"en": "CRM"}, visibility="public")
+        crm = Project.objects.create(
+            slug="crm", kind="ontology", origin="frozen", uri=CRM, title={"en": "CRM"}, visibility="public"
+        )
         base = ReleaseService().create_base(crm, "7.1.3")
         service = OntologyImportService(users["owner"])
         assert service.link_imports(project, [CRM]) == [base]
         assert service.link_imports(project, [CRM]) == []  # already there
         project.refresh_from_db()
-        assert project.import_report["imports"] == [{"iri": CRM, "status": "resolved", "project": "crm", "version": "7.1.3"}]
+        assert project.import_report["imports"] == [
+            {"iri": CRM, "status": "resolved", "project": "crm", "version": "7.1.3"}
+        ]
 
 
 # --- API ------------------------------------------------------------------------------------------
@@ -400,7 +471,11 @@ class TestApi:
         response = upload(client_for("other", users), body=TestFallbacks.BARE, dry_run="true")
         assert response.status_code == 200, response.content
         report = response.json()["report"]
-        assert (report["version"], report["version_source"], report["version_iri"]) == ("2.0", "versionIRI", EX + "2.0/")
+        assert (report["version"], report["version_source"], report["version_iri"]) == (
+            "2.0",
+            "versionIRI",
+            EX + "2.0/",
+        )
 
     def test_a_single_domain_reference_is_refused(self, world):
         users, _ = world
@@ -409,7 +484,10 @@ class TestApi:
         url = "/api/projects/api-onto/resources"
         single = {"type": "owl:ObjectProperty", "data": {"label": {"en": "p"}, "domain": {"ref": EX + "Thing"}}}
         assert call(client, "post", url, single).status_code == 422
-        listed = {"type": "owl:ObjectProperty", "data": {"label": {"en": "p"}, "domain": [{"ref": EX + "Thing"}, {"ref": EX + "Width"}]}}
+        listed = {
+            "type": "owl:ObjectProperty",
+            "data": {"label": {"en": "p"}, "domain": [{"ref": EX + "Thing"}, {"ref": EX + "Width"}]},
+        }
         assert call(client, "post", url, listed).status_code == 201
 
 

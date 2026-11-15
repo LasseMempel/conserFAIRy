@@ -17,7 +17,14 @@ export function CopyButton({ value }: { value: string }) {
     }
   }
   return (
-    <Button type="button" variant="ghost" size="icon" className="size-7" onClick={copy} aria-label={copied ? t("common.copied") : t("common.copy")}>
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      className="size-7"
+      onClick={copy}
+      aria-label={copied ? t("common.copied") : t("common.copy")}
+    >
       {copied ? <CheckIcon /> : <CopyIcon />}
     </Button>
   )

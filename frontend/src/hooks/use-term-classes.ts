@@ -12,6 +12,6 @@ export function useTermClasses(slug: string, builtOn: BuiltOn, enabled: boolean)
   const buildsOnCrm = builtOn.elements.some((element) => element.uri === CRM_TYPE)
   return useMemo(
     () => (enabled ? { terms: termClassesOf(items ?? []), root: termRoot(buildsOnCrm) } : undefined),
-    [enabled, items, buildsOnCrm],
+    [enabled, items, buildsOnCrm]
   )
 }

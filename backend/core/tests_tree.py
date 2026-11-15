@@ -1,4 +1,5 @@
 """WP-021: hierarchy trees by type (concepts, classes, properties) through GET …/resources/tree?type=."""
+
 import pytest
 from django.test import Client
 
@@ -14,11 +15,17 @@ def ontology(db):
     project = Project.objects.create(slug="onto", kind="ontology", title={"en": "Onto"}, visibility="public")
     service = ResourceService(project)
     service.create("owl:Class", "AAAAAA", {"label": {"en": "Thing"}, "subClassOf": [{"uri": CRM + "E1_CRM_Entity"}]})
-    service.create("owl:Class", "BBBBBB", {"label": {"de": "Objekt", "en": "Object"}, "subClassOf": [{"ref": "AAAAAA"}]})
+    service.create(
+        "owl:Class", "BBBBBB", {"label": {"de": "Objekt", "en": "Object"}, "subClassOf": [{"ref": "AAAAAA"}]}
+    )
     service.create("owl:Class", "CCCCCC", {"label": {"en": "Other"}})
-    service.create("owl:Class", "DDDDDD", {"label": {"en": "Both"}, "subClassOf": [{"ref": "BBBBBB"}, {"ref": "CCCCCC"}]})
+    service.create(
+        "owl:Class", "DDDDDD", {"label": {"en": "Both"}, "subClassOf": [{"ref": "BBBBBB"}, {"ref": "CCCCCC"}]}
+    )
     service.create("owl:ObjectProperty", "PPPPPP", {"label": {"en": "has part"}})
-    service.create("owl:ObjectProperty", "QQQQQQ", {"label": {"en": "has component"}, "subPropertyOf": [{"ref": "PPPPPP"}]})
+    service.create(
+        "owl:ObjectProperty", "QQQQQQ", {"label": {"en": "has component"}, "subPropertyOf": [{"ref": "PPPPPP"}]}
+    )
     return project
 
 

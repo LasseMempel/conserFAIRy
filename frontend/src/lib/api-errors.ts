@@ -8,7 +8,12 @@ import { languageName, pickLang, type LangMap } from "@/lib/lang"
  * `technical` (shown only in "Technical details"). Without a code the server text is shown as before. Anything else (HTML from a
  * proxy, network errors) has no message; the UI then shows a generic text and never renders the raw body.
  */
-export type ApiProblem = { message: string | null; details: string[]; fields: Record<string, string>; technical: string[] }
+export type ApiProblem = {
+  message: string | null
+  details: string[]
+  fields: Record<string, string>
+  technical: string[]
+}
 
 type ValidationItem = { loc?: unknown[]; msg?: unknown; type?: unknown; ctx?: unknown }
 type ListedItem = { code?: unknown; params?: unknown; text?: unknown }
@@ -17,8 +22,10 @@ type Line = { shown: string; raw: string; coded: boolean }
 const CODE = /^[a-z]+(\.[a-z_]+)+$/
 /** Request validation types of pydantic with a sentence of their own (same table as `PYDANTIC_CODES` in core/services/errors.py). */
 const PYDANTIC_CODES: Record<string, string> = {
-  missing: "validation.missing", string_too_long: "validation.string_too_long",
-  string_pattern_mismatch: "validation.string_pattern_mismatch", extra_forbidden: "validation.extra_forbidden",
+  missing: "validation.missing",
+  string_too_long: "validation.string_too_long",
+  string_pattern_mismatch: "validation.string_pattern_mismatch",
+  extra_forbidden: "validation.extra_forbidden",
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -37,10 +44,13 @@ export function translateCode(code: unknown, params: unknown): string | null {
   if (typeof code !== "string" || !CODE.test(code) || !i18n.exists(`errors.${code}`)) return null
   const lang = i18n.language
   const values: Record<string, unknown> = Object.fromEntries(
-    Object.entries(isRecord(params) ? params : {}).map(([key, value]) => [key, paramText(value, lang)]))
+    Object.entries(isRecord(params) ? params : {}).map(([key, value]) => [key, paramText(value, lang)])
+  )
   if (typeof values.lang === "string") values.language = languageName(values.lang, lang)
   const text = i18n.t(`errors.${code}` as never, values) as unknown as string
-  return typeof values.subject === "string" && values.subject ? i18n.t("errors.about", { subject: values.subject, text }) : text
+  return typeof values.subject === "string" && values.subject
+    ? i18n.t("errors.about", { subject: values.subject, text })
+    : text
 }
 
 function line(raw: string, code: unknown, params: unknown): Line {
@@ -51,10 +61,13 @@ function line(raw: string, code: unknown, params: unknown): Line {
 /** The listed errors: coded `items` when the server sends them, else the plain `errors` texts. */
 function listed(items: unknown, errors: unknown): Line[] {
   if (Array.isArray(items)) {
-    return (items as ListedItem[]).filter((item) => typeof item?.text === "string")
+    return (items as ListedItem[])
+      .filter((item) => typeof item?.text === "string")
       .map((item) => line(item.text as string, item.code, item.params))
   }
-  return Array.isArray(errors) ? errors.filter((e): e is string => typeof e === "string").map((e) => line(e, null, null)) : []
+  return Array.isArray(errors)
+    ? errors.filter((e): e is string => typeof e === "string").map((e) => line(e, null, null))
+    : []
 }
 
 function fromValidation(detail: ValidationItem[], problem: ApiProblem): ApiProblem {
@@ -78,7 +91,7 @@ export function toProblem(error: unknown): ApiProblem {
   if (Array.isArray(detail)) return fromValidation(detail as ValidationItem[], problem)
   const raw = typeof detail === "string" ? detail : null
   const coded = typeof code === "string"
-  const message = coded ? translateCode(code, params) ?? i18n.t("errors.generic") : raw
+  const message = coded ? (translateCode(code, params) ?? i18n.t("errors.generic")) : raw
   const lines = listed(items, errors)
   problem.details = lines.map((l) => l.shown)
   problem.technical = [...(coded && raw ? [raw] : []), ...lines.filter((l) => l.coded).map((l) => l.raw)]

@@ -14,7 +14,16 @@ function sessionCookie(orcid: string, name: string) {
     env: { ...process.env, E2E: "1", DATABASE_URL: process.env.E2E_DATABASE_URL },
     encoding: "utf8",
   }).trim()
-  return { name: "conserfairy_sessionid", value, domain: "127.0.0.1", path: "/", expires: -1, httpOnly: true, secure: false, sameSite: "Lax" as const }
+  return {
+    name: "conserfairy_sessionid",
+    value,
+    domain: "127.0.0.1",
+    path: "/",
+    expires: -1,
+    httpOnly: true,
+    secure: false,
+    sameSite: "Lax" as const,
+  }
 }
 
 /** One wizard step: choose the seed file, set a unique short name (under "Advanced"), check, read the summary, import. */
@@ -69,7 +78,12 @@ test("three-file setup with the seeds", async ({ page }) => {
 })
 
 test("document a record with the KuR form", async ({ page }) => {
-  const slugs = { vocabulary: `e2e-rthes-${RUN}`, ontology: `e2e-rkur-${RUN}`, profile: `e2e-rshapes-${RUN}`, documentation: `e2e-doc-${RUN}` }
+  const slugs = {
+    vocabulary: `e2e-rthes-${RUN}`,
+    ontology: `e2e-rkur-${RUN}`,
+    profile: `e2e-rshapes-${RUN}`,
+    documentation: `e2e-doc-${RUN}`,
+  }
   await importSeeds(page, slugs)
   await createDocumentation(page, slugs.documentation, "E2E documentation")
 
@@ -87,8 +101,13 @@ test("document a record with the KuR form", async ({ page }) => {
 })
 
 test("adapt the form in the form designer and document with it (WP-022)", async ({ page }) => {
-  const slugs = { vocabulary: `e2e-pthes-${RUN}`, ontology: `e2e-pkur-${RUN}`, profile: `e2e-pshapes-${RUN}`, copy: `e2e-pcopy-${RUN}`,
-    documentation: `e2e-pdoc-${RUN}` }
+  const slugs = {
+    vocabulary: `e2e-pthes-${RUN}`,
+    ontology: `e2e-pkur-${RUN}`,
+    profile: `e2e-pshapes-${RUN}`,
+    copy: `e2e-pcopy-${RUN}`,
+    documentation: `e2e-pdoc-${RUN}`,
+  }
   const copyTitle = `E2E adapted form ${RUN}`
   await importSeeds(page, slugs)
 
@@ -114,14 +133,22 @@ test("adapt the form in the form designer and document with it (WP-022)", async 
   await page.getByRole("button", { name: "Publish", exact: true }).click()
   await expect(page.getByRole("cell", { name: "0.4", exact: true })).toBeVisible()
 
-  await createDocumentation(page, slugs.documentation, "E2E adapted documentation", { title: copyTitle, version: "0.4" })
+  await createDocumentation(page, slugs.documentation, "E2E adapted documentation", {
+    title: copyTitle,
+    version: "0.4",
+  })
   await page.getByRole("link", { name: "New record" }).click()
   const language = page.locator("[data-pointer='/P72_has_language']")
   await expect(language.getByText("Required", { exact: true })).toBeVisible()
 })
 
 test("record with a term from the thesaurus, completeness check and linked-data download", async ({ page }) => {
-  const slugs = { vocabulary: `e2e-tthes-${RUN}`, ontology: `e2e-tkur-${RUN}`, profile: `e2e-tshapes-${RUN}`, documentation: `e2e-tdoc-${RUN}` }
+  const slugs = {
+    vocabulary: `e2e-tthes-${RUN}`,
+    ontology: `e2e-tkur-${RUN}`,
+    profile: `e2e-tshapes-${RUN}`,
+    documentation: `e2e-tdoc-${RUN}`,
+  }
   await importSeeds(page, slugs)
   await createDocumentation(page, slugs.documentation, "E2E terms")
   await page.getByRole("link", { name: "New record" }).click()
@@ -151,7 +178,12 @@ test("record with a term from the thesaurus, completeness check and linked-data 
 })
 
 test("a viewer reads a documentation project but cannot change it", async ({ page, browser }) => {
-  const slugs = { vocabulary: `e2e-vthes-${RUN}`, ontology: `e2e-vkur-${RUN}`, profile: `e2e-vshapes-${RUN}`, documentation: `e2e-vdoc-${RUN}` }
+  const slugs = {
+    vocabulary: `e2e-vthes-${RUN}`,
+    ontology: `e2e-vkur-${RUN}`,
+    profile: `e2e-vshapes-${RUN}`,
+    documentation: `e2e-vdoc-${RUN}`,
+  }
   const viewer = sessionCookie(VIEWER_ORCID, "E2E Viewer")
   await importSeeds(page, slugs)
   await createDocumentation(page, slugs.documentation, "E2E shared documentation")

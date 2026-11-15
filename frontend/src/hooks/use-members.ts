@@ -15,10 +15,11 @@ export function useMembers(slug: string) {
  * project, since the caller's own role may have changed. */
 export function useMemberMutations(slug: string) {
   const queryClient = useQueryClient()
-  const refresh = () => Promise.all([
-    queryClient.invalidateQueries({ queryKey: listMembersQueryKey({ path: { slug } }) }),
-    queryClient.invalidateQueries({ queryKey: getProjectQueryKey({ path: { slug } }) }),
-  ])
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: listMembersQueryKey({ path: { slug } }) }),
+      queryClient.invalidateQueries({ queryKey: getProjectQueryKey({ path: { slug } }) }),
+    ])
   const add = useMutation({
     mutationFn: async (body: MemberIn) => (await addMember({ path: { slug }, body, throwOnError: true })).data,
     onSuccess: refresh,

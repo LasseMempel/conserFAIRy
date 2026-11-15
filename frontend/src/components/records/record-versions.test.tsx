@@ -18,11 +18,21 @@ const KEY = `conserfairy.record-draft.doc.${ID}`
 const T1 = "2026-11-10T10:00:00.000Z"
 const T2 = "2026-11-10T11:00:00.000Z"
 const pinned = (version: string) => ({ project: "kur-standard", version, title: { en: "KuR profile" } })
-const doc = (version = "0.2") => projectFixture({ slug: "doc", kind: "documentation", role: "editor", pinned_profile: pinned(version) })
+const doc = (version = "0.2") =>
+  projectFixture({ slug: "doc", kind: "documentation", role: "editor", pinned_profile: pinned(version) })
 
 function record(patch: Partial<RecordOut> = {}): RecordOut {
-  return { id: ID, type: "https://example.org/onto/Doc", data: { name: "A" }, issues: [], label: "A", created_by: "Jane",
-    created_at: T1, updated_at: T1, ...patch }
+  return {
+    id: ID,
+    type: "https://example.org/onto/Doc",
+    data: { name: "A" },
+    issues: [],
+    label: "A",
+    created_by: "Jane",
+    created_at: T1,
+    updated_at: T1,
+    ...patch,
+  }
 }
 
 function storeDraft(data: Record<string, unknown>, base?: { data: Record<string, unknown>; updatedAt: string }) {
@@ -45,8 +55,12 @@ describe("browser drafts keep their base version", () => {
     vi.mocked(getRecord).mockResolvedValue({ data: record() } as never)
     open()
     fireEvent.change(await screen.findByLabelText("Name"), { target: { value: "typed" } })
-    await waitFor(() => expect(JSON.parse(window.localStorage.getItem(KEY) ?? "null"))
-      .toMatchObject({ data: { name: "typed" }, base: { data: { name: "A" }, updatedAt: T1 } }))
+    await waitFor(() =>
+      expect(JSON.parse(window.localStorage.getItem(KEY) ?? "null")).toMatchObject({
+        data: { name: "typed" },
+        base: { data: { name: "A" }, updatedAt: T1 },
+      })
+    )
   })
 
   it("restores as before when nobody saved since the draft's base", async () => {
@@ -60,7 +74,9 @@ describe("browser drafts keep their base version", () => {
 
   it("merges with what was saved since and says so", async () => {
     storeDraft({ name: "mine" }, { data: { name: "A" }, updatedAt: T1 })
-    vi.mocked(getRecord).mockResolvedValue({ data: record({ data: { name: "A", note: "theirs" }, updated_at: T2 }) } as never)
+    vi.mocked(getRecord).mockResolvedValue({
+      data: record({ data: { name: "A", note: "theirs" }, updated_at: T2 }),
+    } as never)
     open()
     fireEvent.click(await screen.findByRole("button", { name: "Restore" }))
     expect(await screen.findByText(/Their changes were merged with yours/)).toBeInTheDocument()
@@ -112,7 +128,9 @@ describe("a re-pin under an open form (D3)", () => {
     const [project, setProject] = useState(doc("0.2"))
     return (
       <>
-        <button type="button" onClick={() => setProject(doc("0.3"))}>re-pin</button>
+        <button type="button" onClick={() => setProject(doc("0.3"))}>
+          re-pin
+        </button>
         <RecordEditor project={project} recordId={ID} />
       </>
     )

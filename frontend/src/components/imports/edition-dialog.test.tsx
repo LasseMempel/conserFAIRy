@@ -8,9 +8,22 @@ import { renderWithProviders } from "@/test/render"
 vi.mock("@/api/app/sdk.gen")
 
 const C = "https://example.org/voc/"
-const part = (total: number, names: string[] = []) => ({ total, samples: names.map((n) => ({ id: C + n, label: { en: n } })) })
-const REPORT = { mode: "frozen", license: { found: "https://creativecommons.org/licenses/by/4.0/" },
-  edition: { version: "2", added: part(1, ["Dust"]), changed: part(3), reactivated: part(0), removed: part(1, ["Rust"]), unchanged: 10 } }
+const part = (total: number, names: string[] = []) => ({
+  total,
+  samples: names.map((n) => ({ id: C + n, label: { en: n } })),
+})
+const REPORT = {
+  mode: "frozen",
+  license: { found: "https://creativecommons.org/licenses/by/4.0/" },
+  edition: {
+    version: "2",
+    added: part(1, ["Dust"]),
+    changed: part(3),
+    reactivated: part(0),
+    removed: part(1, ["Rust"]),
+    unchanged: 10,
+  },
+}
 
 async function checkFile() {
   vi.mocked(importEdition).mockResolvedValue({ data: { report: REPORT } } as never)
@@ -21,7 +34,10 @@ async function checkFile() {
   fireEvent.change(within(dialog).getByLabelText("File"), { target: { files: [file] } })
   fireEvent.click(within(dialog).getByRole("button", { name: "Check file" }))
   await waitFor(() => expect(importEdition).toHaveBeenCalled())
-  expect(vi.mocked(importEdition).mock.calls[0][0]).toMatchObject({ path: { slug: "voc" }, body: { file, dry_run: true } })
+  expect(vi.mocked(importEdition).mock.calls[0][0]).toMatchObject({
+    path: { slug: "voc" },
+    body: { file, dry_run: true },
+  })
   return dialog
 }
 
@@ -29,7 +45,9 @@ describe("EditionDialog", () => {
   it("summarises the check in plain words and prefills the version", async () => {
     const dialog = await checkFile()
     const report = await within(dialog).findByRole("region", { name: "Import report" })
-    expect(report).toHaveTextContent("Version 2: 1 new, 3 changed, 1 no longer included, 0 included again, 10 unchanged.")
+    expect(report).toHaveTextContent(
+      "Version 2: 1 new, 3 changed, 1 no longer included, 0 included again, 10 unchanged."
+    )
     expect(report).toHaveTextContent("New: Dust")
     expect(report).toHaveTextContent("No longer included: Rust")
     const visible = report.cloneNode(true) as HTMLElement
@@ -46,13 +64,19 @@ describe("EditionDialog", () => {
   })
 
   it("shows a missing version at the version field", async () => {
-    vi.mocked(importEdition).mockRejectedValue({ detail: "This file has no version.", errors: ["Give the version of this edition."], field: "version" })
+    vi.mocked(importEdition).mockRejectedValue({
+      detail: "This file has no version.",
+      errors: ["Give the version of this edition."],
+      field: "version",
+    })
     renderWithProviders(<EditionDialog slug="voc" kind="vocabulary" />)
     fireEvent.click(screen.getByRole("button", { name: "Upload newer edition" }))
     const dialog = screen.getByRole("dialog")
     fireEvent.change(within(dialog).getByLabelText("File"), { target: { files: [new File(["x"], "v.ttl")] } })
     fireEvent.click(within(dialog).getByRole("button", { name: "Check file" }))
-    await waitFor(() => expect(within(dialog).getByLabelText("Version of the edition")).toHaveAttribute("aria-invalid", "true"))
+    await waitFor(() =>
+      expect(within(dialog).getByLabelText("Version of the edition")).toHaveAttribute("aria-invalid", "true")
+    )
   })
 
   it("the versions tab offers it for vocabularies and ontologies only", async () => {

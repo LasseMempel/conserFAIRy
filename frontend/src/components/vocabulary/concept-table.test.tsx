@@ -10,12 +10,25 @@ import { renderWithProviders } from "@/test/render"
 vi.mock("@/api/app/sdk.gen")
 
 const prop = (name: string, extra: Partial<PropertyOut> = {}): PropertyOut => ({
-  name, iri: `skos:${name}`, group: "skos", kind: "literal", lang: false, multi: false, visible: false, derived: false, csv_header: name, ...extra,
+  name,
+  iri: `skos:${name}`,
+  group: "skos",
+  kind: "literal",
+  lang: false,
+  multi: false,
+  visible: false,
+  derived: false,
+  csv_header: name,
+  ...extra,
 })
 const PROPERTIES = [
-  prop("prefLabel", { lang: true, visible: true }), prop("notation", { visible: true }), prop("altLabel", { lang: true, multi: true }),
-  prop("definition", { lang: true, visible: true }), prop("broader", { kind: "ref", visible: true }),
-  prop("narrower", { kind: "ref", multi: true, derived: true }), prop("creator", { group: "dcterms", multi: true }),
+  prop("prefLabel", { lang: true, visible: true }),
+  prop("notation", { visible: true }),
+  prop("altLabel", { lang: true, multi: true }),
+  prop("definition", { lang: true, visible: true }),
+  prop("broader", { kind: "ref", visible: true }),
+  prop("narrower", { kind: "ref", multi: true, derived: true }),
+  prop("creator", { group: "dcterms", multi: true }),
   // A property new in the registry: no plain label, no group label yet.
   prop("depiction", { group: "foaf", kind: "uri" }),
 ]
@@ -24,16 +37,33 @@ const TREE = buildTree([
   { local_id: "H", label: "Holz", parent: "M", status: "active" },
 ])
 const HOLZ = {
-  local_id: "H", uri: "https://example.org/H", type: "skos:Concept", status: "active", replaced_by: null, created_at: "", updated_at: "",
-  data: { prefLabel: { de: "Holz", en: "Wood" }, altLabel: { de: ["Nutzholz", "Bauholz"] }, definition: { de: "Faserstoff", en: "Fibrous" }, broader: { ref: "M" } },
+  local_id: "H",
+  uri: "https://example.org/H",
+  type: "skos:Concept",
+  status: "active",
+  replaced_by: null,
+  created_at: "",
+  updated_at: "",
+  data: {
+    prefLabel: { de: "Holz", en: "Wood" },
+    altLabel: { de: ["Nutzholz", "Bauholz"] },
+    definition: { de: "Faserstoff", en: "Fibrous" },
+    broader: { ref: "M" },
+  },
 }
 const query = () => vi.mocked(listResources).mock.lastCall?.[0].query
 
 function renderTable() {
-  return renderWithProviders(<ConceptTable slug="thes" lang="de" languages={["de", "en"]} tree={TREE} onSelect={vi.fn()} />)
+  return renderWithProviders(
+    <ConceptTable slug="thes" lang="de" languages={["de", "en"]} tree={TREE} onSelect={vi.fn()} />
+  )
 }
 const openMenu = async (label: string) =>
-  fireEvent.pointerDown(await screen.findByRole("button", { name: `Column options: ${label}` }), { button: 0, ctrlKey: false, pointerType: "mouse" })
+  fireEvent.pointerDown(await screen.findByRole("button", { name: `Column options: ${label}` }), {
+    button: 0,
+    ctrlKey: false,
+    pointerType: "mouse",
+  })
 const columns = () => screen.getAllByRole("columnheader").map((header) => header.textContent)
 
 beforeEach(() => {
@@ -74,15 +104,23 @@ describe("ConceptTable", () => {
     renderTable()
     fireEvent.click(await screen.findByRole("button", { name: "Columns" }))
     const picker = await screen.findByRole("dialog")
-    expect(within(await within(picker).findByRole("group", { name: "foaf" })).getByRole("checkbox", { name: "depiction" })).toBeInTheDocument()
+    expect(
+      within(await within(picker).findByRole("group", { name: "foaf" })).getByRole("checkbox", { name: "depiction" })
+    ).toBeInTheDocument()
     fireEvent.change(within(picker).getByRole("searchbox", { name: "Find a column…" }), { target: { value: "creat" } })
-    expect(within(picker).getAllByRole("checkbox").map((box) => box.getAttribute("aria-label") ?? box.parentElement?.textContent)).toEqual(["Created by"])
+    expect(
+      within(picker)
+        .getAllByRole("checkbox")
+        .map((box) => box.getAttribute("aria-label") ?? box.parentElement?.textContent)
+    ).toEqual(["Created by"])
   })
 
   it("filters to entries without a definition", async () => {
     renderTable()
     await openMenu("Definition")
-    vi.mocked(listResources).mockResolvedValue({ data: { count: 1, items: [{ ...HOLZ, data: { prefLabel: { de: "Leer" } } }] } } as never)
+    vi.mocked(listResources).mockResolvedValue({
+      data: { count: 1, items: [{ ...HOLZ, data: { prefLabel: { de: "Leer" } } }] },
+    } as never)
     fireEvent.click(await screen.findByRole("menuitemcheckbox", { name: "Show only empty" }))
     expect(await screen.findByText("Leer")).toBeInTheDocument()
     expect(query()).toMatchObject({ missing: "definition", offset: 0 })
@@ -99,24 +137,43 @@ describe("ConceptTable", () => {
 
   it("compares every language text with a second language", async () => {
     renderTable()
-    fireEvent.pointerDown(await screen.findByRole("combobox", { name: "Compare with a second language" }), { button: 0, ctrlKey: false, pointerType: "mouse" })
+    fireEvent.pointerDown(await screen.findByRole("combobox", { name: "Compare with a second language" }), {
+      button: 0,
+      ctrlKey: false,
+      pointerType: "mouse",
+    })
     fireEvent.click(await screen.findByRole("option", { name: "Compare with en" }))
     expect(await screen.findByText("Fibrous")).toBeInTheDocument()
-    expect(columns()).toEqual(["Term (de)", "Term (en)", "Definition (de)", "Definition (en)", "Broader term", "Status"])
+    expect(columns()).toEqual([
+      "Term (de)",
+      "Term (en)",
+      "Definition (de)",
+      "Definition (en)",
+      "Broader term",
+      "Status",
+    ])
     expect(screen.getByText("Wood")).toBeInTheDocument()
   })
 
   it("filters by status and by branch", async () => {
     renderTable()
-    fireEvent.pointerDown(await screen.findByRole("combobox", { name: "Status" }), { button: 0, ctrlKey: false, pointerType: "mouse" })
+    fireEvent.pointerDown(await screen.findByRole("combobox", { name: "Status" }), {
+      button: 0,
+      ctrlKey: false,
+      pointerType: "mouse",
+    })
     fireEvent.click(await screen.findByRole("option", { name: "in use" }))
     await waitFor(() => expect(query()).toMatchObject({ status: "active" }))
     fireEvent.click(screen.getByRole("button", { name: "Show only the terms below one term" }))
     const popover = await screen.findByRole("dialog")
-    fireEvent.change(within(popover).getByRole("searchbox", { name: "Search for a term…" }), { target: { value: "Mat" } })
+    fireEvent.change(within(popover).getByRole("searchbox", { name: "Search for a term…" }), {
+      target: { value: "Mat" },
+    })
     fireEvent.click(within(popover).getByRole("button", { name: "Material" }))
     await waitFor(() => expect(query()).toMatchObject({ under: "M", status: "active" }))
-    expect(screen.getByRole("button", { name: "Show only the terms below one term" })).toHaveTextContent("Branch: Material")
+    expect(screen.getByRole("button", { name: "Show only the terms below one term" })).toHaveTextContent(
+      "Branch: Material"
+    )
   })
 
   it("restores columns, sort and filters after a reload, and a write refetches the sorted page", async () => {

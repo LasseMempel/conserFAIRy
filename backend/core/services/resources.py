@@ -2,6 +2,7 @@
 
 Authorization is done by the caller through ProjectPermissions (see core/api/resources.py).
 """
+
 from datetime import datetime
 
 from django.db import transaction
@@ -48,10 +49,14 @@ class ResourceService:
     def describe(resource: Resource) -> dict:
         """A resource as the API returns it (`ResourceOut`)."""
         return {
-            "local_id": resource.local_id, "uri": UriBuilder().resource_uri(resource),
-            "type": compact(resource.type), "status": resource.status,
-            "data": resource.data, "replaced_by": resource.replaced_by,
-            "created_at": resource.created_at, "updated_at": resource.updated_at,
+            "local_id": resource.local_id,
+            "uri": UriBuilder().resource_uri(resource),
+            "type": compact(resource.type),
+            "status": resource.status,
+            "data": resource.data,
+            "replaced_by": resource.replaced_by,
+            "created_at": resource.created_at,
+            "updated_at": resource.updated_at,
         }
 
     def _locked(self, local_id: str, base: datetime | None) -> Resource:
@@ -61,8 +66,11 @@ class ResourceService:
         if resource is None:
             raise NotFound("Resource not found.", code="resource.not_found")
         if base is not None and not BaseVersion.matches(resource.updated_at, base):
-            raise Conflict("This entry was changed by someone else.", extra={"current": self.describe(resource)},
-                           code="resource.stale")
+            raise Conflict(
+                "This entry was changed by someone else.",
+                extra={"current": self.describe(resource)},
+                code="resource.stale",
+            )
         return resource
 
     # --- validation --------------------------------------------------------
@@ -93,10 +101,22 @@ class ResourceService:
         if hierarchy is not None:
             graph = GraphService(hierarchy.iri)
             for link in links:
-                if link.property == hierarchy.iri and link.target is not None and graph.would_create_cycle(resource, link.target):
-                    raise Invalid("Invalid hierarchy.", [ErrorItem(f"{hierarchy.name}: {link.target.local_id!r} would create a cycle",
-                                                                   "resource.cycle", {"label": _label(link.target.data, link.target.local_id)})],
-                                  code="resource.hierarchy")
+                if (
+                    link.property == hierarchy.iri
+                    and link.target is not None
+                    and graph.would_create_cycle(resource, link.target)
+                ):
+                    raise Invalid(
+                        "Invalid hierarchy.",
+                        [
+                            ErrorItem(
+                                f"{hierarchy.name}: {link.target.local_id!r} would create a cycle",
+                                "resource.cycle",
+                                {"label": _label(link.target.data, link.target.local_id)},
+                            )
+                        ],
+                        code="resource.hierarchy",
+                    )
         ResourceLink.objects.filter(source=resource).delete()
         ResourceLink.objects.bulk_create(links)
 
@@ -129,8 +149,11 @@ class ResourceService:
         Kept original URIs as local ids come only from importers (bulk_create)."""
         notation = clean.pop("notation", None)
         if local_id and notation and notation != local_id:
-            raise Invalid("Invalid notation.", [ErrorItem("notation: must equal local_id (it is derived from it)",
-                                                          "resource.notation_mismatch")], code="resource.notation")
+            raise Invalid(
+                "Invalid notation.",
+                [ErrorItem("notation: must equal local_id (it is derived from it)", "resource.notation_mismatch")],
+                code="resource.notation",
+            )
         chosen = local_id or notation
         return NotationGenerator.validate(chosen) if chosen else NotationGenerator().generate(self.project)
 
@@ -141,10 +164,14 @@ class ResourceService:
         clean = PropertyRules.clean(type_iri, self.validate(type_iri, data))
         local_id = self._local_id(local_id, clean)
         if Resource.objects.filter(project=self.project, local_id=local_id).exists():
-            raise Conflict(f"A resource {local_id!r} already exists in this project.", code="resource.exists",
-                           params={"id": local_id})
-        resource = Resource.objects.create(project=self.project, type=type_iri, local_id=local_id, data=clean,
-                                           created_by=self.user)
+            raise Conflict(
+                f"A resource {local_id!r} already exists in this project.",
+                code="resource.exists",
+                params={"id": local_id},
+            )
+        resource = Resource.objects.create(
+            project=self.project, type=type_iri, local_id=local_id, data=clean, created_by=self.user
+        )
         self._write_links(resource, clean)
         self._bump_revision()
         return resource
@@ -158,17 +185,28 @@ class ResourceService:
         if not {target, resource.type} <= CHANGEABLE_TYPES:
             raise Conflict("Only a property can change between value and relation.", code="resource.type_fixed")
         if ReleaseService.contains(self.project, resource.local_id):
-            raise Conflict("This property is part of a release; replace it by a new property instead.",
-                           code="resource.type_released")
+            raise Conflict(
+                "This property is part of a release; replace it by a new property instead.",
+                code="resource.type_released",
+            )
         return target
 
     @transaction.atomic
-    def update(self, local_id: str, data: dict, new_local_id: str | None = None, *, base: datetime | None = None,
-               type_iri: str | None = None) -> Resource:
+    def update(
+        self,
+        local_id: str,
+        data: dict,
+        new_local_id: str | None = None,
+        *,
+        base: datetime | None = None,
+        type_iri: str | None = None,
+    ) -> Resource:
         self._require_writable()
         if self._foreign(local_id):
-            raise Conflict("Reused elements are read-only; extend them with own subclasses or properties (ADR-0014).",
-                           code="resource.reused_read_only")
+            raise Conflict(
+                "Reused elements are read-only; extend them with own subclasses or properties (ADR-0014).",
+                code="resource.reused_read_only",
+            )
         self._lock_project()
         resource = self._locked(local_id, base)
         if new_local_id is not None and new_local_id != local_id:
@@ -190,12 +228,24 @@ class ResourceService:
         """replaced_by: `{"ref": local_id}` (this project) or `{"uri": …}`; mirrored as dcterms:isReplacedBy (ADR-0020)."""
         self._require_writable()
         if self._foreign(local_id):
-            raise Conflict("Reused elements are never deprecated; remove them instead (ADR-0020).", code="resource.reused_not_deprecated")
+            raise Conflict(
+                "Reused elements are never deprecated; remove them instead (ADR-0020).",
+                code="resource.reused_not_deprecated",
+            )
         self._lock_project()
         resource = self._locked(local_id, base)
         if replaced_by and replaced_by.get("ref") == local_id:
-            raise Invalid("Invalid replacement.", [ErrorItem("replaced_by: a resource cannot replace itself", "import.replaces_itself",
-                                                             {"label": _label(resource.data, local_id)})], code="resource.replacement")
+            raise Invalid(
+                "Invalid replacement.",
+                [
+                    ErrorItem(
+                        "replaced_by: a resource cannot replace itself",
+                        "import.replaces_itself",
+                        {"label": _label(resource.data, local_id)},
+                    )
+                ],
+                code="resource.replacement",
+            )
         resource.status = Resource.Status.DEPRECATED
         resource.replaced_by = replaced_by or None
         self._write_links(resource, resource.data)
@@ -213,15 +263,20 @@ class ResourceService:
         if not self._foreign(local_id) and ReleaseService.contains(self.project, local_id):
             raise Conflict("This resource is part of a release; deprecate it instead.", code="resource.released")
         # Only referrers of this project block and are named: other projects' links are detached (WP-072 D9, D10).
-        referrers = list(GraphService.referrers(resource).filter(project=self.project).values_list("local_id", flat=True)[:50])
+        referrers = list(
+            GraphService.referrers(resource).filter(project=self.project).values_list("local_id", flat=True)[:50]
+        )
         if referrers:
-            raise Conflict("Other resources still reference this one; deprecate it instead.", referrers, code="resource.referenced")
+            raise Conflict(
+                "Other resources still reference this one; deprecate it instead.", referrers, code="resource.referenced"
+            )
         GraphService.detach_foreign_links(self.project, resource)
         resource.delete()
         self._bump_revision()
 
-    def clean_batch(self, items: list[tuple[str, str, dict]], deprecations: dict[str, dict | None] | None = None,
-                    fresh: bool = True) -> tuple[list[tuple[str, str, dict]], dict[str, dict | None]]:
+    def clean_batch(
+        self, items: list[tuple[str, str, dict]], deprecations: dict[str, dict | None] | None = None, fresh: bool = True
+    ) -> tuple[list[tuple[str, str, dict]], dict[str, dict | None]]:
         """Validate a batch of (type, local_id, data) as importers hand it over: data, replacement refs (ADR-0018), notations,
         unique ids (`fresh`: also not yet in the project) and hierarchy cycles within the batch. Raises Invalid with all errors."""
         deprecations = dict(deprecations or {})
@@ -231,7 +286,9 @@ class ResourceService:
             try:
                 cleaned.append((expand(type_iri), local_id, self.validate(type_iri, data)))
             except Invalid as exc:
-                errors += [item.about(local_id, names[local_id]) for item in exc.items or [ErrorItem(exc.message, exc.code)]]
+                errors += [
+                    item.about(local_id, names[local_id]) for item in exc.items or [ErrorItem(exc.message, exc.code)]
+                ]
         for local_id, ref in deprecations.items():  # same Ref check as the deprecate endpoint (ADR-0018)
             try:
                 deprecations[local_id] = Ref.model_validate(ref).model_dump(exclude_none=True) if ref else None
@@ -247,7 +304,9 @@ class ResourceService:
             except Invalid as exc:
                 errors += [item.about(lid, names[lid]) for item in exc.items]
         ids = [lid for _, lid, _ in cleaned]
-        if len(set(ids)) != len(ids) or (fresh and Resource.objects.filter(project=self.project, local_id__in=ids).exists()):
+        if len(set(ids)) != len(ids) or (
+            fresh and Resource.objects.filter(project=self.project, local_id__in=ids).exists()
+        ):
             errors.append(ErrorItem("duplicate local ids in the batch or in the project", "import.duplicate_ids"))
         errors += HierarchyCycles(_label).within(cleaned)
         if errors:
@@ -255,7 +314,9 @@ class ResourceService:
         return cleaned, deprecations
 
     @transaction.atomic
-    def bulk_create(self, items: list[tuple[str, str, dict]], deprecations: dict[str, dict | None] | None = None) -> int:
+    def bulk_create(
+        self, items: list[tuple[str, str, dict]], deprecations: dict[str, dict | None] | None = None
+    ) -> int:
         """Create many resources at once (importers). Parents may appear in any order within the batch.
 
         deprecations: local_id → replaced_by reference (or None) for resources imported as deprecated (ADR-0020).
@@ -264,9 +325,18 @@ class ResourceService:
         cleaned, deprecations = self.clean_batch(items, deprecations)
         errors: list[ErrorItem] = []
         resources = Resource.objects.bulk_create(
-            [Resource(project=self.project, type=t, local_id=lid, data=d, created_by=self.user,
-                      status=Resource.Status.DEPRECATED if lid in deprecations else Resource.Status.ACTIVE,
-                      replaced_by=deprecations.get(lid)) for t, lid, d in cleaned],
+            [
+                Resource(
+                    project=self.project,
+                    type=t,
+                    local_id=lid,
+                    data=d,
+                    created_by=self.user,
+                    status=Resource.Status.DEPRECATED if lid in deprecations else Resource.Status.ACTIVE,
+                    replaced_by=deprecations.get(lid),
+                )
+                for t, lid, d in cleaned
+            ],
             batch_size=2000,
         )
         batch = {r.local_id: r for r in resources}
@@ -275,7 +345,9 @@ class ResourceService:
         for resource in resources:
             built, link_errors = builder.build(resource, resource.data)
             links += built
-            errors += [ErrorItem(e).about(resource.local_id, _label(resource.data, resource.local_id)) for e in link_errors]
+            errors += [
+                ErrorItem(e).about(resource.local_id, _label(resource.data, resource.local_id)) for e in link_errors
+            ]
         if errors:
             raise Invalid("Import rejected.", errors[:200], code="import.rejected")
         ResourceLink.objects.bulk_create(links, batch_size=5000)

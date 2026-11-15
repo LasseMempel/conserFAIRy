@@ -5,6 +5,12 @@ import { canEdit, canManage } from "@/lib/roles"
 export function ProjectReleasesPage() {
   const project = useProjectContext()
   const frozen = project.origin === "frozen"
-  return <ReleaseList slug={project.slug} kind={project.kind} canPublish={canEdit(project) && !frozen}
-    canUploadEdition={canManage(project) && frozen} />
+  return (
+    <ReleaseList
+      slug={project.slug}
+      kind={project.kind}
+      canPublish={canEdit(project) && !frozen}
+      canUploadEdition={canManage(project) && frozen}
+    />
+  )
 }

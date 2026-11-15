@@ -1,4 +1,5 @@
 """WP-014: SKOS vocabulary import — mapping, strictness (Q27), parser security, modes, API."""
+
 import json
 import time
 
@@ -49,10 +50,13 @@ class TestMapping:
         assert report["license"]["found"] == "https://creativecommons.org/licenses/by/4.0/"
         assert (report["concepts"], report["deprecated"], report["version"]) == (3, 1, "1")
 
-    @pytest.mark.parametrize("extra,expected", [
-        ('ex:scheme vann:preferredNamespaceUri "https://own.org/ns#" .', "https://own.org/ns#"),
-        ("", EX),
-    ])
+    @pytest.mark.parametrize(
+        "extra,expected",
+        [
+            ('ex:scheme vann:preferredNamespaceUri "https://own.org/ns#" .', "https://own.org/ns#"),
+            ("", EX),
+        ],
+    )
     def test_namespace_detection(self, extra, expected):
         assert mapped(GOOD + extra).detected_namespace == expected
 
@@ -83,39 +87,59 @@ class TestStrictness:
         _, report = VocabularyImportService().run(ttl(body), "v.ttl", "strict", "frozen", dry_run=True)
         assert report["concepts"] == 4
 
-    @pytest.mark.parametrize("body,needle", [
-        ('ex:x a skos:Concept ; skos:notation "X" .', "no skos:prefLabel"),
-        ('ex:x a skos:Concept ; skos:prefLabel "X"@de, "Y"@de .', "more than one value in language 'de'"),
-        ('ex:x a skos:Concept ; skos:prefLabel "X"@de ; skos:broader ex:a, ex:b .', "more than one value"),
-        ('ex:x a skos:Concept ; skos:prefLabel "X"@german-language-tag .', "language tag"),
-        ('ex:x a skos:Concept ; skos:prefLabel "X"@de ; skos:related "not an IRI" .', "an IRI is required"),
-        ('ex:x a skos:Concept ; skos:prefLabel "X"@de ; dcterms:creator <https://example.org/p> .', "a literal is required"),
-        ('ex:a skos:broader ex:b .', "cycle"),  # b is a's child via narrower
-        ('ex:x a skos:Concept ; skos:prefLabel "X"@de ; skos:broader ex:a . ex:b skos:narrower ex:x .', "more than one parent"),
-        ('ex:x a skos:Concept ; skos:prefLabel "X"@de ; owl:deprecated true ; dcterms:isReplacedBy ex:x .', "replace itself"),
-        ('ex:scheme owl:versionInfo "version 2" .', "owl:versionInfo"),
-    ])
+    @pytest.mark.parametrize(
+        "body,needle",
+        [
+            ('ex:x a skos:Concept ; skos:notation "X" .', "no skos:prefLabel"),
+            ('ex:x a skos:Concept ; skos:prefLabel "X"@de, "Y"@de .', "more than one value in language 'de'"),
+            ('ex:x a skos:Concept ; skos:prefLabel "X"@de ; skos:broader ex:a, ex:b .', "more than one value"),
+            ('ex:x a skos:Concept ; skos:prefLabel "X"@german-language-tag .', "language tag"),
+            ('ex:x a skos:Concept ; skos:prefLabel "X"@de ; skos:related "not an IRI" .', "an IRI is required"),
+            (
+                'ex:x a skos:Concept ; skos:prefLabel "X"@de ; dcterms:creator <https://example.org/p> .',
+                "a literal is required",
+            ),
+            ("ex:a skos:broader ex:b .", "cycle"),  # b is a's child via narrower
+            (
+                'ex:x a skos:Concept ; skos:prefLabel "X"@de ; skos:broader ex:a . ex:b skos:narrower ex:x .',
+                "more than one parent",
+            ),
+            (
+                'ex:x a skos:Concept ; skos:prefLabel "X"@de ; owl:deprecated true ; dcterms:isReplacedBy ex:x .',
+                "replace itself",
+            ),
+            ('ex:scheme owl:versionInfo "version 2" .', "owl:versionInfo"),
+        ],
+    )
     def test_invalid_content_rejects_the_file(self, body, needle):
         errors = errors_of(GOOD + body)
         assert any(needle in e for e in errors), errors
 
     def test_replacement_must_be_an_http_uri(self):
-        errors = errors_of(GOOD + 'ex:x a skos:Concept ; skos:prefLabel "X"@de ; owl:deprecated true ; '
-                                  'dcterms:isReplacedBy <javascript:alert(1)> .')
+        errors = errors_of(
+            GOOD + 'ex:x a skos:Concept ; skos:prefLabel "X"@de ; owl:deprecated true ; '
+            "dcterms:isReplacedBy <javascript:alert(1)> ."
+        )
         assert any("replaced_by" in e and "http" in e for e in errors), errors
 
     @pytest.mark.parametrize("flag", ['"false"', "false", '"0"', "ex:a"])
     def test_deprecated_needs_a_true_value(self, flag):
-        assert EX + "x" not in mapped(GOOD + f'ex:x a skos:Concept ; skos:prefLabel "X"@de ; owl:deprecated {flag} .').deprecations
+        assert (
+            EX + "x"
+            not in mapped(GOOD + f'ex:x a skos:Concept ; skos:prefLabel "X"@de ; owl:deprecated {flag} .').deprecations
+        )
 
     def test_all_errors_are_listed(self):
-        assert len(errors_of(GOOD + 'ex:x a skos:Concept . ex:y a skos:Concept .')) == 2
+        assert len(errors_of(GOOD + "ex:x a skos:Concept . ex:y a skos:Concept .")) == 2
 
     def test_cycles_and_unknown_parents_are_rejected_on_store(self, db):
         project = Project.objects.create(slug="cyc", kind="vocabulary", origin="frozen", title={"en": "c"})
-        result = mapped(SCHEME + """ex:a a skos:Concept ; skos:prefLabel "A"@de ; skos:broader ex:b .
+        result = mapped(
+            SCHEME
+            + """ex:a a skos:Concept ; skos:prefLabel "A"@de ; skos:broader ex:b .
             ex:b a skos:Concept ; skos:prefLabel "B"@de ; skos:broader ex:a .
-            ex:c a skos:Concept ; skos:prefLabel "C"@de ; skos:broader <https://elsewhere.org/p> .""")
+            ex:c a skos:Concept ; skos:prefLabel "C"@de ; skos:broader <https://elsewhere.org/p> ."""
+        )
         with pytest.raises(Invalid) as exc:
             ResourceService(project).bulk_create(result.items)
         assert any("cycle" in e for e in exc.value.errors)
@@ -127,8 +151,14 @@ class TestParserSecurity:
         graph = RdfReader().read(ttl(GOOD + "ex:scheme owl:imports <http://example.org/remote.ttl> ."), "v.ttl")
         assert len(graph) > 0  # parsed; no_network asserts that nothing was fetched
 
-    @pytest.mark.parametrize("context", ['"http://example.org/context.jsonld"', '["https://schema.org/"]',
-                                         '{"@import": "http://example.org/c.jsonld"}'])
+    @pytest.mark.parametrize(
+        "context",
+        [
+            '"http://example.org/context.jsonld"',
+            '["https://schema.org/"]',
+            '{"@import": "http://example.org/c.jsonld"}',
+        ],
+    )
     def test_json_ld_remote_context_is_rejected_before_parsing(self, context):
         document = f'{{"@context": {context}, "@id": "{EX}a", "@type": "http://www.w3.org/2004/02/skos/core#Concept"}}'
         with pytest.raises(Invalid, match="Remote JSON-LD contexts"):
@@ -140,7 +170,11 @@ class TestParserSecurity:
             RdfReader().read(json.dumps(document).encode(), "v.json")
 
     def test_json_ld_with_embedded_context_is_parsed(self):
-        document = {"@context": {"skos": "http://www.w3.org/2004/02/skos/core#"}, "@id": EX + "a", "@type": "skos:Concept"}
+        document = {
+            "@context": {"skos": "http://www.w3.org/2004/02/skos/core#"},
+            "@id": EX + "a",
+            "@type": "skos:Concept",
+        }
         assert len(RdfReader().read(json.dumps(document).encode(), "v.jsonld")) == 1
 
     def test_rdf_xml_external_entities_are_not_resolved(self, tmp_path):
@@ -184,7 +218,12 @@ class TestModes:
     def test_frozen_import(self, world):
         users, _ = world
         project, report = self.run(users["other"], "frozen")
-        assert (project.origin, project.status, project.namespace, project.uri) == ("frozen", "released", None, EX + "scheme")
+        assert (project.origin, project.status, project.namespace, project.uri) == (
+            "frozen",
+            "released",
+            None,
+            EX + "scheme",
+        )
         assert {**project.import_report, "warnings": []} == report and project.releases.get().version == "1"
         assert project.provenance[0]["source_uri"] == EX + "scheme" and project.memberships.get().role == "owner"
         with pytest.raises(Conflict, match="read-only"):
@@ -194,7 +233,9 @@ class TestModes:
         users, _ = world
         project, report = self.run(users["other"], "frozen")
         client = client_for("other", users)
-        assert client.get(f"/api/projects/{project.slug}").json()["import_report"] == {k: v for k, v in report.items() if k != "warnings"}
+        assert client.get(f"/api/projects/{project.slug}").json()["import_report"] == {
+            k: v for k, v in report.items() if k != "warnings"
+        }
         listed = next(p for p in client.get("/api/projects").json() if p["slug"] == project.slug)
         assert "import_report" not in listed
 
@@ -276,12 +317,16 @@ class TestApi:
 
     def test_deeply_nested_json_ld_is_422(self, world):  # WP-077, AUDIT-9
         users, _ = world
-        response = upload(client_for("other", users), b'{"@id": "http://e/x", "http://e/p": ' * 5000 + b"1" + b"}" * 5000, "v.jsonld")
+        response = upload(
+            client_for("other", users), b'{"@id": "http://e/x", "http://e/p": ' * 5000 + b"1" + b"}" * 5000, "v.jsonld"
+        )
         assert response.status_code == 422 and "could not be read" in response.json()["detail"]
 
     def test_invisible_characters_in_a_label_are_422(self, world):  # WP-077, S-12
         users, _ = world
-        response = upload(client_for("other", users), ttl(GOOD + 'ex:x a skos:Concept ; skos:prefLabel "A\u202eevil"@de .'))
+        response = upload(
+            client_for("other", users), ttl(GOOD + 'ex:x a skos:Concept ; skos:prefLabel "A\u202eevil"@de .')
+        )
         assert response.status_code == 422 and "invisible characters" in response.content.decode()
 
     @pytest.mark.parametrize("fields", [{"mode": "reused"}, {"slug": "Bad Slug"}, {"slug": "import"}])

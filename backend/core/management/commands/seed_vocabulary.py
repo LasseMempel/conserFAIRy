@@ -1,4 +1,5 @@
 """Install a vocabulary from an RDF file (WP-014), e.g. the seed thesaurus. Idempotent: an existing slug is left alone."""
+
 from core.management.seed import SeedCommand
 from core.services.importers.vocabulary import VocabularyImportService
 

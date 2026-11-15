@@ -21,15 +21,21 @@ export function releaseExportUrl(slug: string, version: string, format: RdfForma
 
 /** A JSON pointer as a path (`/a/0/b` → `["a", 0, "b"]`), unescaping `~1` and `~0`. */
 export function pointerPath(pointer: string): (string | number)[] {
-  return pointer.split("/").slice(1).map((part) => {
-    const key = part.replaceAll("~1", "/").replaceAll("~0", "~")
-    return /^\d+$/.test(key) ? Number(key) : key
-  })
+  return pointer
+    .split("/")
+    .slice(1)
+    .map((part) => {
+      const key = part.replaceAll("~1", "/").replaceAll("~0", "~")
+      return /^\d+$/.test(key) ? Number(key) : key
+    })
 }
 
 export type Download = { label: string; href: string }
 
 /** The linked-data downloads (Turtle, JSON-LD) of one export (a record, all records or a version), labelled for the download menu. */
 export function linkedDataDownloads(url: (format: RdfFormat) => string, t: TFunction): Download[] {
-  return RDF_FORMATS.map((format) => ({ label: t("exports.linkedData", { format: t(`exports.formats.${format}`) }), href: url(format) }))
+  return RDF_FORMATS.map((format) => ({
+    label: t("exports.linkedData", { format: t(`exports.formats.${format}`) }),
+    href: url(format),
+  }))
 }

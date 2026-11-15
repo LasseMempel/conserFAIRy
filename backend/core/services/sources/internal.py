@@ -1,4 +1,5 @@
 """`internal` adapter: a vocabulary project of the app, read through GraphService (ADR-0008, ADR-0015)."""
+
 from django.contrib.postgres.search import TrigramWordSimilarity
 from django.db.models import Q
 from django.db.models.functions import Greatest
@@ -31,8 +32,9 @@ class InternalAdapter(VocabularyAdapter):
 
     # --- helpers -----------------------------------------------------------------
     def _released(self):
-        return Resource.objects.filter(project=self.project, type=CONCEPT,
-                                       local_id__in=ReleaseService.latest_local_ids(self.project))
+        return Resource.objects.filter(
+            project=self.project, type=CONCEPT, local_id__in=ReleaseService.latest_local_ids(self.project)
+        )
 
     def _concepts(self):
         return self._released().select_related("project")
@@ -50,15 +52,24 @@ class InternalAdapter(VocabularyAdapter):
 
     def _ref(self, resource: Resource, has_children: bool) -> ConceptRef:
         notation = resource.data.get("notation") or (None if is_absolute_uri(resource.local_id) else resource.local_id)
-        return ConceptRef(uri=self.uris.resource_uri(resource), labels=resource.data.get("prefLabel", {}), notation=notation,
-                          scheme=self.scheme, has_children=has_children, license=self.project.license or None)
+        return ConceptRef(
+            uri=self.uris.resource_uri(resource),
+            labels=resource.data.get("prefLabel", {}),
+            notation=notation,
+            scheme=self.scheme,
+            has_children=has_children,
+            license=self.project.license or None,
+        )
 
     def _refs(self, resources) -> list[ConceptRef]:
         """`has_children` counts released children only, so an unreleased one is never hinted at; one query per answer."""
         resources = list(resources)
         # Children first, then which of them are released: the release check then runs on a handful of rows, not the vocabulary.
-        links = list(ResourceLink.objects.filter(property=BROADER, target__in=[r.pk for r in resources])
-                     .values_list("target_id", "source_id"))
+        links = list(
+            ResourceLink.objects.filter(property=BROADER, target__in=[r.pk for r in resources]).values_list(
+                "target_id", "source_id"
+            )
+        )
         released = set(self._released().filter(pk__in={child for _, child in links}).values_list("pk", flat=True))
         parents = {parent for parent, child in links if child in released}
         return [self._ref(r, r.pk in parents) for r in resources]
@@ -78,9 +89,15 @@ class InternalAdapter(VocabularyAdapter):
     def search(self, q: str, roots: list[str], lang: str, limit: int) -> list[ConceptRef]:
         """Substring match (LIKE) or fuzzy word similarity (pg_trgm `%>`) on lowercase prefLabel/altLabel, both index-backed."""
         pref, alt, term = label_text("prefLabel"), label_text("altLabel"), q.lower()
-        matches = self._offered().alias(pref_text=pref, alt_text=alt).filter(
-            Q(pref_text__contains=term) | Q(alt_text__contains=term)
-            | Q(pref_text__trigram_word_similar=term) | Q(alt_text__trigram_word_similar=term)
+        matches = (
+            self._offered()
+            .alias(pref_text=pref, alt_text=alt)
+            .filter(
+                Q(pref_text__contains=term)
+                | Q(alt_text__contains=term)
+                | Q(pref_text__trigram_word_similar=term)
+                | Q(alt_text__trigram_word_similar=term)
+            )
         )
         if roots:
             matches = matches.filter(pk__in=self._branch_ids(roots))

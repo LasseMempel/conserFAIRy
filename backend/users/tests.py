@@ -1,4 +1,5 @@
 """WP-005: user model constraints, ORCID name extraction, adapter guard, user directory. WP-108: stored ORCID record trimmed."""
+
 from types import SimpleNamespace
 
 import pytest
@@ -37,18 +38,23 @@ class TestModel:
         User.objects.create_user(username="other")  # several users without ORCID iD
 
 
-@pytest.mark.parametrize("record,name", [
-    ({"person": {"name": {"given-names": {"value": " Jane "}, "family-name": {"value": "Doe"}}}}, "Jane Doe"),
-    ({"person": {"name": {"credit-name": {"value": "J. Doe"}}}}, "J. Doe"),
-    ({"person": {"name": None}}, ""),  # name not public
-    ({}, ""),
-])
+@pytest.mark.parametrize(
+    "record,name",
+    [
+        ({"person": {"name": {"given-names": {"value": " Jane "}, "family-name": {"value": "Doe"}}}}, "Jane Doe"),
+        ({"person": {"name": {"credit-name": {"value": "J. Doe"}}}}, "J. Doe"),
+        ({"person": {"name": None}}, ""),  # name not public
+        ({}, ""),
+    ],
+)
 def test_orcid_name(record, name):
     assert orcid_name(record) == name
 
 
-@pytest.mark.parametrize("sociallogin", [login("not-an-orcid"), login(ORCID, provider="github"), login(ORCID + "\n"),
-                                         login("٠٠٠٠-0002-1825-0097")])  # Arabic-Indic digits
+@pytest.mark.parametrize(
+    "sociallogin",
+    [login("not-an-orcid"), login(ORCID, provider="github"), login(ORCID + "\n"), login("٠٠٠٠-0002-1825-0097")],
+)  # Arabic-Indic digits
 def test_adapter_refuses_logins_without_a_valid_orcid(sociallogin):
     with pytest.raises(ImmediateHttpResponse):
         OrcidSocialAccountAdapter._sync(User(username="x"), sociallogin)
@@ -75,17 +81,27 @@ def test_directory():
 IDENTIFIER = {"uri": f"https://sandbox.orcid.org/{ORCID}", "path": ORCID, "host": "sandbox.orcid.org"}
 NAME = {"given-names": {"value": "Jane"}, "family-name": {"value": "Doe"}}
 KEPT = {"orcid-identifier": IDENTIFIER, "person": {"name": NAME}}
-FULL = {"orcid-identifier": IDENTIFIER, "activities-summary": {"works": {"group": [{"title": "Paper"}]}},
-        "person": {"name": NAME, "emails": {"email": [{"email": "jane@example.org"}]}, "addresses": {"address": [{}]},
-                   "biography": {"content": "Private bio"}}}
+FULL = {
+    "orcid-identifier": IDENTIFIER,
+    "activities-summary": {"works": {"group": [{"title": "Paper"}]}},
+    "person": {
+        "name": NAME,
+        "emails": {"email": [{"email": "jane@example.org"}]},
+        "addresses": {"address": [{}]},
+        "biography": {"content": "Private bio"},
+    },
+}
 
 
-@pytest.mark.parametrize("record,kept", [
-    (FULL, KEPT),
-    ({"orcid-identifier": IDENTIFIER, "person": None}, {"orcid-identifier": IDENTIFIER}),
-    ({"person": {"name": None, "biography": {}}}, {"person": {"name": None}}),
-    ({}, {}),
-])
+@pytest.mark.parametrize(
+    "record,kept",
+    [
+        (FULL, KEPT),
+        ({"orcid-identifier": IDENTIFIER, "person": None}, {"orcid-identifier": IDENTIFIER}),
+        ({"person": {"name": None, "biography": {}}}, {"person": {"name": None}}),
+        ({}, {}),
+    ],
+)
 def test_kept_record(record, kept):
     assert kept_record(record) == kept
 
@@ -98,8 +114,9 @@ class TestTrimmedRecord:
         assert account.get_provider_account().get_profile_url() == IDENTIFIER["uri"]
 
     def test_signup_stores_the_trimmed_record(self):
-        sociallogin = SocialLogin(user=User(username="new"), account=SocialAccount(provider="orcid", uid=ORCID,
-                                                                                  extra_data=FULL))
+        sociallogin = SocialLogin(
+            user=User(username="new"), account=SocialAccount(provider="orcid", uid=ORCID, extra_data=FULL)
+        )
         user = OrcidSocialAccountAdapter().populate_user(None, sociallogin, {"email": "jane@example.org"})
         assert (user.orcid, user.display_name, user.email) == (ORCID, "Jane Doe", "jane@example.org")
         user.save()

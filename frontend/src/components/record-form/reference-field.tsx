@@ -19,8 +19,18 @@ function modeOf(value: Reference | undefined): Mode {
   return "identifier"
 }
 
-function IdentifierInput({ id, value, targetClass, onChange, describedBy }: {
-  id: string; value: string; targetClass?: string; onChange: (v: string) => void; describedBy?: string
+function IdentifierInput({
+  id,
+  value,
+  targetClass,
+  onChange,
+  describedBy,
+}: {
+  id: string
+  value: string
+  targetClass?: string
+  onChange: (v: string) => void
+  describedBy?: string
 }) {
   const { t } = useTranslation()
   const { slug, readOnly } = useFormState()
@@ -29,14 +39,31 @@ function IdentifierInput({ id, value, targetClass, onChange, describedBy }: {
   const offered = (suggestions.data ?? []).filter((s) => s !== value)
   return (
     <div className="grid gap-1">
-      <Input id={id} value={value} readOnly={readOnly} aria-describedby={describedBy} placeholder={t("recordForm.identifierPlaceholder")}
-        onChange={(e) => onChange(e.target.value)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />
+      <Input
+        id={id}
+        value={value}
+        readOnly={readOnly}
+        aria-describedby={describedBy}
+        placeholder={t("recordForm.identifierPlaceholder")}
+        onChange={(e) => onChange(e.target.value)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+      />
       {offered.length > 0 && (
         <div className="flex flex-wrap items-center gap-1 text-xs" aria-label={t("recordForm.identifierSuggestions")}>
           <span className="text-muted-foreground">{t("recordForm.identifierSuggestions")}:</span>
           {offered.map((suggestion) => (
-            <Button key={suggestion} type="button" variant="outline" size="sm" className="h-6 font-mono"
-              onMouseDown={(e) => e.preventDefault()} onClick={() => onChange(suggestion)}>{suggestion}</Button>
+            <Button
+              key={suggestion}
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-6 font-mono"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => onChange(suggestion)}
+            >
+              {suggestion}
+            </Button>
           ))}
         </div>
       )}
@@ -44,25 +71,52 @@ function IdentifierInput({ id, value, targetClass, onChange, describedBy }: {
   )
 }
 
-function RecordSelect({ id, value, targetClass, onChange, describedBy }: {
-  id: string; value: string | undefined; targetClass?: string; onChange: (v: string) => void; describedBy?: string
+function RecordSelect({
+  id,
+  value,
+  targetClass,
+  onChange,
+  describedBy,
+}: {
+  id: string
+  value: string | undefined
+  targetClass?: string
+  onChange: (v: string) => void
+  describedBy?: string
 }) {
   const { t } = useTranslation()
   const { slug, readOnly } = useFormState()
   const records = useRecords(slug, undefined, 0, targetClass)
   const items = records.data?.items ?? []
-  if (!records.isLoading && !items.length) return <p className="text-xs text-muted-foreground">{t("recordForm.noRecordsOfClass")}</p>
+  if (!records.isLoading && !items.length)
+    return <p className="text-xs text-muted-foreground">{t("recordForm.noRecordsOfClass")}</p>
   return (
     <Select value={value ?? ""} onValueChange={onChange} disabled={readOnly}>
-      <SelectTrigger id={id} aria-describedby={describedBy} className="w-72"><SelectValue placeholder={t("recordForm.choose")} /></SelectTrigger>
+      <SelectTrigger id={id} aria-describedby={describedBy} className="w-72">
+        <SelectValue placeholder={t("recordForm.choose")} />
+      </SelectTrigger>
       <SelectContent>
-        {items.map((record) => <SelectItem key={record.id} value={record.id}>{record.label ?? record.id.slice(0, 8)}</SelectItem>)}
+        {items.map((record) => (
+          <SelectItem key={record.id} value={record.id}>
+            {record.label ?? record.id.slice(0, 8)}
+          </SelectItem>
+        ))}
       </SelectContent>
     </Select>
   )
 }
 
-export function ReferenceField({ id, path, ui, describedBy }: { id: string; path: Path; ui: Ui; describedBy?: string }) {
+export function ReferenceField({
+  id,
+  path,
+  ui,
+  describedBy,
+}: {
+  id: string
+  path: Path
+  ui: Ui
+  describedBy?: string
+}) {
   const { t } = useTranslation()
   const { data, set, readOnly } = useFormState()
   const value = getAt(data, path) as Reference | undefined
@@ -79,23 +133,48 @@ export function ReferenceField({ id, path, ui, describedBy }: { id: string; path
       {!readOnly && (
         <div className="flex flex-wrap gap-1" role="group" aria-label={t("recordForm.referenceKind")}>
           {MODES.map((option) => (
-            <Button key={option} type="button" size="sm" variant={mode === option ? "secondary" : "ghost"} aria-pressed={mode === option}
-              onClick={() => { setMode(option); if (option !== modeOf(value)) set(path, undefined) }}>
+            <Button
+              key={option}
+              type="button"
+              size="sm"
+              variant={mode === option ? "secondary" : "ghost"}
+              aria-pressed={mode === option}
+              onClick={() => {
+                setMode(option)
+                if (option !== modeOf(value)) set(path, undefined)
+              }}
+            >
               {t(`recordForm.reference.${option}`)}
             </Button>
           ))}
         </div>
       )}
-      {mode === "identifier" && <IdentifierInput id={id} value={text} targetClass={targetClass} onChange={change} describedBy={describedBy} />}
+      {mode === "identifier" && (
+        <IdentifierInput id={id} value={text} targetClass={targetClass} onChange={change} describedBy={describedBy} />
+      )}
       {mode === "uri" && (
         <>
-          <Input id={id} value={text} readOnly={readOnly} aria-describedby={describedBy} placeholder={t("recordForm.uriPlaceholder")} aria-invalid={uriInvalid}
-            onChange={(e) => change(e.target.value)} />
+          <Input
+            id={id}
+            value={text}
+            readOnly={readOnly}
+            aria-describedby={describedBy}
+            placeholder={t("recordForm.uriPlaceholder")}
+            aria-invalid={uriInvalid}
+            onChange={(e) => change(e.target.value)}
+          />
           {uriInvalid && <p className="text-xs text-destructive">{t("recordForm.uriInvalid")}</p>}
         </>
       )}
-      {mode === "ref" && <RecordSelect id={id} value={value && "ref" in value ? value.ref : undefined} targetClass={targetClass}
-        onChange={change} describedBy={describedBy} />}
+      {mode === "ref" && (
+        <RecordSelect
+          id={id}
+          value={value && "ref" in value ? value.ref : undefined}
+          targetClass={targetClass}
+          onChange={change}
+          describedBy={describedBy}
+        />
+      )}
     </div>
   )
 }

@@ -32,7 +32,11 @@ export function VocabularyPicker({ id, value, onChange, bindings, disabled }: Vo
   const usable = resolved.filter(isUsable)
   const missing = resolved.filter((r) => !r.source)
   const allowManual = bindings.length === 0 || bindings.some((b) => b.allow_manual !== false)
-  const modes: Mode[] = [...(usable.length ? (["search", "browse"] as const) : []), ...(allowManual ? (["uri"] as const) : []), "text"]
+  const modes: Mode[] = [
+    ...(usable.length ? (["search", "browse"] as const) : []),
+    ...(allowManual ? (["uri"] as const) : []),
+    "text",
+  ]
   const [open, setOpen] = useState(false)
   const [mode, setMode] = useState<Mode>("search")
   const current = modes.includes(mode) ? mode : modes[0]
@@ -44,17 +48,28 @@ export function VocabularyPicker({ id, value, onChange, bindings, disabled }: Vo
     <div className="grid gap-1">
       {value && <ValueDisplay value={value} source={usable[0]?.source} />}
       {missing.map(({ binding }) => (
-        <p key={binding.scheme} className="text-xs text-muted-foreground">{t("picker.sourceUnavailable", { scheme: binding.scheme })}</p>
+        <p key={binding.scheme} className="text-xs text-muted-foreground">
+          {t("picker.sourceUnavailable", { scheme: binding.scheme })}
+        </p>
       ))}
       <div className="flex items-center gap-1">
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
-            <Button id={id} type="button" variant="outline" size="sm" disabled={disabled}>{value ? t("picker.change") : t("picker.choose")}</Button>
+            <Button id={id} type="button" variant="outline" size="sm" disabled={disabled}>
+              {value ? t("picker.change") : t("picker.choose")}
+            </Button>
           </PopoverTrigger>
           <PopoverContent className="w-96 p-0" align="start">
             <div className="flex flex-wrap gap-1 border-b p-1" role="group" aria-label={t("picker.mode")}>
               {modes.map((m) => (
-                <Button key={m} type="button" size="sm" variant={m === current ? "secondary" : "ghost"} aria-pressed={m === current} onClick={() => setMode(m)}>
+                <Button
+                  key={m}
+                  type="button"
+                  size="sm"
+                  variant={m === current ? "secondary" : "ghost"}
+                  aria-pressed={m === current}
+                  onClick={() => setMode(m)}
+                >
                   {t(`picker.modes.${m}`)}
                 </Button>
               ))}
@@ -66,7 +81,14 @@ export function VocabularyPicker({ id, value, onChange, bindings, disabled }: Vo
           </PopoverContent>
         </Popover>
         {value && !disabled && (
-          <Button type="button" variant="ghost" size="icon" className="size-8" onClick={() => onChange(undefined)} aria-label={t("picker.clear")}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-8"
+            onClick={() => onChange(undefined)}
+            aria-label={t("picker.clear")}
+          >
             <XIcon />
           </Button>
         )}

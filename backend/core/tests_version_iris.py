@@ -1,4 +1,5 @@
 """WP-095 (ADR-0025 B2, B3): version IRIs of releases; an ontology builds on one release per imported project."""
+
 import pytest
 from django.conf import settings
 
@@ -21,9 +22,12 @@ VERSION_IRI = "https://example.org/onto/2.0"
 
 def ontology(extra: str = "", version_iri: str | None = VERSION_IRI) -> bytes:
     stated = f" ; owl:versionIRI <{version_iri}>" if version_iri else ""
-    return (PREFIXES + f"""<https://example.org/onto> a owl:Ontology ; dcterms:title "O"@en ; owl:versionInfo "2.0" ; {LICENSE}
+    return (
+        PREFIXES
+        + f"""<https://example.org/onto> a owl:Ontology ; dcterms:title "O"@en ; owl:versionInfo "2.0" ; {LICENSE}
         {stated} {extra} .
-        ex:Thing a owl:Class ; rdfs:label "thing"@en .""").encode()
+        ex:Thing a owl:Class ; rdfs:label "thing"@en ."""
+    ).encode()
 
 
 def importing(*iris: str) -> bytes:
@@ -31,7 +35,9 @@ def importing(*iris: str) -> bytes:
 
 
 def platform_ontology(user, slug: str = "kur", versions=("0.1", "0.2"), visibility: str = "public") -> Project:
-    project = ProjectService(user).create({"slug": slug, "kind": "ontology", "title": {"en": slug}, "visibility": visibility})
+    project = ProjectService(user).create(
+        {"slug": slug, "kind": "ontology", "title": {"en": slug}, "visibility": visibility}
+    )
     for version in versions:
         ReleaseService(user).create(project, version)
     return project
@@ -59,16 +65,20 @@ class TestVersionUri:
 
     def test_own_namespace_has_no_version_iri(self, world):
         users, _ = world
-        project = ProjectService(users["owner"]).create({"slug": "own", "kind": "ontology", "title": {"en": "o"},
-                                                         "namespace": "https://own.org/o/"})
+        project = ProjectService(users["owner"]).create(
+            {"slug": "own", "kind": "ontology", "title": {"en": "o"}, "namespace": "https://own.org/o/"}
+        )
         assert UriBuilder().version_uri(ReleaseService(users["owner"]).create(project, "1")) is None
 
 
 class TestImporters:
     def test_skos_import_keeps_the_version_iri(self, world):
         users, _ = world
-        body = (PREFIXES + f"""ex:scheme a skos:ConceptScheme ; dcterms:title "S"@en ; {LICENSE} ; owl:versionIRI <{VERSION_IRI}> .
-            ex:c a skos:Concept ; skos:inScheme ex:scheme ; skos:prefLabel "c"@en .""").encode()
+        body = (
+            PREFIXES
+            + f"""ex:scheme a skos:ConceptScheme ; dcterms:title "S"@en ; {LICENSE} ; owl:versionIRI <{VERSION_IRI}> .
+            ex:c a skos:Concept ; skos:inScheme ex:scheme ; skos:prefLabel "c"@en ."""
+        ).encode()
         project, report = VocabularyImportService(users["owner"]).run(body, "v.ttl", "voc", "frozen")
         assert project.releases.get().version_iri == VERSION_IRI and report["version_iri"] == VERSION_IRI
 
@@ -87,22 +97,30 @@ class TestImports:
         users, _ = world
         kur = platform_ontology(users["owner"])
         project, report = OntologyImportService(users["other"]).run(
-            importing(f"{settings.BASE_URI}kur/version/0.1"), "o.ttl", "child", "frozen")
+            importing(f"{settings.BASE_URI}kur/version/0.1"), "o.ttl", "child", "frozen"
+        )
         assert list(project.imports.all()) == [kur.releases.get(version="0.1")]
-        assert report["imports"][0] | {} == {"iri": f"{settings.BASE_URI}kur/version/0.1", "status": "resolved",
-                                              "project": "kur", "version": "0.1"}
+        assert report["imports"][0] | {} == {
+            "iri": f"{settings.BASE_URI}kur/version/0.1",
+            "status": "resolved",
+            "project": "kur",
+            "version": "0.1",
+        }
 
     def test_project_uri_names_the_latest_release(self, world):
         users, _ = world
         kur = platform_ontology(users["owner"])
-        project, _ = OntologyImportService(users["other"]).run(importing(f"{settings.BASE_URI}kur"), "o.ttl", "child", "frozen")
+        project, _ = OntologyImportService(users["other"]).run(
+            importing(f"{settings.BASE_URI}kur"), "o.ttl", "child", "frozen"
+        )
         assert list(project.imports.all()) == [kur.releases.get(version="0.2")]
 
     def test_one_release_per_imported_project(self, world):
         users, _ = world
         kur = platform_ontology(users["owner"])
         project, report = OntologyImportService(users["other"]).run(
-            importing(f"{settings.BASE_URI}kur/version/0.1", f"{settings.BASE_URI}kur"), "o.ttl", "child", "frozen")
+            importing(f"{settings.BASE_URI}kur/version/0.1", f"{settings.BASE_URI}kur"), "o.ttl", "child", "frozen"
+        )
         assert list(project.imports.all()) == [kur.releases.get(version="0.1")]
         assert {entry["status"] for entry in report["imports"]} == {"resolved"}
 
@@ -111,7 +129,8 @@ class TestImports:
         platform_ontology(users["owner"], visibility="private")
         platform_ontology(users["owner"], slug="draft", versions=())
         project, report = OntologyImportService(users["other"]).run(
-            importing(f"{settings.BASE_URI}kur/version/0.1", f"{settings.BASE_URI}draft"), "o.ttl", "child", "frozen")
+            importing(f"{settings.BASE_URI}kur/version/0.1", f"{settings.BASE_URI}draft"), "o.ttl", "child", "frozen"
+        )
         assert not project.imports.exists()
         assert [entry["status"] for entry in report["imports"]] == ["unresolved", "unresolved"]
         assert "project" not in report["imports"][0]  # no existence leak
@@ -128,11 +147,23 @@ class TestApi:
         users, _ = world
         kur = platform_ontology(users["owner"], visibility="private")
         Membership.objects.create(project=kur, user=users["other"], role="viewer")
-        child, _ = OntologyImportService(users["other"]).run(importing(f"{settings.BASE_URI}kur"), "o.ttl", "child", "frozen",
-                                                             visibility="public")
+        child, _ = OntologyImportService(users["other"]).run(
+            importing(f"{settings.BASE_URI}kur"), "o.ttl", "child", "frozen", visibility="public"
+        )
         own = client_for("other", users).get("/api/projects/child").json()
         assert own["version_iri"] is None  # a frozen foreign file without owl:versionIRI
-        assert own["imports"] == [{"project": "kur", "version": "0.2", "title": {"en": "kur"},
-                                   "version_iri": f"{settings.BASE_URI}kur/version/0.2"}]
-        assert client_for("anonymous", users).get("/api/projects/child").json()["imports"] == []  # private kur stays hidden
-        assert client_for("owner", users).get("/api/projects/kur").json()["version_iri"] == f"{settings.BASE_URI}kur/version/0.2"
+        assert own["imports"] == [
+            {
+                "project": "kur",
+                "version": "0.2",
+                "title": {"en": "kur"},
+                "version_iri": f"{settings.BASE_URI}kur/version/0.2",
+            }
+        ]
+        assert (
+            client_for("anonymous", users).get("/api/projects/child").json()["imports"] == []
+        )  # private kur stays hidden
+        assert (
+            client_for("owner", users).get("/api/projects/kur").json()["version_iri"]
+            == f"{settings.BASE_URI}kur/version/0.2"
+        )

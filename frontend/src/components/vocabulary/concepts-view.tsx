@@ -35,15 +35,37 @@ export function ConceptsView({ project }: { project: ProjectOut }) {
           <NewResourceButton project={project} type={CONCEPT} onCreate={create} />
         </div>
       </div>
-      {view === "table" && <ConceptTable slug={project.slug} lang={lang} languages={project.languages} tree={tree.data} onSelect={select}
-        mayEdit={(localId) => mayEditResource(project, localId)} />}
+      {view === "table" && (
+        <ConceptTable
+          slug={project.slug}
+          lang={lang}
+          languages={project.languages}
+          tree={tree.data}
+          onSelect={select}
+          mayEdit={(localId) => mayEditResource(project, localId)}
+        />
+      )}
       {view === "tree" && tree.isLoading && <Spinner aria-label={t("common.loading")} />}
       {view === "tree" && tree.error && <ProblemAlert problem={toProblem(tree.error)} />}
       {view === "tree" && <MoveFeedback notice={move.notice} mutation={move.mutation} />}
-      {view === "tree" && tree.data && <ResourceTree tree={tree.data} selected={selected} onSelect={select} label={t("resources.conceptTree")}
-        {...move.treeProps} />}
-      <ResourceDetail project={project} tree={tree.data} localId={selected} onSelect={select} creating={creating} onCreate={create}
-        onDirtyChange={move.setDirty} />
+      {view === "tree" && tree.data && (
+        <ResourceTree
+          tree={tree.data}
+          selected={selected}
+          onSelect={select}
+          label={t("resources.conceptTree")}
+          {...move.treeProps}
+        />
+      )}
+      <ResourceDetail
+        project={project}
+        tree={tree.data}
+        localId={selected}
+        onSelect={select}
+        creating={creating}
+        onCreate={create}
+        onDirtyChange={move.setDirty}
+      />
     </div>
   )
 }

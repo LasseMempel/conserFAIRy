@@ -1,4 +1,5 @@
 """Extract references from resource data into ResourceLink rows (ADR-0015)."""
+
 from collections.abc import Callable
 from functools import cached_property
 
@@ -54,12 +55,20 @@ class LinkBuilder:
         slug, local_id = parsed
         if slug == self.project.slug and self.project.namespace is None:
             return self.resolve_local(local_id)
-        defining = ProjectPermissions.visible_projects(self.user).filter(slug=slug, namespace__isnull=True, uri__isnull=True).first()
+        defining = (
+            ProjectPermissions.visible_projects(self.user)
+            .filter(slug=slug, namespace__isnull=True, uri__isnull=True)
+            .first()
+        )
         if defining is None:
             return None
         # Q82: other projects link only to released content; an unreleased one stays an unresolved URI, like an unknown one.
-        return (Resource.objects.filter(project=defining, local_id=local_id)
-                .filter(local_id__in=ReleaseService.latest_local_ids(defining)).select_related("project").first())
+        return (
+            Resource.objects.filter(project=defining, local_id=local_id)
+            .filter(local_id__in=ReleaseService.latest_local_ids(defining))
+            .select_related("project")
+            .first()
+        )
 
     @staticmethod
     def _values(source: Resource, data: dict):
@@ -89,6 +98,7 @@ class LinkBuilder:
             uri = value["ref"] if is_absolute_uri(value["ref"]) else ""
             return ResourceLink(source=source, property=iri, target=target, target_uri=uri), None
         if iri == BROADER:
-            return None, f"{name}: the parent must be a concept of the same project (use \"ref\")"
-        return ResourceLink(source=source, property=iri, target=self.resolve_uri(value["uri"]),
-                            target_uri=value["uri"]), None
+            return None, f'{name}: the parent must be a concept of the same project (use "ref")'
+        return ResourceLink(
+            source=source, property=iri, target=self.resolve_uri(value["uri"]), target_uri=value["uri"]
+        ), None

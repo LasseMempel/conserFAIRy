@@ -32,7 +32,10 @@ export function ClassBrowser({ project }: { project: ReusingProject }) {
   const move = useTreeMove(project, tree.data)
   const builtOn = useBuiltOn(project)
   const loading = <Spinner aria-label={t("common.loading")} />
-  const newProperty = (values: Record<string, unknown>) => { setRelation(values); create({ type: OBJECT_PROPERTY, parent: null }) }
+  const newProperty = (values: Record<string, unknown>) => {
+    setRelation(values)
+    create({ type: OBJECT_PROPERTY, parent: null })
+  }
   return (
     <div className="grid gap-3">
       <BuildsOn project={project} kind="class" builtOn={builtOn} taken={(uri) => tree.data?.nodes.has(uri) ?? false} />
@@ -43,16 +46,37 @@ export function ClassBrowser({ project }: { project: ReusingProject }) {
       {tree.isLoading && loading}
       {tree.error && <ProblemAlert problem={toProblem(tree.error)} />}
       {view === "list" && <MoveFeedback notice={move.notice} mutation={move.mutation} />}
-      {view === "list" && tree.data && <ResourceTree tree={tree.data} selected={selected} onSelect={select} label={t("resources.classTree")}
-        {...move.treeProps} />}
+      {view === "list" && tree.data && (
+        <ResourceTree
+          tree={tree.data}
+          selected={selected}
+          onSelect={select}
+          label={t("resources.classTree")}
+          {...move.treeProps}
+        />
+      )}
       {view === "graph" && tree.data && (
         <Suspense fallback={loading}>
-          <ClassGraph project={project} tree={tree.data} selected={selected} onSelect={select} blocked={move.dirty}
-            onRelation={newProperty} />
+          <ClassGraph
+            project={project}
+            tree={tree.data}
+            selected={selected}
+            onSelect={select}
+            blocked={move.dirty}
+            onRelation={newProperty}
+          />
         </Suspense>
       )}
-      <ResourceDetail project={project} tree={tree.data} localId={selected} onSelect={select} creating={writing} onCreate={create}
-        onNewProperty={newProperty} onDirtyChange={move.setDirty} />
+      <ResourceDetail
+        project={project}
+        tree={tree.data}
+        localId={selected}
+        onSelect={select}
+        creating={writing}
+        onCreate={create}
+        onNewProperty={newProperty}
+        onDirtyChange={move.setDirty}
+      />
     </div>
   )
 }

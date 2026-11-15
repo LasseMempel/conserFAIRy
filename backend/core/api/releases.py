@@ -1,4 +1,5 @@
 """Release endpoints under /api/projects/{slug}/releases (WP-013). Logic lives in core.services.releases."""
+
 import json
 
 from django.http import HttpRequest, HttpResponse
@@ -19,8 +20,12 @@ router = Router(tags=["releases"])
 
 def _out(release: Release) -> dict:
     creator = UserDirectory().display_name(release.created_by) if release.created_by else None
-    return {"version": release.version, "created_at": release.created_at, "created_by": creator,
-            "version_iri": UriBuilder().version_uri(release)}
+    return {
+        "version": release.version,
+        "created_at": release.created_at,
+        "created_by": creator,
+        "version_iri": UriBuilder().version_uri(release),
+    }
 
 
 @router.get("/{slug}/releases", response=list[ReleaseOut], auth=None)

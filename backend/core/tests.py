@@ -36,9 +36,7 @@ class AuthenticationFlowTests(TestCase):
         self.assertFalse(data["meta"]["is_authenticated"])
 
     def test_session_returns_user_when_authenticated(self):
-        user = get_user_model().objects.create_user(
-            username="researcher", email="researcher@example.org"
-        )
+        user = get_user_model().objects.create_user(username="researcher", email="researcher@example.org")
         self.client.force_login(user)
         response = self.client.get("/_allauth/browser/v1/auth/session")
         self.assertEqual(response.status_code, 200)
@@ -47,9 +45,7 @@ class AuthenticationFlowTests(TestCase):
         self.assertEqual(data["data"]["user"]["email"], "researcher@example.org")
 
     def test_providers_endpoint_returns_list(self):
-        user = get_user_model().objects.create_user(
-            username="researcher", email="researcher@example.org"
-        )
+        user = get_user_model().objects.create_user(username="researcher", email="researcher@example.org")
         self.client.force_login(user)
         response = self.client.get("/_allauth/browser/v1/account/providers")
         self.assertEqual(response.status_code, 200)

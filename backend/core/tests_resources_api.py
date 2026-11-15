@@ -1,4 +1,5 @@
 """WP-011: resource API — permission matrix, API round trip from Turtle, tree ETag, registry; WP-146: type change."""
+
 import pytest
 from rdflib import Graph
 
@@ -46,7 +47,10 @@ def test_read_matrix(seeded, actor, visibility, url):
 def test_write_matrix(seeded, actor, visibility, method, url, body, success):
     users, projects = seeded
     if body and "updated_at" in body:  # the base version the client read (WP-111)
-        body = {**body, "updated_at": Resource.objects.get(project=projects[visibility], local_id="BBBBBB").updated_at.isoformat()}
+        body = {
+            **body,
+            "updated_at": Resource.objects.get(project=projects[visibility], local_id="BBBBBB").updated_at.isoformat(),
+        }
     response = call(client_for(actor, users), method, url.format(slug=projects[visibility].slug), body)
     assert response.status_code == expected_write(actor, visibility, success, EDITORS), response.content
 
@@ -61,7 +65,9 @@ def test_round_trip_from_turtle_via_api(world):
     for _, local_id, data in items:
         body = call(client, "get", f"/api/projects/public-vocab/resources/item?local_id={local_id}").json()
         assert {k: v for k, v in body["data"].items()} == ResourceService.validate("skos:Concept", data)
-    metal = call(client, "get", "/api/projects/public-vocab/resources/item?local_id=https://example.org/voc/metal").json()
+    metal = call(
+        client, "get", "/api/projects/public-vocab/resources/item?local_id=https://example.org/voc/metal"
+    ).json()
     assert metal["data"]["broader"] == {"ref": "https://example.org/voc/root"}
     assert sorted(metal["data"]["altLabel"]["de"]) == ["Metallwerkstoff", "Werkmetall"]
     assert metal["data"]["source"] == ["Buch, S. 1"]
@@ -70,8 +76,12 @@ def test_round_trip_from_turtle_via_api(world):
 
 def test_validation_errors_are_listed(seeded):
     users, _ = seeded
-    response = call(client_for("owner", users), "post", "/api/projects/private-vocab/resources",
-                    {"type": "skos:Concept", "local_id": "XXXXXX", "data": {"prefLabel": {"de": "X"}, "broader": {"ref": "zz"}}})
+    response = call(
+        client_for("owner", users),
+        "post",
+        "/api/projects/private-vocab/resources",
+        {"type": "skos:Concept", "local_id": "XXXXXX", "data": {"prefLabel": {"de": "X"}, "broader": {"ref": "zz"}}},
+    )
     assert response.status_code == 422
     assert response.json()["errors"] == ["broader: no resource 'zz' in this project"]
 
@@ -80,12 +90,19 @@ def test_tree_etag_changes_after_write(seeded):
     users, _ = seeded
     owner = client_for("owner", users)
     first = owner.get("/api/projects/private-vocab/resources/tree")
-    assert first.json() == [{"local_id": "AAAAAA", "label": "A", "parent": None, "status": "active"},
-                            {"local_id": "BBBBBB", "label": "B", "parent": "AAAAAA", "status": "active"}]
+    assert first.json() == [
+        {"local_id": "AAAAAA", "label": "A", "parent": None, "status": "active"},
+        {"local_id": "BBBBBB", "label": "B", "parent": "AAAAAA", "status": "active"},
+    ]
     etag = first.headers["ETag"]
     assert owner.get("/api/projects/private-vocab/resources/tree", HTTP_IF_NONE_MATCH=etag).status_code == 304
     read_at = owner.get("/api/projects/private-vocab/resources/item?local_id=BBBBBB").json()["updated_at"]
-    call(owner, "put", "/api/projects/private-vocab/resources/item?local_id=BBBBBB", {"data": {"prefLabel": {"de": "B2"}}, "updated_at": read_at})
+    call(
+        owner,
+        "put",
+        "/api/projects/private-vocab/resources/item?local_id=BBBBBB",
+        {"data": {"prefLabel": {"de": "B2"}}, "updated_at": read_at},
+    )
     assert owner.get("/api/projects/private-vocab/resources/tree", HTTP_IF_NONE_MATCH=etag).status_code == 200
 
 
@@ -135,7 +152,9 @@ def test_registry_endpoint(db):
     from django.test import Client
 
     props = Client().get("/api/registry/skos:Concept").json()
-    assert {"name": "prefLabel", "csv_header": "prefLabel@{lang}"}.items() <= next(p for p in props if p["name"] == "prefLabel").items()
+    assert {"name": "prefLabel", "csv_header": "prefLabel@{lang}"}.items() <= next(
+        p for p in props if p["name"] == "prefLabel"
+    ).items()
     assert Client().get("/api/registry/ex:Nope").status_code == 404
 
 
@@ -150,9 +169,14 @@ def test_type_change_matrix(world, actor, visibility):
     service = ResourceService(project)
     factory = service.create("owl:Class", None, {"label": {"en": "Factory"}})
     name = service.create("owl:DatatypeProperty", None, {"label": {"en": "name"}})
-    body = {"type": "owl:ObjectProperty", "data": {"label": {"en": "name"}, "range": [{"ref": factory.local_id}]},
-            "updated_at": name.updated_at.isoformat()}
-    response = call(client_for(actor, users), "put", f"{BASE.format(slug=project.slug)}/item?local_id={name.local_id}", body)
+    body = {
+        "type": "owl:ObjectProperty",
+        "data": {"label": {"en": "name"}, "range": [{"ref": factory.local_id}]},
+        "updated_at": name.updated_at.isoformat(),
+    }
+    response = call(
+        client_for(actor, users), "put", f"{BASE.format(slug=project.slug)}/item?local_id={name.local_id}", body
+    )
     assert response.status_code == expected_write(actor, visibility, 200, EDITORS), response.content
     name.refresh_from_db()
     assert (name.type == OBJECT_PROPERTY) == (response.status_code == 200)
@@ -164,5 +188,7 @@ def test_type_change_of_a_class_answers_409(world):
     Project.objects.filter(pk=project.pk).update(kind="ontology")
     factory = ResourceService(project).create("owl:Class", None, {"label": {"en": "Factory"}})
     body = {"type": "owl:ObjectProperty", "data": factory.data, "updated_at": factory.updated_at.isoformat()}
-    response = call(client_for("owner", users), "put", f"{BASE.format(slug=project.slug)}/item?local_id={factory.local_id}", body)
+    response = call(
+        client_for("owner", users), "put", f"{BASE.format(slug=project.slug)}/item?local_id={factory.local_id}", body
+    )
     assert response.status_code == 409 and response.json()["code"] == "resource.type_fixed"

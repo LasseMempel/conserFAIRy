@@ -20,7 +20,17 @@ import { labelOf } from "@/lib/tree"
 
 const TYPES = [OBJECT_PROPERTY, DATATYPE_PROPERTY, CLASS]
 
-function Row({ project, property, refs, terms }: { project: ProjectOut; property: ResourceOut; refs: RefHandler; terms?: TermClasses }) {
+function Row({
+  project,
+  property,
+  refs,
+  terms,
+}: {
+  project: ProjectOut
+  property: ResourceOut
+  refs: RefHandler
+  terms?: TermClasses
+}) {
   const { t } = useTranslation()
   const id = property.local_id ?? ""
   return (
@@ -30,7 +40,9 @@ function Row({ project, property, refs, terms }: { project: ProjectOut; property
           <LangText value={property.data.label as Record<string, string> | undefined} />
         </button>
       </TableCell>
-      <TableCell><PropertyValue value={property.data.domain} refs={refs} compact /></TableCell>
+      <TableCell>
+        <PropertyValue value={property.data.domain} refs={refs} compact />
+      </TableCell>
       <TableCell>{terms && <ValueSummary property={property} terms={terms} refs={refs} />}</TableCell>
       <TableCell className="flex flex-wrap gap-1">
         {property.status === "deprecated" && <Badge variant="destructive">{t("resources.deprecated")}</Badge>}
@@ -55,10 +67,17 @@ export function PropertyTable({ project }: { project: ReusingProject }) {
   const rows = [...(objects.data?.items ?? []), ...(datatypes.data?.items ?? [])]
   return (
     <div className="grid gap-3">
-      <BuildsOn project={project} kind="property" builtOn={builtOn} taken={(uri) => tree.data?.nodes.has(uri) ?? false} />
+      <BuildsOn
+        project={project}
+        kind="property"
+        builtOn={builtOn}
+        taken={(uri) => tree.data?.nodes.has(uri) ?? false}
+      />
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground" role="status">
-          {objects.data && datatypes.data && t("resources.propertyCount", { count: objects.data.count + datatypes.data.count })}
+          {objects.data &&
+            datatypes.data &&
+            t("resources.propertyCount", { count: objects.data.count + datatypes.data.count })}
         </p>
         <NewResourceButton project={project} type={OBJECT_PROPERTY} onCreate={create} />
       </div>
@@ -70,13 +89,28 @@ export function PropertyTable({ project }: { project: ReusingProject }) {
             <TableHead>{t("resources.label")}</TableHead>
             <TableHead>{t("resources.properties.domain")}</TableHead>
             <TableHead>{t("resources.properties.range")}</TableHead>
-            <TableHead><span className="sr-only">{t("resources.status")}</span></TableHead>
+            <TableHead>
+              <span className="sr-only">{t("resources.status")}</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody>{rows.map((property) => <Row key={property.local_id} project={project} property={property} refs={refs} terms={terms} />)}</TableBody>
+        <TableBody>
+          {rows.map((property) => (
+            <Row key={property.local_id} project={project} property={property} refs={refs} terms={terms} />
+          ))}
+        </TableBody>
       </Table>
-      {objects.data && datatypes.data && rows.length === 0 && <p className="text-sm text-muted-foreground">{t("resources.empty")}</p>}
-      <ResourceDetail project={project} tree={tree.data} localId={selected} onSelect={select} creating={creating} onCreate={create} />
+      {objects.data && datatypes.data && rows.length === 0 && (
+        <p className="text-sm text-muted-foreground">{t("resources.empty")}</p>
+      )}
+      <ResourceDetail
+        project={project}
+        tree={tree.data}
+        localId={selected}
+        onSelect={select}
+        creating={creating}
+        onCreate={create}
+      />
     </div>
   )
 }

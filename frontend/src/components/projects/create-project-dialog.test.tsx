@@ -23,10 +23,23 @@ const CLASSES = [
 ]
 
 beforeEach(() => {
-  vi.mocked(listProjects).mockImplementation((options) => Promise.resolve({ data: options?.query?.kind === "ontology" ? DATA_MODELS : [
-    projectFixture({ slug: "own-form", kind: "profile", title: { en: "Own form" }, visibility: "private" }),
-    projectFixture({ slug: "kur-form", kind: "profile", title: { en: "KuR standard profile" }, visibility: "public" }),
-  ] }) as never)
+  vi.mocked(listProjects).mockImplementation(
+    (options) =>
+      Promise.resolve({
+        data:
+          options?.query?.kind === "ontology"
+            ? DATA_MODELS
+            : [
+                projectFixture({ slug: "own-form", kind: "profile", title: { en: "Own form" }, visibility: "private" }),
+                projectFixture({
+                  slug: "kur-form",
+                  kind: "profile",
+                  title: { en: "KuR standard profile" },
+                  visibility: "public",
+                }),
+              ],
+      }) as never
+  )
   vi.mocked(releaseClasses).mockResolvedValue({ data: CLASSES } as never)
   vi.mocked(startProfile).mockResolvedValue({ data: {} } as never)
   vi.mocked(listReleases).mockResolvedValue({ data: RELEASES } as never)
@@ -68,7 +81,16 @@ describe("CreateProjectDialog", () => {
   })
 
   it("says when another project already uses the web address prefix, then opens the new project (WP-072)", async () => {
-    const warnings = [{ code: "uri_overlap", project: "taken", title: { en: "Taken project" }, uri: false, namespace: true, elements: 0 }]
+    const warnings = [
+      {
+        code: "uri_overlap",
+        project: "taken",
+        title: { en: "Taken project" },
+        uri: false,
+        namespace: true,
+        elements: 0,
+      },
+    ]
     vi.mocked(createProject).mockResolvedValue({ data: { ...projectFixture({ slug: "my-voc" }), warnings } } as never)
     open()
     fill("V", "my-voc")
@@ -81,7 +103,9 @@ describe("CreateProjectDialog", () => {
   })
 
   it("sends the chosen kind and title", async () => {
-    vi.mocked(createProject).mockResolvedValue({ data: projectFixture({ slug: "my-voc", kind: "vocabulary" }) } as never)
+    vi.mocked(createProject).mockResolvedValue({
+      data: projectFixture({ slug: "my-voc", kind: "vocabulary" }),
+    } as never)
     open()
     fireEvent.click(screen.getByRole("radio", { name: /^Build a vocabulary/ }))
     fireEvent.click(screen.getByRole("button", { name: "Add translation" }))
@@ -90,13 +114,19 @@ describe("CreateProjectDialog", () => {
     fireEvent.click(screen.getByRole("button", { name: "Create" }))
     await waitFor(() => expect(createProject).toHaveBeenCalled())
     expect(vi.mocked(createProject).mock.calls[0][0].body).toEqual({
-      kind: "vocabulary", slug: "my-vocabulary", title: { de: "Mein Vokabular", en: "My vocabulary" }, visibility: "private", namespace: undefined,
+      kind: "vocabulary",
+      slug: "my-vocabulary",
+      title: { de: "Mein Vokabular", en: "My vocabulary" },
+      visibility: "private",
+      namespace: undefined,
     })
     expect(pinProfile).not.toHaveBeenCalled()
   })
 
   it("documentation chooses the form in the same step: public form, newest version preselected (B5)", async () => {
-    vi.mocked(createProject).mockResolvedValue({ data: projectFixture({ slug: "mainz-bowl", kind: "documentation" }) } as never)
+    vi.mocked(createProject).mockResolvedValue({
+      data: projectFixture({ slug: "mainz-bowl", kind: "documentation" }),
+    } as never)
     open()
     await waitFor(() => expect(screen.getByLabelText("Version")).toHaveTextContent("0.3"))
     expect(screen.getByLabelText("Form")).toHaveTextContent("KuR standard profile")
@@ -104,11 +134,16 @@ describe("CreateProjectDialog", () => {
     fireEvent.click(screen.getByRole("button", { name: "Create and start documenting" }))
     await waitFor(() => expect(pinProfile).toHaveBeenCalled())
     expect(vi.mocked(createProject).mock.calls[0][0].body).toMatchObject({ kind: "documentation", slug: "mainz-bowl" })
-    expect(vi.mocked(pinProfile).mock.calls[0][0]).toMatchObject({ path: { slug: "mainz-bowl" }, body: { profile: "kur-form", version: "0.3" } })
+    expect(vi.mocked(pinProfile).mock.calls[0][0]).toMatchObject({
+      path: { slug: "mainz-bowl" },
+      body: { profile: "kur-form", version: "0.3" },
+    })
   })
 
   it("shows server errors at the field", async () => {
-    vi.mocked(createProject).mockRejectedValue({ detail: [{ loc: ["body", "payload", "slug"], msg: "slug 'admin' is reserved" }] })
+    vi.mocked(createProject).mockRejectedValue({
+      detail: [{ loc: ["body", "payload", "slug"], msg: "slug 'admin' is reserved" }],
+    })
     open()
     fill("x", "admin")
     fireEvent.click(screen.getByRole("button", { name: "Create and start documenting" }))
@@ -159,7 +194,9 @@ describe("CreateProjectDialog", () => {
     }
 
     it("chooses the data model, what is documented and the license, then opens the empty designer", async () => {
-      vi.mocked(createProject).mockResolvedValue({ data: projectFixture({ slug: "object-form", kind: "profile" }) } as never)
+      vi.mocked(createProject).mockResolvedValue({
+        data: projectFixture({ slug: "object-form", kind: "profile" }),
+      } as never)
       const { router } = renderWithProviders(<CreateProjectDialog />)
       fireEvent.click(screen.getByRole("button", { name: "New project" }))
       await chooseForm()
@@ -175,9 +212,14 @@ describe("CreateProjectDialog", () => {
       fireEvent.click(submit)
       await waitFor(() => expect(startProfile).toHaveBeenCalled())
       expect(vi.mocked(createProject).mock.calls[0][0].body).toMatchObject({
-        kind: "profile", slug: "object-form", license: "https://creativecommons.org/publicdomain/zero/1.0/" })
+        kind: "profile",
+        slug: "object-form",
+        license: "https://creativecommons.org/publicdomain/zero/1.0/",
+      })
       expect(vi.mocked(startProfile).mock.calls[0][0]).toMatchObject({
-        path: { slug: "object-form" }, body: { ontology: "kur", version: "0.3", root_class: KUR + "Objekt" } })
+        path: { slug: "object-form" },
+        body: { ontology: "kur", version: "0.3", root_class: KUR + "Objekt" },
+      })
       expect(vi.mocked(releaseClasses).mock.calls[0][0]).toMatchObject({ path: { slug: "kur", version: "0.3" } })
       await waitFor(() => expect(router.state.location.pathname).toBe("/p/object-form/form"))
     })
@@ -187,7 +229,11 @@ describe("CreateProjectDialog", () => {
       await chooseForm()
       await screen.findByRole("button", { name: /^Object/ })
       expect(screen.getByRole("dialog")).not.toHaveTextContent(/http|www\.|Eingriff|Objekt|crm:/)
-      fireEvent.pointerDown(screen.getByRole("combobox", { name: "Data model" }), { button: 0, ctrlKey: false, pointerType: "mouse" })
+      fireEvent.pointerDown(screen.getByRole("combobox", { name: "Data model" }), {
+        button: 0,
+        ctrlKey: false,
+        pointerType: "mouse",
+      })
       expect(await screen.findByRole("option", { name: "KuR data model" })).toBeInTheDocument()
       expect(screen.queryByRole("option", { name: "Unpublished model" })).toBeNull()
     })
@@ -201,12 +247,18 @@ describe("CreateProjectDialog", () => {
       expect(submit).toBeDisabled()
       fireEvent.change(screen.getByLabelText("Web address of the license"), { target: { value: "not a link" } })
       expect(screen.getByText("Enter a web address starting with https:// or http://.")).toBeInTheDocument()
-      fireEvent.change(screen.getByLabelText("Web address of the license"), { target: { value: "https://example.org/license" } })
+      fireEvent.change(screen.getByLabelText("Web address of the license"), {
+        target: { value: "https://example.org/license" },
+      })
       expect(submit).toBeEnabled()
     })
   })
   describe("a data model (WP-119)", () => {
-    beforeEach(() => vi.mocked(createProject).mockResolvedValue({ data: projectFixture({ slug: "my-model", kind: "ontology" }) } as never))
+    beforeEach(() =>
+      vi
+        .mocked(createProject)
+        .mockResolvedValue({ data: projectFixture({ slug: "my-model", kind: "ontology" }) } as never)
+    )
     const chooseModel = () => {
       open()
       fireEvent.click(screen.getByRole("radio", { name: /^Build a data model/ }))
@@ -230,7 +282,10 @@ describe("CreateProjectDialog", () => {
       fireEvent.click(screen.getByRole("button", { name: "Create" }))
       await waitFor(() => expect(createProject).toHaveBeenCalled())
       expect(vi.mocked(createProject).mock.calls[0][0].body).toMatchObject({
-        kind: "ontology", slug: "my-conservation-ontology", title: { en: "My conservation ontology" }, builds_on: [{ project: "kur", version: "0.3" }],
+        kind: "ontology",
+        slug: "my-conservation-ontology",
+        title: { en: "My conservation ontology" },
+        builds_on: [{ project: "kur", version: "0.3" }],
       })
     })
   })

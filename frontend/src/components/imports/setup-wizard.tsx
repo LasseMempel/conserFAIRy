@@ -18,7 +18,9 @@ function ImportedList({ projects }: { projects: ProjectOut[] }) {
     <ul className="grid gap-1 text-sm">
       {projects.map((project) => (
         <li key={project.slug}>
-          <Link to={`/p/${project.slug}`} className="underline underline-offset-2"><LangText value={project.title} /></Link>
+          <Link to={`/p/${project.slug}`} className="underline underline-offset-2">
+            <LangText value={project.title} />
+          </Link>
         </li>
       ))}
     </ul>
@@ -49,12 +51,17 @@ export function SetupWizard() {
   return (
     <div className="grid gap-4">
       <SetupSteps current={step} />
-      <Alert><AlertDescription>{t("setup.notTransactional")}</AlertDescription></Alert>
+      <Alert>
+        <AlertDescription>{t("setup.notTransactional")}</AlertDescription>
+      </Alert>
       <p className="text-sm text-muted-foreground">{t(`setup.hint.${step}`)}</p>
       <ImportedList projects={done} />
       {canAddMore && (
-        <ImportFlow key={`${step}-${done.length}`} kind={step}
-          onImported={({ project }) => setImported({ ...imported, [step]: [...done, project] })} />
+        <ImportFlow
+          key={`${step}-${done.length}`}
+          kind={step}
+          onImported={({ project }) => setImported({ ...imported, [step]: [...done, project] })}
+        />
       )}
       <div className="flex justify-end">
         <Button variant={done.length ? "default" : "outline"} onClick={next}>

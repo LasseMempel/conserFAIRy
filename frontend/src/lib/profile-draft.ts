@@ -28,7 +28,13 @@ export type ProfileGroup = { id: string; label: LangMap; order: number }
 const BOOLEAN = "http://www.w3.org/2001/XMLSchema#boolean"
 /** Default widget per value kind (backend `DEFAULT_WIDGET`). */
 const DEFAULT_WIDGET: Record<ProfileField["value_kind"], Widget> = {
-  text: "text", number: "number", date: "date", uri: "text", text_or_uri: "text", concept: "picker", entity: "details",
+  text: "text",
+  number: "number",
+  date: "date",
+  uri: "text",
+  text_or_uri: "text",
+  concept: "picker",
+  entity: "details",
 }
 /** How a property becomes a field (WP-094 D2): a value, a section with its own fields, or a term from a vocabulary. */
 export type AddChoice = "value" | "section" | "term"
@@ -48,8 +54,9 @@ export function isSection(field: ProfileField): boolean {
 
 /** Widgets the editor may offer for a field: the backend table filtered by the same rules as `widget_problem`. */
 export function fittingWidgets(field: ProfileField, widgets: Record<string, string[]>): Widget[] {
-  return ((widgets[field.value_kind] ?? [field.widget]) as Widget[]).filter((w) =>
-    (w !== "select" || Boolean(field.options?.length)) && (w !== "checkbox" || field.datatype === BOOLEAN))
+  return ((widgets[field.value_kind] ?? [field.widget]) as Widget[]).filter(
+    (w) => (w !== "select" || Boolean(field.options?.length)) && (w !== "checkbox" || field.datatype === BOOLEAN)
+  )
 }
 
 /**
@@ -68,7 +75,12 @@ export class ProfileDraft {
   parentOf(field: ProfileField): ProfileField | null {
     let best: ProfileField | null = null
     for (const candidate of this.fields) {
-      if (isSection(candidate) && isPrefix(candidate.path, field.path) && (!best || candidate.path.length > best.path.length)) best = candidate
+      if (
+        isSection(candidate) &&
+        isPrefix(candidate.path, field.path) &&
+        (!best || candidate.path.length > best.path.length)
+      )
+        best = candidate
     }
     return best
   }
@@ -77,7 +89,10 @@ export class ProfileDraft {
   childrenOf(section: ProfileField | null): ProfileField[] {
     const key = section ? fieldKey(section) : null
     return this.fields
-      .filter((f) => { const parent = this.parentOf(f); return (parent ? fieldKey(parent) : null) === key })
+      .filter((f) => {
+        const parent = this.parentOf(f)
+        return (parent ? fieldKey(parent) : null) === key
+      })
       .sort((a, b) => a.order - b.order)
   }
 
@@ -87,14 +102,20 @@ export class ProfileDraft {
     const known = [...this.groups].sort((a, b) => a.order - b.order)
     const result = known.map((group) => ({ group, fields: top.filter((f) => f.group === group.id) }))
     const rest = top.filter((f) => !known.some((g) => g.id === f.group))
-    const shown = [...result.filter((r) => withEmpty || r.fields.length), ...(rest.length ? [{ group: null, fields: rest }] : [])]
+    const shown = [
+      ...result.filter((r) => withEmpty || r.fields.length),
+      ...(rest.length ? [{ group: null, fields: rest }] : []),
+    ]
     // An empty form still offers one section to add the first field to (WP-112).
     return withEmpty && !shown.length ? [{ group: null, fields: [] }] : shown
   }
 
   /** The path of a new field on `property` inside `section` (null = top level); a section step names the class of its value. */
   static pathFor(section: ProfileField | null, property: PropertyCandidateOut, choice: AddChoice): ProfileStep[] {
-    const step: ProfileStep = choice === "section" && property.range ? { property: property.uri, class: property.range } : { property: property.uri }
+    const step: ProfileStep =
+      choice === "section" && property.range
+        ? { property: property.uri, class: property.range }
+        : { property: property.uri }
     return [...(section?.path ?? []), step]
   }
 
@@ -108,12 +129,22 @@ export class ProfileDraft {
    * Adds a field on `property` at the end of `section` (null = the top level, in `group`), WP-094: a value field with the suggested
    * value kind, a section (inline part of the property's range class) or a vocabulary term field. An existing path changes nothing.
    */
-  addField(section: ProfileField | null, property: PropertyCandidateOut, choice: AddChoice, group: string | null = null): ProfileDraft {
+  addField(
+    section: ProfileField | null,
+    property: PropertyCandidateOut,
+    choice: AddChoice,
+    group: string | null = null
+  ): ProfileDraft {
     const path = ProfileDraft.pathFor(section, property, choice)
     if (this.find(fieldKey({ path })) || (choice === "section" && !property.range)) return this
-    const kind: ProfileField["value_kind"] = choice === "section" ? "entity" : choice === "term" ? "concept" : property.value_kind ?? "text"
+    const kind: ProfileField["value_kind"] =
+      choice === "section" ? "entity" : choice === "term" ? "concept" : (property.value_kind ?? "text")
     const field: ProfileField = {
-      path, label: property.label, obligation: "optional", value_kind: kind, widget: DEFAULT_WIDGET[kind],
+      path,
+      label: property.label,
+      obligation: "optional",
+      value_kind: kind,
+      widget: DEFAULT_WIDGET[kind],
       order: Math.max(0, ...this.fields.map((f) => f.order)) + 10,
       ...(choice === "value" && property.datatype ? { datatype: property.datatype } : {}),
       ...(choice === "section" ? { nesting: "inline" as const, target_class: property.range! } : {}),
@@ -128,14 +159,20 @@ export class ProfileDraft {
   }
 
   update(key: string, patch: Partial<ProfileField>): ProfileDraft {
-    return new ProfileDraft(this.fields.map((f) => (fieldKey(f) === key ? { ...f, ...patch } : f)), this.groups)
+    return new ProfileDraft(
+      this.fields.map((f) => (fieldKey(f) === key ? { ...f, ...patch } : f)),
+      this.groups
+    )
   }
 
   /** Removes the field; a section takes all fields inside it along. */
   remove(key: string): ProfileDraft {
     const field = this.find(key)
     if (!field) return this
-    return new ProfileDraft(this.fields.filter((f) => fieldKey(f) !== key && !isPrefix(field.path, f.path)), this.groups)
+    return new ProfileDraft(
+      this.fields.filter((f) => fieldKey(f) !== key && !isPrefix(field.path, f.path)),
+      this.groups
+    )
   }
 
   /** Swaps the field with its neighbour among its siblings (same section; at the top level the same group). */
@@ -151,9 +188,13 @@ export class ProfileDraft {
     const reordered = [...siblings]
     reordered[index] = other
     reordered[index + direction] = field
-    const unique = new Set(orders).size === orders.length ? orders : Array.from({ length: orders.length }, (_, i) => orders[0] + i)
+    const unique =
+      new Set(orders).size === orders.length ? orders : Array.from({ length: orders.length }, (_, i) => orders[0] + i)
     const next = new Map(reordered.map((f, i) => [fieldKey(f), unique[i]]))
-    return new ProfileDraft(this.fields.map((f) => (next.has(fieldKey(f)) ? { ...f, order: next.get(fieldKey(f))! } : f)), this.groups)
+    return new ProfileDraft(
+      this.fields.map((f) => (next.has(fieldKey(f)) ? { ...f, order: next.get(fieldKey(f))! } : f)),
+      this.groups
+    )
   }
 
   isGroupUsed(id: string): boolean {
@@ -161,6 +202,9 @@ export class ProfileDraft {
   }
 
   setGroups(groups: ProfileGroup[]): ProfileDraft {
-    return new ProfileDraft(this.fields, groups.map((g, i) => ({ ...g, order: i + 1 })))
+    return new ProfileDraft(
+      this.fields,
+      groups.map((g, i) => ({ ...g, order: i + 1 }))
+    )
   }
 }

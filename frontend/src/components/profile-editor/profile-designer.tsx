@@ -29,7 +29,10 @@ import { canEdit } from "@/lib/roles"
 type Copy = { draft: ProfileDraft; revision: number }
 
 function copyOf(profile: ProfileOut): Copy {
-  return { draft: new ProfileDraft(profile.fields as ProfileField[], profile.groups as ProfileGroup[]), revision: profile.revision }
+  return {
+    draft: new ProfileDraft(profile.fields as ProfileField[], profile.groups as ProfileGroup[]),
+    revision: profile.revision,
+  }
 }
 
 /** The form designer of a profile project (WP-022): loads the working copy, then hands it to the editor; a project without a form
@@ -68,18 +71,38 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
   const editable = canEdit(project) && !frozen
   const guard = useUnsavedChangesGuard(editable && dirty)
   const state: DesignerState = {
-    slug: project.slug, rootClass: profile.root_class, draft, editable, widgets: profile.widgets, sources: sources.data ?? [], selected, select: setSelected,
-    change: (next) => { setCopy((current) => ({ ...current, draft: next })); setDirty(true); setSaved(false); setRefreshed(false) },
+    slug: project.slug,
+    rootClass: profile.root_class,
+    draft,
+    editable,
+    widgets: profile.widgets,
+    sources: sources.data ?? [],
+    selected,
+    select: setSelected,
+    change: (next) => {
+      setCopy((current) => ({ ...current, draft: next }))
+      setDirty(true)
+      setSaved(false)
+      setRefreshed(false)
+    },
     labelOf: (field) => pickLang(field.label, i18n.language)?.text ?? t("designer.unnamed"),
   }
-  const submit = () => save.mutate(
-    { revision: copy.revision, fields: draft.fields, groups: draft.groups },
-    { onSuccess: (stored) => { setCopy({ draft, revision: stored.revision }); setDirty(false); setSaved(true) } },
-  )
+  const submit = () =>
+    save.mutate(
+      { revision: copy.revision, fields: draft.fields, groups: draft.groups },
+      {
+        onSuccess: (stored) => {
+          setCopy({ draft, revision: stored.revision })
+          setDirty(false)
+          setSaved(true)
+        },
+      }
+    )
   const conflict = staleProfile(save.error)
   const groups = draft.topLevelByGroup(editable)
   const anchor = (index: number) => `designer-group-${index}`
-  const title = (group: ProfileGroup | null) => (group ? pickLang(group.label, i18n.language)?.text : null) ?? t("designer.otherGroup")
+  const title = (group: ProfileGroup | null) =>
+    (group ? pickLang(group.label, i18n.language)?.text : null) ?? t("designer.otherGroup")
   return (
     <DesignerContext.Provider value={state}>
       <div className="grid gap-4">
@@ -93,21 +116,35 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
         )}
         {editable && (
           <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b bg-background py-2">
-            <Button type="button" onClick={submit} disabled={!dirty || save.isPending}>{t("designer.save")}</Button>
+            <Button type="button" onClick={submit} disabled={!dirty || save.isPending}>
+              {t("designer.save")}
+            </Button>
             <span className="text-sm text-muted-foreground" role="status">
               {dirty ? t("designer.unsaved") : saved ? t("designer.saved") : refreshed ? t("designer.refreshed") : ""}
             </span>
-            <span className="ml-auto"><GroupsDialog namespace={project.effective_namespace} /></span>
+            <span className="ml-auto">
+              <GroupsDialog namespace={project.effective_namespace} />
+            </span>
           </div>
         )}
         {editable && <OntologyUpgrade slug={project.slug} profile={profile} dirty={dirty} />}
         {save.error && !conflict && <ProblemAlert problem={toProblem(save.error)} />}
         <div className="grid gap-6 lg:grid-cols-[12rem_1fr]">
-          <SectionNav label={t("designer.sections")} sections={groups.map((g, i) => ({ anchor: anchor(i), label: title(g.group) }))} />
+          <SectionNav
+            label={t("designer.sections")}
+            sections={groups.map((g, i) => ({ anchor: anchor(i), label: title(g.group) }))}
+          />
           <div className="grid gap-8">
             {groups.map((g, i) => (
-              <section key={g.group?.id ?? "other"} id={anchor(i)} aria-labelledby={`${anchor(i)}-h`} className="grid gap-3">
-                <h2 id={`${anchor(i)}-h`} className="text-lg font-semibold">{title(g.group)}</h2>
+              <section
+                key={g.group?.id ?? "other"}
+                id={anchor(i)}
+                aria-labelledby={`${anchor(i)}-h`}
+                className="grid gap-3"
+              >
+                <h2 id={`${anchor(i)}-h`} className="text-lg font-semibold">
+                  {title(g.group)}
+                </h2>
                 <FieldCards fields={g.fields} />
                 {editable && <AddFieldDialog section={null} group={g.group?.id ?? null} sectionName={title(g.group)} />}
               </section>
@@ -116,8 +153,18 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
         </div>
         <FieldSettings />
         {conflict && (
-          <ConflictDialog title={t("designer.conflictTitle")} description={t("designer.conflictDescription")} onKeepEditing={() => save.reset()}
-            onReload={() => { replace(conflict); setCopy(copyOf(conflict)); setDirty(false); setSelected(null); save.reset() }} />
+          <ConflictDialog
+            title={t("designer.conflictTitle")}
+            description={t("designer.conflictDescription")}
+            onKeepEditing={() => save.reset()}
+            onReload={() => {
+              replace(conflict)
+              setCopy(copyOf(conflict))
+              setDirty(false)
+              setSelected(null)
+              save.reset()
+            }}
+          />
         )}
         <UnsavedChangesDialog blocker={guard.blocker} />
       </div>

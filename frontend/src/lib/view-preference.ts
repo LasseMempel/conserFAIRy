@@ -7,7 +7,8 @@ export type ConceptView = ViewOf<"concepts">
 export type ClassView = ViewOf<"classes">
 
 /** The concept view keeps its original key, so choices made before WP-054 stay remembered. */
-const key = (kind: ViewKind, slug: string) => (kind === "concepts" ? `conserfairy:view:${slug}` : `conserfairy:view:${kind}:${slug}`)
+const key = (kind: ViewKind, slug: string) =>
+  kind === "concepts" ? `conserfairy:view:${slug}` : `conserfairy:view:${kind}:${slug}`
 
 /** The remembered view of a kind, else its first (default) view. */
 export function readView<K extends ViewKind>(kind: K, slug: string): ViewOf<K> {

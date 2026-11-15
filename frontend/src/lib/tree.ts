@@ -81,12 +81,18 @@ export function descendantsOf(tree: Tree, id: string): Set<string> {
 }
 
 /** Up to `max` entries whose label or code contains `query`, sorted by label; `exclude` (e.g. the edited entry) is left out. */
-export function searchTree(tree: Tree | undefined, query: string, exclude: ReadonlySet<string> = new Set(), max = 8): string[] {
+export function searchTree(
+  tree: Tree | undefined,
+  query: string,
+  exclude: ReadonlySet<string> = new Set(),
+  max = 8
+): string[] {
   const needle = query.trim().toLowerCase()
   if (!tree || !needle) return []
   const hits: string[] = []
   for (const [id, node] of tree.nodes) {
-    if (!exclude.has(id) && ((node.label ?? "").toLowerCase().includes(needle) || id.toLowerCase().includes(needle))) hits.push(id)
+    if (!exclude.has(id) && ((node.label ?? "").toLowerCase().includes(needle) || id.toLowerCase().includes(needle)))
+      hits.push(id)
     if (hits.length === max) break
   }
   return hits.sort((a, b) => labelOf(tree, a).localeCompare(labelOf(tree, b)))
@@ -95,5 +101,10 @@ export function searchTree(tree: Tree | undefined, query: string, exclude: Reado
 /** The same tree with only the nodes `keep` accepts (e.g. the term classes a picker offers); the hierarchy is not needed for search. */
 export function pickNodes(tree: Tree | undefined, keep: (id: string) => boolean): Tree | undefined {
   if (!tree) return undefined
-  return { roots: [], children: new Map(), parents: new Map(), nodes: new Map([...tree.nodes].filter(([id]) => keep(id))) }
+  return {
+    roots: [],
+    children: new Map(),
+    parents: new Map(),
+    nodes: new Map([...tree.nodes].filter(([id]) => keep(id))),
+  }
 }

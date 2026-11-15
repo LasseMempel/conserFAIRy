@@ -1,4 +1,5 @@
 """WP-113, ADR-0027: every service error has a code; one parametrised code test per converted service and schema validator."""
+
 import ast
 import random
 from pathlib import Path
@@ -30,7 +31,9 @@ def uncoded_raises() -> list[str]:
     for path in sorted(SERVICES.rglob("*.py")):
         for node in ast.walk(ast.parse(path.read_text())):
             call = node.exc if isinstance(node, ast.Raise) else None
-            name = getattr(getattr(call, "func", None), "id", None) or getattr(getattr(call, "func", None), "attr", None)
+            name = getattr(getattr(call, "func", None), "id", None) or getattr(
+                getattr(call, "func", None), "attr", None
+            )
             if isinstance(call, ast.Call) and name in ERRORS and not any(k.arg == "code" for k in call.keywords):
                 found.append(f"{path.relative_to(SERVICES)}:{node.lineno}")
     return found
@@ -67,34 +70,70 @@ def released(owner, slug="public-vocab") -> Project:
 
 
 # --- projects, members, releases ------------------------------------------------------------------
-@pytest.mark.parametrize("case,code", [
-    (lambda u: ProjectService(u["other"]).get("private-vocab"), "project.not_found"),
-    (lambda u: ProjectService(u["viewer"]).delete("private-vocab"), "project.forbidden"),
-    (lambda u: ProjectService(u["owner"]).create({"slug": "public-vocab", "kind": "vocabulary", "title": {"en": "x"}}),
-     "project.slug_taken"),
-    (lambda u: ProjectService(u["owner"]).update("private-vocab", {"slug": "public-vocab"}), "project.slug_taken"),
-    (lambda u: released(u["owner"]) and ProjectService(u["owner"]).update("public-vocab", {"slug": "renamed"}), "project.slug_fixed"),
-    (lambda u: released(u["owner"]) and ProjectService(u["owner"]).update("public-vocab", {"namespace": "https://e.org/v/"}),
-     "project.uri_fixed"),
-    (lambda u: Resource.objects.create(project=Project.objects.get(slug="public-vocab"), type="skos:Concept", local_id="ABCDEF",
-                                       data={}) and ProjectService(u["owner"]).update("public-vocab", {"namespace": "https://e.org/v/"}),
-     "project.namespace_fixed"),
-    (lambda u: released(u["owner"]) and ProjectService(u["owner"]).delete("public-vocab"), "project.released"),
-    (lambda u: MembershipService(u["owner"]).add("private-vocab", ORCID["viewer"], "editor"), "member.exists"),
-    (lambda u: MembershipService(u["owner"]).remove("private-vocab", ORCID["owner"]), "member.last_owner"),
-    (lambda u: MembershipService(u["owner"]).remove("private-vocab", ORCID["newbie"]), "member.not_found"),
-    (lambda u: MembershipService(u["owner"]).add("private-vocab", "0000-0000-0000-9999", "editor"), "member.unknown_orcid"),
-    (lambda u: ReleaseService(u["owner"]).create(Project.objects.get(slug="public-vocab"), "Version 1"), "release.version_invalid"),
-    (lambda u: released(u["owner"]) and ReleaseService(u["owner"]).create(Project.objects.get(slug="public-vocab"), "1"),
-     "release.version_exists"),
-    (lambda u: ReleaseService.get(Project.objects.get(slug="public-vocab"), "9"), "release.not_found"),
-    (lambda u: ReleaseService(u["owner"]).create(new_project(status="staging"), "1"), "release.staging"),
-    (lambda u: ReleaseService(u["owner"]).create(new_project(origin="frozen"), "1"), "release.frozen"),
-    (lambda u: VocabularySourceService(u["owner"]).get(999999), "source.not_found"),
-    (lambda u: NotationGenerator.validate("abc"), "resource.notation_invalid"),
-    (lambda u: NotationGenerator(random.Random(1)).generate(Project.objects.get(slug="public-vocab"), reserved=ALL),
-     "resource.notation_exhausted"),
-])
+@pytest.mark.parametrize(
+    "case,code",
+    [
+        (lambda u: ProjectService(u["other"]).get("private-vocab"), "project.not_found"),
+        (lambda u: ProjectService(u["viewer"]).delete("private-vocab"), "project.forbidden"),
+        (
+            lambda u: ProjectService(u["owner"]).create(
+                {"slug": "public-vocab", "kind": "vocabulary", "title": {"en": "x"}}
+            ),
+            "project.slug_taken",
+        ),
+        (lambda u: ProjectService(u["owner"]).update("private-vocab", {"slug": "public-vocab"}), "project.slug_taken"),
+        (
+            lambda u: released(u["owner"]) and ProjectService(u["owner"]).update("public-vocab", {"slug": "renamed"}),
+            "project.slug_fixed",
+        ),
+        (
+            lambda u: (
+                released(u["owner"])
+                and ProjectService(u["owner"]).update("public-vocab", {"namespace": "https://e.org/v/"})
+            ),
+            "project.uri_fixed",
+        ),
+        (
+            lambda u: (
+                Resource.objects.create(
+                    project=Project.objects.get(slug="public-vocab"), type="skos:Concept", local_id="ABCDEF", data={}
+                )
+                and ProjectService(u["owner"]).update("public-vocab", {"namespace": "https://e.org/v/"})
+            ),
+            "project.namespace_fixed",
+        ),
+        (lambda u: released(u["owner"]) and ProjectService(u["owner"]).delete("public-vocab"), "project.released"),
+        (lambda u: MembershipService(u["owner"]).add("private-vocab", ORCID["viewer"], "editor"), "member.exists"),
+        (lambda u: MembershipService(u["owner"]).remove("private-vocab", ORCID["owner"]), "member.last_owner"),
+        (lambda u: MembershipService(u["owner"]).remove("private-vocab", ORCID["newbie"]), "member.not_found"),
+        (
+            lambda u: MembershipService(u["owner"]).add("private-vocab", "0000-0000-0000-9999", "editor"),
+            "member.unknown_orcid",
+        ),
+        (
+            lambda u: ReleaseService(u["owner"]).create(Project.objects.get(slug="public-vocab"), "Version 1"),
+            "release.version_invalid",
+        ),
+        (
+            lambda u: (
+                released(u["owner"])
+                and ReleaseService(u["owner"]).create(Project.objects.get(slug="public-vocab"), "1")
+            ),
+            "release.version_exists",
+        ),
+        (lambda u: ReleaseService.get(Project.objects.get(slug="public-vocab"), "9"), "release.not_found"),
+        (lambda u: ReleaseService(u["owner"]).create(new_project(status="staging"), "1"), "release.staging"),
+        (lambda u: ReleaseService(u["owner"]).create(new_project(origin="frozen"), "1"), "release.frozen"),
+        (lambda u: VocabularySourceService(u["owner"]).get(999999), "source.not_found"),
+        (lambda u: NotationGenerator.validate("abc"), "resource.notation_invalid"),
+        (
+            lambda u: NotationGenerator(random.Random(1)).generate(
+                Project.objects.get(slug="public-vocab"), reserved=ALL
+            ),
+            "resource.notation_exhausted",
+        ),
+    ],
+)
 def test_project_member_release_codes(world, case, code):
     users, _ = world
     assert code_of(lambda: case(users)).code == code
@@ -120,20 +159,34 @@ def unpinned():
     return Project.objects.create(slug="unpinned", kind="documentation", title={"en": "x"})
 
 
-@pytest.mark.parametrize("case,code", [
-    (lambda u, doc: RecordService(doc, u["editor"]).get("nope"), "record.not_found"),
-    (lambda u, doc: RecordService(doc, u["editor"]).update("nope", {}, doc.updated_at), "record.not_found"),
-    (lambda u, doc: RecordService(Project.objects.get(slug="prof"), u["owner"]), "record.not_documentation"),
-    (lambda u, doc: RecordService(unpinned(), u["owner"]).create({}), "record.no_pin"),
-    (lambda u, doc: RecordService(doc, u["editor"]).create({NAME: 42}), "record.structure"),
-    (lambda u, doc: RecordService(doc, u["editor"]).create({NAME: "bad\x00"}), "record.invalid"),
-    (lambda u, doc: ProfileService.get(doc), "profile.not_profile"),
-    (lambda u, doc: ProfileService.validate([], [{"id": "a"}, {"id": "a"}]), "profile.invalid"),
-    (lambda u, doc: ProfileService(u["owner"]).update(Project.objects.get(slug="prof"), [], [], revision=-1), "profile.stale"),
-    (lambda u, doc: ProfileService(u["owner"]).pin(Project.objects.get(slug="prof"), "prof", "0.1"), "profile.pin_documentation_only"),
-    (lambda u, doc: ProfileService(u["owner"]).create(doc, doc.pinned_profile_release, "https://e.org/C", [], []), "profile.not_profile"),
-    (lambda u, doc: RecordExportService(doc, u["owner"]).release("9"), "release.not_found"),
-])
+@pytest.mark.parametrize(
+    "case,code",
+    [
+        (lambda u, doc: RecordService(doc, u["editor"]).get("nope"), "record.not_found"),
+        (lambda u, doc: RecordService(doc, u["editor"]).update("nope", {}, doc.updated_at), "record.not_found"),
+        (lambda u, doc: RecordService(Project.objects.get(slug="prof"), u["owner"]), "record.not_documentation"),
+        (lambda u, doc: RecordService(unpinned(), u["owner"]).create({}), "record.no_pin"),
+        (lambda u, doc: RecordService(doc, u["editor"]).create({NAME: 42}), "record.structure"),
+        (lambda u, doc: RecordService(doc, u["editor"]).create({NAME: "bad\x00"}), "record.invalid"),
+        (lambda u, doc: ProfileService.get(doc), "profile.not_profile"),
+        (lambda u, doc: ProfileService.validate([], [{"id": "a"}, {"id": "a"}]), "profile.invalid"),
+        (
+            lambda u, doc: ProfileService(u["owner"]).update(Project.objects.get(slug="prof"), [], [], revision=-1),
+            "profile.stale",
+        ),
+        (
+            lambda u, doc: ProfileService(u["owner"]).pin(Project.objects.get(slug="prof"), "prof", "0.1"),
+            "profile.pin_documentation_only",
+        ),
+        (
+            lambda u, doc: ProfileService(u["owner"]).create(
+                doc, doc.pinned_profile_release, "https://e.org/C", [], []
+            ),
+            "profile.not_profile",
+        ),
+        (lambda u, doc: RecordExportService(doc, u["owner"]).release("9"), "release.not_found"),
+    ],
+)
 def test_profile_and_record_codes(setup, case, code):
     users, doc = setup
     doc.refresh_from_db()
@@ -152,7 +205,10 @@ def test_stale_and_frozen_keep_their_bodies(setup):
     profile_stale = code_of(lambda: ProfileService(users["owner"]).update(prof, [], [], revision=-1))
     assert "current" in profile_stale.body() and profile_stale.body()["code"] == "profile.stale"
     Project.objects.filter(pk=prof.pk).update(origin="frozen")
-    assert code_of(lambda: ProfileService(users["owner"]).update(Project.objects.get(pk=prof.pk), [], [])).code == "profile.frozen"
+    assert (
+        code_of(lambda: ProfileService(users["owner"]).update(Project.objects.get(pk=prof.pk), [], [])).code
+        == "profile.frozen"
+    )
 
 
 def test_records_that_do_not_fit_are_named(setup):
@@ -192,17 +248,24 @@ def validator_codes(adapter, value) -> list[str]:
 FIELD = {"path": [{"property": "https://e.org/p"}], "label": {"en": "P"}, "value_kind": "text", "widget": "text"}
 
 
-@pytest.mark.parametrize("adapter,value,code", [
-    (TypeAdapter(Slug), "a", "project.slug_invalid"),
-    (TypeAdapter(Slug), "admin", "project.slug_reserved"),
-    (TypeAdapter(Namespace), "https://own.org/v", "project.namespace_end"),
-    (TypeAdapter(ProfileContent), {"fields": [], "groups": [{"id": "a"}, {"id": "a"}]}, "profile.group_ids_twice"),
-    (TypeAdapter(ProfileContent), {"fields": [FIELD, FIELD]}, "profile.paths_twice"),
-    (TypeAdapter(ProfileContent), {"fields": [{**FIELD, "group": "g"}]}, "profile.unknown_groups"),
-    (TypeAdapter(ProfileContent), {"fields": [{**FIELD, "repeat_at": 3}]}, "profile.repeat_at"),
-    (TypeAdapter(ProfileContent), {"fields": [{**FIELD, "value_kind": "entity", "widget": "details"}]}, "profile.entity_nesting"),
-    (TypeAdapter(ProfileContent), {"fields": [{**FIELD, "nesting": "inline"}]}, "profile.nesting_not_entity"),
-    (TypeAdapter(ProfileContent), {"fields": [{**FIELD, "widget": "picker"}]}, "profile.widget"),
-])
+@pytest.mark.parametrize(
+    "adapter,value,code",
+    [
+        (TypeAdapter(Slug), "a", "project.slug_invalid"),
+        (TypeAdapter(Slug), "admin", "project.slug_reserved"),
+        (TypeAdapter(Namespace), "https://own.org/v", "project.namespace_end"),
+        (TypeAdapter(ProfileContent), {"fields": [], "groups": [{"id": "a"}, {"id": "a"}]}, "profile.group_ids_twice"),
+        (TypeAdapter(ProfileContent), {"fields": [FIELD, FIELD]}, "profile.paths_twice"),
+        (TypeAdapter(ProfileContent), {"fields": [{**FIELD, "group": "g"}]}, "profile.unknown_groups"),
+        (TypeAdapter(ProfileContent), {"fields": [{**FIELD, "repeat_at": 3}]}, "profile.repeat_at"),
+        (
+            TypeAdapter(ProfileContent),
+            {"fields": [{**FIELD, "value_kind": "entity", "widget": "details"}]},
+            "profile.entity_nesting",
+        ),
+        (TypeAdapter(ProfileContent), {"fields": [{**FIELD, "nesting": "inline"}]}, "profile.nesting_not_entity"),
+        (TypeAdapter(ProfileContent), {"fields": [{**FIELD, "widget": "picker"}]}, "profile.widget"),
+    ],
+)
 def test_validator_codes(db, adapter, value, code):
     assert code in validator_codes(adapter, value)

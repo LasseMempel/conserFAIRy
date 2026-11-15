@@ -18,20 +18,50 @@ const KUR = "https://www.w3id.org/conservation/terms/ontology/"
 const GROUP = "https://www.w3id.org/conservation/terms/shapes/GroupA"
 const PROFILE: ProfileOut = {
   revision: 7,
-  widgets: { text: ["text", "textarea", "select", "checkbox"], date: ["date", "select"], entity: ["details"], concept: ["picker", "select"] },
-  ontology: { project: "kur", version: "0.1" }, root_class: KUR + "Dokumentation",
+  widgets: {
+    text: ["text", "textarea", "select", "checkbox"],
+    date: ["date", "select"],
+    entity: ["details"],
+    concept: ["picker", "select"],
+  },
+  ontology: { project: "kur", version: "0.1" },
+  root_class: KUR + "Dokumentation",
   groups: [{ id: GROUP, label: { de: "Verwaltung", en: "Administration" }, order: 1 }],
   fields: [
-    { path: [{ property: KUR + "titel" }], label: { de: "Titel", en: "Title" }, obligation: "optional", value_kind: "text",
-      datatype: "http://www.w3.org/2001/XMLSchema#string", widget: "text", order: 10, group: GROUP },
-    { path: [{ property: CRM + "P70_documents", class: KUR + "Eingriff" }], label: { de: "Eingriff", en: "Intervention" },
-      obligation: "mandatory", value_kind: "entity", nesting: "inline", target_class: KUR + "Eingriff", widget: "details", order: 20, group: GROUP },
-    { path: [{ property: CRM + "P70_documents", class: KUR + "Eingriff" }, { property: CRM + "P4_has_time-span" }],
-      label: { de: "Datum", en: "Date" }, obligation: "recommended", value_kind: "date", datatype: "http://www.w3.org/2001/XMLSchema#date",
-      widget: "date", order: 30 },
+    {
+      path: [{ property: KUR + "titel" }],
+      label: { de: "Titel", en: "Title" },
+      obligation: "optional",
+      value_kind: "text",
+      datatype: "http://www.w3.org/2001/XMLSchema#string",
+      widget: "text",
+      order: 10,
+      group: GROUP,
+    },
+    {
+      path: [{ property: CRM + "P70_documents", class: KUR + "Eingriff" }],
+      label: { de: "Eingriff", en: "Intervention" },
+      obligation: "mandatory",
+      value_kind: "entity",
+      nesting: "inline",
+      target_class: KUR + "Eingriff",
+      widget: "details",
+      order: 20,
+      group: GROUP,
+    },
+    {
+      path: [{ property: CRM + "P70_documents", class: KUR + "Eingriff" }, { property: CRM + "P4_has_time-span" }],
+      label: { de: "Datum", en: "Date" },
+      obligation: "recommended",
+      value_kind: "date",
+      datatype: "http://www.w3.org/2001/XMLSchema#date",
+      widget: "date",
+      order: 30,
+    },
   ],
 }
-const profileProject = (patch = {}) => projectFixture({ slug: "prof", kind: "profile", origin: "continued", role: "editor", ...patch })
+const profileProject = (patch = {}) =>
+  projectFixture({ slug: "prof", kind: "profile", origin: "continued", role: "editor", ...patch })
 
 beforeEach(() => {
   vi.mocked(getProfile).mockResolvedValue({ data: structuredClone(PROFILE) } as never)
@@ -50,10 +80,17 @@ describe("ProfileDesigner", () => {
   })
 
   describe("a colleague saved meanwhile (WP-074, ADR-0024 A2)", () => {
-    const renamed = { ...PROFILE, revision: 8, fields: [{ ...PROFILE.fields[0], label: { de: "Titel", en: "Headline" } }, ...PROFILE.fields.slice(1)] }
+    const renamed = {
+      ...PROFILE,
+      revision: 8,
+      fields: [{ ...PROFILE.fields[0], label: { de: "Titel", en: "Headline" } }, ...PROFILE.fields.slice(1)],
+    }
     const refetch = async () => {
       vi.mocked(getProfile).mockResolvedValue({ data: structuredClone(renamed) } as never)
-      await act(async () => { focusManager.setFocused(false); focusManager.setFocused(true) })
+      await act(async () => {
+        focusManager.setFocused(false)
+        focusManager.setFocused(true)
+      })
       await waitFor(() => expect(getProfile).toHaveBeenCalledTimes(2))
     }
     const makeRequired = async (name: string) => {
@@ -69,11 +106,15 @@ describe("ProfileDesigner", () => {
     }
 
     it("replaces an unchanged copy with the newer version and says so", async () => {
-      vi.mocked(updateProfile).mockImplementation(async ({ body }) => ({ data: { ...renamed, ...body, revision: 9 } }) as never)
+      vi.mocked(updateProfile).mockImplementation(
+        async ({ body }) => ({ data: { ...renamed, ...body, revision: 9 } }) as never
+      )
       renderWithProviders(<ProfileDesigner project={profileProject()} />)
       await screen.findByRole("button", { name: "Edit field: Title" })
       await refetch()
-      expect(await screen.findByRole("status")).toHaveTextContent("Someone else saved this form. You now see the newest version.")
+      expect(await screen.findByRole("status")).toHaveTextContent(
+        "Someone else saved this form. You now see the newest version."
+      )
       await makeRequired("Edit field: Headline")
       const body = await savedBody()
       expect(body.revision).toBe(8)
@@ -81,7 +122,10 @@ describe("ProfileDesigner", () => {
     })
 
     it("keeps a changed copy with its old revision, so the save meets the conflict dialog", async () => {
-      vi.mocked(updateProfile).mockRejectedValue({ detail: "This profile was changed by someone else.", current: renamed })
+      vi.mocked(updateProfile).mockRejectedValue({
+        detail: "This profile was changed by someone else.",
+        current: renamed,
+      })
       renderWithProviders(<ProfileDesigner project={profileProject()} />)
       await makeRequired("Edit field: Title")
       await refetch()
@@ -92,7 +136,9 @@ describe("ProfileDesigner", () => {
   })
 
   it("edits a field and saves with the revision it is based on", async () => {
-    vi.mocked(updateProfile).mockImplementation(async ({ body }) => ({ data: { ...PROFILE, ...body, revision: 8 } }) as never)
+    vi.mocked(updateProfile).mockImplementation(
+      async ({ body }) => ({ data: { ...PROFILE, ...body, revision: 8 } }) as never
+    )
     renderWithProviders(<ProfileDesigner project={profileProject()} />)
     fireEvent.click(await screen.findByRole("button", { name: "Edit field: Title" }))
     const panel = await screen.findByRole("dialog", { name: "Field settings" })
@@ -113,18 +159,23 @@ describe("ProfileDesigner", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Show fields in this section" }))
     fireEvent.click(screen.getByRole("button", { name: "Edit field: Date" }))
     const panel = await screen.findByRole("dialog", { name: "Field settings" })
-    expect(within(panel).getByRole("combobox", { name: "Input type" })).toBeDisabled()  // a date offers only "Date" without values
+    expect(within(panel).getByRole("combobox", { name: "Input type" })).toBeDisabled() // a date offers only "Date" without values
   })
 
   it("moves and removes fields; a removed section takes its fields along", async () => {
-    vi.mocked(updateProfile).mockImplementation(async ({ body }) => ({ data: { ...PROFILE, ...body, revision: 8 } }) as never)
+    vi.mocked(updateProfile).mockImplementation(
+      async ({ body }) => ({ data: { ...PROFILE, ...body, revision: 8 } }) as never
+    )
     renderWithProviders(<ProfileDesigner project={profileProject()} />)
     fireEvent.click(await screen.findByRole("button", { name: "Move up: Intervention" }))
     fireEvent.click(screen.getByRole("button", { name: "Remove field: Title" }))
     fireEvent.click(await screen.findByRole("button", { name: "Remove" }))
     fireEvent.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() => expect(updateProfile).toHaveBeenCalled())
-    expect(vi.mocked(updateProfile).mock.calls[0][0].body.fields.map((f) => (f.label as { en: string }).en)).toEqual(["Intervention", "Date"])
+    expect(vi.mocked(updateProfile).mock.calls[0][0].body.fields.map((f) => (f.label as { en: string }).en)).toEqual([
+      "Intervention",
+      "Date",
+    ])
   })
 
   it("a stale save opens the conflict dialog; reload takes over the current profile", async () => {
@@ -161,15 +212,25 @@ describe("Publish version and make a copy", () => {
     fireEvent.click(screen.getByRole("button", { name: "Publish version" }))
     fireEvent.change(await screen.findByLabelText("Version"), { target: { value: "0.4" } })
     fireEvent.click(screen.getByRole("button", { name: "Publish" }))
-    await waitFor(() => expect(createRelease).toHaveBeenCalledWith(expect.objectContaining({ path: { slug: "prof" }, body: { version: "0.4" } })))
+    await waitFor(() =>
+      expect(createRelease).toHaveBeenCalledWith(
+        expect.objectContaining({ path: { slug: "prof" }, body: { version: "0.4" } })
+      )
+    )
   })
 
   it("makes a copy of a published version and opens it", async () => {
-    vi.mocked(listReleases).mockResolvedValue({ data: [{ version: "0.3", created_at: "2026-11-10T10:00:00Z", created_by: null }] } as never)
+    vi.mocked(listReleases).mockResolvedValue({
+      data: [{ version: "0.3", created_at: "2026-11-10T10:00:00Z", created_by: null }],
+    } as never)
     vi.mocked(deriveProfile).mockResolvedValue({ data: { slug: "my-kur" } } as never)
     const { router } = renderWithProviders(<MakeCopyDialog project={profileProject({ origin: "frozen" })} />)
     fireEvent.click(screen.getByRole("button", { name: "Make my own copy" }))
-    fireEvent.pointerDown(await screen.findByRole("combobox", { name: "Version to copy" }), { button: 0, ctrlKey: false, pointerType: "mouse" })
+    fireEvent.pointerDown(await screen.findByRole("combobox", { name: "Version to copy" }), {
+      button: 0,
+      ctrlKey: false,
+      pointerType: "mouse",
+    })
     fireEvent.click(await screen.findByRole("option", { name: "0.3" }))
     fireEvent.change(screen.getByLabelText("Short name"), { target: { value: "my-kur" } })
     fireEvent.click(screen.getByRole("button", { name: "Make copy" }))

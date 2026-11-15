@@ -1,4 +1,5 @@
 """Domain errors raised by services; the API maps them to HTTP status codes. Codes and params: ADR-0027."""
+
 from dataclasses import dataclass, field
 
 from pydantic import ValidationError
@@ -6,8 +7,12 @@ from pydantic import ValidationError
 # Body keys of a service error; `extra` must not use them.
 BODY_KEYS = frozenset({"detail", "errors", "field", "code", "params", "items"})
 # Common pydantic error types → our codes (ADR-0027 § 4); our own codes contain a dot, pydantic's never do.
-PYDANTIC_CODES = {"missing": "validation.missing", "string_too_long": "validation.string_too_long",
-                  "string_pattern_mismatch": "validation.string_pattern_mismatch", "extra_forbidden": "validation.extra_forbidden"}
+PYDANTIC_CODES = {
+    "missing": "validation.missing",
+    "string_too_long": "validation.string_too_long",
+    "string_pattern_mismatch": "validation.string_pattern_mismatch",
+    "extra_forbidden": "validation.extra_forbidden",
+}
 _SCALARS = (str, int, float, bool, type(None))
 
 
@@ -52,8 +57,15 @@ class ErrorItem:
 class ServiceError(Exception):
     status = 400
 
-    def __init__(self, message: str, errors: list[str | ErrorItem] | None = None, field: str | None = None,
-                 extra: dict | None = None, code: str | None = None, params: dict | None = None):
+    def __init__(
+        self,
+        message: str,
+        errors: list[str | ErrorItem] | None = None,
+        field: str | None = None,
+        extra: dict | None = None,
+        code: str | None = None,
+        params: dict | None = None,
+    ):
         """`field`: the request field the error belongs to, so a form can show it at that input (Q39).
         `extra`: further keys of the error body (e.g. `current` for a stale record write, WP-024).
         `code`/`params`: what the UI translates (ADR-0027); `errors` may be texts or coded items."""

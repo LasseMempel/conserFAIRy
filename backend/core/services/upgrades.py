@@ -5,6 +5,7 @@ does not is missing (blocks); one the new release marks deprecated warns. Elemen
 ontology imports) are left alone: the import report already lists them, and an upgrade does not change them. WP-110 passes the reused
 elements of an ontology the same way.
 """
+
 from dataclasses import dataclass, field
 
 from core.models import Release
@@ -32,8 +33,12 @@ class UpgradeReport:
         return not self.missing
 
     def as_dict(self) -> dict:
-        return {"missing": self.missing[:MAX_LISTED], "missing_total": len(self.missing),
-                "deprecated": self.deprecated[:MAX_LISTED], "deprecated_total": len(self.deprecated)}
+        return {
+            "missing": self.missing[:MAX_LISTED],
+            "missing_total": len(self.missing),
+            "deprecated": self.deprecated[:MAX_LISTED],
+            "deprecated_total": len(self.deprecated),
+        }
 
 
 class UpgradeCheck:
@@ -62,7 +67,9 @@ class UpgradeCheck:
         used: dict[str, Use] = {root_class: Use(root=True)}
         for f in fields:
             label = f.get("label") or {}
-            uris = [u for step in f["path"] for u in (step["property"], step.get("class")) if u] + [f.get("target_class")]
+            uris = [u for step in f["path"] for u in (step["property"], step.get("class")) if u] + [
+                f.get("target_class")
+            ]
             for uri in dict.fromkeys(u for u in uris if u):
                 entry = used.setdefault(uri, Use())
                 if label not in entry.fields:

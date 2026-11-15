@@ -171,11 +171,7 @@ export const health = <ThrowOnError extends boolean = false>(
 export const importVocabulary = <ThrowOnError extends boolean = false>(
   options: Options<ImportVocabularyData, ThrowOnError>
 ): RequestResult<ImportVocabularyResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).post<
-    ImportVocabularyResponses,
-    unknown,
-    ThrowOnError
-  >({
+  (options.client ?? client).post<ImportVocabularyResponses, unknown, ThrowOnError>({
     ...formDataBodySerializer,
     security: [
       {
@@ -200,11 +196,7 @@ export const importVocabulary = <ThrowOnError extends boolean = false>(
 export const importOntology = <ThrowOnError extends boolean = false>(
   options: Options<ImportOntologyData, ThrowOnError>
 ): RequestResult<ImportOntologyResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).post<
-    ImportOntologyResponses,
-    unknown,
-    ThrowOnError
-  >({
+  (options.client ?? client).post<ImportOntologyResponses, unknown, ThrowOnError>({
     ...formDataBodySerializer,
     security: [
       {
@@ -229,11 +221,7 @@ export const importOntology = <ThrowOnError extends boolean = false>(
 export const importProfile = <ThrowOnError extends boolean = false>(
   options: Options<ImportProfileData, ThrowOnError>
 ): RequestResult<ImportProfileResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).post<
-    ImportProfileResponses,
-    unknown,
-    ThrowOnError
-  >({
+  (options.client ?? client).post<ImportProfileResponses, unknown, ThrowOnError>({
     ...formDataBodySerializer,
     security: [
       {
@@ -258,11 +246,7 @@ export const importProfile = <ThrowOnError extends boolean = false>(
 export const importEdition = <ThrowOnError extends boolean = false>(
   options: Options<ImportEditionData, ThrowOnError>
 ): RequestResult<ImportEditionResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).post<
-    ImportEditionResponses,
-    unknown,
-    ThrowOnError
-  >({
+  (options.client ?? client).post<ImportEditionResponses, unknown, ThrowOnError>({
     ...formDataBodySerializer,
     security: [
       {
@@ -285,9 +269,7 @@ export const importEdition = <ThrowOnError extends boolean = false>(
 export const listProjects = <ThrowOnError extends boolean = false>(
   options?: Options<ListProjectsData, ThrowOnError>
 ): RequestResult<ListProjectsResponses, unknown, ThrowOnError> =>
-  (options?.client ?? client).get<ListProjectsResponses, unknown, ThrowOnError>(
-    { url: "/api/projects", ...options }
-  )
+  (options?.client ?? client).get<ListProjectsResponses, unknown, ThrowOnError>({ url: "/api/projects", ...options })
 
 /**
  * Create Project
@@ -295,11 +277,7 @@ export const listProjects = <ThrowOnError extends boolean = false>(
 export const createProject = <ThrowOnError extends boolean = false>(
   options: Options<CreateProjectData, ThrowOnError>
 ): RequestResult<CreateProjectResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).post<
-    CreateProjectResponses,
-    unknown,
-    ThrowOnError
-  >({
+  (options.client ?? client).post<CreateProjectResponses, unknown, ThrowOnError>({
     security: [
       {
         in: "cookie",
@@ -321,11 +299,7 @@ export const createProject = <ThrowOnError extends boolean = false>(
 export const deleteProject = <ThrowOnError extends boolean = false>(
   options: Options<DeleteProjectData, ThrowOnError>
 ): RequestResult<DeleteProjectResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).delete<
-    DeleteProjectResponses,
-    unknown,
-    ThrowOnError
-  >({
+  (options.client ?? client).delete<DeleteProjectResponses, unknown, ThrowOnError>({
     security: [
       {
         in: "cookie",
@@ -354,11 +328,7 @@ export const getProject = <ThrowOnError extends boolean = false>(
 export const updateProject = <ThrowOnError extends boolean = false>(
   options: Options<UpdateProjectData, ThrowOnError>
 ): RequestResult<UpdateProjectResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).patch<
-    UpdateProjectResponses,
-    unknown,
-    ThrowOnError
-  >({
+  (options.client ?? client).patch<UpdateProjectResponses, unknown, ThrowOnError>({
     security: [
       {
         in: "cookie",
@@ -413,11 +383,7 @@ export const addMember = <ThrowOnError extends boolean = false>(
 export const removeMember = <ThrowOnError extends boolean = false>(
   options: Options<RemoveMemberData, ThrowOnError>
 ): RequestResult<RemoveMemberResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).delete<
-    RemoveMemberResponses,
-    unknown,
-    ThrowOnError
-  >({
+  (options.client ?? client).delete<RemoveMemberResponses, unknown, ThrowOnError>({
     security: [
       {
         in: "cookie",
@@ -435,11 +401,7 @@ export const removeMember = <ThrowOnError extends boolean = false>(
 export const changeMemberRole = <ThrowOnError extends boolean = false>(
   options: Options<ChangeMemberRoleData, ThrowOnError>
 ): RequestResult<ChangeMemberRoleResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).patch<
-    ChangeMemberRoleResponses,
-    unknown,
-    ThrowOnError
-  >({
+  (options.client ?? client).patch<ChangeMemberRoleResponses, unknown, ThrowOnError>({
     security: [
       {
         in: "cookie",
@@ -464,9 +426,10 @@ export const changeMemberRole = <ThrowOnError extends boolean = false>(
 export const listResources = <ThrowOnError extends boolean = false>(
   options: Options<ListResourcesData, ThrowOnError>
 ): RequestResult<ListResourcesResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).get<ListResourcesResponses, unknown, ThrowOnError>(
-    { url: "/api/projects/{slug}/resources", ...options }
-  )
+  (options.client ?? client).get<ListResourcesResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/resources",
+    ...options,
+  })
 
 /**
  * Create Resource
@@ -474,11 +437,7 @@ export const listResources = <ThrowOnError extends boolean = false>(
 export const createResource = <ThrowOnError extends boolean = false>(
   options: Options<CreateResourceData, ThrowOnError>
 ): RequestResult<CreateResourceResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).post<
-    CreateResourceResponses,
-    unknown,
-    ThrowOnError
-  >({
+  (options.client ?? client).post<CreateResourceResponses, unknown, ThrowOnError>({
     security: [
       {
         in: "cookie",
@@ -514,11 +473,7 @@ export const resourceTree = <ThrowOnError extends boolean = false>(
 export const deleteResource = <ThrowOnError extends boolean = false>(
   options: Options<DeleteResourceData, ThrowOnError>
 ): RequestResult<DeleteResourceResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).delete<
-    DeleteResourceResponses,
-    unknown,
-    ThrowOnError
-  >({
+  (options.client ?? client).delete<DeleteResourceResponses, unknown, ThrowOnError>({
     security: [
       {
         in: "cookie",
@@ -547,11 +502,7 @@ export const getResource = <ThrowOnError extends boolean = false>(
 export const updateResource = <ThrowOnError extends boolean = false>(
   options: Options<UpdateResourceData, ThrowOnError>
 ): RequestResult<UpdateResourceResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).put<
-    UpdateResourceResponses,
-    unknown,
-    ThrowOnError
-  >({
+  (options.client ?? client).put<UpdateResourceResponses, unknown, ThrowOnError>({
     security: [
       {
         in: "cookie",
@@ -573,11 +524,7 @@ export const updateResource = <ThrowOnError extends boolean = false>(
 export const deprecateResource = <ThrowOnError extends boolean = false>(
   options: Options<DeprecateResourceData, ThrowOnError>
 ): RequestResult<DeprecateResourceResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).post<
-    DeprecateResourceResponses,
-    unknown,
-    ThrowOnError
-  >({
+  (options.client ?? client).post<DeprecateResourceResponses, unknown, ThrowOnError>({
     security: [
       {
         in: "cookie",
@@ -632,11 +579,10 @@ export const updateScheme = <ThrowOnError extends boolean = false>(
 export const getOntologyHeader = <ThrowOnError extends boolean = false>(
   options: Options<GetOntologyHeaderData, ThrowOnError>
 ): RequestResult<GetOntologyHeaderResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).get<
-    GetOntologyHeaderResponses,
-    unknown,
-    ThrowOnError
-  >({ url: "/api/projects/{slug}/header", ...options })
+  (options.client ?? client).get<GetOntologyHeaderResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/header",
+    ...options,
+  })
 
 /**
  * Update Ontology Header
@@ -644,11 +590,7 @@ export const getOntologyHeader = <ThrowOnError extends boolean = false>(
 export const updateOntologyHeader = <ThrowOnError extends boolean = false>(
   options: Options<UpdateOntologyHeaderData, ThrowOnError>
 ): RequestResult<UpdateOntologyHeaderResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).put<
-    UpdateOntologyHeaderResponses,
-    unknown,
-    ThrowOnError
-  >({
+  (options.client ?? client).put<UpdateOntologyHeaderResponses, unknown, ThrowOnError>({
     security: [
       {
         in: "cookie",
@@ -692,11 +634,7 @@ export const addImport = <ThrowOnError extends boolean = false>(
 export const removeImport = <ThrowOnError extends boolean = false>(
   options: Options<RemoveImportData, ThrowOnError>
 ): RequestResult<RemoveImportResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).delete<
-    RemoveImportResponses,
-    unknown,
-    ThrowOnError
-  >({
+  (options.client ?? client).delete<RemoveImportResponses, unknown, ThrowOnError>({
     security: [
       {
         in: "cookie",
@@ -714,11 +652,7 @@ export const removeImport = <ThrowOnError extends boolean = false>(
 export const removeReusedElement = <ThrowOnError extends boolean = false>(
   options: Options<RemoveReusedElementData, ThrowOnError>
 ): RequestResult<RemoveReusedElementResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).delete<
-    RemoveReusedElementResponses,
-    unknown,
-    ThrowOnError
-  >({
+  (options.client ?? client).delete<RemoveReusedElementResponses, unknown, ThrowOnError>({
     security: [
       {
         in: "cookie",
@@ -738,11 +672,7 @@ export const removeReusedElement = <ThrowOnError extends boolean = false>(
 export const addReusedElements = <ThrowOnError extends boolean = false>(
   options: Options<AddReusedElementsData, ThrowOnError>
 ): RequestResult<AddReusedElementsResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).post<
-    AddReusedElementsResponses,
-    unknown,
-    ThrowOnError
-  >({
+  (options.client ?? client).post<AddReusedElementsResponses, unknown, ThrowOnError>({
     security: [
       {
         in: "cookie",
@@ -775,11 +705,7 @@ export const listReleases = <ThrowOnError extends boolean = false>(
 export const createRelease = <ThrowOnError extends boolean = false>(
   options: Options<CreateReleaseData, ThrowOnError>
 ): RequestResult<CreateReleaseResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).post<
-    CreateReleaseResponses,
-    unknown,
-    ThrowOnError
-  >({
+  (options.client ?? client).post<CreateReleaseResponses, unknown, ThrowOnError>({
     security: [
       {
         in: "cookie",
@@ -816,11 +742,10 @@ export const getRelease = <ThrowOnError extends boolean = false>(
 export const releaseClasses = <ThrowOnError extends boolean = false>(
   options: Options<ReleaseClassesData, ThrowOnError>
 ): RequestResult<ReleaseClassesResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).get<
-    ReleaseClassesResponses,
-    unknown,
-    ThrowOnError
-  >({ url: "/api/projects/{slug}/releases/{version}/classes", ...options })
+  (options.client ?? client).get<ReleaseClassesResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/releases/{version}/classes",
+    ...options,
+  })
 
 /**
  * Get Profile
@@ -842,23 +767,21 @@ export const getProfile = <ThrowOnError extends boolean = false>(
 export const startProfile = <ThrowOnError extends boolean = false>(
   options: Options<StartProfileData, ThrowOnError>
 ): RequestResult<StartProfileResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).post<StartProfileResponses, unknown, ThrowOnError>(
-    {
-      security: [
-        {
-          in: "cookie",
-          name: "conserfairy_sessionid",
-          type: "apiKey",
-        },
-      ],
-      url: "/api/projects/{slug}/profile",
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        ...options.headers,
+  (options.client ?? client).post<StartProfileResponses, unknown, ThrowOnError>({
+    security: [
+      {
+        in: "cookie",
+        name: "conserfairy_sessionid",
+        type: "apiKey",
       },
-    }
-  )
+    ],
+    url: "/api/projects/{slug}/profile",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  })
 
 /**
  * Update Profile
@@ -868,23 +791,21 @@ export const startProfile = <ThrowOnError extends boolean = false>(
 export const updateProfile = <ThrowOnError extends boolean = false>(
   options: Options<UpdateProfileData, ThrowOnError>
 ): RequestResult<UpdateProfileResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).put<UpdateProfileResponses, unknown, ThrowOnError>(
-    {
-      security: [
-        {
-          in: "cookie",
-          name: "conserfairy_sessionid",
-          type: "apiKey",
-        },
-      ],
-      url: "/api/projects/{slug}/profile",
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        ...options.headers,
+  (options.client ?? client).put<UpdateProfileResponses, unknown, ThrowOnError>({
+    security: [
+      {
+        in: "cookie",
+        name: "conserfairy_sessionid",
+        type: "apiKey",
       },
-    }
-  )
+    ],
+    url: "/api/projects/{slug}/profile",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  })
 
 /**
  * Profile Properties
@@ -895,11 +816,10 @@ export const updateProfile = <ThrowOnError extends boolean = false>(
 export const profileProperties = <ThrowOnError extends boolean = false>(
   options: Options<ProfilePropertiesData, ThrowOnError>
 ): RequestResult<ProfilePropertiesResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).get<
-    ProfilePropertiesResponses,
-    unknown,
-    ThrowOnError
-  >({ url: "/api/projects/{slug}/profile/properties", ...options })
+  (options.client ?? client).get<ProfilePropertiesResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/profile/properties",
+    ...options,
+  })
 
 /**
  * Profile Schema
@@ -909,9 +829,10 @@ export const profileProperties = <ThrowOnError extends boolean = false>(
 export const profileSchema = <ThrowOnError extends boolean = false>(
   options: Options<ProfileSchemaData, ThrowOnError>
 ): RequestResult<ProfileSchemaResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).get<ProfileSchemaResponses, unknown, ThrowOnError>(
-    { url: "/api/projects/{slug}/profile/schema", ...options }
-  )
+  (options.client ?? client).get<ProfileSchemaResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/profile/schema",
+    ...options,
+  })
 
 /**
  * Profile Shapes
@@ -921,9 +842,10 @@ export const profileSchema = <ThrowOnError extends boolean = false>(
 export const profileShapes = <ThrowOnError extends boolean = false>(
   options: Options<ProfileShapesData, ThrowOnError>
 ): RequestResult<ProfileShapesResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).get<ProfileShapesResponses, unknown, ThrowOnError>(
-    { url: "/api/projects/{slug}/profile/shapes.ttl", ...options }
-  )
+  (options.client ?? client).get<ProfileShapesResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/profile/shapes.ttl",
+    ...options,
+  })
 
 /**
  * Move Profile Ontology
@@ -934,11 +856,7 @@ export const profileShapes = <ThrowOnError extends boolean = false>(
 export const moveProfileOntology = <ThrowOnError extends boolean = false>(
   options: Options<MoveProfileOntologyData, ThrowOnError>
 ): RequestResult<MoveProfileOntologyResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).put<
-    MoveProfileOntologyResponses,
-    unknown,
-    ThrowOnError
-  >({
+  (options.client ?? client).put<MoveProfileOntologyResponses, unknown, ThrowOnError>({
     security: [
       {
         in: "cookie",
@@ -962,11 +880,7 @@ export const moveProfileOntology = <ThrowOnError extends boolean = false>(
 export const deriveProfile = <ThrowOnError extends boolean = false>(
   options: Options<DeriveProfileData, ThrowOnError>
 ): RequestResult<DeriveProfileResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).post<
-    DeriveProfileResponses,
-    unknown,
-    ThrowOnError
-  >({
+  (options.client ?? client).post<DeriveProfileResponses, unknown, ThrowOnError>({
     security: [
       {
         in: "cookie",
@@ -1024,23 +938,21 @@ export const listRecords = <ThrowOnError extends boolean = false>(
 export const createRecord = <ThrowOnError extends boolean = false>(
   options: Options<CreateRecordData, ThrowOnError>
 ): RequestResult<CreateRecordResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).post<CreateRecordResponses, unknown, ThrowOnError>(
-    {
-      security: [
-        {
-          in: "cookie",
-          name: "conserfairy_sessionid",
-          type: "apiKey",
-        },
-      ],
-      url: "/api/projects/{slug}/records",
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        ...options.headers,
+  (options.client ?? client).post<CreateRecordResponses, unknown, ThrowOnError>({
+    security: [
+      {
+        in: "cookie",
+        name: "conserfairy_sessionid",
+        type: "apiKey",
       },
-    }
-  )
+    ],
+    url: "/api/projects/{slug}/records",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  })
 
 /**
  * Record Schema
@@ -1063,11 +975,10 @@ export const recordSchema = <ThrowOnError extends boolean = false>(
 export const recordIdentifiers = <ThrowOnError extends boolean = false>(
   options: Options<RecordIdentifiersData, ThrowOnError>
 ): RequestResult<RecordIdentifiersResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).get<
-    RecordIdentifiersResponses,
-    unknown,
-    ThrowOnError
-  >({ url: "/api/projects/{slug}/records/identifiers", ...options })
+  (options.client ?? client).get<RecordIdentifiersResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/records/identifiers",
+    ...options,
+  })
 
 /**
  * Delete Record
@@ -1075,11 +986,7 @@ export const recordIdentifiers = <ThrowOnError extends boolean = false>(
 export const deleteRecord = <ThrowOnError extends boolean = false>(
   options: Options<DeleteRecordData, ThrowOnError>
 ): RequestResult<DeleteRecordResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).delete<
-    DeleteRecordResponses,
-    unknown,
-    ThrowOnError
-  >({
+  (options.client ?? client).delete<DeleteRecordResponses, unknown, ThrowOnError>({
     security: [
       {
         in: "cookie",
@@ -1143,9 +1050,10 @@ export const exportRecord = <ThrowOnError extends boolean = false>(
 export const exportRecords = <ThrowOnError extends boolean = false>(
   options: Options<ExportRecordsData, ThrowOnError>
 ): RequestResult<ExportRecordsResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).get<ExportRecordsResponses, unknown, ThrowOnError>(
-    { url: "/api/projects/{slug}/export", ...options }
-  )
+  (options.client ?? client).get<ExportRecordsResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/export",
+    ...options,
+  })
 
 /**
  * Export Release
@@ -1155,9 +1063,10 @@ export const exportRecords = <ThrowOnError extends boolean = false>(
 export const exportRelease = <ThrowOnError extends boolean = false>(
   options: Options<ExportReleaseData, ThrowOnError>
 ): RequestResult<ExportReleaseResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).get<ExportReleaseResponses, unknown, ThrowOnError>(
-    { url: "/api/projects/{slug}/releases/{version}/export", ...options }
-  )
+  (options.client ?? client).get<ExportReleaseResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/releases/{version}/export",
+    ...options,
+  })
 
 /**
  * Record Shacl
@@ -1187,11 +1096,10 @@ export const recordsShacl = <ThrowOnError extends boolean = false>(
 export const registryProperties = <ThrowOnError extends boolean = false>(
   options: Options<RegistryPropertiesData, ThrowOnError>
 ): RequestResult<RegistryPropertiesResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).get<
-    RegistryPropertiesResponses,
-    unknown,
-    ThrowOnError
-  >({ url: "/api/registry/{type}", ...options })
+  (options.client ?? client).get<RegistryPropertiesResponses, unknown, ThrowOnError>({
+    url: "/api/registry/{type}",
+    ...options,
+  })
 
 /**
  * List Sources
@@ -1212,11 +1120,10 @@ export const listSources = <ThrowOnError extends boolean = false>(
 export const searchConcepts = <ThrowOnError extends boolean = false>(
   options: Options<SearchConceptsData, ThrowOnError>
 ): RequestResult<SearchConceptsResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).get<
-    SearchConceptsResponses,
-    unknown,
-    ThrowOnError
-  >({ url: "/api/sources/{source_id}/search", ...options })
+  (options.client ?? client).get<SearchConceptsResponses, unknown, ThrowOnError>({
+    url: "/api/sources/{source_id}/search",
+    ...options,
+  })
 
 /**
  * Source Roots
@@ -1235,11 +1142,10 @@ export const sourceRoots = <ThrowOnError extends boolean = false>(
 export const conceptChildren = <ThrowOnError extends boolean = false>(
   options: Options<ConceptChildrenData, ThrowOnError>
 ): RequestResult<ConceptChildrenResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).get<
-    ConceptChildrenResponses,
-    unknown,
-    ThrowOnError
-  >({ url: "/api/sources/{source_id}/children", ...options })
+  (options.client ?? client).get<ConceptChildrenResponses, unknown, ThrowOnError>({
+    url: "/api/sources/{source_id}/children",
+    ...options,
+  })
 
 /**
  * Concept Ancestors
@@ -1249,11 +1155,10 @@ export const conceptChildren = <ThrowOnError extends boolean = false>(
 export const conceptAncestors = <ThrowOnError extends boolean = false>(
   options: Options<ConceptAncestorsData, ThrowOnError>
 ): RequestResult<ConceptAncestorsResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).get<
-    ConceptAncestorsResponses,
-    unknown,
-    ThrowOnError
-  >({ url: "/api/sources/{source_id}/ancestors", ...options })
+  (options.client ?? client).get<ConceptAncestorsResponses, unknown, ThrowOnError>({
+    url: "/api/sources/{source_id}/ancestors",
+    ...options,
+  })
 
 /**
  * Get Concept

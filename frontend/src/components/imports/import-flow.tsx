@@ -19,7 +19,9 @@ import { isValidSlug, slugFromFileName } from "@/lib/slug"
 type Visibility = "private" | "public"
 /** File endings the chooser offers per kind (W-4); the server accepts the same formats and says so for any other file. */
 const ACCEPT: Record<ImportKind, string> = {
-  vocabulary: ".ttl,.jsonld,.rdf,.xml,.owl", ontology: ".ttl,.jsonld,.rdf,.xml,.owl", profile: ".ttl,.jsonld,.rdf,.xml",
+  vocabulary: ".ttl,.jsonld,.rdf,.xml,.owl",
+  ontology: ".ttl,.jsonld,.rdf,.xml,.owl",
+  profile: ".ttl,.jsonld,.rdf,.xml",
 }
 type Imported = ImportOut & { project: NonNullable<ImportOut["project"]> }
 
@@ -35,9 +37,16 @@ export function FileField({ kind, onFile }: { kind: ImportKind; onFile: (file: F
   return (
     <div className="grid gap-1">
       <Label htmlFor={`import-file-${kind}`}>{t("imports.file")}</Label>
-      <Input id={`import-file-${kind}`} type="file" accept={ACCEPT[kind]} aria-invalid={tooLarge}
-        onChange={(e) => choose(e.target.files?.[0] ?? null)} />
-      {tooLarge && <p className="text-xs text-destructive">{t("errors.import.too_large", { max_mb: UPLOAD_MAX_MB })}</p>}
+      <Input
+        id={`import-file-${kind}`}
+        type="file"
+        accept={ACCEPT[kind]}
+        aria-invalid={tooLarge}
+        onChange={(e) => choose(e.target.files?.[0] ?? null)}
+      />
+      {tooLarge && (
+        <p className="text-xs text-destructive">{t("errors.import.too_large", { max_mb: UPLOAD_MAX_MB })}</p>
+      )}
       <p className="text-xs text-muted-foreground">{t(`imports.fileHint.${kind}`)}</p>
       {kind === "vocabulary" && <p className="text-xs text-muted-foreground">{t("imports.termList")}</p>}
     </div>
@@ -51,8 +60,15 @@ function SlugField({ value, error, onChange }: { value: string; error?: string; 
   return (
     <div className="grid gap-1">
       <Label htmlFor="import-slug">{t("projects.slug")}</Label>
-      <Input id="import-slug" value={value} aria-invalid={Boolean(message)} onChange={(e) => onChange(e.target.value)} />
-      <p className={message ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>{message ?? t("projects.slugHint")}</p>
+      <Input
+        id="import-slug"
+        value={value}
+        aria-invalid={Boolean(message)}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <p className={message ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
+        {message ?? t("projects.slugHint")}
+      </p>
     </div>
   )
 }
@@ -77,53 +93,103 @@ export function ImportFlow({ kind, onImported }: { kind: ImportKind; onImported:
     mutation.reset()
   }
   const request = (dryRun: boolean) => ({
-    kind, file: file!, slug, visibility, mode: modeOf(kind, answers), namespace: namespaceOf(kind, answers), dryRun,
+    kind,
+    file: file!,
+    slug,
+    visibility,
+    mode: modeOf(kind, answers),
+    namespace: namespaceOf(kind, answers),
+    dryRun,
   })
-  const detected = typeof checked?.report.detected_namespace === "string" ? checked.report.detected_namespace : undefined
+  const detected =
+    typeof checked?.report.detected_namespace === "string" ? checked.report.detected_namespace : undefined
 
-  const check = () => mutation.mutate(request(true), {
-    onSuccess: (result) => {
-      setChecked(result)
-      const found = result.report.detected_namespace
-      if (modeOf(kind, answers) === "continued" && !answers.namespace && typeof found === "string") {
-        setAnswers({ ...answers, namespace: found })
-      }
-    },
-  })
-  const run = () => mutation.mutate(request(false), {
-    onSuccess: (result) => result.project && onImported(result as Imported),
-  })
+  const check = () =>
+    mutation.mutate(request(true), {
+      onSuccess: (result) => {
+        setChecked(result)
+        const found = result.report.detected_namespace
+        if (modeOf(kind, answers) === "continued" && !answers.namespace && typeof found === "string") {
+          setAnswers({ ...answers, namespace: found })
+        }
+      },
+    })
+  const run = () =>
+    mutation.mutate(request(false), {
+      onSuccess: (result) => result.project && onImported(result as Imported),
+    })
 
   return (
     <div className="grid gap-4">
-      <FileField kind={kind} onFile={(next) => {
-        setFile(next)
-        if (next && !slug) setSlug(slugFromFileName(next.name))
-        changed()
-      }} />
-      <ModeQuestions kind={kind} answers={answers} detected={detected} error={problem?.fields.namespace}
-        onChange={(next) => { setAnswers(next); changed() }} advanced={(questions) => (
-          <Advanced open={advanced || Boolean(problem?.fields.slug || problem?.fields.namespace) || (slug !== "" && !isValidSlug(slug))}
-            onOpenChange={setAdvanced}>
-            <SlugField value={slug} error={problem?.fields.slug} onChange={(next) => { setSlug(next); changed() }} />
-            <ChoiceGroup legend={t("create.visibility")} value={visibility} onChange={(next) => { setVisibility(next); changed() }}
-              choices={[{ value: "private", label: t("projects.private") }, { value: "public", label: t("projects.public") }]} />
+      <FileField
+        kind={kind}
+        onFile={(next) => {
+          setFile(next)
+          if (next && !slug) setSlug(slugFromFileName(next.name))
+          changed()
+        }}
+      />
+      <ModeQuestions
+        kind={kind}
+        answers={answers}
+        detected={detected}
+        error={problem?.fields.namespace}
+        onChange={(next) => {
+          setAnswers(next)
+          changed()
+        }}
+        advanced={(questions) => (
+          <Advanced
+            open={
+              advanced ||
+              Boolean(problem?.fields.slug || problem?.fields.namespace) ||
+              (slug !== "" && !isValidSlug(slug))
+            }
+            onOpenChange={setAdvanced}
+          >
+            <SlugField
+              value={slug}
+              error={problem?.fields.slug}
+              onChange={(next) => {
+                setSlug(next)
+                changed()
+              }}
+            />
+            <ChoiceGroup
+              legend={t("create.visibility")}
+              value={visibility}
+              onChange={(next) => {
+                setVisibility(next)
+                changed()
+              }}
+              choices={[
+                { value: "private", label: t("projects.private") },
+                { value: "public", label: t("projects.public") },
+              ]}
+            />
             {questions}
           </Advanced>
-        )} />
+        )}
+      />
       {problem && needsAlert(problem) && <ProblemAlert problem={problem} />}
       {checked && (
         <section className="grid gap-2" aria-label={t("imports.reportTitle")}>
           <ImportSummary report={checked.report} />
-          <TechnicalDetails label={t("imports.fullReport")}><ImportReport report={checked.report} /></TechnicalDetails>
+          <TechnicalDetails label={t("imports.fullReport")}>
+            <ImportReport report={checked.report} />
+          </TechnicalDetails>
         </section>
       )}
       <div className="flex justify-end gap-2">
         {mutation.isPending && <Spinner />}
         {checked ? (
-          <Button type="button" onClick={run} disabled={mutation.isPending}>{t("imports.import")}</Button>
+          <Button type="button" onClick={run} disabled={mutation.isPending}>
+            {t("imports.import")}
+          </Button>
         ) : (
-          <Button type="button" onClick={check} disabled={!file || !isValidSlug(slug) || mutation.isPending}>{t("imports.check")}</Button>
+          <Button type="button" onClick={check} disabled={!file || !isValidSlug(slug) || mutation.isPending}>
+            {t("imports.check")}
+          </Button>
         )}
       </div>
     </div>

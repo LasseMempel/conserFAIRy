@@ -5,6 +5,7 @@ steps (`ProfileTree`), `issues` = stored conformance findings. Every write is ch
 errors reject it, conformance problems are stored. Writes lock the project row first and read the pin from it (ADR-0024 A4), so a
 write and a re-pin run one after another. Authorization is done by the caller (core/api/records.py).
 """
+
 import uuid
 from dataclasses import dataclass
 from datetime import datetime
@@ -48,6 +49,7 @@ class PinnedProfile:
 
 def label_keys(tree: ProfileTree) -> list[str] | None:
     """Keys to the label value (D5): the first field in profile order that is a single text field outside sections and repeats."""
+
     def walk(node: TreeNode, keys: list[str]):
         for child in node.ordered():
             if child.repeat or child.section:
@@ -59,6 +61,7 @@ def label_keys(tree: ProfileTree) -> list[str] | None:
             if found:
                 return found
         return None
+
     return walk(tree.root, [])
 
 
@@ -68,7 +71,11 @@ def _check_text(value, at: str = "") -> None:
         try:
             clean_text(value)
         except ValueError as exc:
-            item = ErrorItem(f"{at or '/'}: {exc}", getattr(exc, "type", None), {"field": at or "/", **(getattr(exc, "context", None) or {})})
+            item = ErrorItem(
+                f"{at or '/'}: {exc}",
+                getattr(exc, "type", None),
+                {"field": at or "/", **(getattr(exc, "context", None) or {})},
+            )
             raise Invalid("Invalid record data.", [item], code="record.invalid") from None
     elif isinstance(value, dict):
         for key, item in value.items():
@@ -103,13 +110,19 @@ class RecordService:
 
     # --- reads -------------------------------------------------------------
     def records(self, issues: str | None = None, type_iri: str | None = None):
-        records = Resource.objects.filter(project=self.project).select_related("created_by").order_by("-updated_at", "local_id")
+        records = (
+            Resource.objects.filter(project=self.project)
+            .select_related("created_by")
+            .order_by("-updated_at", "local_id")
+        )
         if type_iri:
             records = records.filter(type=type_iri)
         if issues == "warning":
             records = records.filter(issues__contains=[{"level": "warning"}])
         elif issues == "info":
-            records = records.filter(issues__contains=[{"level": "info"}]).exclude(issues__contains=[{"level": "warning"}])
+            records = records.filter(issues__contains=[{"level": "info"}]).exclude(
+                issues__contains=[{"level": "warning"}]
+            )
         elif issues == "none":
             records = records.filter(issues=[])
         return records
@@ -131,9 +144,16 @@ class RecordService:
 
     def describe(self, record: Resource, keys: list[str] | None) -> dict:
         creator = UserDirectory.display_name(record.created_by) if record.created_by else None
-        return {"id": record.local_id, "type": record.type, "data": record.data, "issues": record.issues,
-                "label": self.label(record, keys), "created_by": creator,
-                "created_at": record.created_at, "updated_at": record.updated_at}
+        return {
+            "id": record.local_id,
+            "type": record.type,
+            "data": record.data,
+            "issues": record.issues,
+            "label": self.label(record, keys),
+            "created_by": creator,
+            "created_at": record.created_at,
+            "updated_at": record.updated_at,
+        }
 
     def label_keys(self) -> list[str] | None:
         release = self.project.pinned_profile_release
@@ -152,8 +172,14 @@ class RecordService:
         self._lock()
         profile = self.profile()
         issues = self._check(profile, data)
-        record = Resource.objects.create(project=self.project, type=profile.root_class, local_id=str(uuid.uuid4()),
-                                         data=data, issues=issues, created_by=self.user)
+        record = Resource.objects.create(
+            project=self.project,
+            type=profile.root_class,
+            local_id=str(uuid.uuid4()),
+            data=data,
+            issues=issues,
+            created_by=self.user,
+        )
         self._bump_revision()
         return record
 
@@ -198,10 +224,20 @@ class RecordService:
         if dry_run:
             return report
         if not report.fits:
-            failed = [ErrorItem(f"{e['id']} ({e['label'] or '-'}): {e['errors'][0]}", "record.does_not_fit", {"label": e["label"] or e["id"]})
-                      for e in report.not_fitting]
-            raise Conflict("Some records do not fit the structure of this profile release.", failed, extra={"report": report.as_dict()},
-                           code="record.not_fitting")
+            failed = [
+                ErrorItem(
+                    f"{e['id']} ({e['label'] or '-'}): {e['errors'][0]}",
+                    "record.does_not_fit",
+                    {"label": e["label"] or e["id"]},
+                )
+                for e in report.not_fitting
+            ]
+            raise Conflict(
+                "Some records do not fit the structure of this profile release.",
+                failed,
+                extra={"report": report.as_dict()},
+                code="record.not_fitting",
+            )
         for record, found in zip(records, issues, strict=True):
             record.type, record.issues = profile.root_class, found
         Resource.objects.bulk_update(records, ["type", "issues"], batch_size=500)
@@ -234,10 +270,15 @@ class RecordService:
             return
         for child in node.ordered():
             item = value.get(child.key)
-            for entry in (item if child.repeat and isinstance(item, list) else [item]):
+            for entry in item if child.repeat and isinstance(item, list) else [item]:
                 if not isinstance(entry, dict):
                     continue
                 f = child.field
-                if f and f.get("nesting") == "reference" and f.get("target_class") == class_iri and "identifier" in entry:
+                if (
+                    f
+                    and f.get("nesting") == "reference"
+                    and f.get("target_class") == class_iri
+                    and "identifier" in entry
+                ):
                     used.add(str(entry["identifier"]))
                 self._collect(child, entry, class_iri, used)

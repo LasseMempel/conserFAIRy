@@ -2,6 +2,7 @@
 
 Stored fields only. References to elements outside the file (e.g. `crm:E54_Dimension`) are `{"uri": …}`.
 """
+
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -27,19 +28,25 @@ class _Element(BaseModel):
 class OwlClass(_Element):
     subClassOf: list[Ref] | None = rdf_field("rdfs:subClassOf", group="rdfs", kind="ref", multi=True, visible=True)
     # "Same as" (ADR-0028 § 12): named classes only; class expressions stay ignored axioms.
-    equivalentClass: list[Ref] | None = rdf_field("owl:equivalentClass", group="owl", kind="ref", multi=True, visible=True)
+    equivalentClass: list[Ref] | None = rdf_field(
+        "owl:equivalentClass", group="owl", kind="ref", multi=True, visible=True
+    )
 
 
 class OwlProperty(_Element):
     """Object and datatype properties share one model; the type tells them apart."""
 
-    subPropertyOf: list[Ref] | None = rdf_field("rdfs:subPropertyOf", group="rdfs", kind="ref", multi=True, visible=True)
+    subPropertyOf: list[Ref] | None = rdf_field(
+        "rdfs:subPropertyOf", group="rdfs", kind="ref", multi=True, visible=True
+    )
     # Union meaning (ADR-0029 § 5): "applies to A or B"; exported as owl:unionOf when two or more.
     domain: ClassList | None = rdf_field("rdfs:domain", group="rdfs", kind="ref", multi=True, visible=True)
     range: ClassList | None = rdf_field("rdfs:range", group="rdfs", kind="ref", multi=True, visible=True)
     # Stored once (ADR-0029 § 6): the other property reads its reverse side from this link (`GraphService.inverse_of`).
     inverseOf: Ref | None = rdf_field("owl:inverseOf", group="owl", kind="ref", visible=True)
-    equivalentProperty: list[Ref] | None = rdf_field("owl:equivalentProperty", group="owl", kind="ref", multi=True, visible=True)
+    equivalentProperty: list[Ref] | None = rdf_field(
+        "owl:equivalentProperty", group="owl", kind="ref", multi=True, visible=True
+    )
 
 
 class OntologyHeader(BaseModel):

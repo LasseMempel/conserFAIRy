@@ -7,6 +7,7 @@
 - ui: rjsf-style (`ui:order`, `ui:title`, `ui:widget`, `items`), as in the WP-019 spike, plus profile details (`ui:obligation`, `ui:group`,
   `ui:bindings`, `ui:options`, `ui:targetClass`, `ui:nesting`); intermediate steps without an own field have `ui:step: true`.
 """
+
 from core.schemas.fields import IRI_PATTERN
 from core.schemas.profiles import field_options
 from core.services.profile_tree import ProfileTree, TreeNode
@@ -15,26 +16,56 @@ DIALECT = "https://json-schema.org/draft/2020-12/schema"
 XSD = "http://www.w3.org/2001/XMLSchema#"
 # Part of the schema ETags: bump when the generated schemas change, so cached client copies are refetched.
 SCHEMA_VERSION = 4
-IRI = {"type": "string", "format": "uri", "maxLength": 2000, "pattern": IRI_PATTERN}  # concept/reference IRIs: bad ones block (Q45)
-LANG_MAP = {"type": "object", "propertyNames": {"pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"},
-            "additionalProperties": {"type": "string", "maxLength": 500}}
+IRI = {
+    "type": "string",
+    "format": "uri",
+    "maxLength": 2000,
+    "pattern": IRI_PATTERN,
+}  # concept/reference IRIs: bad ones block (Q45)
+LANG_MAP = {
+    "type": "object",
+    "propertyNames": {"pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"},
+    "additionalProperties": {"type": "string", "maxLength": 500},
+}
 DEFS = {
     # ADR-0021: a picked concept, a manually entered URI (unverified) or free text
-    "concept": {"oneOf": [
-        {"type": "object", "required": ["uri"], "additionalProperties": False,
-         "properties": {"uri": IRI, "label": LANG_MAP, "unverified": {"type": "boolean"}}},
-        {"type": "object", "required": ["text"], "additionalProperties": False,
-         "properties": {"text": {"type": "string", "minLength": 1, "maxLength": 2000}, "lang": {"type": "string", "maxLength": 20}}},
-    ]},
+    "concept": {
+        "oneOf": [
+            {
+                "type": "object",
+                "required": ["uri"],
+                "additionalProperties": False,
+                "properties": {"uri": IRI, "label": LANG_MAP, "unverified": {"type": "boolean"}},
+            },
+            {
+                "type": "object",
+                "required": ["text"],
+                "additionalProperties": False,
+                "properties": {
+                    "text": {"type": "string", "minLength": 1, "maxLength": 2000},
+                    "lang": {"type": "string", "maxLength": 20},
+                },
+            },
+        ]
+    },
     # ADR-0003: a separate record of this project, any URI, or a local/legacy identifier without either (WP-024, Q40)
-    "reference": {"oneOf": [
-        {"type": "object", "required": ["ref"], "additionalProperties": False,
-         "properties": {"ref": {"type": "string", "minLength": 1, "maxLength": 2000}}},
-        {"type": "object", "required": ["uri"], "additionalProperties": False,
-         "properties": {"uri": IRI}},
-        {"type": "object", "required": ["identifier"], "additionalProperties": False,
-         "properties": {"identifier": {"type": "string", "minLength": 1, "maxLength": 200}}},
-    ]},
+    "reference": {
+        "oneOf": [
+            {
+                "type": "object",
+                "required": ["ref"],
+                "additionalProperties": False,
+                "properties": {"ref": {"type": "string", "minLength": 1, "maxLength": 2000}},
+            },
+            {"type": "object", "required": ["uri"], "additionalProperties": False, "properties": {"uri": IRI}},
+            {
+                "type": "object",
+                "required": ["identifier"],
+                "additionalProperties": False,
+                "properties": {"identifier": {"type": "string", "minLength": 1, "maxLength": 200}},
+            },
+        ]
+    },
 }
 
 
@@ -70,8 +101,11 @@ class ProfileSchemaBuilder:
         return {"$schema": DIALECT, **self._object(self.tree.root, conformance), "$defs": DEFS}
 
     def _object(self, node: TreeNode, conformance: bool) -> dict:
-        schema = {"type": "object", "additionalProperties": False,
-                  "properties": {child.key: self._schema(child, conformance) for child in node.ordered()}}
+        schema = {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {child.key: self._schema(child, conformance) for child in node.ordered()},
+        }
         if node.field and not node.section:  # a field that also has inner steps keeps its own value under "@value"
             schema["properties"]["@value"] = scalar_schema(node.field)
         required = [child.key for child in node.ordered() if conformance and child.requirement]
@@ -90,17 +124,32 @@ class ProfileSchemaBuilder:
         return {"ui:groups": self.groups, **self._ui_object(self.tree.root)}
 
     def _ui_object(self, node: TreeNode) -> dict:
-        return {"ui:order": [child.key for child in node.ordered()], **{child.key: self._ui(child) for child in node.ordered()}}
+        return {
+            "ui:order": [child.key for child in node.ordered()],
+            **{child.key: self._ui(child) for child in node.ordered()},
+        }
 
     def _ui(self, node: TreeNode) -> dict:
         f = node.field
-        entry: dict = {"ui:step": True} if f is None else {
-            key: value for key, value in {
-                "ui:title": f.get("label"), "ui:description": f.get("description"), "ui:widget": f["widget"],
-                "ui:obligation": f["obligation"], "ui:group": f.get("group"), "ui:options": field_options(f),
-                "ui:bindings": f.get("bindings"), "ui:targetClass": f.get("target_class"), "ui:nesting": f.get("nesting"),
-            }.items() if value
-        }
+        entry: dict = (
+            {"ui:step": True}
+            if f is None
+            else {
+                key: value
+                for key, value in {
+                    "ui:title": f.get("label"),
+                    "ui:description": f.get("description"),
+                    "ui:widget": f["widget"],
+                    "ui:obligation": f["obligation"],
+                    "ui:group": f.get("group"),
+                    "ui:options": field_options(f),
+                    "ui:bindings": f.get("bindings"),
+                    "ui:targetClass": f.get("target_class"),
+                    "ui:nesting": f.get("nesting"),
+                }.items()
+                if value
+            }
+        )
         if node.children:
             inner = self._ui_object(node)
             entry.update({"items": inner} if node.repeat else inner)

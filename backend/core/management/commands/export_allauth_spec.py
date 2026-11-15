@@ -1,4 +1,5 @@
 """Write allauth's headless OpenAPI spec to a file (make api, WP-004); no running server needed."""
+
 import json
 from pathlib import Path
 

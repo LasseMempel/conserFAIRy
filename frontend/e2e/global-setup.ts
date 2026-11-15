@@ -14,7 +14,16 @@ export default function globalSetup() {
     env: { ...process.env, E2E: "1", DATABASE_URL: process.env.E2E_DATABASE_URL },
     encoding: "utf8",
   }).trim()
-  const cookie = { name: "conserfairy_sessionid", value: sessionKey, domain: "127.0.0.1", path: "/", expires: -1, httpOnly: true, secure: false, sameSite: "Lax" }
+  const cookie = {
+    name: "conserfairy_sessionid",
+    value: sessionKey,
+    domain: "127.0.0.1",
+    path: "/",
+    expires: -1,
+    httpOnly: true,
+    secure: false,
+    sameSite: "Lax",
+  }
   mkdirSync(path.join(ROOT, "e2e/.auth"), { recursive: true })
   writeFileSync(path.join(ROOT, "e2e/.auth/session.json"), JSON.stringify({ cookies: [cookie], origins: [] }))
 }

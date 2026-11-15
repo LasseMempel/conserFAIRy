@@ -15,20 +15,51 @@ const KUR = "https://www.w3id.org/conservation/terms/ontology/"
 const XSD = "http://www.w3.org/2001/XMLSchema#"
 const GROUP = "https://www.w3id.org/conservation/terms/shapes/GroupA"
 const PROFILE: ProfileOut = {
-  revision: 3, widgets: { text: ["text", "textarea"], number: ["number"], entity: ["details"], concept: ["picker"] },
-  ontology: { project: "kur", version: "0.1" }, root_class: KUR + "Objekt",
+  revision: 3,
+  widgets: { text: ["text", "textarea"], number: ["number"], entity: ["details"], concept: ["picker"] },
+  ontology: { project: "kur", version: "0.1" },
+  root_class: KUR + "Objekt",
   groups: [{ id: GROUP, label: { de: "Objekt", en: "Object" }, order: 1 }],
-  fields: [{ path: [{ property: KUR + "titel" }], label: { en: "Title" }, obligation: "optional", value_kind: "text",
-    datatype: XSD + "string", widget: "text", order: 10, group: GROUP }],
+  fields: [
+    {
+      path: [{ property: KUR + "titel" }],
+      label: { en: "Title" },
+      obligation: "optional",
+      value_kind: "text",
+      datatype: XSD + "string",
+      widget: "text",
+      order: 10,
+      group: GROUP,
+    },
+  ],
 }
 const candidate = (name: string, extra: Partial<PropertyCandidateOut> = {}): PropertyCandidateOut => ({
-  uri: KUR + name, label: { en: name[0].toUpperCase() + name.slice(1) }, definition: {}, kind: "datatype", range_label: {}, ranges: [],
-  inherited: false, value_kind: "text", datatype: XSD + "string", ...extra })
+  uri: KUR + name,
+  label: { en: name[0].toUpperCase() + name.slice(1) },
+  definition: {},
+  kind: "datatype",
+  range_label: {},
+  ranges: [],
+  inherited: false,
+  value_kind: "text",
+  datatype: XSD + "string",
+  ...extra,
+})
 const OWN = [
   candidate("titel", { label: { en: "Title" } }),
-  candidate("count", { value_kind: "number", datatype: XSD + "integer", definition: { en: "How many pieces (P57 E60)" } }),
-  candidate("contact", { kind: "object", range: CRM + "E21_Person", range_label: { en: "Person" }, value_kind: null, datatype: null,
-    definition: { en: "Who to ask about the object" } }),
+  candidate("count", {
+    value_kind: "number",
+    datatype: XSD + "integer",
+    definition: { en: "How many pieces (P57 E60)" },
+  }),
+  candidate("contact", {
+    kind: "object",
+    range: CRM + "E21_Person",
+    range_label: { en: "Person" },
+    value_kind: null,
+    datatype: null,
+    definition: { en: "Who to ask about the object" },
+  }),
 ]
 const MORE = [candidate("note", { uri: CRM + "P3_has_note", label: { en: "Note" }, inherited: true })]
 
@@ -46,8 +77,12 @@ const savedFields = async () => {
 beforeEach(() => {
   vi.mocked(getProfile).mockResolvedValue({ data: structuredClone(PROFILE) } as never)
   vi.mocked(listSources).mockResolvedValue({ data: [] } as never)
-  vi.mocked(profileProperties).mockImplementation(async ({ query }) => ({ data: query.inherited ? [...OWN, ...MORE] : OWN }) as never)
-  vi.mocked(updateProfile).mockImplementation(async ({ body }) => ({ data: { ...PROFILE, ...body, revision: 4 } }) as never)
+  vi.mocked(profileProperties).mockImplementation(
+    async ({ query }) => ({ data: query.inherited ? [...OWN, ...MORE] : OWN }) as never
+  )
+  vi.mocked(updateProfile).mockImplementation(
+    async ({ body }) => ({ data: { ...PROFILE, ...body, revision: 4 } }) as never
+  )
   vi.mocked(useSession).mockReturnValue(sessionFixture(true) as never)
 })
 
@@ -62,7 +97,11 @@ describe("AddFieldDialog", () => {
     fireEvent.click(within(dialog).getByRole("checkbox", { name: "Also show fields of more general kinds" }))
     expect(await within(dialog).findByText("Note")).toBeInTheDocument()
     fireEvent.change(within(dialog).getByRole("searchbox", { name: "Search" }), { target: { value: "ask" } })
-    expect(within(dialog).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["ContactWho to ask about the object"])
+    expect(
+      within(dialog)
+        .getAllByRole("listitem")
+        .map((li) => li.textContent)
+    ).toEqual(["ContactWho to ask about the object"])
   })
 
   it("shows no web addresses or data model codes (tier 1)", async () => {
@@ -81,13 +120,26 @@ describe("AddFieldDialog", () => {
     const dialog = await openDialog()
     fireEvent.click(await within(dialog).findByRole("button", { name: /^Count/ }))
     expect(await screen.findByRole("button", { name: "Edit field: Count" })).toBeInTheDocument()
-    expect((await savedFields()).at(-1)).toMatchObject({ path: [{ property: KUR + "count" }], value_kind: "number", widget: "number",
-      datatype: XSD + "integer", group: GROUP, obligation: "optional" })
+    expect((await savedFields()).at(-1)).toMatchObject({
+      path: [{ property: KUR + "count" }],
+      value_kind: "number",
+      widget: "number",
+      datatype: XSD + "integer",
+      group: GROUP,
+      obligation: "optional",
+    })
   })
 
   it("a relation becomes a section with its own Add field", async () => {
-    vi.mocked(profileProperties).mockImplementation(async ({ query }) =>
-      ({ data: query.class === CRM + "E21_Person" ? [candidate("name", { uri: CRM + "P1_is_identified_by", label: { en: "Name" } })] : OWN }) as never)
+    vi.mocked(profileProperties).mockImplementation(
+      async ({ query }) =>
+        ({
+          data:
+            query.class === CRM + "E21_Person"
+              ? [candidate("name", { uri: CRM + "P1_is_identified_by", label: { en: "Name" } })]
+              : OWN,
+        }) as never
+    )
     renderWithProviders(<ProfileDesigner project={editor()} />)
     const dialog = await openDialog()
     fireEvent.click(await within(dialog).findByRole("button", { name: /^Contact/ }))
@@ -98,7 +150,14 @@ describe("AddFieldDialog", () => {
     const fields = await savedFields()
     const section = [{ property: KUR + "contact", class: CRM + "E21_Person" }]
     expect(fields.slice(-2)).toMatchObject([
-      { path: section, value_kind: "entity", nesting: "inline", target_class: CRM + "E21_Person", widget: "details", group: GROUP },
+      {
+        path: section,
+        value_kind: "entity",
+        nesting: "inline",
+        target_class: CRM + "E21_Person",
+        widget: "details",
+        group: GROUP,
+      },
       { path: [...section, { property: CRM + "P1_is_identified_by" }], value_kind: "text" },
     ])
     expect(fields.at(-1)).not.toHaveProperty("group")
@@ -111,13 +170,21 @@ describe("AddFieldDialog", () => {
     fireEvent.click(within(dialog).getByRole("radio", { name: /As a term from a vocabulary/ }))
     fireEvent.click(within(dialog).getByRole("button", { name: "Add" }))
     const panel = await screen.findByRole("dialog", { name: "Field settings" })
-    expect(within(panel).getByRole("group", { name: "Terms" })).toBeInTheDocument()  // the binding editor
+    expect(within(panel).getByRole("group", { name: "Terms" })).toBeInTheDocument() // the binding editor
     fireEvent.keyDown(panel, { key: "Escape" })
-    expect((await savedFields()).at(-1)).toMatchObject({ path: [{ property: KUR + "contact" }], value_kind: "concept", widget: "picker" })
+    expect((await savedFields()).at(-1)).toMatchObject({
+      path: [{ property: KUR + "contact" }],
+      value_kind: "concept",
+      widget: "picker",
+    })
   })
 
   it("is not offered to readers", async () => {
-    renderWithProviders(<ProfileDesigner project={projectFixture({ slug: "prof", kind: "profile", origin: "continued", role: "viewer" })} />)
+    renderWithProviders(
+      <ProfileDesigner
+        project={projectFixture({ slug: "prof", kind: "profile", origin: "continued", role: "viewer" })}
+      />
+    )
     await screen.findByRole("button", { name: "Edit field: Title" })
     expect(screen.queryByRole("button", { name: /Add field/ })).toBeNull()
   })

@@ -21,7 +21,11 @@ function ConceptPath({ uri, source }: { uri: string; source?: UsableBinding["sou
   if (!path.data?.length) return null
   return (
     <ol aria-label={t("picker.path")} className="flex flex-wrap gap-1 text-xs text-muted-foreground">
-      {path.data.map((ref) => <li key={ref.uri} className="after:ml-1 after:content-['›']">{refLabel(ref, i18n.language.split("-")[0])}</li>)}
+      {path.data.map((ref) => (
+        <li key={ref.uri} className="after:ml-1 after:content-['›']">
+          {refLabel(ref, i18n.language.split("-")[0])}
+        </li>
+      ))}
     </ol>
   )
 }
@@ -31,7 +35,9 @@ function UriActions({ uri }: { uri: string }) {
     <span className="flex items-center gap-1">
       <span className="font-mono text-xs break-all">{uri}</span>
       <CopyButton value={uri} />
-      <ExternalLink href={uri}><span className="sr-only">{uri}</span></ExternalLink>
+      <ExternalLink href={uri}>
+        <span className="sr-only">{uri}</span>
+      </ExternalLink>
     </span>
   )
 }
@@ -60,9 +66,13 @@ export function ValueDisplay({ value, source }: { value: ConceptValue; source?: 
     <span className="grid gap-0.5 text-sm">
       <Tooltip>
         <TooltipTrigger asChild>
-          <span tabIndex={0} className="w-fit underline decoration-dotted underline-offset-2"><LangText value={value.label} /></span>
+          <span tabIndex={0} className="w-fit underline decoration-dotted underline-offset-2">
+            <LangText value={value.label} />
+          </span>
         </TooltipTrigger>
-        <TooltipContent><UriActions uri={value.uri} /></TooltipContent>
+        <TooltipContent>
+          <UriActions uri={value.uri} />
+        </TooltipContent>
       </Tooltip>
       <ConceptPath uri={value.uri} source={source} />
     </span>

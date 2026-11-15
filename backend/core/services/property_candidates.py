@@ -5,6 +5,7 @@ A property fits a class when the class is in its `domain` list (union, ADR-0029 
 one of the class's superclasses inside the release, or when it has no domain (D3). Deprecated properties are left out. The suggested value kind follows D2:
 datatype properties by their range, object properties are a section or a vocabulary term (the person adding the field chooses).
 """
+
 from core.models import Release
 from core.schemas.owl import DATATYPE_PROPERTY, OBJECT_PROPERTY, OWL_CLASS
 from core.schemas.profiles import XSD
@@ -12,8 +13,15 @@ from core.services.profile_tree import local_name
 from core.services.releases import ReleaseService
 
 # Every value type the ontology editor offers (WP-124 D1) has its range here; `boolean` is text with xsd:boolean (checkbox allowed).
-VALUE_KIND_BY_RANGE = {"string": "text", "decimal": "number", "integer": "number", "date": "date", "gYear": "date", "anyURI": "uri",
-                       "boolean": "text"}
+VALUE_KIND_BY_RANGE = {
+    "string": "text",
+    "decimal": "number",
+    "integer": "number",
+    "date": "date",
+    "gYear": "date",
+    "anyURI": "uri",
+    "boolean": "text",
+}
 MAX_CANDIDATES = 1000
 
 
@@ -26,8 +34,14 @@ class PropertyCandidates:
         """The release's own classes (not deprecated), by label: what a new form can document (WP-112)."""
         found = [(uri, row) for uri, row in self.rows.items() if self.is_class(uri)]
         found.sort(key=lambda item: self._sort_label(*item))
-        return [{"uri": uri, "label": (row.get("data") or {}).get("label") or {}, "definition": self._definition(row.get("data") or {})}
-                for uri, row in found[:MAX_CANDIDATES]]
+        return [
+            {
+                "uri": uri,
+                "label": (row.get("data") or {}).get("label") or {},
+                "definition": self._definition(row.get("data") or {}),
+            }
+            for uri, row in found[:MAX_CANDIDATES]
+        ]
 
     def is_class(self, uri: str) -> bool:
         row = self.rows.get(uri)
@@ -44,7 +58,11 @@ class PropertyCandidates:
             if row["type"] not in (OBJECT_PROPERTY, DATATYPE_PROPERTY) or row.get("status") == "deprecated":
                 continue
             domain = self._uris((row.get("data") or {}).get("domain"))
-            rank = min((ranks[d] for d in domain if d in ranks), default=None) if domain else (len(ranks) if inherited else None)
+            rank = (
+                min((ranks[d] for d in domain if d in ranks), default=None)
+                if domain
+                else (len(ranks) if inherited else None)
+            )
             if rank is not None:
                 found.append((rank, uri, row))
         found.sort(key=lambda item: (item[0], self._sort_label(item[1], item[2])))
@@ -90,10 +108,19 @@ class PropertyCandidates:
         datatype = row["type"] == DATATYPE_PROPERTY
         ranges = self._uris(data.get("range"))
         range_uri = ranges[0] if ranges else None  # one class until the designer chooses among several (WP-136/137)
-        value_kind, field_datatype = (self.value_kind(range_uri) if datatype else (None, None))
-        return {"uri": uri, "label": data.get("label") or {}, "definition": self._definition(data),
-                "kind": "datatype" if datatype else "object", "range": range_uri, "ranges": ranges, "value_kind": value_kind,
-                "datatype": field_datatype, "inherited": inherited, "range_label": self._label(range_uri)}
+        value_kind, field_datatype = self.value_kind(range_uri) if datatype else (None, None)
+        return {
+            "uri": uri,
+            "label": data.get("label") or {},
+            "definition": self._definition(data),
+            "kind": "datatype" if datatype else "object",
+            "range": range_uri,
+            "ranges": ranges,
+            "value_kind": value_kind,
+            "datatype": field_datatype,
+            "inherited": inherited,
+            "range_label": self._label(range_uri),
+        }
 
     @staticmethod
     def _definition(data: dict) -> dict:
@@ -108,7 +135,7 @@ class PropertyCandidates:
     @staticmethod
     def value_kind(range_uri: str | None) -> tuple[str, str | None]:
         """(value kind, datatype) of a new field on a datatype property with this range (D2); unknown ranges are text."""
-        name = range_uri[len(XSD):] if range_uri and range_uri.startswith(XSD) else None
+        name = range_uri[len(XSD) :] if range_uri and range_uri.startswith(XSD) else None
         kind = VALUE_KIND_BY_RANGE.get(name or "", "text")
         if kind == "uri":
             return kind, None

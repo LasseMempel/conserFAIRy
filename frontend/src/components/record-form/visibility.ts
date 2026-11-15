@@ -1,4 +1,12 @@
-import { childUi, children, isEmpty, pointer, type Json, type Obligation, type Ui } from "@/components/record-form/schema"
+import {
+  childUi,
+  children,
+  isEmpty,
+  pointer,
+  type Json,
+  type Obligation,
+  type Ui,
+} from "@/components/record-form/schema"
 
 export const LEVELS: Obligation[] = ["mandatory", "conditional", "recommended", "optional"]
 export const DEFAULT_LEVELS: Obligation[] = ["mandatory", "conditional"]
@@ -19,10 +27,12 @@ export function isVisible(ui: Ui, value: Json, at: string, ctx: VisibilityContex
   if (own) return ctx.levels.has(own) || !isEmpty(value) || hasErrorBelow(at, ctx.errors)
   const inner = ui.items ?? ui
   const items = ui.items ? (Array.isArray(value) && value.length ? value : [undefined]) : [value]
-  return items.some((item, index) => children(inner).some((key) => {
-    const where = at + pointer(ui.items ? [index, key] : [key])
-    return isVisible(childUi(inner, key), (item as Record<string, Json> | undefined)?.[key], where, ctx)
-  }))
+  return items.some((item, index) =>
+    children(inner).some((key) => {
+      const where = at + pointer(ui.items ? [index, key] : [key])
+      return isVisible(childUi(inner, key), (item as Record<string, Json> | undefined)?.[key], where, ctx)
+    })
+  )
 }
 
 function hasErrorBelow(at: string, errors: ReadonlySet<string>): boolean {

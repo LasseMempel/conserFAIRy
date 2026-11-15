@@ -21,13 +21,23 @@ export function NavMain() {
       <SidebarMenu>
         <SidebarMenuItem>
           <SidebarMenuButton asChild isActive={current === "/"} tooltip={t("nav.allProjects")}>
-            <Link to="/"><FolderIcon /><span>{t("nav.allProjects")}</span></Link>
+            <Link to="/">
+              <FolderIcon />
+              <span>{t("nav.allProjects")}</span>
+            </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>
         {KINDS.map((kind) => (
           <SidebarMenuItem key={kind}>
-            <SidebarMenuButton asChild isActive={current === `/?kind=${kind}`} tooltip={t(`projects.kindsPlural.${kind}`)}>
-              <Link to={`/?kind=${kind}`}>{KIND_ICONS[kind]}<span>{t(`projects.kindsPlural.${kind}`)}</span></Link>
+            <SidebarMenuButton
+              asChild
+              isActive={current === `/?kind=${kind}`}
+              tooltip={t(`projects.kindsPlural.${kind}`)}
+            >
+              <Link to={`/?kind=${kind}`}>
+                {KIND_ICONS[kind]}
+                <span>{t(`projects.kindsPlural.${kind}`)}</span>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         ))}

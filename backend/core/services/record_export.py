@@ -1,6 +1,7 @@
 """Record export and SHACL report (WP-025, ADR-0010): RDF of one record, of all records, or of a release snapshot, and its
 validation against the shapes of the profile release the records follow. A Violation never blocks anything; the report is computed
 on demand and never stored (D4), only cached (`cached`, WP-080). Authorization by the caller (read permission, core/api/exports.py)."""
+
 import hashlib
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -40,7 +41,16 @@ class RecordExportService:
         """Every input of the project-wide export and report: records (`revision`, bumped by every record write and re-pin), the
         pinned profile release (immutable), the project's metadata in the header (`updated_at`) and its URI (namespace, prefix)."""
         p = self.project
-        parts = (p.pk, p.slug, p.revision, p.pinned_profile_release_id, p.updated_at.isoformat(), UriBuilder().project_uri(p), kind, fmt)
+        parts = (
+            p.pk,
+            p.slug,
+            p.revision,
+            p.pinned_profile_release_id,
+            p.updated_at.isoformat(),
+            UriBuilder().project_uri(p),
+            kind,
+            fmt,
+        )
         return "record-export:" + hashlib.sha256(repr(parts).encode()).hexdigest()
 
     def cached(self, kind: str, fmt: str, build: Callable[[], object]):
@@ -67,10 +77,14 @@ class RecordExportService:
         pinned = release.snapshot.get("pinned_profile")
         profile = pinned and Release.objects.filter(project__slug=pinned["project"], version=pinned["version"]).first()
         if not profile:
-            raise Conflict("This release does not record a pinned profile release; it cannot be exported as RDF.",
-                           code="release.no_pinned_profile")
+            raise Conflict(
+                "This release does not record a pinned profile release; it cannot be exported as RDF.",
+                code="release.no_pinned_profile",
+            )
         writer = RecordRdfWriter(self.project, profile)
-        writer.header([writer.add(row["local_id"], row["data"]) for row in release.snapshot["resources"]], version=release.version)
+        writer.header(
+            [writer.add(row["local_id"], row["data"]) for row in release.snapshot["resources"]], version=release.version
+        )
         return writer
 
     # --- SHACL -------------------------------------------------------------------------------------
@@ -89,8 +103,13 @@ class RecordExportService:
     @staticmethod
     def shacl(writer: RecordRdfWriter) -> ShaclReport:
         shapes = RecordExportService.shapes(writer.profile_release)
-        conforms, report, _ = validate(writer.graph, shacl_graph=shapes, inference="none", allow_warnings=True, abort_on_first=False)
-        results = [RecordExportService._result(writer, report, shapes, node) for node in report.subjects(RDF.type, SH.ValidationResult)]
+        conforms, report, _ = validate(
+            writer.graph, shacl_graph=shapes, inference="none", allow_warnings=True, abort_on_first=False
+        )
+        results = [
+            RecordExportService._result(writer, report, shapes, node)
+            for node in report.subjects(RDF.type, SH.ValidationResult)
+        ]
         results.sort(key=lambda r: (r["record"] or "", r["pointer"] or "", r["severity"], r["message"]))
         return ShaclReport(bool(conforms), results, report)
 
@@ -108,11 +127,19 @@ class RecordExportService:
             source = report.value(node, SH.sourceShape)
             value_shape = shapes.value(source, SH.qualifiedValueShape) if source is not None else None
             qualified = shapes.value(value_shape, SH["class"]) if value_shape is not None else None
-            candidates = [c for c in origin.node.ordered() if c.step["property"] == str(prop) and bool(c.step.get("inverse")) == inverse]
+            candidates = [
+                c
+                for c in origin.node.ordered()
+                if c.step["property"] == str(prop) and bool(c.step.get("inverse")) == inverse
+            ]
             child = next((c for c in candidates if qualified is None or c.step.get("class") == str(qualified)), None)
             if child is not None:
                 pointer = f"{origin.pointer}/{child.key.replace('~', '~0').replace('/', '~1')}"
-        return {"record": origin.record if origin else None, "pointer": pointer,
-                "severity": SEVERITY.get(report.value(node, SH.resultSeverity), "violation"),
-                "message": str(report.value(node, SH.resultMessage) or ""), "path": str(prop) if prop is not None else None,
-                "focus": str(focus) if isinstance(focus, URIRef) else None}
+        return {
+            "record": origin.record if origin else None,
+            "pointer": pointer,
+            "severity": SEVERITY.get(report.value(node, SH.resultSeverity), "violation"),
+            "message": str(report.value(node, SH.resultMessage) or ""),
+            "path": str(prop) if prop is not None else None,
+            "focus": str(focus) if isinstance(focus, URIRef) else None,
+        }
