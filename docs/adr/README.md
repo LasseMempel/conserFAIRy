@@ -32,5 +32,7 @@ Accepted ADRs are not re-opened by agents; if one blocks you, stop and say so.
 | [0025](0025-platform-uris-versions-and-upgrades.md) | A conserFAIRy URI is defined by one project, others only reference it from one release; releases have version IRIs; upgrades are opt-in with a dry-run report. |
 | [0026](0026-organisations-and-institutional-namespaces.md) | Site admins verify organisations; organisation projects live at `BASE_URI/segment/slug/`; memberships carry their source so federated login can come later. |
 | [0027](0027-error-codes.md) | Service errors carry a dotted `code` + JSON-safe `params` (body only grows: `code`, `params`, `items`); the UI translates, the English `detail` stays for technical details. |
+| [0028](0028-records-are-things-forms-are-views.md) | Every instance is a record with its own address (identifier field or UUID); a form is a set of class forms whose relations are *part of*, *linked list* or *pick existing*; any class form is a starting point. |
+| [0029](0029-cidoc-crm-reference-model.md) | CIDOC CRM (+ extensions, CPM) shipped as reference model; inheritance only as suggestions; term classes = subclasses of `E55_Type`/`skos:Concept`; domain/range lists; inverses stored once. |
 
 New ADR: copy the shape of an existing one (Status, Decision, Why/Options, Consequences), add a row here.

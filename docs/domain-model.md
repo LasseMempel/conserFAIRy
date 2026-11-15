@@ -2,7 +2,7 @@
 
 Single source of truth for entities and fields. Agents must not add entities or fields that are not listed here;
 propose a change in `docs/open-questions.md` instead. Work packages point at sections (`domain-model.md § Projects`).
-Revised 2026-11-09 to match ADR-0001…0020.
+Revised 2026-11-09 to match ADR-0001…0020; 2026-11-15 for ADR-0028 and ADR-0029 (marked *(0028)*/*(0029)*).
 
 ## § Overview
 
@@ -17,11 +17,14 @@ External sources ────┘     (classes,          └─ external sources 
   External sources (DANTE, Getty, …) are read via adapters (ADR-0008).
 - **Modes** (`Project.origin`, ADR-0020): `new` (created in the app), `frozen` (read-only import, original URIs), `continued` (own work imported to
   continue it, original URIs), `reused` (foreign work as the start of a new one: new concept URIs; for ontologies only a new ontology URI).
-- **Ontology** (OWL, simplified): classes, super-classes, properties with domain and range. Ontology elements keep canonical URIs; frozen and
+- **Ontology** (OWL, simplified): classes, super-classes, properties with domain and range (lists, union meaning) and an optional inverse
+  *(0029)*; equivalent classes/properties *(0028 § 12)*. CIDOC CRM and its extensions are shipped as the reference model; term classes are
+  subclasses of `crm:E55_Type` or `skos:Concept` *(0029 § 4)*. Ontology elements keep canonical URIs; frozen and
   foreign elements are extended, never edited (ADR-0014, ADR-0020). The ontology does not say which vocabulary a property uses (ADR-0008).
-- **Profile**: its own project kind; references one ontology release (several profiles per ontology); which properties are asked, order, grouping,
-  obligation, repeatability, widget, nesting, bindings (ADR-0010, ADR-0019). Exchanged as SHACL (`docs/import-formats.md § SHACL profile`).
-- **Documentation project**: pins one profile release; holds records filled through forms generated from it.
+- **Profile**: its own project kind; references one ontology release (several profiles per ontology); a set of **class forms** *(0028)*: per
+  class which properties are asked, order, grouping, obligation, repeatability, widget, bindings, and a mode per relation to another class
+  (ADR-0010, ADR-0019). Exchanged as SHACL (`docs/import-formats.md § SHACL profile`).
+- **Documentation project**: pins one profile release; holds records of every class the form covers, each with its own address *(0028)*.
 
 ## § Field type conventions
 - IRIs, URIs, `local_id`, `target_uri`, endpoints: `TextField` (no length limit; kept original URIs are stored as full-URI local ids).
@@ -40,21 +43,25 @@ External sources ────┘     (classes,          └─ external sources 
 
 | Entity | Fields | Notes |
 |---|---|---|
-| `Resource` | project, type (IRI), local_id (text, nullable only while the project is `staging`), data (JSONB), status (`active`\|`deprecated`), replaced_by (JSONB reference `{"ref"}`\|`{"uri"}`, nullable; mirrored as a `dcterms:isReplacedBy` link; ADR-0020), issues (JSONB list, records only; ADR-0017), created_by | unique (project, local_id), nulls ignored; minted: URI = namespace + local_id; kept original URIs: local_id = full URI (ADR-0020) |
-| `ResourceLink` | source (FK), property (IRI), target (FK, nullable), target_uri (text; absolute URI for external/URI-identified targets, empty for internal targets with a minted local id) | rewritten from `data` on every Resource write in the same transaction; `target` set when the URI resolves to an app Resource; read only through `GraphService` (ADR-0015) |
+| `Resource` | project, type (IRI; records: the class of their class form *(0028)*), local_id (text, nullable only while the project is `staging`; records: `<word>/<id>` *(0028 § 2)*), data (JSONB), status (`active`\|`deprecated`), replaced_by (JSONB reference `{"ref"}`\|`{"uri"}`, nullable; mirrored as a `dcterms:isReplacedBy` link; ADR-0020), issues (JSONB list, records only; ADR-0017), created_by | unique (project, local_id), nulls ignored; minted: URI = namespace + local_id; kept original URIs: local_id = full URI (ADR-0020) |
+| `ResourceLink` | source (FK), property (IRI), target (FK, nullable), target_uri (text; absolute URI for external/URI-identified targets, empty for internal targets with a minted local id) | rewritten from `data` on every Resource write in the same transaction (records too, *(0028 § 5)*); `target` set when the URI resolves to an app Resource; read only through `GraphService` (ADR-0015) |
 | `Release` | project, version (string), version_iri (text, nullable: the file's `owl:versionIRI` of a foreign project's base release; platform version IRIs are computed, ADR-0025 B2), snapshot (JSONB; documentation projects also the pinned profile release `{project, version}`, WP-025), created_by | immutable (ADR-0004); `frozen` and `continued` imports create a base release automatically (version from `owl:versionInfo`, else `1`); `reused` imports do not |
 
 `Resource.type` examples: `skos:Concept`, `owl:Class`, `owl:ObjectProperty`, `owl:DatatypeProperty`,
-and for records the class IRI of the profile's root or reference class (for example `kur:Dokumentation`).
+and for records the class of their class form (for example `kur:Objekt`, `kur:Eingriff`; ADR-0028).
 
 ## § Resource data format (JSONB)
 
 - Keys are property local names without namespace (`prefLabel`, `broader`, `definition`, ...), as declared in the property registry (ADR-0016).
 - Language maps: `{"de": "…", "en": "…"}`; multi-valued: `{"de": ["…"]}`.
-- References: `{"ref": "<local_id>"}` (same project) or `{"uri": "<absolute URI>"}` (any other project or external).
+- References: `{"ref": "<local_id>"}` (same project) or `{"uri": "<absolute URI>"}` (any other project or external); in records a `{uri}`
+  reference also keeps the target's name when linked: `{"uri": "…", "label": {"de": "…"}}` *(0028 § 7)*.
   Reference fields in records also accept a local or legacy identifier `{"identifier": "X878732"}` (no record or URI yet; an info issue, Q40).
 - Concept values in records: `{"uri": "…", "label": {"de": "…"}, "unverified": false}` for any source (ADR-0008), or free text `{"text": "…", "lang": "de"}` (ADR-0021).
-- Inline nested parts of a record: nested JSON objects inside the parent's `data`; they are not Resources. Record keys follow the profile's path
+- Same as *(0028 § 11–12)*: records hold `sameAs` and `seeAlso` (lists of references, keys outside the profile's fields); concepts
+  `exactMatch`/`closeMatch`; classes `equivalentClass`, properties `equivalentProperty` (lists of references). Properties: `domain` and
+  `range` are lists of references (union), `inverseOf` a reference *(0029 § 5–6)*.
+- Inline nested parts of a record (*part of*, ADR-0028): nested JSON objects inside the parent's `data`; they are not Resources. Record keys follow the profile's path
   steps: the local name of the step property, `^` before it for an inverse step, `@` + the local name of the class when sibling steps share
   the property (`P70_documents@Objekt`), `~2`, `~3`, … when two sibling properties share a local name (keys never contain `.` or `/`); repeating steps hold arrays (`core/services/profile_tree.py`, WP-017).
 - Derived properties are never stored: `narrower`, `inScheme` (every concept), `topConceptOf`/`hasTopConcept` (concepts without `broader`), `notation` (= local_id), URI, `rdf:type` (ADR-0011).
@@ -66,11 +73,17 @@ and for records the class IRI of the profile's root or reference class (for exam
 
 | Entity | Fields | Notes |
 |---|---|---|
-| `Profile` | project (one-to-one, kind `profile`), ontology_release (FK Release of an ontology project), root_class (IRI), fields (JSONB, below), groups (JSONB list of {id, label (lang map), order}), derived_from (FK Release of another profile project, nullable) | title, license, status and releases come from its project; a profile release snapshots `fields`/`groups`. The KuR profile is imported from `fixtures/seeds/kur-shapes.ttl` |
+| `Profile` | project (one-to-one, kind `profile`), ontology_release (FK Release of an ontology project), class_forms (JSONB list, below; replaces root_class + fields *(0028)*), default_class (IRI, nullable: the class "New record" starts with), derived_from (FK Release of another profile project, nullable) | title, license, status and releases come from its project; a profile release snapshots `class_forms`. The KuR profile is imported from `fixtures/seeds/kur-shapes.ttl` (one class form per node shape) |
 
-**Field config** (one entry per property path): `path` (list of steps `{property, inverse, class}` from the root class, Q28; one field per path), `repeat_at` (index of the step that repeats, null = not repeatable), `label` (lang map, optional override),
+**Class form** *(0028 § 3)*: `class` (IRI, unique in the profile), `word` (URI-safe text, nullable: naming area of record addresses),
+`identifier_field` (key of one of its fields, nullable), `fields` (field config, below; paths start at this class), `groups` (list of
+{id, label (lang map), order}: chapters), `vocabulary_defaults` (list of {term_class (IRI), bindings}: default bindings for fields whose value
+is that term class *(0029 § 4)*). Profiles stored before ADR-0028 become one class form (their root class) whose relations are all `inline`.
+
+**Field config** (one entry per property path): `path` (list of steps `{property, inverse, class}` from the class form's class, Q28; one field per path), `repeat_at` (index of the step that repeats, null = not repeatable), `label` (lang map, optional override),
 `obligation` (`mandatory`\|`conditional`\|`recommended`\|`optional`), `repeatable` (bool), `value_kind` (`text`\|`number`\|`date`\|`uri`\|`text_or_uri`\|`concept`\|`entity`),
-`widget` (`text`, `textarea`, `number`, `date`, `checkbox`, `select`, `picker`, `details`), `options` (list of `{value, label (lang map)}` for choice fields, from `sh:in`: IRIs with labels from the shapes, or literals; release snapshots before WP-069 hold plain IRIs), `nesting` (`inline`\|`reference`),
+`datatype` (XSD IRI of text/number/date fields), `widget` (`text`, `textarea`, `number`, `date`, `checkbox`, `select`, `picker`, `details`), `options` (list of `{value, label (lang map)}` for choice fields, from `sh:in`: IRIs with labels from the shapes, or literals; release snapshots before WP-069 hold plain IRIs),
+`nesting` (`inline` = *part of*, stored inside the parent \| `list` = *linked list*, own records created from the parent \| `reference` = *pick existing*; `list`/`reference` targets have their own class form *(0028 § 3)*),
 `target_class` (IRI, for `entity`/inline), `order`, `group` (group id), `description` (lang map), and for `concept` fields `bindings`:
 list of `{source (FK VocabularySource, optional), scheme (URI), roots (list of URIs), select ("leaf"|"any"), allow_manual (bool)}`; without `source`
 the source is looked up by scheme URI at use time among the sources the user may use (Q33-D3).
@@ -120,7 +133,7 @@ A release freezes a project (all active and deprecated resources) as JSON with a
 - Base namespace `https://www.w3id.org/conserfairy/` (`BASE_URI`, lowercase); conserFAIRy project namespace = base + slug + `/`; other namespaces
   (own or original) are stored in `Project.namespace`. The project URI is `Project.uri` if kept, else derived (ADR-0020).
 - Minted concepts (any namespace): `local_id` = `skos:notation`, 6 characters from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`, server-generated, unique per project,
-  editable in the create form, immutable afterwards. Records: `local_id` = UUID; their URIs become dereferenceable on publication (ADR-0002).
+  editable in the create form, immutable afterwards. Records: `local_id` = `<word>/<id>` (identifier field or UUID, ADR-0028 § 2); their URIs become dereferenceable on publication (ADR-0002).
 - `frozen` and `continued` imports keep URIs (`local_id` = full URI) and notations (any value); new elements of a `continued` project are minted.
 - `reused` vocabularies mint new notations and add the original as `skos:exactMatch`; `reused` ontologies keep element URIs and get a new ontology URI (ADR-0002, ADR-0009, ADR-0020).
 - Version IRIs (ADR-0025 B2): platform projects `BASE_URI + slug + "/version/" + version` (computed); foreign projects the stored
