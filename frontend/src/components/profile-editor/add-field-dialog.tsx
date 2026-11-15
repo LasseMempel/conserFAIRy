@@ -64,6 +64,48 @@ export function AddFieldDialog({
   )
 }
 
+/** A relation's second step: fill it as a section with its own fields or as a vocabulary term (D2). */
+function RelationStep({
+  label,
+  available,
+  onBack,
+  onAdd,
+}: {
+  label: string
+  available: Relation[]
+  onBack: () => void
+  onAdd: (how: Relation) => void
+}) {
+  const { t } = useTranslation()
+  const [how, setHow] = useState<Relation>(available[0])
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>{t("designer.addTitle")}</DialogTitle>
+        <DialogDescription>{label}</DialogDescription>
+      </DialogHeader>
+      <ChoiceGroup
+        legend={t("designer.howToFill", { label })}
+        value={how}
+        onChange={setHow}
+        choices={available.map((r) => ({
+          value: r,
+          label: t(r === "section" ? "designer.asSection" : "designer.asTerm"),
+          description: t(r === "section" ? "designer.asSectionHelp" : "designer.asTermHelp"),
+        }))}
+      />
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onBack}>
+          {t("designer.back")}
+        </Button>
+        <Button type="button" onClick={() => onAdd(how)}>
+          {t("designer.add")}
+        </Button>
+      </DialogFooter>
+    </>
+  )
+}
+
 function AddFieldBody({
   section,
   group,
@@ -79,7 +121,6 @@ function AddFieldBody({
   const [inherited, setInherited] = useState(false)
   const [search, setSearch] = useState("")
   const [relation, setRelation] = useState<PropertyCandidateOut | null>(null)
-  const [how, setHow] = useState<Relation>("section")
   const candidates = usePropertyCandidates(slug, section?.target_class ?? rootClass, inherited, true)
   const text = (map: Record<string, string> | undefined) => pickLang(map, i18n.language)?.text
   const labelOf = (c: PropertyCandidateOut) => text(c.label) ?? t("designer.unnamed")
@@ -97,37 +138,16 @@ function AddFieldBody({
   const pick = (c: PropertyCandidateOut) => {
     if (c.kind === "datatype") return add(c, "value")
     setRelation(c)
-    setHow(choices(c)[0])
   }
-  if (relation) {
-    const available = choices(relation)
+  if (relation)
     return (
-      <>
-        <DialogHeader>
-          <DialogTitle>{t("designer.addTitle")}</DialogTitle>
-          <DialogDescription>{labelOf(relation)}</DialogDescription>
-        </DialogHeader>
-        <ChoiceGroup
-          legend={t("designer.howToFill", { label: labelOf(relation) })}
-          value={how}
-          onChange={setHow}
-          choices={available.map((r) => ({
-            value: r,
-            label: t(r === "section" ? "designer.asSection" : "designer.asTerm"),
-            description: t(r === "section" ? "designer.asSectionHelp" : "designer.asTermHelp"),
-          }))}
-        />
-        <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => setRelation(null)}>
-            {t("designer.back")}
-          </Button>
-          <Button type="button" onClick={() => add(relation, how)}>
-            {t("designer.add")}
-          </Button>
-        </DialogFooter>
-      </>
+      <RelationStep
+        label={labelOf(relation)}
+        available={choices(relation)}
+        onBack={() => setRelation(null)}
+        onAdd={(how) => add(relation, how)}
+      />
     )
-  }
   const needle = search.trim().toLocaleLowerCase(i18n.language)
   const visible = (candidates.data ?? []).filter(
     (c) => !needle || `${labelOf(c)} ${text(c.definition) ?? ""}`.toLocaleLowerCase(i18n.language).includes(needle)

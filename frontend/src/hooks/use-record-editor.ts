@@ -1,0 +1,131 @@
+import { useEffect, useMemo, useState } from "react"
+import { useLocation, useNavigate } from "react-router-dom"
+import type { ProjectDetailOut, RecordOut } from "@/api/app/types.gen"
+import type { Json, JsonObject, Schema } from "@/components/record-form/schema"
+import { useRecordFindings } from "@/components/record-form/use-record-findings"
+import { useRecordDraft } from "@/hooks/use-record-draft"
+import { staleCurrent, useRecordMutations, type RecordSchemas } from "@/hooks/use-records"
+import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard"
+import { mergeRecords, resolveConflicts, type MergeResult } from "@/lib/record-merge"
+import { canEdit } from "@/lib/roles"
+
+/** The saved version the form state is based on. */
+type Base = { data: JsonObject; updatedAt: string | null; issues: RecordOut["issues"] }
+
+/** "Saved" or "merged"; a new record moves to its own address after the first save, and the confirmation comes along in the
+ * navigation state. */
+function useSavedNotice() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const justCreated = (location.state as { saved?: boolean } | null)?.saved
+  const [notice, setNotice] = useState<"saved" | "merged" | null>(justCreated ? "saved" : null)
+  useEffect(() => {
+    // shown once: a reload must not confirm again
+    if (justCreated) navigate(location.pathname, { replace: true, state: null })
+  }, [justCreated, location.pathname, navigate])
+  return [notice, setNotice] as const
+}
+
+/** Three-way merge of the form with a newer saved version (WP-024 D7): applied at once, or after the user resolved its conflicts. */
+function useMerge(structure: Schema, apply: (merged: JsonObject, theirs: Base) => void) {
+  const [conflict, setConflict] = useState<{ result: MergeResult; theirs: Base } | null>(null)
+  const accept = (merged: JsonObject, theirs: Base) => {
+    setConflict(null)
+    apply(merged, theirs)
+  }
+  const merge = (from: JsonObject, mine: JsonObject, theirs: Base) => {
+    const result = mergeRecords(from, mine, theirs.data, structure)
+    if (result.conflicts.length) setConflict({ result, theirs })
+    else accept(result.merged, theirs)
+  }
+  const resolve = (takeTheirs: Set<string>) => {
+    if (conflict) accept(resolveConflicts(conflict.result, takeTheirs), conflict.theirs)
+  }
+  return { conflict: conflict?.result.conflicts ?? null, merge, resolve }
+}
+
+/** The form data, the saved version it is based on and the notice about the last save or merge. */
+function useRecordState(record: RecordOut | null) {
+  const [base, setBase] = useState<Base>({
+    data: record?.data ?? {},
+    updatedAt: record?.updated_at ?? null,
+    issues: record?.issues ?? [],
+  })
+  const [raw, setRaw] = useState<Json>(record?.data ?? {})
+  const [notice, setNotice] = useSavedNotice()
+  /** The form now shows `data`, based on the saved version `next`. */
+  const rebase = (next: Base, data: JsonObject, outcome: "saved" | "merged") => {
+    setBase(next)
+    setRaw(data)
+    setNotice(outcome)
+  }
+  const change = (next: Json) => {
+    setRaw(next)
+    setNotice(null)
+  }
+  return { base, raw, setRaw, notice, setNotice, rebase, change }
+}
+
+/** Create, or update under the optimistic lock: a 409 hands the newer saved version to `stale` instead of showing an error. */
+function useRecordSave(
+  slug: string,
+  record: RecordOut | null,
+  updatedAt: string | null,
+  on: { saved: (result: RecordOut) => void; created: (result: RecordOut) => void; stale: (current: Base) => void }
+) {
+  const { create, update } = useRecordMutations(slug)
+  const stale = (error: unknown) => {
+    const current = staleCurrent(error)
+    if (current) on.stale({ data: current.data, updatedAt: current.updated_at, issues: [] })
+  }
+  const save = (data: JsonObject) => {
+    if (!record) create.mutate(data, { onSuccess: on.created })
+    else update.mutate({ id: record.id, data, updatedAt: updatedAt! }, { onSuccess: on.saved, onError: stale })
+  }
+  const error = create.error ?? (update.error && !staleCurrent(update.error) ? update.error : null)
+  return { save, error, pending: create.isPending || update.isPending }
+}
+
+/**
+ * The form state of one record: explicit save, optimistic lock with a three-way merge on 409 (WP-024 D7). A restored browser
+ * draft is merged the same way when the record was saved since the draft's base (ADR-0024 A3).
+ */
+export function useRecordEditor(project: ProjectDetailOut, schemas: RecordSchemas, record: RecordOut | null) {
+  const navigate = useNavigate()
+  const editable = canEdit(project)
+  const state = useRecordState(record)
+  const { base, setRaw, setNotice, rebase } = state
+  const findings = useRecordFindings(schemas.structure, schemas.conformance, state.raw)
+  const dirty = JSON.stringify(findings.data) !== JSON.stringify(base.data)
+  const guard = useUnsavedChangesGuard(editable && dirty)
+  const draftBase = useMemo(
+    () => (record && base.updatedAt ? { data: base.data, updatedAt: base.updatedAt } : null),
+    [record, base]
+  )
+  const draft = useRecordDraft(project.slug, record?.id, record?.data, findings.data, draftBase, dirty, editable)
+  const { conflict, merge, resolve } = useMerge(schemas.structure, (merged, theirs) => rebase(theirs, merged, "merged"))
+  const saved = (result: RecordOut) => {
+    draft.clear()
+    rebase({ data: result.data, updatedAt: result.updated_at, issues: result.issues }, result.data, "saved")
+  }
+  const saving = useRecordSave(project.slug, record, base.updatedAt, {
+    saved,
+    created: (result) => {
+      saved(result)
+      guard.allow()
+      navigate(`/p/${project.slug}/records/${result.id}`, { replace: true, state: { saved: true } })
+    },
+    stale: (current) => merge(base.data, findings.data, { ...current, issues: base.issues }),
+  })
+  const save = () => {
+    setNotice(null)
+    saving.save(findings.data)
+  }
+  const restore = () => {
+    const offer = draft.take()
+    if (offer.base && offer.base.updatedAt !== base.updatedAt) merge(offer.base.data, offer.data, base)
+    else setRaw(offer.data)
+  }
+  const { error, pending } = saving
+  return { ...state, editable, findings, dirty, guard, draft, restore, save, conflict, resolve, error, pending }
+}

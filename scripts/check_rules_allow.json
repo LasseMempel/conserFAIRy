@@ -1,20 +1,7 @@
 {
   "_comment": "Exceptions of scripts/check_rules.py; every entry names its reason, so the lists only shrink (WP-084 D2).",
-  "files": {
-    "frontend/src/components/projects/create-project-dialog.tsx": "pushed over the limit by the WP-149 reformat; split in WP-154",
-    "frontend/src/components/records/record-editor.tsx": "pushed over the limit by the WP-149 reformat; split in WP-154",
-    "frontend/src/lib/ontology-graph.ts": "pushed over the limit by the WP-149 reformat; split in WP-154"
-  },
-  "functions": {
-    "frontend/src/components/profile-editor/add-field-dialog.tsx::AddFieldBody": "pushed over the limit by the WP-149 reformat; split in WP-154",
-    "frontend/src/components/profile-editor/binding-editor.tsx::BindingRow": "pushed over the limit by the WP-149 reformat; split in WP-154",
-    "frontend/src/components/profile-editor/profile-designer.tsx::Designer": "pushed over the limit by the WP-149 reformat; split in WP-154",
-    "frontend/src/components/projects/create-project-dialog.tsx::CreateProjectDialog": "pushed over the limit by the WP-149 reformat; split in WP-154",
-    "frontend/src/components/record-form/scalar-field.tsx::ScalarField": "pushed over the limit by the WP-149 reformat; split in WP-154",
-    "frontend/src/components/records/record-editor.tsx::EditorBody": "split into a hook before the next change to this component (AGENTS.md § Engineering rules)",
-    "frontend/src/components/theme-provider.tsx::ThemeProvider": "split into a hook before the next change to this component (AGENTS.md § Engineering rules)",
-    "frontend/src/hooks/use-graph-edit.ts::useGraphEdit": "pushed over the limit by the WP-149 reformat; split in WP-154"
-  },
+  "files": {},
+  "functions": {},
   "dependencies": {
     "gunicorn": "WSGI server, started by the container entrypoint",
     "psycopg": "PostgreSQL driver, loaded by Django's database ENGINE"

@@ -23,7 +23,8 @@ import { useClassGraph } from "@/hooks/use-class-graph"
 import { refOf, useGraphEdit, type Connection } from "@/hooks/use-graph-edit"
 import { toProblem } from "@/lib/api-errors"
 import { pickLang, type LangMap } from "@/lib/lang"
-import { NODE_CAP, type GraphEdge, type GraphNode, type LayoutBox, type OntologyGraph } from "@/lib/ontology-graph"
+import type { LayoutBox } from "@/lib/graph-layout"
+import { NODE_CAP, type GraphEdge, type GraphNode, type OntologyGraph } from "@/lib/ontology-graph"
 import type { Tree } from "@/lib/tree"
 
 const NODE_TYPES = { class: ClassNode }

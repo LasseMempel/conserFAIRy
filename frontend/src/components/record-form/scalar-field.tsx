@@ -9,14 +9,19 @@ import { VocabularyPicker } from "@/components/vocabulary-picker/vocabulary-pick
 import type { ConceptValue } from "@/components/vocabulary-picker/types"
 
 type Props = { id: string; path: Path; schema: Schema; ui: Ui; describedBy?: string }
+type ValueProps = Omit<Props, "path"> & { value: Json; change: (next: Json) => void; readOnly: boolean }
+
+/** The kind of value a choice stores. */
+function choiceKind(schema: Schema): "boolean" | "number" | "string" {
+  if (schema.type === "boolean") return "boolean"
+  return schema.type === "number" || schema.type === "integer" ? "number" : "string"
+}
 
 /** The input of one value: text, textarea, number, date (calendar), choice (radio/select, yes/no), URI, text-or-URI, or a concept. */
 export function ScalarField({ id, path, schema, ui, describedBy }: Props) {
-  const { t } = useTranslation()
   const { data, set, readOnly } = useFormState()
   const value = getAt(data, path)
   const change = (next: Json) => set(path, next)
-  const widget = ui["ui:widget"] ?? "text"
   if (schema.$ref === "#/$defs/concept") {
     return (
       <VocabularyPicker
@@ -29,24 +34,35 @@ export function ScalarField({ id, path, schema, ui, describedBy }: Props) {
     )
   }
   if (ui["ui:options"]?.length || schema.type === "boolean") {
-    const kind =
-      schema.type === "boolean"
-        ? "boolean"
-        : schema.type === "number" || schema.type === "integer"
-          ? "number"
-          : "string"
     return (
       <ChoiceField
         id={id}
         value={value}
         options={ui["ui:options"] ?? []}
-        kind={kind}
+        kind={choiceKind(schema)}
         onChange={change}
         disabled={readOnly}
         describedBy={describedBy}
       />
     )
   }
+  return (
+    <TypedValue
+      id={id}
+      schema={schema}
+      ui={ui}
+      describedBy={describedBy}
+      value={value}
+      change={change}
+      readOnly={readOnly}
+    />
+  )
+}
+
+/** A value typed in: date (calendar), textarea, number, URI or text. */
+function TypedValue({ id, schema, ui, describedBy, value, change, readOnly }: ValueProps) {
+  const { t } = useTranslation()
+  const widget = ui["ui:widget"] ?? "text"
   if (widget === "date") {
     return (
       <DateField

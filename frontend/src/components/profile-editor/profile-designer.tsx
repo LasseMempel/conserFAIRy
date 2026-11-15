@@ -6,7 +6,7 @@ import type { ProfileOut, ProjectDetailOut } from "@/api/app/types.gen"
 import { ProblemAlert } from "@/components/problem-alert"
 import { ConflictDialog } from "@/components/conflict-dialog"
 import { AddFieldDialog } from "@/components/profile-editor/add-field-dialog"
-import { DesignerContext, type DesignerState } from "@/components/profile-editor/designer-context"
+import { DesignerContext, useDesigner, type DesignerState } from "@/components/profile-editor/designer-context"
 import { FieldCards } from "@/components/profile-editor/field-card"
 import { FieldSettings } from "@/components/profile-editor/field-settings"
 import { GroupsDialog } from "@/components/profile-editor/groups-dialog"
@@ -46,11 +46,10 @@ export function ProfileDesigner({ project }: { project: ProjectDetailOut }) {
   return <Designer project={project} profile={profile.data} />
 }
 
-function Designer({ project, profile }: { project: ProjectDetailOut; profile: ProfileOut }) {
-  const { t, i18n } = useTranslation()
+/** The edited copy and what the save bar says about it: unsaved changes, saved, or replaced by a newer revision. */
+function useDesignerCopy(profile: ProfileOut) {
   const [copy, setCopy] = useState(() => copyOf(profile))
   const [dirty, setDirty] = useState(false)
-  const [selected, setSelected] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   const [refreshed, setRefreshed] = useState(false)
   const [seen, setSeen] = useState(profile.revision)
@@ -63,6 +62,62 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
       setRefreshed(true)
     }
   }
+  const change = (next: ProfileDraft) => {
+    setCopy((current) => ({ ...current, draft: next }))
+    setDirty(true)
+    setSaved(false)
+    setRefreshed(false)
+  }
+  const stored = (draft: ProfileDraft, revision: number) => {
+    setCopy({ draft, revision })
+    setDirty(false)
+    setSaved(true)
+  }
+  const reload = (newer: ProfileOut) => {
+    setCopy(copyOf(newer))
+    setDirty(false)
+  }
+  return { copy, dirty, saved, refreshed, change, stored, reload }
+}
+
+/** The fields by group, each group a section with its own "add field" for editors; a side navigation jumps between them. */
+function DesignerSections() {
+  const { t, i18n } = useTranslation()
+  const { draft, editable } = useDesigner()
+  const groups = draft.topLevelByGroup(editable)
+  const anchor = (index: number) => `designer-group-${index}`
+  const title = (group: ProfileGroup | null) =>
+    (group ? pickLang(group.label, i18n.language)?.text : null) ?? t("designer.otherGroup")
+  return (
+    <div className="grid gap-6 lg:grid-cols-[12rem_1fr]">
+      <SectionNav
+        label={t("designer.sections")}
+        sections={groups.map((g, i) => ({ anchor: anchor(i), label: title(g.group) }))}
+      />
+      <div className="grid gap-8">
+        {groups.map((g, i) => (
+          <section
+            key={g.group?.id ?? "other"}
+            id={anchor(i)}
+            aria-labelledby={`${anchor(i)}-h`}
+            className="grid gap-3"
+          >
+            <h2 id={`${anchor(i)}-h`} className="text-lg font-semibold">
+              {title(g.group)}
+            </h2>
+            <FieldCards fields={g.fields} />
+            {editable && <AddFieldDialog section={null} group={g.group?.id ?? null} sectionName={title(g.group)} />}
+          </section>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function Designer({ project, profile }: { project: ProjectDetailOut; profile: ProfileOut }) {
+  const { t, i18n } = useTranslation()
+  const { copy, dirty, saved, refreshed, change, stored, reload } = useDesignerCopy(profile)
+  const [selected, setSelected] = useState<string | null>(null)
   const draft = copy.draft
   const sources = useQuery({ ...listSourcesOptions(), staleTime: 5 * 60_000 })
   const save = useSaveProfile(project.slug)
@@ -79,30 +134,17 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
     sources: sources.data ?? [],
     selected,
     select: setSelected,
-    change: (next) => {
-      setCopy((current) => ({ ...current, draft: next }))
-      setDirty(true)
-      setSaved(false)
-      setRefreshed(false)
-    },
+    change,
     labelOf: (field) => pickLang(field.label, i18n.language)?.text ?? t("designer.unnamed"),
   }
   const submit = () =>
     save.mutate(
       { revision: copy.revision, fields: draft.fields, groups: draft.groups },
       {
-        onSuccess: (stored) => {
-          setCopy({ draft, revision: stored.revision })
-          setDirty(false)
-          setSaved(true)
-        },
+        onSuccess: (result) => stored(draft, result.revision),
       }
     )
   const conflict = staleProfile(save.error)
-  const groups = draft.topLevelByGroup(editable)
-  const anchor = (index: number) => `designer-group-${index}`
-  const title = (group: ProfileGroup | null) =>
-    (group ? pickLang(group.label, i18n.language)?.text : null) ?? t("designer.otherGroup")
   return (
     <DesignerContext.Provider value={state}>
       <div className="grid gap-4">
@@ -129,28 +171,7 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
         )}
         {editable && <OntologyUpgrade slug={project.slug} profile={profile} dirty={dirty} />}
         {save.error && !conflict && <ProblemAlert problem={toProblem(save.error)} />}
-        <div className="grid gap-6 lg:grid-cols-[12rem_1fr]">
-          <SectionNav
-            label={t("designer.sections")}
-            sections={groups.map((g, i) => ({ anchor: anchor(i), label: title(g.group) }))}
-          />
-          <div className="grid gap-8">
-            {groups.map((g, i) => (
-              <section
-                key={g.group?.id ?? "other"}
-                id={anchor(i)}
-                aria-labelledby={`${anchor(i)}-h`}
-                className="grid gap-3"
-              >
-                <h2 id={`${anchor(i)}-h`} className="text-lg font-semibold">
-                  {title(g.group)}
-                </h2>
-                <FieldCards fields={g.fields} />
-                {editable && <AddFieldDialog section={null} group={g.group?.id ?? null} sectionName={title(g.group)} />}
-              </section>
-            ))}
-          </div>
-        </div>
+        <DesignerSections />
         <FieldSettings />
         {conflict && (
           <ConflictDialog
@@ -159,8 +180,7 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
             onKeepEditing={() => save.reset()}
             onReload={() => {
               replace(conflict)
-              setCopy(copyOf(conflict))
-              setDirty(false)
+              reload(conflict)
               setSelected(null)
               save.reset()
             }}

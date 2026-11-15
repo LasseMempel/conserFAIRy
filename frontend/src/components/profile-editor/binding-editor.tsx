@@ -24,6 +24,64 @@ function TermName({ source, uri }: { source: SourceOut | null; uri: string }) {
   return <span title={uri}>{pickLang(concept.data?.labels, i18n.language)?.text ?? t("designer.unnamed")}</span>
 }
 
+/** "Starting at": the branches of the vocabulary a binding offers (none: the whole vocabulary), each removable, and a picker to add one. */
+function BindingRoots({
+  binding,
+  source,
+  onChange,
+  disabled,
+}: {
+  binding: Binding
+  source: SourceOut | null
+  onChange: (next: Binding) => void
+  disabled: boolean
+}) {
+  const { t } = useTranslation()
+  const id = useId()
+  const roots = binding.roots ?? []
+  return (
+    <div className="grid gap-1 text-sm">
+      <span className="text-xs text-muted-foreground">{t("designer.startingAt")}</span>
+      {!roots.length && <span>{t("designer.wholeVocabulary")}</span>}
+      <ul className="grid gap-1">
+        {roots.map((root) => (
+          <li key={root} className="flex items-center gap-2">
+            <TermName source={source} uri={root} />
+            {!disabled && (
+              <Button
+                type="button"
+                variant="link"
+                size="sm"
+                className="h-auto px-0"
+                onClick={() => onChange({ ...binding, roots: roots.filter((r) => r !== root) })}
+              >
+                {t("designer.removeBranch")}
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {!disabled && source && (
+        <div className="grid gap-1">
+          <Label htmlFor={`${id}-root`} className="text-xs font-normal text-muted-foreground">
+            {t("designer.addBranch")}
+          </Label>
+          <VocabularyPicker
+            id={`${id}-root`}
+            value={undefined}
+            disabled={false}
+            bindings={[{ scheme: binding.scheme, roots: [], select: "any", allow_manual: false }]}
+            onChange={(value) => {
+              if (value && !isFreeText(value) && !roots.includes(value.uri))
+                onChange({ ...binding, roots: [...roots, value.uri] })
+            }}
+          />
+        </div>
+      )}
+    </div>
+  )
+}
+
 /**
  * "Terms from [vocabulary] starting at [terms]" for one binding (ADR-0008). The scheme is stored; the local source id only when
  * several vocabularies share the scheme (copies, WP-072 D6), so the picked one stays picked.
@@ -44,7 +102,6 @@ function BindingRow({
   const id = useId()
   const usable = sources.filter((s) => s.scheme_uri)
   const source = resolveBindings([binding], usable)[0].source
-  const roots = binding.roots ?? []
   return (
     <div className="grid gap-3 rounded-md border p-2">
       <div className="grid gap-1">
@@ -92,45 +149,7 @@ function BindingRow({
           <p className="text-xs text-muted-foreground">{t("designer.notPublishedHint")}</p>
         )}
       </div>
-      <div className="grid gap-1 text-sm">
-        <span className="text-xs text-muted-foreground">{t("designer.startingAt")}</span>
-        {!roots.length && <span>{t("designer.wholeVocabulary")}</span>}
-        <ul className="grid gap-1">
-          {roots.map((root) => (
-            <li key={root} className="flex items-center gap-2">
-              <TermName source={source} uri={root} />
-              {!disabled && (
-                <Button
-                  type="button"
-                  variant="link"
-                  size="sm"
-                  className="h-auto px-0"
-                  onClick={() => onChange({ ...binding, roots: roots.filter((r) => r !== root) })}
-                >
-                  {t("designer.removeBranch")}
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
-        {!disabled && source && (
-          <div className="grid gap-1">
-            <Label htmlFor={`${id}-root`} className="text-xs font-normal text-muted-foreground">
-              {t("designer.addBranch")}
-            </Label>
-            <VocabularyPicker
-              id={`${id}-root`}
-              value={undefined}
-              disabled={false}
-              bindings={[{ scheme: binding.scheme, roots: [], select: "any", allow_manual: false }]}
-              onChange={(value) => {
-                if (value && !isFreeText(value) && !roots.includes(value.uri))
-                  onChange({ ...binding, roots: [...roots, value.uri] })
-              }}
-            />
-          </div>
-        )}
-      </div>
+      <BindingRoots binding={binding} source={source} onChange={onChange} disabled={disabled} />
       <div className="flex items-center gap-2">
         <Checkbox
           id={`${id}-leaf`}

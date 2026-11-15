@@ -50,20 +50,11 @@ function disableTransitionsTemporarily() {
   }
 }
 
-export function ThemeProvider({
-  children,
-  defaultTheme = "system",
-  storageKey = "theme",
-  disableTransitionOnChange = true,
-  ...props
-}: ThemeProviderProps) {
+/** The chosen theme, kept in `localStorage` under `storageKey` and followed when another tab changes it. */
+function useStoredTheme(storageKey: string, defaultTheme: Theme) {
   const [theme, setThemeState] = React.useState<Theme>(() => {
     const storedTheme = localStorage.getItem(storageKey)
-    if (isTheme(storedTheme)) {
-      return storedTheme
-    }
-
-    return defaultTheme
+    return isTheme(storedTheme) ? storedTheme : defaultTheme
   })
 
   const setTheme = React.useCallback(
@@ -74,6 +65,27 @@ export function ThemeProvider({
     [storageKey]
   )
 
+  React.useEffect(() => {
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.storageArea !== localStorage || event.key !== storageKey) {
+        return
+      }
+
+      setThemeState(isTheme(event.newValue) ? event.newValue : defaultTheme)
+    }
+
+    window.addEventListener("storage", handleStorageChange)
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange)
+    }
+  }, [defaultTheme, storageKey])
+
+  return { theme, setTheme }
+}
+
+/** Sets the `light`/`dark` class on the document; `system` follows the operating system's colour scheme while it is chosen. */
+function useAppliedTheme(theme: Theme, disableTransitionOnChange: boolean) {
   const applyTheme = React.useCallback(
     (nextTheme: Theme) => {
       const root = document.documentElement
@@ -108,39 +120,18 @@ export function ThemeProvider({
       mediaQuery.removeEventListener("change", handleChange)
     }
   }, [theme, applyTheme])
+}
 
-  React.useEffect(() => {
-    const handleStorageChange = (event: StorageEvent) => {
-      if (event.storageArea !== localStorage) {
-        return
-      }
-
-      if (event.key !== storageKey) {
-        return
-      }
-
-      if (isTheme(event.newValue)) {
-        setThemeState(event.newValue)
-        return
-      }
-
-      setThemeState(defaultTheme)
-    }
-
-    window.addEventListener("storage", handleStorageChange)
-
-    return () => {
-      window.removeEventListener("storage", handleStorageChange)
-    }
-  }, [defaultTheme, storageKey])
-
-  const value = React.useMemo(
-    () => ({
-      theme,
-      setTheme,
-    }),
-    [theme, setTheme]
-  )
+export function ThemeProvider({
+  children,
+  defaultTheme = "system",
+  storageKey = "theme",
+  disableTransitionOnChange = true,
+  ...props
+}: ThemeProviderProps) {
+  const { theme, setTheme } = useStoredTheme(storageKey, defaultTheme)
+  useAppliedTheme(theme, disableTransitionOnChange)
+  const value = React.useMemo(() => ({ theme, setTheme }), [theme, setTheme])
 
   return (
     <ThemeProviderContext.Provider {...props} value={value}>

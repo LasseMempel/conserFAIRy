@@ -1,6 +1,7 @@
 import { useMemo } from "react"
 import { DATATYPE_PROPERTY, OBJECT_PROPERTY, useAllResources } from "@/hooks/use-resources"
-import { layoutGraph, OntologyGraphBuilder } from "@/lib/ontology-graph"
+import { layoutGraph } from "@/lib/graph-layout"
+import { OntologyGraphBuilder } from "@/lib/ontology-graph"
 import type { Tree } from "@/lib/tree"
 
 /** The class graph around `focus` (else the roots) with its layout, from the cached class tree and the property lists of the property

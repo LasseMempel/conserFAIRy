@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { ResourceOut, TreeNode } from "@/api/app/types.gen"
-import {
-  labelLines,
-  layoutGraph,
-  NODE_CAP,
-  nodeHeight,
-  OntologyGraphBuilder,
-  relationWith,
-  relationWithout,
-} from "@/lib/ontology-graph"
+import { labelLines, layoutGraph, nodeHeight } from "@/lib/graph-layout"
+import { NODE_CAP, OntologyGraphBuilder, relationWith, relationWithout } from "@/lib/ontology-graph"
 import { buildTree } from "@/lib/tree"
 import { storedValue } from "@/lib/value-types"
 

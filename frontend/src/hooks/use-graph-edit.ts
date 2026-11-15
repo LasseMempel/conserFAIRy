@@ -15,20 +15,37 @@ export function refOf(node: GraphNode): { ref: string } | { uri: string } {
   return node.foreign && node.uri ? { uri: node.uri } : { ref: node.id }
 }
 
+/** The resource that holds an edge: the class for "is a kind of", the property for a relation. */
+function ownerOf(edge: GraphEdge): string | null {
+  return edge.kind === "kindOf" ? edge.source : edge.property
+}
+
 /**
- * Writes from the class graph (WP-118), each an ordinary change of the current entry with its `updated_at` (ADR-0024). Editors of a
- * project that is not fixed connect from their own classes only (never imported ones of a reused project, nor the class whose edit form
- * has unsaved changes: `blocked`) to any class, also one outside the project; they remove edges held by their own classes or properties.
+ * Who may change what in the graph: editors of a project that is not fixed connect from their own classes only (never imported ones
+ * of a reused project, nor the class whose edit form has unsaved changes: `blocked`) to any class, also one outside the project; they
+ * remove edges held by their own classes or properties. Nothing while a change is being saved (`pending`).
  */
-export function useGraphEdit(project: ProjectOut, tree: Tree, blocked: string | null) {
-  const { t } = useTranslation()
-  const mutation = useChangeResource(project.slug)
-  const [notice, setNotice] = useState<string | null>(null)
-  const [refusal, setRefusal] = useState<string | null>(null)
+function graphPermissions(project: ProjectOut, blocked: string | null, pending: boolean) {
   const editable = mayEditResource(project, null)
   const free = (id: string | null): id is string =>
-    editable && id !== null && id !== blocked && mayEditResource(project, id) && !mutation.isPending
-  const owner = (edge: GraphEdge) => (edge.kind === "kindOf" ? edge.source : edge.property)
+    editable && id !== null && id !== blocked && mayEditResource(project, id) && !pending
+  return {
+    editable,
+    /** Own classes start a connection (D1). */
+    canStart: (node: GraphNode) => !node.foreign && free(node.id),
+    /** Any class of the project ends one, and a class outside it when its web address is known. */
+    canEnd: (node: GraphNode) => editable && (!node.foreign || node.uri !== null),
+    canRemove: (edge: GraphEdge) => free(ownerOf(edge)),
+    /** Relations an existing connection may be added to: the user's own ones. */
+    canRelate: (propertyId: string) => free(propertyId),
+  }
+}
+
+/** One change from the graph and its outcome: `notice` after a save, `refusal` when the graph refused it before any request. */
+function useGraphSave(slug: string) {
+  const mutation = useChangeResource(slug)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [refusal, setRefusal] = useState<string | null>(null)
   const save = (localId: string, change: Change, done: string) => {
     setNotice(null)
     setRefusal(null)
@@ -37,11 +54,21 @@ export function useGraphEdit(project: ProjectOut, tree: Tree, blocked: string | 
       () => {}
     )
   }
+  const refuse = (message: string) => {
+    setNotice(null)
+    setRefusal(message)
+  }
+  return { mutation, notice, refusal, save, refuse }
+}
+
+/** Writes from the class graph (WP-118), each an ordinary change of the current entry with its `updated_at` (ADR-0024). */
+export function useGraphEdit(project: ProjectOut, tree: Tree, blocked: string | null) {
+  const { t } = useTranslation()
+  const { mutation, notice, refusal, save, refuse } = useGraphSave(project.slug)
   /** "A is a kind of B": B joins A's superclasses. A cycle is refused here before any request; the server still checks. */
   const kindOf = ({ source, target }: Connection) => {
     if (target.id === source.id || descendantsOf(tree, source.id).has(target.id)) {
-      setNotice(null)
-      setRefusal(t("errors.resource.cycle", { label: source.label }))
+      refuse(t("errors.resource.cycle", { label: source.label }))
       return
     }
     const external = target.foreign && target.uri !== null
@@ -61,7 +88,7 @@ export function useGraphEdit(project: ProjectOut, tree: Tree, blocked: string | 
   }
   /** Removes a superclass from the class, or one end of a relation from its property (`end`: the one the user chose, D3). */
   const remove = (edge: GraphEdge, end?: RelationEnd) => {
-    const localId = owner(edge)
+    const localId = ownerOf(edge)
     if (!localId) return
     const change: Change =
       edge.kind === "kindOf"
@@ -76,13 +103,6 @@ export function useGraphEdit(project: ProjectOut, tree: Tree, blocked: string | 
     kindOf,
     relate,
     remove,
-    editable,
-    /** Own classes start a connection (D1). */
-    canStart: (node: GraphNode) => !node.foreign && free(node.id),
-    /** Any class of the project ends one, and a class outside it when its web address is known. */
-    canEnd: (node: GraphNode) => editable && (!node.foreign || node.uri !== null),
-    canRemove: (edge: GraphEdge) => free(owner(edge)),
-    /** Relations an existing connection may be added to: the user's own ones. */
-    canRelate: (propertyId: string) => free(propertyId),
+    ...graphPermissions(project, blocked, mutation.isPending),
   }
 }
