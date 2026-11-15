@@ -1,6 +1,6 @@
 # WP-124: Value types in plain words
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-114, WP-132, WP-146   ·   Size: M (one commit series)
 
@@ -88,4 +88,12 @@ Year, date and time, multilingual text (D1 → WP-131); units and measurements (
 None.
 
 ## Result
+Done 2026-11-15. `lib/value-types.ts` (table, read-back, term classes), `components/ontology/value-type-choice.tsx` (choice, term and
+class pickers, new kind of term), `value-summary.tsx` (detail and table), `edit/entry-form.tsx` (the former inner form, with a
+`Shape` for own header inputs), `edit/shaped-forms.tsx` (`PropertyForm`, `ClassForm`), `resources/replace-property.tsx` (D4),
+`hooks/use-term-classes.ts`. The table's "Kind" and "Range" columns became "Value"; the unused `resources.objectProperty`,
+`datatypeProperty`, `kind`, `domain`, `rangeColumn` keys were removed. Backend: `boolean` named in `VALUE_KIND_BY_RANGE` (it already
+mapped to text + `xsd:boolean`), test per offered range. Tests: `value-types.test.ts`, `value-type-choice.test.tsx`, graph case in
+`ontology-graph.test.ts`, `tests_property_candidates.py`. Open: Q108 (term classes across built-on ontologies); the class picker of
+"another thing" still accepts a typed web address, like the range input it replaces.
 

@@ -5,6 +5,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-124: Value types in plain words (2026-11-15)
+- "New property" asks "What is entered here?": text, whole number, decimal number, date, yes/no, web address (datatype property
+  with the XSD range), a term from a vocabulary (a term class, "any term" = `crm:E55_Type` when the model builds on CIDOC CRM,
+  else `skos:Concept`, or a new kind of term created on the spot) or another thing (classes, several allowed; none = every kind of
+  thing). It replaces the raw type switch and the range input; an imported range outside the list stays "something else".
+- Editing changes the value type, also between value and relation, through WP-146's `type`; a published property answers
+  `resource.type_released` and the form offers "Replace by a new property" (new property from the entered values, the old one
+  deprecated with it as replacement).
+- Class panel: "Add property" (applies to the class); class form checkbox "Its entries are terms from a vocabulary"; detail
+  "Entries: terms from a vocabulary". Property detail and table show the value in plain words; OWL type and range address only
+  under technical details.
+- `PropertyCandidates.VALUE_KIND_BY_RANGE` names `xsd:boolean` (text, checkbox allowed); test per offered range.
+- i18n de + en, glossary rows; Q108 (term classes across built-on ontologies).
+
 ### WP-146: Changing a property between value and relation (2026-11-15)
 - `PUT /api/projects/{slug}/resources/item` takes an optional `type`: a property that is in no release of the project switches
   between `owl:DatatypeProperty` and `owl:ObjectProperty` together with its new range; links are rebuilt. A released property

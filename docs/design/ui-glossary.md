@@ -72,6 +72,9 @@ views (technical terms, each with a one-line explanation where first shown). "Pa
 | class | – | class / Klasse — "a kind of thing the data model describes, e.g. an object or an intervention" |
 | property | – | property / Eigenschaft — "a relation or value the data model allows between things" |
 | domain / range | – | applies to / gilt für · value / Wert |
+| value type of a property (`owl:DatatypeProperty`/`owl:ObjectProperty` + `rdfs:range`, WP-124) | – | "What is entered here?" / „Was wird hier eingetragen?" — Text / Text · Whole number / Ganze Zahl · Decimal number / Dezimalzahl · Date / Datum · Yes/no / Ja/Nein · Web address / Webadresse · A term from a vocabulary / Ein Begriff aus einem Vokabular · Another thing / Ein anderes Ding · Something else (as imported) / Etwas anderes (wie importiert); detail: "Value: date" / „Wert: Datum"; OWL type and XSD address only in "Technical details" |
+| term class (subclass of `crm:E55_Type`/`skos:Concept`, ADR-0029 § 4) | – | kind of term / Art von Begriff · checkbox "Its entries are terms from a vocabulary" / „Ihre Einträge sind Begriffe aus einem Vokabular"; detail "Entries: terms from a vocabulary" / „Einträge: Begriffe aus einem Vokabular" |
+| replace a published property (deprecate + `replaced_by`, WP-124 D4) | – | Replace by a new property / Durch eine neue Eigenschaft ersetzen |
 | inverseOf (WP-133) | – | reverse name / Umkehrname — "the same relation read the other way round, e.g. *made by* ↔ *made*"; shown on both properties, stored once |
 | equivalentClass / equivalentProperty (WP-133) | – | same as / Gleich wie — "the same class or property in another data model" |
 | element taken from a built-on ontology (WP-119) | – | Take from … / Aus … übernehmen · Remove from this data model / Aus diesem Datenmodell entfernen · "already in this data model" / „bereits in diesem Datenmodell" — "used here as it is in the data model this one builds on; read-only" |
