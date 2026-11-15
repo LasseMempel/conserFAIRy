@@ -2,7 +2,7 @@
 
 Status: draft
 
-Tier: strong+review   ·   Depends on: WP-114, WP-132   ·   Size: M (one commit series)
+Tier: strong   ·   Depends on: WP-114, WP-132, WP-146   ·   Size: M (one commit series)
 
 ## Goal
 "New property" asks "What is entered here?" in plain words and stores an object or datatype property with the matching range, so
@@ -23,9 +23,9 @@ vocabulary" (ADR-0029 § 4).
   range → `value_kind`/`datatype` → valid `ProfileField` → JSON Schema type).
 - Class graph (`lib/ontology-graph.ts`): a new relation (object property with domain and range) appears as an edge; existing
   `ontology-graph.test.ts` case extended with a property created through the new form.
-- Resource API: the form sends `type` and `range` as `{uri}` (XSD) or `{ref}` (class). Changing the stored type (value ↔ relation)
-  of a property that is in no release is a new, optional `type` on update (D4; API change, permission test); a released one refuses
-  (409 with a code) and the UI offers "replace by a new property".
+- Resource API: the form sends `type` and `range` (a list since WP-132) as `{uri}` (XSD) or `{ref}` (class). Changing the stored
+  type (value ↔ relation) uses the optional `type` on update from WP-146; a released property gets its 409 code there and the UI
+  offers "replace by a new property" (D4). This package changes no endpoint.
 - Term class checkbox: writes `subClassOf` `crm:E55_Type` (ontology builds on CRM, `Project.imports`) or `skos:Concept`; the class tree
   and graph show the external superclass as today (WP-121 later); test.
 - Editing an existing property (`useChangeResource`, `updated_at`): the value type is shown and changed through the same choice; 409 as today.
@@ -43,7 +43,8 @@ vocabulary" (ADR-0029 § 4).
 4. Class detail panel: secondary action "Add property" opens the new-property form with the class as domain (the page's primary
    button stays "New class").
 5. Property detail and table: the value type in plain words ("Value: date", "Value: a term from Material"); the OWL type and the XSD
-   address only in `TechnicalDetails`. Changing the value type: free before the first release, also between value and relation (D4).
+   address only in `TechnicalDetails`. Changing the value type: free before the first release, also between value and relation,
+   through WP-146's `type` on update (D4); released: the 409 code shows "replace by a new property".
 6. Class edit form and detail: checkbox "Its entries are terms from a vocabulary" (ADR-0029 § 4), shown as "Entries: terms from a
    vocabulary"; unticking removes that superclass.
 7. `PropertyCandidates.VALUE_KIND_BY_RANGE`: add the offered XSD ranges that are missing (`boolean` → text + `xsd:boolean`, checkbox
@@ -56,20 +57,20 @@ vocabulary" (ADR-0029 § 4).
 - Class "Material" ticked as term class in an ontology built on CRM → `subClassOf crm:E55_Type`; without CRM → `skos:Concept` (test).
 - "material" as "a term from a vocabulary", term class "Material" → `owl:ObjectProperty` with that range; "any term" → range
   `skos:Concept` or `crm:E55_Type` by the same rule (test).
-- A property in no release changes from "text" to "another thing" (type and range change); a released one refuses with a code (tests,
-  incl. permission test allowed/denied on the update).
+- A property in no release changes from "text" to "another thing" in the form (type and range change); for a released one the form
+  offers "replace by a new property" (RTL tests against the mocked WP-146 responses).
 - "made by" as "another thing", class "Factory" → object property; the graph shows the edge (test).
 - The detail panel says "Value: date"; `xsd:date` appears only after opening "Technical details" (test).
 - Each offered value type, after a release, becomes a designer field whose JSON Schema type fits (backend test).
 
 ## Tests required
 vitest + RTL: choice per value type, preset domain from a class, "every kind of thing", read-back of an imported property with an
-unknown range, term-class checkbox, no IRIs in the choice. pytest: `tests_property_candidates.py` mapping per offered range;
-`ResourceService.update` type change (unreleased ok, released refused, other types refused), API permission test.
+unknown range, term-class checkbox, no IRIs in the choice, value type change and its 409. pytest: `tests_property_candidates.py`
+mapping per offered range.
 
 ## Out of scope
 Year, date and time, multilingual text (D1 → WP-131); units and measurements (Q103); uncertain dates (Q104); storing lists for
-"applies to"/"value" (WP-132); graph "+ value" (WP-128); designer changes (WP-136, WP-137).
+"applies to"/"value" (WP-132); the `type` change on update (WP-146); graph "+ value" (WP-128); designer changes (WP-136, WP-137).
 
 ## Decisions
 - D1 (Q102), decided (human, 2026-11-14): now text, whole number, decimal number, date, yes/no, web address (+ term, another
@@ -80,10 +81,11 @@ Year, date and time, multilingual text (D1 → WP-131); units and measurements (
 - D3 (Q105), decided (human, 2026-11-15, ADR-0029 § 5): "applies to" and "value" take several classes (union); storage in WP-132.
 - D4, decided (human, 2026-11-15): the value type may change freely, also between value and relation, while the property is in no
   release; afterwards "replace by a new property" (deprecate + `replaced_by`), which the upgrade check reports to forms.
+- D5 (2026-11-15, batch Foundation prepare): split the API part (`type` on update) into WP-146 (`strong+review`, S), so this package
+  touches no endpoint and is `strong`. Recommendation; awaiting approval.
 
 ## Human steps
 None.
 
 ## Result
 
-## Review
