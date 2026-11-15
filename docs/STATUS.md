@@ -54,7 +54,9 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   `nodeHeight` (two label lines, `line-clamp-2` in `class-node.tsx`): change both together.
 - Routes: `/` projects, `/setup` wizard, `/p/:slug/<tab>` (tabs in `components/project/project-tabs.ts`). Record forms use the own
   renderer (`record-form/`, ADR-0003).
-- Tests: vitest + RTL; e2e Playwright (`frontend/e2e/`, `make e2e`, own CI job).
+- Tests: vitest + RTL; the generated SDK is automocked (`vi.mock("@/api/app/sdk.gen")`, no factory); e2e Playwright
+  (`frontend/e2e/`, `make e2e`, own CI job). Backend: shared fixtures in `core/conftest.py`, shared test data in `core/testing/`;
+  test modules never import from each other.
 
 ## Repo
 - Hardening: the entrypoint runs `check --deploy` (ERROR stops production); CSP in `frontend/nginx.conf.template` (`'unsafe-eval'`

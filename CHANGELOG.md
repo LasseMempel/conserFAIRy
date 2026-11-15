@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-147: Shared test fixtures (2026-11-15)
+- Backend: fixtures used by several test modules (`ontology`, `setup`, `voc`, `vocab`) live in `core/conftest.py`; shared test
+  data and helpers in `core/testing/` (`profiles`, `records`, `vocabularies`, `locks`; `core/testing.py` became its `__init__`).
+  No test module imports from another one; same 1625 tests.
+- Frontend: tests mock the generated client with `vi.mock("@/api/app/sdk.gen")` (automock: every function a `vi.fn()`)
+  instead of 36 hand-written lists; same 553 tests.
+
 ### WP-084: Automatic rule checks (2026-11-15)
 - `make test` starts with `scripts/check_rules.py`: file, function and component size limits (components 120 lines, 50 of
   them logic), raw SQL only in `GraphService` and the pg_trgm

@@ -1,6 +1,6 @@
 # WP-147: Shared test fixtures
 
-Status: ready
+Status: done
 
 Tier: cheap   ·   Depends on: -   ·   Size: M (one commit series; mostly deletions)
 
@@ -44,3 +44,14 @@ None.
 None.
 
 ## Result
+Done 2026-11-15.
+- Backend: `ontology`, `setup`, `voc`, `vocab` moved to `core/conftest.py` (80 lines); constants and helpers imported across
+  modules moved to `core/testing/profiles.py`, `records.py`, `vocabularies.py`, `locks.py`. Modules with their own `setup` or
+  `ontology` fixture (`tests_profile_start`, `tests_property_candidates`, `tests_upgrades`, `tests_tree`) keep it; a module
+  fixture overrides the conftest one. Name clash resolved by renaming: the WP-094 ontology is `DOMAIN_ONTOLOGY`.
+  The `# noqa: F401/F811` lines for imported fixtures are gone. Collected test ids before/after: identical (1625).
+- Frontend: deviation from task 2: no `src/test/api-mock.ts`; vitest's automock (`vi.mock("@/api/app/sdk.gen")` without a
+  factory) already makes every SDK function a typed `vi.fn()` (via `vi.mocked`), so a helper would only wrap it.
+  `privacy-route.test.tsx` sets its `listProjects` result inside the test (was in the factory). Test list before/after:
+  identical (553 tests).
+- Targeted: `pytest core/` 1578 passed, 12 xfailed; `ruff check`; vitest 553 passed; typecheck, lint; `check_rules.py`.
