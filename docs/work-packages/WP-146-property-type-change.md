@@ -1,6 +1,6 @@
 # WP-146: Changing a property between value and relation (API)
 
-Status: draft
+Status: ready
 
 Tier: strong+review   ·   Depends on: WP-132   ·   Size: S (one commit series)
 

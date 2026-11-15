@@ -1,6 +1,6 @@
 # WP-133: Inverse and equivalent elements
 
-Status: draft
+Status: ready
 
 Tier: strong+review   ·   Depends on: WP-132   ·   Size: M (one commit series)
 

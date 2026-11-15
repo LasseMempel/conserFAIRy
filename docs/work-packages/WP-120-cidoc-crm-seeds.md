@@ -1,6 +1,6 @@
 # WP-120: CIDOC CRM and its extensions as shipped ontologies
 
-Status: draft
+Status: ready
 
 Tier: strong+review   ·   Depends on: WP-015, WP-133 (D1)   ·   Size: M (one commit series)
 

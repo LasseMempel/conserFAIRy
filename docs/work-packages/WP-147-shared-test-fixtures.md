@@ -1,6 +1,6 @@
 # WP-147: Shared test fixtures
 
-Status: draft
+Status: ready
 
 Tier: cheap   ·   Depends on: -   ·   Size: M (one commit series; mostly deletions)
 

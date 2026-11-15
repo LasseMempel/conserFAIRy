@@ -1,6 +1,6 @@
 # WP-132: "Applies to" and "value" as lists of classes
 
-Status: draft
+Status: ready
 
 Tier: strong+review   ·   Depends on: WP-118   ·   Size: M (one commit series)
 

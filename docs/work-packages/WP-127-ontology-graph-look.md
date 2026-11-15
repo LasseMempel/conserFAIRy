@@ -1,6 +1,6 @@
 # WP-127: Ontology graph look
 
-Status: draft
+Status: ready
 
 Tier: strong   ·   Depends on: WP-118   ·   Size: M (one commit series)
 

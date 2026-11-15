@@ -1,6 +1,6 @@
 # WP-124: Value types in plain words
 
-Status: draft
+Status: ready
 
 Tier: strong   ·   Depends on: WP-114, WP-132, WP-146   ·   Size: M (one commit series)
 

@@ -1,6 +1,6 @@
 # WP-084: Automatic rule checks
 
-Status: draft
+Status: ready
 
 Tier: cheap   ·   Depends on: WP-083   ·   Size: M (one commit series)
 
