@@ -6,93 +6,28 @@ Authorization is done by the caller through ProjectPermissions (see core/api/res
 from datetime import datetime
 
 from django.db import transaction
-from django.db.models import F
 from pydantic import ValidationError
 
 from core.models import Project, Resource, ResourceLink
 from core.schemas.owl import DATATYPE_PROPERTY, OBJECT_PROPERTY
 from core.schemas.refs import Ref
-from core.schemas.registry import compact, expand, registry
+from core.schemas.registry import expand, registry
 from core.services.errors import Conflict, ErrorItem, Invalid, NotFound
 from core.services.graph import GraphService
 from core.services.hierarchy_cycles import HierarchyCycles
-from core.services.identifiers import NotationGenerator, UriBuilder, is_absolute_uri
+from core.services.identifiers import NotationGenerator, is_absolute_uri
 from core.services.links import LinkBuilder
 from core.services.profile_tree import local_name
 from core.services.properties import PropertyRules
 from core.services.releases import ReleaseService
-from core.services.versions import BaseVersion
+from core.services.resource_guards import ResourceGuards, _label
 
 
 # The only type change an update may make, and only before the first release (WP-146, WP-124 D4).
 CHANGEABLE_TYPES = frozenset({DATATYPE_PROPERTY, OBJECT_PROPERTY})
 
 
-def _label(data: dict, local_id: str = "") -> dict | str:
-    """The name of a resource in messages (ADR-0027 `label`): its label map, else the last segment of its id."""
-    return data.get("prefLabel") or data.get("label") or local_name(local_id) or local_id
-
-
-class ResourceService:
-    def __init__(self, project: Project, user=None):
-        self.project = project
-        self.user = user if getattr(user, "is_authenticated", False) else None
-
-    # --- reads -------------------------------------------------------------
-    def get(self, local_id: str) -> Resource:
-        resource = Resource.objects.filter(project=self.project, local_id=local_id).first()
-        if resource is None:
-            raise NotFound("Resource not found.", code="resource.not_found")
-        return resource
-
-    @staticmethod
-    def describe(resource: Resource) -> dict:
-        """A resource as the API returns it (`ResourceOut`)."""
-        return {
-            "local_id": resource.local_id,
-            "uri": UriBuilder().resource_uri(resource),
-            "type": compact(resource.type),
-            "status": resource.status,
-            "data": resource.data,
-            "replaced_by": resource.replaced_by,
-            "created_at": resource.created_at,
-            "updated_at": resource.updated_at,
-        }
-
-    def _locked(self, local_id: str, base: datetime | None) -> Resource:
-        """The resource row, locked for this transaction and checked against the `updated_at` the client read (ADR-0024).
-        `base` None: a server-side write without a client copy (the API always sends one)."""
-        resource = Resource.objects.select_for_update().filter(project=self.project, local_id=local_id).first()
-        if resource is None:
-            raise NotFound("Resource not found.", code="resource.not_found")
-        if base is not None and not BaseVersion.matches(resource.updated_at, base):
-            raise Conflict(
-                "This entry was changed by someone else.",
-                extra={"current": self.describe(resource)},
-                code="resource.stale",
-            )
-        return resource
-
-    # --- validation --------------------------------------------------------
-    @staticmethod
-    def validate(type_iri: str, data: dict) -> dict:
-        try:
-            model = registry.resource_model_for(type_iri)
-        except KeyError as exc:
-            raise Invalid(str(exc.args[0]), code="resource.unknown_type") from None
-        try:
-            return model.model_validate(data).model_dump(mode="json", exclude_none=True)
-        except ValidationError as exc:
-            raise Invalid("Invalid resource data.", ErrorItem.from_validation(exc), code="resource.invalid") from None
-
-    def _local_resolver(self, batch: dict[str, Resource] | None = None):
-        def resolve(local_id: str) -> Resource | None:
-            if batch and local_id in batch:
-                return batch[local_id]
-            return Resource.objects.filter(project=self.project, local_id=local_id).first()
-
-        return resolve
-
+class ResourceService(ResourceGuards):
     def _write_links(self, resource: Resource, data: dict, batch: dict[str, Resource] | None = None) -> None:
         links, errors = LinkBuilder(self.project, self._local_resolver(batch), self.user).build(resource, data)
         if errors:
@@ -119,14 +54,6 @@ class ResourceService:
                     )
         ResourceLink.objects.filter(source=resource).delete()
         ResourceLink.objects.bulk_create(links)
-
-    def _lock_project(self) -> None:
-        """Every write that locks resource rows takes the project row first, so the order is project → resource → inverse partners
-        (WP-150) and a write never waits for the project while holding a resource another write needs."""
-        Project.objects.select_for_update().get(pk=self.project.pk)
-
-    def _bump_revision(self) -> None:
-        Project.objects.filter(pk=self.project.pk).update(revision=F("revision") + 1)
 
     # --- writes ------------------------------------------------------------
     def _require_resources(self) -> None:
