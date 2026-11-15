@@ -75,6 +75,16 @@ describe("reverse name and same as (WP-133)", () => {
 })
 
 describe("a pair and a plain value (WP-150)", () => {
+  it("does not promise a follow for a reverse outside this project", async () => {
+    vi.mocked(getResource).mockResolvedValue({ data: madeBy({
+      data: { ...madeBy().data, inverseOf: { uri: "http://www.cidoc-crm.org/cidoc-crm/P108_has_produced" } },
+    }) } as never)
+    open()
+    fireEvent.click(await screen.findByRole("button", { name: "Edit" }))
+    const field = await screen.findByRole("group", { name: "Reverse name" })
+    expect(within(field).queryByText(/also change the reverse property/)).toBeNull()
+  })
+
   it("warns that a plain value ends the pairing and no longer offers a reverse name", async () => {
     vi.mocked(getResource).mockResolvedValue({ data: madeBy({ inverse: { ref: "made" } }) } as never)
     open()

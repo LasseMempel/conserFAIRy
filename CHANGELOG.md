@@ -5,6 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Review follow-up: WP-150, WP-151 (2026-11-15)
+- Both pass. Fixes (WP-150): `deprecate` and `delete` lock the project row first, as `update` now does (no deadlock with a pair
+  update); API test of the follow; the form's "also changes the reverse property" note only for a property of this project.
+- Left open: Q113 (pairing in the same save as a list change rewrites the picked property; edge dialog note for a reused reverse).
+
 ### WP-150: Inverse pairs follow each other (2026-11-15)
 - Editing "applies to"/"value" of a property swaps the change into its reverse property in the same request (same project, never
   reused or outside elements; project row locked first). A relation that becomes a value leaves its pair; a value refuses a reverse

@@ -10,6 +10,7 @@ import { useCreateResource } from "@/hooks/use-resources"
 import { toProblem } from "@/lib/api-errors"
 import type { LangMap } from "@/lib/lang"
 import type { Ref } from "@/lib/resource-form"
+import { isAbsoluteId } from "@/lib/resources"
 import type { Tree } from "@/lib/tree"
 
 /** The stored property whose form shows this input; its reverse side may be stored on the other property (ADR-0029 § 6). */
@@ -32,6 +33,7 @@ type Props = {
 /**
  * "Reverse name": pick an existing property (stored here), or create a new one with swapped lists that names this one
  * (stored there; one request, this entry is not written, D1). A reverse side stored on the other property is shown read-only.
+ * Only a property of this project follows a change (WP-150), so only it gets the note.
  */
 export function ReverseNameInput({ label, value, onChange, reverse, languages, tree, refs, self }: Props) {
   const { t } = useTranslation()
@@ -51,7 +53,7 @@ export function ReverseNameInput({ label, value, onChange, reverse, languages, t
   return (
     <div className="grid gap-2">
       <RefInput label={label} value={value} multi={false} onChange={(next) => onChange(next as Ref | null)} tree={tree} refs={refs} self={self} />
-      {value && <p className="text-xs text-muted-foreground">{t("resources.reverse.follows")}</p>}
+      {value?.ref && !isAbsoluteId(value.ref) && <p className="text-xs text-muted-foreground">{t("resources.reverse.follows")}</p>}
       {!value && (
         <div className="grid gap-2 rounded-md border p-2">
           <LangInputs legend={t("resources.reverse.newName")} value={name} onChange={setName} languages={languages} />

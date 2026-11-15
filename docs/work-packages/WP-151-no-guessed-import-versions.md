@@ -1,6 +1,6 @@
 # WP-151: No guessed import versions
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-120   ·   Size: S (one commit series)
 
@@ -48,3 +48,7 @@ Done 2026-11-15 as specified. Tests: `tests_ontology_import.py::test_a_version_i
 (upload unresolved, `instead` only among visible projects), `tests_seed_cidoc.py` unchanged and green.
 
 ## Review
+2026-11-15, Claude Opus 5.5 (fresh session), diff `reviewed..HEAD`. Seams looked at: callers of `resolve` (`prepare`, `link_imports`) and
+`link_imports` (`seed_cidoc` only; no API passes `instead`); `_visible()` still filters `resolve` (test with a user who cannot see CRM);
+`docs/import-formats.md` updated. Checks 4–9: no endpoint, settings or UI change; no network access. No findings.
+Verdict: **pass**.

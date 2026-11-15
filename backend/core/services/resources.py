@@ -100,6 +100,11 @@ class ResourceService:
         ResourceLink.objects.filter(source=resource).delete()
         ResourceLink.objects.bulk_create(links)
 
+    def _lock_project(self) -> None:
+        """Every write that locks resource rows takes the project row first, so the order is project → resource → inverse partners
+        (WP-150) and a write never waits for the project while holding a resource another write needs."""
+        Project.objects.select_for_update().get(pk=self.project.pk)
+
     def _bump_revision(self) -> None:
         Project.objects.filter(pk=self.project.pk).update(revision=F("revision") + 1)
 
@@ -164,7 +169,7 @@ class ResourceService:
         if self._foreign(local_id):
             raise Conflict("Reused elements are read-only; extend them with own subclasses or properties (ADR-0014).",
                            code="resource.reused_read_only")
-        Project.objects.select_for_update().get(pk=self.project.pk)  # before any row: inverse partners are written too (WP-150)
+        self._lock_project()
         resource = self._locked(local_id, base)
         if new_local_id is not None and new_local_id != local_id:
             raise Conflict("local_id is fixed once the resource exists.", code="resource.id_fixed")
@@ -186,6 +191,7 @@ class ResourceService:
         self._require_writable()
         if self._foreign(local_id):
             raise Conflict("Reused elements are never deprecated; remove them instead (ADR-0020).", code="resource.reused_not_deprecated")
+        self._lock_project()
         resource = self._locked(local_id, base)
         if replaced_by and replaced_by.get("ref") == local_id:
             raise Invalid("Invalid replacement.", [ErrorItem("replaced_by: a resource cannot replace itself", "import.replaces_itself",
@@ -202,6 +208,7 @@ class ResourceService:
         """Only unpublished resources can be deleted; published ones are deprecated. Reused elements can always be
         removed: the next release does not contain them, older ones keep them (ADR-0020)."""
         self._require_writable()
+        self._lock_project()
         resource = self.get(local_id)
         if not self._foreign(local_id) and ReleaseService.contains(self.project, local_id):
             raise Conflict("This resource is part of a release; deprecate it instead.", code="resource.released")

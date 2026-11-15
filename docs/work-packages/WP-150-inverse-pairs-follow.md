@@ -1,6 +1,6 @@
 # WP-150: Inverse pairs follow each other
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-133, WP-146   ·   Size: M (one commit series)
 
@@ -77,3 +77,22 @@ that row at the end anyway). Value errors answer 422 (`Invalid`, as all validati
 (`TestPairsFollow`, `TestValues`), `reverse-name.test.tsx`, `graph-dialogs.test.tsx` (new), `ontology-graph.test.ts`.
 
 ## Review
+2026-11-15, Claude Opus 5.5 (fresh session), diff `reviewed..HEAD`. Seams looked at: `ResourceService.update/deprecate/delete/_locked/
+_bump_revision`, callers of `ResourceService.update` (`core/api/resources.py`, nothing else), `GraphService.inverse_of` (readers of the
+rebuilt links), `ReverseNameInput`, `ValueTypeChoice`, `EdgeDialog`, `OntologyGraphBuilder`.
+1. **Lock order (fixed).** `update` now locks project → resource → partners, but `deprecate` and `delete` still locked the resource first
+   and the project last (`_bump_revision`): deprecating Q while someone saves its partner P deadlocks (P's update holds the project and
+   waits for Q; the deprecate holds Q and waits for the project). Fix: `ResourceService._lock_project()` first in `update`, `deprecate`,
+   `delete` (`core/services/resources.py`); test `tests_inverses.py::TestPairsFollow::test_every_write_locks_the_project_row_first`
+   (deprecate and delete fail on the old code).
+2. **Acceptance "service + API test" (fixed).** The follow had only service tests; added
+   `tests_inverses.py::TestPairsFollow::test_the_api_swaps_the_change_into_the_reverse`.
+3. **Form note promised too much (fixed).** "Changes … also change the reverse property" showed for any picked reverse name, also for a
+   property outside the project (e.g. a CRM property `{uri}`), which is never written. Now only for a property of this project
+   (`reverse-name-input.tsx`); test `reverse-name.test.tsx` "does not promise a follow for a reverse outside this project" (fails on the
+   old code).
+4. **Left open → Q113:** pairing in the same save as a list change overwrites the new partner's lists (they follow only when lists
+   change, so the outcome depends on what else was edited); the edge dialog's "changes too" also shows for a reused (read-only) reverse.
+Checks 4–9: no new endpoint; values refused with 422 via `Invalid` (ADR-0027 codes); no raw SQL; i18n de + en; no URIs on the forms.
+Check 12: `ProfileTree`, schema builder, validators and writers not touched.
+Verdict: **pass** (after fixes 1–3).

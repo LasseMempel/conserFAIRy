@@ -1,5 +1,7 @@
 """WP-133: inverse properties (stored once, read from both sides) and equivalent classes/properties as links."""
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 
 from core.models import ResourceLink
 from core.schemas.owl import INVERSE_OF
@@ -206,6 +208,32 @@ class TestPairsFollow:
         service.update(made_by.local_id, {"label": {"en": "made by"}, "domain": [{"ref": factory.local_id}]})
         outside.refresh_from_db()
         assert outside.updated_at == before and "range" not in outside.data
+
+    def test_the_api_swaps_the_change_into_the_reverse(self, pair):
+        users, project, _, (sausage, pork, factory), made_by, reverse = pair
+        body = {"type": "owl:ObjectProperty", "data": {"label": {"en": "made by"}, "domain": [{"ref": pork.local_id}],
+                                                       "range": [{"ref": factory.local_id}]}, "updated_at": made_by.updated_at.isoformat()}
+        owner = client_for("owner", users)
+        assert call(owner, "put", f"/api/projects/{project.slug}/resources/item?local_id={made_by.local_id}", body).status_code == 200
+        shown = owner.get(f"/api/projects/{project.slug}/resources/item?local_id={reverse.local_id}").json()
+        assert shown["data"]["range"] == [{"ref": pork.local_id}]
+
+    @pytest.mark.parametrize("write", ["update", "deprecate", "delete"])
+    def test_every_write_locks_the_project_row_first(self, pair, write):
+        """Review WP-150: update takes project → property → partners; deprecate and delete took the resource before the project
+        (`_bump_revision`), so a deprecate of the partner and an update of the pair could deadlock."""
+        _, _, service, (_, pork, _), made_by, _ = pair
+        ham = service.create("owl:Class", None, {"label": {"en": "Ham"}})
+        with CaptureQueriesContext(connection) as queries:
+            if write == "update":
+                service.update(made_by.local_id, made_by.data)
+            elif write == "deprecate":
+                service.deprecate(pork.local_id)
+            else:
+                service.delete(ham.local_id)
+        locks = [q["sql"] for q in queries if q["sql"].startswith("SELECT") and "FOR UPDATE" in q["sql"]
+                 or q["sql"].startswith(("UPDATE", "DELETE"))]
+        assert locks and locks[0].startswith('SELECT') and 'FROM "core_project"' in locks[0]
 
 
 class TestValues:
