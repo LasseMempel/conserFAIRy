@@ -115,7 +115,8 @@
       "class_and_property": "“{{label}}” is described both as a class and as a property.",
       "two_property_kinds": "“{{label}}” is described both as a relation and as a value.",
       "inverse_not_property": "“{{label}}” names something that is not a property as its reverse name.",
-      "inverse_several": "“{{label}}” names more than one reverse name; only one is possible."
+      "inverse_several": "“{{label}}” names more than one reverse name; only one is possible.",
+      "union_too_long": "“{{label}}” lists more than {{max}} classes it applies to or takes as value."
     },
     "shacl": {
       "ontology_missing": "The form does not say which data model it is built on.",

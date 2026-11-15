@@ -115,7 +115,8 @@
       "class_and_property": "„{{label}}“ ist zugleich als Klasse und als Eigenschaft beschrieben.",
       "two_property_kinds": "„{{label}}“ ist zugleich als Beziehung und als Wert beschrieben.",
       "inverse_not_property": "„{{label}}“ nennt als Umkehrname etwas, das keine Eigenschaft ist.",
-      "inverse_several": "„{{label}}“ nennt mehr als einen Umkehrnamen; möglich ist nur einer."
+      "inverse_several": "„{{label}}“ nennt mehr als einen Umkehrnamen; möglich ist nur einer.",
+      "union_too_long": "„{{label}}“ nennt mehr als {{max}} Klassen, für die es gilt oder die es als Wert hat."
     },
     "shacl": {
       "ontology_missing": "Das Formular gibt nicht an, auf welchem Datenmodell es aufbaut.",
