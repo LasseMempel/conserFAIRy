@@ -9,7 +9,7 @@ import { EntryForm, type Attempt, type Target } from "@/components/resources/edi
 import type { FieldContext } from "@/components/resources/edit/field-input"
 import type { TermClasses } from "@/hooks/use-term-classes"
 import type { Ref } from "@/lib/resource-form"
-import { isMarkedTermClass, refIds, storedValue, TERM_ROOTS, valueTypeOf, withTermMark } from "@/lib/value-types"
+import { isMarkedTermClass, isPlainValue, refIds, storedValue, TERM_ROOTS, valueTypeOf, withTermMark } from "@/lib/value-types"
 
 type Props = {
   slug: string; target: Target; properties: PropertyOut[]; context: FieldContext; terms: TermClasses
@@ -22,6 +22,11 @@ type Entry = { type: string; data: Record<string, unknown> }
 
 function entryOf(target: Target): Entry {
   return "resource" in target ? target.resource : { type: target.type, data: target.values ?? {} }
+}
+
+/** The stored property's reverse name, stated here or on the other property (WP-133). */
+function reverseOf(target: Target): Ref | null {
+  return "resource" in target ? ((target.resource.data.inverseOf as Ref | undefined) ?? (target.resource.inverse as Ref | null | undefined) ?? null) : null
 }
 
 function versionOf(target: Target): string | null {
@@ -67,7 +72,7 @@ export function PropertyForm({ slug, target, properties, context, terms, onDone,
     const range = choice.id === "term" && stored.range.length === 0 ? [{ uri: rootIn(entry.data.range) ?? terms.root }] : stored.range
     return { type: stored.type, data: withoutKey(data, "range", range) }
   }
-  const header = <ValueTypeChoice slug={slug} value={choice} onChange={setChoice} terms={terms} context={context} />
+  const header = <ValueTypeChoice slug={slug} value={choice} onChange={setChoice} terms={terms} context={context} reverse={reverseOf(target)} />
   const notice = (error: unknown, attempt: Attempt | null) => {
     const code = error && typeof error === "object" ? (error as { code?: unknown }).code : undefined
     if (code !== "resource.type_released" || !attempt || !onReplace) return null
@@ -79,7 +84,7 @@ export function PropertyForm({ slug, target, properties, context, terms, onDone,
     setChoice(next)
   }
   return (
-    <EntryForm slug={slug} target={target} properties={properties.filter((p) => p.name !== "range")} context={context}
+    <EntryForm slug={slug} target={target} properties={properties.filter((p) => p.name !== "range" && !(p.name === "inverseOf" && isPlainValue(choice.id)))} context={context}
       shape={{ header, changed, prepare, notice, onReload: reload }} onDone={onDone} onDirtyChange={onDirtyChange} />
   )
 }

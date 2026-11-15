@@ -107,6 +107,13 @@ class GraphService:
         return {"ref": source} if source is not None else None
 
     @staticmethod
+    def inverse_partners(resource: Resource):
+        """The properties of the same project that `resource` names as `inverseOf` or that name it (WP-150)."""
+        links = ResourceLink.objects.filter(property=INVERSE_OF)
+        ids = (links.filter(target=resource).values("source_id").union(links.filter(source=resource).values("target_id")))
+        return Resource.objects.filter(pk__in=ids, project_id=resource.project_id).exclude(pk=resource.pk)
+
+    @staticmethod
     def detach_foreign_links(project: Project, resource: Resource | None = None) -> int:
         """Links from other projects to `resource` (or to any resource of `project`) lose their target and keep `target_uri`:
         they become unresolved `{uri}` links, the data of the linking resources is unchanged (WP-072 D9)."""

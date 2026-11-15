@@ -70,5 +70,19 @@ describe("reverse name and same as (WP-133)", () => {
     const field = await screen.findByRole("group", { name: "Reverse name" })
     expect(within(field).getByRole("button", { name: "made" })).toBeInTheDocument()
     expect(within(field).queryByRole("button", { name: "Create reverse property" })).toBeNull()
+    expect(within(field).getByText(/also change the reverse property/)).toBeInTheDocument()
+  })
+})
+
+describe("a pair and a plain value (WP-150)", () => {
+  it("warns that a plain value ends the pairing and no longer offers a reverse name", async () => {
+    vi.mocked(getResource).mockResolvedValue({ data: madeBy({ inverse: { ref: "made" } }) } as never)
+    open()
+    fireEvent.click(await screen.findByRole("button", { name: "Edit" }))
+    expect(await screen.findByRole("group", { name: "Reverse name" })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("radio", { name: /^Text/ }))
+    const warning = (await screen.findByText(/Saving ends the pairing with/)).closest("p")!
+    expect(within(warning).getByRole("button", { name: "made" })).toBeInTheDocument()
+    expect(screen.queryByRole("group", { name: "Reverse name" })).toBeNull()
   })
 })

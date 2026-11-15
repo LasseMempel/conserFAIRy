@@ -7,12 +7,13 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import type { FieldContext } from "@/components/resources/edit/field-input"
 import { RefInput } from "@/components/resources/edit/ref-input"
+import { PropertyValue } from "@/components/resources/property-value"
 import { CLASS, useCreateResource, useResourceTree } from "@/hooks/use-resources"
 import type { TermClasses } from "@/hooks/use-term-classes"
 import { toProblem } from "@/lib/api-errors"
 import type { Ref } from "@/lib/resource-form"
 import { pickNodes } from "@/lib/tree"
-import { refId, TERM_ROOTS, VALUE_TYPES, type ValueTypeId } from "@/lib/value-types"
+import { isPlainValue, refId, TERM_ROOTS, VALUE_TYPES, type ValueTypeId } from "@/lib/value-types"
 
 /** The answer to "What is entered here?": a value type and, for a term or another thing, the classes (empty: any). */
 export type ValueChoice = { id: ValueTypeId; classes: Ref[] }
@@ -21,7 +22,10 @@ export type ValueChoice = { id: ValueTypeId; classes: Ref[] }
 const HINTED = ["term", "thing", "other"] as const
 type Hinted = (typeof HINTED)[number]
 
-type Props = { slug: string; value: ValueChoice; onChange: (next: ValueChoice) => void; terms: TermClasses; context: FieldContext }
+/** `reverse`: the property's reverse name, which a plain value ends (WP-150). */
+type Props = {
+  slug: string; value: ValueChoice; onChange: (next: ValueChoice) => void; terms: TermClasses; context: FieldContext; reverse?: Ref | null
+}
 
 /** "New kind of term": a class marked as term class (ADR-0029 § 4), created on the spot and picked (D2). No nested form element. */
 function NewTermClass({ slug, root, language, onCreated }: { slug: string; root: string; language: string; onCreated: (ref: Ref) => void }) {
@@ -54,7 +58,7 @@ function NewTermClass({ slug, root, language, onCreated }: { slug: string; root:
  * "What is entered here?" (WP-124): plain value types first; a term asks for a kind of term (term classes only, D2), another thing for
  * a class (several allowed, D3). No web addresses or OWL words here; "something else" appears only for an imported range.
  */
-export function ValueTypeChoice({ slug, value, onChange, terms, context }: Props) {
+export function ValueTypeChoice({ slug, value, onChange, terms, context, reverse }: Props) {
   const { t, i18n } = useTranslation()
   const classes = useResourceTree(slug, CLASS, i18n.language.split("-")[0])
   const ids = VALUE_TYPES.map((v) => v.id).concat(value.id === "other" ? ["other"] : [])
@@ -69,6 +73,9 @@ export function ValueTypeChoice({ slug, value, onChange, terms, context }: Props
   return (
     <div className="grid gap-3">
       <ChoiceGroup legend={t("valueTypes.question")} value={value.id} choices={choices} onChange={(id) => onChange({ id, classes: [] })} />
+      {reverse && isPlainValue(value.id) && (
+        <p className="text-sm">{t("valueTypes.reverseEnds")} <PropertyValue value={reverse} refs={context.refs} /></p>
+      )}
       {(term || value.id === "thing") && (
         <fieldset className="grid gap-2 rounded-md border p-2">
           <legend className="px-1 text-sm font-medium">{label}</legend>

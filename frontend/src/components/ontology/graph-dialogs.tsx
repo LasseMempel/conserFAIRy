@@ -74,6 +74,7 @@ export function EdgeDialog({ edge, source, target, onRemove, onOpen, onClose }: 
           <DialogDescription>
             {!confirming ? t("ontology.graph.edge.description") : edge.askEnd ? t("ontology.graph.edge.confirmEnd") : t("ontology.graph.edge.confirm")}
           </DialogDescription>
+          {confirming && edge.reverse && <p className="text-sm font-medium">{t("ontology.graph.edge.reverseFollows", { reverse: edge.reverse })}</p>}
         </DialogHeader>
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>{t("common.cancel")}</Button>

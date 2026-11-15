@@ -29,7 +29,7 @@ describe("OntologyGraphBuilder", () => {
 
     const person = builder.build(["person"])
     expect(person.nodes.map((n) => n.id).sort()).toEqual(["actor", "event", "person"])
-    expect(person.edges).toContainEqual({ id: "relation:carried:person>event", source: "person", target: "event", kind: "relation", label: "carried out", property: "carried", askEnd: false })
+    expect(person.edges).toContainEqual({ id: "relation:carried:person>event", source: "person", target: "event", kind: "relation", label: "carried out", property: "carried", askEnd: false, reverse: null })
     expect(person.nodes.find((n) => n.id === "person")?.attributes).toEqual(["name"])
   })
 
@@ -104,7 +104,7 @@ describe("inverse pairs (WP-133 D2)", () => {
     const graph = new OntologyGraphBuilder(tree, pair({ ref: "P1i" }, { ref: "P1" }), "en").build(["thing"])
     const relations = graph.edges.filter((e) => e.kind === "relation")
     expect(relations).toEqual([{ id: "relation:P1:thing>event", source: "thing", target: "event", kind: "relation",
-      label: "is identified by / identifies", property: "P1", askEnd: false }])
+      label: "is identified by / identifies", property: "P1", askEnd: false, reverse: "identifies" }])
   })
 
   it("draws the edge in the direction of the property that does not carry inverseOf", () => {

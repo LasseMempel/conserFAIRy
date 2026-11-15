@@ -152,7 +152,9 @@
       "notation_invalid": "This code cannot be used.",
       "notation_rule": "The code “{{notation}}” must have {{length}} characters from {{alphabet}}.",
       "unknown_property": "This list cannot be sorted or filtered by “{{property}}”.",
-      "no_hierarchy": "This kind of entry has no hierarchy."
+      "no_hierarchy": "This kind of entry has no hierarchy.",
+      "value_inverse": "A plain value has no reverse name.",
+      "value_class_range": "A plain value cannot be a kind of thing of this data model; choose “Another thing” instead."
     },
     "scheme": {
       "invalid": "The description of the vocabulary could not be saved.",
@@ -643,7 +645,8 @@
       "storedThere": "(stated on that property)",
       "newName": "Or create the reverse property, named",
       "swapped": "It gets “Applies to” and “Value” of this property the other way round.",
-      "create": "Create reverse property"
+      "create": "Create reverse property",
+      "follows": "Changes to “Applies to” and “Value” also change the reverse property."
     }
   },
   "picker": {
@@ -1122,7 +1125,8 @@
         "removeConfirm": "Remove",
         "confirmEnd": "This relation applies to several classes and has several values, so one of them goes. This cannot be undone.",
         "removeDomain": "Remove “{{source}}” from “applies to”",
-        "removeRange": "Remove “{{target}}” from “value”"
+        "removeRange": "Remove “{{target}}” from “value”",
+        "reverseFollows": "The reverse name “{{reverse}}” changes too."
       }
     }
   },
@@ -1260,6 +1264,7 @@
     "replace": "Replace by a new property",
     "addProperty": "Add property",
     "owlType": "Kind (OWL)",
-    "rangeAddress": "Value (address)"
+    "rangeAddress": "Value (address)",
+    "reverseEnds": "A plain value has no reverse name. Saving ends the pairing with"
   }
 }

@@ -18,15 +18,16 @@ export type GraphNode = {
 }
 /** `kindOf`: "is a kind of" from child to parent; `relation`: an object property (`property`: its code) from a class of its domain to
  * one of its range, labelled with the property. `askEnd`: domain and range both list several classes, so removing the edge asks which
- * end to drop (WP-132 D3). */
+ * end to drop (WP-132 D3). `reverse`: label of the inverse property on the same edge, which follows a change (WP-150). */
 export type GraphEdge = {
   id: string; source: string; target: string; kind: "kindOf" | "relation"; label: string | null; property: string | null; askEnd: boolean
+  reverse: string | null
 }
 export type OntologyGraph = { nodes: GraphNode[]; edges: GraphEdge[]; truncated: boolean }
 
 export type LayoutBox = { x: number; y: number; width: number; height: number }
 
-type Relation = { property: string; label: string; source: string; target: string; askEnd: boolean }
+type Relation = { property: string; label: string; source: string; target: string; askEnd: boolean; reverse: string | null }
 
 /** Local ids or URIs referenced by a `domain`/`range` list (`{ref}` or `{uri}` entries, union meaning: ADR-0029 § 5). */
 export type Target = { ref?: string; uri?: string }
@@ -174,7 +175,7 @@ export class OntologyGraphBuilder {
     for (const child of shown) {
       for (const parent of this.tree.parents.get(child) ?? []) {
         if (!shown.has(parent)) continue
-        edges.push({ id: `kindOf:${child}>${parent}`, source: child, target: parent, kind: "kindOf", label: null, property: null, askEnd: false })
+        edges.push({ id: `kindOf:${child}>${parent}`, source: child, target: parent, kind: "kindOf", label: null, property: null, askEnd: false, reverse: null })
       }
     }
     const seen = new Set<string>()
@@ -183,7 +184,7 @@ export class OntologyGraphBuilder {
         const edgeId = `relation:${r.property}:${r.source}>${r.target}`
         if (seen.has(edgeId) || !shown.has(r.source) || !shown.has(r.target)) continue
         seen.add(edgeId)
-        edges.push({ id: edgeId, source: r.source, target: r.target, kind: "relation", label: r.label, property: r.property, askEnd: r.askEnd })
+        edges.push({ id: edgeId, source: r.source, target: r.target, kind: "relation", label: r.label, property: r.property, askEnd: r.askEnd, reverse: r.reverse })
       }
     }
     return edges
@@ -203,7 +204,7 @@ export class OntologyGraphBuilder {
     const askEnd = domains.length > 1 && ranges.length > 1
     for (const source of domains) {
       for (const target of ranges) {
-        const relation = { property: id, label, source, target, askEnd }
+        const relation = { property: id, label, source, target, askEnd, reverse: reverse ? labelIn(reverse, this.lang) : null }
         this.relations.set(source, [...(this.relations.get(source) ?? []), relation])
         if (target !== source) this.relations.set(target, [...(this.relations.get(target) ?? []), relation])
       }

@@ -152,7 +152,9 @@
       "notation_invalid": "Dieser Code kann nicht verwendet werden.",
       "notation_rule": "Der Code „{{notation}}“ muss aus {{length}} Zeichen aus {{alphabet}} bestehen.",
       "unknown_property": "Nach „{{property}}“ kann diese Liste nicht sortiert oder gefiltert werden.",
-      "no_hierarchy": "Diese Art von Eintrag hat keine Hierarchie."
+      "no_hierarchy": "Diese Art von Eintrag hat keine Hierarchie.",
+      "value_inverse": "Ein einfacher Wert hat keinen Umkehrnamen.",
+      "value_class_range": "Ein einfacher Wert kann keine Art von Ding dieses Datenmodells sein; wählen Sie stattdessen „Ein anderes Ding“."
     },
     "scheme": {
       "invalid": "Die Beschreibung des Vokabulars konnte nicht gespeichert werden.",
@@ -643,7 +645,8 @@
       "storedThere": "(bei jener Eigenschaft angegeben)",
       "newName": "Oder die umgekehrte Eigenschaft anlegen, Name",
       "swapped": "Sie erhält „Gilt für“ und „Wert“ dieser Eigenschaft vertauscht.",
-      "create": "Umgekehrte Eigenschaft anlegen"
+      "create": "Umgekehrte Eigenschaft anlegen",
+      "follows": "Änderungen an „Gilt für“ und „Wert“ ändern auch die umgekehrte Eigenschaft."
     }
   },
   "picker": {
@@ -1122,7 +1125,8 @@
         "removeConfirm": "Entfernen",
         "confirmEnd": "Diese Beziehung gilt für mehrere Klassen und hat mehrere Werte, daher fällt eines davon weg. Das lässt sich nicht rückgängig machen.",
         "removeDomain": "„{{source}}“ aus „Gilt für“ entfernen",
-        "removeRange": "„{{target}}“ aus „Wert“ entfernen"
+        "removeRange": "„{{target}}“ aus „Wert“ entfernen",
+        "reverseFollows": "Der Umkehrname „{{reverse}}“ ändert sich mit."
       }
     }
   },
@@ -1260,6 +1264,7 @@
     "replace": "Durch eine neue Eigenschaft ersetzen",
     "addProperty": "Eigenschaft hinzufügen",
     "owlType": "Art (OWL)",
-    "rangeAddress": "Wert (Adresse)"
+    "rangeAddress": "Wert (Adresse)",
+    "reverseEnds": "Ein einfacher Wert hat keinen Umkehrnamen. Speichern beendet die Verbindung mit"
   }
 }

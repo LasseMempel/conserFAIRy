@@ -14,7 +14,7 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   editable until the first release; the last owner cannot leave.
 - Resources: `Resource`/`ResourceLink`, all traversal in `GraphService`; hierarchies acyclic; deprecation via `replaced_by`;
   edits send `updated_at` (409); the type is fixed except datatype ↔ object property while in no release.
-  Properties: `domain`/`range` lists, `inverseOf` stored once. Headers live on `Project`, never as a
+  Properties: `domain`/`range` lists, `inverseOf` stored once; a pair follows on edit (`PropertyRules`), values have no reverse name or class range. Headers live on `Project`, never as a
   `Resource`; header writes send `revision`.
 - Platform URIs (ADR-0025 B1): frozen/continued imports refuse kept platform URIs; reused elements need a readable release of the
   defining project; refusals name no project. `LinkBuilder.resolve_uri`: same project → connected readable projects → single

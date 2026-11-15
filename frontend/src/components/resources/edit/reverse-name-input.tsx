@@ -41,7 +41,8 @@ export function ReverseNameInput({ label, value, onChange, reverse, languages, t
   const stored = reverse.resource.data.inverseOf ? null : reverse.resource.inverse
   const derived = created ? { ref: created } : stored
   if (derived) {
-    return <p className="text-sm"><PropertyValue value={derived} refs={refs} /> <span className="text-muted-foreground">{t("resources.reverse.storedThere")}</span></p>
+    return <p className="text-sm"><PropertyValue value={derived} refs={refs} /> <span className="text-muted-foreground">{t("resources.reverse.storedThere")}</span>
+      <span className="block text-xs text-muted-foreground">{t("resources.reverse.follows")}</span></p>
   }
   const submit = () => {
     create.mutateAsync({ type: reverse.resource.type, data: reverseData(reverse.resource, name) })
@@ -50,6 +51,7 @@ export function ReverseNameInput({ label, value, onChange, reverse, languages, t
   return (
     <div className="grid gap-2">
       <RefInput label={label} value={value} multi={false} onChange={(next) => onChange(next as Ref | null)} tree={tree} refs={refs} self={self} />
+      {value && <p className="text-xs text-muted-foreground">{t("resources.reverse.follows")}</p>}
       {!value && (
         <div className="grid gap-2 rounded-md border p-2">
           <LangInputs legend={t("resources.reverse.newName")} value={name} onChange={setName} languages={languages} />

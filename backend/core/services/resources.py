@@ -18,6 +18,7 @@ from core.services.hierarchy_cycles import HierarchyCycles
 from core.services.identifiers import NotationGenerator, UriBuilder, is_absolute_uri
 from core.services.links import LinkBuilder
 from core.services.profile_tree import local_name
+from core.services.properties import PropertyRules
 from core.services.releases import ReleaseService
 from core.services.versions import BaseVersion
 
@@ -132,7 +133,7 @@ class ResourceService:
     def create(self, type_iri: str, local_id: str | None, data: dict) -> Resource:
         self._require_writable()
         type_iri = expand(type_iri)
-        clean = self.validate(type_iri, data)
+        clean = PropertyRules.clean(type_iri, self.validate(type_iri, data))
         local_id = self._local_id(local_id, clean)
         if Resource.objects.filter(project=self.project, local_id=local_id).exists():
             raise Conflict(f"A resource {local_id!r} already exists in this project.", code="resource.exists",
@@ -163,16 +164,19 @@ class ResourceService:
         if self._foreign(local_id):
             raise Conflict("Reused elements are read-only; extend them with own subclasses or properties (ADR-0014).",
                            code="resource.reused_read_only")
+        Project.objects.select_for_update().get(pk=self.project.pk)  # before any row: inverse partners are written too (WP-150)
         resource = self._locked(local_id, base)
         if new_local_id is not None and new_local_id != local_id:
             raise Conflict("local_id is fixed once the resource exists.", code="resource.id_fixed")
+        old_type, before = resource.type, resource.data
         resource.type = self._new_type(resource, type_iri)
-        clean = self.validate(resource.type, data)
+        clean = PropertyRules.clean(resource.type, self.validate(resource.type, data), old_type)
         if not is_absolute_uri(local_id) and clean.pop("notation", local_id) != local_id:
             raise Conflict("The notation is fixed once the resource exists.", code="resource.notation_fixed")
         self._write_links(resource, clean)
         resource.data = clean
         resource.save(update_fields=["type", "data", "updated_at"])
+        PropertyRules(self).follow(resource, before, old_type)
         self._bump_revision()
         return resource
 

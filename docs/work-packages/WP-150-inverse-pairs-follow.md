@@ -1,6 +1,6 @@
 # WP-150: Inverse pairs follow each other
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-133, WP-146   ·   Size: M (one commit series)
 
@@ -46,7 +46,7 @@ reverse property. Answers Q111 and Q112 (human, 2026-11-15: "changing inverse re
 - Removing class A from "applies to" of P (domain `[A, B]`, range `[X]`) whose reverse Q has domain `[X]`, range `[A, B]`
   leaves Q with range `[B]` (service + API test).
 - Switching P to a value drops P's `inverseOf` and Q's `inverseOf → P` in the same request (test).
-- `POST`/`PUT` of a value with `inverseOf` or a `{ref}` range answers 400 with the codes (test); allowed/denied permission matrix of
+- `POST`/`PUT` of a value with `inverseOf` or a `{ref}` range answers 422 with the codes (test); allowed/denied permission matrix of
   the update endpoint unchanged (existing test).
 - A partner in a frozen or other project is not written (test).
 - The edge dialog of a pair edge names the reverse property in its confirmation; the value-type warning appears (RTL).
@@ -71,5 +71,9 @@ together with the type change.
 None.
 
 ## Result
+Done 2026-11-15. Rules in `core/services/properties.py` (`PropertyRules.clean`, `.follow`) instead of `inverses.py`; partners from
+`GraphService.inverse_partners`. `ResourceService.update` now locks the project row before the resource row (every update; it bumped
+that row at the end anyway). Value errors answer 422 (`Invalid`, as all validation), not 400. Tests: `tests_inverses.py`
+(`TestPairsFollow`, `TestValues`), `reverse-name.test.tsx`, `graph-dialogs.test.tsx` (new), `ontology-graph.test.ts`.
 
 ## Review

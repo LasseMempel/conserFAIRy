@@ -28,6 +28,11 @@ export const VALUE_TYPES: ValueType[] = [
   { id: "thing", type: OBJECT },
 ]
 
+/** A plain value (stored as a datatype property): it has no reverse name (WP-150). */
+export function isPlainValue(id: ValueTypeId): boolean {
+  return VALUE_TYPES.find((v) => v.id === id)?.type === DATATYPE
+}
+
 /** A stored reference as the id the tree and the term classes use: the local id, or the full address of an outside entry. */
 export function refId(ref: unknown): string | undefined {
   if (!ref || typeof ref !== "object") return undefined

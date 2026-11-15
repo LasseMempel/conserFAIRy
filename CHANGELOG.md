@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-150: Inverse pairs follow each other (2026-11-15)
+- Editing "applies to"/"value" of a property swaps the change into its reverse property in the same request (same project, never
+  reused or outside elements; project row locked first). A relation that becomes a value leaves its pair; a value refuses a reverse
+  name (`resource.value_inverse`) and a class of the data model as value (`resource.value_class_range`) (Q111, Q112).
+- Class graph: removing a pair edge says the reverse name changes too; the edit form notes it under "Reverse name", and choosing a
+  plain value warns that the pairing ends ("Reverse name" is not offered for values). de + en.
+- Split: the batch hierarchy cycle check is `HierarchyCycles` (`resources.py` under 300 lines).
+
 ### WP-151: No guessed import versions (2026-11-15)
 - `owl:imports` of a version that is not here stays unresolved; the importer no longer takes the parent IRI as "another version"
   (Q110). `link_imports(…, instead)` takes stand-ins; `seed_cidoc` names CRM 7.1.3 for 7.1.2 and CRMsci 3.2 for 2.0.
