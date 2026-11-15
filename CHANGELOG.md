@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-127: Ontology graph look (2026-11-15)
+- Class nodes are rounded rectangles; long names wrap to two lines (hyphenated where the language allows) before they are cut;
+  foreign classes stay muted and dashed, deprecated ones struck through with a dashed border.
+- The drawing board is one plain colour (the page background), no dot pattern; edge labels sit on a card-coloured plate with
+  padding and a border.
+- "Is a kind of" is a solid line with a closed arrow, a relation a dashed line with an open arrow; the legend shows both.
+- `layoutGraph`: wider nodes (220), heights for two label lines (`labelLines`), more space between nodes and ranks; tests for
+  wrapping, heights and non-overlapping boxes.
+- No new UI text.
+
 ### WP-124: Value types in plain words (2026-11-15)
 - "New property" asks "What is entered here?": text, whole number, decimal number, date, yes/no, web address (datatype property
   with the XSD range), a term from a vocabulary (a term class, "any term" = `crm:E55_Type` when the model builds on CIDOC CRM,

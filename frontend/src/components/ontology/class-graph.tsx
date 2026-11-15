@@ -3,7 +3,7 @@ import "./class-graph.css"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
-  Background, Controls, MarkerType, Position, ReactFlow, type Connection as FlowConnection, type Edge, type NodeChange, type NodeHandle,
+  Controls, MarkerType, Position, ReactFlow, type Connection as FlowConnection, type Edge, type NodeChange, type NodeHandle,
 } from "@xyflow/react"
 import type { ProjectOut } from "@/api/app/types.gen"
 import { ClassNode, type ClassFlowNode, type ClassNodeData } from "@/components/ontology/class-node"
@@ -37,26 +37,41 @@ type Props = {
   onRelation: (values: Record<string, unknown>) => void
 }
 
+/** A short line with its arrowhead as in the graph: closed for "is a kind of", open and dashed for relations. */
+function LegendLine({ kind }: { kind: GraphEdge["kind"] }) {
+  return (
+    <svg className="h-3 w-9 text-muted-foreground" viewBox="0 0 36 12" aria-hidden="true">
+      <line x1="1" y1="6" x2="28" y2="6" stroke="currentColor" strokeWidth="1.5" strokeDasharray={kind === "relation" ? "4 3" : undefined} />
+      {kind === "kindOf"
+        ? <path d="M27 1 L35 6 L27 11 Z" fill="currentColor" />
+        : <path d="M28 1 L35 6 L28 11" fill="none" stroke="currentColor" strokeWidth="1.5" />}
+    </svg>
+  )
+}
+
 function Legend() {
   const { t } = useTranslation()
-  const line = "inline-block w-8 border-t-2 border-muted-foreground align-middle"
   return (
     <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-label={t("ontology.graph.legend")}>
-      <div className="flex items-center gap-1.5"><dt className={line} aria-hidden="true" /><dd>{t("ontology.graph.legendKindOf")}</dd></div>
-      <div className="flex items-center gap-1.5"><dt className={`${line} border-dashed`} aria-hidden="true" /><dd>{t("ontology.graph.legendRelation")}</dd></div>
+      <div className="flex items-center gap-1.5"><dt><LegendLine kind="kindOf" /></dt><dd>{t("ontology.graph.legendKindOf")}</dd></div>
+      <div className="flex items-center gap-1.5"><dt><LegendLine kind="relation" /></dt><dd>{t("ontology.graph.legendRelation")}</dd></div>
       <div className="flex items-center gap-1.5">
-        <dt className="inline-block h-3 w-5 rounded-sm border border-dashed bg-muted" aria-hidden="true" /><dd>{t("ontology.graph.legendForeign")}</dd>
+        <dt className="inline-block h-3 w-5 rounded-md border border-dashed bg-muted" aria-hidden="true" /><dd>{t("ontology.graph.legendForeign")}</dd>
       </div>
     </dl>
   )
 }
 
-/** React Flow edges: "is a kind of" solid, relations dashed with the property's label; arrows point to the parent / the range. */
+const ARROW = { color: "var(--muted-foreground)", width: 16, height: 16 }
+
+/** React Flow edges, told apart by line and arrow, not colour (WP-127): "is a kind of" solid with a closed arrow to the parent,
+ * relations dashed with an open arrow to the range and the property's label on a plate. */
 function flowEdges(graph: OntologyGraph, kindOf: string): Edge[] {
   return graph.edges.map((edge) => ({
     id: edge.id, source: edge.source, target: edge.target, label: edge.label ?? undefined, ariaLabel: edge.label ?? kindOf,
-    markerEnd: { type: MarkerType.ArrowClosed, color: "var(--muted-foreground)" },
-    style: edge.kind === "relation" ? { strokeDasharray: "6 4" } : undefined,
+    markerEnd: { ...ARROW, type: edge.kind === "relation" ? MarkerType.Arrow : MarkerType.ArrowClosed },
+    style: edge.kind === "relation" ? { strokeDasharray: "6 4", strokeWidth: 1.5 } : { strokeWidth: 1.5 },
+    labelBgPadding: [6, 3] as [number, number], labelBgBorderRadius: 4,
     focusable: false, selectable: false,
   }))
 }
@@ -129,7 +144,6 @@ export function ClassGraph({ project, tree, selected, onSelect, blocked, onRelat
             "controls.ariaLabel": t("ontology.graph.controls"), "controls.zoomIn.ariaLabel": t("ontology.graph.zoomIn"),
             "controls.zoomOut.ariaLabel": t("ontology.graph.zoomOut"), "controls.fitView.ariaLabel": t("ontology.graph.fitView"),
           }}>
-          <Background />
           <Controls showInteractive={false} />
         </ReactFlow>
       </div>

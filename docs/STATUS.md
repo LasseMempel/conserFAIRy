@@ -51,7 +51,8 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
 - Themes: tokens in `src/themes/*.css` per `VITE_THEME` build, light/dark/system, contrast test per theme × mode.
 - Ontology editor (WP-124): properties are written by value type ("What is entered here?", `lib/value-types.ts`), never by OWL type
   or range input; term classes are classes under `crm:E55_Type` (model builds on CRM) or `skos:Concept`, recognised inside the
-  project only (Q108).
+  project only (Q108). Class graph (WP-127): dagre only, positions never stored; node heights are estimated in
+  `nodeHeight` (two label lines, `line-clamp-2` in `class-node.tsx`): change both together.
 - Routes: `/` projects, `/setup` wizard, `/p/:slug/<tab>` (tabs in `components/project/project-tabs.ts`). Record forms use the own
   renderer (`record-form/`, ADR-0003).
 - Tests: vitest + RTL; e2e Playwright (`frontend/e2e/`, `make e2e`, own CI job).

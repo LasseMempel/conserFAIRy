@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { ResourceOut, TreeNode } from "@/api/app/types.gen"
-import { layoutGraph, NODE_CAP, OntologyGraphBuilder, relationWith, relationWithout } from "@/lib/ontology-graph"
+import { labelLines, layoutGraph, NODE_CAP, nodeHeight, OntologyGraphBuilder, relationWith, relationWithout } from "@/lib/ontology-graph"
 import { buildTree } from "@/lib/tree"
 import { storedValue } from "@/lib/value-types"
 
@@ -161,5 +161,38 @@ describe("layoutGraph", () => {
     expect([...positions.keys()].sort()).toEqual(["actor", "person", "thing"])
     expect(positions.get("thing")!.y).toBeLessThan(positions.get("actor")!.y)
     expect(positions.get("actor")!.y).toBeLessThan(positions.get("person")!.y)
+  })
+
+  it("keeps boxes of long-named, connected classes apart (WP-127)", () => {
+    const long = (id: string, parent: string | null) => row(id, parent, `Konservierungs- und Restaurierungsmaßnahme ${id}`)
+    const big = buildTree([long("a", null), long("b", "a"), long("c", "a"), long("d", "a"), long("e", "b")])
+    const links = [property("r", "owl:ObjectProperty", "wurde durchgeführt an", [{ ref: "c" }], [{ ref: "d" }])]
+    const boxes = [...layoutGraph(new OntologyGraphBuilder(big, links, "en").build(["a", "b"])).values()]
+    expect(boxes).toHaveLength(5)
+    for (const [i, one] of boxes.entries()) {
+      for (const other of boxes.slice(i + 1)) {
+        const apart = one.x + one.width <= other.x || other.x + other.width <= one.x
+          || one.y + one.height <= other.y || other.y + other.height <= one.y
+        expect(apart).toBe(true)
+      }
+    }
+  })
+})
+
+describe("node size (WP-127)", () => {
+  it("wraps long labels to two lines at most", () => {
+    expect(labelLines("Person")).toBe(1)
+    expect(labelLines("Konservierungs- und Restaurierungsmaßnahme")).toBe(2)
+    expect(labelLines("Konservierungsmaßnahmendokumentationseintrag")).toBe(2)
+    expect(labelLines("a very long class name that would need four lines in the node")).toBe(2)
+  })
+
+  it("grows by one line for a second label line and per listed value", () => {
+    const node = (label: string, attributes: string[] = []) =>
+      ({ id: label, label, foreign: false, uri: null, deprecated: false, attributes, expandable: false })
+    const short = nodeHeight(node("Person"))
+    expect(nodeHeight(node("Konservierungs- und Restaurierungsmaßnahme"))).toBe(short + 20)
+    expect(nodeHeight(node("Person", ["name", "born"]))).toBe(short + 44)
+    expect(nodeHeight(node("Person", Array(9).fill("x")))).toBe(short + 104)
   })
 })

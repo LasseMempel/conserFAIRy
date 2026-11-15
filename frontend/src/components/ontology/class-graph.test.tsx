@@ -110,4 +110,17 @@ describe("ClassBrowser graph view (WP-054)", () => {
     expect(await screen.findByText(/Only 150 classes are shown/)).toBeInTheDocument()
     expect(container.querySelectorAll(".react-flow__node")).toHaveLength(150)
   })
+
+  it("wraps a long class name to two lines inside a rounded node (WP-127)", async () => {
+    classes[0] = { ...classes[0], label: "Konservierungs- und Restaurierungsmaßnahme" }
+    window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
+    renderWithProviders(<ClassBrowser project={project} />)
+    const label = await node("Konservierungs- und Restaurierungsmaßnahme")
+    expect(label).toHaveClass("line-clamp-2", "break-words")
+    expect(label).not.toHaveClass("truncate")
+    const box = label.closest("[data-testid=class-node]")!
+    expect(box).toHaveClass("overflow-hidden", "rounded-2xl")
+    // The node is laid out for two label lines (`nodeHeight`), so the wrapped label stays inside it.
+    expect(parseFloat((box.closest(".react-flow__node") as HTMLElement).style.height)).toBeGreaterThanOrEqual(62)
+  })
 })

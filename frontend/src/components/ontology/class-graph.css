@@ -1,11 +1,11 @@
-/* React Flow themed through the app's tokens (WP-054): no colors of its own, so every theme and dark mode apply. */
+/* React Flow themed through the app's tokens (WP-054): no colors of its own, so every theme and dark mode apply. The drawing board
+   is one plain colour, the page background (WP-127 D3: no dots or grid). */
 .cfy-graph.react-flow {
   --xy-background-color: var(--background);
-  --xy-background-pattern-color: var(--border);
   --xy-edge-stroke: var(--muted-foreground);
   --xy-edge-stroke-selected: var(--foreground);
-  --xy-edge-label-background-color: var(--background);
-  --xy-edge-label-color: var(--foreground);
+  --xy-edge-label-background-color: var(--card);
+  --xy-edge-label-color: var(--card-foreground);
   --xy-node-background-color: transparent;
   --xy-node-color: var(--card-foreground);
   --xy-node-border: none;
@@ -23,12 +23,15 @@
   --xy-selection-border: 1px dotted var(--ring);
 }
 
+/* Edge labels on a card-coloured plate with a border, so they stay readable where they cross a line (padding: `flowEdges`). */
 .cfy-graph .react-flow__edge-textbg {
-  fill: var(--background);
+  fill: var(--card);
+  stroke: var(--border);
 }
 
 .cfy-graph .react-flow__edge-text {
-  fill: var(--foreground);
+  fill: var(--card-foreground);
+  font-size: 0.75rem;
 }
 
 /* The handle a connection is drawn from (WP-118): visible only on classes that may start one. */

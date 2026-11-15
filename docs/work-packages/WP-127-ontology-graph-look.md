@@ -1,6 +1,6 @@
 # WP-127: Ontology graph look
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-118   ·   Size: M (one commit series)
 
@@ -50,3 +50,8 @@ Showing datatype properties, "+ value", deprecated switch (WP-128); side-by-side
 None.
 
 ## Result
+Done 2026-11-15. Nodes: rounded rectangles, label `line-clamp-2` with `break-words hyphens-auto`; `nodeHeight` counts the label
+lines via `labelLines` (word-wrap estimate, 18 characters per line, at most 2), node width 220, dagre `nodesep` 48 / `ranksep` 96.
+Board: `--background`, `<Background />` removed. Edges: kindOf solid + closed arrow, relation dashed + open arrow; labels on
+`--card` with `--border` stroke. No new tokens, so the contrast test is unchanged. No new i18n keys. Not checked in a real browser:
+the line estimate may leave a little empty space under short two-word labels.
