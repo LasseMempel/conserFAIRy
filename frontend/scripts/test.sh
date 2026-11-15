@@ -25,6 +25,9 @@ npm run typecheck
 echo "==> Lint (eslint)..."
 npm run lint
 
+echo "==> Formatting (prettier --check; make format fixes it)..."
+npm run format:check
+
 # API calls go through the generated clients (AGENTS.md).
 echo "==> No ad-hoc fetch outside src/api/..."
 if grep -rnE '\bfetch\(' src --include='*.ts' --include='*.tsx' | grep -vE '^src/api/'; then

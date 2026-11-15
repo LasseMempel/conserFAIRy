@@ -6,6 +6,7 @@
 #
 # Common commands:
 #   make setup     # install deps for backend + frontend
+#   make format    # ruff format (backend, scripts/, fixtures/build/) and Prettier (frontend ts/tsx)
 #   make test      # rule check (scripts/check_rules.py), then backend + frontend test suites
 #   make dev       # start backend + frontend dev servers together
 #   make clean     # remove generated artifacts
@@ -14,7 +15,7 @@
 #   make demo      # load the seeds and the example project (dev database; STACK=1 for the Docker stack)
 # ---------------------------------------------------------------------------
 
-.PHONY: setup test tested dev backend frontend clean hooks ensure-db db up down logs backup restore db-reset api api-check e2e demo
+.PHONY: setup test tested format dev backend frontend clean hooks ensure-db db up down logs backup restore db-reset api api-check e2e demo
 
 COMPOSE_DEV = docker compose -f docker-compose.yml -f docker-compose.dev.yml
 
@@ -41,6 +42,11 @@ test: ensure-db
 	@echo "==> All tests passed."
 	@# Remember the tested commit when the tree is clean, so the pre-push hook does not run the same suite again.
 	@if [ -z "$$(git status --porcelain)" ]; then git rev-parse HEAD > "$$(git rev-parse --git-path conserfairy-tested)"; fi
+
+# WP-149: 120 characters on both sides; `make test` fails on unformatted code. Migrations are excluded (pyproject.toml).
+format:
+	@cd backend && uv run ruff format --config pyproject.toml . ../scripts ../fixtures/build
+	@cd frontend && npm run --silent format
 
 # Did `make test` already pass on this code (marked commit, or only docs changed since)? Used by the pre-push hook and reviews.
 tested:
@@ -130,6 +136,7 @@ restore:
 
 hooks:
 	@git config core.hooksPath scripts/hooks
+	@git config blame.ignoreRevsFile .git-blame-ignore-revs
 	@echo "==> Git hooks installed (pre-push runs make test)."
 
 next:

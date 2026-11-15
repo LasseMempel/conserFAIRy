@@ -118,6 +118,15 @@ def test_function_allow_list_only_shrinks(repo):
                                  "limit, remove its allow-list entry"]
 
 
+def test_file_allow_list_only_shrinks(repo):
+    repo.write("backend/core/services/long.py", lines(301))
+    repo.allow(files={"backend/core/services/long.py": "WP-999"})
+    assert repo.violations() == []
+    repo.write("backend/core/services/long.py", lines(300))
+    assert repo.violations() == ["scripts/check_rules_allow.json:1 size: backend/core/services/long.py is no longer over "
+                                 "the limit, remove its allow-list entry"]
+
+
 def test_raw_sql(repo):
     sql = "from django.db import connection\nwith connection.cursor() as c:\n    pass\n"
     repo.write("backend/core/services/graph.py", sql)

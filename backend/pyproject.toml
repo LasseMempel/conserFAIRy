@@ -34,5 +34,9 @@ python_files = ["tests.py", "tests_*.py", "test_*.py", "*_tests.py"]
 filterwarnings = ["ignore:No directory at:UserWarning"]
 
 [tool.ruff]
-line-length = 100
+line-length = 120
+
+[tool.ruff.format]
+# Django migrations are generated (WP-149 D4).
+exclude = ["*/migrations/*"]
 

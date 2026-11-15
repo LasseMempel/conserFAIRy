@@ -28,7 +28,8 @@ RAW_SQL = re.compile(r"connection\.cursor|\.raw\(|\bRawSQL\b|\.extra\(")
 RAW_SQL_ALLOWED = ("backend/core/services/graph.py", "backend/core/services/records.py")  # GraphService CTEs, pg_trgm helpers
 # Seeds that are published standards: replaced only by a newer edition from their owners, never edited.
 FROZEN_SEEDS = ("fixtures/seeds/conservationthesaurus.ttl", "fixtures/seeds/cidoc/")
-# Exceptions with a reason or the package that removes them: functions over the limit, dependencies never imported by name (plugins, drivers, CLIs). WP-084 D2.
+# Exceptions with a reason or the package that removes them: files and functions over the limit, dependencies never imported
+# by name (plugins, drivers, CLIs). WP-084 D2, WP-149.
 ALLOW = "scripts/check_rules_allow.json"
 IMPORT_NAMES = {"django-allauth": "allauth", "django-cors-headers": "corsheaders", "django-environ": "environ",
                 "django-ninja": "ninja"}
@@ -41,8 +42,10 @@ class RuleCheck:
     def __init__(self, root: Path):
         self.root = root
         allow = json.loads((root / ALLOW).read_text("utf-8")) if (root / ALLOW).is_file() else {}
+        self.allowed_files: dict[str, str] = allow.get("files", {})
         self.allowed_functions: dict[str, str] = allow.get("functions", {})
         self.allowed_dependencies: dict[str, str] = allow.get("dependencies", {})
+        self.long_files: set[str] = set()
         self.long_functions: set[str] = set()
         self.violations: list[str] = []
         self.warnings: list[str] = []
@@ -63,7 +66,7 @@ class RuleCheck:
                 self._check_raw_sql(path)
         self._check_seeds()
         self._check_dependencies()
-        for entry in sorted(set(self.allowed_functions) - self.long_functions):
+        for entry in sorted(set(self.allowed_files) - self.long_files | set(self.allowed_functions) - self.long_functions):
             self.violations.append(f"{ALLOW}:1 size: {entry} is no longer over the limit, remove its allow-list entry")
 
     def _check_size(self, path: str) -> None:
@@ -71,7 +74,9 @@ class RuleCheck:
         test = bool(TEST.search(path))
         limit = TEST_FILE_LINES if test else FILE_LINES
         if (count := len(text.splitlines())) > limit:
-            self.violations.append(f"{path}:1 size: {count} lines (limit {limit})")
+            self.long_files.add(path)
+            if path not in self.allowed_files:
+                self.violations.append(f"{path}:1 size: {count} lines (limit {limit})")
         if test:
             return
         functions = self._python_functions(text) if path.endswith(".py") else self._script_functions(text)

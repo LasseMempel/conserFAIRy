@@ -1,0 +1,1 @@
+# Commits git blame skips (`make setup` sets blame.ignoreRevsFile; GitHub reads this file by itself). One hash per line.

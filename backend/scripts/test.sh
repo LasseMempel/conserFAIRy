@@ -31,6 +31,10 @@ echo "==> Running rule-check tests..."
 echo "==> Running linter..."
 "$PYTHON" -m ruff check .
 
+# One config for backend, rule checker and seed generator (WP-149 D5); `make format` fixes what this reports.
+echo "==> Checking formatting (ruff format)..."
+"$PYTHON" -m ruff format --check --config pyproject.toml . ../scripts ../fixtures/build
+
 # Remove artifacts produced by the run so the tree stays clean.
 echo "==> Cleaning up build/bytecode artifacts..."
 find . -path ./.venv -prune -o -type d -name '__pycache__' -print -exec rm -rf {} + 2>/dev/null || true
