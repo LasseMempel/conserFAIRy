@@ -158,9 +158,12 @@ class TestService:
 class TestLocks:
     def test_two_adds_of_the_same_element_run_one_after_another(self, app):
         users, project, release = app
-        add = lambda: OntologyReuseService(Project.objects.get(pk=project.pk), users["editor"]).add_elements(
-            release, [E22]
-        )  # noqa: E731
+
+        def add():
+            return OntologyReuseService(Project.objects.get(pk=project.pk), users["editor"]).add_elements(
+                release, [E22]
+            )
+
         blocked, result = second_waits(add, add)
         assert blocked and result == []
         assert Resource.objects.filter(project=project, local_id=E22).count() == 1
@@ -265,9 +268,10 @@ class TestApi:
         users, _, _ = app
         ontology_release(users["owner"], "secret", [cls(CRM + "X1")], visibility="private")
         reusing(users, "open", visibility="public", builds_on=[("crm", "1"), ("secret", "1")])
-        listed = lambda actor: [
-            i["project"] for i in call(client_for(actor, users), "get", "/api/projects/open").json()["imports"]
-        ]  # noqa: E731
+
+        def listed(actor):
+            return [i["project"] for i in call(client_for(actor, users), "get", "/api/projects/open").json()["imports"]]
+
         assert listed("owner") == ["crm", "secret"]
         assert listed("other") == listed("anonymous") == ["crm"]
 

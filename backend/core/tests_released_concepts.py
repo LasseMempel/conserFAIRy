@@ -47,11 +47,11 @@ class TestOffered:
 
     def test_api_lists_the_published_flag(self, vocab):
         users, project, _ = vocab
-        flag = lambda: next(
-            s
-            for s in client_for("anonymous", users).get("/api/sources").json()  # noqa: E731
-            if s["project"] == "thes"
-        )["published"]
+
+        def flag():
+            sources = client_for("anonymous", users).get("/api/sources").json()
+            return next(s for s in sources if s["project"] == "thes")["published"]
+
         assert flag() is False
         ReleaseService(users["owner"]).create(project, "1")
         assert flag() is True
