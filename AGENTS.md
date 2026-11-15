@@ -56,6 +56,8 @@ If nothing is delegable, **stop** and say which packages need to be written or a
 - **Extend, don't copy.** Never create `foo_v2`; refactor the original (parameters, composition).
 - **Size limits (soft) for hand-written code:** ~300 lines per file, ~50 lines per function. Before adding to a file above the limit,
   split it in a separate commit. Exempt: `frontend/src/components/ui/` (shadcn), `frontend/src/api/` (generated), migrations, test files (≤ 600), fixtures.
+- Size limits, raw SQL, untouched seeds and unused dependencies are checked by `scripts/check_rules.py` (first step of `make test`);
+  exceptions only in `scripts/check_rules_allow.json`, each with its reason or the package that removes it.
 - **State in classes.** Shared state, domain services and DB access live in classes/services, not loose functions.
 - **No dead code.** Delete instead of commenting out.
 - **Stay in scope.** Clean up only code you are changing anyway (types, duplicates in the same function). Anything else → note it in the summary.

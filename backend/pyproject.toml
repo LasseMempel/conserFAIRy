@@ -14,7 +14,6 @@ dependencies = [
     "gunicorn>=26.2.0",
     "jsonschema>=4.26.0",
     "psycopg[binary]>=3.3.4",
-    "pyoxigraph>=0.5.8",
     "pyshacl>=0.40.2",
     "rdflib>=7.6.0",
     "whitenoise>=6.12.0",

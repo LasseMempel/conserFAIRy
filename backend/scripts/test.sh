@@ -24,6 +24,10 @@ PYTHON=".venv/bin/python"
 echo "==> Running backend tests..."
 "$PYTHON" -m pytest -q
 
+# The rule checker's own tests (scripts/check_rules.py, WP-084): plain git repositories, no Django.
+echo "==> Running rule-check tests..."
+"$PYTHON" -m pytest -q -p no:django -p no:cacheprovider ../scripts/tests
+
 echo "==> Running linter..."
 "$PYTHON" -m ruff check .
 

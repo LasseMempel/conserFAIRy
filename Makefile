@@ -6,7 +6,7 @@
 #
 # Common commands:
 #   make setup     # install deps for backend + frontend
-#   make test      # run backend + frontend test suites
+#   make test      # rule check (scripts/check_rules.py), then backend + frontend test suites
 #   make dev       # start backend + frontend dev servers together
 #   make clean     # remove generated artifacts
 #   make api       # export the OpenAPI spec and regenerate the TypeScript client
@@ -32,6 +32,8 @@ setup: hooks ensure-db
 
 # Backend tests run against PostgreSQL: the local Compose db (make db) or $$DATABASE_URL.
 test: ensure-db
+	@echo "==> Checking engineering rules..."
+	@python3 scripts/check_rules.py
 	@echo "==> Testing backend..."
 	@backend/scripts/test.sh
 	@echo "==> Testing frontend..."
