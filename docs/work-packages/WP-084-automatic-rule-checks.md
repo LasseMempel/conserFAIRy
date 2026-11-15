@@ -76,7 +76,8 @@ None.
 - `scripts/check_rules.py` (class `RuleCheck`, standard library) runs first in `make test`; exceptions live in
   `scripts/check_rules_allow.json` (keeps the script under its own limit; stale function entries fail, so the list only shrinks).
 - First run: no Python file or function over the limits; 22 React components over 50 lines → allow-list, split by WP-148 (new
-  roadmap row); three seed files were changed by the human after they were added → compared with that commit instead (Q109).
+  roadmap row). Three KuR seed files differed from their first commit → Q109, decided by the human: only the thesaurus and the
+  CIDOC CRM files are frozen.
 - Raw SQL is checked in non-test backend code (tests use `connection.cursor` for statistics, Q101).
 - Route sweep: a minimal valid request per operation, built from the live schema (an empty body answered 422 before any permission
   check). 173 cases: private → 404 for strangers (401 for anonymous writes), viewer and public-stranger writes → 403, public reads

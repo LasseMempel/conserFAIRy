@@ -1,7 +1,7 @@
 # Example data
 
 Invented data for the demo (WP-026); unlike `fixtures/seeds/`, nothing here is real. Every person, institution, site and number is
-fictional and says so.
+fictional and says so. The data follows the app: when the form or record model changes, update it in the same package (Q109).
 
 | File | Content | Loaded by |
 |---|---|---|

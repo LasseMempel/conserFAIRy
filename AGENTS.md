@@ -2,7 +2,7 @@
 
 Web app for creating, validating and sharing SKOS vocabularies and ontologies, and for documenting
 conservation work with shacl-shape driven forms (FAIR data, LOD export). Monorepo: `backend/` (Django),
-`frontend/` (React SPA), `docs/` (specs), `fixtures/seeds/` (real seed data, never edit).
+`frontend/` (React SPA), `docs/` (specs), `fixtures/seeds/` (seed data; published standards never edited, see `fixtures/seeds/README.md`).
 
 ## Read first — and only this
 1. Your work package `docs/work-packages/WP-xxx.md`. Do only that package.
@@ -56,7 +56,7 @@ If nothing is delegable, **stop** and say which packages need to be written or a
 - **Extend, don't copy.** Never create `foo_v2`; refactor the original (parameters, composition).
 - **Size limits (soft) for hand-written code:** ~300 lines per file, ~50 lines per function. Before adding to a file above the limit,
   split it in a separate commit. Exempt: `frontend/src/components/ui/` (shadcn), `frontend/src/api/` (generated), migrations, test files (≤ 600), fixtures.
-- Size limits, raw SQL, untouched seeds and unused dependencies are checked by `scripts/check_rules.py` (first step of `make test`);
+- Size limits, raw SQL, untouched standard seeds and unused dependencies are checked by `scripts/check_rules.py` (first step of `make test`);
   exceptions only in `scripts/check_rules_allow.json`, each with its reason or the package that removes it.
 - **State in classes.** Shared state, domain services and DB access live in classes/services, not loose functions.
 - **No dead code.** Delete instead of commenting out.
@@ -100,6 +100,10 @@ A package that adds or changes an endpoint is therefore always `+review`.
 - `make setup` installs a pre-push hook that runs `make test` unless `make tested` says this code already passed (docs-only pushes — `docs/`, `*.md` — run only `scripts/wp_status.py`); never bypass it (`--no-verify`) unless the human says so. CI runs the same on GitHub.
 - `review`-tier packages are reviewed in **batches** (`docs/review-checklist.md`) on the diff since the git tag `reviewed`; push (after
   approval, see above) only once `make test` passes.
+- **Seeds and example data follow the app** (Q109): the thesaurus and the CIDOC CRM files are never edited; the KuR ontology and
+  profile are regenerated with `fixtures/build/build.py` (change the generator or its CSVs, never the output by hand), and the
+  example project in `fixtures/examples/` is updated when the app changes. Name every planned seed change in the batch list
+  (step 1) or in the report.
 - If the spec is ambiguous or contradicts the code, do not guess: add the point to `docs/open-questions.md`. If it blocks the package, stop and
   ask; otherwise continue with the rest of the batch and list the question in the report.
 - If the tests still fail after two fix rounds, stop and report instead of trying further.

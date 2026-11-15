@@ -1,6 +1,8 @@
 # Seed build
 
-`build.py` generates the KuR ontology and the KuR shapes from the KuR mapping table (owner: the human; edit the CSV, not the outputs).
+`build.py` generates the KuR ontology and the KuR shapes from the KuR mapping table. Generator and mapping follow the app (Q109): change
+them so the profile fits the current profile and record model, then regenerate; never edit the outputs by hand. `scheme.ttl` and
+`conceptsData.csv` are the original KuR metadata scheme (owner: the human) and stay as they are.
 
 ```sh
 cd fixtures/build
