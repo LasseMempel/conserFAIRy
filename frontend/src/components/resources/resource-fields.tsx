@@ -1,6 +1,6 @@
 import type { PropertyOut } from "@/api/app/types.gen"
 import { PropertyValue, type RefHandler } from "@/components/resources/property-value"
-import { TechnicalDetails } from "@/components/technical-details"
+import { TechnicalDetails, type TechnicalRow } from "@/components/technical-details"
 import { usePropertyLabel } from "@/hooks/use-property-label"
 
 type Entry = { key: string; value: unknown; property?: PropertyOut }
@@ -21,17 +21,18 @@ function groupFields(data: Record<string, unknown>, properties: PropertyOut[]): 
   return [...groups.values()]
 }
 
-type FieldsProps = { data: Record<string, unknown>; properties: PropertyOut[]; refs: RefHandler; technicalOnly?: string[] }
+type FieldsProps = { data: Record<string, unknown>; properties: PropertyOut[]; refs: RefHandler; technicalOnly?: string[]; technicalRows?: TechnicalRow[] }
 
 /**
  * All stored values of a resource, with the plain labels of the edit form; property names and IRIs in "Technical details" (D1).
- * `technicalOnly`: text values shown only there (e.g. the prose version note of an imported data model, WP-120 D3).
+ * `technicalOnly`: values shown only there (text as it is, e.g. the prose version note of an imported data model, WP-120 D3);
+ * `technicalRows`: more rows for the panel (e.g. the OWL type and range address of a property, WP-124).
  */
-export function ResourceFields({ data, properties, refs, technicalOnly = [] }: FieldsProps) {
+export function ResourceFields({ data, properties, refs, technicalOnly = [], technicalRows = [] }: FieldsProps) {
   const label = usePropertyLabel()
   const groups = groupFields(Object.fromEntries(Object.entries(data).filter(([key]) => !technicalOnly.includes(key))), properties)
   const notes = technicalOnly.filter((key) => typeof data[key] === "string").map((key) => ({ label: label(key), value: data[key] as string }))
-  const technical = [...notes, ...groups.flatMap((group) => group.entries).filter((entry) => entry.property)
+  const technical = [...technicalRows, ...notes, ...groups.flatMap((group) => group.entries).filter((entry) => entry.property)
     .map(({ key, property }) => ({ label: label(key), value: `${key} · ${property!.iri}`, mono: true }))]
   return (
     <div className="grid gap-4">

@@ -51,8 +51,9 @@ export const MAX_PAGE = 500
 
 /** Every resource of a type, page after page of `MAX_PAGE` until the count is reached (WP-116, Q86): one request below the cap.
  * Keyed under `listResources`, so writes refetch it like the table pages. */
-export function useAllResources(slug: string, type: string) {
+export function useAllResources(slug: string, type: string, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: [...listResourcesQueryKey({ path: { slug }, query: { type, limit: MAX_PAGE } }), "all"] as const,
     queryFn: async ({ signal }) => {
       const items: ResourceOut[] = []
@@ -96,12 +97,13 @@ export function useCreateResource(slug: string) {
   })
 }
 
-/** Saves an entry with the `updated_at` its form was read at (ADR-0024); a newer entry answers 409 with `current`. */
+/** Saves an entry with the `updated_at` its form was read at (ADR-0024); a newer entry answers 409 with `current`. `type`: a property
+ * switching between value and relation (WP-146; 409 `resource.type_released` once it is published). */
 export function useUpdateResource(slug: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({ localId, data, updatedAt }: { localId: string; data: Record<string, unknown>; updatedAt: string }) =>
-      (await updateResource({ path: { slug }, query: { local_id: localId }, body: { data, updated_at: updatedAt }, throwOnError: true })).data,
+    mutationFn: async ({ localId, data, updatedAt, type }: { localId: string; data: Record<string, unknown>; updatedAt: string; type?: string }) =>
+      (await updateResource({ path: { slug }, query: { local_id: localId }, body: { data, updated_at: updatedAt, type }, throwOnError: true })).data,
     onSuccess: () => invalidateResources(queryClient, slug),
   })
 }

@@ -99,7 +99,7 @@ describe("ClassBrowser graph view (WP-054)", () => {
     await queryClient.invalidateQueries()
     expect(await node("Group")).toBeInTheDocument()
     const types = vi.mocked(listResources).mock.calls.map(([o]) => o.query?.type)
-    expect(new Set(types)).toEqual(new Set(["owl:ObjectProperty", "owl:DatatypeProperty"]))
+    expect(new Set(types)).toEqual(new Set(["owl:ObjectProperty", "owl:DatatypeProperty", "owl:Class"]))
   })
 
   it("renders at most 150 classes of an ontology with 500", async () => {

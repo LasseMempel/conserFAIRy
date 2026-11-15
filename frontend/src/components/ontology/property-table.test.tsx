@@ -8,7 +8,7 @@ import { renderWithProviders } from "@/test/render"
 vi.mock("@/api/app/sdk.gen", () => ({ listResources: vi.fn(), resourceTree: vi.fn(), getResource: vi.fn(), registryProperties: vi.fn() }))
 
 describe("PropertyTable", () => {
-  it("lists both property kinds with domain and range", async () => {
+  it("lists both property kinds with what they apply to and their value in plain words (WP-124)", async () => {
     vi.mocked(listResources).mockImplementation(async (options) => {
       const object = options.query?.type === "owl:ObjectProperty"
       const item = object
@@ -20,11 +20,11 @@ describe("PropertyTable", () => {
       ({ data: options.query?.type === "owl:Class" ? [{ local_id: "K1", label: "Erhaltungskonzept", parent: null, status: "active" }] : [] }) as never)
     renderWithProviders(<PropertyTable project={projectFixture()} />)
     expect(await screen.findByText("documents")).toBeInTheDocument()
-    expect(screen.getByText("Object property")).toBeInTheDocument()
-    expect(screen.getByText("Datatype property")).toBeInTheDocument()
+    expect(screen.queryByText("Object property")).toBeNull()
+    expect(screen.getByText("something else")).toBeInTheDocument()
     expect(await screen.findAllByRole("button", { name: "Erhaltungskonzept" })).toHaveLength(2)
     expect(screen.getByRole("link", { name: "E22" })).toHaveAttribute("href", "http://www.cidoc-crm.org/cidoc-crm/E22")
-    expect(screen.getByRole("link", { name: "Literal" })).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Literal" })).toBeNull()
   })
 
   describe("every property, never cut off (WP-116)", () => {
@@ -58,8 +58,8 @@ describe("PropertyTable", () => {
       serve(3, 1)
       renderWithProviders(<PropertyTable project={projectFixture()} />)
       await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("4 properties"))
-      expect(listResources).toHaveBeenCalledTimes(2)
-      expect(vi.mocked(listResources).mock.calls.map(([o]) => o.query?.limit)).toEqual([500, 500])
+      const properties = vi.mocked(listResources).mock.calls.filter(([o]) => o.query?.type !== "owl:Class")
+      expect(properties.map(([o]) => o.query?.limit)).toEqual([500, 500])
     })
   })
 })

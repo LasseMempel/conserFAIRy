@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { ResourceOut, TreeNode } from "@/api/app/types.gen"
 import { layoutGraph, NODE_CAP, OntologyGraphBuilder, relationWith, relationWithout } from "@/lib/ontology-graph"
 import { buildTree } from "@/lib/tree"
+import { storedValue } from "@/lib/value-types"
 
 const row = (local_id: string, parent: string | null, label = local_id): TreeNode => ({ local_id, parent, label, status: "active" })
 const property = (local_id: string, type: string, label: string, domain: unknown, range?: unknown): ResourceOut => ({
@@ -40,6 +41,18 @@ describe("OntologyGraphBuilder", () => {
     expect(met.every((e) => !e.askEnd)).toBe(true)
     const both = property("met", "owl:ObjectProperty", "met", [{ ref: "actor" }, { ref: "person" }], [{ ref: "event" }, { ref: "thing" }])
     expect(new OntologyGraphBuilder(tree, [both], "en").build(["actor"]).edges.find((e) => e.property === "met")?.askEnd).toBe(true)
+  })
+
+  it("draws a relation made as \"another thing\" in the new-property form (WP-124)", () => {
+    const made = storedValue("thing", [{ ref: "event" }])!
+    const relation = property("made", made.type, "made by", [{ ref: "person" }], made.range)
+    const graph = new OntologyGraphBuilder(tree, [...properties, relation], "en").build(["person"])
+    expect(graph.edges).toContainEqual(expect.objectContaining({ id: "relation:made:person>event", kind: "relation", label: "made by" }))
+    const weight = storedValue("decimal", [])!
+    const value = property("weight", weight.type, "weight", [{ ref: "person" }], weight.range)
+    const plain = new OntologyGraphBuilder(tree, [value], "en").build(["person"])
+    expect(plain.edges.some((e) => e.property === "weight")).toBe(false)
+    expect(plain.nodes.find((n) => n.id === "person")?.attributes).toEqual(["weight"])
   })
 
   it("labels relations in the chosen language", () => {

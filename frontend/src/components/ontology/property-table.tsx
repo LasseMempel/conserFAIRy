@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 import type { ProjectOut, ResourceOut } from "@/api/app/types.gen"
 import { BuildsOn } from "@/components/ontology/builds-on"
+import { ValueSummary } from "@/components/ontology/value-summary"
 import { ProblemAlert } from "@/components/problem-alert"
 import { Badge } from "@/components/ui/badge"
 import { Spinner } from "@/components/ui/spinner"
@@ -12,13 +13,14 @@ import { LangText } from "@/components/values/lang-text"
 import { CLASS, DATATYPE_PROPERTY, OBJECT_PROPERTY, useAllResources, useMergedTree } from "@/hooks/use-resources"
 import { useBuiltOn, type ReusingProject } from "@/hooks/use-reuse"
 import { useSelectedItem } from "@/hooks/use-selected-item"
+import { useTermClasses, type TermClasses } from "@/hooks/use-term-classes"
 import { toProblem } from "@/lib/api-errors"
 import { isForeign } from "@/lib/resources"
 import { labelOf } from "@/lib/tree"
 
 const TYPES = [OBJECT_PROPERTY, DATATYPE_PROPERTY, CLASS]
 
-function Row({ project, property, refs }: { project: ProjectOut; property: ResourceOut; refs: RefHandler }) {
+function Row({ project, property, refs, terms }: { project: ProjectOut; property: ResourceOut; refs: RefHandler; terms?: TermClasses }) {
   const { t } = useTranslation()
   const id = property.local_id ?? ""
   return (
@@ -28,9 +30,8 @@ function Row({ project, property, refs }: { project: ProjectOut; property: Resou
           <LangText value={property.data.label as Record<string, string> | undefined} />
         </button>
       </TableCell>
-      <TableCell>{property.type === OBJECT_PROPERTY ? t("resources.objectProperty") : t("resources.datatypeProperty")}</TableCell>
       <TableCell><PropertyValue value={property.data.domain} refs={refs} compact /></TableCell>
-      <TableCell><PropertyValue value={property.data.range} refs={refs} compact /></TableCell>
+      <TableCell>{terms && <ValueSummary property={property} terms={terms} refs={refs} />}</TableCell>
       <TableCell className="flex flex-wrap gap-1">
         {property.status === "deprecated" && <Badge variant="destructive">{t("resources.deprecated")}</Badge>}
         {isForeign(project, property.local_id) && <Badge variant="secondary">{t("resources.foreign")}</Badge>}
@@ -39,7 +40,7 @@ function Row({ project, property, refs }: { project: ProjectOut; property: Resou
   )
 }
 
-/** Object and datatype properties with domain and range (labels for classes of the project, safe links otherwise); all of them,
+/** Object and datatype properties with "applies to" and the value in plain words (WP-124) (labels for classes of the project, safe links otherwise); all of them,
  * loaded page by page (WP-116), with their number. */
 export function PropertyTable({ project }: { project: ReusingProject }) {
   const { t, i18n } = useTranslation()
@@ -48,6 +49,7 @@ export function PropertyTable({ project }: { project: ReusingProject }) {
   const datatypes = useAllResources(project.slug, DATATYPE_PROPERTY)
   const tree = useMergedTree(project.slug, TYPES, i18n.language.split("-")[0])
   const builtOn = useBuiltOn(project)
+  const terms = useTermClasses(project.slug, builtOn, true)
   const refs: RefHandler = { label: (id) => (tree.data?.nodes.has(id) ? labelOf(tree.data, id) : null), open: select }
   const error = objects.error ?? datatypes.error
   const rows = [...(objects.data?.items ?? []), ...(datatypes.data?.items ?? [])]
@@ -66,17 +68,15 @@ export function PropertyTable({ project }: { project: ReusingProject }) {
         <TableHeader>
           <TableRow>
             <TableHead>{t("resources.label")}</TableHead>
-            <TableHead>{t("resources.kind")}</TableHead>
-            <TableHead>{t("resources.domain")}</TableHead>
-            <TableHead>{t("resources.rangeColumn")}</TableHead>
+            <TableHead>{t("resources.properties.domain")}</TableHead>
+            <TableHead>{t("resources.properties.range")}</TableHead>
             <TableHead><span className="sr-only">{t("resources.status")}</span></TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody>{rows.map((property) => <Row key={property.local_id} project={project} property={property} refs={refs} />)}</TableBody>
+        <TableBody>{rows.map((property) => <Row key={property.local_id} project={project} property={property} refs={refs} terms={terms} />)}</TableBody>
       </Table>
       {objects.data && datatypes.data && rows.length === 0 && <p className="text-sm text-muted-foreground">{t("resources.empty")}</p>}
-      <ResourceDetail project={project} tree={tree.data} localId={selected} onSelect={select} creating={creating} onCreate={create}
-        types={[OBJECT_PROPERTY, DATATYPE_PROPERTY]} />
+      <ResourceDetail project={project} tree={tree.data} localId={selected} onSelect={select} creating={creating} onCreate={create} />
     </div>
   )
 }

@@ -91,3 +91,9 @@ export function searchTree(tree: Tree | undefined, query: string, exclude: Reado
   }
   return hits.sort((a, b) => labelOf(tree, a).localeCompare(labelOf(tree, b)))
 }
+
+/** The same tree with only the nodes `keep` accepts (e.g. the term classes a picker offers); the hierarchy is not needed for search. */
+export function pickNodes(tree: Tree | undefined, keep: (id: string) => boolean): Tree | undefined {
+  if (!tree) return undefined
+  return { roots: [], children: new Map(), parents: new Map(), nodes: new Map([...tree.nodes].filter(([id]) => keep(id))) }
+}

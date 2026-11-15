@@ -4,7 +4,8 @@ from django.core.management import call_command
 
 from core.models import Membership, Profile, Project
 from core.services.importers.ontology import OntologyImportService
-from core.services.profile_schema import ProfileSchemaBuilder
+from core.schemas.profiles import DEFAULT_WIDGET, ProfileField
+from core.services.profile_schema import ProfileSchemaBuilder, scalar_schema
 from core.services.profiles import ProfileService
 from core.services.property_candidates import PropertyCandidates
 from core.services.releases import ReleaseService
@@ -168,6 +169,26 @@ class TestAddedFields:
         save_added(users, prof, other)
         keys = ProfileSchemaBuilder(Profile.objects.get(project=prof).fields).structure()["properties"]
         assert {"P70_documents@Part", "P70_documents@Obj", "P70_documents@Thing"} <= set(keys)
+
+
+# The value types of "What is entered here?" (WP-124 D1): range → designer suggestion → valid field → JSON Schema type.
+OFFERED = {
+    "string": ("text", XSD + "string", "text", {"type": "string", "maxLength": 10_000}),
+    "integer": ("number", XSD + "integer", "number", {"type": "integer"}),
+    "decimal": ("number", XSD + "decimal", "number", {"type": "number"}),
+    "date": ("date", XSD + "date", "date", {"type": "string", "maxLength": 100, "format": "date"}),
+    "boolean": ("text", XSD + "boolean", "checkbox", {"type": "boolean"}),
+    "anyURI": ("uri", None, "text", {"type": "string", "format": "uri", "maxLength": 2000}),
+}
+
+
+@pytest.mark.parametrize("name", OFFERED)
+def test_every_offered_value_type_becomes_a_fitting_field(name):
+    kind, datatype, widget, schema = OFFERED[name]
+    assert PropertyCandidates.value_kind(XSD + name) == (kind, datatype)
+    assert widget in (DEFAULT_WIDGET[kind], "checkbox")
+    field = ProfileField(path=[{"property": EX + "p"}], value_kind=kind, datatype=datatype, widget=widget)
+    assert scalar_schema(field.model_dump()) == schema
 
 
 def test_kur_object_section(db):

@@ -26,6 +26,10 @@ type Props<T> = {
   context: FieldContext
   texts: FormTexts
   header?: ReactNode
+  /** Changes made outside the fields (the header's own inputs, e.g. the value type of a property) count as unsaved changes. */
+  changed?: boolean
+  /** Shown below the save's error (e.g. the way out of a refused change). */
+  notice?: ReactNode
   saving: boolean
   /** The save's error unless it is a conflict; `adapt` moves its lines to fields before they are shown. */
   error: unknown
@@ -35,6 +39,9 @@ type Props<T> = {
   onSave: (data: Record<string, unknown>, base: Stored["version"] | null) => Promise<T>
   /** Clears the save's error (keep editing, or after reloading the newer version). */
   onReset: () => void
+  /** Told when the conflict dialog reloaded the newer version, so the header's own inputs can follow (a clean form's refresh is
+   * seen by the caller through `stored`). */
+  onReload?: (stored: Stored) => void
   /** After a save with its result, or `null` on cancel. */
   onDone: (saved: T | null) => void
   /** Told when the form gets or loses unsaved changes (false again when it closes). */
@@ -50,12 +57,16 @@ function copyOf(properties: PropertyOut[], stored: Stored | null, initial?: Form
  * A form generated from the property registry (ADR-0012/0016). A newer stored version arriving while the form is open replaces a
  * clean form with a notice and leaves a changed one on its old base, so its save meets the conflict dialog (ADR-0024 A2).
  */
-export function RegistryForm<T>({ properties, stored, initial, context, texts, header, saving, error, adapt, conflict, onSave, onReset, onDone, onDirtyChange }: Props<T>) {
+export function RegistryForm<T>({
+  properties, stored, initial, context, texts, header, changed = false, notice, saving, error, adapt, conflict, onSave, onReset, onReload,
+  onDone, onDirtyChange,
+}: Props<T>) {
   const { t } = useTranslation()
   const label = usePropertyLabel()
   const fields = formFields(properties)
   const [copy, setCopy] = useState(() => copyOf(properties, stored, initial))
-  const [dirty, setDirty] = useState(false)
+  const [edited, setEdited] = useState(false)
+  const dirty = edited || changed
   const [refreshed, setRefreshed] = useState(false)
   const seenVersion = stored?.version ?? null
   const [seen, setSeen] = useState(seenVersion)
@@ -83,7 +94,7 @@ export function RegistryForm<T>({ properties, stored, initial, context, texts, h
   }
   const change = (name: string, value: unknown) => {
     setCopy((current) => ({ ...current, values: { ...current.values, [name]: value } }))
-    setDirty(true)
+    setEdited(true)
     setRefreshed(false)
   }
   const problem = error && !conflict
@@ -98,6 +109,7 @@ export function RegistryForm<T>({ properties, stored, initial, context, texts, h
           error={problem?.fields[field.name]} onChange={(value) => change(field.name, value)} />
       ))}
       {problem && needsAlert(problem) && <ProblemAlert problem={problem} />}
+      {notice}
       <div className="sticky bottom-0 flex flex-wrap items-center gap-2 border-t bg-background py-2">
         <Button type="submit" disabled={saving || (stored !== null && !dirty)}>{t("resources.form.save")}</Button>
         <Button type="button" variant="ghost" onClick={() => finish(null)}>{t("common.cancel")}</Button>
@@ -105,7 +117,7 @@ export function RegistryForm<T>({ properties, stored, initial, context, texts, h
       </div>
       {conflict && (
         <ConflictDialog title={texts.conflictTitle} description={texts.conflictDescription} onKeepEditing={onReset}
-          onReload={() => { setCopy(copyOf(properties, conflict)); setDirty(false); onReset() }} />
+          onReload={() => { setCopy(copyOf(properties, conflict)); setEdited(false); onReload?.(conflict); onReset() }} />
       )}
       <UnsavedChangesDialog blocker={guard.blocker} description={texts.unsavedDescription} />
     </form>

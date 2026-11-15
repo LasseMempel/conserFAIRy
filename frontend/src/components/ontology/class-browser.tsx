@@ -24,13 +24,15 @@ export function ClassBrowser({ project }: { project: ReusingProject }) {
   const { t, i18n } = useTranslation()
   const [view, setView] = useView("classes", project.slug)
   const [selected, select, creating, create] = useSelectedItem()
-  // "New relation" from the graph (WP-118): the relation's form starts with domain and range; a reload starts it empty.
+  // "New relation" from the graph (WP-118) and "Add property" on a class (WP-124): the form starts with domain (and range); a reload
+  // starts it empty.
   const [relation, setRelation] = useState<Record<string, unknown> | null>(null)
   const writing = creating?.type === OBJECT_PROPERTY && relation ? { ...creating, values: relation } : creating
   const tree = useResourceTree(project.slug, CLASS, i18n.language.split("-")[0])
   const move = useTreeMove(project, tree.data)
   const builtOn = useBuiltOn(project)
   const loading = <Spinner aria-label={t("common.loading")} />
+  const newProperty = (values: Record<string, unknown>) => { setRelation(values); create({ type: OBJECT_PROPERTY, parent: null }) }
   return (
     <div className="grid gap-3">
       <BuildsOn project={project} kind="class" builtOn={builtOn} taken={(uri) => tree.data?.nodes.has(uri) ?? false} />
@@ -46,11 +48,11 @@ export function ClassBrowser({ project }: { project: ReusingProject }) {
       {view === "graph" && tree.data && (
         <Suspense fallback={loading}>
           <ClassGraph project={project} tree={tree.data} selected={selected} onSelect={select} blocked={move.dirty}
-            onRelation={(values) => { setRelation(values); create({ type: OBJECT_PROPERTY, parent: null }) }} />
+            onRelation={newProperty} />
         </Suspense>
       )}
       <ResourceDetail project={project} tree={tree.data} localId={selected} onSelect={select} creating={writing} onCreate={create}
-        onDirtyChange={move.setDirty} />
+        onNewProperty={newProperty} onDirtyChange={move.setDirty} />
     </div>
   )
 }

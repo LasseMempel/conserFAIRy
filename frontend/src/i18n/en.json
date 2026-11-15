@@ -513,12 +513,7 @@
     "conceptTree": "Term hierarchy",
     "classTree": "Class hierarchy",
     "topConcepts": "Top terms",
-    "objectProperty": "Object property",
-    "datatypeProperty": "Datatype property",
     "label": "Label",
-    "kind": "Kind",
-    "domain": "Domain",
-    "rangeColumn": "Range",
     "detail": "Details of the selected entry",
     "edit": "Edit",
     "newChild": "New child here",
@@ -1221,5 +1216,50 @@
       "referrers": "Your own entries still use it. Change or remove them first:",
       "confirm": "Remove"
     }
+  },
+  "valueTypes": {
+    "question": "What is entered here?",
+    "choices": {
+      "text": "Text",
+      "integer": "Whole number",
+      "decimal": "Decimal number",
+      "date": "Date",
+      "boolean": "Yes/no",
+      "uri": "Web address",
+      "term": "A term from a vocabulary",
+      "thing": "Another thing",
+      "other": "Something else (as imported)"
+    },
+    "hints": {
+      "term": "e.g. a material or a technique",
+      "thing": "e.g. a person, an object or a place",
+      "other": "Kept as it is; see the technical details."
+    },
+    "summary": {
+      "text": "text",
+      "integer": "whole number",
+      "decimal": "decimal number",
+      "date": "date",
+      "boolean": "yes/no",
+      "uri": "web address",
+      "termFrom": "a term from",
+      "anyTerm": "any term from a vocabulary",
+      "everyThing": "every kind of thing",
+      "other": "something else"
+    },
+    "termClass": "Which kind of term?",
+    "anyTerm": "No kind chosen: any term from a vocabulary.",
+    "thingClass": "Which kind of thing?",
+    "everyThing": "No kind chosen: every kind of thing.",
+    "newTermClass": "New kind of term",
+    "newTermClassName": "Name of the new kind of term",
+    "createTermClass": "Create",
+    "termMark": "Its entries are terms from a vocabulary",
+    "entries": "Entries",
+    "termEntries": "terms from a vocabulary",
+    "replace": "Replace by a new property",
+    "addProperty": "Add property",
+    "owlType": "Kind (OWL)",
+    "rangeAddress": "Value (address)"
   }
 }

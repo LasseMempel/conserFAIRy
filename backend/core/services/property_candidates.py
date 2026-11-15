@@ -11,7 +11,9 @@ from core.schemas.profiles import XSD
 from core.services.profile_tree import local_name
 from core.services.releases import ReleaseService
 
-VALUE_KIND_BY_RANGE = {"string": "text", "decimal": "number", "integer": "number", "date": "date", "gYear": "date", "anyURI": "uri"}
+# Every value type the ontology editor offers (WP-124 D1) has its range here; `boolean` is text with xsd:boolean (checkbox allowed).
+VALUE_KIND_BY_RANGE = {"string": "text", "decimal": "number", "integer": "number", "date": "date", "gYear": "date", "anyURI": "uri",
+                       "boolean": "text"}
 MAX_CANDIDATES = 1000
 
 

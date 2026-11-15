@@ -1,12 +1,12 @@
 import { fireEvent, screen, within } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { getResource, registryProperties } from "@/api/app/sdk.gen"
+import { getResource, listResources, registryProperties } from "@/api/app/sdk.gen"
 import { ResourceDetail } from "@/components/resources/resource-detail"
 import { buildTree } from "@/lib/tree"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
-vi.mock("@/api/app/sdk.gen", () => ({ getResource: vi.fn(), registryProperties: vi.fn() }))
+vi.mock("@/api/app/sdk.gen", () => ({ getResource: vi.fn(), registryProperties: vi.fn(), listResources: vi.fn() }))
 
 const TREE = buildTree([
   { local_id: "R", label: "Werkstoffe", parent: null, status: "active" },
@@ -20,6 +20,7 @@ const PROPERTIES = [
 ]
 
 beforeEach(() => {
+  vi.mocked(listResources).mockResolvedValue({ data: { count: 0, items: [] } } as never)
   vi.mocked(registryProperties).mockResolvedValue({ data: PROPERTIES } as never)
   vi.mocked(getResource).mockResolvedValue({
     data: {
@@ -73,7 +74,7 @@ describe("ResourceDetail", () => {
     const term = await screen.findByText("Applies to")
     const value = term.nextElementSibling as HTMLElement
     expect(within(value).getAllByRole("button").map((b) => b.textContent)).toEqual(["Object", "Sample"])
-    expect(screen.getByText("Value")).toBeInTheDocument()
+    expect(screen.getByText(/^Value/)).toBeInTheDocument()
   })
 
   it("is closed without a selection", () => {

@@ -513,12 +513,7 @@
     "conceptTree": "Begriffshierarchie",
     "classTree": "Klassenhierarchie",
     "topConcepts": "Oberste Begriffe",
-    "objectProperty": "Objekteigenschaft",
-    "datatypeProperty": "Datentyp-Eigenschaft",
     "label": "Bezeichnung",
-    "kind": "Art",
-    "domain": "Domäne",
-    "rangeColumn": "Wertebereich",
     "detail": "Details des gewählten Eintrags",
     "edit": "Bearbeiten",
     "newChild": "Neuer Eintrag darunter",
@@ -1221,5 +1216,50 @@
       "referrers": "Eigene Einträge nutzen es noch. Ändern oder entfernen Sie diese zuerst:",
       "confirm": "Entfernen"
     }
+  },
+  "valueTypes": {
+    "question": "Was wird hier eingetragen?",
+    "choices": {
+      "text": "Text",
+      "integer": "Ganze Zahl",
+      "decimal": "Dezimalzahl",
+      "date": "Datum",
+      "boolean": "Ja/Nein",
+      "uri": "Webadresse",
+      "term": "Ein Begriff aus einem Vokabular",
+      "thing": "Ein anderes Ding",
+      "other": "Etwas anderes (wie importiert)"
+    },
+    "hints": {
+      "term": "z. B. ein Material oder eine Technik",
+      "thing": "z. B. eine Person, ein Objekt oder ein Ort",
+      "other": "Bleibt, wie es ist; siehe technische Details."
+    },
+    "summary": {
+      "text": "Text",
+      "integer": "ganze Zahl",
+      "decimal": "Dezimalzahl",
+      "date": "Datum",
+      "boolean": "Ja/Nein",
+      "uri": "Webadresse",
+      "termFrom": "ein Begriff aus",
+      "anyTerm": "ein beliebiger Begriff aus einem Vokabular",
+      "everyThing": "jede Art von Ding",
+      "other": "etwas anderes"
+    },
+    "termClass": "Welche Art von Begriff?",
+    "anyTerm": "Keine Art gewählt: ein beliebiger Begriff aus einem Vokabular.",
+    "thingClass": "Welche Art von Ding?",
+    "everyThing": "Keine Art gewählt: jede Art von Ding.",
+    "newTermClass": "Neue Art von Begriff",
+    "newTermClassName": "Name der neuen Art von Begriff",
+    "createTermClass": "Anlegen",
+    "termMark": "Ihre Einträge sind Begriffe aus einem Vokabular",
+    "entries": "Einträge",
+    "termEntries": "Begriffe aus einem Vokabular",
+    "replace": "Durch eine neue Eigenschaft ersetzen",
+    "addProperty": "Eigenschaft hinzufügen",
+    "owlType": "Art (OWL)",
+    "rangeAddress": "Wert (Adresse)"
   }
 }
