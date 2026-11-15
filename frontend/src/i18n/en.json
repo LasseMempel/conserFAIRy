@@ -113,7 +113,9 @@
     },
     "owl": {
       "class_and_property": "“{{label}}” is described both as a class and as a property.",
-      "two_property_kinds": "“{{label}}” is described both as a relation and as a value."
+      "two_property_kinds": "“{{label}}” is described both as a relation and as a value.",
+      "inverse_not_property": "“{{label}}” names something that is not a property as its reverse name.",
+      "inverse_several": "“{{label}}” names more than one reverse name; only one is possible."
     },
     "shacl": {
       "ontology_missing": "The form does not say which data model it is built on.",
@@ -575,7 +577,10 @@
       "title": "Title",
       "description": "Description",
       "license": "License",
-      "subject": "Keywords"
+      "subject": "Keywords",
+      "inverseOf": "Reverse name",
+      "equivalentClass": "Same as",
+      "equivalentProperty": "Same as"
     },
     "menu": "More actions for this entry",
     "move": {
@@ -632,6 +637,12 @@
         "rdfs": "Further links",
         "other": "Other"
       }
+    },
+    "reverse": {
+      "storedThere": "(stated on that property)",
+      "newName": "Or create the reverse property, named",
+      "swapped": "It gets “Applies to” and “Value” of this property the other way round.",
+      "create": "Create reverse property"
     }
   },
   "picker": {

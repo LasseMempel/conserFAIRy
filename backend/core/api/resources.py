@@ -99,7 +99,9 @@ def resource_tree(request: HttpRequest, slug: str, lang: str = Query("de", patte
 
 @router.get("/{slug}/resources/item", response=ResourceOut, auth=None)
 def get_resource(request: HttpRequest, slug: str, local_id: LocalId):
-    return _out(ResourceService(_project(request, slug)).get(local_id))
+    resource = ResourceService(_project(request, slug)).get(local_id)
+    inverse = GraphService.inverse_of(resource) if "inverseOf" in {p.name for p in registry.properties(resource.type)} else None
+    return _out(resource) | {"inverse": inverse}
 
 
 @router.post("/{slug}/resources", response={201: ResourceOut}, auth=session)

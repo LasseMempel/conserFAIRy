@@ -25,7 +25,10 @@ Prefixes: `skos:`, `dcterms:`, `rdfs:`, `owl:`, `sh:` (standard), `dash: <http:/
   `owl.union_too_long`; counted as `union_domains`/`union_ranges`; ADR-0029 § 5). Several `rdfs:domain` (or `rdfs:range`) statements mean
   intersection in RDFS and are refused; other class expressions (nested, intersections, restrictions) are ignored axioms. Missing domain or
   range is listed in the import report (Q28). The ontology export (WP-047) writes a list of two or more as `owl:unionOf`.
-  Also `rdfs:subPropertyOf`, `skos:definition`. A range of a concept-valued property is `crm:E55_Type`
+  Also `rdfs:subPropertyOf`, `skos:definition`.
+- Kept between named elements (WP-133): `owl:inverseOf` (at most one per property, naming a property; else refused:
+  `owl.inverse_several`, `owl.inverse_not_property`; CRM states both directions, both are kept), `owl:equivalentClass` and
+  `owl:equivalentProperty` (lists, "same as"). With a blank node as object (a class expression) they stay ignored axioms. A range of a concept-valued property is `crm:E55_Type`
   (or a subclass); the vocabulary is chosen in the profile.
 - RDFS terms are read as well: `rdfs:Class` as a class, `rdf:Property` as a datatype property if its range is `rdfs:Literal` or an `xsd:` datatype,
   otherwise as an object property.

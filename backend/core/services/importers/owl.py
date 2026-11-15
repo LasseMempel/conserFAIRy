@@ -2,7 +2,8 @@
 
 Strict (Q27) like the SKOS import; missing domain/range are only reported (Q28). A domain or range is a named class or an
 `owl:unionOf` of named classes (a list, ADR-0029 § 5). Other axioms the app does not model (restrictions,
-class expressions, characteristics, equivalences, …) are ignored and counted by kind (ADR-0014). `owl:imports` are listed, never fetched.
+class expressions, characteristics, disjointness, …) are ignored and counted by kind (ADR-0014). `owl:inverseOf` and equivalences
+between named elements are kept (WP-133); with a blank node as object they stay ignored axioms. `owl:imports` are listed, never fetched.
 """
 from collections import Counter
 
@@ -19,9 +20,9 @@ PROPERTY_TYPES = {OWL.ObjectProperty, OWL.DatatypeProperty, RDF.Property}
 HANDLED_ELEMENT = {RDF.type, OWL.deprecated, DCTERMS.isReplacedBy}
 HANDLED_ONTOLOGY = {RDF.type, OWL.imports, OWL.versionInfo, OWL.versionIRI, DCTERMS.rights, VANN.preferredNamespaceUri, RDFS.label, DC.title}
 # Predicates of axioms the app does not model (ADR-0014): ignored and counted.
-AXIOMS = {OWL.equivalentClass, OWL.disjointWith, OWL.disjointUnionOf, OWL.complementOf, OWL.unionOf, OWL.intersectionOf,
-          OWL.oneOf, OWL.hasKey, OWL.inverseOf, OWL.equivalentProperty, OWL.propertyDisjointWith, OWL.propertyChainAxiom}
-REFERENCE_FIELDS = ("subClassOf", "subPropertyOf", "domain", "range")
+AXIOMS = {OWL.disjointWith, OWL.disjointUnionOf, OWL.complementOf, OWL.unionOf, OWL.intersectionOf,
+          OWL.oneOf, OWL.hasKey, OWL.propertyDisjointWith, OWL.propertyChainAxiom}
+REFERENCE_FIELDS = ("subClassOf", "subPropertyOf", "domain", "range", "inverseOf", "equivalentClass", "equivalentProperty")
 CLASS_LISTS = {RDFS.domain: "domain", RDFS.range: "range"}  # read by `_class_lists`, not by the generic value mapping
 
 
@@ -93,7 +94,27 @@ class OwlMapper(RdfMapper):
     def _element_values(self, element: URIRef, type_iri: str) -> dict:
         if type_iri == OWL_CLASS:
             return self.values(element, type_iri, HANDLED_ELEMENT | AXIOMS)
-        return self.values(element, type_iri, HANDLED_ELEMENT | AXIOMS | set(CLASS_LISTS)) | self._class_lists(element)
+        handled = HANDLED_ELEMENT | AXIOMS | set(CLASS_LISTS) | {OWL.inverseOf}
+        return self.values(element, type_iri, handled) | self._class_lists(element) | self._inverse(element)
+
+    def _inverse(self, element: URIRef) -> dict:
+        """At most one `owl:inverseOf` (D3), naming a property: a class or another typed non-property is refused."""
+        named = [obj for obj in sorted(self.graph.objects(element, OWL.inverseOf), key=str) if not self.skip(element, None, obj)]
+        if len(named) > 1:
+            self.fail("owl.inverse_several", f"{element} inverseOf: more than one inverse property", element)
+            return {}
+        if not named:
+            return {}
+        target = named[0]
+        if isinstance(target, Literal):
+            self.fail("import.literal_not_iri", f"{element} inverseOf: {str(target)[:60]!r} is a literal, an IRI is required",
+                      element, property="inverseOf")
+            return {}
+        stated = set(self.graph.objects(target, RDF.type)) - {OWL.NamedIndividual}
+        if stated and not stated & PROPERTY_TYPES:
+            self.fail("owl.inverse_not_property", f"{element} inverseOf: {target} is not a property", element, target=str(target))
+            return {}
+        return {"inverseOf": self.reference(target)}
 
     def _class_lists(self, element: URIRef) -> dict:
         """domain/range as lists: one named class, or one `owl:unionOf` of named classes. Several statements mean intersection
@@ -167,11 +188,15 @@ class OwlMapper(RdfMapper):
         return self.header(ontology, ONTOLOGY, OntologyHeader, HANDLED_ONTOLOGY)
 
     # --- report ------------------------------------------------------------------
+    @staticmethod
+    def _as_list(value) -> list:
+        return value if isinstance(value, list) else [] if value is None else [value]
+
     def _report(self, ontology: URIRef, items, deprecations, version: str, namespace: str | None, imports) -> dict:
         counts = Counter(type_iri for type_iri, _, _ in items)
         properties = [(lid, data) for type_iri, lid, data in items if type_iri != OWL_CLASS]
         external = sorted({ref["uri"] for _, _, data in items for name in REFERENCE_FIELDS
-                           for ref in data.get(name) or [] if "uri" in ref})
+                           for ref in self._as_list(data.get(name)) if "uri" in ref})
         subjects = Counter(compact(str(t)) for s in set(self.graph.subjects()) - self.elements - {ontology}
                            if isinstance(s, URIRef) for t in self.graph.objects(s, RDF.type))
         return {

@@ -14,6 +14,7 @@ import { ResourceFields } from "@/components/resources/resource-fields"
 import { ResourceMenu } from "@/components/resources/resource-menu"
 import { CopyButton } from "@/components/values/copy-button"
 import { LangText } from "@/components/values/lang-text"
+import { usePropertyLabel } from "@/hooks/use-property-label"
 import { HIERARCHY, useRegistry, useResource } from "@/hooks/use-resources"
 import { elementKind, useBuiltOn, useReuseSearch, type BuiltOn, type ReusingProject } from "@/hooks/use-reuse"
 import type { NewItem } from "@/hooks/use-selected-item"
@@ -33,6 +34,7 @@ function RefList({ ids, refs }: { ids: string[]; refs: RefHandler }) {
 function Body({ project, tree, resource, refs }: { project: ReusingProject; tree?: Tree; resource: ResourceOut; refs: RefHandler }) {
   const { t } = useTranslation()
   const registry = useRegistry(resource.type)
+  const label = usePropertyLabel()
   const id = resource.local_id ?? ""
   const path = tree ? ancestorsOf(tree, id) : []
   const narrower = tree?.children.get(id) ?? []
@@ -56,6 +58,9 @@ function Body({ project, tree, resource, refs }: { project: ReusingProject; tree
         </nav>
       )}
       {registry.data && <ResourceFields data={resource.data} properties={registry.data} refs={refs} />}
+      {resource.inverse && !resource.data.inverseOf && (
+        <p><span className="font-medium">{label("inverseOf")}: </span><PropertyValue value={resource.inverse} refs={refs} /></p>
+      )}
       {narrower.length > 0 && (
         <section className="grid gap-1">
           <h3 className="text-xs font-medium uppercase text-muted-foreground">{t("resources.children", { count: narrower.length })}</h3>
@@ -119,7 +124,7 @@ function Existing({ project, tree, localId, onSelect, onCreate, onDirtyChange, r
       {resource.error && <div className="px-4"><ProblemAlert problem={toProblem(resource.error)} /></div>}
       {loaded && editing && (
         <div className="px-4">
-          <ResourceForm slug={project.slug} target={{ resource: loaded }} context={{ ...context, self: localId }}
+          <ResourceForm slug={project.slug} target={{ resource: loaded }} context={{ ...context, self: localId, reverse: { slug: project.slug, resource: loaded } }}
             onDirtyChange={onDirtyChange && ((dirty) => onDirtyChange(localId, dirty))}
             onDone={(id) => { setEditing(false); setMoved(null); if (id !== localId) onSelect(id) }} />
         </div>

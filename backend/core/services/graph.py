@@ -3,6 +3,7 @@ from django.db import connection
 from django.db.models import FilteredRelation, Q
 
 from core.models import Project, Resource, ResourceLink
+from core.schemas.owl import INVERSE_OF
 
 MAX_DEPTH = 50
 
@@ -94,6 +95,16 @@ class GraphService:
         links = ResourceLink.objects.all()
         links = links.filter(target=resource) if resource is not None else links.filter(target_uri=uri)
         return Resource.objects.filter(pk__in=links.values("source_id")).exclude(pk=getattr(resource, "pk", None))
+
+    @staticmethod
+    def inverse_of(resource: Resource) -> dict | None:
+        """The reverse side of a property (ADR-0029 § 6, stored once): its own `inverseOf`, else the property of the same project
+        whose `inverseOf` points here (ADR-0028 § 13: derived inside one project; the first by local id if several do)."""
+        if own := resource.data.get("inverseOf"):
+            return own
+        source = (Resource.objects.filter(project_id=resource.project_id, links_out__property=INVERSE_OF, links_out__target=resource)
+                  .exclude(pk=resource.pk).order_by("local_id").values_list("local_id", flat=True).first())
+        return {"ref": source} if source is not None else None
 
     @staticmethod
     def detach_foreign_links(project: Project, resource: Resource | None = None) -> int:

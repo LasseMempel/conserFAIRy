@@ -72,6 +72,8 @@ views (technical terms, each with a one-line explanation where first shown). "Pa
 | class | – | class / Klasse — "a kind of thing the data model describes, e.g. an object or an intervention" |
 | property | – | property / Eigenschaft — "a relation or value the data model allows between things" |
 | domain / range | – | applies to / gilt für · value / Wert |
+| inverseOf (WP-133) | – | reverse name / Umkehrname — "the same relation read the other way round, e.g. *made by* ↔ *made*"; shown on both properties, stored once |
+| equivalentClass / equivalentProperty (WP-133) | – | same as / Gleich wie — "the same class or property in another data model" |
 | element taken from a built-on ontology (WP-119) | – | Take from … / Aus … übernehmen · Remove from this data model / Aus diesem Datenmodell entfernen · "already in this data model" / „bereits in diesem Datenmodell" — "used here as it is in the data model this one builds on; read-only" |
 
 ## Import (tier 1 default path, tier 3 detail)

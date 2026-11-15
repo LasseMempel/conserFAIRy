@@ -5,6 +5,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-133: Inverse and equivalent elements (2026-11-15)
+- `OwlProperty.inverseOf` (one reference), `OwlProperty.equivalentProperty` and `OwlClass.equivalentClass` (lists); `LinkBuilder`
+  writes their link rows like `subPropertyOf`, so a property named as inverse or equivalent cannot be deleted (`resource.referenced`).
+- OWL import keeps `owl:inverseOf`, `owl:equivalentClass`, `owl:equivalentProperty` between named elements (no longer ignored axioms);
+  blank-node objects stay ignored; several inverses (`owl.inverse_several`) or an inverse that is not a property
+  (`owl.inverse_not_property`) are refused.
+- `GraphService.inverse_of`: own `inverseOf`, else the property of the same project whose `inverseOf` points here;
+  `GET …/resources/item` returns it as `inverse`.
+- Property detail and edit form: "Reverse name" (stated on the other property: shown read-only); the edit form creates the reverse
+  property with swapped "applies to"/"value" in one create request, the edited property is not written (D1). "Same as" lists for
+  classes and properties; built-on search for them.
+- Class graph: one edge per inverse pair, labelled "forward / reverse" (D2).
+- Glossary rows, `docs/import-formats.md § OWL ontology`, i18n de + en.
+
 ### WP-132: "Applies to" and "value" as lists of classes (2026-11-15)
 - `OwlProperty.domain`/`range` are lists of references with union meaning (ADR-0029 § 5), at most 50 classes (`MAX_UNION`);
   a single reference is refused. No migration: dev databases are reset after the batch (D1).

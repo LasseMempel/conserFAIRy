@@ -113,7 +113,9 @@
     },
     "owl": {
       "class_and_property": "„{{label}}“ ist zugleich als Klasse und als Eigenschaft beschrieben.",
-      "two_property_kinds": "„{{label}}“ ist zugleich als Beziehung und als Wert beschrieben."
+      "two_property_kinds": "„{{label}}“ ist zugleich als Beziehung und als Wert beschrieben.",
+      "inverse_not_property": "„{{label}}“ nennt als Umkehrname etwas, das keine Eigenschaft ist.",
+      "inverse_several": "„{{label}}“ nennt mehr als einen Umkehrnamen; möglich ist nur einer."
     },
     "shacl": {
       "ontology_missing": "Das Formular gibt nicht an, auf welchem Datenmodell es aufbaut.",
@@ -575,7 +577,10 @@
       "title": "Titel",
       "description": "Beschreibung",
       "license": "Lizenz",
-      "subject": "Schlagwörter"
+      "subject": "Schlagwörter",
+      "inverseOf": "Umkehrname",
+      "equivalentClass": "Gleich wie",
+      "equivalentProperty": "Gleich wie"
     },
     "menu": "Weitere Aktionen für diesen Eintrag",
     "move": {
@@ -632,6 +637,12 @@
         "rdfs": "Weitere Links",
         "other": "Sonstiges"
       }
+    },
+    "reverse": {
+      "storedThere": "(bei jener Eigenschaft angegeben)",
+      "newName": "Oder die umgekehrte Eigenschaft anlegen, Name",
+      "swapped": "Sie erhält „Gilt für“ und „Wert“ dieser Eigenschaft vertauscht.",
+      "create": "Umgekehrte Eigenschaft anlegen"
     }
   },
   "picker": {

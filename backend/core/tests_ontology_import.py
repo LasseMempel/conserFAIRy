@@ -74,7 +74,8 @@ class TestMapping:
         assert result.imports == [CRM] and result.detected_namespace == EX
         report = result.report
         assert (report["classes"], report["object_properties"], report["datatype_properties"]) == (4, 2, 1)
-        assert report["ignored_axioms"] == {"owl:Restriction": 1, "owl:equivalentClass": 1, "owl:FunctionalProperty": 1}
+        assert items["Width"][1]["equivalentClass"] == [{"ref": EX + "Breadth"}]
+        assert report["ignored_axioms"] == {"owl:Restriction": 1, "owl:FunctionalProperty": 1}
         assert report["properties_without_domain"] == [EX + "loose"] == report["properties_without_range"]
         assert (report["union_domains"], report["union_ranges"]) == (0, 0)
         assert CRM + "E54_Dimension" in report["external_terms"] and report["unknown_predicates"] == {EX + "custom": 1}
@@ -86,7 +87,7 @@ class TestMapping:
         assert data["domain"] == [{"ref": EX + "Thing"}, {"ref": EX + "Width"}]
         assert data["range"] == [{"ref": EX + "Breadth"}, {"uri": CRM + "E55_Type"}]
         assert (result.report["union_domains"], result.report["union_ranges"]) == (1, 1)
-        assert result.report["ignored_axioms"] == {"owl:Restriction": 1, "owl:equivalentClass": 1, "owl:FunctionalProperty": 1}
+        assert result.report["ignored_axioms"] == {"owl:Restriction": 1, "owl:FunctionalProperty": 1}
 
     @pytest.mark.parametrize("expression,ignored", [
         ("[ a owl:Restriction ; owl:onProperty ex:has ; owl:someValuesFrom ex:Thing ]", "owl:Restriction"),
@@ -110,6 +111,35 @@ class TestMapping:
         with pytest.raises(Invalid) as exc:
             mapped(GOOD + f"ex:u a owl:ObjectProperty ; rdfs:range [ owl:unionOf ({members}) ] .")
         assert [i.code for i in exc.value.items] == ["owl.union_too_long"]
+
+    def test_inverse_and_equivalents_between_named_elements_are_kept(self):
+        """WP-133: CRM states both directions (`P1i owl:inverseOf P1` and back); both are kept, external targets as `{uri}`."""
+        result = mapped(GOOD + """ex:P1 a owl:ObjectProperty ; owl:inverseOf ex:P1i ; owl:equivalentProperty ex:has, crm:P43_has_dimension .
+            ex:P1i a owl:ObjectProperty ; owl:inverseOf ex:P1 . ex:out a owl:ObjectProperty ; owl:inverseOf crm:P2i_is_type_of .""")
+        data = {lid.removeprefix(EX): d for _, lid, d in result.items}
+        assert data["P1i"]["inverseOf"] == {"ref": EX + "P1"} and data["P1"]["inverseOf"] == {"ref": EX + "P1i"}
+        assert data["P1"]["equivalentProperty"] == [{"uri": CRM + "P43_has_dimension"}, {"ref": EX + "has"}]
+        assert data["out"]["inverseOf"] == {"uri": CRM + "P2i_is_type_of"}
+        assert CRM + "P2i_is_type_of" in result.report["external_terms"]
+        assert not {"owl:inverseOf", "owl:equivalentClass", "owl:equivalentProperty"} & set(result.report["ignored_axioms"])
+
+    def test_a_blank_node_equivalence_stays_an_ignored_axiom(self):
+        result = mapped(GOOD + """ex:U a owl:Class ; owl:equivalentClass [ owl:unionOf (ex:Thing ex:Width) ], ex:Thing .
+            ex:p a owl:ObjectProperty ; owl:inverseOf [ owl:inverseOf ex:has ] .""")
+        data = {lid.removeprefix(EX): d for _, lid, d in result.items}
+        assert data["U"]["equivalentClass"] == [{"ref": EX + "Thing"}] and "inverseOf" not in data["p"]
+        assert result.report["ignored_axioms"]["anonymous class expression"] == 2
+
+    @pytest.mark.parametrize("body,code", [
+        ("ex:x a owl:ObjectProperty ; owl:inverseOf ex:Thing .", "owl.inverse_not_property"),
+        ("ex:i a owl:NamedIndividual, ex:Thing . ex:x a owl:ObjectProperty ; owl:inverseOf ex:i .", "owl.inverse_not_property"),
+        ("ex:x a owl:ObjectProperty ; owl:inverseOf ex:has, ex:loose .", "owl.inverse_several"),
+        ('ex:x a owl:ObjectProperty ; owl:inverseOf "has" .', "import.literal_not_iri"),
+    ])
+    def test_an_inverse_must_be_one_property(self, body, code):
+        with pytest.raises(Invalid) as exc:
+            mapped(GOOD + body)
+        assert [i.code for i in exc.value.items] == [code]
 
     def test_rdfs_terms(self):
         result = mapped(HEADER + """ex:A a rdfs:Class ; rdfs:label "A"@en .
@@ -280,7 +310,7 @@ class TestApi:
         users, _ = world
         client = client_for("other", users)
         assert upload(client, mode="reused").status_code == 201
-        item = f"/api/projects/api-onto/resources/item?local_id={EX}Breadth"
+        item = f"/api/projects/api-onto/resources/item?local_id={EX}loose"  # Breadth is "same as" of Width (WP-133)
         read_at = client.get(item).json()["updated_at"]
         assert call(client, "put", item, {"data": {"label": {"en": "x"}}, "updated_at": read_at}).status_code == 409
         assert call(client, "post", "/api/projects/api-onto/releases", {"version": "1"}).status_code == 201

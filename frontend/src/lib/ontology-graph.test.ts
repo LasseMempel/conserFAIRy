@@ -80,6 +80,31 @@ describe("OntologyGraphBuilder", () => {
   })
 })
 
+describe("inverse pairs (WP-133 D2)", () => {
+  const withInverse = (p: ResourceOut, inverseOf: unknown) => ({ ...p, data: { ...p.data, inverseOf } })
+  const pair = (first: unknown, second: unknown) => [
+    withInverse(property("P1", "owl:ObjectProperty", "is identified by", [{ ref: "thing" }], [{ ref: "event" }]), first),
+    withInverse(property("P1i", "owl:ObjectProperty", "identifies", [{ ref: "event" }], [{ ref: "thing" }]), second),
+  ]
+
+  it("draws a pair stated in both directions as one edge, from the code that sorts first", () => {
+    const graph = new OntologyGraphBuilder(tree, pair({ ref: "P1i" }, { ref: "P1" }), "en").build(["thing"])
+    const relations = graph.edges.filter((e) => e.kind === "relation")
+    expect(relations).toEqual([{ id: "relation:P1:thing>event", source: "thing", target: "event", kind: "relation",
+      label: "is identified by / identifies", property: "P1", askEnd: false }])
+  })
+
+  it("draws the edge in the direction of the property that does not carry inverseOf", () => {
+    const graph = new OntologyGraphBuilder(tree, pair(undefined, { ref: "P1" }), "en").build(["thing"])
+    expect(graph.edges.filter((e) => e.kind === "relation").map((e) => [e.property, e.label])).toEqual([["P1", "is identified by / identifies"]])
+  })
+
+  it("keeps properties without an inverse as their own edges", () => {
+    const graph = new OntologyGraphBuilder(tree, pair(undefined, undefined), "en").build(["thing"])
+    expect(graph.edges.filter((e) => e.kind === "relation").map((e) => e.property).sort()).toEqual(["P1", "P1i"])
+  })
+})
+
 describe("relationWithout (WP-118)", () => {
   const E53 = "http://www.cidoc-crm.org/cidoc-crm/E53_Place"
   it("drops the domain and range that name the edge's ends and keeps the rest", () => {

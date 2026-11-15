@@ -13,8 +13,8 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
 - Projects (`ProjectService`, `MembershipService`): kinds vocabulary/ontology/profile/documentation; modes `new`/`frozen`/`continued`/`reused`
   (ADR-0020); namespace/URI owner-editable until the first release. Last owner cannot leave.
 - Resources (`ResourceService`, `LinkBuilder`, `GraphService` = all graph traversal, recursive CTEs): `Resource`/`ResourceLink`; hierarchies
-  kept acyclic; URIs per resource (`services/identifiers.py`). Deprecation via `replaced_by`. Edit/deprecate send `updated_at` (409).
-  List filters: `ResourceQuery`. Property `domain`/`range`: class lists.
+  kept acyclic; URIs: `services/identifiers.py`. Deprecation via `replaced_by`. Edit/deprecate send `updated_at` (409).
+  Filters: `ResourceQuery`. Properties: `domain`/`range` lists, `inverseOf` stored once (`GraphService.inverse_of`).
   Headers (`ProjectHeaderService`): stored on `Project`, never a `Resource`; `…/scheme`, `…/header` send `revision`.
 - Platform URIs (WP-096, ADR-0025 B1): `UriBuilder.platform_path`/`is_platform_uri`/`parse` (look-alikes normalised) guard input and
   imports: frozen/continued refuse kept platform URIs; reused ontology elements need a readable release of the defining project;

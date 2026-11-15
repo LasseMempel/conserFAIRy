@@ -5,13 +5,16 @@ import { LangInputs } from "@/components/profile-editor/lang-inputs"
 import type { RefHandler } from "@/components/resources/property-value"
 import { AgentListInput, LangListInput, TextListInput } from "@/components/resources/edit/list-inputs"
 import { RefInput } from "@/components/resources/edit/ref-input"
+import { ReverseNameInput, type ReverseContext } from "@/components/resources/edit/reverse-name-input"
 import type { ReuseSearch } from "@/hooks/use-reuse"
 import type { LangMap } from "@/lib/lang"
 import { isMultiline, type Agent, type FormField, type Ref } from "@/lib/resource-form"
 import type { Tree } from "@/lib/tree"
 
-/** `reuse`: the built-on releases a reference may also come from (WP-119). */
-export type FieldContext = { languages: string[]; tree?: Tree; refs: RefHandler; self: string | null; reuse?: ReuseSearch }
+/** `reuse`: the built-on releases a reference may also come from (WP-119); `reverse`: the stored property being edited (WP-133). */
+export type FieldContext = {
+  languages: string[]; tree?: Tree; refs: RefHandler; self: string | null; reuse?: ReuseSearch; reverse?: ReverseContext
+}
 type Props = { field: FormField; label: string; value: unknown; onChange: (next: unknown) => void; error?: string; context: FieldContext }
 
 /** A field of several inputs: its label as legend, the server's error below. */
@@ -48,6 +51,14 @@ export function FieldInput({ field, label, value, onChange, error, context }: Pr
   }
   if (field.lang) {
     return <LangInputs legend={label} value={value as LangMap} onChange={onChange} languages={context.languages} multiline={isMultiline(field)} error={error} />
+  }
+  if (field.name === "inverseOf" && context.reverse) {
+    return (
+      <Group label={label} error={error}>
+        <ReverseNameInput label={label} value={value as Ref | null} onChange={onChange} reverse={context.reverse} languages={context.languages}
+          tree={context.tree} refs={context.refs} self={context.self} />
+      </Group>
+    )
   }
   if (field.kind === "ref") {
     return (

@@ -753,6 +753,10 @@ export type ResourceOut = {
    * Updated At
    */
   updated_at: string
+  /**
+   * Properties, single entry only: the reverse side, stored here or on the other property (`inverseOf`, ADR-0029 § 6)
+   */
+  inverse?: Ref | null
 }
 
 /**

@@ -26,6 +26,8 @@ class _Element(BaseModel):
 
 class OwlClass(_Element):
     subClassOf: list[Ref] | None = rdf_field("rdfs:subClassOf", group="rdfs", kind="ref", multi=True, visible=True)
+    # "Same as" (ADR-0028 § 12): named classes only; class expressions stay ignored axioms.
+    equivalentClass: list[Ref] | None = rdf_field("owl:equivalentClass", group="owl", kind="ref", multi=True, visible=True)
 
 
 class OwlProperty(_Element):
@@ -35,6 +37,9 @@ class OwlProperty(_Element):
     # Union meaning (ADR-0029 § 5): "applies to A or B"; exported as owl:unionOf when two or more.
     domain: ClassList | None = rdf_field("rdfs:domain", group="rdfs", kind="ref", multi=True, visible=True)
     range: ClassList | None = rdf_field("rdfs:range", group="rdfs", kind="ref", multi=True, visible=True)
+    # Stored once (ADR-0029 § 6): the other property reads its reverse side from this link (`GraphService.inverse_of`).
+    inverseOf: Ref | None = rdf_field("owl:inverseOf", group="owl", kind="ref", visible=True)
+    equivalentProperty: list[Ref] | None = rdf_field("owl:equivalentProperty", group="owl", kind="ref", multi=True, visible=True)
 
 
 class OntologyHeader(BaseModel):
@@ -63,6 +68,7 @@ DATATYPE_PROPERTY = expand("owl:DatatypeProperty")
 ONTOLOGY = expand("owl:Ontology")
 SUB_CLASS_OF = expand("rdfs:subClassOf")
 SUB_PROPERTY_OF = expand("rdfs:subPropertyOf")
+INVERSE_OF = expand("owl:inverseOf")
 
 registry.register("owl:Class", OwlClass, hierarchy="subClassOf")
 registry.register("owl:ObjectProperty", OwlProperty, hierarchy="subPropertyOf")

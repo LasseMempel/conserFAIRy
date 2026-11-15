@@ -81,6 +81,30 @@ export function relationWith(tree: Tree, data: Record<string, unknown>, source: 
   return { ...data, domain: add(data.domain, source), range: add(data.range, target) }
 }
 
+function labelIn(property: ResourceOut, lang: string): string {
+  return pickLang(property.data.label as LangMap | undefined, lang)?.text ?? property.local_id ?? ""
+}
+
+/** Inverse pairs of object properties (WP-133 D2): one edge each, in the direction of the property that does not carry `inverseOf`
+ * (both carry it, as in CRM: the one whose code sorts first). `reverse`: forward id → the other property; `hidden`: the others. */
+export function inversePairs(properties: ResourceOut[]): { reverse: Map<string, ResourceOut>; hidden: Set<string> } {
+  const objects = properties.filter((p) => p.type === OBJECT_PROPERTY && p.local_id)
+  const byId = new Map(objects.map((p) => [p.local_id!, p]))
+  const reverse = new Map<string, ResourceOut>()
+  const hidden = new Set<string>()
+  const byCode = (a: ResourceOut, b: ResourceOut) => a.local_id!.localeCompare(b.local_id!)
+  const paired = (p: ResourceOut) => reverse.has(p.local_id!) || hidden.has(p.local_id!)
+  for (const property of [...objects].sort(byCode)) {
+    const [named] = targetsOf([property.data.inverseOf])
+    const other = named && byId.get(named.ref ?? named.uri ?? "")
+    if (!other || other === property || paired(property) || paired(other)) continue
+    const forward = other.data.inverseOf ? [property, other].sort(byCode)[0] : other
+    reverse.set(forward.local_id!, forward === other ? property : other)
+    hidden.add((forward === other ? property : other).local_id!)
+  }
+  return { reverse, hidden }
+}
+
 /**
  * Classes (the class tree) and properties as a graph around chosen classes: their parents, children and the relations where they are
  * domain or range, with the other ends. Pure: no React, no requests; the caller passes the cached tree and property lists.
@@ -97,7 +121,10 @@ export class OntologyGraphBuilder {
   constructor(tree: Tree, properties: ResourceOut[], lang: string) {
     this.tree = tree
     this.lang = lang
-    for (const property of properties) this.index(property)
+    const { reverse, hidden } = inversePairs(properties)
+    for (const property of properties) {
+      if (!hidden.has(property.local_id ?? "")) this.index(property, reverse.get(property.local_id ?? ""))
+    }
   }
 
   /** A class of the project or a known foreign node. */
@@ -162,9 +189,10 @@ export class OntologyGraphBuilder {
     return edges
   }
 
-  private index(property: ResourceOut) {
+  /** `reverse`: the inverse property drawn on the same edge ("forward / reverse"). */
+  private index(property: ResourceOut, reverse?: ResourceOut) {
     const id = property.local_id ?? ""
-    const label = pickLang(property.data.label as LangMap | undefined, this.lang)?.text ?? id
+    const label = reverse ? `${labelIn(property, this.lang)} / ${labelIn(reverse, this.lang)}` : labelIn(property, this.lang)
     const domains = targetsOf(property.data.domain).map((t) => this.nodeId(t))
     if (property.type === DATATYPE_PROPERTY) {
       for (const domain of domains) this.attributes.set(domain, [...(this.attributes.get(domain) ?? []), label])

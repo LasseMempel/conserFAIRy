@@ -1,6 +1,6 @@
 # WP-133: Inverse and equivalent elements
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-132   ·   Size: M (one commit series)
 
@@ -79,5 +79,13 @@ first property (ADR-0024).
 None.
 
 ## Result
+- Backend: fields in `core/schemas/owl.py`; importer `_inverse` (refusals coded); `GraphService.inverse_of`; `ResourceOut.inverse`
+  (filled only by `GET …/resources/item`, other responses send `null`). Tests: `tests_ontology_import.py` (kept, blank nodes, refusals),
+  `tests_inverses.py` (both directions, CRM pair, project boundary, connected CRM project, delete blocked, API create + permissions).
+- Frontend: `edit/reverse-name-input.tsx` (via `FieldContext.reverse`), detail line for a reverse side stored elsewhere,
+  `inversePairs` in `lib/ontology-graph.ts`. Tests: `reverse-name.test.tsx`, `ontology-graph.test.ts`.
+- "Same as" uses the generic field display: an entry of the project opens it, a web address is a safe external link (not in
+  `TechnicalDetails`; the address is the visible text).
+- Removing a pair edge in the graph edits only the forward property (its domain/range), as for any relation edge.
 
 ## Review

@@ -4438,6 +4438,17 @@
             "format": "date-time",
             "title": "Updated At",
             "type": "string"
+          },
+          "inverse": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ref"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Properties, single entry only: the reverse side, stored here or on the other property (`inverseOf`, ADR-0029 § 6)"
           }
         },
         "required": [

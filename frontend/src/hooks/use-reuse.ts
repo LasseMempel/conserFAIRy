@@ -110,7 +110,10 @@ export function searchBuiltOn(elements: BuiltOnElement[], query: string, kind: E
 }
 
 /** The fields whose values may come from a built-on ontology, and what they point to. */
-const FIELD_KINDS: Record<string, ElementKind> = { subClassOf: "class", domain: "class", range: "class", subPropertyOf: "property" }
+const FIELD_KINDS: Record<string, ElementKind> = {
+  subClassOf: "class", domain: "class", range: "class", subPropertyOf: "property",
+  equivalentClass: "class", equivalentProperty: "property",
+}
 
 /** Search of the built-on releases for a reference field of the edit form (D2): hits not taken yet; `take` takes one in first. */
 export type ReuseSearch = { search: (field: string, query: string) => BuiltOnElement[]; take: (element: BuiltOnElement) => Promise<unknown> }
