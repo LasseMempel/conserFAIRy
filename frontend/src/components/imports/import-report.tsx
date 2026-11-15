@@ -89,7 +89,19 @@ export function ImportReport({ report }: { report: Report }) {
 const NOTE_KEYS = [
   "dropped_literal_links", "unknown_predicates", "ignored_axioms", "ignored_subjects", "unsupported", "properties_outside_ontology",
   "bindings_without_source", "literals_without_language", "properties_without_domain", "properties_without_range", "notes",
+  "shortened_texts",
 ] as const
+
+type ImportEntry = { status?: string; project?: string; version?: string }
+
+/** Imports that resolved to another version than the file names (WP-120): the version used, in plain words. */
+function OtherVersions({ imports }: { imports: unknown }) {
+  const { t } = useTranslation()
+  const other = (Array.isArray(imports) ? (imports as ImportEntry[]) : []).filter((entry) => entry.status === "other_version")
+  return other.map((entry) => (
+    <p key={entry.project} className="text-muted-foreground">{t("importSummary.otherVersion", { project: entry.project, version: entry.version })}</p>
+  ))
+}
 
 function count(value: unknown, total: unknown): number {
   if (typeof total === "number") return total
@@ -124,6 +136,7 @@ export function ImportSummary({ report, done = false }: { report: Report; done?:
       {license && (found
         ? <p className="text-muted-foreground">{t("importSummary.license")} <ExternalLink href={found}>{licenseName(found)}</ExternalLink></p>
         : <p className="text-muted-foreground">{t("importSummary.noLicense")}</p>)}
+      <OtherVersions imports={report.imports} />
       <UriOverlapNotice warnings={report.warnings} />
     </div>
   )

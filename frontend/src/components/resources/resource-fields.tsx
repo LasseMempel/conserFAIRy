@@ -21,12 +21,18 @@ function groupFields(data: Record<string, unknown>, properties: PropertyOut[]): 
   return [...groups.values()]
 }
 
-/** All stored values of a resource, with the plain labels of the edit form; property names and IRIs in "Technical details" (D1). */
-export function ResourceFields({ data, properties, refs }: { data: Record<string, unknown>; properties: PropertyOut[]; refs: RefHandler }) {
+type FieldsProps = { data: Record<string, unknown>; properties: PropertyOut[]; refs: RefHandler; technicalOnly?: string[] }
+
+/**
+ * All stored values of a resource, with the plain labels of the edit form; property names and IRIs in "Technical details" (D1).
+ * `technicalOnly`: text values shown only there (e.g. the prose version note of an imported data model, WP-120 D3).
+ */
+export function ResourceFields({ data, properties, refs, technicalOnly = [] }: FieldsProps) {
   const label = usePropertyLabel()
-  const groups = groupFields(data, properties)
-  const technical = groups.flatMap((group) => group.entries).filter((entry) => entry.property)
-    .map(({ key, property }) => ({ label: label(key), value: `${key} · ${property!.iri}`, mono: true }))
+  const groups = groupFields(Object.fromEntries(Object.entries(data).filter(([key]) => !technicalOnly.includes(key))), properties)
+  const notes = technicalOnly.filter((key) => typeof data[key] === "string").map((key) => ({ label: label(key), value: data[key] as string }))
+  const technical = [...notes, ...groups.flatMap((group) => group.entries).filter((entry) => entry.property)
+    .map(({ key, property }) => ({ label: label(key), value: `${key} · ${property!.iri}`, mono: true }))]
   return (
     <div className="grid gap-4">
       {groups.map((group) => (

@@ -12,6 +12,7 @@ import { toProblem } from "@/lib/api-errors"
 import { mayEditHeader } from "@/lib/resources"
 
 const NO_REFS = { label: () => null, open: () => {} }
+const TECHNICAL_ONLY = ["versionInfo"] // the prose version note of an imported data model (WP-120 D3)
 const stored = (header: HeaderOut) => ({ data: header.data as Record<string, unknown>, version: header.revision })
 
 /** Number of top concepts, derived from the tree and never stored (ADR-0011). */
@@ -59,7 +60,8 @@ export function HeaderPanel({ project }: { project: ProjectOut }) {
         <div><Button size="sm" variant="outline" onClick={() => setEditing(true)}>{t(`header.${kind}.edit`)}</Button></div>
       )}
       {project.kind === "vocabulary" && <TopConcepts slug={project.slug} />}
-      <ResourceFields data={header.data.data as Record<string, unknown>} properties={registry.data} refs={NO_REFS} />
+      <ResourceFields data={header.data.data as Record<string, unknown>} properties={registry.data} refs={NO_REFS}
+        technicalOnly={TECHNICAL_ONLY} />
     </div>
   )
 }

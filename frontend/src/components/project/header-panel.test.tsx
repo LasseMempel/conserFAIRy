@@ -92,4 +92,15 @@ describe("HeaderPanel", () => {
     await waitFor(() => expect(updateOntologyHeader).toHaveBeenCalled())
     expect(vi.mocked(updateOntologyHeader).mock.calls[0][0].body).toEqual({ revision: 7, data: { title: { en: "Damage atlas" } } })
   })
+
+  it("shows the prose version note of an imported data model only in the technical details (WP-120 D3)", async () => {
+    const note = "RDFs Implementation (February 2024) of CIDOC-CRM 7.1.3"
+    vi.mocked(getOntologyHeader).mockResolvedValue({ data: { revision: 7, data: { title: { und: "cidoc-crm" }, versionInfo: note } } } as never)
+    renderWithProviders(<HeaderPanel project={{ ...ONTO, role: "viewer" }} />)
+    expect(await screen.findByText("cidoc-crm")).toBeInTheDocument()
+    expect(screen.queryByText(note)).toBeNull()
+    fireEvent.click(screen.getByRole("button", { name: "Technical details" }))
+    expect(await screen.findByText(note)).toBeInTheDocument()
+    expect(screen.getByText("Version note")).toBeInTheDocument()
+  })
 })

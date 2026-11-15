@@ -414,7 +414,9 @@
       "samples": "Beispiele",
       "total": "Gesamt",
       "id": "Kennung",
-      "label": "Name"
+      "label": "Name",
+      "version_source": "Version entnommen aus",
+      "shortened_texts": "Gekürzte Texte"
     }
   },
   "project": {
@@ -581,7 +583,8 @@
       "subject": "Schlagwörter",
       "inverseOf": "Umkehrname",
       "equivalentClass": "Gleich wie",
-      "equivalentProperty": "Gleich wie"
+      "equivalentProperty": "Gleich wie",
+      "versionInfo": "Versionshinweis"
     },
     "menu": "Weitere Aktionen für diesen Eintrag",
     "move": {
@@ -1076,7 +1079,8 @@
     "notes_one": "{{count}} Hinweis",
     "notes_other": "{{count}} Hinweise",
     "license": "Bitte prüfen Sie, ob die Lizenz Ihre Nutzung erlaubt:",
-    "noLicense": "In der Datei wurde keine Lizenz gefunden. Bitte klären Sie die Rechte vor der Nutzung."
+    "noLicense": "In der Datei wurde keine Lizenz gefunden. Bitte klären Sie die Rechte vor der Nutzung.",
+    "otherVersion": "Baut auf einer anderen Version von „{{project}}“ auf, als die Datei nennt: Version {{version}} wird verwendet."
   },
   "ontology": {
     "hints": {

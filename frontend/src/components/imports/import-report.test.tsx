@@ -45,4 +45,15 @@ describe("ImportReport", () => {
     expect(screen.queryByText("unknown")).toBeNull()
     expect(screen.queryByRole("link")).toBeNull()
   })
+
+  it("notes an import that resolved to another version than the file names (WP-120)", () => {
+    const imports = [
+      { iri: "http://www.cidoc-crm.org/cidoc-crm/7.1.2/", status: "other_version", project: "cidoc-crm", version: "7.1.3" },
+      { iri: "http://www.cidoc-crm.org/extensions/crmsci/3.2/", status: "resolved", project: "crmsci", version: "3.2" },
+    ]
+    renderWithProviders(<ImportSummary report={{ classes: 1, imports }} />)
+    expect(screen.getByText("Builds on another version of “cidoc-crm” than the file names: version 7.1.3 is used.")).toBeInTheDocument()
+    expect(screen.queryByText(/crmsci/)).toBeNull()
+    expect(screen.queryByText(/http/)).toBeNull()
+  })
 })
