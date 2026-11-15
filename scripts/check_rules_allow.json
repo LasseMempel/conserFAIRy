@@ -1,18 +1,12 @@
 {
   "_comment": "Exceptions of scripts/check_rules.py; every entry names its reason, so the lists only shrink (WP-084 D2).",
   "files": {
-    "backend/core/schemas/profiles.py": "pushed over the limit by the WP-149 reformat; split in WP-152",
-    "backend/core/services/importers/mapping.py": "pushed over the limit by the WP-149 reformat; split in WP-152",
-    "backend/core/services/importers/owl.py": "pushed over the limit by the WP-149 reformat; split in WP-152",
-    "backend/core/services/importers/shacl.py": "pushed over the limit by the WP-149 reformat; split in WP-152",
-    "backend/core/services/resources.py": "pushed over the limit by the WP-149 reformat; split in WP-152",
     "frontend/src/components/projects/create-project-dialog.tsx": "pushed over the limit by the WP-149 reformat; split in WP-154",
     "frontend/src/components/records/record-editor.tsx": "pushed over the limit by the WP-149 reformat; split in WP-154",
     "frontend/src/components/resources/resource-detail.tsx": "pushed over the limit by the WP-149 reformat; split in WP-153",
     "frontend/src/lib/ontology-graph.ts": "pushed over the limit by the WP-149 reformat; split in WP-154"
   },
   "functions": {
-    "backend/core/services/importers/edition.py::run": "pushed over the limit by the WP-149 reformat; split in WP-152",
     "frontend/src/components/profile-editor/add-field-dialog.tsx::AddFieldBody": "pushed over the limit by the WP-149 reformat; split in WP-154",
     "frontend/src/components/profile-editor/binding-editor.tsx::BindingRow": "pushed over the limit by the WP-149 reformat; split in WP-154",
     "frontend/src/components/profile-editor/profile-designer.tsx::Designer": "pushed over the limit by the WP-149 reformat; split in WP-154",

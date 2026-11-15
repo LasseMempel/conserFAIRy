@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-152: Backend splits after the reformat (2026-11-15)
+- Files the WP-149 reformat pushed over 300 lines are split along existing seams, no behaviour change: profile API schemas →
+  `core/schemas/profile_api.py`; reads, row locks and write guards of `ResourceService` → base class `ResourceGuards`
+  (`services/resource_guards.py`); version/namespace/license readers of `RdfMapper` → mixin `HeaderReads`
+  (`importers/mapping_header.py`); OWL domain/range lists → `ClassLists` (`importers/owl_lists.py`); SHACL field building →
+  `ShaclFields` (`importers/shacl_fields.py`); `EditionImportService.run` delegates the subject check.
+- The WP-152 entries left `scripts/check_rules_allow.json`.
+
 ### WP-149: Formatter in `make test` (2026-11-15)
 - Prettier (`ts`/`tsx`) and `ruff format` (backend, `scripts/`, `fixtures/build/`; migrations excluded) at 120 characters;
   `make format` runs both, the backend and frontend test scripts fail on unformatted code.

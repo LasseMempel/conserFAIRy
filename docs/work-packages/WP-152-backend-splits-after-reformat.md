@@ -1,6 +1,6 @@
 # WP-152: Backend splits after the reformat
 
-Status: ready
+Status: review
 
 Tier: cheap+review   ·   Depends on: WP-149   ·   Size: M (mostly moved code)
 
@@ -55,5 +55,25 @@ None open (split decided in WP-149 D1, human, 2026-11-15).
 None.
 
 ## Result
+- Task 1: `core/schemas/profile_api.py` (122 lines) holds `ReleaseRef` … `OntologyMoveOut`; `core/api/profiles.py` is the only
+  importer and now imports from it; `profiles.py` 195 lines.
+- Task 2: base class chosen (no caller moves; `bulk_create` has ~20 callers incl. tests). `ResourceGuards`
+  (`services/resource_guards.py`, 103 lines) has `__init__`, `get`, `describe`, `validate`, `_locked`, `_local_resolver`,
+  `_lock_project`, `_bump_revision`, `_require_resources`, `_require_writable`, `_foreign` and `_label`; `ResourceService`
+  (282 lines) keeps the writes, `clean_batch` and `bulk_create`.
+- Task 3: mixin `HeaderReads` (`importers/mapping_header.py`, 85 lines) with `VANN`, `MAX_LISTED`, `RIGHTS_WARNING`;
+  `mapping.py` 238 lines. `skos.py` and `owl.py` import `VANN` from the new module; `MAX_LISTED` is still imported from
+  `mapping.py` by its readers (it is used there too).
+- Task 4: `ClassLists(mapper)` (`importers/owl_lists.py`, with `CLASS_LISTS`); `_class_lists` became `ClassLists.read`;
+  `owl.py` 236 lines.
+- Task 5: `ShaclFields(mapper)` (`importers/shacl_fields.py`, 158 lines) with `CFY`, `DASH`, `EDITORS`, `OBLIGATIONS`,
+  `DATATYPE_KIND`, `MAX_SECTION_DEPTH`; `_field` became `ShaclFields.field`; `shacl.py` 196 lines.
+  `exporters/shacl.py` and `record_export.py` import the namespaces from the new module.
+- Task 6: `run` → `_require_same_subject` (run 41 lines).
+- Moved code is unchanged apart from `self.` → `self.mapper.` in the two helper classes. Those helpers call private methods of
+  their mapper (`_walk`, `_int`, `_lang_map`, `_unsupported`, `_location`); renaming them was out of scope.
+- Tests: 1643 collected before and after; targeted modules (importers, editions, profiles, resources, exports, records, seeds,
+  audit, permissions sweep) 1258 passed, 12 xfailed; `ruff check`, `ruff format --check`, `check_rules.py`, `make api-check`
+  (no diff) pass.
 
 ## Review
