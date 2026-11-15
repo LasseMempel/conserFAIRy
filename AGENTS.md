@@ -28,13 +28,15 @@ Work runs in batches the human starts. One batch = a handful of packages that fi
    `Status: ready` only when the human told you to or agreed when you asked explicitly. Never set `ready` on your own judgment.
 3. **Implement:** run `make next`; work only on packages under "Delegable now" (`Status: ready`, all dependencies `review` or `done`), one
    after another in dependency order, one commit series each. Never start a roadmap row without a file or with `Status: draft`.
-   Per package: the **targeted tests** pass → `Status: review` if the tier contains `review`, otherwise `done`; update `docs/STATUS.md`;
+   Per package: the **targeted tests** pass → `Status: review` if the tier contains `review`, otherwise `done`; update `docs/STATUS.md`
+   (replace the line of the area you changed, add one only for a new area; never trim other lines for length, a warning is fine);
    prepend a `CHANGELOG.md` entry; then continue with the next ready package of the batch.
    Start every package with a fresh context (new session or `/clear`): the package file and its "Read first" are the whole briefing.
    Targeted tests = the test files of the modules you changed and of their direct readers (§ Seams of the package), plus the cheap
    static checks of each side you touched: `ruff check .` (backend), `npm run typecheck && npm run lint` (frontend); after an API
    change also `make api-check`. Not the full suites.
-   **Batch end:** `make test` once, on a clean tree. A failure is fixed in a commit named after the package that caused it (two fix
+   **Batch end:** if `make next` warns that `docs/STATUS.md` is over a page, compact it once (merge and replace lines, drop what a
+   search finds) in a docs commit named after the batch. Then `make test` once, on a clean tree. A failure is fixed in a commit named after the package that caused it (two fix
    rounds, then stop and report). Report when the batch passes or you are blocked. The passing run marks the commit, so the pre-push
    hook does not run the suite again (docs-only commits after it are fine).
 4. **Review:** the `review`-tier packages of the batch are reviewed together (`docs/review-checklist.md`) in a fresh session.

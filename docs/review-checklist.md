@@ -22,7 +22,7 @@ Do not read the whole codebase; open a file only to check a specific finding or 
 8. **Code rules:** no duplicates/`_v2`, services in classes, size limits, no dead code, i18n for UI strings.
 9. **UI text (ADR-0023):** new strings follow `docs/design/ui-glossary.md` (de + en); tier-1 screens show no web addresses,
    CURIEs or CRM codes in the default view and have the no-technical-text test; at most one primary button per page.
-10. **Docs:** `docs/STATUS.md` updated (still ≤ 1 page), `CHANGELOG.md` entry, open questions added where the agent guessed.
+10. **Docs:** `docs/STATUS.md` updated (the changed area's line replaced, not appended to), `CHANGELOG.md` entry, open questions added where the agent guessed.
 11. **Seams:** for every service method or stored shape the diff changes, grep its other readers and writers (`rg "<name>"`), open
     them, and state in the review which ones you looked at. Ask of each write path: what if a second request changes the same row,
     the pin, or the revision between read and write (lock or compared revision)? Ask of each cached value in the frontend (query

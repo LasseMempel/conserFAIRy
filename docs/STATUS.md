@@ -1,82 +1,63 @@
 # STATUS (2026-11-15)
 
-Present tense, one page (≤ 950 words, `make next` checks): **where things live and which rules hold**, not how they work.
-History goes to `CHANGELOG.md`. Update after every package; replace lines instead of appending clauses.
+Present tense, one page: **which rules hold and where an agent would not find them by searching**, not how things work and not
+lists of classes or folders. History goes to `CHANGELOG.md`. Per package: replace the line of the area you changed; add a line only
+for a new area. Over 950 words `make next` warns; the batch end compacts the file once (AGENTS.md § Batch cycle).
 
 ## Backend (`backend/`)
-- Django 6, django-ninja at `/api/` (`core/api/`, operation ids = view names), allauth headless with ORCID
-  (only login; `User.orcid`/`display_name` synced; ORCID record trimmed to iD + name, WP-108). PostgreSQL 17 only (`pg_trgm`, `django.contrib.postgres`).
-- `core` layout: `models/`, `schemas/` (`fields.py` input types, `IRI_PATTERN`, `clean_text`: no controls/invisible `Cf`; `skos.py`,
-  `owl.py`, `profiles.py`, `registry.py` = `PropertyRegistry`), `services/` (one class per domain; `errors.py` → HTTP status, `ServiceError.extra`/`field`,
-  `code`/`params`, all coded: ADR-0027),
-  `permissions.py` (`ProjectPermissions`, `SourcePermissions`). Private projects answer 404 to non-members; writes need session + CSRF.
-- Projects (`ProjectService`, `MembershipService`): kinds vocabulary/ontology/profile/documentation; modes `new`/`frozen`/`continued`/`reused`
-  (ADR-0020); namespace/URI owner-editable until the first release. Last owner cannot leave.
-- Resources (`ResourceService`, `LinkBuilder`, `GraphService` = all graph traversal, recursive CTEs): `Resource`/`ResourceLink`; hierarchies
-  kept acyclic; URIs: `services/identifiers.py`. Deprecation via `replaced_by`. Edit/deprecate send `updated_at` (409).
-  Filters: `ResourceQuery`. Properties: `domain`/`range` lists, `inverseOf` stored once (`GraphService.inverse_of`).
-  Headers (`ProjectHeaderService`): stored on `Project`, never a `Resource`; `…/scheme`, `…/header` send `revision`.
-- Platform URIs (WP-096, ADR-0025 B1): `UriBuilder.platform_path`/`is_platform_uri`/`parse` (look-alikes normalised) guard input and
-  imports: frozen/continued refuse kept platform URIs; reused ontology elements need a readable release of the defining project;
-  refusals name no project. `LinkBuilder` resolves platform URIs to the defining project only (others: its latest release, Q82).
-- Same foreign URIs in several projects (WP-072): `UriOverlapService` warns. `LinkBuilder.resolve_uri`: same project →
-  connected readable projects → single public match. Deletes detach other projects' links; only own referrers block.
-- Releases (`ReleaseService`): immutable snapshots; a release freezes slug and published resources; `frozen` refuses writes.
-  Version IRIs (`UriBuilder.version_uri`): computed `…/<slug>/version/<v>` (platform), else `Release.version_iri`.
-  `Project.imports` (may cycle): one release per imported project (file import: by version IRI, else latest; in the app:
-  `OntologyReuseService`, `…/imports`, `builds_on` on create; read-only copies by full URI).
-- Imports (`services/importers/`): `RdfReader` (safe parsing, size limit, no network), `SkosMapper`, `OwlMapper`, `ShaclProfileMapper`;
-  `ProjectImportService` subclasses with dry run; strict per Q27 (fallbacks: ADR-0029 § 1). `POST /api/projects/import/{vocabulary,ontology,profile}`.
-  Newer editions of frozen projects (WP-098): `EditionImportService` + `EditionWriter` (diff by local id; removed → deprecated).
-- Profiles (`ProfileService`, `ProfileTree`, `ProfileSchemaBuilder`, `RecordValidator`, `exporters/shacl.py` round trip): JSON Schema +
-  UI schema per profile; `PUT` needs `revision` (409 + `current`). Newer ontology release: `use_ontology_release`
-  + `UpgradeCheck` (WP-099). Addable fields, release classes: `PropertyCandidates`. `POST …/profile` starts an empty form
-  (WP-112; else 404 `profile.missing`).
-  Documentation projects pin a profile release.
-- Records (`RecordService`): `Resource` rows of documentation projects, validated against the **pinned release**; optimistic lock (409, `BaseVersion`);
-  references `{ref}`/`{uri}`/`{identifier}`; re-pin revalidates or refuses, sets the new root class as `type`; `pin(dry_run)` reports
-  fit (WP-100). Record writes and `pin` lock the `Project` row first (ADR-0024 A4).
-  `ResourceService` refuses documentation projects. No `ResourceLink` rows for records (WP-042).
-  Exports (`exporters/records.py`, `RecordExportService`): Turtle/JSON-LD, pyshacl report against the pinned shapes.
-- Vocabulary sources (`services/sources/`): `VocabularySource` (an `internal` row per vocabulary project), `InternalAdapter`,
-  `BindingChecker`; other projects see only concepts in the latest release (B4, Q81); `by_scheme` prefers published copies; a
-  profile save stores `source` on ambiguous bindings. Remote adapters not built yet.
-- Site admins: `manage.py make_site_admin <orcid> [--revoke]`. Seeds: `manage.py seed_*`, `make demo` (`seed_cidoc` first).
-- Settings: `URL_PREFIX` → `FORCE_SCRIPT_NAME`, `STATIC_URL`, cookie paths; cookies `conserfairy_*`; placeholder
-  `SECRET_KEY` refused whenever `DEBUG` is off; allauth spec route only in `DEBUG`.
-- Limits (WP-080, `core/api/throttles.py`): uploads 10 MB; imports 30/h per user; anonymous exports 30/min;
-  project-wide report, export cached after permission check; database cache; `NINJA_NUM_PROXIES`; pages ≤ 500 (`useAllResources` reads all).
+- Django 6, django-ninja at `/api/` (`core/api/`, operation ids = view names), allauth headless, ORCID the only login (record
+  trimmed to iD + name). PostgreSQL 17 only (`pg_trgm`).
+- `core`: `models/`, `schemas/` (input types and `clean_text` in `fields.py`, `PropertyRegistry` in `registry.py`), `services/` (one
+  class per domain; every `ServiceError` has a code, ADR-0027), `permissions.py`. Private projects answer 404 to non-members; writes
+  need session + CSRF.
+- Projects: kinds vocabulary/ontology/profile/documentation; modes `new`/`frozen`/`continued`/`reused` (ADR-0020); namespace/URI
+  editable until the first release; the last owner cannot leave.
+- Resources: `Resource`/`ResourceLink`, all traversal in `GraphService`; hierarchies acyclic; deprecation via `replaced_by`;
+  edits send `updated_at` (409). Properties: `domain`/`range` lists, `inverseOf` stored once. Headers live on `Project`, never as a
+  `Resource`; header writes send `revision`.
+- Platform URIs (ADR-0025 B1): frozen/continued imports refuse kept platform URIs; reused elements need a readable release of the
+  defining project; refusals name no project. `LinkBuilder.resolve_uri`: same project → connected readable projects → single
+  public match; platform URIs only to the defining project. Same foreign URIs in several projects only warn. Deletes detach other
+  projects' links; only own referrers block.
+- Releases: immutable snapshots; a release freezes slug and published resources; `frozen` refuses writes. Version IRIs: computed for
+  platform projects, else the file's (`Release.version_iri`). `Project.imports`: one release per imported project, may cycle
+  (CRMsci ↔ CRMinf: traverse with a visited set).
+- Imports (`services/importers/`): safe parsing, size limit, never the network; strict per Q27 with the ADR-0029 § 1 fallbacks; dry
+  run. Newer editions of frozen projects: diff by local id, removed → deprecated.
+- Profiles: JSON Schema + UI schema per profile, SHACL round trip; `PUT` needs `revision`; upgrades to a newer ontology release with
+  a check. Documentation projects pin a profile release.
+- Records: `Resource` rows of documentation projects, validated against the **pinned release**; structure errors block, the rest
+  warns (ADR-0017); writes and re-pin lock the `Project` row (ADR-0024); no `ResourceLink` rows. Export Turtle/JSON-LD + SHACL report.
+- Vocabulary sources: an `internal` source per vocabulary project; other projects see only released concepts (Q81). Remote adapters
+  not built yet.
+- Seeds: `make demo` = `seed_cidoc` (CRM, extensions, CPM), thesaurus, KuR data model and form, invented example; seeds have no owner.
+  Site admins: `manage.py make_site_admin`.
+- Settings: `URL_PREFIX` → script name, static URL, cookie paths; placeholder `SECRET_KEY` refused when `DEBUG` is off;
+  allauth spec route only in `DEBUG`.
+  Limits (`core/api/throttles.py`): uploads 10 MB, imports 30/h per user, anonymous exports 30/min, pages ≤ 500; project-wide
+  report and export are cached only after the permission check.
 - Unused: `pyoxigraph`.
 
 ## Frontend (`frontend/`)
-- React 19, Vite 8, TS 6, shadcn/ui, Tailwind v4, React Router 7 (routes in `App.tsx`), TanStack Query 5.
-- Path prefix (WP-105): Vite `base` from `URL_PREFIX` (build time); absolute paths outside the router via `lib/paths.ts`.
-- API: generated clients `src/api/app/` (from committed `openapi/app.json`, `make api`, CI `make api-check`) and `src/api/allauth/`
-  (`lib/auth-client.ts`); `lib/api-client.ts` adds CSRF; `fetch(` outside `src/api/` fails tests. Errors: `lib/api-errors.ts`,
-  `problem-alert.tsx`.
-- i18n: `i18next`, `src/i18n/{de,en}.json` (typed keys); ESLint rejects raw HTML and hardcoded UI text in `src/components/`.
-- Editable copies keep their base version (ADR-0024): designer `{draft, revision}`, record editor and browser drafts `base`;
-  form-less writes read the entry first (`useChangeResource`); record schemas per pinned version.
-- UX (ADR-0023): words from `docs/design/ui-glossary.md`; `PageHeader` (one primary action), `TechnicalDetails`, `DownloadMenu`;
-  tier-1 tests assert no IRIs/CURIEs/CRM codes.
-- Themes (WP-028/073): `src/themes/*.css` tokens per `VITE_THEME` build; light/dark/system; contrast test per theme × mode;
-  `/privacy` from `<theme>/privacy.*.json`.
-- Pages and routes: `/` project list, `/setup` wizard, `/p/:slug/<tab>` (`layouts/ProjectLayout.tsx`,
-  `components/project/project-tabs.ts`). Component folders: `projects/`, `imports/` (`ImportFlow`: dry run, report, import),
-  `resources/` + `vocabulary/` + `ontology/` (browsers, `RegistryForm`, `lib/table-view.ts`, `EditableCell`, move menu, `lib/move.ts`; class graph: React Flow (lazy), `lib/ontology-graph.ts`, editing: `use-graph-edit.ts`; building on: `BuildsOn`, `use-reuse.ts`), `members/`, `profile-editor/` (designer, `lib/profile-draft.ts`, `AddFieldDialog`, `StartForm` + `projects/FormBaseField`),
-  `record-form/` (own renderer, ADR-0003; ajv), `records/` (list, editor, three-way merge `lib/record-merge.ts`, SHACL report),
-  `vocabulary-picker/` (search, tree, manual URI, free text), `values/` (shared value display).
-- Tests: vitest + RTL (`src/test/`); e2e Playwright (`frontend/e2e/`, `make e2e`, own CI job).
+- React 19, Vite 8, TS 6, shadcn/ui, Tailwind v4, React Router 7 (routes in `App.tsx`), TanStack Query 5. Path prefix from
+  `URL_PREFIX` at build time; absolute paths outside the router via `lib/paths.ts`.
+- API: generated clients `src/api/app/` (committed `openapi/app.json`; `make api`, CI `make api-check`) and `src/api/allauth/`;
+  `fetch(` outside `src/api/` fails tests.
+- i18n de + en with typed keys; ESLint rejects raw HTML and hardcoded UI text in `src/components/`.
+- Editable copies keep their base version (ADR-0024): designer, record editor and browser drafts; form-less writes read the entry first.
+- UX (ADR-0023): `docs/design/ui-glossary.md`, `PageHeader` (one primary action), `TechnicalDetails`; tier-1 tests assert no
+  IRIs/CURIEs/CRM codes.
+- Themes: tokens in `src/themes/*.css` per `VITE_THEME` build, light/dark/system, contrast test per theme × mode.
+- Routes: `/` projects, `/setup` wizard, `/p/:slug/<tab>` (tabs in `components/project/project-tabs.ts`). Record forms use the own
+  renderer (`record-form/`, ADR-0003).
+- Tests: vitest + RTL; e2e Playwright (`frontend/e2e/`, `make e2e`, own CI job).
 
 ## Repo
-- Hardening (WP-081): entrypoint runs `check --deploy` (ERROR stops production); CSP in `frontend/nginx.conf.template`
-  (`'unsafe-eval'` until WP-109); `/admin/` only from the LEIZA VPN (Q3).
-- Docker: `docker-compose.yml` (db, Gunicorn backend, nginx :8080; seeds at `/fixtures`), `docker-compose.dev.yml`.
-- CI: `ci.yml` (`make test`; skipped for docs-only changes), `roadmap.yml` (`make next` check), `release.yml`
-  (WP-106: tag `v*.*.*` → `ci.yml` → images `ghcr.io/lassemempel/conserfairy-{backend,web}`).
-- Production (WP-106): `docker-compose.prod.yml`, `.env.production.example`, `docs/install.md § Production`.
-- Fixtures: `fixtures/seeds/` (never edit; `docs/import-formats.md`), `fixtures/examples/`, `fixtures/csv/`.
-- Namespaces: platform `https://www.w3id.org/conserfairy/{slug}/` (ADR-0002); foreign seeds keep theirs.
-- Docs: `docs/roadmap.md` (queue first), `docs/archive/`, `docs/backlog.md`; `make next` checks queue, questions, length.
-- Audit 2026-11 (`docs/audit/2026-11/`): each finding is a roadmap row or an open question; read only cited sections.
-  `core/tests_audit.py`, `src/test/audit.test.tsx`: one strict xfail / `it.fails` per open finding; a fix removes the marker.
+- Hardening: the entrypoint runs `check --deploy` (ERROR stops production); CSP in `frontend/nginx.conf.template` (`'unsafe-eval'`
+  until WP-109); `/admin/` only from the LEIZA VPN (Q3).
+- Docker Compose for dev and production (`docs/install.md`); CI: `ci.yml` (`make test`, skipped for docs-only), `roadmap.yml`
+  (`make next`), `release.yml` (tag `v*.*.*` → images on ghcr.io).
+- Fixtures: `fixtures/seeds/` (never edit), `fixtures/examples/`, `fixtures/csv/`. Platform namespace
+  `https://www.w3id.org/conserfairy/{slug}/` (ADR-0002); foreign seeds keep theirs.
+- Audit 2026-11 (`docs/audit/2026-11/`): each finding is a roadmap row or an open question; one strict xfail / `it.fails` per open
+  finding in `core/tests_audit.py` and `src/test/audit.test.tsx`; a fix removes the marker.

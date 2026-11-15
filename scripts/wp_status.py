@@ -6,7 +6,8 @@ A package is delegable when its file has `Status: ready` and every dependency is
 Finished package files live in docs/archive/work-packages/ (moved there in the Approve step of the next batch).
 Exits 1 if the roadmap and the package files disagree (unknown ids, different dependencies, cycles, bad status), if the batch
 queue (roadmap § Order of the next batches) names an unknown package or keeps a line whose packages are all done, if an open question waits only for finished
-packages, or if docs/STATUS.md is longer than a page.
+packages, or if docs/STATUS.md is far longer than a page. Over the soft limit it only warns: the batch end compacts STATUS once
+(AGENTS.md § Batch cycle), so single packages never trim it.
 """
 import re
 import subprocess
@@ -22,7 +23,8 @@ TIER = re.compile(r"^Tier:\s*(cheap|strong)(\s*\+\s*review)?\b", re.M)
 SENSITIVE = ("backend/users/", "backend/core/permissions.py", "backend/core/api/", "backend/core/services/importers/",
              "backend/core/services/links.py", "backend/djangoproject/settings.py", "frontend/src/lib/urls.ts",
              "frontend/src/lib/api-client.ts", "frontend/nginx.conf")
-STATUS_WORDS = 950  # "one page max (~900 words)"
+STATUS_WORDS = 950  # one page: above it `make next` warns, the batch end compacts the file
+STATUS_HARD_WORDS = 1200  # a forgotten compaction: fails
 QUEUE = re.compile(r"^## Order of the next batches.*?\n(.*?)(?=^## )", re.M | re.S)
 QUESTION = re.compile(r"^\| (Q\d+) \|.*\| open \| ([^|]*) \|$", re.M)
 ROW = re.compile(r"^\| (\d{3}) \|[^|]*\|[^|]*\| ([^|]*) \|", re.M)
@@ -41,6 +43,7 @@ class Roadmap:
         self.packages = {wid: self._parse(path) for wid, path in self.files.items()}
         self.texts = {wid: path.read_text("utf-8") for wid, path in self.files.items()}
         self.errors: list[str] = []
+        self.warnings: list[str] = []
 
     @staticmethod
     def _ids(text: str) -> list[str]:
@@ -87,8 +90,11 @@ class Roadmap:
 
     def _check_status_length(self) -> None:
         words = len((self.docs / "STATUS.md").read_text("utf-8").split())
-        if words > STATUS_WORDS:
-            self.errors.append(f"docs/STATUS.md has {words} words (limit {STATUS_WORDS}): replace lines, move history to CHANGELOG.md")
+        if words > STATUS_HARD_WORDS:
+            self.errors.append(f"docs/STATUS.md has {words} words (hard limit {STATUS_HARD_WORDS}): compact it (AGENTS.md § Batch cycle)")
+        elif words > STATUS_WORDS:
+            self.warnings.append(f"docs/STATUS.md has {words} words (page {STATUS_WORDS}): compact it once at batch end, "
+                                 "not per package")
 
     def _check_open_packages(self) -> None:
         """Packages still to be built: a valid tier and no size L (AGENTS.md § Batch cycle). Finished ones: a CHANGELOG entry."""
@@ -165,6 +171,8 @@ def main() -> int:
     roadmap = Roadmap(DOCS)
     roadmap.check()
     roadmap.report()
+    if roadmap.warnings:
+        print("\nWarnings:", *roadmap.warnings, sep="\n  ")
     if roadmap.errors:
         print("\nRoadmap errors:", *roadmap.errors, sep="\n  ")
         return 1
