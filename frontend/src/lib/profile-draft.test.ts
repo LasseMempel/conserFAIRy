@@ -55,7 +55,7 @@ describe("fittingWidgets", () => {
 
 describe("ProfileDraft.addField (WP-094)", () => {
   const candidate = (name: string, extra: Partial<PropertyCandidateOut> = {}): PropertyCandidateOut => ({
-    uri: `https://ex.org/${name}`, label: { en: name }, definition: {}, kind: "datatype", range_label: {}, inherited: false,
+    uri: `https://ex.org/${name}`, label: { en: name }, definition: {}, kind: "datatype", range_label: {}, ranges: [], inherited: false,
     value_kind: "text", datatype: "http://www.w3.org/2001/XMLSchema#string", ...extra })
   const relation = candidate("hasPiece", { kind: "object", range: "https://ex.org/Piece", value_kind: null, datatype: null })
 

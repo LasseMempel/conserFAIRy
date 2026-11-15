@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react"
+import { fireEvent, screen, within } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { getResource, registryProperties } from "@/api/app/sdk.gen"
 import { ResourceDetail } from "@/components/resources/resource-detail"
@@ -58,6 +58,22 @@ describe("ResourceDetail", () => {
     } as never)
     renderWithProviders(<ResourceDetail project={projectFixture({ origin: "reused" })} localId="http://www.cidoc-crm.org/cidoc-crm/E22" onSelect={vi.fn()} />)
     expect(await screen.findByText("imported (read-only)")).toBeInTheDocument()
+  })
+
+  it("shows the classes a property applies to in plain words (WP-132)", async () => {
+    const ref = (name: string) => ({ ...PROPERTIES[1], name, iri: `rdfs:${name}`, group: "rdfs", multi: true, csv_header: name })
+    vi.mocked(registryProperties).mockResolvedValue({ data: [ref("domain"), ref("range")] } as never)
+    vi.mocked(getResource).mockResolvedValue({
+      data: { local_id: "P", uri: null, type: "owl:ObjectProperty", status: "active", replaced_by: null,
+        data: { domain: [{ ref: "O" }, { ref: "S" }], range: [{ ref: "O" }] }, created_at: "", updated_at: "" },
+    } as never)
+    const tree = buildTree([{ local_id: "O", label: "Object", parent: null, status: "active" },
+      { local_id: "S", label: "Sample", parent: null, status: "active" }])
+    renderWithProviders(<ResourceDetail project={projectFixture()} tree={tree} localId="P" onSelect={vi.fn()} />)
+    const term = await screen.findByText("Applies to")
+    const value = term.nextElementSibling as HTMLElement
+    expect(within(value).getAllByRole("button").map((b) => b.textContent)).toEqual(["Object", "Sample"])
+    expect(screen.getByText("Value")).toBeInTheDocument()
   })
 
   it("is closed without a selection", () => {

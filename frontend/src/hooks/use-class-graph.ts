@@ -4,7 +4,7 @@ import { layoutGraph, OntologyGraphBuilder } from "@/lib/ontology-graph"
 import type { Tree } from "@/lib/tree"
 
 /** The class graph around `focus` (else the roots) with its layout, from the cached class tree and the property lists of the property
- * table (WP-054: no queries of its own, so a write that refetches them re-renders the graph). */
+ * table (WP-054: no queries of its own, so a write that refetches them re-renders the graph); `relations`: the object properties. */
 export function useClassGraph(slug: string, tree: Tree, focus: string[], lang: string) {
   const objects = useAllResources(slug, OBJECT_PROPERTY)
   const datatypes = useAllResources(slug, DATATYPE_PROPERTY)
@@ -17,6 +17,6 @@ export function useClassGraph(slug: string, tree: Tree, focus: string[], lang: s
     const graph = builder.build(known.length ? known : tree.roots)
     return { graph, positions: layoutGraph(graph) }
   }, [builder, focus, tree])
-  return { ...shown, error: objects.error ?? datatypes.error }
+  return { ...shown, relations: objects.data?.items ?? [], error: objects.error ?? datatypes.error }
 }
 

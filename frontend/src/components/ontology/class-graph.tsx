@@ -15,6 +15,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { useClassGraph } from "@/hooks/use-class-graph"
 import { refOf, useGraphEdit, type Connection } from "@/hooks/use-graph-edit"
 import { toProblem } from "@/lib/api-errors"
+import { pickLang, type LangMap } from "@/lib/lang"
 import { NODE_CAP, type GraphEdge, type GraphNode, type LayoutBox, type OntologyGraph } from "@/lib/ontology-graph"
 import type { Tree } from "@/lib/tree"
 
@@ -87,8 +88,11 @@ export function ClassGraph({ project, tree, selected, onSelect, blocked, onRelat
   const [moved, setMoved] = useState<Moved>({})
   const [connection, setConnection] = useState<Connection | null>(null)
   const [edge, setEdge] = useState<GraphEdge | null>(null)
-  const { graph, positions, error } = useClassGraph(project.slug, tree, focus, i18n.language.split("-")[0])
+  const lang = i18n.language.split("-")[0]
+  const { graph, positions, relations, error } = useClassGraph(project.slug, tree, focus, lang)
   const edit = useGraphEdit(project, tree, blocked)
+  const own = relations.flatMap((r) => (r.local_id && edit.canRelate(r.local_id)
+    ? [{ id: r.local_id, label: pickLang(r.data.label as LangMap | undefined, lang)?.text ?? r.local_id }] : []))
   const nodeOf = (id: string) => graph?.nodes.find((n) => n.id === id)
   const valid = ({ source, target }: Pick<FlowConnection, "source" | "target">) => {
     const [from, to] = [nodeOf(source), nodeOf(target)]
@@ -130,12 +134,13 @@ export function ClassGraph({ project, tree, selected, onSelect, blocked, onRelat
         </ReactFlow>
       </div>
       {connection && (
-        <ConnectDialog connection={connection} onClose={() => setConnection(null)} onKindOf={() => edit.kindOf(connection)}
-          onRelation={() => onRelation({ domain: refOf(connection.source), range: refOf(connection.target) })} />
+        <ConnectDialog connection={connection} relations={own} onClose={() => setConnection(null)} onKindOf={() => edit.kindOf(connection)}
+          onRelation={() => onRelation({ domain: [refOf(connection.source)], range: [refOf(connection.target)] })}
+          onExisting={(relation) => edit.relate(connection, relation)} />
       )}
       {edge && (
         <EdgeDialog edge={edge} source={nodeOf(edge.source)?.label ?? edge.source} target={nodeOf(edge.target)?.label ?? edge.target}
-          onRemove={edit.canRemove(edge) ? () => edit.remove(edge) : null} onOpen={onSelect} onClose={() => setEdge(null)} />
+          onRemove={edit.canRemove(edge) ? (end) => edit.remove(edge, end) : null} onOpen={onSelect} onClose={() => setEdge(null)} />
       )}
     </div>
   )

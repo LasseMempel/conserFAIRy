@@ -1,8 +1,8 @@
 """Classes a form can document (WP-112) and properties a form section may add as fields (WP-094, Q55 option A): read from the
 snapshot of a data model release.
 
-A property fits a class when its `domain` is the class; with `inherited`, also when the domain is one of the class's superclasses
-inside the release, or when it has no domain (D3). Deprecated properties are left out. The suggested value kind follows D2:
+A property fits a class when the class is in its `domain` list (union, ADR-0029 § 5); with `inherited`, also when a listed class is
+one of the class's superclasses inside the release, or when it has no domain (D3). Deprecated properties are left out. The suggested value kind follows D2:
 datatype properties by their range, object properties are a section or a vocabulary term (the person adding the field chooses).
 """
 from core.models import Release
@@ -32,7 +32,7 @@ class PropertyCandidates:
         return row is not None and row["type"] == OWL_CLASS and row.get("status") != "deprecated"
 
     def for_class(self, class_uri: str, inherited: bool = False) -> list[dict]:
-        """The fitting properties: domain = the class first, then the inherited ones (superclasses nearest first, no domain last);
+        """The fitting properties: the class in the domain first, then the inherited ones (superclasses nearest first, no domain last);
         by label within each. An unknown class has no own properties, so without `inherited` the list is empty."""
         ranks = {class_uri: 0}
         if inherited:
@@ -41,8 +41,8 @@ class PropertyCandidates:
         for uri, row in self.rows.items():
             if row["type"] not in (OBJECT_PROPERTY, DATATYPE_PROPERTY) or row.get("status") == "deprecated":
                 continue
-            domain = self._uri((row.get("data") or {}).get("domain"))
-            rank = ranks.get(domain) if domain else (len(ranks) if inherited else None)
+            domain = self._uris((row.get("data") or {}).get("domain"))
+            rank = min((ranks[d] for d in domain if d in ranks), default=None) if domain else (len(ranks) if inherited else None)
             if rank is not None:
                 found.append((rank, uri, row))
         found.sort(key=lambda item: (item[0], self._sort_label(item[1], item[2])))
@@ -66,6 +66,9 @@ class PropertyCandidates:
             level = parents
         return order
 
+    def _uris(self, refs: list[dict] | None) -> list[str]:
+        return [uri for uri in map(self._uri, refs or []) if uri]
+
     def _uri(self, ref: dict | None) -> str | None:
         """A stored reference as a full URI (`{"ref": local_id}` under the release's namespace, `{"uri": …}` as it is)."""
         if not isinstance(ref, dict):
@@ -83,10 +86,11 @@ class PropertyCandidates:
     def _describe(self, uri: str, row: dict, inherited: bool) -> dict:
         data = row.get("data") or {}
         datatype = row["type"] == DATATYPE_PROPERTY
-        range_uri = self._uri(data.get("range"))
+        ranges = self._uris(data.get("range"))
+        range_uri = ranges[0] if ranges else None  # one class until the designer chooses among several (WP-136/137)
         value_kind, field_datatype = (self.value_kind(range_uri) if datatype else (None, None))
         return {"uri": uri, "label": data.get("label") or {}, "definition": self._definition(data),
-                "kind": "datatype" if datatype else "object", "range": range_uri, "value_kind": value_kind,
+                "kind": "datatype" if datatype else "object", "range": range_uri, "ranges": ranges, "value_kind": value_kind,
                 "datatype": field_datatype, "inherited": inherited, "range_label": self._label(range_uri)}
 
     @staticmethod

@@ -1,6 +1,7 @@
 """OWL/RDFS graph → ontology header, classes, properties and an import report (WP-015, docs/import-formats.md § OWL ontology).
 
-Strict (Q27) like the SKOS import; missing domain/range are only reported (Q28). Axioms the app does not model (restrictions,
+Strict (Q27) like the SKOS import; missing domain/range are only reported (Q28). A domain or range is a named class or an
+`owl:unionOf` of named classes (a list, ADR-0029 § 5). Other axioms the app does not model (restrictions,
 class expressions, characteristics, equivalences, …) are ignored and counted by kind (ADR-0014). `owl:imports` are listed, never fetched.
 """
 from collections import Counter
@@ -8,7 +9,7 @@ from collections import Counter
 from rdflib import RDF, RDFS, BNode, Literal, URIRef
 from rdflib.namespace import DC, DCTERMS, OWL, XSD
 
-from core.schemas.owl import DATATYPE_PROPERTY, OBJECT_PROPERTY, ONTOLOGY, OWL_CLASS, OntologyHeader
+from core.schemas.owl import DATATYPE_PROPERTY, MAX_UNION, OBJECT_PROPERTY, ONTOLOGY, OWL_CLASS, OntologyHeader
 from core.schemas.registry import compact
 from core.services.importers.mapping import MAX_LISTED, VANN, MappedImport, RdfMapper
 
@@ -21,6 +22,7 @@ HANDLED_ONTOLOGY = {RDF.type, OWL.imports, OWL.versionInfo, OWL.versionIRI, DCTE
 AXIOMS = {OWL.equivalentClass, OWL.disjointWith, OWL.disjointUnionOf, OWL.complementOf, OWL.unionOf, OWL.intersectionOf,
           OWL.oneOf, OWL.hasKey, OWL.inverseOf, OWL.equivalentProperty, OWL.propertyDisjointWith, OWL.propertyChainAxiom}
 REFERENCE_FIELDS = ("subClassOf", "subPropertyOf", "domain", "range")
+CLASS_LISTS = {RDFS.domain: "domain", RDFS.range: "range"}  # read by `_class_lists`, not by the generic value mapping
 
 
 class OwlMapper(RdfMapper):
@@ -30,6 +32,7 @@ class OwlMapper(RdfMapper):
         self.release = release
         self.ignored: Counter[str] = Counter()
         self.rdfs_terms = 0
+        self.unions: Counter[str] = Counter()
 
     # --- entry point -------------------------------------------------------------
     def map(self) -> MappedImport:
@@ -38,7 +41,7 @@ class OwlMapper(RdfMapper):
         types = self._element_types()
         self.elements = set(types)
         header = self._header(ontology)
-        items = [(type_iri, str(e), self.values(e, type_iri, HANDLED_ELEMENT | AXIOMS)) for e, type_iri in
+        items = [(type_iri, str(e), self._element_values(e, type_iri)) for e, type_iri in
                  sorted(types.items(), key=lambda pair: str(pair[0]))]
         for element in self.elements:
             for predicate in set(self.graph.predicates(element)) & AXIOMS:
@@ -87,8 +90,65 @@ class OwlMapper(RdfMapper):
         literal = any(r == RDFS.Literal or str(r).startswith(str(XSD)) for r in ranges)
         return DATATYPE_PROPERTY if literal else OBJECT_PROPERTY
 
+    def _element_values(self, element: URIRef, type_iri: str) -> dict:
+        if type_iri == OWL_CLASS:
+            return self.values(element, type_iri, HANDLED_ELEMENT | AXIOMS)
+        return self.values(element, type_iri, HANDLED_ELEMENT | AXIOMS | set(CLASS_LISTS)) | self._class_lists(element)
+
+    def _class_lists(self, element: URIRef) -> dict:
+        """domain/range as lists: one named class, or one `owl:unionOf` of named classes. Several statements mean intersection
+        in RDFS and are refused; other class expressions are ignored axioms."""
+        data = {}
+        for predicate, name in CLASS_LISTS.items():
+            found = []
+            for obj in sorted(self.graph.objects(element, predicate), key=str):
+                if isinstance(obj, Literal):
+                    self.fail("import.literal_not_iri", f"{element} {name}: {str(obj)[:60]!r} is a literal, an IRI is required",
+                              element, property=name)
+                elif isinstance(obj, URIRef):
+                    found.append([obj])
+                elif (members := self._union(element, name, obj)) is not None:
+                    found.append(members)
+                    self.unions[name] += 1
+            if len(found) > 1:
+                self.fail("import.value_twice", f"{element} {name}: more than one value (several classes: owl:unionOf)", element,
+                          property=name)
+            elif found:
+                data[name] = [self.reference(member) for member in found[0]]
+        return data
+
+    def _union(self, element: URIRef, name: str, node: BNode) -> list[URIRef] | None:
+        """The named classes of a blank node that is exactly `[ owl:unionOf (A B …) ]`; None (counted as ignored) otherwise."""
+        head = self.graph.value(node, OWL.unionOf)
+        extra = set(self.graph.predicate_objects(node)) - {(RDF.type, OWL.Class), (RDF.type, RDFS.Class), (OWL.unionOf, head)}
+        members = self._rdf_list(head) if head is not None and not extra else None
+        if members is not None and len(members) > MAX_UNION:
+            self.fail("owl.union_too_long", f"{element} {name}: owl:unionOf lists more than {MAX_UNION} classes", element,
+                      property=name, max=MAX_UNION)
+            return None
+        if members is None or not members or not all(isinstance(m, URIRef) for m in members):
+            self.skip(element, None, node)
+            return None
+        return members
+
+    def _rdf_list(self, head) -> list | None:
+        """The items of a well-formed RDF list (each node one rdf:first, one rdf:rest), at most MAX_UNION + 1 read; None otherwise."""
+        items, seen, node = [], set(), head
+        while node != RDF.nil:
+            if len(items) > MAX_UNION:
+                return items  # too long: refused by the caller
+            if not isinstance(node, BNode) or node in seen:
+                return None
+            seen.add(node)
+            firsts, rests = list(self.graph.objects(node, RDF.first)), list(self.graph.objects(node, RDF.rest))
+            if len(firsts) != 1 or len(rests) != 1:
+                return None
+            items.append(firsts[0])
+            node = rests[0]
+        return items
+
     def skip(self, subject, predicate, obj) -> bool:
-        """A class expression (restriction, union, …) as superclass, domain or range is an ignored axiom, not an error."""
+        """A class expression (restriction, intersection, …) as superclass, domain or range is an ignored axiom, not an error."""
         if not isinstance(obj, BNode):
             return False
         kind = self.graph.value(obj, RDF.type)
@@ -111,7 +171,7 @@ class OwlMapper(RdfMapper):
         counts = Counter(type_iri for type_iri, _, _ in items)
         properties = [(lid, data) for type_iri, lid, data in items if type_iri != OWL_CLASS]
         external = sorted({ref["uri"] for _, _, data in items for name in REFERENCE_FIELDS
-                           for ref in _as_list(data.get(name)) if "uri" in ref})
+                           for ref in data.get(name) or [] if "uri" in ref})
         subjects = Counter(compact(str(t)) for s in set(self.graph.subjects()) - self.elements - {ontology}
                            if isinstance(s, URIRef) for t in self.graph.objects(s, RDF.type))
         return {
@@ -129,12 +189,11 @@ class OwlMapper(RdfMapper):
             "external_terms_total": len(external),
             "properties_without_domain": [lid for lid, data in properties if "domain" not in data][:MAX_LISTED],
             "properties_without_range": [lid for lid, data in properties if "range" not in data][:MAX_LISTED],
+            "union_domains": self.unions["domain"],
+            "union_ranges": self.unions["range"],
             "elements_without_label": sum(1 for _, _, data in items if not data.get("label")),
             "ignored_axioms": dict(self.ignored.most_common()),
             "ignored_subjects": dict(subjects.most_common(50)),
             **self.common_report(),
         }
 
-
-def _as_list(value) -> list:
-    return value if isinstance(value, list) else [value] if value else []

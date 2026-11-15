@@ -80,6 +80,13 @@ class TestWriter:
         assert (title, RDF.value, Literal("T")) in g and (title, URIRef(EX + "lang"), Literal("de")) in g
         assert len(list(g.triples((None, URIRef(EX + "deep"), Literal("deep"))))) == 1
 
+    def test_a_list_range_types_free_text_by_its_first_class(self, db):
+        project = Project.objects.create(slug="onto-x", kind="ontology", title={"en": "o"})
+        Release.objects.create(project=project, version="1", snapshot={"resources": [
+            {"local_id": EX + "either", "data": {"range": [{"uri": EX + "Part"}, {"uri": EX + "Obj"}]}},
+            {"local_id": EX + "none", "data": {}}]})
+        assert RecordRdfWriter._ranges({"project": "onto-x", "version": "1"}) == {EX + "either": EX + "Part"}
+
     def test_dirty_dates_and_reference_iris(self, db):
         writer = fixture_writer(db)
         record = writer.add("rec-2", {"P4_has_time-span": {"P82_at_some_time_within": "1990er"},

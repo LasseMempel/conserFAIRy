@@ -1089,11 +1089,15 @@
       "connectFrom": "Connect “{{label}}” with another class: drag from here, or click here and then on the other class",
       "connected": "“{{label}}” is now a kind of “{{parent}}”.",
       "removed": "The connection was removed.",
+      "related": "“{{label}}” now also connects “{{source}}” and “{{target}}”.",
       "connect": {
         "title": "Connect two classes",
         "description": "What is the connection between “{{source}}” and “{{target}}”?",
         "kindOf": "“{{source}}” is a kind of “{{target}}”",
-        "relation": "New relation from “{{source}}” to “{{target}}”"
+        "relation": "New relation from “{{source}}” to “{{target}}”",
+        "existing": "Add to an existing relation…",
+        "existingDescription": "Which relation should also connect “{{source}}” and “{{target}}”?",
+        "noExisting": "There is no relation of your own yet."
       },
       "edge": {
         "kindOf": "“{{source}}” is a kind of “{{target}}”",
@@ -1102,7 +1106,10 @@
         "confirm": "Remove this connection? This cannot be undone.",
         "open": "Open relation",
         "remove": "Remove…",
-        "removeConfirm": "Remove"
+        "removeConfirm": "Remove",
+        "confirmEnd": "This relation applies to several classes and has several values, so one of them goes. This cannot be undone.",
+        "removeDomain": "Remove “{{source}}” from “applies to”",
+        "removeRange": "Remove “{{target}}” from “value”"
       }
     }
   },

@@ -50,11 +50,12 @@ class RecordRdfWriter:
 
     @staticmethod
     def _ranges(ontology: dict) -> dict[str, str]:
-        """Property IRI → range IRI from the ontology release the profile references (type of free-text nodes, ADR-0021)."""
+        """Property IRI → range IRI from the ontology release the profile references (type of free-text nodes, ADR-0021);
+        a list of several classes uses its first."""
         release = Release.objects.filter(project__slug=ontology["project"], version=ontology["version"]).first()
         ranges = {}
         for row in (release.snapshot.get("resources", []) if release else []):
-            target = (row.get("data") or {}).get("range") or {}
+            target = next(iter((row.get("data") or {}).get("range") or []), {})
             value = target.get("uri") or target.get("ref")
             if value and is_absolute_uri(value) and is_absolute_uri(row["local_id"]):
                 ranges[row["local_id"]] = value

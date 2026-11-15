@@ -1089,11 +1089,15 @@
       "connectFrom": "„{{label}}“ mit einer anderen Klasse verbinden: von hier ziehen, oder hier und dann auf die andere Klasse klicken",
       "connected": "„{{label}}“ ist jetzt eine Art von „{{parent}}“.",
       "removed": "Die Verbindung wurde entfernt.",
+      "related": "„{{label}}“ verbindet jetzt auch „{{source}}“ und „{{target}}“.",
       "connect": {
         "title": "Zwei Klassen verbinden",
         "description": "Wie hängen „{{source}}“ und „{{target}}“ zusammen?",
         "kindOf": "„{{source}}“ ist eine Art von „{{target}}“",
-        "relation": "Neue Beziehung von „{{source}}“ zu „{{target}}“"
+        "relation": "Neue Beziehung von „{{source}}“ zu „{{target}}“",
+        "existing": "Zu einer vorhandenen Beziehung hinzufügen…",
+        "existingDescription": "Welche Beziehung soll auch „{{source}}“ und „{{target}}“ verbinden?",
+        "noExisting": "Es gibt noch keine eigene Beziehung."
       },
       "edge": {
         "kindOf": "„{{source}}“ ist eine Art von „{{target}}“",
@@ -1102,7 +1106,10 @@
         "confirm": "Diese Verbindung entfernen? Das lässt sich nicht rückgängig machen.",
         "open": "Beziehung öffnen",
         "remove": "Entfernen…",
-        "removeConfirm": "Entfernen"
+        "removeConfirm": "Entfernen",
+        "confirmEnd": "Diese Beziehung gilt für mehrere Klassen und hat mehrere Werte, daher fällt eines davon weg. Das lässt sich nicht rückgängig machen.",
+        "removeDomain": "„{{source}}“ aus „Gilt für“ entfernen",
+        "removeRange": "„{{target}}“ aus „Wert“ entfernen"
       }
     }
   },

@@ -17,6 +17,7 @@ from core.testing import client_for
 SCHEME = "https://example.org/voc"
 C = "https://example.org/voc/"
 SEED = Path(__file__).resolve().parents[2] / "fixtures" / "seeds" / "conservationthesaurus.ttl"
+KUR = SEED.with_name("kur-ontologie.ttl")
 THESAURUS = "https://www.w3id.org/archlink/terms/conservationthesaurus"
 
 
@@ -125,6 +126,15 @@ class TestOntology:
         content = (head.format(v="2") + "<https://example.org/o/B> a owl:Class .\n").encode()
         report = EditionImportService(users["owner"]).run(project, content, "o.ttl")
         assert report["edition"]["added"]["total"] == 1 and ReleaseService.latest(project).version == "2"
+
+
+    def test_the_same_kur_file_again_changes_nothing(self, world):
+        """Stored rows and freshly mapped rows share the list shape of domain and range (WP-132)."""
+        users, _ = world
+        content = KUR.read_bytes()
+        project, _ = OntologyImportService(users["owner"]).run(content, KUR.name, "kur", "frozen")
+        report = EditionImportService(users["owner"]).run(project, content, KUR.name, version="2")["edition"]
+        assert (report["changed"]["total"], report["added"]["total"], report["removed"]["total"]) == (0, 0, 0)
 
 
 class TestApi:

@@ -12,8 +12,8 @@ describe("PropertyTable", () => {
     vi.mocked(listResources).mockImplementation(async (options) => {
       const object = options.query?.type === "owl:ObjectProperty"
       const item = object
-        ? { local_id: "dok", type: "owl:ObjectProperty", data: { label: { en: "documents" }, domain: { ref: "K1" }, range: { uri: "http://www.cidoc-crm.org/cidoc-crm/E22" } } }
-        : { local_id: "ziel", type: "owl:DatatypeProperty", data: { label: { en: "objective" }, domain: { ref: "K1" }, range: { uri: "http://www.w3.org/2000/01/rdf-schema#Literal" } } }
+        ? { local_id: "dok", type: "owl:ObjectProperty", data: { label: { en: "documents" }, domain: [{ ref: "K1" }], range: [{ uri: "http://www.cidoc-crm.org/cidoc-crm/E22" }] } }
+        : { local_id: "ziel", type: "owl:DatatypeProperty", data: { label: { en: "objective" }, domain: [{ ref: "K1" }], range: [{ uri: "http://www.w3.org/2000/01/rdf-schema#Literal" }] } }
       return { data: { count: 1, items: [{ ...item, uri: null, status: "active", replaced_by: null, created_at: "", updated_at: "" }] } } as never
     })
     vi.mocked(resourceTree).mockImplementation(async (options) =>

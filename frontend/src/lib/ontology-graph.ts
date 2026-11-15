@@ -16,22 +16,23 @@ const FOREIGN = "foreign:"
 export type GraphNode = {
   id: string; label: string; foreign: boolean; uri: string | null; deprecated: boolean; attributes: string[]; expandable: boolean
 }
-/** `kindOf`: "is a kind of" from child to parent; `relation`: an object property (`property`: its code) from domain to range, labelled
- * with the property. */
+/** `kindOf`: "is a kind of" from child to parent; `relation`: an object property (`property`: its code) from a class of its domain to
+ * one of its range, labelled with the property. `askEnd`: domain and range both list several classes, so removing the edge asks which
+ * end to drop (WP-132 D3). */
 export type GraphEdge = {
-  id: string; source: string; target: string; kind: "kindOf" | "relation"; label: string | null; property: string | null
+  id: string; source: string; target: string; kind: "kindOf" | "relation"; label: string | null; property: string | null; askEnd: boolean
 }
 export type OntologyGraph = { nodes: GraphNode[]; edges: GraphEdge[]; truncated: boolean }
 
 export type LayoutBox = { x: number; y: number; width: number; height: number }
 
-type Relation = { property: string; label: string; source: string; target: string }
+type Relation = { property: string; label: string; source: string; target: string; askEnd: boolean }
 
-/** Local ids or URIs referenced by a `domain`/`range` value (`{ref}` or `{uri}`, one or a list). */
-type Target = { ref?: string; uri?: string }
+/** Local ids or URIs referenced by a `domain`/`range` list (`{ref}` or `{uri}` entries, union meaning: ADR-0029 § 5). */
+export type Target = { ref?: string; uri?: string }
 
 function targetsOf(value: unknown): Target[] {
-  const items: unknown[] = Array.isArray(value) ? value : [value]
+  const items: unknown[] = Array.isArray(value) ? value : []
   return items.flatMap((item): Target[] => {
     if (!item || typeof item !== "object") return []
     const { ref, uri } = item as { ref?: unknown; uri?: unknown }
@@ -49,16 +50,35 @@ export function graphIdOf(tree: Tree, { ref, uri }: Target): string {
   return tree.nodes.has(target) ? target : FOREIGN + target
 }
 
-/** An object property's data without the edge `source → target` (WP-118): its domain and its range leave where they still name these
- * ends (both are single values, so the property then connects nothing). */
-export function relationWithout(tree: Tree, data: Record<string, unknown>, source: string, target: string): Record<string, unknown> {
-  const names = (value: unknown, id: string) => targetsOf(value).some((t) => graphIdOf(tree, t) === id)
+/** The two lists of an object property: "applies to" (`domain`) and "value" (`range`). */
+export type RelationEnd = "domain" | "range"
+
+/** An object property's data without the edge `source → target` (WP-118, WP-132 D3). A union pair cannot drop just one pair, so one
+ * end leaves its list: `end` when the user chose it; else the side that lists several classes (domain first); when both name one
+ * class, both leave and the property connects nothing. An emptied list is left out. */
+export function relationWithout(tree: Tree, data: Record<string, unknown>, source: string, target: string,
+  end?: RelationEnd): Record<string, unknown> {
   const { domain, range, ...rest } = data
-  return {
-    ...rest,
-    ...(domain !== undefined && !names(domain, source) ? { domain } : {}),
-    ...(range !== undefined && !names(range, target) ? { range } : {}),
+  const several = (value: unknown) => targetsOf(value).length > 1
+  const drop = end ?? (several(domain) ? "domain" : several(range) ? "range" : null)
+  const keep = (name: RelationEnd, value: unknown, id: string) => {
+    if (value === undefined) return {}
+    if (drop !== null && drop !== name) return { [name]: value }
+    const left = (Array.isArray(value) ? value : []).filter((item) => targetsOf([item]).every((t) => graphIdOf(tree, t) !== id))
+    return left.length ? { [name]: left } : {}
   }
+  return { ...rest, ...keep("domain", domain, source), ...keep("range", range, target) }
+}
+
+/** An object property's data with `source` in its domain and `target` in its range ("use an existing relation", WP-132 D3); a class
+ * already listed is not added again. */
+export function relationWith(tree: Tree, data: Record<string, unknown>, source: Target, target: Target): Record<string, unknown> {
+  const add = (value: unknown, item: Target) => {
+    const list = Array.isArray(value) ? value : []
+    const id = graphIdOf(tree, item)
+    return targetsOf(list).some((t) => graphIdOf(tree, t) === id) ? list : [...list, item]
+  }
+  return { ...data, domain: add(data.domain, source), range: add(data.range, target) }
 }
 
 /**
@@ -126,7 +146,8 @@ export class OntologyGraphBuilder {
     const edges: GraphEdge[] = []
     for (const child of shown) {
       for (const parent of this.tree.parents.get(child) ?? []) {
-        if (shown.has(parent)) edges.push({ id: `kindOf:${child}>${parent}`, source: child, target: parent, kind: "kindOf", label: null, property: null })
+        if (!shown.has(parent)) continue
+        edges.push({ id: `kindOf:${child}>${parent}`, source: child, target: parent, kind: "kindOf", label: null, property: null, askEnd: false })
       }
     }
     const seen = new Set<string>()
@@ -135,7 +156,7 @@ export class OntologyGraphBuilder {
         const edgeId = `relation:${r.property}:${r.source}>${r.target}`
         if (seen.has(edgeId) || !shown.has(r.source) || !shown.has(r.target)) continue
         seen.add(edgeId)
-        edges.push({ id: edgeId, source: r.source, target: r.target, kind: "relation", label: r.label, property: r.property })
+        edges.push({ id: edgeId, source: r.source, target: r.target, kind: "relation", label: r.label, property: r.property, askEnd: r.askEnd })
       }
     }
     return edges
@@ -150,9 +171,11 @@ export class OntologyGraphBuilder {
       return
     }
     if (property.type !== OBJECT_PROPERTY) return
+    const ranges = targetsOf(property.data.range).map((t) => this.nodeId(t))
+    const askEnd = domains.length > 1 && ranges.length > 1
     for (const source of domains) {
-      for (const target of targetsOf(property.data.range).map((t) => this.nodeId(t))) {
-        const relation = { property: id, label, source, target }
+      for (const target of ranges) {
+        const relation = { property: id, label, source, target, askEnd }
         this.relations.set(source, [...(this.relations.get(source) ?? []), relation])
         if (target !== source) this.relations.set(target, [...(this.relations.get(target) ?? []), relation])
       }

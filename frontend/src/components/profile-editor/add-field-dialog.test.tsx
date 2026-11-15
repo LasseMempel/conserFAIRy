@@ -22,7 +22,7 @@ const PROFILE: ProfileOut = {
     datatype: XSD + "string", widget: "text", order: 10, group: GROUP }],
 }
 const candidate = (name: string, extra: Partial<PropertyCandidateOut> = {}): PropertyCandidateOut => ({
-  uri: KUR + name, label: { en: name[0].toUpperCase() + name.slice(1) }, definition: {}, kind: "datatype", range_label: {},
+  uri: KUR + name, label: { en: name[0].toUpperCase() + name.slice(1) }, definition: {}, kind: "datatype", range_label: {}, ranges: [],
   inherited: false, value_kind: "text", datatype: XSD + "string", ...extra })
 const OWN = [
   candidate("titel", { label: { en: "Title" } }),

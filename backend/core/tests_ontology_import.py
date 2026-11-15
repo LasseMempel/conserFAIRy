@@ -17,6 +17,7 @@ from core.services.resources import ResourceService
 from core.testing import call, client_for
 
 EX = "https://example.org/onto/"
+RDFS_DOMAIN = "http://www.w3.org/2000/01/rdf-schema#domain"
 CRM = "http://www.cidoc-crm.org/cidoc-crm/"
 PREFIXES = """@prefix owl: <http://www.w3.org/2002/07/owl#> . @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> . @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
@@ -65,8 +66,8 @@ class TestMapping:
             "Thing": OWL_CLASS, "Width": OWL_CLASS, "Breadth": OWL_CLASS, "Old": OWL_CLASS,
             "has": OBJECT_PROPERTY, "name": DATATYPE_PROPERTY, "loose": OBJECT_PROPERTY}
         assert items["Width"][1]["subClassOf"] == [{"uri": CRM + "E54_Dimension"}, {"ref": EX + "Thing"}]
-        assert items["has"][1]["domain"] == {"ref": EX + "Thing"} and items["has"][1]["range"] == {"ref": EX + "Width"}
-        assert items["name"][1]["range"] == {"uri": "http://www.w3.org/2001/XMLSchema#string"}
+        assert items["has"][1]["domain"] == [{"ref": EX + "Thing"}] and items["has"][1]["range"] == [{"ref": EX + "Width"}]
+        assert items["name"][1]["range"] == [{"uri": "http://www.w3.org/2001/XMLSchema#string"}]
         assert items["Thing"][1]["definition"] == {"de": "Etwas."}
         assert result.header == {"title": {"en": "Test ontology"}, "license": "https://creativecommons.org/licenses/by/4.0/"}
         assert result.deprecations == {EX + "Old": {"ref": EX + "Thing"}} and result.version == "0.1"
@@ -75,7 +76,40 @@ class TestMapping:
         assert (report["classes"], report["object_properties"], report["datatype_properties"]) == (4, 2, 1)
         assert report["ignored_axioms"] == {"owl:Restriction": 1, "owl:equivalentClass": 1, "owl:FunctionalProperty": 1}
         assert report["properties_without_domain"] == [EX + "loose"] == report["properties_without_range"]
+        assert (report["union_domains"], report["union_ranges"]) == (0, 0)
         assert CRM + "E54_Dimension" in report["external_terms"] and report["unknown_predicates"] == {EX + "custom": 1}
+
+    def test_union_domain_and_range_become_lists(self):
+        result = mapped(GOOD + """ex:u a owl:ObjectProperty ; rdfs:domain [ a owl:Class ; owl:unionOf (ex:Thing ex:Width) ] ;
+            rdfs:range [ owl:unionOf (ex:Breadth crm:E55_Type) ] .""")
+        data = {lid: d for _, lid, d in result.items}[EX + "u"]
+        assert data["domain"] == [{"ref": EX + "Thing"}, {"ref": EX + "Width"}]
+        assert data["range"] == [{"ref": EX + "Breadth"}, {"uri": CRM + "E55_Type"}]
+        assert (result.report["union_domains"], result.report["union_ranges"]) == (1, 1)
+        assert result.report["ignored_axioms"] == {"owl:Restriction": 1, "owl:equivalentClass": 1, "owl:FunctionalProperty": 1}
+
+    @pytest.mark.parametrize("expression,ignored", [
+        ("[ a owl:Restriction ; owl:onProperty ex:has ; owl:someValuesFrom ex:Thing ]", "owl:Restriction"),
+        ("[ a owl:Class ; owl:intersectionOf (ex:Thing ex:Width) ]", "owl:Class"),
+        ("[ owl:unionOf (ex:Thing [ owl:unionOf (ex:Width ex:Breadth) ]) ]", "anonymous class expression"),
+        ('[ owl:unionOf ("Thing" "Width") ]', "anonymous class expression"),
+        ("[ owl:unionOf (ex:Thing ex:Width) ; owl:complementOf ex:Breadth ]", "anonymous class expression"),
+        ("[ owl:unionOf () ]", "anonymous class expression"),
+    ])
+    def test_other_class_expressions_stay_ignored_axioms(self, expression, ignored):
+        result = mapped(GOOD + f"ex:u a owl:ObjectProperty ; rdfs:domain {expression} .")
+        assert "domain" not in {lid: d for _, lid, d in result.items}[EX + "u"]
+        assert result.report["ignored_axioms"][ignored] >= 1 and result.report["union_domains"] == 0
+
+    def test_a_plain_domain_is_a_one_entry_list(self):
+        data = {lid: d for _, lid, d in mapped(GOOD).items}[EX + "name"]
+        assert data["domain"] == [{"ref": EX + "Thing"}]
+
+    def test_a_union_longer_than_the_cap_is_refused(self):
+        members = " ".join(f"ex:C{i}" for i in range(51))
+        with pytest.raises(Invalid) as exc:
+            mapped(GOOD + f"ex:u a owl:ObjectProperty ; rdfs:range [ owl:unionOf ({members}) ] .")
+        assert [i.code for i in exc.value.items] == ["owl.union_too_long"]
 
     def test_rdfs_terms(self):
         result = mapped(HEADER + """ex:A a rdfs:Class ; rdfs:label "A"@en .
@@ -100,6 +134,8 @@ class TestStrictness:
         ("ex:x a owl:Class, owl:ObjectProperty .", "class and as a property"),
         ("ex:x a owl:ObjectProperty, owl:DatatypeProperty .", "object and as a datatype"),
         ("ex:x a owl:ObjectProperty ; rdfs:domain ex:Thing, ex:Width .", "more than one value"),
+        ("ex:x a owl:ObjectProperty ; rdfs:range ex:Thing, [ owl:unionOf (ex:Width ex:Breadth) ] .", "more than one value"),
+        ('ex:x a owl:ObjectProperty ; rdfs:domain "Thing" .', "an IRI is required"),
         ('ex:x a owl:Class ; rdfs:label "a"@de, "b"@de .', "more than one value in language 'de'"),
         ('ex:x a owl:Class ; rdfs:subClassOf "Thing" .', "an IRI is required"),
         ('ex:x a owl:Class ; rdfs:label <https://example.org/l> .', "a literal is required"),
@@ -165,6 +201,16 @@ class TestModes:
         with pytest.raises(Conflict, match="release"):
             service.delete(EX + "Breadth")
         assert Resource.objects.get(project=project, local_id=EX + "Old").status == "deprecated"
+
+    def test_a_two_class_domain_links_both_classes(self, world):
+        users, _ = world
+        union = "ex:u a owl:ObjectProperty ; rdfs:domain [ owl:unionOf (ex:Thing ex:Width) ] ; rdfs:range ex:Breadth ."
+        project, _ = run(users["other"], "continued", GOOD + union)
+        prop = project.resources.get(local_id=EX + "u")
+        targets = sorted(link.target.local_id for link in prop.links_out.filter(property=RDFS_DOMAIN))
+        assert targets == [EX + "Thing", EX + "Width"]
+        for cls in ("Thing", "Width"):
+            assert prop in GraphService.referrers(project.resources.get(local_id=EX + cls))
 
     def test_reused(self, world, settings):
         users, _ = world
@@ -240,6 +286,16 @@ class TestApi:
         assert call(client, "post", "/api/projects/api-onto/releases", {"version": "1"}).status_code == 201
         assert call(client, "delete", item).status_code == 204
         assert call(client_for("viewer", users), "delete", item).status_code == 404  # private project of others
+
+    def test_a_single_domain_reference_is_refused(self, world):
+        users, _ = world
+        client = client_for("other", users)
+        assert upload(client, mode="continued").status_code == 201
+        url = "/api/projects/api-onto/resources"
+        single = {"type": "owl:ObjectProperty", "data": {"label": {"en": "p"}, "domain": {"ref": EX + "Thing"}}}
+        assert call(client, "post", url, single).status_code == 422
+        listed = {"type": "owl:ObjectProperty", "data": {"label": {"en": "p"}, "domain": [{"ref": EX + "Thing"}, {"ref": EX + "Width"}]}}
+        assert call(client, "post", url, listed).status_code == 201
 
 
 def test_seed_command_imports_the_kur_ontology(db):

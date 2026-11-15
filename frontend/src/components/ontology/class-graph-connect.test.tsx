@@ -18,8 +18,8 @@ const prop = (name: string, patch: Record<string, unknown> = {}) => ({
 const LABEL = prop("label", { kind: "literal", lang: true })
 const PROPS: Record<string, unknown[]> = {
   "owl:Class": [LABEL, prop("subClassOf", { multi: true })],
-  "owl:ObjectProperty": [LABEL, prop("domain"), prop("range")],
-  "owl:DatatypeProperty": [LABEL, prop("domain")],
+  "owl:ObjectProperty": [LABEL, prop("domain", { multi: true }), prop("range", { multi: true })],
+  "owl:DatatypeProperty": [LABEL, prop("domain", { multi: true })],
 }
 const E53 = "http://www.cidoc-crm.org/cidoc-crm/E53_Place"
 
@@ -47,8 +47,8 @@ beforeEach(() => {
   store = new Map([
     ["thing", cls("thing", "Thing")], ["actor", cls("actor", "Actor", ["thing"])], ["person", cls("person", "Person", ["actor"])],
     ["event", cls("event", "Event", ["thing"])],
-    ["carried", entry("owl:ObjectProperty", "carried", { label: { en: "carried out" }, domain: { ref: "person" }, range: { ref: "event" } })],
-    ["place", entry("owl:ObjectProperty", "place", { label: { en: "took place at" }, domain: { ref: "event" }, range: { uri: E53 } })],
+    ["carried", entry("owl:ObjectProperty", "carried", { label: { en: "carried out" }, domain: [{ ref: "person" }], range: [{ ref: "event" }] })],
+    ["place", entry("owl:ObjectProperty", "place", { label: { en: "took place at" }, domain: [{ ref: "event" }], range: [{ uri: E53 }] })],
   ])
   vi.mocked(registryProperties).mockImplementation(async ({ path }) => ({ data: PROPS[path.type] }) as never)
   vi.mocked(resourceTree).mockImplementation(async () => ({ data: rows() }) as never)
@@ -135,9 +135,23 @@ describe("connecting classes in the graph (WP-118)", () => {
     fireEvent.click(within(form).getByRole("button", { name: "Save" }))
     await waitFor(() => expect(createResource).toHaveBeenCalled())
     expect(vi.mocked(createResource).mock.calls[0][0].body).toEqual({
-      type: "owl:ObjectProperty", data: { label: { en: "admires" }, domain: { ref: "actor" }, range: { ref: "thing" } },
+      type: "owl:ObjectProperty", data: { label: { en: "admires" }, domain: [{ ref: "actor" }], range: [{ ref: "thing" }] },
     })
     await waitFor(() => expect(edgeEl("relation:rel:actor>thing")).not.toBeNull())
+  })
+
+  it("“add to an existing relation” adds the two classes to its lists (WP-132)", async () => {
+    await open()
+    connect("actor", "event")
+    await userEvent.click(within(await menu()).getByRole("button", { name: "Add to an existing relation…" }))
+    expect(within(await menu()).getByText("Which relation should also connect “Actor” and “Event”?")).toBeInTheDocument()
+    await userEvent.click(within(await menu()).getByRole("button", { name: "carried out" }))
+    await waitFor(() => expect(updateResource).toHaveBeenCalled())
+    expect(lastUpdate().query).toEqual({ local_id: "carried" })
+    expect(lastUpdate().body).toEqual({
+      data: { label: { en: "carried out" }, domain: [{ ref: "person" }, { ref: "actor" }], range: [{ ref: "event" }] }, updated_at: "t1" })
+    expect(await screen.findByText("“carried out” now also connects “Actor” and “Event”.")).toBeInTheDocument()
+    await waitFor(() => expect(edgeEl("relation:carried:actor>event")).not.toBeNull())
   })
 
   it("an entry changed meanwhile meets the conflict dialog and the graph is fetched again", async () => {
@@ -183,6 +197,34 @@ describe("removing edges in the graph (WP-118)", () => {
     expect(lastUpdate().query).toEqual({ local_id: "carried" })
     expect(lastUpdate().body.data).toEqual({ label: { en: "carried out" } })
     await waitFor(() => expect(edgeEl("relation:carried:person>event")).toBeNull())
+  })
+
+  it("removes only the class of the side that lists several (WP-132 D3)", async () => {
+    store.set("carried", entry("owl:ObjectProperty", "carried",
+      { label: { en: "carried out" }, domain: [{ ref: "person" }, { ref: "actor" }], range: [{ ref: "event" }] }))
+    await open()
+    fireEvent.click(edgeEl("relation:carried:person>event")!)
+    const dialog = await screen.findByRole("dialog", { name: "“Person” carried out “Event”" })
+    await userEvent.click(within(dialog).getByRole("button", { name: "Remove…" }))
+    await userEvent.click(within(dialog).getByRole("button", { name: "Remove" }))
+    await waitFor(() => expect(updateResource).toHaveBeenCalled())
+    expect(lastUpdate().body.data).toEqual({ label: { en: "carried out" }, domain: [{ ref: "actor" }], range: [{ ref: "event" }] })
+    await waitFor(() => expect(edgeEl("relation:carried:person>event")).toBeNull())
+  })
+
+  it("asks which end leaves when both sides list several classes", async () => {
+    store.set("carried", entry("owl:ObjectProperty", "carried",
+      { label: { en: "carried out" }, domain: [{ ref: "person" }, { ref: "actor" }], range: [{ ref: "event" }, { ref: "thing" }] }))
+    await open()
+    fireEvent.click(edgeEl("relation:carried:person>event")!)
+    const dialog = await screen.findByRole("dialog", { name: "“Person” carried out “Event”" })
+    await userEvent.click(within(dialog).getByRole("button", { name: "Remove…" }))
+    expect(within(dialog).queryByRole("button", { name: "Remove" })).toBeNull()
+    expect(within(dialog).getByRole("button", { name: "Remove “Event” from “value”" })).toBeInTheDocument()
+    await userEvent.click(within(dialog).getByRole("button", { name: "Remove “Person” from “applies to”" }))
+    await waitFor(() => expect(updateResource).toHaveBeenCalled())
+    expect(lastUpdate().body.data).toEqual({
+      label: { en: "carried out" }, domain: [{ ref: "actor" }], range: [{ ref: "event" }, { ref: "thing" }] })
   })
 
   it("opens a relation, also one to a class outside the project; “is a kind of” has nothing to open", async () => {

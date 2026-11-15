@@ -206,7 +206,8 @@ class PropertyCandidateOut(Schema):
     label: LangMap
     definition: dict[str, str]
     kind: Literal["object", "datatype"]
-    range: str | None = None
+    range: str | None = Field(None, description="First class of the range (the one a new field uses for now)")
+    ranges: list[str] = Field(description="All classes of the range (union)")
     range_label: LangMap = Field(description="Label of the range class inside the release (empty if unknown)")
     value_kind: ValueKind | None = Field(None, description="Suggested value kind of a datatype property (D2); null: object property")
     datatype: str | None = None

@@ -5374,7 +5374,16 @@
                 "type": "null"
               }
             ],
+            "description": "First class of the range (the one a new field uses for now)",
             "title": "Range"
+          },
+          "ranges": {
+            "description": "All classes of the range (union)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Ranges",
+            "type": "array"
           },
           "range_label": {
             "additionalProperties": {
@@ -5428,6 +5437,7 @@
           "label",
           "definition",
           "kind",
+          "ranges",
           "range_label",
           "inherited"
         ],

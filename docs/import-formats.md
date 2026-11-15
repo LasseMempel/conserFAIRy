@@ -20,8 +20,12 @@ Prefixes: `skos:`, `dcterms:`, `rdfs:`, `owl:`, `sh:` (standard), `dash: <http:/
 ## § OWL ontology
 - One `owl:Ontology` with `dcterms:title`, `dcterms:license`, `owl:versionInfo`; `owl:imports` are reported, never fetched (ADR-0018).
 - Classes: `owl:Class`, `rdfs:label` (de + en), `rdfs:subClassOf` (several allowed), `skos:definition`, `rdfs:comment`, `rdfs:seeAlso`.
-- Properties: `owl:ObjectProperty` / `owl:DatatypeProperty` with `rdfs:label` (de + en), **at most one `rdfs:domain` and one `rdfs:range`**
-  (missing ones are listed in the import report, Q28), `rdfs:subPropertyOf`, `skos:definition`. A range of a concept-valued property is `crm:E55_Type`
+- Properties: `owl:ObjectProperty` / `owl:DatatypeProperty` with `rdfs:label` (de + en), **one `rdfs:domain` and one `rdfs:range` each, a named
+  class or `[ owl:unionOf (A B …) ]` of named classes** (stored as a list with union meaning, at most 50 classes, longer is refused:
+  `owl.union_too_long`; counted as `union_domains`/`union_ranges`; ADR-0029 § 5). Several `rdfs:domain` (or `rdfs:range`) statements mean
+  intersection in RDFS and are refused; other class expressions (nested, intersections, restrictions) are ignored axioms. Missing domain or
+  range is listed in the import report (Q28). The ontology export (WP-047) writes a list of two or more as `owl:unionOf`.
+  Also `rdfs:subPropertyOf`, `skos:definition`. A range of a concept-valued property is `crm:E55_Type`
   (or a subclass); the vocabulary is chosen in the profile.
 - RDFS terms are read as well: `rdfs:Class` as a class, `rdf:Property` as a datatype property if its range is `rdfs:Literal` or an `xsd:` datatype,
   otherwise as an object property.

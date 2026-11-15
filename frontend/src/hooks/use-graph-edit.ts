@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import type { ProjectOut } from "@/api/app/types.gen"
 import { useChangeResource, type Change } from "@/hooks/use-resources"
 import { movedChange } from "@/lib/move"
-import { relationWithout, type GraphEdge, type GraphNode } from "@/lib/ontology-graph"
+import { relationWith, relationWithout, type GraphEdge, type GraphNode, type RelationEnd } from "@/lib/ontology-graph"
 import { mayEditResource } from "@/lib/resources"
 import { descendantsOf, type Tree } from "@/lib/tree"
 
@@ -45,21 +45,28 @@ export function useGraphEdit(project: ProjectOut, tree: Tree, blocked: string | 
     save(source.id, movedChange({ from: null, to: external ? target.uri : target.id, replace: false, external }),
       t("ontology.graph.connected", { label: source.label, parent: target.label }))
   }
-  /** Removes a superclass from the class, or the domain and range from the property behind a relation. */
-  const remove = (edge: GraphEdge) => {
+  /** "Use an existing relation" (WP-132 D3): the two classes join the property's "applies to" and "value" lists. */
+  const relate = ({ source, target }: Connection, property: { id: string; label: string }) => {
+    save(property.id, (current) => relationWith(tree, current.data, refOf(source), refOf(target)),
+      t("ontology.graph.related", { label: property.label, source: source.label, target: target.label }))
+  }
+  /** Removes a superclass from the class, or one end of a relation from its property (`end`: the one the user chose, D3). */
+  const remove = (edge: GraphEdge, end?: RelationEnd) => {
     const localId = owner(edge)
     if (!localId) return
     const change: Change = edge.kind === "kindOf"
       ? movedChange({ from: edge.target, to: null, replace: false })
-      : (current) => relationWithout(tree, current.data, edge.source, edge.target)
+      : (current) => relationWithout(tree, current.data, edge.source, edge.target, end)
     save(localId, change, t("ontology.graph.removed"))
   }
   return {
-    mutation, notice, refusal, kindOf, remove, editable,
+    mutation, notice, refusal, kindOf, relate, remove, editable,
     /** Own classes start a connection (D1). */
     canStart: (node: GraphNode) => !node.foreign && free(node.id),
     /** Any class of the project ends one, and a class outside it when its web address is known. */
     canEnd: (node: GraphNode) => editable && (!node.foreign || node.uri !== null),
     canRemove: (edge: GraphEdge) => free(owner(edge)),
+    /** Relations an existing connection may be added to: the user's own ones. */
+    canRelate: (propertyId: string) => free(propertyId),
   }
 }

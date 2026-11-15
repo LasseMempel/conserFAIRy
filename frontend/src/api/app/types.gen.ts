@@ -1193,8 +1193,16 @@ export type PropertyCandidateOut = {
   kind: "object" | "datatype"
   /**
    * Range
+   *
+   * First class of the range (the one a new field uses for now)
    */
   range?: string | null
+  /**
+   * Ranges
+   *
+   * All classes of the range (union)
+   */
+  ranges: Array<string>
   /**
    * Range Label
    *

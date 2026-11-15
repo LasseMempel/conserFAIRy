@@ -1,4 +1,4 @@
-# STATUS (2026-11-13)
+# STATUS (2026-11-15)
 
 Present tense, one page (≤ 950 words, `make next` checks): **where things live and which rules hold**, not how they work.
 History goes to `CHANGELOG.md`. Update after every package; replace lines instead of appending clauses.
@@ -14,7 +14,7 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
   (ADR-0020); namespace/URI owner-editable until the first release. Last owner cannot leave.
 - Resources (`ResourceService`, `LinkBuilder`, `GraphService` = all graph traversal, recursive CTEs): `Resource`/`ResourceLink`; hierarchies
   kept acyclic; URIs per resource (`services/identifiers.py`). Deprecation via `replaced_by`. Edit/deprecate send `updated_at` (409).
-  List filters: `ResourceQuery` (WP-117).
+  List filters: `ResourceQuery`. Property `domain`/`range`: class lists.
   Headers (`ProjectHeaderService`): stored on `Project`, never a `Resource`; `…/scheme`, `…/header` send `revision`.
 - Platform URIs (WP-096, ADR-0025 B1): `UriBuilder.platform_path`/`is_platform_uri`/`parse` (look-alikes normalised) guard input and
   imports: frozen/continued refuse kept platform URIs; reused ontology elements need a readable release of the defining project;
@@ -42,8 +42,8 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
   `BindingChecker`; other projects see only concepts in the latest release (B4, Q81); `by_scheme` prefers published copies; a
   profile save stores `source` on ambiguous bindings. Remote adapters not built yet.
 - Site admins: `manage.py make_site_admin <orcid> [--revoke]`. Seeds: `manage.py seed_*`, `make demo`.
-- Settings: `URL_PREFIX` → `FORCE_SCRIPT_NAME`, `STATIC_URL`, cookie paths; cookies `conserfairy_*` (WP-105); placeholder
-  `SECRET_KEY` refused whenever `DEBUG` is off; allauth spec route only in `DEBUG` (WP-081).
+- Settings: `URL_PREFIX` → `FORCE_SCRIPT_NAME`, `STATIC_URL`, cookie paths; cookies `conserfairy_*`; placeholder
+  `SECRET_KEY` refused whenever `DEBUG` is off; allauth spec route only in `DEBUG`.
 - Limits (WP-080, `core/api/throttles.py`): uploads 10 MB; imports 30/h per user; anonymous exports 30/min;
   project-wide report, export cached after permission check; database cache; `NINJA_NUM_PROXIES`; pages ≤ 500 (`useAllResources` reads all).
 - Unused: `pyoxigraph`.
@@ -60,7 +60,7 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
 - UX (ADR-0023): words from `docs/design/ui-glossary.md`; `PageHeader` (one primary action), `TechnicalDetails`, `DownloadMenu`;
   tier-1 tests assert no IRIs/CURIEs/CRM codes.
 - Themes (WP-028/073): `src/themes/*.css` tokens per `VITE_THEME` build; light/dark/system; contrast test per theme × mode;
-  `/privacy` from `<theme>/privacy.*.json` (WP-108).
+  `/privacy` from `<theme>/privacy.*.json`.
 - Pages and routes: `/` project list, `/setup` wizard, `/p/:slug/<tab>` (`layouts/ProjectLayout.tsx`,
   `components/project/project-tabs.ts`). Component folders: `projects/`, `imports/` (`ImportFlow`: dry run, report, import),
   `resources/` + `vocabulary/` + `ontology/` (browsers, `RegistryForm`, `lib/table-view.ts`, `EditableCell`, move menu, `lib/move.ts`; class graph: React Flow (lazy), `lib/ontology-graph.ts`, editing: `use-graph-edit.ts`; building on: `BuildsOn`, `use-reuse.ts`), `members/`, `profile-editor/` (designer, `lib/profile-draft.ts`, `AddFieldDialog`, `StartForm` + `projects/FormBaseField`),

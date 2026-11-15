@@ -2,12 +2,17 @@
 
 Stored fields only. References to elements outside the file (e.g. `crm:E54_Dimension`) are `{"uri": …}`.
 """
-from pydantic import BaseModel, ConfigDict, field_validator
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from core.schemas.fields import HttpUri, LangListMap, LangMap, LongLangMap
 from core.schemas.refs import Ref
 from core.schemas.registry import expand, rdf_field, registry
 from core.schemas.skos import Agent, one_language_at_least
+
+MAX_UNION = 50  # classes per domain or range list
+ClassList = Annotated[list[Ref], Field(max_length=MAX_UNION)]
 
 
 class _Element(BaseModel):
@@ -27,8 +32,9 @@ class OwlProperty(_Element):
     """Object and datatype properties share one model; the type tells them apart."""
 
     subPropertyOf: list[Ref] | None = rdf_field("rdfs:subPropertyOf", group="rdfs", kind="ref", multi=True, visible=True)
-    domain: Ref | None = rdf_field("rdfs:domain", group="rdfs", kind="ref", visible=True)
-    range: Ref | None = rdf_field("rdfs:range", group="rdfs", kind="ref", visible=True)
+    # Union meaning (ADR-0029 § 5): "applies to A or B"; exported as owl:unionOf when two or more.
+    domain: ClassList | None = rdf_field("rdfs:domain", group="rdfs", kind="ref", multi=True, visible=True)
+    range: ClassList | None = rdf_field("rdfs:range", group="rdfs", kind="ref", multi=True, visible=True)
 
 
 class OntologyHeader(BaseModel):

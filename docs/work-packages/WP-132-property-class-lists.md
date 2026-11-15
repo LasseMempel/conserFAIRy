@@ -1,6 +1,6 @@
 # WP-132: "Applies to" and "value" as lists of classes
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-118   ·   Size: M (one commit series)
 
@@ -79,5 +79,10 @@ literals, bounded length: the `MAX_LISTED`-style cap of 50 classes per list, lon
 After the batch: `make db-reset && make demo` (together with WP-120).
 
 ## Result
+Done 2026-11-15. Model, importer (`OwlMapper._class_lists`, `_union`, `_rdf_list`: only exact `owl:unionOf` of named IRIs, bounded
+walk, cycles/malformed lists ignored), candidates (`ranges`), record export, graph (lists, `relationWith`, `relationWithout(end)`,
+`askEnd`), connect menu "Add to an existing relation…", docs. Tests: `tests_ontology_import.py` (union, ignored expressions, cap,
+links, API refusal), `tests_property_candidates.py`, `tests_exports.py`, `tests_editions.py` (KuR re-import: no changes),
+`ontology-graph.test.ts`, `class-graph-connect.test.tsx`, `resource-detail.test.tsx`. Human step: `make db-reset && make demo` after the batch.
 
 ## Review

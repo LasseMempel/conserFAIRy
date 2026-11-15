@@ -48,7 +48,7 @@ def reusing(users, slug: str, visibility: str = "private", builds_on=(("crm", "1
 def crm(world):
     users, _ = world
     items = [cls(E1), cls(E18, E1), cls(E19, E18), cls(E24, E18), cls(E22, E19, E24), cls(E55, E1),
-             ("owl:ObjectProperty", P2, {"label": {"en": "has type"}, "domain": {"ref": E1}, "range": {"ref": E55}})]
+             ("owl:ObjectProperty", P2, {"label": {"en": "has type"}, "domain": [{"ref": E1}], "range": [{"ref": E55}]})]
     ontology_release(users["target"], "crm", items)
     return users
 
@@ -85,7 +85,7 @@ class TestService:
         service.add_elements(release, [E22])
         assert {r.local_id for r in service.add_elements(release, [P2])} == {P2}
         data = Resource.objects.get(project=project, local_id=P2).data
-        assert data["domain"] == {"ref": E1} and data["range"] == {"uri": E55}
+        assert data["domain"] == [{"ref": E1}] and data["range"] == [{"uri": E55}]
         assert service.add_elements(release, [E22, P2]) == []  # already taken: skipped
 
     def test_unknown_elements_are_refused(self, app):

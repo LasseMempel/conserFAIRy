@@ -29,6 +29,9 @@ ex:general a owl:DatatypeProperty ; rdfs:label "General"@en ; rdfs:domain ex:Thi
 ex:free a owl:DatatypeProperty ; rdfs:label "Free"@en .
 ex:old a owl:DatatypeProperty ; rdfs:label "Old"@en ; rdfs:domain ex:Doc ; owl:deprecated true .
 ex:partNote a owl:DatatypeProperty ; rdfs:label "Part note"@en ; rdfs:domain ex:Part .
+ex:Sample a owl:Class . ex:SubSample a owl:Class ; rdfs:subClassOf ex:Sample .
+ex:either a owl:ObjectProperty ; rdfs:label "Either"@en ; rdfs:domain [ owl:unionOf (ex:Obj ex:Sample) ] ;
+    rdfs:range [ owl:unionOf (ex:Part ex:Thing) ] .
 """
 OWN = ["Count", "Flag", "has part", "Name", "Page", "Year"]
 
@@ -78,8 +81,20 @@ class TestCandidates:
             "Page": ("uri", None), "Flag": ("text", XSD + "boolean"), "has part": (None, None)}
         part = by_label["has part"]
         assert (part["kind"], part["range"], part["range_label"]) == ("object", EX + "Part", {"en": "Part"})
+        assert part["ranges"] == [EX + "Part"]
         assert by_label["Name"]["definition"] == {"en": "What it is called"}
         assert by_label["Page"]["definition"] == {"en": "A web page"}  # rdfs:comment when there is no definition
+
+    def test_a_class_anywhere_in_the_domain_list_fits(self, setup):
+        for cls in ("Obj", "Sample"):
+            (either,) = candidates(EX + cls)
+            assert (either["label"], either["inherited"]) == ({"en": "Either"}, False)
+        assert (either["range"], either["ranges"], either["range_label"]) == (EX + "Part", [EX + "Part", EX + "Thing"], {"en": "Part"})
+
+    def test_a_superclass_in_the_domain_list_fits_when_inherited(self, setup):
+        assert candidates(EX + "SubSample") == []
+        either = next(c for c in candidates(EX + "SubSample", inherited=True) if c["label"] == {"en": "Either"})
+        assert either["inherited"] is True
 
     def test_cycle_in_superclasses_ends(self, setup):
         release = ReleaseService.get(Project.objects.get(slug="onto"), "1.0")

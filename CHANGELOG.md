@@ -5,6 +5,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-132: "Applies to" and "value" as lists of classes (2026-11-15)
+- `OwlProperty.domain`/`range` are lists of references with union meaning (ADR-0029 § 5), at most 50 classes (`MAX_UNION`);
+  a single reference is refused. No migration: dev databases are reset after the batch (D1).
+- OWL import: a domain or range that is exactly `[ owl:unionOf (A B …) ]` of named classes becomes the list; a plain class a one-entry
+  list. Nested or other class expressions stay ignored axioms; several statements stay refused (`import.value_twice`); a longer union
+  is refused (`owl.union_too_long`). Report: `union_domains`, `union_ranges`.
+- `PropertyCandidates`: a property fits when the class (or, inherited, a superclass) is in its domain list (best rank wins);
+  `…/candidates` returns `range` (first class) and new `ranges` (all, D2). Record export types free text by the first range class.
+- Class graph: an edge per domain/range pair; "Add to an existing relation…" in the connect menu adds both classes to one of the
+  user's relations; removing an edge drops the class of the side that lists several, and asks which end when both do (D3).
+  New relations from the graph start with one-entry lists. i18n de + en (`ontology.graph.related`, `…connect.existing*`,
+  `…edge.confirmEnd`, `…edge.removeDomain`, `…edge.removeRange`).
+- `docs/import-formats.md § OWL ontology`: union rule.
+
 ### WP-123: Concept table: editing in the cell (2026-11-13)
 - Editors change a concept in the table cell (`components/vocabulary/editable-cell.tsx`): a language text (in the column's language)
   or a plain value is typed in the cell (Enter saves, Esc cancels); references (Broader term) and lists (Other names) open a popover

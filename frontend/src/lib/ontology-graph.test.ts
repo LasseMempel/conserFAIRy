@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { ResourceOut, TreeNode } from "@/api/app/types.gen"
-import { layoutGraph, NODE_CAP, OntologyGraphBuilder, relationWithout } from "@/lib/ontology-graph"
+import { layoutGraph, NODE_CAP, OntologyGraphBuilder, relationWith, relationWithout } from "@/lib/ontology-graph"
 import { buildTree } from "@/lib/tree"
 
 const row = (local_id: string, parent: string | null, label = local_id): TreeNode => ({ local_id, parent, label, status: "active" })
@@ -12,10 +12,10 @@ const property = (local_id: string, type: string, label: string, domain: unknown
 // Thing > Actor > Person; Thing > Event; Person —carried out→ Event; Event —took place at→ (CRM) E53; Person has "name".
 const tree = buildTree([row("thing", null, "Thing"), row("actor", "thing", "Actor"), row("person", "actor", "Person"), row("event", "thing", "Event")])
 const properties = [
-  property("carried", "owl:ObjectProperty", "carried out", { ref: "person" }, { ref: "event" }),
-  property("place", "owl:ObjectProperty", "took place at", { ref: "event" }, { uri: "http://www.cidoc-crm.org/cidoc-crm/E53_Place" }),
-  property("name", "owl:DatatypeProperty", "name", { ref: "person" }, { uri: "http://www.w3.org/2001/XMLSchema#string" }),
-  property("loose", "owl:ObjectProperty", "without domain", null, { ref: "event" }),
+  property("carried", "owl:ObjectProperty", "carried out", [{ ref: "person" }], [{ ref: "event" }]),
+  property("place", "owl:ObjectProperty", "took place at", [{ ref: "event" }], [{ uri: "http://www.cidoc-crm.org/cidoc-crm/E53_Place" }]),
+  property("name", "owl:DatatypeProperty", "name", [{ ref: "person" }], [{ uri: "http://www.w3.org/2001/XMLSchema#string" }]),
+  property("loose", "owl:ObjectProperty", "without domain", null, [{ ref: "event" }]),
 ]
 
 describe("OntologyGraphBuilder", () => {
@@ -28,8 +28,18 @@ describe("OntologyGraphBuilder", () => {
 
     const person = builder.build(["person"])
     expect(person.nodes.map((n) => n.id).sort()).toEqual(["actor", "event", "person"])
-    expect(person.edges).toContainEqual({ id: "relation:carried:person>event", source: "person", target: "event", kind: "relation", label: "carried out", property: "carried" })
+    expect(person.edges).toContainEqual({ id: "relation:carried:person>event", source: "person", target: "event", kind: "relation", label: "carried out", property: "carried", askEnd: false })
     expect(person.nodes.find((n) => n.id === "person")?.attributes).toEqual(["name"])
+  })
+
+  it("draws an edge per pair of a property with several classes (WP-132)", () => {
+    const union = property("met", "owl:ObjectProperty", "met", [{ ref: "actor" }, { ref: "person" }], [{ ref: "event" }])
+    const graph = new OntologyGraphBuilder(tree, [union], "en").build(["actor"])
+    const met = graph.edges.filter((e) => e.property === "met")
+    expect(met.map((e) => e.id).sort()).toEqual(["relation:met:actor>event", "relation:met:person>event"])
+    expect(met.every((e) => !e.askEnd)).toBe(true)
+    const both = property("met", "owl:ObjectProperty", "met", [{ ref: "actor" }, { ref: "person" }], [{ ref: "event" }, { ref: "thing" }])
+    expect(new OntologyGraphBuilder(tree, [both], "en").build(["actor"]).edges.find((e) => e.property === "met")?.askEnd).toBe(true)
   })
 
   it("labels relations in the chosen language", () => {
@@ -73,13 +83,36 @@ describe("OntologyGraphBuilder", () => {
 describe("relationWithout (WP-118)", () => {
   const E53 = "http://www.cidoc-crm.org/cidoc-crm/E53_Place"
   it("drops the domain and range that name the edge's ends and keeps the rest", () => {
-    const data = { label: { en: "took place at" }, domain: { ref: "event" }, range: { uri: E53 } }
+    const data = { label: { en: "took place at" }, domain: [{ ref: "event" }], range: [{ uri: E53 }] }
     expect(relationWithout(tree, data, "event", `foreign:${E53}`)).toEqual({ label: { en: "took place at" } })
   })
 
   it("keeps an end that was changed meanwhile", () => {
-    const data = { domain: { ref: "actor" }, range: { ref: "event" } }
-    expect(relationWithout(tree, data, "person", "event")).toEqual({ domain: { ref: "actor" } })
+    const data = { domain: [{ ref: "actor" }], range: [{ ref: "event" }] }
+    expect(relationWithout(tree, data, "person", "event")).toEqual({ domain: [{ ref: "actor" }] })
+  })
+
+  it("removes only the class of the side that lists several (WP-132 D3)", () => {
+    const data = { domain: [{ ref: "actor" }, { ref: "person" }], range: [{ ref: "event" }] }
+    expect(relationWithout(tree, data, "actor", "event")).toEqual({ domain: [{ ref: "person" }], range: [{ ref: "event" }] })
+    const values = { domain: [{ ref: "actor" }], range: [{ ref: "event" }, { uri: E53 }] }
+    expect(relationWithout(tree, values, "actor", `foreign:${E53}`)).toEqual({ domain: [{ ref: "actor" }], range: [{ ref: "event" }] })
+  })
+
+  it("removes the end the user chose when both sides list several", () => {
+    const data = { domain: [{ ref: "actor" }, { ref: "person" }], range: [{ ref: "event" }, { ref: "thing" }] }
+    expect(relationWithout(tree, data, "actor", "event", "range")).toEqual({ domain: data.domain, range: [{ ref: "thing" }] })
+    expect(relationWithout(tree, data, "actor", "event", "domain")).toEqual({ domain: [{ ref: "person" }], range: data.range })
+  })
+})
+
+describe("relationWith (WP-132)", () => {
+  it("adds both classes to the lists, each once", () => {
+    const data = { label: { en: "carried out" }, domain: [{ ref: "person" }], range: [{ ref: "event" }] }
+    expect(relationWith(tree, data, { ref: "actor" }, { ref: "event" })).toEqual({
+      label: { en: "carried out" }, domain: [{ ref: "person" }, { ref: "actor" }], range: [{ ref: "event" }] })
+    expect(relationWith(tree, {}, { ref: "actor" }, { uri: "https://example.org/X" })).toEqual({
+      domain: [{ ref: "actor" }], range: [{ uri: "https://example.org/X" }] })
   })
 })
 

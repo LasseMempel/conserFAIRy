@@ -93,7 +93,7 @@ function RefAdder({ label, tree, self, reuse, onAdd }: {
   )
 }
 
-/** One reference (`broader`, `domain`) or several (`subClassOf`, `exactMatch`): chosen values with remove buttons, then the adder. */
+/** One reference (`broader`) or several (`subClassOf`, `domain`, `exactMatch`): chosen values with remove buttons, then the adder. */
 export function RefInput({ label, value, multi, onChange, tree, refs, self, reuse }: {
   label: string; value: Ref | Ref[] | null; multi: boolean; onChange: (next: Ref | Ref[] | null) => void
   tree?: Tree; refs: RefHandler; self: string | null; reuse?: Reuse

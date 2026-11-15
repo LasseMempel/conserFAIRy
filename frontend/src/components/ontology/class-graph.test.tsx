@@ -14,10 +14,10 @@ const resource = (local_id: string, type: string, data: Record<string, unknown>)
 // Thing > Actor > Person; Thing > Event; Person —carried out→ Event; Event —took place at→ E53_Place (outside the project).
 let classes: { local_id: string; label: string; parent: string | null; status: string }[]
 const objects = [
-  resource("carried", "owl:ObjectProperty", { label: { en: "carried out" }, domain: { ref: "person" }, range: { ref: "event" } }),
-  resource("place", "owl:ObjectProperty", { label: { en: "took place at" }, domain: { ref: "event" }, range: { uri: "http://www.cidoc-crm.org/cidoc-crm/E53_Place" } }),
+  resource("carried", "owl:ObjectProperty", { label: { en: "carried out" }, domain: [{ ref: "person" }], range: [{ ref: "event" }] }),
+  resource("place", "owl:ObjectProperty", { label: { en: "took place at" }, domain: [{ ref: "event" }], range: [{ uri: "http://www.cidoc-crm.org/cidoc-crm/E53_Place" }] }),
 ]
-const datatypes = [resource("name", "owl:DatatypeProperty", { label: { en: "has name" }, domain: { ref: "person" } })]
+const datatypes = [resource("name", "owl:DatatypeProperty", { label: { en: "has name" }, domain: [{ ref: "person" }] })]
 const project = projectFixture({ slug: "onto", origin: "new" })
 
 // jsdom does not lay out SVG; React Flow measures edge labels with getBBox (ResizeObserver is stubbed in `src/test/setup.ts`).
