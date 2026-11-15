@@ -1,6 +1,6 @@
 # WP-149: Formatter in `make test`
 
-Status: ready
+Status: review
 
 Tier: cheap+review   ·   Depends on: WP-084   ·   Size: S (hand-written; plus one generated reformat commit)
 
@@ -68,5 +68,15 @@ small; no security block in `settings.py` changed in meaning.
 None. After the push, the GitHub blame view picks up `.git-blame-ignore-revs` by itself.
 
 ## Result
+- Commits: `25cc91f` config, checks, `files` key; `614dc19` reformat (formatter output only, `make format` on `25cc91f` reproduces it,
+  a second run changes nothing); `eb4f05d` API client regenerated (openapi-ts formats from its own collapsed output, so two calls
+  differ from the reformat of the 80-column file; `make api-check` passes); a test fix (ruff format moves trailing `# noqa`
+  comments of multi-line lambdas, E731 in three tests → nested `def`s); docs commit with `.git-blame-ignore-revs` and the
+  allow-list (9 files, 11 functions, matching the Prepare count of 20).
+- `fixtures/build/build.py` output: graph-isomorphic to the committed seeds, but not byte-equal: the generator serialises blank
+  nodes in a varying order (also before the reformat). Seeds left as committed; Q114.
+- `ruff check` of `fixtures/build/` shows 3 old findings (E401, E402, E731); not linted by design (README), unchanged.
+- Hand checks: an unformatted line in `backend/core/apps.py` and in `frontend/src/lib/utils.ts` each fail their check;
+  `git blame` with the setup config shows pre-reformat commits.
 
 ## Review

@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-149: Formatter in `make test` (2026-11-15)
+- Prettier (`ts`/`tsx`) and `ruff format` (backend, `scripts/`, `fixtures/build/`; migrations excluded) at 120 characters;
+  `make format` runs both, the backend and frontend test scripts fail on unformatted code.
+- Whole tree reformatted in one formatter-only commit, listed in `.git-blame-ignore-revs` (`make setup` sets `blame.ignoreRevsFile`),
+  plus the regenerated API client.
+- `check_rules_allow.json` gains a `files` key; the 20 limits the reformat exceeded are allow-listed with WP-152, WP-153 or WP-154.
+
 ### Review follow-up: WP-150, WP-151 (2026-11-15)
 - Both pass. Fixes (WP-150): `deprecate` and `delete` lock the project row first, as `update` now does (no deadlock with a pair
   update); API test of the follow; the form's "also changes the reverse property" note only for a property of this project.

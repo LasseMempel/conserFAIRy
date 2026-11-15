@@ -1,1 +1,5 @@
 # Commits git blame skips (`make setup` sets blame.ignoreRevsFile; GitHub reads this file by itself). One hash per line.
+# WP-149: whole tree reformatted with make format (ruff format, Prettier at 120 characters)
+614dc194313ea80b0298e275e79758d35bb65972
+# WP-149: API client regenerated after the reformat (generator output only)
+eb4f05d510d83c613c1b1a7829fc3e4e9f6d9c89

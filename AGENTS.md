@@ -33,8 +33,9 @@ Work runs in batches the human starts. One batch = a handful of packages that fi
    prepend a `CHANGELOG.md` entry; then continue with the next ready package of the batch.
    Start every package with a fresh context (new session or `/clear`): the package file and its "Read first" are the whole briefing.
    Targeted tests = the test files of the modules you changed and of their direct readers (§ Seams of the package), plus the cheap
-   static checks of each side you touched: `ruff check .` (backend), `npm run typecheck && npm run lint` (frontend); after an API
-   change also `make api-check`. Not the full suites.
+   static checks of each side you touched: `ruff check . && ruff format --check .` (backend), `npm run typecheck && npm run lint
+   && npm run format:check` (frontend); after an API change also `make api-check`. Not the full suites. Run `make format` before
+   committing (`make test` fails on unformatted code).
    **Batch end:** if `make next` warns that `docs/STATUS.md` is over a page, compact it once (merge and replace lines, drop what a
    search finds) in a docs commit named after the batch. Then `make test` once, on a clean tree. A failure is fixed in a commit named after the package that caused it (two fix
    rounds, then stop and report). Report when the batch passes or you are blocked. The passing run marks the commit, so the pre-push

@@ -18,4 +18,4 @@ python3 build.py kur-mapping.csv ../seeds/kur-ontologie.ttl ../seeds/kur-shapes.
 - `kur-bindings.csv`: vocabulary bindings per field notation (scheme, branch roots, `any`/`leaf`, manual entry) → `cfy:binding`.
 - `beispiel-datensatz.ttl`: an invented example record for testing ontology, mapping and shapes (record export, WP-025).
 
-Only `rdflib` is needed (e.g. `../../backend/.venv/bin/python build.py …`). The script is fixture tooling, not part of the app (not linted, not tested).
+Only `rdflib` is needed (e.g. `../../backend/.venv/bin/python build.py …`). The script is fixture tooling, not part of the app (formatted with the backend's ruff config, not linted, not tested).
