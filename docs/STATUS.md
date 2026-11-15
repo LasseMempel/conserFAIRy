@@ -22,7 +22,7 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   projects' links; only own referrers block.
 - Releases: immutable snapshots; a release freezes slug and published resources; `frozen` refuses writes. Version IRIs: computed for
   platform projects, else the file's (`Release.version_iri`). `Project.imports`: one release per imported project, may cycle
-  (CRMsci ↔ CRMinf: traverse with a visited set).
+  (CRMsci ↔ CRMinf: traverse with a visited set); an import of a missing version stays unresolved (only `seed_cidoc` names stand-ins).
 - Imports (`services/importers/`): safe parsing, size limit, never the network; strict per Q27 with the ADR-0029 § 1 fallbacks; dry
   run. Newer editions of frozen projects: diff by local id, removed → deprecated.
 - Profiles: JSON Schema + UI schema per profile, SHACL round trip; `PUT` needs `revision`; upgrades to a newer ontology release with

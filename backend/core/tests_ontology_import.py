@@ -324,18 +324,23 @@ class TestModes:
         assert report["imports"] == [{"iri": CRM, "status": "resolved", "project": "crm", "version": "7.1"}]
         assert list(project.imports.all()) == [base]  # a release, not the project (ADR-0025 B3)
 
-    def test_a_version_iri_of_a_missing_version_resolves_to_the_latest_release(self, world):
+    def test_a_version_iri_of_a_missing_version_is_not_guessed(self, world):
+        """Q110: a version that is not here stays unresolved; only a stand-in named by the seed (`instead`) links another one."""
         users, _ = world
         crm = Project.objects.create(slug="crm", kind="ontology", origin="frozen", uri=CRM, title={"en": "CRM"},
                                      visibility="private")
         Membership.objects.create(project=crm, user=users["owner"], role="owner")
         base = ReleaseService().create_base(crm, "7.1.3", CRM + "7.1.3/")
         body = GOOD.replace("owl:imports <http://www.cidoc-crm.org/cidoc-crm/>", f"owl:imports <{CRM}7.1.2/>")
-        _, hidden = run(users["other"], "frozen", body, dry_run=True)
-        assert hidden["imports"] == [{"iri": CRM + "7.1.2/", "status": "unresolved"}]  # only among visible projects
         project, report = run(users["owner"], "frozen", body)
-        assert report["imports"] == [{"iri": CRM + "7.1.2/", "status": "other_version", "project": "crm", "version": "7.1.3"}]
-        assert list(project.imports.all()) == [base]
+        assert report["imports"] == [{"iri": CRM + "7.1.2/", "status": "unresolved"}]
+        assert list(project.imports.all()) == []
+        hidden = OntologyImportService(users["other"]).link_imports(project, [CRM + "7.1.2/"], {CRM + "7.1.2/": CRM})
+        assert hidden == []  # only among visible projects
+        assert OntologyImportService(users["owner"]).link_imports(project, [CRM + "7.1.2/"], {CRM + "7.1.2/": CRM}) == [base]
+        project.refresh_from_db()
+        assert project.import_report["imports"] == [{"iri": CRM + "7.1.2/", "status": "other_version", "project": "crm",
+                                                     "version": "7.1.3"}]
 
     def test_link_imports_adds_only_missing_releases(self, world):
         users, _ = world

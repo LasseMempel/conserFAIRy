@@ -25,8 +25,8 @@ Prefixes: `skos:`, `dcterms:`, `rdfs:`, `owl:`, `sh:` (standard), `dash: <http:/
   `versionInfo` (shown under technical details); without a usable version IRI the file is refused as before. Report: `version_source`
   (`versionInfo` | `versionIRI` | `default`). An `rdfs:comment` or `skos:definition` over 10,000 characters is cut at the last paragraph
   end (else sentence end) before 2,000 characters and ends with " …" (report: `shortened_texts`, `shortened_texts_total`); other
-  overlong values are still refused. An `owl:imports` version IRI of a version that is not here resolves to the latest visible release of
-  the project at that IRI without its last segment (`…/cidoc-crm/7.1.2/` → CIDOC CRM 7.1.3), status `other_version`.
+  overlong values are still refused. An `owl:imports` version IRI of a version that is not here stays `unresolved` (never guessed, Q110);
+  only `seed_cidoc` names stand-ins for the unshipped CRM 7.1.2 and CRMsci 2.0 (status `other_version`).
 - Classes: `owl:Class`, `rdfs:label` (de + en), `rdfs:subClassOf` (several allowed), `skos:definition`, `rdfs:comment`, `rdfs:seeAlso`.
 - Properties: `owl:ObjectProperty` / `owl:DatatypeProperty` with `rdfs:label` (de + en), **one `rdfs:domain` and one `rdfs:range` each, a named
   class or `[ owl:unionOf (A B …) ]` of named classes** (stored as a list with union meaning, at most 50 classes, longer is refused:

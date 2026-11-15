@@ -1,6 +1,6 @@
 # WP-151: No guessed import versions
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-120   ·   Size: S (one commit series)
 
@@ -44,5 +44,7 @@ Version data from ontology platforms (later).
 None.
 
 ## Result
+Done 2026-11-15 as specified. Tests: `tests_ontology_import.py::test_a_version_iri_of_a_missing_version_is_not_guessed`
+(upload unresolved, `instead` only among visible projects), `tests_seed_cidoc.py` unchanged and green.
 
 ## Review

@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-151: No guessed import versions (2026-11-15)
+- `owl:imports` of a version that is not here stays unresolved; the importer no longer takes the parent IRI as "another version"
+  (Q110). `link_imports(…, instead)` takes stand-ins; `seed_cidoc` names CRM 7.1.3 for 7.1.2 and CRMsci 3.2 for 2.0.
+
 ### Review Foundation: WP-120, WP-132, WP-133, WP-146 (2026-11-15)
 - All four pass. Fix (WP-120): `--license` of the seed commands is validated as a web address before anything is imported.
 - Left open: Q110 (other-version resolution of import IRIs), Q111 (value/relation switch keeps relation-only data), Q112

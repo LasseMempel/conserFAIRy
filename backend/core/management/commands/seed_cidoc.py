@@ -1,7 +1,7 @@
 """CIDOC CRM and its extensions as public frozen ontologies (WP-120, ADR-0029 § 1). Idempotent.
 
 Each file goes through `seed_ontology` in a fixed order; imports whose target came later (CRMinf → CRMsci) are linked in a second
-pass. The six FORTH files are CC BY 4.0 (stated in their comments, not as `dcterms:license`); CPM states no licence (Q93 b).
+pass, where the versions that are not shipped get the shipped release named in `INSTEAD` (Q110: set by hand, the importer never guesses). The six FORTH files are CC BY 4.0 (stated in their comments, not as `dcterms:license`); CPM states no licence (Q93 b).
 """
 from django.conf import settings
 from django.core.management import call_command
@@ -20,6 +20,11 @@ SEEDS = (  # (file, slug, licence); a project imports only the ones before it, e
     ("CRMtex_v2.0.rdf", "crmtex", CC_BY),
     ("CPM.rdf", "cpm", None),
 )
+# owl:imports of unshipped versions (CRMarchaeo, CRMtex) → the ontology whose latest release stands in
+INSTEAD = {
+    "http://www.cidoc-crm.org/cidoc-crm/7.1.2/": "http://www.cidoc-crm.org/cidoc-crm/",
+    "http://www.cidoc-crm.org/extensions/crmsci/2.0/": "http://www.cidoc-crm.org/extensions/crmsci/",
+}
 
 
 class Command(BaseCommand):
@@ -32,5 +37,5 @@ class Command(BaseCommand):
         service = OntologyImportService()
         for project in Project.objects.filter(slug__in=[slug for _, slug, _ in SEEDS]):
             unresolved = [e["iri"] for e in (project.import_report or {}).get("imports", []) if e["status"] == "unresolved"]
-            for release in service.link_imports(project, unresolved) if unresolved else []:
+            for release in service.link_imports(project, unresolved, INSTEAD) if unresolved else []:
                 self.stdout.write(f"{project.slug!r} now imports {release.project.slug!r} {release.version}.")
