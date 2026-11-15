@@ -52,7 +52,7 @@ are reseeded. Row sizes are estimates; Prepare splits by seam.
 | WP | Title | Tier | Depends |
 |---|---|---|---|
 | 120 | CIDOC CRM and its extensions shipped as public frozen ontologies (seed command over `fixtures/seeds/cidoc/`: CRM 7.1.3, CRMsci, CRMinf, CRMdig, CRMarchaeo, CRMtex, CPM); importer fallbacks for missing title, prose version, overlong comments; mutual imports CRMsci ↔ CRMinf (Q93, ADR-0029 § 1) | strong+review | 015, 133 |
-| 132 | Ontology model: "applies to" and "value" as lists with union meaning (`owl:unionOf` import and export), edit forms and graph (an edge per pair, connecting adds to the lists), existing data migrated (ADR-0029 § 5) | strong+review | 118 |
+| 132 | Ontology model: "applies to" and "value" as lists with union meaning (`owl:unionOf` import and export), edit forms and graph (an edge per pair, connecting adds to the lists), no migration: dev databases are reset (ADR-0029 § 5) | strong+review | 118 |
 | 133 | Inverse and equivalent elements: `inverseOf` on properties (imported, CRM pairs; "reverse name" in the editor), `equivalentClass`/`equivalentProperty` imported instead of ignored and editable (ADR-0029 § 6, ADR-0028 § 12) | strong+review | 132 |
 | 134 | Things slice, backend: profiles as class forms (stored profiles migrated to one class form), records of every covered class, addresses `<word>/<id>`, nesting `list`/`reference` to own class forms, `ResourceLink` rows for records (from WP-042), record export with addresses (ADR-0028 § 1–5, 8) | strong+review | 024, 025 |
 | 135 | Things slice, frontend: a page per record, linked list under its parent ("+ add" with the link preset), pick existing in the project, any class form as a start; designer: add a class form and set a relation's mode | strong | 134 |

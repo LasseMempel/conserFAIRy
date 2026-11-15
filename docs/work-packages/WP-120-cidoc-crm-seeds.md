@@ -13,7 +13,7 @@ importer gains the fallbacks of ADR-0029 § 1, which help every upload, not only
 `docs/adr/0029-cidoc-crm-reference-model.md` § Decision 1–2; `docs/open-questions.md` Q93;
 `backend/core/services/importers/owl.py` (`OwlMapper.map`, `_header`); `backend/core/services/importers/mapping.py`
 (`RdfMapper.version`, `version_iri`, `values`); `backend/core/services/importers/ontology.py` (`OntologyImportService.prepare`, `_latest`);
-`backend/core/management/seed.py` (`SeedCommand`); `backend/core/management/commands/seed_demo.py`; `docs/install.md § Demo data`.
+`backend/core/management/seed.py` (`SeedCommand`); `backend/core/management/commands/seed_demo.py`; `docs/install.md § 4. Seeds and the example`.
 
 ## Seams
 - Every OWL upload (`POST /api/projects/import/ontology`, dry run and import) runs the same fallbacks: a file with `dcterms:title` and a
@@ -45,8 +45,7 @@ importer gains the fallbacks of ADR-0029 § 1, which help every upload, not only
    CRMsci → CRMdig → CRMarchaeo → CRMtex → CPM, fixed slugs (D2), licence CC BY 4.0 for the six FORTH files, none for CPM (Q93 b).
    Afterwards a second pass links imports that were unresolved because their target came later (CRMinf → CRMsci) through one service
    method `OntologyImportService.link_imports(project, iris)` (same resolution as `prepare`, adds missing releases only). Idempotent.
-6. `seed_demo`: `seed_cidoc` first, then the three seeds as today. `docs/install.md § Demo data` table: the seven rows; one line for
-   existing databases (D4).
+6. `seed_demo`: `seed_cidoc` first, then the three seeds as today. `docs/install.md § 4. Seeds and the example` table: the seven rows.
 7. `docs/import-formats.md § OWL ontology`: the fallbacks (title, version, shortened texts, other version of an import); `docs/STATUS.md`;
    `CHANGELOG.md`; close Q93 (move to `docs/archive/decided-questions.md`).
 
@@ -79,9 +78,8 @@ goes through `clean_text` like any literal, `other_version` resolution only amon
   editions arrive through the edition import into the same project).
 - D3: the prose `owl:versionInfo` ("RDFs Implementation (February 2024) of CIDOC-CRM 7.1.3"). Recommendation: keep it as a text in the
   header, shown in `TechnicalDetails`; the release version is the IRI segment.
-- D4: existing databases (dev, any production instance) already hold KuR without the CRM import. Recommendation: no automatic
-  relinking; `make db-reset && make demo` for dev, and for a production instance the human runs `seed_cidoc` and relinks KuR with
-  `link_imports` through a one-line shell note in `docs/install.md`.
+- D4, decided (human, 2026-11-15, with WP-132 D1): no support for existing data while the app is in development; databases that
+  hold KuR without the CRM import are reset (`make db-reset && make demo`), no relinking note in `docs/install.md`.
 - D5: tier. The roadmap row says `cheap`, but the package changes `backend/core/services/importers/`, a review path
   (`wp_status.py` would fail). Recommendation: `strong+review` (fixed here; the roadmap row is updated).
 
