@@ -5,6 +5,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-120: CIDOC CRM and its extensions as shipped ontologies (2026-11-15)
+- `manage.py seed_cidoc`: CIDOC CRM 7.1.3, CRMinf 1.2.1, CRMsci 3.2, CRMdig 5.0, CRMarchaeo 2.1.1, CRMtex 2.0 (CC BY 4.0) and CPM
+  from `fixtures/seeds/cidoc/` as public frozen ontologies (slugs `cidoc-crm`, `crminf`, `crmsci`, `crmdig`, `crmarchaeo`, `crmtex`,
+  `cpm`); a second pass links imports whose target came later (`OntologyImportService.link_imports`). `seed_demo` runs it first,
+  so the KuR data model imports the CRM release. Seed commands take `--license` for files that state none.
+- OWL import fallbacks (ADR-0029 § 1) for every upload: title from the short name; version from `owl:versionIRI` when
+  `owl:versionInfo` is prose (kept as header `versionInfo`, shown under technical details; report `version_source`); overlong
+  comments/definitions shortened at a paragraph end (`shortened_texts`); an import of a version that is not here resolves to the
+  latest release of that ontology (`other_version`, a note in the import summary).
+- i18n de + en; `docs/import-formats.md § OWL ontology`, `docs/install.md § 4`.
+
 ### WP-133: Inverse and equivalent elements (2026-11-15)
 - `OwlProperty.inverseOf` (one reference), `OwlProperty.equivalentProperty` and `OwlClass.equivalentClass` (lists); `LinkBuilder`
   writes their link rows like `subPropertyOf`, so a property named as inverse or equivalent cannot be deleted (`resource.referenced`).

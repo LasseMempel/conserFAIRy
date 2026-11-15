@@ -52,16 +52,24 @@ going back to `make dev` or `make test`.
 4. If ORCID does not share an email address, sign-in still works: the email is optional (WP-004).
 
 ## 4. Seeds and the example (`make demo`)
-`make demo` runs `manage.py seed_demo`, which loads, each only once:
+`make demo` runs `manage.py seed_demo`, which loads, each only once, first CIDOC CRM and its extensions (`manage.py seed_cidoc`,
+also on its own; the KuR data model builds on them), then the KuR seeds and the example:
 
 | Project | Short name | Source |
 |---|---|---|
+| CIDOC CRM 7.1.3 (data model, fixed; CC BY 4.0) | `cidoc-crm` | `fixtures/seeds/cidoc/CIDOC_CRM_v7.1.3.rdf` |
+| CRMinf 1.2.1 (fixed; CC BY 4.0) | `crminf` | `fixtures/seeds/cidoc/CRMinf_v1.2.1.rdf` |
+| CRMsci 3.2 (fixed; CC BY 4.0) | `crmsci` | `fixtures/seeds/cidoc/CRMsci_v3.2.rdf` |
+| CRMdig 5.0 (fixed; CC BY 4.0) | `crmdig` | `fixtures/seeds/cidoc/CRMdig_v5.0.rdf` |
+| CRMarchaeo 2.1.1 (fixed; CC BY 4.0) | `crmarchaeo` | `fixtures/seeds/cidoc/CRMarchaeo_v2.1.1.rdf` |
+| CRMtex 2.0 (fixed; CC BY 4.0) | `crmtex` | `fixtures/seeds/cidoc/CRMtex_v2.0.rdf` |
+| CPM (fixed; the file states no licence or version) | `cpm` | `fixtures/seeds/cidoc/CPM.rdf` |
 | LEIZA conservation thesaurus (vocabulary, fixed) | `conservation-thesaurus` | `fixtures/seeds/conservationthesaurus.ttl` |
 | KuR data model (fixed) | `kur-data-model` | `fixtures/seeds/kur-ontologie.ttl` |
 | KuR standard form, version 0.3 (fixed) | `kur-form` | `fixtures/seeds/kur-shapes.ttl` |
 | Example: disc brooch and necklace from grave 112 (**invented data**) | `kur-example` | `fixtures/examples/kur-example.json` |
 
-All four are public and have no owner; site admins manage them. Running `make demo` again changes nothing. To start from an empty
+All are public and have no owner; site admins manage them. Running `make demo` again changes nothing. To start from an empty
 database: `make db-reset` (all local data is lost), then `make demo`.
 
 ## 5. Site admins

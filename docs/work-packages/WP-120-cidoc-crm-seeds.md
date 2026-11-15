@@ -1,6 +1,6 @@
 # WP-120: CIDOC CRM and its extensions as shipped ontologies
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-015, WP-133 (D1)   ·   Size: M (one commit series)
 
@@ -87,5 +87,18 @@ goes through `clean_text` like any literal, `other_version` resolution only amon
 After the batch: `make db-reset && make demo` in the dev database (D4).
 
 ## Result
+- Importer (`mapping.py`, `owl.py`, `ontology.py`): title falls back to the short name; a prose `owl:versionInfo` gives way to the
+  version IRI's last segment (`version_source`, prose kept as header `versionInfo`, new optional `OntologyHeader` field, D3); comments and
+  definitions over 10,000 characters are shortened (`shorten`, report `shortened_texts` + `_total`); `resolve` adds `other_version`;
+  `link_imports(project, iris)` adds missing releases and updates the stored report entries. The shortened text is still validated by
+  `SafeText`/`clean_text`. Edition import needed no change (it reads `result.version` when the file has a versionInfo).
+- `ProjectImportService.run(license=…)` and `seed_* --license`: licence when the file states none (the six FORTH files say CC BY 4.0
+  only in their comments). `seed_cidoc` (new), `seed_demo` runs it first.
+- Frontend: `ResourceFields technicalOnly` (the header's `versionInfo` only under technical details), import summary note for
+  `other_version`, report key labels; i18n de + en; OpenAPI regenerated (`OntologyHeader.versionInfo`).
+- Note on the acceptance criteria: no file has `dcterms:title`, `dc:title` or `rdfs:label` on its ontology, so CRM's title is its
+  short name `cidoc-crm` (language `und`), as task 1 says ("keep it as is"), not "CIDOC CRM".
+- Tests: `tests_ontology_import.py` (`TestFallbacks`, other-version import, `link_imports`, upload), `tests_seed_cidoc.py` (new, about 20 s),
+  `tests_uri_overlaps.py` (seed_demo now adds the seven projects); vitest `header-panel`, `import-report`.
 
 ## Review

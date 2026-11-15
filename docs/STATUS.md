@@ -22,11 +22,11 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
 - Same foreign URIs in several projects (WP-072): `UriOverlapService` warns. `LinkBuilder.resolve_uri`: same project →
   connected readable projects → single public match. Deletes detach other projects' links; only own referrers block.
 - Releases (`ReleaseService`): immutable snapshots; a release freezes slug and published resources; `frozen` refuses writes.
-  Version IRIs (`UriBuilder.version_uri`): computed `…/<slug>/version/<v>` for platform projects, the file's `owl:versionIRI`
-  (`Release.version_iri`) for foreign ones. `Project.imports`: one release per imported project (file import: by version IRI, else latest; in the app:
+  Version IRIs (`UriBuilder.version_uri`): computed `…/<slug>/version/<v>` (platform), else `Release.version_iri`.
+  `Project.imports` (may cycle): one release per imported project (file import: by version IRI, else latest; in the app:
   `OntologyReuseService`, `…/imports`, `builds_on` on create; read-only copies by full URI).
 - Imports (`services/importers/`): `RdfReader` (safe parsing, size limit, no network), `SkosMapper`, `OwlMapper`, `ShaclProfileMapper`;
-  `ProjectImportService` subclasses with dry run; strict per Q27. `POST /api/projects/import/{vocabulary,ontology,profile}`.
+  `ProjectImportService` subclasses with dry run; strict per Q27 (fallbacks: ADR-0029 § 1). `POST /api/projects/import/{vocabulary,ontology,profile}`.
   Newer editions of frozen projects (WP-098): `EditionImportService` + `EditionWriter` (diff by local id; removed → deprecated).
 - Profiles (`ProfileService`, `ProfileTree`, `ProfileSchemaBuilder`, `RecordValidator`, `exporters/shacl.py` round trip): JSON Schema +
   UI schema per profile; `PUT` needs `revision` (409 + `current`). Newer ontology release: `use_ontology_release`
@@ -41,7 +41,7 @@ History goes to `CHANGELOG.md`. Update after every package; replace lines instea
 - Vocabulary sources (`services/sources/`): `VocabularySource` (an `internal` row per vocabulary project), `InternalAdapter`,
   `BindingChecker`; other projects see only concepts in the latest release (B4, Q81); `by_scheme` prefers published copies; a
   profile save stores `source` on ambiguous bindings. Remote adapters not built yet.
-- Site admins: `manage.py make_site_admin <orcid> [--revoke]`. Seeds: `manage.py seed_*`, `make demo`.
+- Site admins: `manage.py make_site_admin <orcid> [--revoke]`. Seeds: `manage.py seed_*`, `make demo` (`seed_cidoc` first).
 - Settings: `URL_PREFIX` → `FORCE_SCRIPT_NAME`, `STATIC_URL`, cookie paths; cookies `conserfairy_*`; placeholder
   `SECRET_KEY` refused whenever `DEBUG` is off; allauth spec route only in `DEBUG`.
 - Limits (WP-080, `core/api/throttles.py`): uploads 10 MB; imports 30/h per user; anonymous exports 30/min;

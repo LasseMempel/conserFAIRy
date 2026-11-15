@@ -19,6 +19,14 @@ Prefixes: `skos:`, `dcterms:`, `rdfs:`, `owl:`, `sh:` (standard), `dash: <http:/
 
 ## § OWL ontology
 - One `owl:Ontology` with `dcterms:title`, `dcterms:license`, `owl:versionInfo`; `owl:imports` are reported, never fetched (ADR-0018).
+- Fallbacks (WP-120, ADR-0029 § 1; every upload, dry run and edition): no `dcterms:title` → `dc:title`, else `rdfs:label`, else the
+  ontology's short name as it is (last segment of its IRI, e.g. `crmsci`). A prose `owl:versionInfo` ("RDFs Implementation … of
+  CIDOC-CRM 7.1.3") → the last segment of `owl:versionIRI` if that is a valid version (`7.1.3`); the prose is kept as the header's
+  `versionInfo` (shown under technical details); without a usable version IRI the file is refused as before. Report: `version_source`
+  (`versionInfo` | `versionIRI` | `default`). An `rdfs:comment` or `skos:definition` over 10,000 characters is cut at the last paragraph
+  end (else sentence end) before 2,000 characters and ends with " …" (report: `shortened_texts`, `shortened_texts_total`); other
+  overlong values are still refused. An `owl:imports` version IRI of a version that is not here resolves to the latest visible release of
+  the project at that IRI without its last segment (`…/cidoc-crm/7.1.2/` → CIDOC CRM 7.1.3), status `other_version`.
 - Classes: `owl:Class`, `rdfs:label` (de + en), `rdfs:subClassOf` (several allowed), `skos:definition`, `rdfs:comment`, `rdfs:seeAlso`.
 - Properties: `owl:ObjectProperty` / `owl:DatatypeProperty` with `rdfs:label` (de + en), **one `rdfs:domain` and one `rdfs:range` each, a named
   class or `[ owl:unionOf (A B …) ]` of named classes** (stored as a list with union meaning, at most 50 classes, longer is refused:
