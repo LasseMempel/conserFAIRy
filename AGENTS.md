@@ -54,8 +54,10 @@ If nothing is delegable, **stop** and say which packages need to be written or a
 ## Engineering rules
 - **Read before write.** Search the codebase for an existing helper/component before creating one.
 - **Extend, don't copy.** Never create `foo_v2`; refactor the original (parameters, composition).
-- **Size limits (soft) for hand-written code:** ~300 lines per file, ~50 lines per function. Before adding to a file above the limit,
-  split it in a separate commit. Exempt: `frontend/src/components/ui/` (shadcn), `frontend/src/api/` (generated), migrations, test files (≤ 600), fixtures.
+- **Size limits for hand-written code:** 300 lines per file, 50 lines per function or hook; a React component up to 120 lines, of
+  which at most 50 are logic before its `return` (more logic goes into a hook; compose components from smaller ones where a part is
+  reused or has its own state, not to meet the count). Before adding to a file or function above the limit, split it in a separate
+  commit. Exempt: `frontend/src/components/ui/` (shadcn), `frontend/src/api/` (generated), migrations, test files (≤ 600), fixtures.
 - Size limits, raw SQL, untouched standard seeds and unused dependencies are checked by `scripts/check_rules.py` (first step of `make test`);
   exceptions only in `scripts/check_rules_allow.json`, each with its reason or the package that removes it.
 - **State in classes.** Shared state, domain services and DB access live in classes/services, not loose functions.

@@ -73,14 +73,10 @@ Shared fixtures and the frontend mock helper (WP-147); bundle size budget and th
 None.
 
 ## Result
-- `scripts/check_rules.py` (class `RuleCheck`, standard library) runs first in `make test`; exceptions live in
-  `scripts/check_rules_allow.json` (keeps the script under its own limit; stale function entries fail, so the list only shrinks).
-- First run: no Python file or function over the limits; 22 React components over 50 lines → allow-list, split by WP-148 (new
-  roadmap row). Three KuR seed files differed from their first commit → Q109, decided by the human: only the thesaurus and the
-  CIDOC CRM files are frozen.
-- Raw SQL is checked in non-test backend code (tests use `connection.cursor` for statistics, Q101).
-- Route sweep: a minimal valid request per operation, built from the live schema (an empty body answered 422 before any permission
-  check). 173 cases: private → 404 for strangers (401 for anonymous writes), viewer and public-stranger writes → 403, public reads
-  open, writes without slug need a login. Exceptions: `update_ontology_header` checks the kind first (run on an ontology
-  project), `derive_profile` needs only read access (ADR-0019). Nothing was found.
-- `pyoxigraph` removed (`uv remove`).
+- Exceptions live in `scripts/check_rules_allow.json`, not in the script (keeps it under its own limit); stale entries fail.
+- Components (human, 2026-11-15): ≤ 120 lines with ≤ 50 lines of logic before `return`, instead of 50 lines; two remain
+  allow-listed (`EditorBody`, `ThemeProvider`), split before their next change.
+- Seeds (Q109, human): only the thesaurus and the CIDOC CRM files are frozen; the KuR seeds follow the app via `build.py`.
+- Raw SQL is checked in non-test backend code only (tests use `connection.cursor` for statistics, Q101).
+- Route sweep: an empty body answered 422 before any permission check, so requests are built from the schema. Exceptions:
+  `update_ontology_header` (kind checked first), `derive_profile` (read access suffices, ADR-0019). No finding.

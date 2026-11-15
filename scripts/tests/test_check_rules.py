@@ -51,9 +51,16 @@ def python_function(body_lines: int) -> str:
 
 
 def ts_function(total_lines: int, arrow: bool = False) -> str:
-    head = "export const Long = ({ a }: Props) => {\n" if arrow else "export function Long({ a }: Props) {\n"
+    head = "export const useLong = ({ a }: Props) => {\n" if arrow else "export function useLong({ a }: Props) {\n"
     body = "".join(f'  const v{i} = {{ k: "}}" }}\n' for i in range(total_lines - 2))  # braces in strings do not count
     return head + body + "}\n"
+
+
+def component(logic_lines: int, markup_lines: int) -> str:
+    """`export function Card` with `logic_lines` before its return and `markup_lines` from the return to the closing brace."""
+    logic = "".join(f"  const v{i} = use{i}(() => {{ return {i} }})\n" for i in range(logic_lines - 1))
+    markup = "".join(f'      <p key="{i}">{{v0}}</p>\n' for i in range(markup_lines - 5))
+    return "export function Card() {\n" + logic + "  return (\n    <div>\n" + markup + "    </div>\n  )\n}\n"
 
 
 def test_file_size(repo):
@@ -89,15 +96,25 @@ def test_script_function_length(repo, arrow):
     repo.write("frontend/src/a.tsx", ts_function(50, arrow))
     assert repo.violations() == []
     repo.write("frontend/src/a.tsx", ts_function(51, arrow))
-    assert repo.violations() == ["frontend/src/a.tsx:1 size: function Long has 51 lines (limit 50)"]
+    assert repo.violations() == ["frontend/src/a.tsx:1 size: function useLong has 51 lines (limit 50)"]
+
+
+def test_component_length(repo):
+    repo.write("frontend/src/card.tsx", component(50, 70))  # 120 lines, 50 of them logic
+    assert repo.violations() == []
+    repo.write("frontend/src/card.tsx", component(50, 71))
+    assert repo.violations() == ["frontend/src/card.tsx:1 size: component Card has 121 lines (limit 120)"]
+    repo.write("frontend/src/card.tsx", component(51, 10))
+    assert repo.violations() == ["frontend/src/card.tsx:1 size: component Card has 51 lines of logic before its return "
+                                 "(limit 50): move it into a hook"]
 
 
 def test_function_allow_list_only_shrinks(repo):
     repo.write("frontend/src/a.tsx", ts_function(51))
-    repo.allow(functions={"frontend/src/a.tsx::Long": "WP-999"})
+    repo.allow(functions={"frontend/src/a.tsx::useLong": "WP-999"})
     assert repo.violations() == []
     repo.write("frontend/src/a.tsx", ts_function(20))
-    assert repo.violations() == ["scripts/check_rules_allow.json:1 size: frontend/src/a.tsx::Long is no longer over the "
+    assert repo.violations() == ["scripts/check_rules_allow.json:1 size: frontend/src/a.tsx::useLong is no longer over the "
                                  "limit, remove its allow-list entry"]
 
 

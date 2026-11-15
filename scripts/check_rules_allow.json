@@ -1,28 +1,8 @@
 {
-  "_comment": "Exceptions of scripts/check_rules.py; every entry names its reason or the package that removes it, so the lists only shrink (WP-084 D2).",
+  "_comment": "Exceptions of scripts/check_rules.py; every entry names its reason, so the lists only shrink (WP-084 D2).",
   "functions": {
-    "frontend/src/components/imports/edition-dialog.tsx::EditionDialog": "WP-148",
-    "frontend/src/components/imports/import-flow.tsx::ImportFlow": "WP-148",
-    "frontend/src/components/nav-user.tsx::NavUser": "WP-148",
-    "frontend/src/components/ontology/class-graph.tsx::ClassGraph": "WP-148",
-    "frontend/src/components/ontology/take-dialog.tsx::TakeDialog": "WP-148",
-    "frontend/src/components/profile-editor/add-field-dialog.tsx::AddFieldBody": "WP-148",
-    "frontend/src/components/profile-editor/binding-editor.tsx::BindingRow": "WP-148",
-    "frontend/src/components/profile-editor/field-card.tsx::FieldCard": "WP-148",
-    "frontend/src/components/profile-editor/field-settings.tsx::SettingsBody": "WP-148",
-    "frontend/src/components/profile-editor/options-editor.tsx::OptionsEditor": "WP-148",
-    "frontend/src/components/profile-editor/profile-designer.tsx::Designer": "WP-148",
-    "frontend/src/components/project/make-copy-dialog.tsx::MakeCopyDialog": "WP-148",
-    "frontend/src/components/projects/create-project-dialog.tsx::CreateProjectDialog": "WP-148",
-    "frontend/src/components/records/pin-profile.tsx::PinDialog": "WP-148",
-    "frontend/src/components/records/record-editor.tsx::EditorBody": "WP-148",
-    "frontend/src/components/records/record-list.tsx::RecordList": "WP-148",
-    "frontend/src/components/resources/edit/registry-form.tsx::RegistryForm": "WP-148",
-    "frontend/src/components/resources/resource-detail.tsx::Body": "WP-148",
-    "frontend/src/components/resources/resource-detail.tsx::Existing": "WP-148",
-    "frontend/src/components/theme-provider.tsx::ThemeProvider": "WP-148",
-    "frontend/src/components/vocabulary/concept-table.tsx::ConceptTable": "WP-148",
-    "frontend/src/pages/auth-callback.tsx::AuthCallbackPage": "WP-148"
+    "frontend/src/components/records/record-editor.tsx::EditorBody": "split into a hook before the next change to this component (AGENTS.md § Engineering rules)",
+    "frontend/src/components/theme-provider.tsx::ThemeProvider": "split into a hook before the next change to this component (AGENTS.md § Engineering rules)"
   },
   "dependencies": {
     "gunicorn": "WSGI server, started by the container entrypoint",

@@ -59,7 +59,7 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
 ## Repo
 - Hardening: the entrypoint runs `check --deploy` (ERROR stops production); CSP in `frontend/nginx.conf.template` (`'unsafe-eval'`
   until WP-109); `/admin/` only from the LEIZA VPN (Q3).
-- Rule checks: `scripts/check_rules.py` runs first in `make test` (size limits incl. a brace count for TS functions, raw SQL,
+- Rule checks: `scripts/check_rules.py` runs first in `make test` (size limits incl. a brace count for TS functions and components, raw SQL,
   published-standard seeds against the commit that added them, unused dependencies); exceptions in `scripts/check_rules_allow.json` only shrink.
   `core/tests_permissions_sweep.py` sends a minimal valid request (from the live OpenAPI schema) to every `{slug}` operation.
 - Docker Compose for dev and production (`docs/install.md`); CI: `ci.yml` (`make test`, skipped for docs-only), `roadmap.yml`
