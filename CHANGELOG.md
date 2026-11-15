@@ -5,6 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Review Foundation: WP-120, WP-132, WP-133, WP-146 (2026-11-15)
+- All four pass. Fix (WP-120): `--license` of the seed commands is validated as a web address before anything is imported.
+- Left open: Q110 (other-version resolution of import IRIs), Q111 (value/relation switch keeps relation-only data), Q112
+  (inverse-pair edge removal in the class graph).
+
 ### WP-147: Shared test fixtures (2026-11-15)
 - Backend: fixtures used by several test modules (`ontology`, `setup`, `voc`, `vocab`) live in `core/conftest.py`; shared test
   data and helpers in `core/testing/` (`profiles`, `records`, `vocabularies`, `locks`; `core/testing.py` became its `__init__`).

@@ -3,7 +3,10 @@ from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
 
+from pydantic import TypeAdapter, ValidationError
+
 from core.models import Membership, Project
+from core.schemas.fields import HttpUri
 from core.services.errors import ServiceError
 from core.services.importers.base import ProjectImportService
 from core.services.importers.rdf import RdfReader
@@ -36,6 +39,11 @@ class SeedCommand(BaseCommand):
 
     def handle(self, file: str, slug: str, mode: str, namespace: str | None, visibility: str, license: str | None = None,
                **options):
+        if license is not None:
+            try:  # validated like a `dcterms:license` of the file (ADR-0018)
+                license = str(TypeAdapter(HttpUri).validate_python(license))
+            except ValidationError:
+                raise CommandError(f"--license {license[:60]!r} is not a web address (http or https).") from None
         path = Path(file)
         try:
             content = path.read_bytes()

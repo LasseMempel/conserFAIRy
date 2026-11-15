@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 from django.conf import settings
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from rdflib import RDFS, Graph, URIRef
 
 from core.models import Project, Release, Resource, ResourceLink
@@ -103,3 +103,11 @@ def test_kur_builds_on_crm_after_seed_demo():
     change = kur.resources.get(local_id="https://www.w3id.org/conservation/terms/ontology/Datensatzaenderung")
     link = change.links_out.get(property=SUB_CLASS_OF, target_uri=CRM + "E7_Activity")
     assert link.target.project == crm
+
+
+def test_a_licence_that_is_no_web_address_is_refused():
+    """Review WP-120: `--license` is validated like a licence in the file, before anything is imported."""
+    with pytest.raises(CommandError, match="not a web address"):
+        call_command("seed_ontology", str(settings.FIXTURES_DIR / "seeds" / "cidoc" / "CPM.rdf"), slug="cpm",
+                     license="javascript:alert(1)")
+    assert not Project.objects.filter(slug="cpm").exists()

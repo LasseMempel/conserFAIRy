@@ -1,6 +1,6 @@
 # WP-120: CIDOC CRM and its extensions as shipped ontologies
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-015, WP-133 (D1)   ·   Size: M (one commit series)
 
@@ -102,3 +102,9 @@ After the batch: `make db-reset && make demo` in the dev database (D4).
   `tests_uri_overlaps.py` (seed_demo now adds the seven projects); vitest `header-panel`, `import-report`.
 
 ## Review
+2026-11-15, Claude Opus 5.5 (batch review Foundation). Verdict: **pass** after one small fix.
+- Fallbacks do not loosen other checks: a prose `owl:versionInfo` without a usable version IRI is still refused; the shortened text goes through the field's `SafeText` validation; other overlong fields are refused. `other_version` resolution only uses releases of visible projects (`_visible`), so no existence leak.
+- Seams looked at: `ProjectImportService.run`, `SeedCommand`, `seed_demo`, `link_imports` (adds only projects not imported yet; excludes the project itself), `ProjectConnections` (cycle test), `ImportSummary`, `ResourceFields technicalOnly`, `HeaderPanel`.
+- Fixed: `--license` of the seed commands went into the validated header unchecked (operator input, but ADR-0018). Now validated as `HttpUri` before anything is read (`backend/core/management/seed.py`); test `tests_seed_cidoc.py::test_a_licence_that_is_no_web_address_is_refused` fails on the old code.
+- Finding (left open): `resolve` treats any IRI below a project URI as another version of it → Q110.
+- Note: CRM's title is the short name `cidoc-crm`, as task 1 says (recorded in Result); not a finding.

@@ -1,6 +1,6 @@
 # WP-132: "Applies to" and "value" as lists of classes
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-118   ·   Size: M (one commit series)
 
@@ -86,3 +86,9 @@ links, API refusal), `tests_property_candidates.py`, `tests_exports.py`, `tests_
 `ontology-graph.test.ts`, `class-graph-connect.test.tsx`, `resource-detail.test.tsx`. Human step: `make db-reset && make demo` after the batch.
 
 ## Review
+2026-11-15, Claude Opus 5.5 (batch review Foundation, diff `reviewed..HEAD`). Verdict: **pass**.
+- Importer (review focus): `_union` reads only a blank node that is exactly `owl:unionOf` (extra predicates other than `rdf:type owl:Class/rdfs:Class` → ignored axiom), `_rdf_list` walks a well-formed list with a visited set and stops after 51 items; literals or nested expressions in the list → ignored; > 50 → `owl.union_too_long` (coded, de + en). Several plain `rdfs:domain` → `import.value_twice` as before.
+- Acceptance criteria each have a test; `make tested` covers the code.
+- Seams looked at: `PropertyCandidates.for_class/_describe`, `RecordRdfWriter._ranges`, `LinkBuilder` (generic `multi`), `EditionWriter` (KuR re-import test), frontend readers of `data.domain/range` (`ontology-graph.ts`, `value-types.ts`, `shaped-forms.tsx`, `value-summary.tsx`, `property-table.tsx`, `profile-draft.ts` via `range`). Graph writes go through `useChangeResource` with the read `updated_at` (ADR-0024).
+- Check 12: the RDF writer change only picks the first range for free-text node types; no new validation construct, the free-text row of `tests_audit.py` covers it.
+- No findings.

@@ -1,6 +1,6 @@
 # WP-133: Inverse and equivalent elements
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-132   ·   Size: M (one commit series)
 
@@ -89,3 +89,10 @@ None.
 - Removing a pair edge in the graph edits only the forward property (its domain/range), as for any relation edge.
 
 ## Review
+2026-11-15, Claude Opus 5.5 (batch review Foundation). Verdict: **pass**.
+- Importer: `inverseOf` kept only for a named IRI (blank node → ignored via `skip`), several → `owl.inverse_several`, a typed non-property → `owl.inverse_not_property`; equivalences go through the generic reference mapping, blank nodes stay ignored.
+- Reverse-name creation is one create request; the edited property is not written, so no half pair and no base-version question (ADR-0024). `useCreateResource` invalidates the project's resource queries, so the detail's `inverse` refreshes.
+- `GraphService.inverse_of` stays inside the project; `GET …/resources/item` keeps the project visibility check (`_project`).
+- Seams looked at: `LinkBuilder` rows, `ResourceService.delete` (409 test), `inversePairs`/`OntologyGraphBuilder.index`, `use-reuse.ts` field kinds.
+- Finding (left open): removing a pair edge edits only the forward property and leaves the reverse one hidden → Q112.
+- Finding (left open): a property switched to a value (WP-146) keeps `inverseOf` → Q111.

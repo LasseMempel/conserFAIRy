@@ -1,6 +1,6 @@
 # WP-146: Changing a property between value and relation (API)
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-132   ·   Size: S (one commit series)
 
@@ -65,3 +65,8 @@ Links rebuilt by `_write_links` with the new type. Generated client, de + en tex
 `tests_resources_api.py` (`test_type_change_matrix`, class → 409 via API).
 
 ## Review
+2026-11-15, Claude Opus 5.5 (batch review Foundation). Verdict: **pass**.
+- Review focus: `_new_type` runs after `_require_writable`, `_foreign` and the row lock with the stale check, before validation and any write; only `owl:DatatypeProperty` ↔ `owl:ObjectProperty` (classes, concepts, records, unknown → `resource.type_fixed`); `ReleaseService.contains` checks every release of the project (`snapshot @> …`), test with two releases.
+- Permissions: `test_type_change_matrix` (editor/owner allowed, viewer 403, anonymous 401, non-member of a private project 404) and class → 409 via API.
+- Seams looked at: `_write_links` (link drop test), `useUpdateResource` (sends `type` with the read `updated_at`).
+- Finding (left open): the switch keeps relation-only data (`inverseOf`, class ranges) → Q111.
