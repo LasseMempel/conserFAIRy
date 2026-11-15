@@ -16,11 +16,12 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 ## Order of the next batches (human, 2026-11-12)
 The only place the order is written. Every Prepare starts here with the first line; when every package of a batch is done, its line goes
 (at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Editing comes before audit C/D and organisations.
-1. Formatting: 149 (human, 2026-11-15: right after Foundation, before more code is written in the packed style).
-2. Things slice: 134, 135 (one object with linked interventions, a picked person and a term, from form to record page to export).
-3. Things 1: 137, 136, 139, 142.
-4. Things 2: 138, 140, 141, 128, 144.
-5. Then 129, 130, 131, 076, the rest of audit B–D, organisations (101, 102), 110, 143, Phase 3.
+1. Review follow-up: 150, 151 (human, 2026-11-15: "Solve this!" after the Foundation review; Q110–Q112).
+2. Formatting: 149 (human, 2026-11-15: right after Foundation, before more code is written in the packed style).
+3. Things slice: 134, 135 (one object with linked interventions, a picked person and a term, from form to record page to export).
+4. Things 1: 137, 136, 139, 142.
+5. Things 2: 138, 140, 141, 128, 144.
+6. Then 129, 130, 131, 076, the rest of audit B–D, organisations (101, 102), 110, 143, Phase 3.
 
 ## Editing (human, 2026-11-12)
 Vocabularies, ontologies and forms become editable. Paths: vocabularies in the detail view, tree (hierarchy) and table;
@@ -37,6 +38,8 @@ and get their own actions where ontologies need them; the graph becomes a pleasa
 |---|---|---|---|
 | 124 | Value types in plain words: "New property" asks "What is entered here?" (text, whole or decimal number, date, yes/no, web address, a term from a vocabulary, another thing → class; Q102) and stores an object or datatype property with the matching XSD range; created from a class, "applies to" is preset, several classes allowed (132); class checkbox "Its entries are terms from a vocabulary" (ADR-0029 § 4); OWL words and XSD addresses only in `TechnicalDetails`; value type changeable until the first release (UI; API in 146) | strong | 114, 132, 146 |
 | 146 | Property type change (API): optional `type` on resource update, datatype ↔ object property while in no release, else 409 with a code (split from 124, its D4) | strong+review | 132 |
+| 150 | Inverse pairs follow each other: list changes swap into the reverse property, relation → value leaves the pair, value checks (no `inverseOf`, no class range), warnings in graph and form (Q111, Q112) | strong+review | 133, 146 |
+| 151 | No guessed import versions: `resolve` drops the parent-IRI fallback, `seed_cidoc` names the stand-in releases (Q110) | strong+review | 120 |
 | 127 | Ontology graph look: rounded nodes fitting long labels, plain background in the theme's colour (no dots), readable edge labels, theme tokens only; dagre stays (no force layout, Q106 decided 2026-11-14) | strong | 118 |
 | 128 | Ontology graph content: "+ value" on a node opens 124's form; deprecated elements hidden by default, with a switch, in graph and class list; properties for every kind of thing (no domain) shown apart (relations as edges and values on nodes exist since WP-118) | strong | 124, 127 |
 | 129 | Ontology views: list/tree and graph side by side for classes and properties (one selection); vocabulary parts reused only where they fit; ontology actions first ("add property", "add value"), "new entry below" and "is a kind of" in a secondary menu | strong | 128 |

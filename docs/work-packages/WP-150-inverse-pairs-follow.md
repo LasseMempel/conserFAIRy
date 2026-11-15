@@ -1,0 +1,75 @@
+# WP-150: Inverse pairs follow each other
+
+Status: ready
+
+Tier: strong+review   ·   Depends on: WP-133, WP-146   ·   Size: M (one commit series)
+
+## Goal
+The two properties of an inverse pair stay consistent: a change of "applies to"/"value" on one swaps into the other in the same
+request, and a relation that becomes a value leaves the pair. The class graph and the edit form warn before a change reaches the
+reverse property. Answers Q111 and Q112 (human, 2026-11-15: "changing inverse relations should affect the inverted partner",
+"warning when removing if reverse exists", "remove insane data on now value holding relations").
+
+## Read first
+`docs/adr/0029-cidoc-crm-reference-model.md` § Decision 6; `docs/adr/0024-writes-carry-their-base-version.md` (dependent writes);
+`backend/core/services/resources.py` (`update`, `_new_type`, `_write_links`); `backend/core/services/graph.py` (`inverse_of`);
+`frontend/src/lib/ontology-graph.ts` (`inversePairs`); `frontend/src/components/ontology/graph-dialogs.tsx` (`EdgeDialog`);
+`frontend/src/components/resources/edit/shaped-forms.tsx` (`PropertyForm`); `frontend/src/components/ontology/value-type-choice.tsx`.
+
+## Seams
+- Partner rows: locked (`select_for_update`) after the project row, so two editors of P and its partner Q wait instead of deadlocking;
+  the partner's `updated_at` moves, so an open form of Q answers 409 `resource.stale` as for any other change (test).
+- Partner links (`ResourceLink`): rebuilt from the partner's new data (`_write_links`); `GraphService.inverse_of` reads them (test).
+- Partner outside the project (`{uri}`, e.g. a CRM property) or a reused element (`_foreign`): never written (test).
+- Frontend cache: `invalidateResources` refetches every `getResource`/`listResources` of the project except the saved one, so the
+  partner's detail, the property table and the graph refresh (no change).
+- Import (`bulk_create`): not affected; files keep what they state (CRM pairs are not touched).
+
+## Tasks
+1. Split first (separate commit): `ResourceService._batch_cycles` → `core/services/hierarchy_cycles.py` (`HierarchyCycles`), so
+   `resources.py` stays under 300 lines.
+2. `GraphService.inverse_partners(resource)`: resources of the same project that `resource` names as `inverseOf` or that name it.
+3. `core/services/inverses.py` `InversePairs(service)`, called by `ResourceService.update` after validation:
+   - object property whose `domain` or `range` changed: each partner (same project, not foreign, an object property) gets
+     `domain` = new `range`, `range` = new `domain` (an empty list leaves the key out), links rebuilt, `updated_at` bumped;
+   - relation → value (WP-146): the own `inverseOf` is dropped, and partners lose their `inverseOf` pointing here.
+4. Validation of a value (`owl:DatatypeProperty`) in `ResourceService.validate`-path for create and update: `inverseOf` refused
+   (`resource.value_inverse`), a `range` entry `{ref}` (a class of this data model) refused (`resource.value_class_range`).
+   Imports are not checked (files keep what they state).
+5. Frontend: graph edge of a pair carries the reverse label; `EdgeDialog` confirmation adds "The reverse name “…” changes too.";
+   the property edit form shows the same note under "Reverse name" when a reverse exists; choosing a value type in
+   "What is entered here?" for a property with a reverse shows "“…” is no longer its reverse name."; "Reverse name" is not offered
+   for values. i18n de + en (codes and notes).
+6. `docs/STATUS.md`, `CHANGELOG.md`; Q111, Q112 to `docs/archive/decided-questions.md`.
+
+## Acceptance criteria
+- Removing class A from "applies to" of P (domain `[A, B]`, range `[X]`) whose reverse Q has domain `[X]`, range `[A, B]`
+  leaves Q with range `[B]` (service + API test).
+- Switching P to a value drops P's `inverseOf` and Q's `inverseOf → P` in the same request (test).
+- `POST`/`PUT` of a value with `inverseOf` or a `{ref}` range answers 400 with the codes (test); allowed/denied permission matrix of
+  the update endpoint unchanged (existing test).
+- A partner in a frozen or other project is not written (test).
+- The edge dialog of a pair edge names the reverse property in its confirmation; the value-type warning appears (RTL).
+
+## Tests required
+pytest: `tests_inverses.py` (follow, leave the pair, partner elsewhere, stale partner form), `tests_resources_service.py` (value
+checks). vitest: `ontology-graph.test.ts` (reverse label on the edge), `class-graph-connect.test.tsx` or a dialog test (warning),
+`reverse-name.test.tsx` (note, value warning).
+
+## Out of scope
+Pairing two existing properties automatically when one names the other later (only lists follow); export of inverses (WP-143).
+
+## Review focus
+Lock order project → property → partners; no write to a partner outside the project; the drop on relation → value happens only
+together with the type change.
+
+## Decisions
+- D1, decided (human, 2026-11-15): partners follow (Q112), with a warning in graph and form.
+- D2, decided (human, 2026-11-15): a relation that becomes a value leaves the pair; relation-only data is removed, not kept (Q111).
+
+## Human steps
+None.
+
+## Result
+
+## Review
