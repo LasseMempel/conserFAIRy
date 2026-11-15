@@ -8,7 +8,7 @@ from ninja.security import SessionAuth
 
 from core.api.projects import project_out
 from core.schemas.fields import HttpUri
-from core.schemas.profiles import (
+from core.schemas.profile_api import (
     DeriveIn,
     OntologyMoveIn,
     OntologyMoveOut,
