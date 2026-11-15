@@ -122,8 +122,8 @@ class TestReleaseClasses:
     def test_classes_by_label_with_definitions(self, setup):
         users, _ = setup
         classes = client_for("anonymous", users).get(self.URL).json()
-        assert [c["uri"] for c in classes] == [EX + "Doc", EX + "Obj", EX + "Part", EX + "Thing"]  # no label: local name
-        assert [c["label"] for c in classes][2:] == [{"en": "Part"}, {"en": "Thing"}]
+        assert [c["uri"] for c in classes] == [EX + n for n in ("Doc", "Obj", "Part", "Sample", "SubSample", "Thing")]  # no label: local name
+        assert [classes[i]["label"] for i in (2, 5)] == [{"en": "Part"}, {"en": "Thing"}]
 
     def test_private_data_model(self, setup):
         users, _ = setup
