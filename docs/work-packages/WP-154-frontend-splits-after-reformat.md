@@ -1,6 +1,6 @@
 # WP-154: Frontend splits after the reformat
 
-Status: ready
+Status: done
 
 Tier: cheap   ·   Depends on: WP-149   ·   Size: M (mostly moved code)
 
@@ -48,3 +48,12 @@ None open (split decided in WP-149 D1, human, 2026-11-15).
 None.
 
 ## Result
+- Task 1: all nine files are within the limits; `check_rules.py` passes with empty `files` and `functions` allow-lists.
+  New modules: `lib/graph-layout.ts` (layout, `nodeHeight` and `LABEL_LINES` together, Seams; `LayoutBox` moved with it),
+  `lib/new-project.ts` (`ProjectDraft`, `EMPTY_DRAFT`, `projectBody`), `hooks/use-record-editor.ts` (`useRecordEditor` with the
+  internal hooks `useSavedNotice`, `useMerge`, `useRecordState`, `useRecordSave`; draft and lock logic unchanged),
+  `components/records/record-menu.tsx`, `components/projects/create-project-fields.tsx` (`TitleFields`, `KindFields`, `AddressFields`).
+  Hooks and sub-components inside their files: `useStoredTheme`/`useAppliedTheme`, `useDesignerCopy` + `DesignerSections`,
+  `graphPermissions`/`useGraphSave`, `RelationStep` (holds the section/term choice), `BindingRoots`, `TypedValue`.
+- Tests: no new tests (all moved logic is reached by the existing component tests); `ontology-graph.test.ts` imports the layout
+  functions from `graph-layout`. Full frontend vitest: 71 files, 560 tests passing; typecheck, lint, format:check pass.

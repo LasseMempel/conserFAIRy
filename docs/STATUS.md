@@ -51,7 +51,7 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
 - Ontology editor (WP-124): properties are written by value type ("What is entered here?", `lib/value-types.ts`), never by OWL type
   or range input; term classes are classes under `crm:E55_Type` (model builds on CRM) or `skos:Concept`, recognised inside the
   project only (Q108). Class graph (WP-127): dagre only, positions never stored; node heights are estimated in
-  `nodeHeight` (two label lines, `line-clamp-2` in `class-node.tsx`): change both together.
+  `nodeHeight` (`lib/graph-layout.ts`, two label lines, `line-clamp-2` in `class-node.tsx`): change both together.
 - Resource editor (WP-153): slug, field context, term classes and `builtOn` come from `EditorProvider` (`useEditor()` throws outside
   one; tests use `renderInEditor`); a per-entry override is a nested `FieldScope`, never a prop.
 - Routes: `/` projects, `/setup` wizard, `/p/:slug/<tab>` (tabs in `components/project/project-tabs.ts`). Record forms use the own
@@ -65,7 +65,7 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   until WP-109); `/admin/` only from the LEIZA VPN (Q3).
 - Rule checks: `scripts/check_rules.py` runs first in `make test` (size limits incl. a brace count for TS functions and components, raw SQL,
   published-standard seeds against the commit that added them, unused dependencies); exceptions in `scripts/check_rules_allow.json` (files,
-  functions, dependencies) only shrink. Formatting: `make format` (ruff format, Prettier `ts`/`tsx`, 120 characters, no migrations);
+  functions, dependencies) only shrink; since WP-154 only the two dependency entries remain. Formatting: `make format` (ruff format, Prettier `ts`/`tsx`, 120 characters, no migrations);
   both test scripts check it; the reformat commit is in `.git-blame-ignore-revs`.
   `core/tests_permissions_sweep.py` sends a minimal valid request (from the live OpenAPI schema) to every `{slug}` operation.
 - Docker Compose for dev and production (`docs/install.md`); CI: `ci.yml` (`make test`, skipped for docs-only), `roadmap.yml`

@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-154: Frontend splits after the reformat (2026-11-15)
+- Frontend files and components over the size limits are split, no visible change: graph layout (`nodeHeight`, `layoutGraph`) →
+  `lib/graph-layout.ts`; the record editor's state → hook `useRecordEditor` (`hooks/use-record-editor.ts`), its menu →
+  `records/record-menu.tsx`; the create-project draft → `lib/new-project.ts`, its fields → `projects/create-project-fields.tsx`;
+  hooks `useStoredTheme`/`useAppliedTheme` (theme provider), `useDesignerCopy` (profile designer), `graphPermissions`/`useGraphSave`
+  (class graph edits); sub-components `RelationStep` (add field), `BindingRoots` (binding editor), `DesignerSections`, `TypedValue`.
+- `scripts/check_rules_allow.json` has no frontend entry left.
+
 ### WP-153: Resource editor context (2026-11-15)
 - The resource editor's shared values (`slug`, field context, term classes, built-on data models) come from one React context
   (`EditorProvider`, `useEditor`, `FieldScope` for per-entry overrides) instead of props on every level; the side panel, the
