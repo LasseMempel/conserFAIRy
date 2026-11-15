@@ -14,6 +14,7 @@ from core.schemas.refs import Ref
 from core.schemas.registry import compact, expand, registry
 from core.services.errors import Conflict, ErrorItem, Invalid, NotFound
 from core.services.graph import GraphService
+from core.services.hierarchy_cycles import HierarchyCycles
 from core.services.identifiers import NotationGenerator, UriBuilder, is_absolute_uri
 from core.services.links import LinkBuilder
 from core.services.profile_tree import local_name
@@ -237,7 +238,7 @@ class ResourceService:
         ids = [lid for _, lid, _ in cleaned]
         if len(set(ids)) != len(ids) or (fresh and Resource.objects.filter(project=self.project, local_id__in=ids).exists()):
             errors.append(ErrorItem("duplicate local ids in the batch or in the project", "import.duplicate_ids"))
-        errors += self._batch_cycles(cleaned)
+        errors += HierarchyCycles(_label).within(cleaned)
         if errors:
             raise Invalid("Import rejected.", errors[:200], code="import.rejected")
         return cleaned, deprecations
@@ -269,32 +270,3 @@ class ResourceService:
         ResourceLink.objects.bulk_create(links, batch_size=5000)
         self._bump_revision()
         return len(resources)
-
-    @staticmethod
-    def _batch_cycles(cleaned: list[tuple[str, str, dict]]) -> list[ErrorItem]:
-        """Cycles over the hierarchy property of each type (broader, subClassOf, subPropertyOf) within one batch."""
-        parents: dict[str, list[str]] = {}
-        data_of = {lid: data for _, lid, data in cleaned}
-        for type_iri, lid, data in cleaned:
-            prop = registry.hierarchy_property(type_iri)
-            values = data.get(prop.name) if prop else None
-            values = values if isinstance(values, list) else [values] if values else []
-            parents[lid] = [v["ref"] for v in values if "ref" in v]
-        errors, state = [], {}  # state: 1 = on the current path, 2 = done
-        for start in parents:
-            if start in state:
-                continue
-            state[start], stack = 1, [(start, iter(parents[start]))]
-            while stack:
-                node, pending = stack[-1]
-                parent = next(pending, None)
-                if parent is None:
-                    state[node] = 2
-                    stack.pop()
-                elif state.get(parent) == 1:
-                    errors.append(ErrorItem(f"{start}: hierarchy cycle via {parent!r}", "resource.cycle",
-                                            {"label": _label(data_of[start], start)}))
-                elif parent not in state and parent in parents:
-                    state[parent] = 1
-                    stack.append((parent, iter(parents[parent])))
-        return errors
