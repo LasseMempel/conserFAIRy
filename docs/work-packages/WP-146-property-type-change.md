@@ -1,6 +1,6 @@
 # WP-146: Changing a property between value and relation (API)
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-132   ·   Size: S (one commit series)
 
@@ -57,5 +57,11 @@ project, not only the latest; no write happens before the checks.
 None.
 
 ## Result
+Done 2026-11-15. `ResourceUpdate.type` (optional); `ResourceService.update(…, type_iri=None)` → `_new_type`: after the row lock and
+the stale check, before validation and any write; only `owl:DatatypeProperty` ↔ `owl:ObjectProperty` (`CHANGEABLE_TYPES`), else
+409 `resource.type_fixed`; `ReleaseService.contains` (every release) → 409 `resource.type_released`; the same type is no change.
+Links rebuilt by `_write_links` with the new type. Generated client, de + en texts. Tests: `tests_resources_service.py`
+(`TestTypeChange`: both directions with link drop, two releases, class/concept/unknown targets, same type, stale base),
+`tests_resources_api.py` (`test_type_change_matrix`, class → 409 via API).
 
 ## Review

@@ -5,6 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-146: Changing a property between value and relation (2026-11-15)
+- `PUT /api/projects/{slug}/resources/item` takes an optional `type`: a property that is in no release of the project switches
+  between `owl:DatatypeProperty` and `owl:ObjectProperty` together with its new range; links are rebuilt. A released property
+  answers 409 `resource.type_released`, every other type change 409 `resource.type_fixed` (de + en texts). Generated client updated.
+
 ### WP-120: CIDOC CRM and its extensions as shipped ontologies (2026-11-15)
 - `manage.py seed_cidoc`: CIDOC CRM 7.1.3, CRMinf 1.2.1, CRMsci 3.2, CRMdig 5.0, CRMarchaeo 2.1.1, CRMtex 2.0 (CC BY 4.0) and CPM
   from `fixtures/seeds/cidoc/` as public frozen ontologies (slugs `cidoc-crm`, `crminf`, `crmsci`, `crmdig`, `crmarchaeo`, `crmtex`,
