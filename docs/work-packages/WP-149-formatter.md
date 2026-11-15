@@ -1,6 +1,6 @@
 # WP-149: Formatter in `make test`
 
-Status: review
+Status: done
 
 Tier: cheap+review   ·   Depends on: WP-084   ·   Size: S (hand-written; plus one generated reformat commit)
 
@@ -80,3 +80,11 @@ None. After the push, the GitHub blame view picks up `.git-blame-ignore-revs` by
   `git blame` with the setup config shows pre-reformat commits.
 
 ## Review
+2026-11-15, Claude Opus 5.5 (fresh session), diff `reviewed..HEAD`.
+- Reformat `614dc19`: `make format` re-run on a worktree of its parent `25cc91f` gives exactly the committed tree (437 files, no
+  difference), so the commit is formatter output only; no migration touched; `settings.py` changes are quotes and line breaks only.
+- Hand-written commits small: config/checks/`files` key (`25cc91f`, 40 lines; precedence of `-` over `|` in the stale-entry set
+  expression is correct), test lambdas → nested `def`s (`633cd35`, same behaviour), docs/allow-list (`b5bfa77`).
+- `eb4f05d` is generator output (`make api-check` part of the passing batch run). `make tested` confirms the batch-end run.
+- Seams: `scripts/check_rules.py` readers (`make test`, `scripts/tests/test_check_rules.py`); Q114 records the non-reproducible seed build.
+- Findings: none. Verdict: **pass**.

@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Review: WP-149, WP-152 (2026-11-15)
+- Both pass, no findings: the reformat commit is reproduced exactly by `make format` on its parent; the backend splits move code
+  unchanged. Batch Formatting closed.
+
 ### WP-154: Frontend splits after the reformat (2026-11-15)
 - Frontend files and components over the size limits are split, no visible change: graph layout (`nodeHeight`, `layoutGraph`) →
   `lib/graph-layout.ts`; the record editor's state → hook `useRecordEditor` (`hooks/use-record-editor.ts`), its menu →

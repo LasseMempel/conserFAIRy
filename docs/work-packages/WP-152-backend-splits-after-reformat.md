@@ -1,6 +1,6 @@
 # WP-152: Backend splits after the reformat
 
-Status: review
+Status: done
 
 Tier: cheap+review   ·   Depends on: WP-149   ·   Size: M (mostly moved code)
 
@@ -77,3 +77,15 @@ None.
   (no diff) pass.
 
 ## Review
+2026-11-15, Claude Opus 5.5 (fresh session), diff `reviewed..HEAD`.
+- Moves compared line by line (removed vs. added lines per commit, `self.mapper.` normalised to `self.`): apart from imports,
+  docstrings, the base-class/helper headers and formatter line breaks, every moved line reappears unchanged.
+- `edition.py::_require_same_subject`: the check is byte-identical and still runs before `_version`/`refuse_platform_uris`.
+- Importer safety (size limit, no network) lives in `RdfReader` (`rdf.py`), not touched.
+- Seams looked at: `core/api/profiles.py` (only importer of `profile_api`); all `from core.schemas.profiles import` readers
+  (content models only); `exporters/shacl.py`, `record_export.py`, `skos.py`, `owl.py` (namespace imports re-pointed, no old-path
+  import left); `rg` for `_class_lists|_union|_rdf_list|_obligation|_value_kind|_section|_binding|_options|_field` finds callers only
+  inside the helpers (the exporter's same-named methods are its own); `ResourceService` locks (`_lock_project`, `_bump_revision`)
+  moved unchanged, so the write paths keep their row lock and revision compare.
+- Check 12: the SHACL importer and exporters changed only by moves/imports, no new construct; no matrix row needed.
+- Findings: none. Verdict: **pass**.
