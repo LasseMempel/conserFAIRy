@@ -6,7 +6,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from core.schemas.fields import HttpUri, LangListMap, LangMap, LongLangMap
+from core.schemas.fields import HttpUri, LangListMap, LangMap, LongLangMap, SafeText
 from core.schemas.refs import Ref
 from core.schemas.registry import expand, rdf_field, registry
 from core.schemas.skos import Agent, one_language_at_least
@@ -55,6 +55,8 @@ class OntologyHeader(BaseModel):
     publisher: list[Agent] | None = rdf_field("dcterms:publisher", group="dcterms", kind="agent", multi=True)
     seeAlso: list[HttpUri] | None = rdf_field("rdfs:seeAlso", group="rdfs", kind="uri", multi=True)
     comment: LangListMap | None = rdf_field("rdfs:comment", group="rdfs", lang=True, multi=True)
+    # Only a prose owl:versionInfo whose release version came from owl:versionIRI (ADR-0029 § 1, WP-120 D3).
+    versionInfo: SafeText | None = rdf_field("owl:versionInfo", group="owl")
 
     @field_validator("title")
     @classmethod

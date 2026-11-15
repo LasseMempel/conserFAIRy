@@ -1,12 +1,14 @@
 """Shared RDF → registry mapping for importers (WP-014, WP-015): values, language maps, deprecations, header data.
 
 Strict (Q27): problems are collected in `errors` and the importer rejects the whole file; only literals in web-link
-properties are dropped and reported.
+properties are dropped and reported. Fallbacks that help every upload (ADR-0029 § 1): an overlong comment or definition is
+shortened, a prose `owl:versionInfo` gives way to the last segment of `owl:versionIRI`.
 """
 import os
 import re
 from collections import Counter
 from dataclasses import dataclass, field
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ValidationError
 from rdflib import RDF, RDFS, BNode, Graph, Literal, Namespace, URIRef
@@ -22,8 +24,22 @@ VANN = Namespace("http://purl.org/vocab/vann/")
 ORCID_URI = re.compile(r"https?://(?:sandbox\.)?orcid\.org/(\d{4}-\d{4}-\d{4}-\d{3}[\dX])")
 MAX_LISTED = 200
 LABELS = (SKOS.prefLabel, RDFS.label, SH.name, DCTERMS.title)  # the name of a subject in messages (ADR-0027 `label`)
+TEXT_LIMIT = 10_000  # `SafeText`
+SHORTENED = {"comment", "definition"}  # long texts that are cut instead of refused (ADR-0029 § 1)
+SHORT_LENGTH = 2_000
 RIGHTS_WARNING = ("You are responsible for checking that the license allows use, modification and republication "
                   "of this {what} (ADR-0020).")
+
+
+def shorten(text: str) -> str:
+    """The text cut before SHORT_LENGTH characters at the last paragraph end, else sentence end, else word end, plus " …"."""
+    head = text[:SHORT_LENGTH]
+    cut = head.rfind("\n\n")
+    if cut <= 0:
+        cut = max(head.rfind(mark) for mark in (". ", "! ", "? ", ".\n")) + 1  # keeps the full stop
+    if cut <= 0:
+        cut = head.rfind(" ")
+    return (head[:cut] if cut > 0 else head).rstrip() + " …"
 
 
 @dataclass
@@ -55,6 +71,8 @@ class RdfMapper:
         self.unknown: Counter[str] = Counter()
         self.dropped: list[dict] = []
         self.untagged = 0
+        self.shortened: set[str] = set()  # subjects with a shortened text
+        self.version_source = "default"  # where `version` came from: "versionInfo" | "versionIRI" | "default"
         self.elements: set[URIRef] = set()
 
     # --- hooks -------------------------------------------------------------------
@@ -121,6 +139,9 @@ class RdfMapper:
             self.fail("import.iri_not_literal", f"{subject} {prop.name}: <{obj}> is an IRI, a literal is required", subject,
                       property=prop.name)
             return None
+        if prop.name in SHORTENED and len(str(obj)) > TEXT_LIMIT:
+            self.shortened.add(str(subject))
+            return shorten(str(obj))
         return str(obj)
 
     def reference(self, obj: URIRef) -> dict:
@@ -173,13 +194,27 @@ class RdfMapper:
         return subjects[0]
 
     def version(self, subject: URIRef, required: bool = True) -> str:
-        """The base release version; `required=False` (no base release) only reports, never rejects."""
+        """The base release version: `owl:versionInfo`; when that is prose, the last path segment of `owl:versionIRI` if that
+        is a valid version (`…/cidoc-crm/7.1.3/`); no versionInfo: "1". `required=False` (no base release) only reports."""
         value = self.graph.value(subject, OWL.versionInfo)
-        version = str(value).strip() if value is not None else "1"
+        if value is None:
+            return "1"
+        version = str(value).strip()
+        self.version_source = "versionInfo"
+        if not VERSION_PATTERN.fullmatch(version) and (from_iri := self._version_from_iri(subject)):
+            self.version_source = "versionIRI"
+            return from_iri
         if required and not VERSION_PATTERN.fullmatch(version):
             self.fail("import.version_invalid", f"{subject} owl:versionInfo {version[:60]!r}: a release version is 1-50 letters, "
                       "digits, '.' or '-' (Q25)", version=version[:60])
         return version
+
+    def _version_from_iri(self, subject: URIRef) -> str | None:
+        values = list(self.graph.objects(subject, OWL.versionIRI))
+        if len(values) != 1 or not isinstance(values[0], URIRef):
+            return None
+        segments = [s for s in urlsplit(str(values[0])).path.split("/") if s]
+        return segments[-1] if segments and VERSION_PATTERN.fullmatch(segments[-1]) else None
 
     def version_iri(self, subject: URIRef, required: bool = True) -> str | None:
         """owl:versionIRI, kept on the base release; anything but one IRI is rejected when a base release is made."""
@@ -230,4 +265,6 @@ class RdfMapper:
             "unknown_predicates": dict(self.unknown.most_common(100)),
             "dropped_literal_links": self.dropped[:MAX_LISTED],
             "literals_without_language": self.untagged,
+            "shortened_texts": sorted(self.shortened)[:MAX_LISTED],
+            "shortened_texts_total": len(self.shortened),
         }

@@ -159,6 +159,54 @@ class TestMapping:
         assert mapped(body, release=False).version == "version 2"
 
 
+class TestFallbacks:
+    """WP-120 (ADR-0029 § 1): title, version from the version IRI, shortened texts; nothing else is loosened."""
+
+    BARE = """<https://example.org/onto/> a owl:Ontology ; owl:versionInfo "Draft (May 2026) of the test ontology" ;
+        owl:versionIRI <https://example.org/onto/2.0/> .
+    ex:A a owl:Class ; rdfs:label "A"@en .
+    """
+
+    def test_title_falls_back_to_the_short_name(self):
+        assert mapped(self.BARE).header["title"] == {"und": "onto"}
+
+    def test_a_prose_version_gives_way_to_the_version_iri(self):
+        result = mapped(self.BARE)
+        assert (result.version, result.version_iri, result.report["version_source"]) == ("2.0", EX + "2.0/", "versionIRI")
+        assert result.header["versionInfo"] == "Draft (May 2026) of the test ontology"
+        assert (mapped(GOOD).report["version_source"], "versionInfo" not in mapped(GOOD).header) == ("versionInfo", True)
+
+    @pytest.mark.parametrize("version_iri", ["", "owl:versionIRI <https://example.org/onto/latest%20draft/> ;"])
+    def test_a_prose_version_without_a_usable_version_iri_is_refused(self, version_iri):
+        body = self.BARE.replace("owl:versionIRI <https://example.org/onto/2.0/> .", version_iri + " rdfs:comment \"x\" .")
+        with pytest.raises(Invalid) as exc:
+            mapped(body)
+        assert [e.code for e in exc.value.items] == ["import.version_invalid"]
+
+    def test_an_overlong_comment_is_shortened_at_a_paragraph_end(self):
+        first, rest = "First paragraph. " * 50, "More text here. " * 700
+        body = HEADER + f'ex:A a owl:Class ; rdfs:label "A"@en ; rdfs:comment """{first}\n\n{rest}"""@en .'
+        result = mapped(body)
+        comment = result.items[0][2]["comment"]["en"][0]
+        assert comment == first.rstrip() + " …"
+        assert (result.report["shortened_texts"], result.report["shortened_texts_total"]) == ([EX + "A"], 1)
+
+    def test_without_a_paragraph_end_the_cut_is_at_a_sentence_end(self):
+        body = HEADER + f'ex:A a owl:Class ; rdfs:label "A"@en ; skos:definition "{"One sentence. " * 900}"@en .'
+        definition = mapped(body).items[0][2]["definition"]["en"]
+        assert definition.endswith(". …") and len(definition) <= 2_002
+
+    def test_other_overlong_texts_and_unclean_shortened_texts_are_still_refused(self, db):
+        long_description = HEADER.replace(" .\n", f' ; dcterms:description "{"y" * 10_001}"@en .\n', 1)
+        with pytest.raises(Invalid) as exc:
+            mapped(long_description + 'ex:A a owl:Class ; rdfs:label "A"@en .')
+        assert [e.code for e in exc.value.items] == ["validation.string_too_long"]
+        with pytest.raises(Invalid) as exc:  # the shortened text is cleaned like any literal
+            run(None, "frozen", HEADER + f'ex:A a owl:Class ; rdfs:label "A"@en ; rdfs:comment "\u202e{"z " * 6_000}"@en .',
+                dry_run=True)
+        assert [e.code for e in exc.value.items] == ["text.invisible_characters"]
+
+
 class TestStrictness:
     @pytest.mark.parametrize("body,needle", [
         ("ex:x a owl:Class, owl:ObjectProperty .", "class and as a property"),
@@ -276,6 +324,31 @@ class TestModes:
         assert report["imports"] == [{"iri": CRM, "status": "resolved", "project": "crm", "version": "7.1"}]
         assert list(project.imports.all()) == [base]  # a release, not the project (ADR-0025 B3)
 
+    def test_a_version_iri_of_a_missing_version_resolves_to_the_latest_release(self, world):
+        users, _ = world
+        crm = Project.objects.create(slug="crm", kind="ontology", origin="frozen", uri=CRM, title={"en": "CRM"},
+                                     visibility="private")
+        Membership.objects.create(project=crm, user=users["owner"], role="owner")
+        base = ReleaseService().create_base(crm, "7.1.3", CRM + "7.1.3/")
+        body = GOOD.replace("owl:imports <http://www.cidoc-crm.org/cidoc-crm/>", f"owl:imports <{CRM}7.1.2/>")
+        _, hidden = run(users["other"], "frozen", body, dry_run=True)
+        assert hidden["imports"] == [{"iri": CRM + "7.1.2/", "status": "unresolved"}]  # only among visible projects
+        project, report = run(users["owner"], "frozen", body)
+        assert report["imports"] == [{"iri": CRM + "7.1.2/", "status": "other_version", "project": "crm", "version": "7.1.3"}]
+        assert list(project.imports.all()) == [base]
+
+    def test_link_imports_adds_only_missing_releases(self, world):
+        users, _ = world
+        project, report = run(users["owner"], "frozen")
+        assert report["imports"][0]["status"] == "unresolved"
+        crm = Project.objects.create(slug="crm", kind="ontology", origin="frozen", uri=CRM, title={"en": "CRM"}, visibility="public")
+        base = ReleaseService().create_base(crm, "7.1.3")
+        service = OntologyImportService(users["owner"])
+        assert service.link_imports(project, [CRM]) == [base]
+        assert service.link_imports(project, [CRM]) == []  # already there
+        project.refresh_from_db()
+        assert project.import_report["imports"] == [{"iri": CRM, "status": "resolved", "project": "crm", "version": "7.1.3"}]
+
 
 # --- API ------------------------------------------------------------------------------------------
 URL = "/api/projects/import/ontology"
@@ -316,6 +389,13 @@ class TestApi:
         assert call(client, "post", "/api/projects/api-onto/releases", {"version": "1"}).status_code == 201
         assert call(client, "delete", item).status_code == 204
         assert call(client_for("viewer", users), "delete", item).status_code == 404  # private project of others
+
+    def test_the_fallbacks_apply_to_uploads(self, world):
+        users, _ = world
+        response = upload(client_for("other", users), body=TestFallbacks.BARE, dry_run="true")
+        assert response.status_code == 200, response.content
+        report = response.json()["report"]
+        assert (report["version"], report["version_source"], report["version_iri"]) == ("2.0", "versionIRI", EX + "2.0/")
 
     def test_a_single_domain_reference_is_refused(self, world):
         users, _ = world

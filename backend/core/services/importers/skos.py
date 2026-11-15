@@ -61,6 +61,7 @@ class SkosMapper(RdfMapper):
             "concepts": len(items),
             "deprecated": len(deprecations),
             "version": version,
+            "version_source": self.version_source,
             "detected_namespace": namespace,
             "license": self.license_report(scheme, "vocabulary"),
             **self.common_report(),

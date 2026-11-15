@@ -53,9 +53,13 @@ class ProjectImportService:
 
     # --- use case ----------------------------------------------------------------
     def run(self, content: bytes, filename: str, slug: str, mode: str, namespace: str | None = None,
-            visibility: str = "private", dry_run: bool = False) -> tuple[Project | None, dict]:
+            visibility: str = "private", dry_run: bool = False, license: str | None = None) -> tuple[Project | None, dict]:
+        """license: used when the file states none (seeds whose licence is known from elsewhere, WP-120)."""
         result = self.map(RdfReader().read(content, filename), mode)
         result.report["mode"] = mode
+        if license and "license" not in result.header:
+            result.header["license"] = license
+            result.report["license"]["found"] = license
         if Project.objects.filter(slug=slug).exists():
             raise Conflict(f"Slug {slug!r} is already taken.", field="slug", code="project.slug_taken", params={"slug": slug})
         self.refuse_platform_uris(result, mode)

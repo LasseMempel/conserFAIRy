@@ -983,6 +983,10 @@ export type OntologyHeader = {
   comment?: {
     [key: string]: Array<string>
   } | null
+  /**
+   * Versioninfo
+   */
+  versionInfo?: string | null
 }
 
 /**

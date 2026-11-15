@@ -13,6 +13,7 @@ from rdflib.namespace import DC, DCTERMS, OWL, XSD
 from core.schemas.owl import DATATYPE_PROPERTY, MAX_UNION, OBJECT_PROPERTY, ONTOLOGY, OWL_CLASS, OntologyHeader
 from core.schemas.registry import compact
 from core.services.importers.mapping import MAX_LISTED, VANN, MappedImport, RdfMapper
+from core.services.profile_tree import local_name
 
 CLASS_TYPES = {OWL.Class, RDFS.Class}
 PROPERTY_TYPES = {OWL.ObjectProperty, OWL.DatatypeProperty, RDF.Property}
@@ -41,6 +42,7 @@ class OwlMapper(RdfMapper):
                                        several_code="import.ontology_several")
         types = self._element_types()
         self.elements = set(types)
+        version = self.version(ontology, required=self.release)
         header = self._header(ontology)
         items = [(type_iri, str(e), self._element_values(e, type_iri)) for e, type_iri in
                  sorted(types.items(), key=lambda pair: str(pair[0]))]
@@ -48,7 +50,6 @@ class OwlMapper(RdfMapper):
             for predicate in set(self.graph.predicates(element)) & AXIOMS:
                 self.ignored[compact(str(predicate))] += 1
         deprecations = self.deprecations()
-        version = self.version(ontology, required=self.release)
         version_iri = self.version_iri(ontology, required=self.release)
         if self.errors:
             raise self.rejected()
@@ -177,7 +178,8 @@ class OwlMapper(RdfMapper):
         return True
 
     def _header(self, ontology: URIRef) -> dict:
-        """dcterms:title, else dc:title or rdfs:label as the title."""
+        """dcterms:title, else dc:title or rdfs:label, else the ontology's short name (`crmsci`, as it is) as the title. A prose
+        owl:versionInfo whose version came from owl:versionIRI is kept as text (ADR-0029 § 1, WP-120 D3)."""
         if (ontology, DCTERMS.title, None) not in self.graph:
             for predicate in (DC.title, RDFS.label):
                 for literal in self.graph.objects(ontology, predicate):
@@ -185,7 +187,10 @@ class OwlMapper(RdfMapper):
                         self.graph.add((ontology, DCTERMS.title, literal))
                 if (ontology, DCTERMS.title, None) in self.graph:
                     break
-        return self.header(ontology, ONTOLOGY, OntologyHeader, HANDLED_ONTOLOGY)
+        if (ontology, DCTERMS.title, None) not in self.graph and (short := local_name(str(ontology))):
+            self.graph.add((ontology, DCTERMS.title, Literal(short)))
+        handled = HANDLED_ONTOLOGY - {OWL.versionInfo} if self.version_source == "versionIRI" else HANDLED_ONTOLOGY
+        return self.header(ontology, ONTOLOGY, OntologyHeader, handled)
 
     # --- report ------------------------------------------------------------------
     @staticmethod
@@ -207,6 +212,7 @@ class OwlMapper(RdfMapper):
             "deprecated": len(deprecations),
             "rdfs_terms": self.rdfs_terms,
             "version": version,
+            "version_source": self.version_source,
             "detected_namespace": namespace,
             "license": self.license_report(ontology, "ontology"),
             "imports": [{"iri": iri, "status": "unresolved"} for iri in imports],  # resolved by the service

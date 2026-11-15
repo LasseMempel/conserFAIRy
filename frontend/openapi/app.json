@@ -5059,6 +5059,26 @@
               "visible": false
             },
             "title": "Comment"
+          },
+          "versionInfo": {
+            "anyOf": [
+              {
+                "maxLength": 10000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "rdf": {
+              "group": "owl",
+              "iri": "http://www.w3.org/2002/07/owl#versionInfo",
+              "kind": "literal",
+              "lang": false,
+              "multi": false,
+              "visible": false
+            },
+            "title": "Versioninfo"
           }
         },
         "required": [

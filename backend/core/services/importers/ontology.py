@@ -30,24 +30,49 @@ class OntologyImportService(ProjectImportService):
         return OwlMapper(graph, release=mode != Project.Origin.REUSED).map()
 
     def prepare(self, result: MappedImport) -> None:
-        """`owl:imports` → a release of an ontology project the user may see (never fetched; no existence leak), at most one
-        release per project (ADR-0025 B3): a version IRI names that release; a project URI the latest release, unless a version
-        IRI of the same project already chose one."""
-        visible = ProjectPermissions.visible_projects(self.user or AnonymousUser()).filter(kind=Project.Kind.ONTOLOGY)
-        releases = list(Release.objects.filter(project__in=visible).select_related("project").order_by("project__slug", "created_at"))
-        uris = UriBuilder()
-        entries = result.report["imports"]
-        exact = {e["iri"]: next((r for r in releases if (v := uris.version_uri(r)) and same_iri(v, e["iri"])), None) for e in entries}
-        chosen = {r.project_id: r for r in exact.values() if r is not None}
-        for entry in entries:
-            release = exact[entry["iri"]] or self._latest(entry["iri"], releases, uris)
-            if release is None:
-                continue
-            release = chosen.setdefault(release.project_id, release)
-            entry.update(status="resolved", project=release.project.slug, version=release.version)
+        """Resolve `owl:imports` into the report (`resolve`); reused platform elements reference a release too."""
+        visible = self._visible()
+        chosen = self.resolve(result.report["imports"], visible)
         if result.report["mode"] == Project.Origin.REUSED:
             self._reference_platform_elements(result, visible, chosen)
         self.resolved = list(chosen.values())
+
+    def _visible(self):
+        return ProjectPermissions.visible_projects(self.user or AnonymousUser()).filter(kind=Project.Kind.ONTOLOGY)
+
+    def resolve(self, entries: list[dict], visible) -> dict[int, Release]:
+        """`owl:imports` entries → a release of an ontology project the user may see (never fetched; no existence leak), at most
+        one release per project (ADR-0025 B3): a version IRI names that release; a project URI the latest release, unless a
+        version IRI of the same project already chose one; a version IRI of a version that is not here (`…/cidoc-crm/7.1.2/`) the
+        latest release of the project at the IRI without its last segment (`other_version`, Q93 c). Updates the entries."""
+        releases = list(Release.objects.filter(project__in=visible).select_related("project").order_by("project__slug", "created_at"))
+        uris = UriBuilder()
+        exact = {e["iri"]: next((r for r in releases if (v := uris.version_uri(r)) and same_iri(v, e["iri"])), None) for e in entries}
+        chosen = {r.project_id: r for r in exact.values() if r is not None}
+        for entry in entries:
+            status, release = "resolved", exact[entry["iri"]] or self._latest(entry["iri"], releases, uris)
+            if release is None and (parent := entry["iri"].rstrip("/#").rsplit("/", 1)[0]) != entry["iri"].rstrip("/#"):
+                status, release = "other_version", self._latest(parent, releases, uris)
+            if release is None:
+                continue
+            release = chosen.setdefault(release.project_id, release)
+            entry.update(status=status, project=release.project.slug, version=release.version)
+        return chosen
+
+    def link_imports(self, project: Project, iris: list[str]) -> list[Release]:
+        """Resolve `owl:imports` IRIs of an imported ontology again, as `prepare` does (seeds whose target came later: CRMinf →
+        CRMsci), and add the releases of projects it does not import yet; existing imports stay. The import report's entries
+        for these IRIs say what they resolved to. Returns the added releases."""
+        entries = [{"iri": iri, "status": "unresolved"} for iri in iris]
+        chosen = self.resolve(entries, self._visible().exclude(pk=project.pk))
+        present = set(project.imports.values_list("project_id", flat=True))
+        added = [release for project_id, release in chosen.items() if project_id not in present]
+        project.imports.add(*added)
+        if project.import_report and added:
+            resolved = {e["iri"]: e for e in entries if e["status"] != "unresolved"}
+            project.import_report["imports"] = [resolved.get(e["iri"], e) for e in project.import_report.get("imports", [])]
+            Project.objects.filter(pk=project.pk).update(import_report=project.import_report)
+        return added
 
     @staticmethod
     def _reference_platform_elements(result: MappedImport, visible, chosen: dict[int, Release]) -> None:
