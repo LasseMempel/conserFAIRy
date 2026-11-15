@@ -91,3 +91,12 @@ Finished rows of the MVP follow-ups, audit, production and URI sections (moved 2
 | 133 | Inverse and equivalent elements: `inverseOf` on properties (imported, CRM pairs; "reverse name" in the editor), `equivalentClass`/`equivalentProperty` imported instead of ignored and editable (ADR-0029 § 6, ADR-0028 § 12) | strong+review | 132 |
 | 084 | Automatic rule checks: `scripts/check_rules.py` (size limits, raw SQL, seeds untouched, unused dependencies) in `make test`, route sweep test for permissions, remove `pyoxigraph` (audit 04 § Rules that could be checked) | cheap | 083 |
 | 147 | Shared test fixtures: cross-module fixture imports into `conftest.py`, one frontend API mock helper instead of 34 repeated `vi.mock` lists (audit 05 #4; split from 084) | cheap | – |
+
+## Formatting (batch Formatting, done 2026-11-15)
+
+| WP | Title | Tier | Depends |
+|---|---|---|---|
+| 149 | Formatter in `make test`: Prettier and `ruff format` at 120 characters (human, 2026-11-15); one reformat commit in `.git-blame-ignore-revs`; what goes over the WP-084 limits is allow-listed for 152–154 | cheap+review | 084 |
+| 152 | Backend splits after the reformat: profile API schemas, `ResourceService` batch path, importer mappers (split from 149) | cheap+review | 149 |
+| 153 | Resource editor context: shared props (`slug`, `context`, `terms`, `refs`, `builtOn`) of `resource-detail`, `shaped-forms`, `editable-cell` from one context; split its components (split from 149) | strong | 149 |
+| 154 | Frontend splits after the reformat: profile designer, create dialog, record editor, theme provider, ontology graph; empties the frontend allow-list (split from 149) | cheap | 149 |

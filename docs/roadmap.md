@@ -16,7 +16,7 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 ## Order of the next batches (human, 2026-11-12)
 The only place the order is written. Every Prepare starts here with the first line; when every package of a batch is done, its line goes
 (at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Editing comes before audit C/D and organisations.
-1. Things slice: 134, 135 (one object with linked interventions, a picked person and a term, from form to record page to export).
+1. Things slice: 134, 148, 155, 135, 156 (one object with linked interventions, a picked person and a term, from form to record page to export).
 2. Things 1: 137, 136, 139, 142.
 3. Things 2: 138, 140, 141, 128, 144.
 4. Then 129, 130, 131, 076, the rest of audit B–D, organisations (101, 102), 110, 143, Phase 3.
@@ -47,15 +47,18 @@ are reseeded. Row sizes are estimates; Prepare splits by seam.
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
-| 134 | Things slice, backend: profiles as class forms (stored profiles migrated to one class form), records of every covered class, addresses `<word>/<id>`, nesting `list`/`reference` to own class forms, `ResourceLink` rows for records (from WP-042), record export with addresses (ADR-0028 § 1–5, 8) | strong+review | 024, 025 |
-| 135 | Things slice, frontend: a page per record, linked list under its parent ("+ add" with the link preset), pick existing in the project, any class form as a start; designer: add a class form and set a relation's mode | strong | 134 |
+| 134 | Profiles as class forms: `class_forms` + `default_class` instead of `root_class` + `fields`; every reader of profile content (API, releases, upgrades, SHACL writer/importer, records, designer) follows (ADR-0028 § 3) | strong+review | 024, 025 |
+| 148 | Records of every class form: addresses `<word>/<id>` (identifier field or UUID), validation per class form, `list`/`reference` fields as references, schema per class, `q` search, export with addresses (ADR-0028 § 1–4, 8) | strong+review | 134 |
+| 155 | Record links: `ResourceLink` rows for records (with `inverse`), linked lists read through `GraphService`, parent counts as warnings, delete rules (ADR-0028 § 5, 7, 8) | strong+review | 148 |
+| 135 | Record pages per class: a page per record at its address, "New …" from any class form, pick existing in the project with "create new" | strong | 148 |
+| 156 | Linked lists on the record page ("+ add" with the link preset); designer: list and add class forms, set a relation's mode | strong | 135, 155 |
 | 137 | Property candidates across built-on releases: properties inherited through CRM superclasses, term classes detected, properties for several classes; `Project.imports` may hold cycles (CRMsci ↔ CRMinf, WP-120), traverse with a visited set (ADR-0029 § 3–5) | strong+review | 120, 132 |
 | 136 | Form designer from the ontology: a class form starts with its own properties ticked, CRM ones collapsed, "make our own based on this" (subproperty); reverse relations; word and identifier field; vocabulary default per term class; plain words for chapters and parts (replaces 125, 126) | strong+review | 134, 137 |
 | 139 | Picking things: search order project → organisation → public documentation projects → address by hand; names from the ontology's name properties, else class and key values; name kept with links to other projects (ADR-0028 § 6–7) | strong+review | 135 |
 | 142 | SHACL per class form: import (KuR: one class form per node shape, mode rules of ADR-0028 § 10) and export (one node shape per class); KuR form and demo data reseeded | strong+review | 134 |
-| 138 | Bulk entry: a linked list as a table (rows = records, columns = their fields, terms in cells), copy the row above | strong | 135 |
+| 138 | Bulk entry: a linked list as a table (rows = records, columns = their fields, terms in cells), copy the row above | strong | 156 |
 | 140 | Same as: `sameAs`/`seeAlso` on records, "Same as" panel on every entry by kind, incoming links from readable projects, link dialog with both classes and the chain (ADR-0028 § 11–13) | strong+review | 133, 139 |
-| 141 | Record addresses: changed with the identifier before a release; after it a new record replaces the old one (deprecated, own links moved); word rules (ADR-0028 § 2) | strong+review | 134 |
+| 141 | Record addresses: changed with the identifier before a release; after it a new record replaces the old one (deprecated, own links moved); word rules (ADR-0028 § 2) | strong+review | 148 |
 | 144 | Ontology checks against CRM (warnings only): class without CRM superclass, property without CRM superproperty, term property not under `P2_has_type` (ADR-0029 § 7) | cheap | 120, 132 |
 | 143 | Export "with inferred statements": inverse statements, CRM superclasses and superproperties, merged same-as links, on request (ADR-0029 § 6, ADR-0028 § 13) | strong | 133, 140 |
 | 145 | BACKLOG: documentation importer (RDF, CSV) to make legacy records FAIR into class forms | strong+review | 142 |
@@ -70,10 +73,6 @@ reproducing test is fixed when its `AUDIT-n` marker (`core/tests_audit.py`, `src
 | 076 | RDF writer and SHACL report agree with the validator: literals typed by lexical form (decimal, integer, gYear, langString), values typed with their step class, empty values skipped, mandatory field with inner steps needs its own value, inverse step with a literal refused, numeric options normalised, severity of value problems in optional fields; one module of pure value helpers for validator and writer (audit 01 § AUDIT-1, 2, 3, 4, 12, 13, 16, 25; 05 #1, #5; Q56, amends ADR-0010) | strong+review | 025 |
 | 079 | Project metadata: shapes ETag follows title and license; what owners may change on a frozen project (audit 01 § AUDIT-14, AUDIT-26; Q54) | strong+review | 016 |
 | 082 | Delete a wrongly imported frozen or continued project while nothing uses its releases (audit 01 § Q-A; Q53) | strong+review | 013 |
-| 149 | Formatter in `make test`: Prettier and `ruff format` at 120 characters (human, 2026-11-15); one reformat commit in `.git-blame-ignore-revs`; what goes over the WP-084 limits is allow-listed for 152–154 | cheap+review | 084 |
-| 152 | Backend splits after the reformat: profile API schemas, `ResourceService` batch path, importer mappers (split from 149) | cheap+review | 149 |
-| 153 | Resource editor context: shared props (`slug`, `context`, `terms`, `refs`, `builtOn`) of `resource-detail`, `shaped-forms`, `editable-cell` from one context; split its components (split from 149) | strong | 149 |
-| 154 | Frontend splits after the reformat: profile designer, create dialog, record editor, theme provider, ontology graph; empties the frontend allow-list (split from 149) | cheap | 149 |
 | 085 | Frontend bundle: routes loaded on demand (record form, form designer, setup), inactive locale on demand, size budget for the entry chunk in `frontend/scripts/test.sh` (audit 05 § Frontend bundle) | cheap | 020 |
 | 086 | One access helper for routers (project + required permission + project kind) replacing 14 repeated preambles (audit 05 #3) | strong+review | 075 |
 | 087 | Welcome area and first steps on the home page; role shown only for memberships; import summary for owners only; state words ("fixed") explained (audit 03 § W-7, W-8, W-16, W-17) | cheap | 020 |
@@ -102,7 +101,7 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 | 038 | Public resolver: URI routes, content negotiation for the conserFAIRy namespace (ADR-0020); w3id `conserfairy/*` redirects to `<app>/id/*` (Q3) | strong | 012, 036 |
 | 039 | Vocabulary import in mode `reused` (re-mint notations, new scheme URI, `exactMatch`; conserFAIRy or own namespace) | strong+review | 014, 030 |
 | 041 | Record CSV export and CSV template from profile | cheap | 025 |
-| 042 | Graph view of a record project (React Flow); where-used of terms and records (`ResourceLink` rows for records come with WP-134) | cheap | 024 |
+| 042 | Graph view of a record project (React Flow); where-used of terms and records (`ResourceLink` rows for records come with WP-155) | cheap | 024 |
 | 043 | Staged table import: invalid rows with cell errors, re-mint all | strong | 030, 032 |
 | 044 | Structural (guide) concepts: stored flag, import option for `[label]` concepts, shown in the tree, never pickable (Q31) | strong | 018, 021 |
 

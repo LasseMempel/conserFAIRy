@@ -1,0 +1,74 @@
+# WP-148: Records of every class form, with addresses
+
+Status: ready
+
+Tier: strong+review   ·   Depends on: WP-134   ·   Size: M (one commit series)
+
+## Goal
+A documentation project holds records of every class its pinned form covers; each record has the address `<word>/<id>` (identifier
+field value or UUID) and is validated against its own class form; `list`/`reference` fields hold references to other records; the
+export writes every record under its address with its own class.
+
+## Read first
+`docs/adr/0028-records-are-things-forms-are-views.md` § 1–4, 8; `docs/domain-model.md` § Resources and links (`Resource`), § Resource
+data format, § Identifiers (records line); `backend/core/services/records.py` (`RecordService`, `PinnedProfile`);
+`backend/core/services/profile_schema.py`; `backend/core/api/records.py`; `backend/core/services/exporters/records.py`.
+
+## Seams
+- Schema endpoint and its ETag: one schema per class (`?class=`), ETag includes the class; `tests_records.py`.
+- Re-pin (`RecordService.revalidate`, `ProfileService.pin`): each record against the class form of its `type`; a record whose class
+  has no class form in the new release does not fit; `tests_records.py`, `tests_record_locks.py`.
+- Releases: `ReleaseService.contains` and snapshots use `local_id` with `/`; `tests_releases.py`.
+- Record export and SHACL report: tree per record type, references → record URIs; `tests_exports.py`.
+- Permissions sweep (`tests_permissions_sweep.py`) builds requests for the changed paths from the OpenAPI schema.
+- `seed_example`: records get `<word>/<uuid>` addresses (KuR form has no identifier field yet); `tests_demo.py`.
+- Frontend: generated client types change (`make api`); existing record pages keep working with the default class (route change: WP-135);
+  `records.test.tsx`.
+
+## Tasks
+1. `RecordService.create(data, class_iri=None)`: class form by class (default: `default_class`; unknown → 422 `record.class_unknown`),
+   address from word + identifier (D6: normalised, else UUID4), clash → 409 `record.address_taken` with a hint.
+   `update` keeps the address (changes: WP-141).
+2. `PinnedProfile.class_form(class_iri)`, a tree and validator per class form; `label_keys` per class form.
+3. `profile_schema.py`: `nesting` `list`/`reference` → reference value (`$defs/reference`); profile validation (WP-134 schema) refuses
+   a `list`/`reference` field whose `target_class` has no class form, and a `list` field without the matching back reference on the
+   child class form (D3).
+4. API: record routes take the address as path (`{path:record_id}`, D5); `GET records/schema?class=`; `POST records` takes `class`;
+   `GET records?type=&q=` (`q`: address or label, for "pick existing", D9). `make api`.
+5. `revalidate`: per record its class form; `identifiers()` walks every class form.
+6. `RecordRdfWriter`: `rdf:type` = record type, tree of its class form, `{ref}` → `namespace + local_id`; SHACL report maps results by
+   record. `docs/STATUS.md`, `CHANGELOG.md`.
+
+## Acceptance criteria
+- With a form of `Object` (word `object`, identifier field) and `Intervention` (no identifier): creating an object with identifier
+  `INV 12/3` gives `object/INV-12-3`; an intervention gets `intervention/<uuid>`; a second `INV 12/3` object → 409.
+- `GET records/object/INV-12-3` returns it; an intervention without its mandatory field saves with a warning; a structure error blocks.
+- The export has `<ns>object/INV-12-3 a :Object` and the intervention's reference as that URI, not a blank node.
+- Re-pin to a release without the `Intervention` class form → 409 naming the intervention records.
+
+## Tests required
+Address rules (normalisation, UUID fallback, clash, empty word); per-class validation; schema per class; re-pin per class; export and
+report of two classes; permission tests for every changed endpoint (member allowed; viewer, stranger, anonymous denied for writes;
+private project 404 for reads).
+
+## Out of scope
+`ResourceLink` rows, linked-list reads, delete rules (WP-155); address changes and word changes after a release (WP-141); search across
+projects (WP-139); frontend pages (WP-135).
+
+## Review focus
+Identifier normalisation cannot produce `..`, empty segments, or characters outside the URI-safe set (ADR-0018, URI building); the
+path parameter cannot reach another project; `q` uses the ORM only (no string-built SQL).
+
+## Decisions
+Batch Things slice, approved by the human 2026-11-15 ("Set ready"; D1: the split into 134, 148, 155, 135, 156).
+- D3 (human 2026-11-15, as recommended): a linked list is stored in the child; the child class form holds a *pick existing* back reference to the parent; the parent stores nothing; a `list` field without it is refused.
+- D5 (as recommended): the address is path segments (`records/object/INV-12-3`, `{path:record_id}`).
+- D6 (as recommended): address fixed at creation (changes: WP-141); id = identifier with characters outside `A–Z a–z 0–9 . _ ~ -` replaced by `-`, else UUID4; clash 409.
+- D9 (as recommended): `GET records?type=&q=`, project only, matches address or name.
+
+## Human steps
+After the batch: `make db-reset && make demo`.
+
+## Result
+
+## Review
