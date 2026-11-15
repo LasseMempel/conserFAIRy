@@ -158,10 +158,7 @@ export type Options<
 export const health = <ThrowOnError extends boolean = false>(
   options?: Options<HealthData, ThrowOnError>
 ): RequestResult<HealthResponses, unknown, ThrowOnError> =>
-  (options?.client ?? client).get<HealthResponses, unknown, ThrowOnError>({
-    url: "/api/health",
-    ...options,
-  })
+  (options?.client ?? client).get<HealthResponses, unknown, ThrowOnError>({ url: "/api/health", ...options })
 
 /**
  * Import Vocabulary
@@ -1107,10 +1104,7 @@ export const registryProperties = <ThrowOnError extends boolean = false>(
 export const listSources = <ThrowOnError extends boolean = false>(
   options?: Options<ListSourcesData, ThrowOnError>
 ): RequestResult<ListSourcesResponses, unknown, ThrowOnError> =>
-  (options?.client ?? client).get<ListSourcesResponses, unknown, ThrowOnError>({
-    url: "/api/sources",
-    ...options,
-  })
+  (options?.client ?? client).get<ListSourcesResponses, unknown, ThrowOnError>({ url: "/api/sources", ...options })
 
 /**
  * Search Concepts
