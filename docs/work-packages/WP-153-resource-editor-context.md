@@ -1,6 +1,6 @@
 # WP-153: Resource editor context
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-149   ·   Size: M
 
@@ -54,3 +54,22 @@ None open (split decided in WP-149 D1, human, 2026-11-15).
 None.
 
 ## Result
+- Task 1: `edit/editor-context.tsx` has the components `EditorProvider` and `FieldScope`; the context object and the hooks
+  `useEditor()` / `useTerms()` live in `edit/use-editor.ts` (ESLint `react-refresh/only-export-components` forbids hooks next to
+  components). `Editor` = `slug`, `context: FieldContext`, `refs` (= `context.refs`), optional `terms` and `builtOn` (the vocabulary
+  table and the header form have neither). `useTerms` throws when there are no term classes (class and property forms).
+- Overrides (Seams): nested provider `FieldScope override={...}` merges into the enclosing field context: `self`/`reverse` in
+  `Existing`, `self: null, reverse: undefined` in `ReplaceProperty`; the vocabulary cell provides its own one-language context.
+- Task 2: `Existing`, `NewEntry`, `ResourceForm`, `EntryForm`, `PropertyForm`, `ClassForm`, `RegistryForm`, `FieldInput`,
+  `ReplaceProperty` and also `ValueTypeChoice` (it got `slug`/`terms`/`context` from `PropertyForm`) read the editor. `ValueSummary`
+  keeps its props: `property-table` renders it outside any editor; `ResourceBody` passes `editor.terms`. Also changed as direct
+  reader: `project/header-panel.tsx` wraps its `RegistryForm` in an `EditorProvider` (no terms, no references).
+- Task 4: `Body` → `resources/resource-body.tsx` (`ResourceBody`, 127 lines; `resource-detail.tsx` 212); `FieldInput` dispatches to
+  `LangField` / `RefField` / `PlainField`; `RegistryForm` state → `edit/use-registry-form.ts` (`useRegistryForm`, `Stored` type
+  moved there); `PropertyForm` and `ClassForm` share `useShapeValue` (`edit/use-shape-value.ts`, with `entryOf`, `rootIn`,
+  `withoutKey`) instead of two copies of the follow-the-version state; `CellEditor` → `vocabulary/use-cell-edit.ts`.
+- Task 5: `renderInEditor()` in `src/test/render.tsx`; no existing test rendered these components alone (they render
+  `ResourceDetail` or `ConceptTable`), so no test needed adapting.
+- Tests: 557 before, 560 after (3 new in `edit/editor-context.test.tsx`), all passing; typecheck, lint, format check and
+  `check_rules.py` pass. The acceptance grep finds one line: the `EditorProvider` in `ResourceDetail`, which is the source of the
+  value, not a pass-through.

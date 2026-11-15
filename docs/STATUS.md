@@ -52,6 +52,8 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   or range input; term classes are classes under `crm:E55_Type` (model builds on CRM) or `skos:Concept`, recognised inside the
   project only (Q108). Class graph (WP-127): dagre only, positions never stored; node heights are estimated in
   `nodeHeight` (two label lines, `line-clamp-2` in `class-node.tsx`): change both together.
+- Resource editor (WP-153): slug, field context, term classes and `builtOn` come from `EditorProvider` (`useEditor()` throws outside
+  one; tests use `renderInEditor`); a per-entry override is a nested `FieldScope`, never a prop.
 - Routes: `/` projects, `/setup` wizard, `/p/:slug/<tab>` (tabs in `components/project/project-tabs.ts`). Record forms use the own
   renderer (`record-form/`, ADR-0003).
 - Tests: vitest + RTL; the generated SDK is automocked (`vi.mock("@/api/app/sdk.gen")`, no factory); e2e Playwright

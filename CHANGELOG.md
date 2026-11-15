@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-153: Resource editor context (2026-11-15)
+- The resource editor's shared values (`slug`, field context, term classes, built-on data models) come from one React context
+  (`EditorProvider`, `useEditor`, `FieldScope` for per-entry overrides) instead of props on every level; the side panel, the
+  vocabulary cell and the header form provide it. No visible change.
+- Split to the size limits: `ResourceBody` out of `resource-detail.tsx`; `FieldInput` into three field kinds; hooks
+  `useRegistryForm`, `useShapeValue` (shared by the property and class forms) and `useCellEdit`; test helper `renderInEditor`.
+  The WP-153 entries left `scripts/check_rules_allow.json`.
+
 ### WP-152: Backend splits after the reformat (2026-11-15)
 - Files the WP-149 reformat pushed over 300 lines are split along existing seams, no behaviour change: profile API schemas →
   `core/schemas/profile_api.py`; reads, row locks and write guards of `ResourceService` → base class `ResourceGuards`
