@@ -7,15 +7,14 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
 ## Backend (`backend/`)
 - Django 6, django-ninja at `/api/` (`core/api/`, operation ids = view names), allauth headless, ORCID the only login (record
   trimmed to iD + name). PostgreSQL 17 only (`pg_trgm`).
-- `core`: `models/`, `schemas/` (input types and `clean_text` in `fields.py`, `PropertyRegistry` in `registry.py`), `services/` (one
-  class per domain; every `ServiceError` has a code, ADR-0027), `permissions.py`. Private projects answer 404 to non-members; writes
-  need session + CSRF.
+- `core`: input types and `clean_text` in `schemas/fields.py`; every `ServiceError` has a code (ADR-0027). Private projects answer
+  404 to non-members; writes need session + CSRF.
 - Projects: kinds vocabulary/ontology/profile/documentation; modes `new`/`frozen`/`continued`/`reused` (ADR-0020); namespace/URI
   editable until the first release; the last owner cannot leave.
 - Resources: `Resource`/`ResourceLink`, all traversal in `GraphService`; hierarchies acyclic; deprecation via `replaced_by`;
   edits send `updated_at` (409); the type is fixed except datatype ↔ object property while in no release.
-  Properties: `domain`/`range` lists, `inverseOf` stored once; a pair follows on edit (`PropertyRules`), values have no reverse name or class range. Headers live on `Project`, never as a
-  `Resource`; header writes send `revision`.
+  Properties: `domain`/`range` lists, `inverseOf` stored once; a pair follows on edit (`PropertyRules`), values have no reverse
+  name or class range. Headers live on `Project`, never as a `Resource`; header writes send `revision`.
 - Platform URIs (ADR-0025 B1): frozen/continued imports refuse kept platform URIs; reused elements need a readable release of the
   defining project; refusals name no project. `LinkBuilder.resolve_uri`: same project → connected readable projects → single
   public match; platform URIs only to the defining project. Same foreign URIs in several projects only warn. Deletes detach other
@@ -32,15 +31,13 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
 - Vocabulary sources: an `internal` source per vocabulary project; other projects see only released concepts (Q81). Remote adapters
   not built yet.
 - Seeds: `make demo` = `seed_cidoc` (CRM, extensions, CPM), thesaurus, KuR data model and form, invented example; seeds have no owner.
-  Site admins: `manage.py make_site_admin`.
 - Settings: `URL_PREFIX` → script name, static URL, cookie paths; placeholder `SECRET_KEY` refused when `DEBUG` is off;
   allauth spec route only in `DEBUG`.
   Limits (`core/api/throttles.py`): uploads 10 MB, imports 30/h per user, anonymous exports 30/min, pages ≤ 500; project-wide
   report and export are cached only after the permission check.
 
 ## Frontend (`frontend/`)
-- React 19, Vite 8, TS 6, shadcn/ui, Tailwind v4, React Router 7 (routes in `App.tsx`), TanStack Query 5. Path prefix from
-  `URL_PREFIX` at build time; absolute paths outside the router via `lib/paths.ts`.
+- Path prefix from `URL_PREFIX` at build time; absolute paths outside the router via `lib/paths.ts`.
 - API: generated clients `src/api/app/` (committed `openapi/app.json`; `make api`, CI `make api-check`) and `src/api/allauth/`;
   `fetch(` outside `src/api/` fails tests.
 - i18n de + en with typed keys; ESLint rejects raw HTML and hardcoded UI text in `src/components/`.
@@ -54,8 +51,7 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   `nodeHeight` (`lib/graph-layout.ts`, two label lines, `line-clamp-2` in `class-node.tsx`): change both together.
 - Resource editor (WP-153): slug, field context, term classes and `builtOn` come from `EditorProvider` (`useEditor()` throws outside
   one; tests use `renderInEditor`); a per-entry override is a nested `FieldScope`, never a prop.
-- Routes: `/` projects, `/setup` wizard, `/p/:slug/<tab>` (tabs in `components/project/project-tabs.ts`). Record forms use the own
-  renderer (`record-form/`, ADR-0003).
+- Tabs of `/p/:slug/<tab>` in `components/project/project-tabs.ts`; record forms use the own renderer (`record-form/`, ADR-0003).
 - Tests: vitest + RTL; the generated SDK is automocked (`vi.mock("@/api/app/sdk.gen")`, no factory); e2e Playwright
   (`frontend/e2e/`, `make e2e`, own CI job). Backend: shared fixtures in `core/conftest.py`, shared test data in `core/testing/`;
   test modules never import from each other.
@@ -65,7 +61,7 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   until WP-109); `/admin/` only from the LEIZA VPN (Q3).
 - Rule checks: `scripts/check_rules.py` runs first in `make test` (size limits incl. a brace count for TS functions and components, raw SQL,
   published-standard seeds against the commit that added them, unused dependencies); exceptions in `scripts/check_rules_allow.json` (files,
-  functions, dependencies) only shrink; since WP-154 only the two dependency entries remain. Formatting: `make format` (ruff format, Prettier `ts`/`tsx`, 120 characters, no migrations);
+  functions, dependencies) only shrink. Formatting: `make format` (ruff format, Prettier `ts`/`tsx`, 120 characters, no migrations);
   both test scripts check it; the reformat commit is in `.git-blame-ignore-revs`.
   `core/tests_permissions_sweep.py` sends a minimal valid request (from the live OpenAPI schema) to every `{slug}` operation.
 - Docker Compose for dev and production (`docs/install.md`); CI: `ci.yml` (`make test`, skipped for docs-only), `roadmap.yml`
