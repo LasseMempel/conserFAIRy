@@ -1,6 +1,6 @@
 # WP-135: Record pages per class, pick existing
 
-Status: review
+Status: done
 
 Tier: strong +review   ·   Depends on: WP-148   ·   Size: M (one commit series)
 
@@ -61,3 +61,15 @@ Judgement calls for the review:
   (no route); a word `new` would be shadowed by the routes (Q117).
 - German "New X" is "X anlegen" (no article declension); the create dialog has no browser draft.
 - The class label is read from the data model release in every project detail read (one release snapshot per request).
+
+## Review
+2026-11-16, reviewer: Claude (Opus 5.5), fresh session; diff `reviewed..7f02ac1` (checklist 1–12).
+- Routes, menu, class column, picker and create dialog match the acceptance criteria; tier-1 no-technical-text tests cover the
+  records page, the editor and the picker. The project detail endpoint change (D14) keeps the permission behaviour of `get_project`;
+  class labels come from the data model release the pinned profile names, the same exposure as the profile's own field labels.
+- Seams looked at: schema query key per class (`useRecordSchemas`), drafts keyed `new:<word>` / address, `recordExportUrl` (segments
+  encoded), generated client path encoding (`%2F`, decoded by gunicorn; nginx passes the raw URI), base-version lock unchanged.
+- Finding 1 (fixed, small): a picked record that cannot be loaded (e.g. a restored draft whose target is gone) showed "Loading…"
+  forever. `Picked` now shows its address with "Change"; test `names a picked record that cannot be loaded by its address…` fails on
+  the old code.
+Verdict: **pass** (after the fix).

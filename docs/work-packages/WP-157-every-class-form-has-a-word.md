@@ -1,6 +1,6 @@
 # WP-157: Every class form has a word
 
-Status: review
+Status: done
 
 Tier: strong +review   ·   Depends on: WP-135   ·   Size: S (one commit series)
 
@@ -61,3 +61,11 @@ Implemented 2026-11-16. `ClassForm.word` required (validated also when absent: `
 and `new`, default words `doc`/`doc-2`/local name/`class`, `free_word` cases, address pattern, id-only API paths 404/422, menu
 lists every non-default class form. Permission sweep placeholder address now has a word. Seeds: `build.py` regenerates the same
 graph (serialisation order only, not committed); `make demo` on the current dev DB is a no-op, the human resets it.
+
+## Review
+2026-11-16, reviewer: Claude (Opus 5.5), fresh session; diff `reviewed..7f02ac1` (checklist 1–12).
+- `Word` refuses empty and reserved words with their codes; `word_for`/`free_word` always give a word, suffixes stay within 40
+  characters; `ADDRESS_PATTERN` requires the word, so id-only paths answer 404/422 (tested). The menu filter is gone.
+- Seams looked at: `_default_words` (create, import, start, derive), the importer's `cfy:word`, `RecordAddress.build`.
+- The stale "may be empty" description of `PinnedClassForm.word` is fixed under WP-148 finding 2.
+Verdict: **pass**.

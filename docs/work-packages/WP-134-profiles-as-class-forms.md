@@ -1,6 +1,6 @@
 # WP-134: Profiles as class forms
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-024, WP-025   ·   Size: M (one commit series)
 
@@ -78,3 +78,12 @@ form already has stays empty; SHACL group IRIs are shared across class forms (se
 imports as one class form with word `documentation-record` (English label first).
 
 ## Review
+2026-11-16, reviewer: Claude (Opus 5.5), fresh session; diff `reviewed..7f02ac1` (checklist 1–12).
+- Scope, acceptance criteria and tests: met; `make tested` covers the batch. Review focus: no reader of `root_class`/`fields` is left
+  (`rg` over backend and frontend); `ProfileUpdate` takes only `class_forms`/`default_class` and `ClassForm` forbids extra keys, so
+  `PUT` cannot set `ontology_release` or `derived_from`; the importer still refuses a non-http(s) `sh:targetClass` (`ClassForm.class_`
+  is `HttpUri`; `tests_audit.py::test_root_class_must_be_an_iri`); `cfy:word`/`cfy:identifierField` from a file go through `ProfileContent`.
+- Seams looked at: `releases.py` snapshot and publish gate, `upgrades.profile_uses`, `connections._bound` (class forms + vocabulary
+  defaults), `ShaclProfileWriter`/`ProfileSource`, `importers/shacl.py` and `importers/profile.py`, `api/profiles.py` schema endpoint.
+- The judgement calls (shared group IRIs, one `cfy:rootShape` per file until WP-142) are fine for this slice.
+Verdict: **pass**.

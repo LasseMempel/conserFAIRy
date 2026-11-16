@@ -1,6 +1,6 @@
 # WP-155: Record links and linked lists
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-148   ·   Size: M (one commit series)
 
@@ -74,3 +74,15 @@ Judgement calls for the review:
   of its own: the child write bumps it).
 
 ## Review
+2026-11-16, reviewer: Claude (Opus 5.5), fresh session; diff `reviewed..7f02ac1` (checklist 1–12).
+- Review focus: link rows are read only through `GraphService` (`linked`, `targets`, `referrers`); `linked` and `targets` filter
+  `project_id=resource.project_id`, so records of other projects never show (test: a foreign link is detached and not listed); the
+  parent recompute runs under the project lock, after the child row, and locks parents `select_for_update` ordered by pk — project →
+  record → parents, as the docstring says.
+- Seams looked at: `GraphService.referrers`/`detach_foreign_links` (foreign rows keep `target_uri`, `{ref}` rows are own-project only),
+  `ResourceLink.target` RESTRICT vs. the self-link case (cascade on `source` covers it), `revalidate` (rows rewritten before the list
+  issues read them), `RecordService.describe(linked=True)` only on single-record reads.
+- Note (no row): `_ui_lists.back` builds the child's key path from local names; it matches the child's record keys as long as
+  `ProfileTree` does not disambiguate them (it does only for qualified steps, which a back reference does not have).
+- The two-report divergence of a mandatory linked list is covered by the WP-148 finding 1 / Q116.
+Verdict: **pass**.

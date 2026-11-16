@@ -16,10 +16,9 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 ## Order of the next batches (human, 2026-11-12)
 The only place the order is written. Every Prepare starts here with the first line; when every package of a batch is done, its line goes
 (at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Editing comes before audit C/D and organisations.
-1. Things slice: 134, 148, 155, 135, 157, 156 (one object with linked interventions, a picked person and a term, from form to record page to export).
-2. Things 1: 137, 136, 139, 142.
-3. Things 2: 138, 140, 141, 128, 144.
-4. Then 129, 130, 131, 076, the rest of audit B–D, organisations (101, 102), 110, 143, Phase 3.
+1. Things 1: 137, 136, 139, 142.
+2. Things 2: 138, 140, 141, 128, 144.
+3. Then 129, 130, 131, 076, the rest of audit B–D, organisations (101, 102), 110, 143, Phase 3.
 
 ## Editing (human, 2026-11-12)
 Vocabularies, ontologies and forms become editable. Paths: vocabularies in the detail view, tree (hierarchy) and table;

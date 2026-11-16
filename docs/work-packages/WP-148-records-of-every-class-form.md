@@ -1,6 +1,6 @@
 # WP-148: Records of every class form, with addresses
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-134   ·   Size: M (one commit series)
 
@@ -95,3 +95,15 @@ Deviations and notes for the review:
 No seed change: `seed_example` records get `<word>/<uuid>` addresses (word of the KuR class form; it has no identifier field yet).
 
 ## Review
+2026-11-16, reviewer: Claude (Opus 5.5), fresh session; diff `reviewed..7f02ac1` (checklist 1–12).
+- Review focus: `RecordAddress.normalise` cannot produce `..`, empty segments or unsafe characters (dot runs collapse, ends trimmed,
+  cut then trimmed again); the path parameter is checked by `ADDRESS_PATTERN` and looked up with `project=self.project` only (test with
+  a record of another project: 404); `q` is ORM-only (`icontains`, `KeyTextTransform`), so `%`/`_` are escaped by Django.
+- Seams looked at: `records.py` create/update/delete/revalidate/identifiers, `record_fit.ProfileFit`, `record_export.targeted` and
+  `RecordRdfWriter.add`, router order in `api/__init__.py` (export/shacl before the record catch-all), `tests_permissions_sweep.py`.
+  Address clashes are checked under the project lock (ADR-0024 A4).
+- Finding 1 (check 12, fixed): the audit matrix had no entry for the new constructs. Added
+  `test_reference_to_another_record_conforms_in_both_reports` (a `{ref}` agrees in both reports; passes) and the strict xfail
+  `test_mandatory_linked_list_is_missing_in_both_reports` (diverges because of Q116; Q116 row extended).
+- Finding 2 (fixed, small): `PinnedClassForm.word` said "may be empty" in the OpenAPI description, stale since WP-157; reworded, `make api`.
+Verdict: **pass** (after the fixes above).
