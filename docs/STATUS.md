@@ -1,4 +1,4 @@
-# STATUS (2026-11-15)
+# STATUS (2026-11-16)
 
 Present tense, one page: **which rules hold and where an agent would not find them by searching**, not how things work and not
 lists of classes or folders. History goes to `CHANGELOG.md`. Per package: replace the line of the area you changed; add a line only
@@ -24,12 +24,14 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   (CRMsci ↔ CRMinf: traverse with a visited set); an import of a missing version stays unresolved (only `seed_cidoc` names stand-ins).
 - Imports (`services/importers/`): safe parsing, size limit, never the network; strict per Q27 with the ADR-0029 § 1 fallbacks; dry
   run. Newer editions of frozen projects: diff by local id, removed → deprecated.
-- Profiles (WP-134): `class_forms` (one per class: word, identifier field, fields, groups, vocabulary defaults) + `default_class`;
-  records, the record export and the schema endpoints read only the default class form (`class_form()`, `Profile.default_form`) until
-  WP-148. SHACL: one `cfy:rootShape` per class form; import takes exactly one. `PUT` needs `revision`; upgrades to a newer ontology
-  release with a check. Documentation projects pin a profile release.
-- Records: `Resource` rows of documentation projects, validated against the **pinned release**; structure errors block, the rest
-  warns (ADR-0017); writes and re-pin lock the `Project` row (ADR-0024); no `ResourceLink` rows. Export Turtle/JSON-LD + SHACL report.
+- Profiles (WP-134): `class_forms` (one per class: word, identifier field, fields, groups, vocabulary defaults) + `default_class`.
+  Nesting `inline` (part of) | `list` (linked list: stored only in the child's back reference, so no key in the parent; needs the
+  child class form with that field) | `reference` (pick existing; target class form optional). SHACL: one `cfy:rootShape` per class
+  form; import takes exactly one. `PUT` needs `revision`; upgrades to a newer ontology release with a check. Documentation projects pin a profile release.
+- Records (WP-148): `Resource` rows of documentation projects, one per thing, of any class form of the **pinned release**, each
+  validated against its type's class form; structure errors block, the rest warns (ADR-0017); address `<word>/<id>` fixed at
+  creation (`RecordAddress`, the API path; routes `records/{path}` after `…/export`); writes and re-pin lock the `Project` row
+  (ADR-0024); no `ResourceLink` rows yet (WP-155). Export Turtle/JSON-LD + SHACL report (root shapes target only the exported records).
 - Vocabulary sources: an `internal` source per vocabulary project; other projects see only released concepts (Q81). Remote adapters
   not built yet.
 - Seeds: `make demo` = `seed_cidoc` (CRM, extensions, CPM), thesaurus, KuR data model and form, invented example; seeds have no owner.

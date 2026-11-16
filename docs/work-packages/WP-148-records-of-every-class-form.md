@@ -1,6 +1,6 @@
 # WP-148: Records of every class form, with addresses
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-134   ·   Size: M (one commit series)
 
@@ -79,5 +79,19 @@ Human 2026-11-16 (Q115, all as recommended):
 After the batch: `make db-reset && make demo`.
 
 ## Result
+Done 2026-11-16. New: `services/record_forms.py` (`PinnedProfile` with one `FormView` per class form, `label_keys`, `check_text`,
+moved out of `records.py`), `services/record_addresses.py` (`RecordAddress`, `ADDRESS_PATTERN`), `ProfileFit` in `record_fit.py`,
+`tests_record_classes.py`. Changed: `records.py` (create by class, addresses, `q`, per-class revalidate and suggestions),
+`schemas/profiles.py` (nesting `list`, linked-list rule), `profile_tree.py` (no `list` keys), records/exports API (address paths,
+`?class=`, `q`; exports router first), `RecordRdfWriter` and `RecordExportService` (type per record, `sh:targetNode`).
+Deviations and notes for the review:
+- Q57's fix (type follows the new default class on re-pin) is replaced by the Seam rule: a record of a class without class form
+  does not fit; `tests_audit.py` and `tests_record_locks.py` assert that now.
+- With an empty word, the ids `schema` and `identifiers` are refused (`record.address_taken`): they would be shadowed by fixed routes.
+- SHACL report: root shapes target the exported records by `sh:targetNode` instead of `sh:targetClass`; otherwise a referenced
+  record (typed by the reference) or an identifier-only thing would be validated as a record.
+- `ProfileTree` leaves out `list` fields, so the SHACL profile export omits them (Q116, for WP-142).
+- Frontend: route `records/*` and export links that keep `/`, so record pages work with addresses until WP-135.
+No seed change: `seed_example` records get `<word>/<uuid>` addresses (word of the KuR class form; it has no identifier field yet).
 
 ## Review

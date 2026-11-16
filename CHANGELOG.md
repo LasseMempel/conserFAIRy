@@ -5,6 +5,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-148: Records of every class form, with addresses (2026-11-16)
+- Records of any class form of the pinned form: `POST records` takes `class` (default: the default class; unknown → 422
+  `record.class_unknown`); each record is validated, labelled and exported with the class form of its type.
+- Addresses `<word>/<id>`: id = identifier field value normalised to `A–Z a–z 0–9 . _ ~ -` (runs → `-`, no `..`, ≤ 200), else UUID4;
+  empty word → id only; a taken address → 409 `record.address_taken`. Updates keep the address.
+- API: record routes take the address as path (`records/object/INV-12-3`, also `…/export`, `…/shacl`; exports router registered
+  first); `GET records/schema?class=` (ETag includes the class, schema version 5); `GET records?q=` matches address or name.
+- Profiles: nesting `list` (linked list): needs a class form of its target with the back reference (`profile.list_target_missing`,
+  `profile.list_back_reference_missing`); the parent stores nothing for it (no key, no missing warning until WP-155); a `reference`
+  field may target a class without class form (D10–D13, Q115).
+- Re-pin checks each record against the class form of its type; a record whose class has none does not fit (replaces Q57's
+  "type follows the new default class"). Export: every record a typed node under its address; the SHACL report targets exactly
+  the exported records (`sh:targetNode`), so referenced things are not validated as records.
+- Frontend: generated client; record page route `records/*` (addresses contain `/`, full route change WP-135); export links keep `/`.
+
 ### WP-134: Profiles as class forms (2026-11-16)
 - A profile holds `class_forms` (class, word, identifier field, fields, groups, vocabulary defaults) and a `default_class` instead of
   `root_class` + `fields` + `groups` (schema migration only; reset the dev DB: `make db-reset && make demo`). Rules with codes: one form
