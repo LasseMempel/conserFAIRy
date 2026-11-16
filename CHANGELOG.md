@@ -5,6 +5,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-155: Record links and linked lists (2026-11-16)
+- Every record create, update and re-pin rewrites its `ResourceLink` rows, walking its class form (part-of parts included):
+  `{ref}` → the record of this project (none → 422 `record.references`, items `record.reference_unknown`), `{uri}` →
+  `LinkBuilder.resolve_uri`, term values → `target_uri` only (D8); `{identifier}` and free text have no row.
+- `ResourceLink.inverse` (migration 0010): rows of inverse steps `^P` (D4).
+- `GraphService.linked` (records of the same project linking back through a list field's back reference, oldest first) and
+  `GraphService.targets`; single record reads and writes return `linked` per list key (`^P31_has_modified`: id, type, label).
+- A `mandatory`/`recommended` linked list without records is a warning/info on the parent (`/<list key>`); a child create, update
+  (old and new parent) and delete recomputes it in the same transaction, without touching the parent's data or `updated_at` (D7).
+- Deleting a record that own records link to → 409 `record.referenced` (items `record.linked_from` with the name); other projects'
+  links are detached.
+- Tests: the Object + Intervention fixture moved to `core/testing/records.py` (`things` in `core/conftest.py`).
+
 ### WP-148: Records of every class form, with addresses (2026-11-16)
 - Records of any class form of the pinned form: `POST records` takes `class` (default: the default class; unknown → 422
   `record.class_unknown`); each record is validated, labelled and exported with the class form of its type.

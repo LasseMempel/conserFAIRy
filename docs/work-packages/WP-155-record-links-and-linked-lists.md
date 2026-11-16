@@ -1,6 +1,6 @@
 # WP-155: Record links and linked lists
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-148   ·   Size: M (one commit series)
 
@@ -61,5 +61,16 @@ Batch Things slice, approved by the human 2026-11-15 ("Set ready"; D1: the split
 After the batch: `make db-reset && make demo`.
 
 ## Result
+Done 2026-11-16. `core/services/record_links.py` (`RecordLinks`: collector, row writes, linked-list issues, parent refresh, `linked`);
+`GraphService.linked`/`targets`; `ResourceLink.inverse` (migration 0010); `RecordOut.linked`; delete rule in `RecordService.delete`.
+Tests: `tests_record_links.py` (new), `tests_record_locks.py` (child waits for a parent write), `tests_record_classes.py` (fixture moved
+to `core/testing/records.py`; the WP-148 test that expected no list warning and the delete of a linked object adjusted).
+Judgement calls for the review:
+- A `{ref}` to no record of the project rejects the write (422 `record.references`), as for resources; the WP-148 export test that
+  linked `object/missing` now links the existing object. On re-pin unresolved refs are left out instead (all records must fit).
+- The row property of a reference is the last step of its path; a linked list reads the back step of its *first* step, so lists
+  with multi-step paths only match back references whose last step is that step (no such list exists in the seeds).
+- `linked` is capped at 500 records per list (`LINKED_MAX`); the parent refresh updates only `issues` (no `updated_at`, no revision
+  of its own: the child write bumps it).
 
 ## Review

@@ -28,10 +28,12 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   Nesting `inline` (part of) | `list` (linked list: stored only in the child's back reference, so no key in the parent; needs the
   child class form with that field) | `reference` (pick existing; target class form optional). SHACL: one `cfy:rootShape` per class
   form; import takes exactly one. `PUT` needs `revision`; upgrades to a newer ontology release with a check. Documentation projects pin a profile release.
-- Records (WP-148): `Resource` rows of documentation projects, one per thing, of any class form of the **pinned release**, each
+- Records (WP-148, WP-155): `Resource` rows of documentation projects, one per thing, of any class form of the **pinned release**, each
   validated against its type's class form; structure errors block, the rest warns (ADR-0017); address `<word>/<id>` fixed at
   creation (`RecordAddress`, the API path; routes `records/{path}` after `…/export`); writes and re-pin lock the `Project` row
-  (ADR-0024); no `ResourceLink` rows yet (WP-155). Export Turtle/JSON-LD + SHACL report (root shapes target only the exported records).
+  (ADR-0024). Every write rewrites the record's `ResourceLink` rows (terms: `target_uri` only; `inverse` for `^P` steps) and the
+  linked-list issues of its parents (`RecordLinks`); a linked list is read back via `GraphService.linked`, same project only; own
+  linking records block a delete. Export Turtle/JSON-LD + SHACL report (root shapes target only the exported records).
 - Vocabulary sources: an `internal` source per vocabulary project; other projects see only released concepts (Q81). Remote adapters
   not built yet.
 - Seeds: `make demo` = `seed_cidoc` (CRM, extensions, CPM), thesaurus, KuR data model and form, invented example; seeds have no owner.
