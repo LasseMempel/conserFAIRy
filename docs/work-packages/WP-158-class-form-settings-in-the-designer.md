@@ -1,6 +1,6 @@
 # WP-158: Class form settings in the designer
 
-Status: review
+Status: done
 
 Tier: strong +review   ·   Depends on: WP-136, WP-137   ·   Size: M (one commit series)
 
@@ -77,3 +77,21 @@ writer writes it back. Frontend: `ClassFormSettings` (word, identifier field, de
 `target_class` from the candidate's term range. Not done: a hint in the field settings that a term field uses the page default.
 Open: Q120 (term fields without bindings and the defaults are lost in a SHACL round trip). No new dependency, no seed change.
 
+## Review
+2026-11-16, Claude Opus 5.5 (batch review Things 1, diff `reviewed..HEAD`).
+- Scope, criteria: effective bindings in UI schema and binding check (`tests_profile_schema.py`, `tests_sources.py`), identifier
+  address (`tests_record_classes.py`), word errors, identifier options, defaults, plain words and no technical text
+  (`class-form-settings.test.tsx`). Strings checked in `en.json`: "group" only as a verb.
+- Review focus: `target_class` on concept fields is `HttpUri` in `ProfileField` (IRI check, length limit); who may write
+  `PUT …/profile` is unchanged (`core/api/profiles.py` only feeds `effective_fields` to the schema builder).
+- Seams looked at: `effective_fields` (readers: `FormView.of` → record schemas, validator, re-pin fit; profile schema endpoint;
+  not the SHACL writer, see Q120), `identifier_field` (server check `profile.identifier_field_unknown`, `RecordAddress.build` at
+  creation only), `lib/record-keys.ts` vs. `ProfileTree._assign_keys` (same sort and key rules). Saves carry the base revision
+  (`copy.revision`, ADR-0024).
+- Finding 1 (fixed): `frontend/src/lib/forms-draft.ts:89` `withDraft` kept `identifier_field` as it was when the fields changed.
+  Removing the identifier field made the next save fail (`profile.identifier_field_unknown`, shown only in the page-wide alert). A
+  change that shifts record keys (`name~2` → `name` after removing the other `name`) left the identifier on a key that no longer
+  exists, or on a different field. Fix: `FormsDraft.keptIdentifier` moves it to its field's new key, or clears it when the field is
+  gone; test `frontend/src/lib/forms-draft.test.ts` (fails on the old code).
+- Note (open, Q122): default vocabularies of term classes no field uses any more stay stored and cannot be removed in the panel.
+- Verdict: **pass** (after the fix).

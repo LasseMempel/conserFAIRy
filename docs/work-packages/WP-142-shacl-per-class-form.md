@@ -1,6 +1,6 @@
 # WP-142: SHACL per class form
 
-Status: review
+Status: done
 
 Tier: strong +review   ·   Depends on: WP-134, WP-148, WP-155   ·   Size: M (one commit series)
 
@@ -84,3 +84,15 @@ none
   now uses a section cycle, a link back to the root shape is a relation.
 
 ## Review
+2026-11-16, Claude Opus 5.5 (batch review Things 1, diff `reviewed..HEAD`).
+- Scope, criteria: round trip with all three modes, default shape, `shacl.class_twice`, `shacl.list_without_back`,
+  `shacl.default_missing` (named in the Result), single-root file, dry run = real import, linked child in the record report
+  (`core/tests_profile_roundtrip.py`); the audit xfail is gone (`tests_audit.py`).
+- Review focus: `MAX_VISITS` is counted in `_property_shape` and never reset in `_form`, so all root shapes share one budget; a
+  `sh:node` to a root shape returns from `ShaclFields._relation` before `_section`, so no root shape is walked from another (self
+  relations included). Root shapes without property shapes cost no visits but are bounded by the upload size and by
+  `MAX_CLASS_FORMS` in `ProfileService.validate` before anything is stored. No network access added (rdflib graph only).
+- Seams looked at: `has_back_reference` (now shared by `ProfileContent` and the importer), `ProfileTree.list_root` (readers: SHACL
+  writer, `RecordRdfWriter` origins, `RecordExportService._report_items`; record keys unchanged, `lists` unchanged),
+  `RecordExportService._linked` (`GraphService.linked`, same project only), `ProfileImportService` (reads `class_forms` after the map).
+- Verdict: **pass**.

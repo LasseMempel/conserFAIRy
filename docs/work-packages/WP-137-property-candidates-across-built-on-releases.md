@@ -1,6 +1,6 @@
 # WP-137: Property candidates across built-on releases
 
-Status: review
+Status: done
 
 Tier: strong +review   ·   Depends on: WP-120, WP-132   ·   Size: M (one commit series)
 
@@ -81,3 +81,15 @@ Done 2026-11-16. `ReleaseChain` (`core/services/release_chain.py`), `NamingPrope
 Not done: snapshots made before `seed_cidoc` links later imports lack them (Q119).
 
 ## Review
+2026-11-16, Claude Opus 5.5 (batch review Things 1, diff `reviewed..HEAD`).
+- Scope, criteria: all six acceptance criteria have tests in `core/tests_release_chain.py` (P45 inherited from CRM, cycle a ↔ b
+  with a query bound, E57 term / unknown range, roles, P31 reverse with `P31i` label, private import adds nothing and its slug does not
+  appear in the candidates); `make tested` covered the batch. `TERM_ROOTS` in `settings.py` is outside the security block.
+- Review focus: `ReleaseChain._walk` filters every built-on release by `ProjectPermissions.visible_projects` (anonymous → public only),
+  the start release is checked by `ProfileService.property_candidates` (`can_view`, else 404); `source`, labels and term flags come
+  only from readable releases. One query per chain level, snapshots read once, `superclasses` cached per class: no N+1.
+- Seams looked at: `ReleaseService.snapshot` (readers of `imports`: only `ReleaseChain`), `PropertyCandidates.classes`/`is_class`
+  (`ProfileService.start`, `releases/{v}/classes`: own rows, unchanged), `GET …/releases/{v}` (raw snapshot download, see note).
+- Note (open, Q121): the release download now names a private built-on project's slug and version. Not fixed: it would make the
+  download depend on the reader; the slug is already visible in reference URIs.
+- Verdict: **pass**.
