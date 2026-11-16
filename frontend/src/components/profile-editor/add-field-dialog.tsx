@@ -127,7 +127,9 @@ function AddFieldBody({
   const exists = (c: PropertyCandidateOut, choice: AddChoice) =>
     Boolean(draft.find(fieldKey({ path: ProfileDraft.pathFor(section, c, choice) })))
   const choices = (c: PropertyCandidateOut): Relation[] =>
-    (["section", "term"] as const).filter((r) => (r !== "section" || Boolean(c.range)) && !exists(c, r))
+    (["section", "term"] as const).filter(
+      (r) => (r !== "section" || Boolean(ProfileDraft.firstRange(c))) && !exists(c, r)
+    )
   const add = (c: PropertyCandidateOut, choice: AddChoice) => {
     const next = draft.addField(section, c, choice, group)
     if (next === draft) return

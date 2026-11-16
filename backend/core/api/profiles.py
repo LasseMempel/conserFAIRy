@@ -37,12 +37,17 @@ def get_profile(request: HttpRequest, slug: str):
 
 @router.get("/{slug}/profile/properties", response=list[PropertyCandidateOut], auth=None)
 def profile_properties(
-    request: HttpRequest, slug: str, class_: HttpUri = Query(..., alias="class"), inherited: bool = False
+    request: HttpRequest,
+    slug: str,
+    class_: HttpUri = Query(..., alias="class"),
+    inherited: bool = False,
+    reverse: bool = False,
 ):
-    """Readers of the profile: properties of its data model release that a section of class `class` may add as fields (WP-094);
-    `inherited` adds those of more general classes and those without a domain. Unknown class: empty list."""
+    """Readers of the profile: properties of its data model release and the releases it builds on that a section of class `class`
+    may add as fields (WP-094, WP-137); `inherited` adds those of more general classes and those without a domain; `reverse` lists
+    the properties whose value is the class instead, as inverse steps. Unknown class: empty list."""
     project, _ = ProjectService(request.user).get(slug)
-    return ProfileService(request.user).property_candidates(project, class_, inherited)
+    return ProfileService(request.user).property_candidates(project, class_, inherited, reverse)
 
 
 def _etag(request: HttpRequest, slug: str, part: str):

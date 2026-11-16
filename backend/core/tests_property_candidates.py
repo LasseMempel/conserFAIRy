@@ -66,8 +66,9 @@ class TestCandidates:
             "has part": (None, None),
         }
         part = by_label["has part"]
-        assert (part["kind"], part["range"], part["range_label"]) == ("object", EX + "Part", {"en": "Part"})
-        assert part["ranges"] == [EX + "Part"]
+        assert part["kind"] == "object"
+        assert part["ranges"] == [{"uri": EX + "Part", "label": {"en": "Part"}, "term": False}]
+        assert part["source"] == {"project": "onto", "version": "1.0", "title": {"en": "Onto"}, "own": True}
         assert by_label["Name"]["definition"] == {"en": "What it is called"}
         assert by_label["Page"]["definition"] == {"en": "A web page"}  # rdfs:comment when there is no definition
 
@@ -75,11 +76,10 @@ class TestCandidates:
         for cls in ("Obj", "Sample"):
             (either,) = candidates(EX + cls)
             assert (either["label"], either["inherited"]) == ({"en": "Either"}, False)
-        assert (either["range"], either["ranges"], either["range_label"]) == (
-            EX + "Part",
-            [EX + "Part", EX + "Thing"],
-            {"en": "Part"},
-        )
+        assert [(r["uri"], r["label"]) for r in either["ranges"]] == [
+            (EX + "Part", {"en": "Part"}),
+            (EX + "Thing", {"en": "Thing"}),
+        ]
 
     def test_a_superclass_in_the_domain_list_fits_when_inherited(self, setup):
         assert candidates(EX + "SubSample") == []
@@ -89,7 +89,7 @@ class TestCandidates:
     def test_cycle_in_superclasses_ends(self, setup):
         release = ReleaseService.get(Project.objects.get(slug="onto"), "1.0")
         checker = PropertyCandidates(release)
-        checker.rows[EX + "Thing"]["data"]["subClassOf"] = [{"uri": EX + "Doc"}]
+        checker.chain.rows[EX + "Thing"]["data"]["subClassOf"] = [{"uri": EX + "Doc"}]
         assert checker.superclasses(EX + "Doc") == [EX + "Thing"]
 
 

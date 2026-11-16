@@ -807,8 +807,9 @@ export const updateProfile = <ThrowOnError extends boolean = false>(
 /**
  * Profile Properties
  *
- * Readers of the profile: properties of its data model release that a section of class `class` may add as fields (WP-094);
- * `inherited` adds those of more general classes and those without a domain. Unknown class: empty list.
+ * Readers of the profile: properties of its data model release and the releases it builds on that a section of class `class`
+ * may add as fields (WP-094, WP-137); `inherited` adds those of more general classes and those without a domain; `reverse` lists
+ * the properties whose value is the class instead, as inverse steps. Unknown class: empty list.
  */
 export const profileProperties = <ThrowOnError extends boolean = false>(
   options: Options<ProfilePropertiesData, ThrowOnError>

@@ -84,8 +84,12 @@ describe("ProfileDraft.addField (WP-094)", () => {
     label: { en: name },
     definition: {},
     kind: "datatype",
-    range_label: {},
     ranges: [],
+    source: { project: "kur", version: "1", title: {}, own: true },
+    role: null,
+    reverse: false,
+    inverse: null,
+    reverse_label: {},
     inherited: false,
     value_kind: "text",
     datatype: "http://www.w3.org/2001/XMLSchema#string",
@@ -93,7 +97,7 @@ describe("ProfileDraft.addField (WP-094)", () => {
   })
   const relation = candidate("hasPiece", {
     kind: "object",
-    range: "https://ex.org/Piece",
+    ranges: [{ uri: "https://ex.org/Piece", label: {}, term: false }],
     value_kind: null,
     datatype: null,
   })
@@ -150,7 +154,7 @@ describe("ProfileDraft.addField (WP-094)", () => {
 
   it("changes nothing for an existing path or a section without a value class", () => {
     expect(draft.addField(null, candidate("name"), "value", "g1")).toBe(draft)
-    expect(draft.addField(null, { ...relation, range: null }, "section")).toBe(draft)
+    expect(draft.addField(null, { ...relation, ranges: [] }, "section")).toBe(draft)
     expect(draft.uses(null, "https://ex.org/name")).toBe(true)
     expect(draft.uses(PART, "https://ex.org/name")).toBe(false)
   })

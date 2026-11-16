@@ -1942,6 +1942,16 @@
               "type": "boolean"
             },
             "required": false
+          },
+          {
+            "in": "query",
+            "name": "reverse",
+            "schema": {
+              "default": false,
+              "title": "Reverse",
+              "type": "boolean"
+            },
+            "required": false
           }
         ],
         "responses": {
@@ -1960,7 +1970,7 @@
             }
           }
         },
-        "description": "Readers of the profile: properties of its data model release that a section of class `class` may add as fields (WP-094);\n`inherited` adds those of more general classes and those without a domain. Unknown class: empty list.",
+        "description": "Readers of the profile: properties of its data model release and the releases it builds on that a section of class `class`\nmay add as fields (WP-094, WP-137); `inherited` adds those of more general classes and those without a domain; `reverse` lists\nthe properties whose value is the class instead, as inverse steps. Unknown class: empty list.",
         "tags": [
           "profiles"
         ]
@@ -5474,8 +5484,41 @@
         "title": "ProfileUpdate",
         "type": "object"
       },
+      "CandidateSource": {
+        "description": "The release that defines a candidate (WP-137): the form's data model (`own`) or one it builds on.",
+        "properties": {
+          "project": {
+            "title": "Project",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          },
+          "title": {
+            "additionalProperties": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "title": "Title",
+            "type": "object"
+          },
+          "own": {
+            "title": "Own",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "project",
+          "version",
+          "title",
+          "own"
+        ],
+        "title": "CandidateSource",
+        "type": "object"
+      },
       "PropertyCandidateOut": {
-        "description": "A property the form section may add as a field (WP-094); `label`/`definition` are content, `uri`/`range` technical.",
+        "description": "A property the form section may add as a field (WP-094, WP-137); `label`/`definition` are content, `uri` technical.",
         "properties": {
           "uri": {
             "title": "Uri",
@@ -5504,34 +5547,13 @@
             "title": "Kind",
             "type": "string"
           },
-          "range": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "First class of the range (the one a new field uses for now)",
-            "title": "Range"
-          },
           "ranges": {
-            "description": "All classes of the range (union)",
+            "description": "The classes of the value (for a reverse step: the property's domain)",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/ValueClass"
             },
             "title": "Ranges",
             "type": "array"
-          },
-          "range_label": {
-            "additionalProperties": {
-              "maxLength": 500,
-              "type": "string"
-            },
-            "description": "Label of the range class inside the release (empty if unknown)",
-            "title": "Range Label",
-            "type": "object"
           },
           "value_kind": {
             "anyOf": [
@@ -5569,6 +5591,51 @@
             "description": "Fits through a more general class or has no domain",
             "title": "Inherited",
             "type": "boolean"
+          },
+          "source": {
+            "$ref": "#/components/schemas/CandidateSource"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "name",
+                  "identifier"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Names or identifies the thing (ADR-0028 § 2, § 6); subproperties included",
+            "title": "Role"
+          },
+          "reverse": {
+            "description": "Offered as the inverse step (`reverse=true`): the class is in the range",
+            "title": "Reverse",
+            "type": "boolean"
+          },
+          "inverse": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The owl:inverseOf partner, in either direction",
+            "title": "Inverse"
+          },
+          "reverse_label": {
+            "additionalProperties": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "description": "Label of the inverse partner (empty without one)",
+            "title": "Reverse Label",
+            "type": "object"
           }
         },
         "required": [
@@ -5577,10 +5644,41 @@
           "definition",
           "kind",
           "ranges",
-          "range_label",
-          "inherited"
+          "inherited",
+          "source",
+          "reverse",
+          "reverse_label"
         ],
         "title": "PropertyCandidateOut",
+        "type": "object"
+      },
+      "ValueClass": {
+        "description": "A class a candidate's value may be (union, ADR-0029 § 5); `label` empty when no release of the chain defines it.",
+        "properties": {
+          "uri": {
+            "title": "Uri",
+            "type": "string"
+          },
+          "label": {
+            "additionalProperties": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "title": "Label",
+            "type": "object"
+          },
+          "term": {
+            "description": "A term class: under E55_Type or skos:Concept across the chain (ADR-0029 § 4)",
+            "title": "Term",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "uri",
+          "label",
+          "term"
+        ],
+        "title": "ValueClass",
         "type": "object"
       },
       "OntologyMoveOut": {

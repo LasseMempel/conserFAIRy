@@ -112,11 +112,15 @@ export class ProfileDraft {
 
   /** The path of a new field on `property` inside `section` (null = top level); a section step names the class of its value. */
   static pathFor(section: ProfileField | null, property: PropertyCandidateOut, choice: AddChoice): ProfileStep[] {
+    const range = ProfileDraft.firstRange(property)
     const step: ProfileStep =
-      choice === "section" && property.range
-        ? { property: property.uri, class: property.range }
-        : { property: property.uri }
+      choice === "section" && range ? { property: property.uri, class: range } : { property: property.uri }
     return [...(section?.path ?? []), step]
+  }
+
+  /** The class a new section on `property` documents: the first of its value classes, until the designer chooses (WP-136). */
+  static firstRange(property: PropertyCandidateOut): string | undefined {
+    return property.ranges[0]?.uri
   }
 
   /** Whether a field directly inside `section` already uses the property (any class). */
@@ -136,7 +140,8 @@ export class ProfileDraft {
     group: string | null = null
   ): ProfileDraft {
     const path = ProfileDraft.pathFor(section, property, choice)
-    if (this.find(fieldKey({ path })) || (choice === "section" && !property.range)) return this
+    const range = ProfileDraft.firstRange(property)
+    if (this.find(fieldKey({ path })) || (choice === "section" && !range)) return this
     const kind: ProfileField["value_kind"] =
       choice === "section" ? "entity" : choice === "term" ? "concept" : (property.value_kind ?? "text")
     const field: ProfileField = {
@@ -147,7 +152,7 @@ export class ProfileDraft {
       widget: DEFAULT_WIDGET[kind],
       order: Math.max(0, ...this.fields.map((f) => f.order)) + 10,
       ...(choice === "value" && property.datatype ? { datatype: property.datatype } : {}),
-      ...(choice === "section" ? { nesting: "inline" as const, target_class: property.range! } : {}),
+      ...(choice === "section" ? { nesting: "inline" as const, target_class: range! } : {}),
       ...(choice === "term" ? { bindings: [] } : {}),
       ...(section ? {} : { group }),
     }

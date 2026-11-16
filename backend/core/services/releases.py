@@ -35,13 +35,17 @@ class ReleaseService:
 
     @staticmethod
     def snapshot(project: Project) -> dict:
-        """All active and deprecated resources plus project metadata, sorted by local_id (byte-stable); profile content for
-        profile projects, the pinned profile release for documentation projects."""
+        """All active and deprecated resources plus project metadata, sorted by local_id (byte-stable); the releases an ontology
+        builds on (`imports`, sorted, WP-137 D1); profile content for profile projects, the pinned profile release for documentation
+        projects."""
         rows = Resource.objects.filter(project=project).values("local_id", "type", "status", "replaced_by", "data")
         snapshot = {
             "project": {field: getattr(project, field) for field in PROJECT_FIELDS},
             "resources": sorted(rows, key=lambda row: row["local_id"]),
         }
+        if project.kind == Project.Kind.ONTOLOGY:  # what the release builds on stays what it was (ReleaseChain)
+            built_on = project.imports.values_list("project__slug", "version")
+            snapshot["imports"] = [{"project": slug, "version": version} for slug, version in sorted(built_on)]
         profile = Profile.objects.filter(project=project).select_related("ontology_release__project").first()
         if profile is not None:  # profile projects: class forms (ADR-0019, ADR-0028)
             ontology = profile.ontology_release

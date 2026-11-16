@@ -1210,9 +1210,35 @@ export type ProfileUpdate = {
 }
 
 /**
+ * CandidateSource
+ *
+ * The release that defines a candidate (WP-137): the form's data model (`own`) or one it builds on.
+ */
+export type CandidateSource = {
+  /**
+   * Project
+   */
+  project: string
+  /**
+   * Version
+   */
+  version: string
+  /**
+   * Title
+   */
+  title: {
+    [key: string]: string
+  }
+  /**
+   * Own
+   */
+  own: boolean
+}
+
+/**
  * PropertyCandidateOut
  *
- * A property the form section may add as a field (WP-094); `label`/`definition` are content, `uri`/`range` technical.
+ * A property the form section may add as a field (WP-094, WP-137); `label`/`definition` are content, `uri` technical.
  */
 export type PropertyCandidateOut = {
   /**
@@ -1236,25 +1262,11 @@ export type PropertyCandidateOut = {
    */
   kind: "object" | "datatype"
   /**
-   * Range
-   *
-   * First class of the range (the one a new field uses for now)
-   */
-  range?: string | null
-  /**
    * Ranges
    *
-   * All classes of the range (union)
+   * The classes of the value (for a reverse step: the property's domain)
    */
-  ranges: Array<string>
-  /**
-   * Range Label
-   *
-   * Label of the range class inside the release (empty if unknown)
-   */
-  range_label: {
-    [key: string]: string
-  }
+  ranges: Array<ValueClass>
   /**
    * Value Kind
    *
@@ -1271,6 +1283,57 @@ export type PropertyCandidateOut = {
    * Fits through a more general class or has no domain
    */
   inherited: boolean
+  source: CandidateSource
+  /**
+   * Role
+   *
+   * Names or identifies the thing (ADR-0028 § 2, § 6); subproperties included
+   */
+  role?: "name" | "identifier" | null
+  /**
+   * Reverse
+   *
+   * Offered as the inverse step (`reverse=true`): the class is in the range
+   */
+  reverse: boolean
+  /**
+   * Inverse
+   *
+   * The owl:inverseOf partner, in either direction
+   */
+  inverse?: string | null
+  /**
+   * Reverse Label
+   *
+   * Label of the inverse partner (empty without one)
+   */
+  reverse_label: {
+    [key: string]: string
+  }
+}
+
+/**
+ * ValueClass
+ *
+ * A class a candidate's value may be (union, ADR-0029 § 5); `label` empty when no release of the chain defines it.
+ */
+export type ValueClass = {
+  /**
+   * Uri
+   */
+  uri: string
+  /**
+   * Label
+   */
+  label: {
+    [key: string]: string
+  }
+  /**
+   * Term
+   *
+   * A term class: under E55_Type or skos:Concept across the chain (ADR-0029 § 4)
+   */
+  term: boolean
 }
 
 /**
@@ -2814,6 +2877,10 @@ export type ProfilePropertiesData = {
      * Inherited
      */
     inherited?: boolean
+    /**
+     * Reverse
+     */
+    reverse?: boolean
   }
   url: "/api/projects/{slug}/profile/properties"
 }

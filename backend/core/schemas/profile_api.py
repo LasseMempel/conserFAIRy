@@ -27,21 +27,43 @@ class ProfileOut(Schema):
     derived_from: ReleaseRef | None = None
 
 
+class CandidateSource(Schema):
+    """The release that defines a candidate (WP-137): the form's data model (`own`) or one it builds on."""
+
+    project: str
+    version: str
+    title: LangMap
+    own: bool
+
+
+class ValueClass(Schema):
+    """A class a candidate's value may be (union, ADR-0029 § 5); `label` empty when no release of the chain defines it."""
+
+    uri: str
+    label: LangMap
+    term: bool = Field(description="A term class: under E55_Type or skos:Concept across the chain (ADR-0029 § 4)")
+
+
 class PropertyCandidateOut(Schema):
-    """A property the form section may add as a field (WP-094); `label`/`definition` are content, `uri`/`range` technical."""
+    """A property the form section may add as a field (WP-094, WP-137); `label`/`definition` are content, `uri` technical."""
 
     uri: str
     label: LangMap
     definition: dict[str, str]
     kind: Literal["object", "datatype"]
-    range: str | None = Field(None, description="First class of the range (the one a new field uses for now)")
-    ranges: list[str] = Field(description="All classes of the range (union)")
-    range_label: LangMap = Field(description="Label of the range class inside the release (empty if unknown)")
+    ranges: list[ValueClass] = Field(description="The classes of the value (for a reverse step: the property's domain)")
     value_kind: ValueKind | None = Field(
         None, description="Suggested value kind of a datatype property (D2); null: object property"
     )
     datatype: str | None = None
     inherited: bool = Field(description="Fits through a more general class or has no domain")
+    source: CandidateSource
+    role: Literal["name", "identifier"] | None = Field(
+        None, description="Names or identifies the thing (ADR-0028 § 2, § 6); subproperties included"
+    )
+    reverse: bool = Field(description="Offered as the inverse step (`reverse=true`): the class is in the range")
+    inverse: str | None = Field(None, description="The owl:inverseOf partner, in either direction")
+    reverse_label: LangMap = Field(description="Label of the inverse partner (empty without one)")
 
 
 class ProfileStartIn(Schema):

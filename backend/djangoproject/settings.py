@@ -239,6 +239,12 @@ CACHES = {"default": env.cache("CACHE_URL", default="dbcache://django_cache")}
 NINJA_PAGINATION_MAX_LIMIT = 500
 NINJA_NUM_PROXIES = env.int("NINJA_NUM_PROXIES", default=0)
 
+# Term classes (ADR-0029 § 4, WP-137): these and their subclasses across the ontologies a data model builds on.
+TERM_ROOTS = env.list(
+    "TERM_ROOTS",
+    default=["http://www.cidoc-crm.org/cidoc-crm/E55_Type", "http://www.w3.org/2004/02/skos/core#Concept"],
+)
+
 # Seeds and example data for `manage.py seed_demo` (WP-026): the repository's `fixtures/`; the Docker stack mounts it at /fixtures.
 FIXTURES_DIR = Path(env.str("FIXTURES_DIR", default=str(BASE_DIR.parent / "fixtures")))
 

@@ -58,13 +58,16 @@ class ProfileService:
             "derived_from": ref(profile.derived_from),
         }
 
-    def property_candidates(self, project: Project, class_uri: str, inherited: bool = False) -> list[dict]:
-        """Properties of the profile's data model release that fit `class_uri` (WP-094); the snapshot is read only when the caller
-        can read the data model (a data model that became private: 404, no hint that it exists)."""
+    def property_candidates(
+        self, project: Project, class_uri: str, inherited: bool = False, reverse: bool = False
+    ) -> list[dict]:
+        """Properties of the profile's data model release and the releases it builds on that fit `class_uri` (WP-094, WP-137); the
+        snapshot is read only when the caller can read the data model (a data model that became private: 404, no hint that it
+        exists), built-on releases the caller cannot read are skipped."""
         release = self.get(project).ontology_release
         if not ProjectPermissions(self.user, release.project).can_view():
             raise NotFound("Release not found.", code="release.not_found")
-        return PropertyCandidates(release).for_class(class_uri, inherited)
+        return PropertyCandidates(release, self.user).for_class(class_uri, inherited, reverse)
 
     @transaction.atomic
     def start(self, project: Project, ontology_slug: str, version: str, class_uri: str) -> Profile:

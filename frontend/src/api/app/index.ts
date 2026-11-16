@@ -75,6 +75,7 @@ export type {
   AddReusedElementsResponse,
   AddReusedElementsResponses,
   Agent,
+  CandidateSource,
   ChangeMemberRoleData,
   ChangeMemberRoleResponse,
   ChangeMemberRoleResponses,
@@ -308,5 +309,6 @@ export type {
   UpgradeReportOut,
   UriOverlapOut,
   UsedElement,
+  ValueClass,
   VocabularyImportIn,
 } from "./types.gen"
