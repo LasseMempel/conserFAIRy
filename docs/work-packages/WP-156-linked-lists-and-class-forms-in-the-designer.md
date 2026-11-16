@@ -2,7 +2,7 @@
 
 Status: ready
 
-Tier: strong   ·   Depends on: WP-135, WP-155   ·   Size: M (one commit series)
+Tier: strong   ·   Depends on: WP-135, WP-155, WP-157   ·   Size: M (one commit series)
 
 ## Goal
 A record page shows its linked lists under the parent ("+ add" opens the child class form with the link preset); the form designer

@@ -16,7 +16,7 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 ## Order of the next batches (human, 2026-11-12)
 The only place the order is written. Every Prepare starts here with the first line; when every package of a batch is done, its line goes
 (at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Editing comes before audit C/D and organisations.
-1. Things slice: 134, 148, 155, 135, 156 (one object with linked interventions, a picked person and a term, from form to record page to export).
+1. Things slice: 134, 148, 155, 135, 157, 156 (one object with linked interventions, a picked person and a term, from form to record page to export).
 2. Things 1: 137, 136, 139, 142.
 3. Things 2: 138, 140, 141, 128, 144.
 4. Then 129, 130, 131, 076, the rest of audit B–D, organisations (101, 102), 110, 143, Phase 3.
@@ -51,7 +51,8 @@ are reseeded. Row sizes are estimates; Prepare splits by seam.
 | 148 | Records of every class form: addresses `<word>/<id>` (identifier field or UUID), validation per class form, `list`/`reference` fields as references, schema per class, `q` search, export with addresses (ADR-0028 § 1–4, 8) | strong+review | 134 |
 | 155 | Record links: `ResourceLink` rows for records (with `inverse`), linked lists read through `GraphService`, parent counts as warnings, delete rules (ADR-0028 § 5, 7, 8) | strong+review | 148 |
 | 135 | Record pages per class: a page per record at its address, "New …" from any class form, pick existing in the project with "create new" | strong | 148 |
-| 156 | Linked lists on the record page ("+ add" with the link preset); designer: list and add class forms, set a relation's mode | strong | 135, 155 |
+| 157 | Every class form has a word: required, not `new`, defaults with suffix; addresses always `<word>/<id>`; "New …" offers every class form (Q117) | strong+review | 135 |
+| 156 | Linked lists on the record page ("+ add" with the link preset); designer: list and add class forms, set a relation's mode | strong | 135, 155, 157 |
 | 137 | Property candidates across built-on releases: properties inherited through CRM superclasses, term classes detected, properties for several classes; `Project.imports` may hold cycles (CRMsci ↔ CRMinf, WP-120), traverse with a visited set (ADR-0029 § 3–5) | strong+review | 120, 132 |
 | 136 | Form designer from the ontology: a class form starts with its own properties ticked, CRM ones collapsed, "make our own based on this" (subproperty); reverse relations; word and identifier field; vocabulary default per term class; plain words for chapters and parts (replaces 125, 126) | strong+review | 134, 137 |
 | 139 | Picking things: search order project → organisation → public documentation projects → address by hand; names from the ontology's name properties, else class and key values; name kept with links to other projects (ADR-0028 § 6–7) | strong+review | 135 |
