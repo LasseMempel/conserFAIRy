@@ -9,10 +9,10 @@ The example data is invented: every person, number and site in `kur-example` is 
 ## Part 1 — A finished documentation (8 min)
 | # | Do | Expected result | Say |
 |---|---|---|---|
-| 1 | Sidebar → *Documentation* (*Dokumentation*) → **Example: disc brooch and necklace from grave 112** | The project opens on its records: two records with their hints | conserFAIRy documents conservation work with a shared form; this is one case. |
+| 1 | Sidebar → *Documentation* (*Dokumentation*) → **Example: disc brooch and necklace from grave 112** | The project opens on its records: two documentation records and the things they link (object, condition assessments, examinations, persons, …) | conserFAIRy documents conservation work with a shared form; this is one case. |
 | 2 | Open **EX-2026-0112-D1** | The record form with the sections on the left; *Show fields* (*Felder zeigen*) has the required fields ticked | The form comes from the KuR standard form; nobody had to program it. |
-| 3 | Tick *Recommended* and *Optional*; walk through *object identification*, *condition assessment* (two: before and after the intervention), *examination*, *sampling*, *intervention* | Every section is filled: X-radiography, XRF, a fibre sample, cleaning, corrosion inhibition, consolidation with Paraloid B72 | This is the object biography: from the soil block to the showcase. |
-| 4 | Look at a term, e.g. *bronze disease* under *condition description → damage* | Below the term: its place in the LEIZA conservation thesaurus | Terms come from a shared vocabulary, so the data can be compared and found. |
+| 3 | Tick *Recommended* and *Optional*; open the linked *object identification* (EX-2026-0112), then the lists below the record: *condition assessment* (two: before and after the intervention), *examination*, *sampling*, *intervention* (with its three treatments) | Each is a record of its own page, linked to this one: X-radiography, XRF, a fibre sample, cleaning, corrosion inhibition, consolidation with Paraloid B72 | This is the object biography: from the soil block to the showcase. |
+| 4 | Look at a term, e.g. *bronze disease* in a condition assessment under *condition description → damage* | Below the term: its place in the LEIZA conservation thesaurus | Terms come from a shared vocabulary, so the data can be compared and found. |
 | 5 | Scroll down → *Check this record* (*Diesen Datensatz prüfen*) | "Everything the form asks for is filled in." | The completeness check uses the form's rules; it never blocks saving. |
 | 6 | *All records* → *Check all records* (*Alle Datensätze prüfen*) | The necklace (EX-2026-0113-D1) lists what is missing or should be checked, by field name | Records may be incomplete; the check shows what to add. |
 | 7 | Back in the brooch: ⋯ → *as linked data (Turtle)* | A `.ttl` file downloads (CIDOC CRM) | The same data, ready for research data infrastructures (FAIR). |
@@ -22,8 +22,8 @@ The example data is invented: every person, number and site in `kur-example` is 
 |---|---|---|---|
 | 8 | *All projects* → **New project** (*Neues Projekt*) | "What do you want to do?" with *Document* selected | |
 | 9 | Title "Demo: bronze pin"; keep the form **KuR standard profile (recommended)**, version 0.3 → **Create and start documenting** (*Anlegen und dokumentieren*) | The empty records list with **New record** | One step: the project is ready to document. |
-| 10 | **New record** (*Neuer Datensatz*) → *record identifier* "DEMO-1", *object title* "Bronze pin", *identification number* "DEMO-0001" | Fields show "Required" until filled | |
-| 11 | *condition assessment* → *Add* → *damage* → *Add* → *Choose a term…* (*Begriff wählen…*) → search "bronze" → **bronze disease** | The term with its path in the thesaurus | Search, browse the tree, or type your own wording if no term fits. |
+| 10 | **New record** (*Neuer Datensatz*) on the page *object identification*: *object title* "Bronze pin", *identification number* "DEMO-0001"; then a new documentation record: *record identifier* "DEMO-1", pick the object | Fields show "Required" until filled | Things with a name or number are records of their own and are picked, not typed again. |
+| 11 | In DEMO-1: *condition assessment* → *+ add* (opens the condition assessment page, linked to DEMO-1) → *damage* → *Add* → *Choose a term…* (*Begriff wählen…*) → search "bronze" → **bronze disease** | The term with its path in the thesaurus | Search, browse the tree, or type your own wording if no term fits. |
 | 12 | **Save** (*Speichern*) | The record heading "DEMO-1" with hints ("… need attention", "… notes") | Saving always works; hints say what is still missing. |
 | 13 | Tab *Versions* (*Versionen*) → **Publish version** "1.0" | Version 1.0 in the list with a *Download* menu | A published version is fixed and can be cited. |
 

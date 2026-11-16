@@ -1,5 +1,7 @@
 """WP-026: `seed_demo` loads the seeds and the invented example once; the example records are valid KuR records."""
 
+from collections import Counter
+
 import pytest
 from django.core.management import call_command
 
@@ -12,9 +14,10 @@ BROOCH, NECKLACE = "EX-2026-0112-D1", "EX-2026-0113-D1"
 
 
 def records_by_label() -> dict[str, Resource]:
+    """The documentation records (default page) by their identifier."""
     return {
         r.data["P1_is_identified_by"]["P190_has_symbolic_content"]: r
-        for r in Resource.objects.filter(project__slug="kur-example")
+        for r in Resource.objects.filter(project__slug="kur-example", local_id__startswith="documentation/")
     }
 
 
@@ -28,14 +31,35 @@ def test_seed_demo_is_idempotent_and_the_example_is_valid():
     assert example.pinned_profile_release.project.slug == "kur-form"
     records = records_by_label()
     assert set(records) == {BROOCH, NECKLACE}
-    # the full biography has no warnings, only notes (object referenced by its own ID); the short record has notes only too
-    assert {i["level"] for i in records[BROOCH].issues} == {"info"}
-    assert {i["code"] for i in records[BROOCH].issues} == {"reference.identifier"}
-    assert all(i["level"] == "info" for i in records[NECKLACE].issues)
+    # the full biography has no hints at all (things are linked as records, WP-161); the short record has notes only
+    assert records[BROOCH].issues == []
+    assert records[NECKLACE].issues and all(i["level"] == "info" for i in records[NECKLACE].issues)
     # the brooch passes the completeness check; the short record does not (that is the point of the demo)
     service = RecordExportService(example)
     assert RecordExportService.shacl(service.record(records[BROOCH].local_id)).conforms
     assert not RecordExportService.shacl(service.record(records[NECKLACE].local_id)).conforms
+
+
+def test_the_kur_form_has_pages_and_the_example_records_on_each():
+    """WP-161: the KuR form is a set of class forms with relation modes; the example has records on every page."""
+    call_command("seed_demo")
+    profile = Project.objects.get(slug="kur-form").profile
+    forms = {form["word"]: form for form in profile.class_forms}
+    assert profile.default_class.endswith("/Dokumentation") and forms["documentation"]["class"] == profile.default_class
+    modes = {
+        (f["target_class"].rsplit("/", 1)[-1], f["nesting"])
+        for f in forms["documentation"]["fields"]
+        if f.get("nesting")
+    }
+    assert {("Objekt", "reference"), ("Erhaltungsmassnahme", "list"), ("Zustandserfassung", "list")} <= modes
+    assert ("Eingriff", "list") in {
+        (f["target_class"].rsplit("/", 1)[-1], f["nesting"])
+        for f in forms["intervention"]["fields"]
+        if f.get("nesting")
+    }
+    pages = Counter(r.local_id.split("/")[0] for r in Resource.objects.filter(project__slug="kur-example"))
+    assert set(pages) == set(forms)  # a record on each page
+    assert (pages["documentation"], pages["object"], pages["intervention"], pages["treatment"]) == (2, 2, 1, 3)
 
 
 def test_seed_demo_reads_the_fixtures_dir(settings, tmp_path):
