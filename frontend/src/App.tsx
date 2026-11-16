@@ -44,7 +44,7 @@ export function App() {
             <Route path="properties" element={<ProjectPropertiesPage />} />
             <Route path="records" element={<ProjectRecordsPage />} />
             <Route path="records/new" element={<RecordPage />} />
-            <Route path="records/:recordId" element={<RecordPage />} />
+            <Route path="records/*" element={<RecordPage />} />
             <Route path="releases" element={<ProjectReleasesPage />} />
             <Route path="members" element={<ProjectMembersPage />} />
             <Route path="*" element={<NotFoundPage />} />

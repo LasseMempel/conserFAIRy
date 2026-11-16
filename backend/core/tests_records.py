@@ -37,7 +37,11 @@ class TestService:
 
     def test_empty_record_saves_with_warnings(self, setup):
         record = service(setup).create({})
-        assert record.type == "https://example.org/onto/Doc" and len(record.local_id) == 36
+        assert (
+            record.type == "https://example.org/onto/Doc"
+            and record.local_id.startswith("doc/")
+            and len(record.local_id) == 40
+        )
         assert sorted((i["path"], i["level"]) for i in record.issues) == [
             (f"/{PART}", "warning"),
             (f"/{NAME}", "warning"),

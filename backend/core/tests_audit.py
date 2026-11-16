@@ -7,7 +7,7 @@ import pytest
 from rdflib import Graph, Literal
 
 from core.models import Project, Release
-from core.services.errors import ServiceError
+from core.services.errors import Conflict, ServiceError
 from core.services.importers.ontology import OntologyImportService
 from core.services.importers.rdf import RdfReader
 from core.services.profiles import ProfileService
@@ -163,8 +163,9 @@ def test_record_write_racing_a_re_pin_is_checked_against_the_new_release(world, 
         in_flight.create({"name": "x"})
 
 
-def test_re_pin_to_another_default_class_updates_the_record_type(world, ontology):
-    """`Resource.type` keeps the old default class: the list filter by class misses the record, the export types it with the new one."""
+def test_re_pin_to_a_release_without_the_record_class_is_refused(world, ontology):
+    """`Resource.type` kept the old default class after a re-pin (Q57). Since WP-148 each record is checked against the class form of
+    its type: a release without that class form does not fit, and the record keeps its type."""
     users, _ = world
     name = [field([step(EX + "name")], "text", "text", "Name")]
     doc = documentation(users, ontology, name)
@@ -174,9 +175,11 @@ def test_re_pin_to_another_default_class_updates_the_record_type(world, ontology
         other, Release.objects.filter(project=ontology).last(), **one_form(EX + "Part", name)
     )
     ReleaseService(users["owner"]).create(other, "1")
-    ProfileService(users["owner"]).pin(doc, "p2", "1")
+    with pytest.raises(Conflict) as exc:
+        ProfileService(users["owner"]).pin(doc, "p2", "1")
+    assert exc.value.code == "record.not_fitting" and record.local_id in exc.value.errors[0]
     record.refresh_from_db()
-    assert record.type == EX + "Part"
+    assert record.type == EX + "Doc"
 
 
 def test_resources_api_refuses_documentation_projects(setup):

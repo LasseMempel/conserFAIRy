@@ -84,8 +84,8 @@ class TestLocks:
         assert not doc.resources.exists()
 
 
-class TestTypeFollowsThePin:
-    def test_re_pin_updates_type_and_issues_in_one_statement(self, world, ontology):
+class TestRePin:
+    def test_re_pin_updates_the_issues_in_one_statement(self, world, ontology):
         users, _ = world
         doc = documentation(users, ontology, NAME)
         record = RecordService(doc, users["owner"]).create({"name": "x"})
@@ -96,7 +96,7 @@ class TestTypeFollowsThePin:
             field([step(EX + "note")], "text", "text", "Note", 20, "mandatory"),
         ]
         ProfileService(users["owner"]).create(
-            other, Release.objects.filter(project=ontology).last(), **one_form(EX + "Part", mandatory)
+            other, Release.objects.filter(project=ontology).last(), **one_form(EX + "Doc", mandatory)
         )
         ReleaseService(users["owner"]).create(other, "1")
         with CaptureQueriesContext(connection) as queries:
@@ -104,9 +104,9 @@ class TestTypeFollowsThePin:
         updates = [q["sql"] for q in queries if q["sql"].startswith('UPDATE "core_resource"')]
         assert len(updates) == 1
         record.refresh_from_db()
-        assert record.type == EX + "Part" and record.issues
-        listed = client_for("owner", users).get(f"/api/projects/{doc.slug}/records?type={EX}Part").json()["items"]
-        assert [item["type"] for item in listed] == [EX + "Part"]
+        assert record.type == EX + "Doc" and record.issues
+        listed = client_for("owner", users).get(f"/api/projects/{doc.slug}/records?type={EX}Doc").json()["items"]
+        assert [item["type"] for item in listed] == [EX + "Doc"]
 
 
 class TestResourcesApiOnDocumentation:

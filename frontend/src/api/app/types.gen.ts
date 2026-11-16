@@ -1466,120 +1466,6 @@ export type PinIn = {
 }
 
 /**
- * Issue
- */
-export type Issue = {
-  /**
-   * Path
-   *
-   * JSON pointer into `data`
-   */
-  path: string
-  /**
-   * Level
-   */
-  level: "warning" | "info"
-  /**
-   * Code
-   */
-  code: string
-  /**
-   * Message
-   *
-   * i18n key
-   */
-  message: string
-}
-
-/**
- * PagedRecordOut
- */
-export type PagedRecordOut = {
-  /**
-   * Items
-   */
-  items: Array<RecordOut>
-  /**
-   * Count
-   */
-  count: number
-}
-
-/**
- * RecordOut
- */
-export type RecordOut = {
-  /**
-   * Id
-   */
-  id: string
-  /**
-   * Type
-   */
-  type: string
-  /**
-   * Data
-   */
-  data: {
-    [key: string]: unknown
-  }
-  /**
-   * Issues
-   */
-  issues: Array<Issue>
-  /**
-   * Label
-   *
-   * Value of the profile's label field (WP-024 D5); null when empty
-   */
-  label: string | null
-  /**
-   * Created By
-   *
-   * Display name of the creator
-   */
-  created_by: string | null
-  /**
-   * Created At
-   */
-  created_at: string
-  /**
-   * Updated At
-   */
-  updated_at: string
-}
-
-/**
- * RecordIn
- */
-export type RecordIn = {
-  /**
-   * Data
-   */
-  data: {
-    [key: string]: unknown
-  }
-}
-
-/**
- * RecordUpdate
- */
-export type RecordUpdate = {
-  /**
-   * Data
-   */
-  data: {
-    [key: string]: unknown
-  }
-  /**
-   * Updated At
-   *
-   * The `updated_at` the client loaded; a newer record answers 409 with `current`
-   */
-  updated_at: string
-}
-
-/**
  * ShaclReportOut
  */
 export type ShaclReportOut = {
@@ -1629,6 +1515,128 @@ export type ShaclResult = {
    * IRI of the focus node (blank nodes: null)
    */
   focus: string | null
+}
+
+/**
+ * Issue
+ */
+export type Issue = {
+  /**
+   * Path
+   *
+   * JSON pointer into `data`
+   */
+  path: string
+  /**
+   * Level
+   */
+  level: "warning" | "info"
+  /**
+   * Code
+   */
+  code: string
+  /**
+   * Message
+   *
+   * i18n key
+   */
+  message: string
+}
+
+/**
+ * PagedRecordOut
+ */
+export type PagedRecordOut = {
+  /**
+   * Items
+   */
+  items: Array<RecordOut>
+  /**
+   * Count
+   */
+  count: number
+}
+
+/**
+ * RecordOut
+ */
+export type RecordOut = {
+  /**
+   * Id
+   *
+   * Address `<word>/<id>` (WP-148)
+   */
+  id: string
+  /**
+   * Type
+   */
+  type: string
+  /**
+   * Data
+   */
+  data: {
+    [key: string]: unknown
+  }
+  /**
+   * Issues
+   */
+  issues: Array<Issue>
+  /**
+   * Label
+   *
+   * Value of the profile's label field (WP-024 D5); null when empty
+   */
+  label: string | null
+  /**
+   * Created By
+   *
+   * Display name of the creator
+   */
+  created_by: string | null
+  /**
+   * Created At
+   */
+  created_at: string
+  /**
+   * Updated At
+   */
+  updated_at: string
+}
+
+/**
+ * RecordIn
+ */
+export type RecordIn = {
+  /**
+   * Data
+   */
+  data: {
+    [key: string]: unknown
+  }
+  /**
+   * Class
+   *
+   * Class IRI of the class form (default: the default class)
+   */
+  class?: string | null
+}
+
+/**
+ * RecordUpdate
+ */
+export type RecordUpdate = {
+  /**
+   * Data
+   */
+  data: {
+    [key: string]: unknown
+  }
+  /**
+   * Updated At
+   *
+   * The `updated_at` the client loaded; a newer record answers 409 with `current`
+   */
+  updated_at: string
 }
 
 /**
@@ -2871,204 +2879,6 @@ export type PinProfileResponses = {
 
 export type PinProfileResponse = PinProfileResponses[keyof PinProfileResponses]
 
-export type ListRecordsData = {
-  body?: never
-  path: {
-    /**
-     * Slug
-     */
-    slug: string
-  }
-  query?: {
-    /**
-     * Issues
-     */
-    issues?: "warning" | "info" | "none" | null
-    /**
-     * Type
-     *
-     * Class IRI of the records
-     */
-    type?: string | null
-    /**
-     * Limit
-     */
-    limit?: number
-    /**
-     * Offset
-     */
-    offset?: number
-  }
-  url: "/api/projects/{slug}/records"
-}
-
-export type ListRecordsResponses = {
-  /**
-   * OK
-   */
-  200: PagedRecordOut
-}
-
-export type ListRecordsResponse = ListRecordsResponses[keyof ListRecordsResponses]
-
-export type CreateRecordData = {
-  body: RecordIn
-  path: {
-    /**
-     * Slug
-     */
-    slug: string
-  }
-  query?: never
-  url: "/api/projects/{slug}/records"
-}
-
-export type CreateRecordResponses = {
-  /**
-   * Created
-   */
-  201: RecordOut
-}
-
-export type CreateRecordResponse = CreateRecordResponses[keyof CreateRecordResponses]
-
-export type RecordSchemaData = {
-  body?: never
-  path: {
-    /**
-     * Slug
-     */
-    slug: string
-  }
-  query?: {
-    /**
-     * Kind
-     */
-    kind?: "structure" | "conformance" | "ui"
-  }
-  url: "/api/projects/{slug}/records/schema"
-}
-
-export type RecordSchemaResponses = {
-  /**
-   * Response
-   *
-   * OK
-   */
-  200: {
-    [key: string]: unknown
-  }
-}
-
-export type RecordSchemaResponse = RecordSchemaResponses[keyof RecordSchemaResponses]
-
-export type RecordIdentifiersData = {
-  body?: never
-  path: {
-    /**
-     * Slug
-     */
-    slug: string
-  }
-  query: {
-    /**
-     * Class
-     */
-    class: string
-    /**
-     * Q
-     */
-    q: string
-  }
-  url: "/api/projects/{slug}/records/identifiers"
-}
-
-export type RecordIdentifiersResponses = {
-  /**
-   * Response
-   *
-   * OK
-   */
-  200: Array<string>
-}
-
-export type RecordIdentifiersResponse = RecordIdentifiersResponses[keyof RecordIdentifiersResponses]
-
-export type DeleteRecordData = {
-  body?: never
-  path: {
-    /**
-     * Slug
-     */
-    slug: string
-    /**
-     * Record Id
-     */
-    record_id: string
-  }
-  query?: never
-  url: "/api/projects/{slug}/records/{record_id}"
-}
-
-export type DeleteRecordResponses = {
-  /**
-   * No Content
-   */
-  204: void
-}
-
-export type DeleteRecordResponse = DeleteRecordResponses[keyof DeleteRecordResponses]
-
-export type GetRecordData = {
-  body?: never
-  path: {
-    /**
-     * Slug
-     */
-    slug: string
-    /**
-     * Record Id
-     */
-    record_id: string
-  }
-  query?: never
-  url: "/api/projects/{slug}/records/{record_id}"
-}
-
-export type GetRecordResponses = {
-  /**
-   * OK
-   */
-  200: RecordOut
-}
-
-export type GetRecordResponse = GetRecordResponses[keyof GetRecordResponses]
-
-export type UpdateRecordData = {
-  body: RecordUpdate
-  path: {
-    /**
-     * Slug
-     */
-    slug: string
-    /**
-     * Record Id
-     */
-    record_id: string
-  }
-  query?: never
-  url: "/api/projects/{slug}/records/{record_id}"
-}
-
-export type UpdateRecordResponses = {
-  /**
-   * OK
-   */
-  200: RecordOut
-}
-
-export type UpdateRecordResponse = UpdateRecordResponses[keyof UpdateRecordResponses]
-
 export type ExportRecordData = {
   body?: never
   path: {
@@ -3078,6 +2888,8 @@ export type ExportRecordData = {
     slug: string
     /**
      * Record Id
+     *
+     * Record address `<word>/<id>`
      */
     record_id: string
   }
@@ -3158,6 +2970,8 @@ export type RecordShaclData = {
     slug: string
     /**
      * Record Id
+     *
+     * Record address `<word>/<id>`
      */
     record_id: string
   }
@@ -3204,6 +3018,222 @@ export type RecordsShaclResponses = {
 }
 
 export type RecordsShaclResponse = RecordsShaclResponses[keyof RecordsShaclResponses]
+
+export type ListRecordsData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query?: {
+    /**
+     * Issues
+     */
+    issues?: "warning" | "info" | "none" | null
+    /**
+     * Type
+     *
+     * Class IRI of the records
+     */
+    type?: string | null
+    /**
+     * Q
+     *
+     * Part of the address or name (D9)
+     */
+    q?: string | null
+    /**
+     * Limit
+     */
+    limit?: number
+    /**
+     * Offset
+     */
+    offset?: number
+  }
+  url: "/api/projects/{slug}/records"
+}
+
+export type ListRecordsResponses = {
+  /**
+   * OK
+   */
+  200: PagedRecordOut
+}
+
+export type ListRecordsResponse = ListRecordsResponses[keyof ListRecordsResponses]
+
+export type CreateRecordData = {
+  body: RecordIn
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/records"
+}
+
+export type CreateRecordResponses = {
+  /**
+   * Created
+   */
+  201: RecordOut
+}
+
+export type CreateRecordResponse = CreateRecordResponses[keyof CreateRecordResponses]
+
+export type RecordSchemaData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query?: {
+    /**
+     * Kind
+     */
+    kind?: "structure" | "conformance" | "ui"
+    /**
+     * Class
+     *
+     * Class IRI of the class form (default: the default class)
+     */
+    class?: string | null
+  }
+  url: "/api/projects/{slug}/records/schema"
+}
+
+export type RecordSchemaResponses = {
+  /**
+   * Response
+   *
+   * OK
+   */
+  200: {
+    [key: string]: unknown
+  }
+}
+
+export type RecordSchemaResponse = RecordSchemaResponses[keyof RecordSchemaResponses]
+
+export type RecordIdentifiersData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query: {
+    /**
+     * Class
+     */
+    class: string
+    /**
+     * Q
+     */
+    q: string
+  }
+  url: "/api/projects/{slug}/records/identifiers"
+}
+
+export type RecordIdentifiersResponses = {
+  /**
+   * Response
+   *
+   * OK
+   */
+  200: Array<string>
+}
+
+export type RecordIdentifiersResponse = RecordIdentifiersResponses[keyof RecordIdentifiersResponses]
+
+export type DeleteRecordData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+    /**
+     * Record Id
+     *
+     * Record address `<word>/<id>`
+     */
+    record_id: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/records/{record_id}"
+}
+
+export type DeleteRecordResponses = {
+  /**
+   * No Content
+   */
+  204: void
+}
+
+export type DeleteRecordResponse = DeleteRecordResponses[keyof DeleteRecordResponses]
+
+export type GetRecordData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+    /**
+     * Record Id
+     *
+     * Record address `<word>/<id>`
+     */
+    record_id: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/records/{record_id}"
+}
+
+export type GetRecordResponses = {
+  /**
+   * OK
+   */
+  200: RecordOut
+}
+
+export type GetRecordResponse = GetRecordResponses[keyof GetRecordResponses]
+
+export type UpdateRecordData = {
+  body: RecordUpdate
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+    /**
+     * Record Id
+     *
+     * Record address `<word>/<id>`
+     */
+    record_id: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/records/{record_id}"
+}
+
+export type UpdateRecordResponses = {
+  /**
+   * OK
+   */
+  200: RecordOut
+}
+
+export type UpdateRecordResponse = UpdateRecordResponses[keyof UpdateRecordResponses]
 
 export type RegistryPropertiesData = {
   body?: never

@@ -1175,190 +1175,6 @@ export const pinProfileMutation = (
   return mutationOptions
 }
 
-export const listRecordsQueryKey = (options: Options<ListRecordsData>) => createQueryKey("listRecords", options)
-
-/**
- * List Records
- */
-export const listRecordsOptions = (options: Options<ListRecordsData>) =>
-  queryOptions<ListRecordsResponse, DefaultError, ListRecordsResponse, ReturnType<typeof listRecordsQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await listRecords({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      })
-      return data
-    },
-    queryKey: listRecordsQueryKey(options),
-  })
-
-export const listRecordsInfiniteQueryKey = (options: Options<ListRecordsData>): QueryKey<Options<ListRecordsData>> =>
-  createQueryKey("listRecords", options, true)
-
-/**
- * List Records
- */
-export const listRecordsInfiniteOptions = (options: Options<ListRecordsData>) => {
-  const opts = infiniteQueryOptions<
-    ListRecordsResponse,
-    DefaultError,
-    InfiniteData<ListRecordsResponse>,
-    QueryKey<Options<ListRecordsData>>,
-    number | Pick<QueryKey<Options<ListRecordsData>>[0], "body" | "headers" | "path" | "query">
-  >(
-    // @ts-ignore
-    {
-      queryFn: async ({ pageParam, queryKey, signal }) => {
-        // @ts-ignore
-        const page: Pick<QueryKey<Options<ListRecordsData>>[0], "body" | "headers" | "path" | "query"> =
-          typeof pageParam === "object"
-            ? pageParam
-            : {
-                query: {
-                  offset: pageParam,
-                },
-              }
-        const params = createInfiniteParams(queryKey, page)
-        const { data } = await listRecords({
-          ...options,
-          ...params,
-          signal,
-          throwOnError: true,
-        })
-        return data
-      },
-      queryKey: listRecordsInfiniteQueryKey(options),
-    }
-  )
-  return opts as Omit<typeof opts, "initialData">
-}
-
-/**
- * Create Record
- */
-export const createRecordMutation = (
-  options?: Partial<Options<CreateRecordData>>
-): UseMutationOptions<CreateRecordResponse, DefaultError, Options<CreateRecordData>> => {
-  const mutationOptions: UseMutationOptions<CreateRecordResponse, DefaultError, Options<CreateRecordData>> = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await createRecord({
-        ...options,
-        ...fnOptions,
-        throwOnError: true,
-      })
-      return data
-    },
-  }
-  return mutationOptions
-}
-
-export const recordSchemaQueryKey = (options: Options<RecordSchemaData>) => createQueryKey("recordSchema", options)
-
-/**
- * Record Schema
- *
- * The schemas of the pinned profile release (ADR-0017); ETag by release, so a re-pin changes it.
- */
-export const recordSchemaOptions = (options: Options<RecordSchemaData>) =>
-  queryOptions<RecordSchemaResponse, DefaultError, RecordSchemaResponse, ReturnType<typeof recordSchemaQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await recordSchema({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      })
-      return data
-    },
-    queryKey: recordSchemaQueryKey(options),
-  })
-
-export const recordIdentifiersQueryKey = (options: Options<RecordIdentifiersData>) =>
-  createQueryKey("recordIdentifiers", options)
-
-/**
- * Record Identifiers
- *
- * Identifiers already used in this project's reference fields to `class`, best matches first (WP-024 D4).
- */
-export const recordIdentifiersOptions = (options: Options<RecordIdentifiersData>) =>
-  queryOptions<
-    RecordIdentifiersResponse,
-    DefaultError,
-    RecordIdentifiersResponse,
-    ReturnType<typeof recordIdentifiersQueryKey>
-  >({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await recordIdentifiers({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      })
-      return data
-    },
-    queryKey: recordIdentifiersQueryKey(options),
-  })
-
-/**
- * Delete Record
- */
-export const deleteRecordMutation = (
-  options?: Partial<Options<DeleteRecordData>>
-): UseMutationOptions<DeleteRecordResponse, DefaultError, Options<DeleteRecordData>> => {
-  const mutationOptions: UseMutationOptions<DeleteRecordResponse, DefaultError, Options<DeleteRecordData>> = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await deleteRecord({
-        ...options,
-        ...fnOptions,
-        throwOnError: true,
-      })
-      return data
-    },
-  }
-  return mutationOptions
-}
-
-export const getRecordQueryKey = (options: Options<GetRecordData>) => createQueryKey("getRecord", options)
-
-/**
- * Get Record
- */
-export const getRecordOptions = (options: Options<GetRecordData>) =>
-  queryOptions<GetRecordResponse, DefaultError, GetRecordResponse, ReturnType<typeof getRecordQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await getRecord({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      })
-      return data
-    },
-    queryKey: getRecordQueryKey(options),
-  })
-
-/**
- * Update Record
- */
-export const updateRecordMutation = (
-  options?: Partial<Options<UpdateRecordData>>
-): UseMutationOptions<UpdateRecordResponse, DefaultError, Options<UpdateRecordData>> => {
-  const mutationOptions: UseMutationOptions<UpdateRecordResponse, DefaultError, Options<UpdateRecordData>> = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await updateRecord({
-        ...options,
-        ...fnOptions,
-        throwOnError: true,
-      })
-      return data
-    },
-  }
-  return mutationOptions
-}
-
 export const exportRecordQueryKey = (options: Options<ExportRecordData>) => createQueryKey("exportRecord", options)
 
 /**
@@ -1457,6 +1273,190 @@ export const recordsShaclOptions = (options: Options<RecordsShaclData>) =>
     },
     queryKey: recordsShaclQueryKey(options),
   })
+
+export const listRecordsQueryKey = (options: Options<ListRecordsData>) => createQueryKey("listRecords", options)
+
+/**
+ * List Records
+ */
+export const listRecordsOptions = (options: Options<ListRecordsData>) =>
+  queryOptions<ListRecordsResponse, DefaultError, ListRecordsResponse, ReturnType<typeof listRecordsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await listRecords({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: listRecordsQueryKey(options),
+  })
+
+export const listRecordsInfiniteQueryKey = (options: Options<ListRecordsData>): QueryKey<Options<ListRecordsData>> =>
+  createQueryKey("listRecords", options, true)
+
+/**
+ * List Records
+ */
+export const listRecordsInfiniteOptions = (options: Options<ListRecordsData>) => {
+  const opts = infiniteQueryOptions<
+    ListRecordsResponse,
+    DefaultError,
+    InfiniteData<ListRecordsResponse>,
+    QueryKey<Options<ListRecordsData>>,
+    number | Pick<QueryKey<Options<ListRecordsData>>[0], "body" | "headers" | "path" | "query">
+  >(
+    // @ts-ignore
+    {
+      queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<QueryKey<Options<ListRecordsData>>[0], "body" | "headers" | "path" | "query"> =
+          typeof pageParam === "object"
+            ? pageParam
+            : {
+                query: {
+                  offset: pageParam,
+                },
+              }
+        const params = createInfiniteParams(queryKey, page)
+        const { data } = await listRecords({
+          ...options,
+          ...params,
+          signal,
+          throwOnError: true,
+        })
+        return data
+      },
+      queryKey: listRecordsInfiniteQueryKey(options),
+    }
+  )
+  return opts as Omit<typeof opts, "initialData">
+}
+
+/**
+ * Create Record
+ */
+export const createRecordMutation = (
+  options?: Partial<Options<CreateRecordData>>
+): UseMutationOptions<CreateRecordResponse, DefaultError, Options<CreateRecordData>> => {
+  const mutationOptions: UseMutationOptions<CreateRecordResponse, DefaultError, Options<CreateRecordData>> = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await createRecord({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
+
+export const recordSchemaQueryKey = (options: Options<RecordSchemaData>) => createQueryKey("recordSchema", options)
+
+/**
+ * Record Schema
+ *
+ * The schemas of one class form of the pinned profile release (ADR-0017); ETag by release and class, so a re-pin changes it.
+ */
+export const recordSchemaOptions = (options: Options<RecordSchemaData>) =>
+  queryOptions<RecordSchemaResponse, DefaultError, RecordSchemaResponse, ReturnType<typeof recordSchemaQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await recordSchema({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: recordSchemaQueryKey(options),
+  })
+
+export const recordIdentifiersQueryKey = (options: Options<RecordIdentifiersData>) =>
+  createQueryKey("recordIdentifiers", options)
+
+/**
+ * Record Identifiers
+ *
+ * Identifiers already used in this project's reference fields to `class`, best matches first (WP-024 D4).
+ */
+export const recordIdentifiersOptions = (options: Options<RecordIdentifiersData>) =>
+  queryOptions<
+    RecordIdentifiersResponse,
+    DefaultError,
+    RecordIdentifiersResponse,
+    ReturnType<typeof recordIdentifiersQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await recordIdentifiers({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: recordIdentifiersQueryKey(options),
+  })
+
+/**
+ * Delete Record
+ */
+export const deleteRecordMutation = (
+  options?: Partial<Options<DeleteRecordData>>
+): UseMutationOptions<DeleteRecordResponse, DefaultError, Options<DeleteRecordData>> => {
+  const mutationOptions: UseMutationOptions<DeleteRecordResponse, DefaultError, Options<DeleteRecordData>> = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await deleteRecord({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
+
+export const getRecordQueryKey = (options: Options<GetRecordData>) => createQueryKey("getRecord", options)
+
+/**
+ * Get Record
+ */
+export const getRecordOptions = (options: Options<GetRecordData>) =>
+  queryOptions<GetRecordResponse, DefaultError, GetRecordResponse, ReturnType<typeof getRecordQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await getRecord({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: getRecordQueryKey(options),
+  })
+
+/**
+ * Update Record
+ */
+export const updateRecordMutation = (
+  options?: Partial<Options<UpdateRecordData>>
+): UseMutationOptions<UpdateRecordResponse, DefaultError, Options<UpdateRecordData>> => {
+  const mutationOptions: UseMutationOptions<UpdateRecordResponse, DefaultError, Options<UpdateRecordData>> = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await updateRecord({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
 
 export const registryPropertiesQueryKey = (options: Options<RegistryPropertiesData>) =>
   createQueryKey("registryProperties", options)

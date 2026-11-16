@@ -25,7 +25,7 @@ import { renderWithProviders } from "@/test/render"
 
 vi.mock("@/api/app/sdk.gen")
 
-const ID = "6f1c1d2e-0000-4000-8000-000000000001"
+const ID = "doc/6f1c1d2e-0000-4000-8000-000000000001" // an address `<word>/<id>` (WP-148)
 const PINNED = { project: "kur-standard", version: "0.2", title: { en: "KuR profile" } }
 const doc = (patch = {}) =>
   projectFixture({ slug: "doc", kind: "documentation", role: "editor", pinned_profile: PINNED, ...patch })

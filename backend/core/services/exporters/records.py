@@ -1,6 +1,7 @@
 """Records → RDF (WP-025, ADR-0001: RDF is always derived from the stored JSON).
 
-Walks `ProfileTree`, the same tree that defines the record keys, so keys and path steps cannot drift. MVP model (Q42 revisits it):
+Every record is a node under its address, typed with its class (WP-148); `{ref}` references are record URIs.
+Walks the `ProfileTree` of the record's class form, the same tree that defines the record keys, so keys and path steps cannot drift. MVP model (Q42 revisits it):
 inline sections and intermediate steps are blank nodes typed with their step class; inverse steps are written in their direction;
 concept IRIs carry their stored labels; free text becomes a typed blank node (ADR-0021); names in text-or-URI fields and local
 identifiers in references are CIDOC CRM appellations/identifiers. A header node names the profile the data conforms to.
@@ -14,7 +15,6 @@ from rdflib import RDF, RDFS, BNode, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import DCTERMS, OWL, XSD
 
 from core.models import Project, Release
-from core.schemas.profiles import class_form
 from core.services.identifiers import UriBuilder, is_absolute_uri, is_valid_iri
 from core.services.profile_tree import ProfileTree, TreeNode
 
@@ -39,12 +39,11 @@ class RecordRdfWriter:
     profile_release: Release
     graph: Graph = field(default_factory=Graph)
     origins: dict = field(default_factory=dict)
+    records: dict = field(default_factory=dict)  # record URI → class IRI (the focus nodes of the SHACL report)
 
     def __post_init__(self):
         content = self.profile_release.snapshot["profile"]
-        form = class_form(content)  # records of the default class form only (WP-148)
-        self.tree = ProfileTree(form["fields"])
-        self.record_class = URIRef(form["class"])
+        self.trees = {form["class"]: ProfileTree(form["fields"]) for form in content["class_forms"]}
         self.namespace = UriBuilder().project_namespace(self.project)
         self.ranges = self._ranges(content["ontology"])
         for prefix, ns in (("crm", CRM), ("dcterms", DCTERMS), ("owl", OWL), ("rdfs", RDFS), ("xsd", XSD)):
@@ -68,11 +67,16 @@ class RecordRdfWriter:
     def record_uri(self, local_id: str) -> URIRef:
         return URIRef(self.namespace + local_id)
 
-    def add(self, local_id: str, data: dict) -> URIRef:
+    def add(self, local_id: str, data: dict, type_iri: str) -> URIRef:
+        """A record under its address, typed with its class, walked with the tree of its class form (WP-148); a record whose class
+        has no class form in this release keeps only its type."""
         subject = self.record_uri(local_id)
-        self.graph.add((subject, RDF.type, self.record_class))
-        self.origins[subject] = Origin(local_id, "", self.tree.root)
-        self._children(subject, self.tree.root, data, local_id, "")
+        self.records[subject] = type_iri
+        self.graph.add((subject, RDF.type, URIRef(type_iri)))
+        tree = self.trees.get(type_iri)
+        if tree is not None:
+            self.origins[subject] = Origin(local_id, "", tree.root)
+            self._children(subject, tree.root, data, local_id, "")
         return subject
 
     def header(self, subjects: list[URIRef], version: str | None = None) -> None:

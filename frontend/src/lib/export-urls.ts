@@ -7,8 +7,10 @@ import { appPath } from "@/lib/paths"
 
 const enc = encodeURIComponent
 
+/** A record address `<word>/<id>` (WP-148) keeps its `/`; each segment is encoded. */
 export function recordExportUrl(slug: string, id: string, format: RdfFormat): string {
-  return appPath(`/api/projects/${enc(slug)}/records/${enc(id)}/export?format=${format}`)
+  const address = id.split("/").map(enc).join("/")
+  return appPath(`/api/projects/${enc(slug)}/records/${address}/export?format=${format}`)
 }
 
 export function projectExportUrl(slug: string, format: RdfFormat): string {

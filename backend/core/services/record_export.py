@@ -62,13 +62,15 @@ class RecordExportService:
     def record(self, record_id: str) -> RecordRdfWriter:
         record = self.records.get(record_id)
         writer = RecordRdfWriter(self.project, self.records.profile().release)
-        writer.header([writer.add(record.local_id, record.data)])
+        writer.header([writer.add(record.local_id, record.data, record.type)])
         return writer
 
     def all(self) -> RecordRdfWriter:
         writer = RecordRdfWriter(self.project, self.records.profile().release)
-        rows = Resource.objects.filter(project=self.project).order_by("local_id").values_list("local_id", "data")
-        writer.header([writer.add(local_id, data) for local_id, data in rows])
+        rows = (
+            Resource.objects.filter(project=self.project).order_by("local_id").values_list("local_id", "data", "type")
+        )
+        writer.header([writer.add(*row) for row in rows])
         return writer
 
     def release(self, version: str) -> RecordRdfWriter:
@@ -83,7 +85,8 @@ class RecordExportService:
             )
         writer = RecordRdfWriter(self.project, profile)
         writer.header(
-            [writer.add(row["local_id"], row["data"]) for row in release.snapshot["resources"]], version=release.version
+            [writer.add(row["local_id"], row["data"], row["type"]) for row in release.snapshot["resources"]],
+            version=release.version,
         )
         return writer
 
@@ -101,8 +104,18 @@ class RecordExportService:
         return shapes
 
     @staticmethod
+    def targeted(shapes: Graph, writer: RecordRdfWriter) -> Graph:
+        """WP-148: each root shape validates the records of its class in this graph (`sh:targetNode`), not every node of the class:
+        a referenced record, or a thing named only by its identifier, is typed here but documented elsewhere."""
+        for shape, cls in list(shapes.subject_objects(SH.targetClass)):
+            shapes.remove((shape, SH.targetClass, cls))
+            for subject in (s for s, type_iri in writer.records.items() if type_iri == str(cls)):
+                shapes.add((shape, SH.targetNode, subject))
+        return shapes
+
+    @staticmethod
     def shacl(writer: RecordRdfWriter) -> ShaclReport:
-        shapes = RecordExportService.shapes(writer.profile_release)
+        shapes = RecordExportService.targeted(RecordExportService.shapes(writer.profile_release), writer)
         conforms, report, _ = validate(
             writer.graph, shacl_graph=shapes, inference="none", allow_warnings=True, abort_on_first=False
         )

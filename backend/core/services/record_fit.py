@@ -2,6 +2,7 @@
 
 Record keys are the local names of path steps (`ProfileTree`), so unchanged paths keep their keys and such records fit as they are.
 A record that does not fit names the keys the new release no longer has, by the field label of the release it is pinned to now.
+Each record is checked against the class form of its type (WP-148); a record whose class has no class form in the release does not fit.
 Mandatory fields that are new in the release only warn (ADR-0017); the report counts the records that would get that warning.
 """
 
@@ -128,3 +129,44 @@ class RecordFit:
             return False
         old = self.old_keys.get(path)
         return old is None or old.requirement != "mandatory"
+
+
+class ProfileFit:
+    """`RecordFit` per class form: records grouped by type, checked against their class form of `new` (`old`: the current pin)."""
+
+    def __init__(self, new, old, user=None):
+        self.new, self.old, self.user = new, old, user
+
+    def check(self, records: list[Resource], label) -> tuple[FitReport, list[list[dict] | None]]:
+        report, issues = FitReport(total=len(records)), {}
+        by_class: dict[str, list[Resource]] = {}
+        for record in records:
+            by_class.setdefault(record.type, []).append(record)
+        for cls, group in by_class.items():
+            form = self.new.forms.get(cls)
+            if form is None:
+                for record in group:
+                    issues[record.pk] = None
+                    self._no_form(report, record, label(record))
+                continue
+            old = self.old.forms.get(cls) if self.old else None
+            fit = RecordFit(form.fields, form.groups, old.fields if old else None, self.user)
+            part, found = fit.check(group, label)
+            issues.update({record.pk: item for record, item in zip(group, found, strict=True)})
+            report.not_fitting_total += part.not_fitting_total
+            report.not_fitting += part.not_fitting[: MAX_LISTED - len(report.not_fitting)]
+            report.new_required += part.new_required
+        return report, [issues[record.pk] for record in records]
+
+    @staticmethod
+    def _no_form(report: FitReport, record: Resource, name: str | None) -> None:
+        report.not_fitting_total += 1
+        if len(report.not_fitting) < MAX_LISTED:
+            report.not_fitting.append(
+                {
+                    "id": record.local_id,
+                    "label": name,
+                    "fields": [],
+                    "errors": ["This form release has no class form for the class of this record."],
+                }
+            )

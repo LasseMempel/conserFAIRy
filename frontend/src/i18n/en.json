@@ -236,7 +236,9 @@
       "word_invalid": "A naming word may only contain lowercase letters, digits and hyphens.",
       "word_twice": "Two parts of the form use the same naming word.",
       "identifier_field_unknown": "The field chosen as identifier is not part of this form.",
-      "vocabulary_default_twice": "A kind of term has more than one default vocabulary."
+      "vocabulary_default_twice": "A kind of term has more than one default vocabulary.",
+      "list_target_missing": "A list of linked records needs a form part for the linked records.",
+      "list_back_reference_missing": "A list of linked records needs a field in the linked records' form part that points back."
     },
     "record": {
       "not_documentation": "Only documentation projects have records.",
@@ -247,7 +249,9 @@
       "invalid": "The record cannot be saved:",
       "structure": "The record does not fit the form and cannot be saved.",
       "not_fitting": "Some records do not fit this form version:",
-      "does_not_fit": "“{{label}}”"
+      "does_not_fit": "“{{label}}”",
+      "class_unknown": "The form has no part for this kind of record.",
+      "address_taken": "The address {{address}} is already used by another record. Change the identifier."
     },
     "source": {
       "not_found": "This vocabulary was not found, or you cannot see it.",

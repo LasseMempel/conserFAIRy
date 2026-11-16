@@ -10,6 +10,9 @@ from pydantic import Field
 
 class RecordIn(Schema):
     data: dict
+    class_: str | None = Field(
+        None, alias="class", max_length=2000, description="Class IRI of the class form (default: the default class)"
+    )
 
 
 class RecordUpdate(Schema):
@@ -27,7 +30,7 @@ class Issue(Schema):
 
 
 class RecordOut(Schema):
-    id: str
+    id: str = Field(description="Address `<word>/<id>` (WP-148)")
     type: str
     data: dict
     issues: list[Issue]

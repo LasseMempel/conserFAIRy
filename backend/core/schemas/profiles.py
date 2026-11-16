@@ -113,7 +113,7 @@ class ProfileField(BaseModel):
     datatype: HttpUri | None = Field(None, description="XSD datatype of text/number/date fields")
     widget: Widget
     options: list[ProfileOption] = Field(default_factory=list, max_length=500)
-    nesting: Literal["inline", "reference"] | None = None
+    nesting: Literal["inline", "list", "reference"] | None = None
     target_class: HttpUri | None = None
     order: int = 0
     group: str | None = Field(None, max_length=2000)
@@ -235,7 +235,33 @@ class ProfileContent(BaseModel):
             raise CodedValueError("profile.word_twice", "each class form needs its own word")
         if self.default_class not in classes:
             raise CodedValueError("profile.default_class_unknown", "the default class must have a class form")
+        self._linked_lists()
         return self
+
+    def _linked_lists(self) -> None:
+        """D3, D10: a `list` field needs a class form of its target holding the back reference (the reversed path, as a
+        `reference` to the parent class); a `reference` field may target any class."""
+        forms = {form.class_: form for form in self.class_forms}
+        for form in self.class_forms:
+            for f in (f for f in form.fields if f.nesting == "list"):
+                child = forms.get(f.target_class)
+                params = {"class": f.target_class}
+                if child is None:
+                    raise CodedValueError(
+                        "profile.list_target_missing", "no class form for linked list {class}", params
+                    )
+                back = [(s.property, not s.inverse) for s in reversed(f.path)]
+                if not any(
+                    c.nesting == "reference"
+                    and c.target_class == form.class_
+                    and [(s.property, s.inverse) for s in c.path] == back
+                    for c in child.fields
+                ):
+                    raise CodedValueError(
+                        "profile.list_back_reference_missing",
+                        "{class} has no back reference for its linked list",
+                        params,
+                    )
 
     def dump(self) -> dict:
         """Canonical form: fields of each class form by order, then path (stable across SHACL round trips)."""
@@ -248,7 +274,7 @@ class ProfileContent(BaseModel):
 
 def class_form(content: dict, class_uri: str | None = None) -> dict:
     """The class form of `class_uri` (default: `default_class`) in profile content or a release snapshot (`class_forms`,
-    `default_class`). Records use only the default class form until WP-148."""
+    `default_class`)."""
     wanted = class_uri or content.get("default_class")
     return next(form for form in content["class_forms"] if form["class"] == wanted)
 

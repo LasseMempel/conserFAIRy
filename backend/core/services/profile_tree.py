@@ -42,7 +42,9 @@ class ProfileTree:
     def __init__(self, fields: list[dict]):
         self.root = TreeNode(None)
         sections = {tuple(map(step_id, f["path"])) for f in fields if f.get("nesting") == "inline"}
-        for f in sorted(fields, key=lambda f: (f.get("order", 0), len(f["path"]))):
+        # a linked list (`list`) is a view of the child's back reference: no key in the parent's data (WP-148 D11)
+        stored = [f for f in fields if f.get("nesting") != "list"]
+        for f in sorted(stored, key=lambda f: (f.get("order", 0), len(f["path"]))):
             self._insert(f, sections)
         self._assign_keys(self.root)
 

@@ -236,7 +236,9 @@
       "word_invalid": "Ein Namenswort darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten.",
       "word_twice": "Zwei Teile des Formulars verwenden dasselbe Namenswort.",
       "identifier_field_unknown": "Das als Kennung gewählte Feld gehört nicht zu diesem Formular.",
-      "vocabulary_default_twice": "Für eine Art von Begriff ist mehr als ein Standardvokabular angegeben."
+      "vocabulary_default_twice": "Für eine Art von Begriff ist mehr als ein Standardvokabular angegeben.",
+      "list_target_missing": "Eine Liste verknüpfter Datensätze braucht einen Formularteil für die verknüpften Datensätze.",
+      "list_back_reference_missing": "Eine Liste verknüpfter Datensätze braucht im Formularteil der verknüpften Datensätze ein Feld, das zurückverweist."
     },
     "record": {
       "not_documentation": "Nur Dokumentationsprojekte haben Datensätze.",
@@ -247,7 +249,9 @@
       "invalid": "Der Datensatz kann nicht gespeichert werden:",
       "structure": "Der Datensatz passt nicht zum Formular und kann nicht gespeichert werden.",
       "not_fitting": "Einige Datensätze passen nicht zu dieser Formularversion:",
-      "does_not_fit": "„{{label}}“"
+      "does_not_fit": "„{{label}}“",
+      "class_unknown": "Das Formular hat keinen Teil für diese Art von Datensatz.",
+      "address_taken": "Die Adresse {{address}} wird schon von einem anderen Datensatz verwendet. Ändern Sie die Kennung."
     },
     "source": {
       "not_found": "Dieses Vokabular wurde nicht gefunden, oder Sie können es nicht sehen.",

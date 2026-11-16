@@ -18,6 +18,7 @@ from core.testing import client_for
 from core.testing.profiles import validated_form
 from core.testing.records import EX, NAME, PART, fields as FIXTURE_FIELDS, groups as FIXTURE_GROUPS
 
+DOC = EX + "Doc"
 P70, P94, P82 = CRM.P70_documents, CRM.P94_has_created, CRM["P82_at_some_time_within"]
 
 
@@ -68,7 +69,7 @@ class TestWriter:
     def test_value_kinds_and_steps(self, db):
         writer = fixture_writer(db)
         g = writer.graph
-        record = writer.add("rec-1", self.DATA)
+        record = writer.add("rec-1", self.DATA, DOC)
         assert (record, RDF.type, URIRef(EX + "Doc")) in g
         assert (record, URIRef(EX + "name"), Literal("Record 1")) in g
         assert (record, URIRef(EX + "count"), Literal(3, datatype=XSD.integer)) in g
@@ -125,6 +126,7 @@ class TestWriter:
                 "P4_has_time-span": {"P82_at_some_time_within": "1990er"},
                 "P70_documents@Obj": {"uri": "https://example.org/objects/1"},
             },
+            DOC,
         )
         span = writer.graph.value(record, CRM["P4_has_time-span"])
         assert writer.graph.value(span, P82) == Literal("1990er")
@@ -143,8 +145,9 @@ class TestWriter:
                 "type": [{"uri": bad, "label": {"de": "X"}}],
                 "P70_documents@Obj": {"uri": bad},
             },
+            DOC,
         )
-        other = writer.add("rec-4", {"P70_documents@Obj": {"ref": "not a record id"}})
+        other = writer.add("rec-4", {"P70_documents@Obj": {"ref": "not a record id"}}, DOC)
         writer.header([record, other])
         parsed = Graph().parse(data=writer.serialize("ttl"), format="turtle")
         assert len(parsed) == len(writer.graph)
@@ -160,7 +163,7 @@ class TestWriter:
     @pytest.mark.parametrize("fmt,parser", [("ttl", "turtle"), ("jsonld", "json-ld")])
     def test_round_trip(self, db, fmt, parser):
         writer = fixture_writer(db)
-        writer.header([writer.add("rec-1", self.DATA)])
+        writer.header([writer.add("rec-1", self.DATA, DOC)])
         parsed = Graph().parse(data=writer.serialize(fmt), format=parser)
         assert len(parsed) == len(writer.graph) and isomorphic(parsed, writer.graph)
 
@@ -285,7 +288,7 @@ def test_api_downloads_and_report(setup):
     client = client_for("viewer", users)
     response = client.get(f"/api/projects/doc/records/{record.local_id}/export")
     assert response["Content-Type"].startswith("text/turtle")
-    assert response["Content-Disposition"] == f'attachment; filename="doc-{record.local_id}.ttl"'
+    assert response["Content-Disposition"] == f'attachment; filename="doc-{record.local_id.replace("/", "-")}.ttl"'
     assert client.get("/api/projects/doc/export?format=jsonld")["Content-Type"].startswith("application/ld+json")
     body = client.get("/api/projects/doc/shacl").json()
     assert body["conforms"] is False and {r["pointer"] for r in body["results"]} == {f"/{NAME}", f"/{PART}"}
