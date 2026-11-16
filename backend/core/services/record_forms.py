@@ -9,9 +9,11 @@ from functools import cached_property
 
 from core.models import Release
 from core.schemas.fields import clean_text
+from core.schemas.profiles import without_code
 from core.services.errors import Conflict, ErrorItem, Invalid
 from core.services.profile_tree import ProfileTree, TreeNode
 from core.services.record_validation import RecordValidator
+from core.services.releases import ReleaseService
 
 
 @dataclass
@@ -69,6 +71,30 @@ class PinnedProfile:
                 params={"class": class_iri},
             )
         return found
+
+    def choices(self) -> list[dict]:
+        """The class forms a record can start with (WP-135 D14), default first; `label` is the class label in the data model
+        release the profile builds on, without a code (ADR-0023), else the word."""
+        labels = self._class_labels()
+        ordered = sorted(self.forms.values(), key=lambda form: form.class_uri != self.default_class)
+        return [
+            {"uri": form.class_uri, "word": form.word, "label": labels.get(form.class_uri) or {"en": form.word}}
+            for form in ordered
+        ]
+
+    def _class_labels(self) -> dict[str, dict[str, str]]:
+        ref = self.release.snapshot["profile"].get("ontology") or {}
+        release = Release.objects.filter(project__slug=ref.get("project"), version=ref.get("version")).first()
+        if release is None:
+            return {}
+        rows = ReleaseService.resources_by_uri(release)
+        return {
+            uri: {
+                lang: without_code(text)
+                for lang, text in ((rows.get(uri) or {}).get("data") or {}).get("label", {}).items()
+            }
+            for uri in self.forms
+        }
 
     def label_keys(self) -> dict[str, list[str] | None]:
         """Label keys per class (D5 of WP-024, per class form)."""

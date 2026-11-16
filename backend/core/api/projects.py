@@ -19,6 +19,7 @@ from core.schemas.projects import (
 )
 from core.services.identifiers import UriBuilder
 from core.services.projects import MembershipService, ProjectService
+from core.services.record_forms import PinnedProfile
 from core.services.releases import ReleaseService
 from core.services.uri_overlaps import UriOverlapService
 
@@ -75,7 +76,12 @@ def create_project(request: HttpRequest, payload: ProjectCreate):
 def get_project(request: HttpRequest, slug: str):
     project, perms = ProjectService(request.user).get(slug)
     pinned = project.pinned_profile_release
-    profile = pinned and {"project": pinned.project.slug, "version": pinned.version, "title": pinned.project.title}
+    profile = pinned and {
+        "project": pinned.project.slug,
+        "version": pinned.version,
+        "title": pinned.project.title,
+        "class_forms": PinnedProfile.of(pinned).choices(),
+    }
     uris, releases = UriBuilder(), ReleaseService(request.user)
     latest = releases.latest(project)
     imports = [

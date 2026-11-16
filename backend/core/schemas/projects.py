@@ -151,10 +151,21 @@ class ProjectWriteOut(ProjectOut):
     )
 
 
+class PinnedClassForm(Schema):
+    """A class form a record can start with (WP-135 D14); `label` is the class label of the data model (plain, no code)."""
+
+    uri: str = Field(description="Class IRI; send it as `class` when creating a record")
+    word: str = Field(description="First part of the record addresses of this class; may be empty")
+    label: dict[str, str]
+
+
 class PinnedRef(Schema):
     project: str
     version: str
     title: dict[str, str]
+    class_forms: list[PinnedClassForm] = Field(
+        default_factory=list, description="The class forms of the pinned release, default first (WP-135)"
+    )
 
 
 class ImportedRelease(Schema):

@@ -279,10 +279,14 @@ def class_form(content: dict, class_uri: str | None = None) -> dict:
     return next(form for form in content["class_forms"] if form["class"] == wanted)
 
 
+def without_code(label: str) -> str:
+    """A class label without a leading code such as `E22 ` (plain language, ADR-0023)."""
+    return re.sub(r"^[A-Za-z]{1,3}\d+[a-z]?[\s_.]+", "", label.strip())
+
+
 def word_for(label: str) -> str:
-    """Default word of a class form (D6): the class label as a URI-safe word, without a leading code such as `E22 `."""
-    label = re.sub(r"^[A-Za-z]{1,3}\d+[a-z]?[\s_.]+", "", label.strip())
-    return re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")[:WORD_MAX].strip("-")
+    """Default word of a class form (D6): the class label as a URI-safe word, without a leading code."""
+    return re.sub(r"[^a-z0-9]+", "-", without_code(label).lower()).strip("-")[:WORD_MAX].strip("-")
 
 
 def one_form(cls: str, fields: list, groups: list | None = None, **extra) -> dict:

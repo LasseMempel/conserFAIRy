@@ -6,7 +6,7 @@ import pytest
 from rdflib import RDF, URIRef
 
 from core.models import Project, Release
-from core.schemas.profiles import one_form
+from core.schemas.profiles import one_form, without_code
 from core.services.errors import Conflict, Invalid
 from core.services.identifiers import UriBuilder
 from core.services.profiles import ProfileService
@@ -269,3 +269,19 @@ class TestApi:
         other = RecordService(doc, users["owner"]).create({})
         assert client.get(f"{URL}/{other.local_id}").status_code == 404
         assert client.get(f"/api/projects/doc/records/{other.local_id}").status_code == 200
+
+
+def test_project_detail_lists_the_class_forms_default_first(things):
+    """WP-135 D14: what "New …" offers; a class without a label in the data model is named by its word."""
+    body = client_for("viewer", things[0]).get("/api/projects/things").json()
+    assert body["pinned_profile"]["class_forms"] == [
+        {"uri": OBJ, "word": "object", "label": {"en": "object"}},
+        {"uri": INT, "word": "intervention", "label": {"en": "intervention"}},
+    ]
+
+
+@pytest.mark.parametrize(
+    "label,plain", [("E22 Human-Made Object", "Human-Made Object"), ("Objekt", "Objekt"), ("E7_Activity", "Activity")]
+)
+def test_class_labels_lose_their_code(label, plain):
+    assert without_code(label) == plain

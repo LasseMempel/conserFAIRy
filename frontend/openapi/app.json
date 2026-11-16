@@ -3946,6 +3946,35 @@
         "title": "ImportedRelease",
         "type": "object"
       },
+      "PinnedClassForm": {
+        "description": "A class form a record can start with (WP-135 D14); `label` is the class label of the data model (plain, no code).",
+        "properties": {
+          "uri": {
+            "description": "Class IRI; send it as `class` when creating a record",
+            "title": "Uri",
+            "type": "string"
+          },
+          "word": {
+            "description": "First part of the record addresses of this class; may be empty",
+            "title": "Word",
+            "type": "string"
+          },
+          "label": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Label",
+            "type": "object"
+          }
+        },
+        "required": [
+          "uri",
+          "word",
+          "label"
+        ],
+        "title": "PinnedClassForm",
+        "type": "object"
+      },
       "PinnedRef": {
         "properties": {
           "project": {
@@ -3962,6 +3991,14 @@
             },
             "title": "Title",
             "type": "object"
+          },
+          "class_forms": {
+            "description": "The class forms of the pinned release, default first (WP-135)",
+            "items": {
+              "$ref": "#/components/schemas/PinnedClassForm"
+            },
+            "title": "Class Forms",
+            "type": "array"
           }
         },
         "required": [

@@ -2,7 +2,7 @@
 
 Status: ready
 
-Tier: strong   ·   Depends on: WP-148   ·   Size: M (one commit series)
+Tier: strong +review   ·   Depends on: WP-148   ·   Size: M (one commit series)
 
 ## Goal
 Every record has its own page at its address; "New …" can start with any class form of the pinned form; a *pick existing* field
@@ -20,6 +20,7 @@ searches the project's records of its class (or creates one in a dialog); the re
 - Base-version lock (ADR-0024) unchanged for the record editor; `record-versions.test.tsx`.
 
 ## Tasks
+0. API (D14): `pinned_profile.class_forms` (`uri`, `word`, `label` = class label of the data model, no code) in the project detail.
 1. Routes: `records/new/:class?` (class as its word) and `records/*` (address with `/`); `RecordPage` composes.
 2. Records page: `PageHeader` primary "New <default class>"; the other class forms in a secondary menu; class column in the list.
 3. Record editor loads the schema of the record's class (new: of the chosen class).
@@ -42,6 +43,9 @@ Linked lists under the parent and the designer (WP-156); search across projects 
 Batch Things slice, approved by the human 2026-11-15 ("Set ready"; D1: the split into 134, 148, 155, 135, 156).
 - D5 (human 2026-11-15, as recommended): page route `/p/:slug/records/<word>/<id>`.
 - D9 (as recommended): picker searches only the project (`GET records?type=&q=`).
+- D14 (human 2026-11-16, as recommended): the frontend had no source for the pinned form's class forms and their plain names; the
+  project detail's `pinned_profile` gets `class_forms` (default first, label from the data model release, else the word); the
+  endpoint change makes the tier `strong +review`.
 
 ## Human steps
 

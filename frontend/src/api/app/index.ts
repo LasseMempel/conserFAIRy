@@ -203,6 +203,7 @@ export type {
   PagedRecordOut,
   PagedResourceOut,
   PinIn,
+  PinnedClassForm,
   PinnedRef,
   PinOut,
   PinProfileData,

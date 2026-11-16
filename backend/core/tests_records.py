@@ -276,7 +276,13 @@ class TestApi:
 
     def test_project_detail_names_the_pinned_profile(self, setup):
         body = client_for("viewer", setup[0]).get("/api/projects/doc").json()
-        assert body["pinned_profile"] == {"project": "prof", "version": "0.1", "title": {"en": "Test profile"}}
+        pinned = body["pinned_profile"]
+        assert {key: pinned[key] for key in ("project", "version", "title")} == {
+            "project": "prof",
+            "version": "0.1",
+            "title": {"en": "Test profile"},
+        }
+        assert [form["uri"] for form in pinned["class_forms"]] == [service(setup).profile().default_class]
 
     def test_unknown_record_and_bad_id(self, setup):
         client = client_for("viewer", setup[0])

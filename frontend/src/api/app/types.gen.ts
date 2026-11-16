@@ -459,6 +459,32 @@ export type ImportedRelease = {
 }
 
 /**
+ * PinnedClassForm
+ *
+ * A class form a record can start with (WP-135 D14); `label` is the class label of the data model (plain, no code).
+ */
+export type PinnedClassForm = {
+  /**
+   * Uri
+   *
+   * Class IRI; send it as `class` when creating a record
+   */
+  uri: string
+  /**
+   * Word
+   *
+   * First part of the record addresses of this class; may be empty
+   */
+  word: string
+  /**
+   * Label
+   */
+  label: {
+    [key: string]: string
+  }
+}
+
+/**
  * PinnedRef
  */
 export type PinnedRef = {
@@ -476,6 +502,12 @@ export type PinnedRef = {
   title: {
     [key: string]: string
   }
+  /**
+   * Class Forms
+   *
+   * The class forms of the pinned release, default first (WP-135)
+   */
+  class_forms?: Array<PinnedClassForm>
 }
 
 /**
