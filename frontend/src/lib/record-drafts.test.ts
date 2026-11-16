@@ -36,11 +36,11 @@ describe("RecordDraftStore", () => {
 
   it("clears every draft but nothing else (logout)", () => {
     new RecordDraftStore("doc", "r1").write({ name: "x" }, { data: {}, updatedAt: "t1" })
-    new RecordDraftStore("other", undefined).write({ name: "y" }, null)
+    new RecordDraftStore("other", "new:object").write({ name: "y" }, null)
     window.localStorage.setItem("theme", "dark")
     RecordDraftStore.clearAll()
     expect(new RecordDraftStore("doc", "r1").read()).toBeNull()
-    expect(new RecordDraftStore("other", undefined).read()).toBeNull()
+    expect(new RecordDraftStore("other", "new:object").read()).toBeNull()
     expect(window.localStorage.getItem("theme")).toBe("dark")
   })
 })

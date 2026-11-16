@@ -1,0 +1,190 @@
+import { useState } from "react"
+import { fireEvent, screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { App } from "@/App"
+import { createRecord, getProject, getRecord, listRecords, listSources, recordSchema } from "@/api/app/sdk.gen"
+import type { RecordOut } from "@/api/app/types.gen"
+import { RecordForm } from "@/components/record-form/record-form"
+import type { Json, RootUi, Schema } from "@/components/record-form/schema"
+import { useRecordFindings } from "@/components/record-form/use-record-findings"
+import { RecordList } from "@/components/records/record-list"
+import { useSession } from "@/hooks/use-session"
+import fixture from "@/test/fixtures/record-schemas.json"
+import { projectFixture, sessionFixture } from "@/test/fixtures"
+import { renderWithProviders } from "@/test/render"
+
+vi.mock("@/hooks/use-session", () => ({ useSession: vi.fn(), useLogout: () => ({ logout: vi.fn() }) }))
+vi.mock("@/api/app/sdk.gen")
+
+/** WP-135: record pages per class form, "New …" per class form, the class column and the *pick existing* search. */
+const OBJ = "https://example.org/onto/Obj"
+const INT = "https://example.org/onto/Intervention"
+const PINNED = {
+  project: "forms",
+  version: "1",
+  title: { en: "Forms" },
+  class_forms: [
+    { uri: OBJ, word: "object", label: { en: "Object", de: "Objekt" } },
+    { uri: INT, word: "intervention", label: { en: "Intervention", de: "Maßnahme" } },
+  ],
+}
+const project = projectFixture({
+  slug: "x",
+  kind: "documentation",
+  origin: "new",
+  role: "editor",
+  pinned_profile: PINNED,
+})
+const TECHNICAL = /https?:|SHACL|Turtle|JSON-LD|\bURI\b|\b[a-z]+:[A-Z]\w+|\b[EP]\d+\b/
+
+function record(patch: Partial<RecordOut> = {}): RecordOut {
+  return {
+    id: "object/INV-12-3",
+    type: OBJ,
+    data: { name: "Vase" },
+    issues: [],
+    label: "Vase",
+    created_by: "Jane",
+    created_at: "2026-11-10T10:00:00.000Z",
+    updated_at: "2026-11-10T10:00:00.000Z",
+    ...patch,
+  }
+}
+
+beforeEach(() => {
+  window.localStorage.clear()
+  vi.mocked(useSession).mockReturnValue(sessionFixture(true) as never)
+  vi.mocked(getProject).mockResolvedValue({ data: project, response: { status: 200 } } as never)
+  vi.mocked(recordSchema).mockImplementation(async (options) => ({ data: fixture[options.query!.kind!] }) as never)
+  vi.mocked(listSources).mockResolvedValue({ data: [] } as never)
+  vi.mocked(listRecords).mockResolvedValue({ data: { count: 0, items: [] } } as never)
+})
+
+const schemaClasses = () => new Set(vi.mocked(recordSchema).mock.calls.map((call) => call[0].query?.class))
+
+describe("record pages", () => {
+  it("opens a record at its address with `/` and loads the form of its class", async () => {
+    vi.mocked(getRecord).mockResolvedValue({ data: record() } as never)
+    const { container } = renderWithProviders(<App />, { route: "/p/x/records/object/INV-12-3" })
+    expect(await screen.findByLabelText("Name")).toHaveValue("Vase")
+    expect(vi.mocked(getRecord).mock.calls[0][0]).toMatchObject({ path: { slug: "x", record_id: "object/INV-12-3" } })
+    expect(schemaClasses()).toEqual(new Set([OBJ]))
+    expect(container).not.toHaveTextContent(TECHNICAL)
+  })
+
+  it("starts a new record with the chosen class form and keeps its draft apart", async () => {
+    vi.mocked(createRecord).mockResolvedValue({ data: record({ id: "intervention/abc", type: INT }) } as never)
+    renderWithProviders(<App />, { route: "/p/x/records/new/intervention" })
+    expect(await screen.findByRole("heading", { name: "New Intervention" })).toBeInTheDocument()
+    expect(schemaClasses()).toEqual(new Set([INT]))
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Cleaning" } })
+    await waitFor(() =>
+      expect(window.localStorage.getItem("conserfairy.record-draft.x.new:intervention")).not.toBeNull()
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(createRecord).toHaveBeenCalled())
+    expect(vi.mocked(createRecord).mock.calls[0][0]).toMatchObject({ body: { data: { name: "Cleaning" }, class: INT } })
+  })
+
+  it("starts with the default class form at records/new (the router's catch-all never reads as an address)", async () => {
+    renderWithProviders(<App />, { route: "/p/x/records/new" })
+    expect(await screen.findByRole("heading", { name: "New Object" })).toBeInTheDocument()
+    expect(getRecord).not.toHaveBeenCalled()
+    expect(schemaClasses()).toEqual(new Set([OBJ]))
+  })
+
+  it("names a word the form does not have instead of opening an empty form", async () => {
+    renderWithProviders(<App />, { route: "/p/x/records/new/nothing" })
+    expect(await screen.findByText(/The form has no part for this kind of record/)).toBeInTheDocument()
+    expect(recordSchema).not.toHaveBeenCalled()
+  })
+})
+
+describe("records page", () => {
+  it("offers the default class form as main action, the others in a menu, and shows each record's kind", async () => {
+    vi.mocked(listRecords).mockResolvedValue({
+      data: { count: 2, items: [record(), record({ id: "intervention/a", type: INT, label: "Cleaning" })] },
+    } as never)
+    const { container } = renderWithProviders(<RecordList project={project} />)
+    const row = (await screen.findByRole("link", { name: "Cleaning" })).closest("tr")!
+    expect(within(row).getByText("Intervention")).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "New Object" })).toHaveAttribute("href", "/p/x/records/new")
+    await userEvent.click(screen.getByRole("button", { name: "Other kinds" }))
+    expect(screen.getByRole("menuitem", { name: "New Intervention" })).toHaveAttribute(
+      "href",
+      "/p/x/records/new/intervention"
+    )
+    expect(container).not.toHaveTextContent(TECHNICAL)
+  })
+})
+
+function Form() {
+  const [raw, setRaw] = useState<Json>({})
+  const findings = useRecordFindings(
+    fixture.structure as unknown as Schema,
+    fixture.conformance as unknown as Schema,
+    raw
+  )
+  return (
+    <>
+      <RecordForm
+        slug="x"
+        structure={fixture.structure as unknown as Schema}
+        ui={fixture.ui as unknown as RootUi}
+        data={raw}
+        onChange={setRaw}
+        errors={findings.errors}
+        missing={new Set()}
+      />
+      <output data-testid="data">{JSON.stringify(raw)}</output>
+    </>
+  )
+}
+
+/** The *pick existing* field to objects (`P70_documents@Obj` in the fixture), with all fields shown. */
+async function picker() {
+  const view = renderWithProviders(<Form />)
+  await userEvent.click(screen.getByRole("checkbox", { name: "Optional" }))
+  const field = document.querySelector(`[data-pointer="/P70_documents@Obj"]`) as HTMLElement
+  return { ...view, field }
+}
+const saved = () => JSON.parse(screen.getByTestId("data").textContent!)
+
+describe("pick existing", () => {
+  it("searches the project's records of the class by name and picks one", async () => {
+    vi.mocked(listRecords).mockResolvedValue({ data: { count: 1, items: [record()] } } as never)
+    vi.mocked(getRecord).mockResolvedValue({ data: record() } as never)
+    const { field, container } = await picker()
+    fireEvent.change(within(field).getByLabelText("Object"), { target: { value: "Va" } })
+    await waitFor(() =>
+      expect(vi.mocked(listRecords).mock.calls.at(-1)![0]).toMatchObject({ query: { type: OBJ, q: "Va" } })
+    )
+    await userEvent.click(await within(field).findByRole("button", { name: "Vase" }))
+    expect(saved()).toMatchObject({ "P70_documents@Obj": { ref: "object/INV-12-3" } })
+    expect(await within(field).findByText("Vase")).toBeInTheDocument()
+    expect(within(field).getByRole("button", { name: "Change" })).toBeInTheDocument()
+    expect(container).not.toHaveTextContent(TECHNICAL)
+  })
+
+  it("creates a record of the target class in a dialog and picks it", async () => {
+    vi.mocked(createRecord).mockResolvedValue({ data: record({ id: "object/NEW-1", label: "Jug" }) } as never)
+    vi.mocked(getRecord).mockResolvedValue({ data: record({ id: "object/NEW-1", label: "Jug" }) } as never)
+    const { field } = await picker()
+    await userEvent.click(await within(field).findByRole("button", { name: "New Object" }))
+    const dialog = await screen.findByRole("dialog", { name: "New Object" })
+    fireEvent.change(await within(dialog).findByLabelText("Name"), { target: { value: "Jug" } })
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save and pick" }))
+    await waitFor(() => expect(saved()).toMatchObject({ "P70_documents@Obj": { ref: "object/NEW-1" } }))
+    expect(vi.mocked(createRecord).mock.calls[0][0]).toMatchObject({ body: { data: { name: "Jug" }, class: OBJ } })
+    expect(vi.mocked(recordSchema).mock.calls.every((call) => call[0].query?.class === OBJ)).toBe(true)
+    expect(screen.queryByRole("dialog")).toBeNull()
+  })
+
+  it("keeps entering an own ID", async () => {
+    const { field } = await picker()
+    await userEvent.click(within(field).getByRole("button", { name: "Own ID (e.g. inventory number)" }))
+    fireEvent.change(within(field).getByLabelText("Object"), { target: { value: "X1" } })
+    expect(saved()).toMatchObject({ "P70_documents@Obj": { identifier: "X1" } })
+  })
+})

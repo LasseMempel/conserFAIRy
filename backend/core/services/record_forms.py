@@ -8,8 +8,7 @@ from dataclasses import dataclass, field
 from functools import cached_property
 
 from core.models import Release
-from core.schemas.fields import clean_text
-from core.schemas.profiles import without_code
+from core.schemas.fields import clean_text, without_code
 from core.services.errors import Conflict, ErrorItem, Invalid
 from core.services.profile_tree import ProfileTree, TreeNode
 from core.services.record_validation import RecordValidator

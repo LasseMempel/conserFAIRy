@@ -165,6 +165,7 @@ describe("RecordForm constructs", () => {
     show()
     showLevel("Optional")
     const reference = field("/P70_documents@Obj")
+    fireEvent.click(within(reference).getByRole("button", { name: "Own ID (e.g. inventory number)" }))
     const input = within(reference).getByLabelText("Object")
     fireEvent.focus(input)
     fireEvent.change(input, { target: { value: "X87" } })

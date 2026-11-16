@@ -730,7 +730,7 @@
     "reference": {
       "identifier": "Own ID (e.g. inventory number)",
       "uri": "Web address",
-      "ref": "Record"
+      "ref": "Pick a record"
     },
     "uriInvalid": "Enter a web address starting with http:// or https://.",
     "showMore_one": "Show {{count}} more field",
@@ -749,7 +749,12 @@
     "yes": "Yes",
     "no": "No",
     "notStated": "Not stated",
-    "pickDate": "Pick a date from the calendar"
+    "pickDate": "Pick a date from the calendar",
+    "searchRecords": "Search by name or address",
+    "searchResults": "Matching records",
+    "noRecordsFound": "No matching records.",
+    "changePick": "Change",
+    "createAndPick": "Save and pick"
   },
   "issues": {
     "field_missing": "Required field is empty.",
@@ -763,12 +768,11 @@
   },
   "records": {
     "tab": "Records",
-    "new": "New record",
     "label": "Record",
     "issues": "Hints",
     "updated": "Updated",
     "createdBy": "Created by",
-    "empty": "No records yet. Start with “New record”; the form shows the required fields first.",
+    "empty": "No records yet. Start with the “New …” button; the form shows the required fields first.",
     "noPin": "Choose the form first: records are filled in with it.",
     "filter": {
       "label": "Show",
@@ -785,7 +789,6 @@
     "previous": "Previous",
     "next": "Next",
     "page": "{{from}}–{{to}} of {{total}}",
-    "newTitle": "New record",
     "save": "Save",
     "saved": "Saved.",
     "delete": "Delete record…",
@@ -810,7 +813,11 @@
       "older": "The record was saved again after these changes; restoring them replaces what was saved since."
     },
     "formVersionChanged": "The form version of this project changed. The form now follows the new version; your input is kept.",
-    "menu": "More actions"
+    "menu": "More actions",
+    "newOf": "New {{name}}",
+    "newOther": "Other kinds",
+    "kind": "Kind",
+    "unknownForm": "The form has no part for this kind of record. Start from the list of records."
   },
   "pin": {
     "pinned": "Form",

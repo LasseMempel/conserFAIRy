@@ -81,3 +81,8 @@ HttpUri = Annotated[str, StringConstraints(max_length=2000), AfterValidator(_che
 LangListMap = Annotated[dict[str, list[SafeText]], AfterValidator(_check_lang_list_map)]
 LocalId = Annotated[str, StringConstraints(min_length=1, max_length=2000, pattern=r"^\S+$")]
 Orcid = Annotated[str, Field(pattern=ORCID_PATTERN)]
+
+
+def without_code(label: str) -> str:
+    """A class label without a leading code such as `E22 ` (plain language, ADR-0023)."""
+    return re.sub(r"^[A-Za-z]{1,3}\d+[a-z]?[\s_.]+", "", label.strip())

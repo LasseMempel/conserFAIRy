@@ -4,19 +4,20 @@ import { useFormState } from "@/components/record-form/form-context"
 import { getAt, type Path, type Ui } from "@/components/record-form/schema"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { useIdentifierSuggestions, useRecords } from "@/hooks/use-records"
+import { RecordPicker } from "@/components/record-form/record-picker"
+import { useIdentifierSuggestions } from "@/hooks/use-records"
 import { safeHttpUrl } from "@/lib/urls"
 
 /** A reference value (ADR-0003, Q40): another record of this project, any URI, or a local/legacy identifier. */
 type Reference = { ref: string } | { uri: string } | { identifier: string }
 type Mode = "identifier" | "uri" | "ref"
-const MODES: Mode[] = ["identifier", "uri", "ref"]
+const MODES: Mode[] = ["ref", "identifier", "uri"]
 
+/** The kind of a stored value; an empty field starts with the record search (WP-135). */
 function modeOf(value: Reference | undefined): Mode {
   if (value && "uri" in value) return "uri"
-  if (value && "ref" in value) return "ref"
-  return "identifier"
+  if (value && "identifier" in value) return "identifier"
+  return "ref"
 }
 
 function IdentifierInput({
@@ -68,41 +69,6 @@ function IdentifierInput({
         </div>
       )}
     </div>
-  )
-}
-
-function RecordSelect({
-  id,
-  value,
-  targetClass,
-  onChange,
-  describedBy,
-}: {
-  id: string
-  value: string | undefined
-  targetClass?: string
-  onChange: (v: string) => void
-  describedBy?: string
-}) {
-  const { t } = useTranslation()
-  const { slug, readOnly } = useFormState()
-  const records = useRecords(slug, undefined, 0, targetClass)
-  const items = records.data?.items ?? []
-  if (!records.isLoading && !items.length)
-    return <p className="text-xs text-muted-foreground">{t("recordForm.noRecordsOfClass")}</p>
-  return (
-    <Select value={value ?? ""} onValueChange={onChange} disabled={readOnly}>
-      <SelectTrigger id={id} aria-describedby={describedBy} className="w-72">
-        <SelectValue placeholder={t("recordForm.choose")} />
-      </SelectTrigger>
-      <SelectContent>
-        {items.map((record) => (
-          <SelectItem key={record.id} value={record.id}>
-            {record.label ?? record.id.slice(0, 8)}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
   )
 }
 
@@ -167,7 +133,7 @@ export function ReferenceField({
         </>
       )}
       {mode === "ref" && (
-        <RecordSelect
+        <RecordPicker
           id={id}
           value={value && "ref" in value ? value.ref : undefined}
           targetClass={targetClass}

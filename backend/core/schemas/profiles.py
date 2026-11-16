@@ -7,7 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator, model_validator
 
 from core.schemas.errors import CodedValueError
-from core.schemas.fields import HttpUri, LangMap, LongLangMap, SafeText
+from core.schemas.fields import HttpUri, LangMap, LongLangMap, SafeText, without_code
 from core.schemas.owl import OntologyHeader
 from core.schemas.registry import expand, registry
 from core.services.profile_tree import ProfileTree
@@ -277,11 +277,6 @@ def class_form(content: dict, class_uri: str | None = None) -> dict:
     `default_class`)."""
     wanted = class_uri or content.get("default_class")
     return next(form for form in content["class_forms"] if form["class"] == wanted)
-
-
-def without_code(label: str) -> str:
-    """A class label without a leading code such as `E22 ` (plain language, ADR-0023)."""
-    return re.sub(r"^[A-Za-z]{1,3}\d+[a-z]?[\s_.]+", "", label.strip())
 
 
 def word_for(label: str) -> str:

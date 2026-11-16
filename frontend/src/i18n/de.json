@@ -730,7 +730,7 @@
     "reference": {
       "identifier": "Eigene Kennung (z. B. Inventarnummer)",
       "uri": "Webadresse",
-      "ref": "Datensatz"
+      "ref": "Datensatz auswählen"
     },
     "uriInvalid": "Bitte eine Webadresse mit http:// oder https:// eingeben.",
     "showMore_one": "{{count}} weiteres Feld zeigen",
@@ -749,7 +749,12 @@
     "yes": "Ja",
     "no": "Nein",
     "notStated": "Keine Angabe",
-    "pickDate": "Datum im Kalender wählen"
+    "pickDate": "Datum im Kalender wählen",
+    "searchRecords": "Nach Name oder Adresse suchen",
+    "searchResults": "Passende Datensätze",
+    "noRecordsFound": "Keine passenden Datensätze.",
+    "changePick": "Ändern",
+    "createAndPick": "Speichern und auswählen"
   },
   "issues": {
     "field_missing": "Pflichtfeld ist leer.",
@@ -763,12 +768,11 @@
   },
   "records": {
     "tab": "Datensätze",
-    "new": "Neuer Datensatz",
     "label": "Datensatz",
     "issues": "Hinweise",
     "updated": "Geändert",
     "createdBy": "Angelegt von",
-    "empty": "Noch keine Datensätze. Beginnen Sie mit „Neuer Datensatz“; das Formular zeigt zuerst die Pflichtfelder.",
+    "empty": "Noch keine Datensätze. Beginnen Sie mit der Schaltfläche „… anlegen“; das Formular zeigt zuerst die Pflichtfelder.",
     "noPin": "Wählen Sie zuerst das Formular: Datensätze werden damit ausgefüllt.",
     "filter": {
       "label": "Anzeigen",
@@ -785,7 +789,6 @@
     "previous": "Zurück",
     "next": "Weiter",
     "page": "{{from}}–{{to}} von {{total}}",
-    "newTitle": "Neuer Datensatz",
     "save": "Speichern",
     "saved": "Gespeichert.",
     "delete": "Datensatz löschen…",
@@ -810,7 +813,11 @@
       "older": "Der Datensatz wurde nach diesen Änderungen noch einmal gespeichert; Wiederherstellen ersetzt, was seitdem gespeichert wurde."
     },
     "formVersionChanged": "Die Formularversion dieses Projekts hat sich geändert. Das Formular folgt jetzt der neuen Version; Ihre Eingaben bleiben erhalten.",
-    "menu": "Weitere Aktionen"
+    "menu": "Weitere Aktionen",
+    "newOf": "{{name}} anlegen",
+    "newOther": "Weitere Arten",
+    "kind": "Art",
+    "unknownForm": "Das Formular hat keinen Teil für diese Art von Datensatz. Beginnen Sie in der Liste der Datensätze."
   },
   "pin": {
     "pinned": "Formular",

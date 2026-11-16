@@ -26,14 +26,20 @@ import { renderWithProviders } from "@/test/render"
 vi.mock("@/api/app/sdk.gen")
 
 const ID = "doc/6f1c1d2e-0000-4000-8000-000000000001" // an address `<word>/<id>` (WP-148)
-const PINNED = { project: "kur-standard", version: "0.2", title: { en: "KuR profile" } }
+const DOC = "https://example.org/onto/Doc"
+const PINNED = {
+  project: "kur-standard",
+  version: "0.2",
+  title: { en: "KuR profile" },
+  class_forms: [{ uri: DOC, word: "doc", label: { en: "Document" } }],
+}
 const doc = (patch = {}) =>
   projectFixture({ slug: "doc", kind: "documentation", role: "editor", pinned_profile: PINNED, ...patch })
 
 function record(patch: Partial<RecordOut> = {}): RecordOut {
   return {
     id: ID,
-    type: "https://example.org/onto/Doc",
+    type: DOC,
     data: { name: "A" },
     issues: [],
     label: "A",
@@ -84,15 +90,15 @@ describe("RecordList", () => {
     vi.mocked(listRecords).mockResolvedValue({ data: { count: 0, items: [] } } as never)
     renderWithProviders(<RecordList project={doc({ role: "owner", pinned_profile: null })} />)
     expect(await screen.findByText("Choose the form first: records are filled in with it.")).toBeInTheDocument()
-    expect(screen.queryByRole("link", { name: "New record" })).toBeNull()
+    expect(screen.queryByRole("link", { name: /^New / })).toBeNull()
     expect(screen.getByRole("button", { name: "Choose form" })).toBeInTheDocument()
   })
 
   it("has one main action and names the next step when empty", async () => {
     vi.mocked(listRecords).mockResolvedValue({ data: { count: 0, items: [] } } as never)
     renderWithProviders(<RecordList project={doc()} />)
-    expect(await screen.findByText(/No records yet\. Start with “New record”/)).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "New record" })).toHaveAttribute("href", "/p/doc/records/new")
+    expect(await screen.findByText(/No records yet\. Start with the “New …” button/)).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "New Document" })).toHaveAttribute("href", "/p/doc/records/new")
     expect(screen.queryByRole("button", { name: "Download all" })).toBeNull()
   })
 })
@@ -110,7 +116,10 @@ describe("RecordEditor", () => {
     renderWithProviders(<RecordEditor project={doc()} />)
     fireEvent.click(await screen.findByRole("button", { name: "Save" }))
     await waitFor(() => expect(createRecord).toHaveBeenCalled())
-    expect(vi.mocked(createRecord).mock.calls[0][0]).toMatchObject({ path: { slug: "doc" }, body: { data: {} } })
+    expect(vi.mocked(createRecord).mock.calls[0][0]).toMatchObject({
+      path: { slug: "doc" },
+      body: { data: {}, class: DOC },
+    })
   })
 
   it("blocks saving on structure errors", async () => {

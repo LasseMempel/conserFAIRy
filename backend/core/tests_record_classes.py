@@ -6,7 +6,8 @@ import pytest
 from rdflib import RDF, URIRef
 
 from core.models import Project, Release
-from core.schemas.profiles import one_form, without_code
+from core.schemas.fields import without_code
+from core.schemas.profiles import one_form
 from core.services.errors import Conflict, Invalid
 from core.services.identifiers import UriBuilder
 from core.services.profiles import ProfileService

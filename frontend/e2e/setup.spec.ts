@@ -87,7 +87,7 @@ test("document a record with the KuR form", async ({ page }) => {
   await importSeeds(page, slugs)
   await createDocumentation(page, slugs.documentation, "E2E documentation")
 
-  await page.getByRole("link", { name: "New record" }).click()
+  await page.getByRole("link", { name: /^New / }).click()
   await page.getByRole("button", { name: "Save" }).click()
   const badge = page.getByText(/^\d+ needs? attention$/)
   await expect(badge).toBeVisible()
@@ -137,7 +137,7 @@ test("adapt the form in the form designer and document with it (WP-022)", async 
     title: copyTitle,
     version: "0.4",
   })
-  await page.getByRole("link", { name: "New record" }).click()
+  await page.getByRole("link", { name: /^New / }).click()
   const language = page.locator("[data-pointer='/P72_has_language']")
   await expect(language.getByText("Required", { exact: true })).toBeVisible()
 })
@@ -151,7 +151,7 @@ test("record with a term from the thesaurus, completeness check and linked-data 
   }
   await importSeeds(page, slugs)
   await createDocumentation(page, slugs.documentation, "E2E terms")
-  await page.getByRole("link", { name: "New record" }).click()
+  await page.getByRole("link", { name: /^New / }).click()
   await page.getByLabel("record identifier", { exact: true }).fill(`TERM-${RUN}`)
   await page.getByRole("checkbox", { name: "Recommended" }).check()
   const storage = page.getByRole("group", { name: /^previous environmental conditions/ })
@@ -187,7 +187,7 @@ test("a viewer reads a documentation project but cannot change it", async ({ pag
   const viewer = sessionCookie(VIEWER_ORCID, "E2E Viewer")
   await importSeeds(page, slugs)
   await createDocumentation(page, slugs.documentation, "E2E shared documentation")
-  await page.getByRole("link", { name: "New record" }).click()
+  await page.getByRole("link", { name: /^New / }).click()
   await page.getByLabel("record identifier", { exact: true }).fill(`VIEW-${RUN}`)
   await page.getByRole("button", { name: "Save" }).click()
   await expect(page.getByRole("heading", { name: `VIEW-${RUN}` })).toBeVisible()
@@ -203,7 +203,7 @@ test("a viewer reads a documentation project but cannot change it", async ({ pag
   const other = await context.newPage()
   await other.goto(`/p/${slugs.documentation}`)
   await expect(other.getByRole("link", { name: `VIEW-${RUN}` })).toBeVisible()
-  await expect(other.getByRole("link", { name: "New record" })).toHaveCount(0)
+  await expect(other.getByRole("link", { name: /^New / })).toHaveCount(0)
   await expect(other.getByText("My projects")).toBeVisible() // the shared project is one of theirs (a membership)
   await other.getByRole("link", { name: `VIEW-${RUN}` }).click()
   await expect(other.getByText("You can read this record but not edit it.")).toBeVisible()

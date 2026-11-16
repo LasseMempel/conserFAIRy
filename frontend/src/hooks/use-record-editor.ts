@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
-import type { ProjectDetailOut, RecordOut } from "@/api/app/types.gen"
+import type { PinnedClassForm, ProjectDetailOut, RecordOut } from "@/api/app/types.gen"
 import type { Json, JsonObject, Schema } from "@/components/record-form/schema"
 import { useRecordFindings } from "@/components/record-form/use-record-findings"
 import { useRecordDraft } from "@/hooks/use-record-draft"
@@ -69,6 +69,7 @@ function useRecordState(record: RecordOut | null) {
 /** Create, or update under the optimistic lock: a 409 hands the newer saved version to `stale` instead of showing an error. */
 function useRecordSave(
   slug: string,
+  cls: string | undefined,
   record: RecordOut | null,
   updatedAt: string | null,
   on: { saved: (result: RecordOut) => void; created: (result: RecordOut) => void; stale: (current: Base) => void }
@@ -79,7 +80,7 @@ function useRecordSave(
     if (current) on.stale({ data: current.data, updatedAt: current.updated_at, issues: [] })
   }
   const save = (data: JsonObject) => {
-    if (!record) create.mutate(data, { onSuccess: on.created })
+    if (!record) create.mutate({ data, cls }, { onSuccess: on.created })
     else update.mutate({ id: record.id, data, updatedAt: updatedAt! }, { onSuccess: on.saved, onError: stale })
   }
   const error = create.error ?? (update.error && !staleCurrent(update.error) ? update.error : null)
@@ -87,10 +88,16 @@ function useRecordSave(
 }
 
 /**
- * The form state of one record: explicit save, optimistic lock with a three-way merge on 409 (WP-024 D7). A restored browser
- * draft is merged the same way when the record was saved since the draft's base (ADR-0024 A3).
+ * The form state of one record of the class form `form`: explicit save, optimistic lock with a three-way merge on 409 (WP-024 D7).
+ * A restored browser draft is merged the same way when the record was saved since the draft's base (ADR-0024 A3); drafts of new
+ * records are kept per class form (`new:<word>`, never an address).
  */
-export function useRecordEditor(project: ProjectDetailOut, schemas: RecordSchemas, record: RecordOut | null) {
+export function useRecordEditor(
+  project: ProjectDetailOut,
+  schemas: RecordSchemas,
+  record: RecordOut | null,
+  form: PinnedClassForm | undefined
+) {
   const navigate = useNavigate()
   const editable = canEdit(project)
   const state = useRecordState(record)
@@ -102,13 +109,14 @@ export function useRecordEditor(project: ProjectDetailOut, schemas: RecordSchema
     () => (record && base.updatedAt ? { data: base.data, updatedAt: base.updatedAt } : null),
     [record, base]
   )
-  const draft = useRecordDraft(project.slug, record?.id, record?.data, findings.data, draftBase, dirty, editable)
+  const draftKey = record?.id ?? `new:${form?.word ?? ""}`
+  const draft = useRecordDraft(project.slug, draftKey, record?.data, findings.data, draftBase, dirty, editable)
   const { conflict, merge, resolve } = useMerge(schemas.structure, (merged, theirs) => rebase(theirs, merged, "merged"))
   const saved = (result: RecordOut) => {
     draft.clear()
     rebase({ data: result.data, updatedAt: result.updated_at, issues: result.issues }, result.data, "saved")
   }
-  const saving = useRecordSave(project.slug, record, base.updatedAt, {
+  const saving = useRecordSave(project.slug, form?.uri, record, base.updatedAt, {
     saved,
     created: (result) => {
       saved(result)

@@ -36,19 +36,26 @@ export function useRecords(slug: string, issues: IssueFilter | undefined, offset
   return useQuery(listRecordsOptions({ path: { slug }, query: { issues, type, limit: PAGE_SIZE, offset } }))
 }
 
+/** Records of `type` in this project whose address or name contains the text, after the user stopped typing (WP-135 D9). */
+export function useRecordSearch(slug: string, type: string | undefined, text: string, enabled = true) {
+  const q = useDebouncedValue(text.trim(), 300)
+  return useQuery({ ...listRecordsOptions({ path: { slug }, query: { type, q: q || undefined, limit: 10 } }), enabled })
+}
+
 export function useRecord(slug: string, id: string | undefined) {
   return useQuery({ ...getRecordOptions({ path: { slug, record_id: id ?? "" } }), enabled: Boolean(id) })
 }
 
 /**
- * The three schemas of the pinned profile release (`pinned`: its version; none = not pinned, nothing is loaded); `data` only when
- * all are loaded. The version is part of the key, so a re-pin seen in the project (refetched on focus) reloads them; the previous
- * schemas stay until the new ones are complete, so an open form keeps its state (WP-074, AUDIT-23).
+ * The three schemas of one class form of the pinned profile release (`pinned`: its version; none = not pinned or not known yet,
+ * nothing is loaded; `cls`: the class, none = the default class form); `data` only when all are loaded. Version and class are part
+ * of the key, so a re-pin seen in the project (refetched on focus) reloads them; the previous schemas stay until the new ones are
+ * complete, so an open form keeps its state (WP-074, AUDIT-23). Callers remount per class (WP-135).
  */
-export function useRecordSchemas(slug: string, pinned: string | undefined) {
+export function useRecordSchemas(slug: string, pinned: string | undefined, cls?: string) {
   const results = useQueries({
     queries: (["structure", "conformance", "ui"] as const).map((kind) => {
-      const options = recordSchemaOptions({ path: { slug }, query: { kind } })
+      const options = recordSchemaOptions({ path: { slug }, query: { kind, class: cls } })
       return {
         ...options,
         queryKey: [...options.queryKey, { pinned }] as unknown as typeof options.queryKey,
@@ -85,8 +92,8 @@ export function useRecordMutations(slug: string) {
   const queryClient = useQueryClient()
   const refresh = () => invalidateRecords(queryClient, slug)
   const create = useMutation({
-    mutationFn: async (data: Record<string, unknown>) =>
-      (await createRecord({ path: { slug }, body: { data }, throwOnError: true })).data,
+    mutationFn: async ({ data, cls }: { data: Record<string, unknown>; cls?: string }) =>
+      (await createRecord({ path: { slug }, body: { data, class: cls }, throwOnError: true })).data,
     onSuccess: refresh,
   })
   const update = useMutation({

@@ -1,13 +1,13 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router-dom"
-import type { ProjectDetailOut, RecordOut } from "@/api/app/types.gen"
+import type { PinnedClassForm, ProjectDetailOut, RecordOut } from "@/api/app/types.gen"
 import { ProblemAlert } from "@/components/problem-alert"
 import { RecordForm } from "@/components/record-form/record-form"
 import { MergeDialog } from "@/components/records/merge-dialog"
 import { CompletenessCheck } from "@/components/records/completeness-check"
 import { RecordMenu } from "@/components/records/record-menu"
-import { IssueBadges } from "@/components/records/record-list"
+import { IssueBadges } from "@/components/records/issue-badges"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
@@ -16,6 +16,7 @@ import { useRecordEditor } from "@/hooks/use-record-editor"
 import { useRecord, useRecordSchemas, type RecordSchemas } from "@/hooks/use-records"
 import type { RecordDraft } from "@/lib/record-drafts"
 import { toProblem } from "@/lib/api-errors"
+import { classLabel, formByWord, formOfType } from "@/lib/record-classes"
 import { recordTitle } from "@/lib/records"
 
 /** "Draft found": restore or discard; an old draft without base says when the record was saved after it (WP-074 D2). */
@@ -54,12 +55,14 @@ function EditorBody({
   project,
   schemas,
   record,
+  form,
 }: {
   project: ProjectDetailOut
   schemas: RecordSchemas
   record: RecordOut | null
+  form: PinnedClassForm | undefined
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [formVersion] = useState(project.pinned_profile?.version)
   const {
     editable,
@@ -77,12 +80,13 @@ function EditorBody({
     resolve,
     error,
     pending,
-  } = useRecordEditor(project, schemas, record)
+  } = useRecordEditor(project, schemas, record, form)
+  const newTitle = t("records.newOf", { name: form ? classLabel(form, i18n.language) : t("records.label") })
   const blocked = findings.errors.size > 0
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-lg font-semibold">{record ? recordTitle(record, t) : t("records.newTitle")}</h2>
+        <h2 className="text-lg font-semibold">{record ? recordTitle(record, t) : newTitle}</h2>
         <IssueBadges issues={base.issues} />
         <div className="ml-auto flex items-center gap-2">
           {record && (
@@ -149,11 +153,24 @@ function EditorBody({
   )
 }
 
-/** A new (no `recordId`) or existing record of a documentation project, with the form of the pinned profile. */
-export function RecordEditor({ project, recordId }: { project: ProjectDetailOut; recordId?: string }) {
+/**
+ * A new (no `recordId`; `word`: its class form, none = the default) or existing record of a documentation project, with the
+ * class form of its class in the pinned profile (WP-135). Remount it per record or class form (the page keys it).
+ */
+export function RecordEditor({
+  project,
+  recordId,
+  word,
+}: {
+  project: ProjectDetailOut
+  recordId?: string
+  word?: string
+}) {
   const { t } = useTranslation()
-  const schemas = useRecordSchemas(project.slug, project.pinned_profile?.version)
   const record = useRecord(project.slug, recordId)
+  const form = recordId ? formOfType(project, record.data?.type) : formByWord(project, word)
+  const cls = recordId ? record.data?.type : form?.uri
+  const schemas = useRecordSchemas(project.slug, cls ? project.pinned_profile?.version : undefined, cls)
   const back = (
     <Link to={`/p/${project.slug}/records`} className="text-sm underline underline-offset-2">
       {t("records.backToList")}
@@ -164,6 +181,13 @@ export function RecordEditor({ project, recordId }: { project: ProjectDetailOut;
       <div className="grid gap-2">
         {back}
         <p className="text-sm text-muted-foreground">{t("records.noPin")}</p>
+      </div>
+    )
+  if (!recordId && !form)
+    return (
+      <div className="grid gap-2">
+        {back}
+        <p className="text-sm text-muted-foreground">{t("records.unknownForm")}</p>
       </div>
     )
   if (schemas.isLoading || (recordId && record.isLoading)) return <Spinner aria-label={t("common.loading")} />
@@ -179,10 +203,10 @@ export function RecordEditor({ project, recordId }: { project: ProjectDetailOut;
     <div className="grid gap-4">
       {back}
       <EditorBody
-        key={recordId ?? "new"}
         project={project}
         schemas={schemas.data}
         record={recordId ? (record.data ?? null) : null}
+        form={form}
       />
     </div>
   )
