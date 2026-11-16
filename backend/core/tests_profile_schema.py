@@ -19,6 +19,7 @@ from core.services.profiles import ProfileService
 from core.services.record_validation import RecordValidator
 from core.testing.profiles import GOOD, content, import_profile, reimport, validated_form
 from core.testing import client_for
+from core.testing.records import BACK_KEY, INT, LIST_KEY, OBJECT
 
 EX = "https://example.org/onto/"
 FIELD_NOTE = {"path": [{"property": EX + "name"}], "label": {"en": "Note"}, "value_kind": "text", "widget": "text"}
@@ -140,6 +141,20 @@ class TestBuilder:
         )
         assert ui["P70_documents@Part"]["items"]["P3_has_note"]["ui:title"] == {"en": "Note"}
         assert ui["P2_has_type"]["ui:bindings"][0]["scheme"] == "https://example.org/voc"
+        assert ui["ui:lists"] == []
+
+    def test_ui_schema_lists_linked_lists(self):  # WP-156: the record page shows them, "+ add" presets `back`
+        ui = ProfileSchemaBuilder(OBJECT["fields"]).ui()
+        assert LIST_KEY not in ui["ui:order"]
+        assert ui["ui:lists"] == [
+            {
+                "key": LIST_KEY,
+                "ui:title": {"en": "Interventions", "de": "Interventions (de)"},
+                "ui:obligation": "mandatory",
+                "ui:targetClass": INT,
+                "back": BACK_KEY,
+            }
+        ]
 
 
 # --- validator ----------------------------------------------------------------------------------------

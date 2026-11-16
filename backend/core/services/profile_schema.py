@@ -6,16 +6,18 @@
 - conformance: the structure schema plus `required`/`minItems` for steps owned by mandatory or recommended fields.
 - ui: rjsf-style (`ui:order`, `ui:title`, `ui:widget`, `items`), as in the WP-019 spike, plus profile details (`ui:obligation`, `ui:group`,
   `ui:bindings`, `ui:options`, `ui:targetClass`, `ui:nesting`); intermediate steps without an own field have `ui:step: true`.
+  `ui:lists`: the linked lists (`list` fields, no key in the data) in field order: `key` as in `RecordOut.linked`, title,
+  obligation, target class and `back`, the record key path of the back reference in the child (WP-156).
 """
 
 from core.schemas.fields import IRI_PATTERN
 from core.schemas.profiles import field_options
-from core.services.profile_tree import ProfileTree, TreeNode
+from core.services.profile_tree import ProfileTree, TreeNode, local_name
 
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
 XSD = "http://www.w3.org/2001/XMLSchema#"
 # Part of the schema ETags: bump when the generated schemas change, so cached client copies are refetched.
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 IRI = {
     "type": "string",
     "format": "uri",
@@ -121,7 +123,22 @@ class ProfileSchemaBuilder:
 
     # --- UI schema -----------------------------------------------------------------------------
     def ui(self) -> dict:
-        return {"ui:groups": self.groups, **self._ui_object(self.tree.root)}
+        return {"ui:groups": self.groups, "ui:lists": self._ui_lists(), **self._ui_object(self.tree.root)}
+
+    def _ui_lists(self) -> list[dict]:
+        lists = sorted(self.tree.lists.items(), key=lambda item: item[1].get("order", 0))
+        return [
+            {
+                "key": key,
+                "ui:title": f.get("label") or {},
+                "ui:obligation": f["obligation"],
+                "ui:targetClass": f["target_class"],
+                "back": "/".join(
+                    ("" if s.get("inverse") else "^") + local_name(s["property"]) for s in reversed(f["path"])
+                ),
+            }
+            for key, f in lists
+        ]
 
     def _ui_object(self, node: TreeNode) -> dict:
         return {

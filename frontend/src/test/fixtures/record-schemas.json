@@ -460,6 +460,7 @@
     "order": 2
    }
   ],
+  "ui:lists": [],
   "ui:order": [
    "name",
    "note",
@@ -762,6 +763,530 @@
     "ui:widget": "text",
     "ui:obligation": "optional",
     "ui:group": "g2"
+   }
+  }
+ },
+ "things": {
+  "object": {
+   "structure": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 10000
+     },
+     "identifier": {
+      "type": "string",
+      "maxLength": 10000
+     }
+    },
+    "$defs": {
+     "concept": {
+      "oneOf": [
+       {
+        "type": "object",
+        "required": [
+         "uri"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "uri": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2000,
+          "pattern": "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\u0000-\\u0020\\u007f-\\u00a0<>\"{}|\\\\^`\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+(?![\\s\\S])"
+         },
+         "label": {
+          "type": "object",
+          "propertyNames": {
+           "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+          },
+          "additionalProperties": {
+           "type": "string",
+           "maxLength": 500
+          }
+         },
+         "unverified": {
+          "type": "boolean"
+         }
+        }
+       },
+       {
+        "type": "object",
+        "required": [
+         "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+         },
+         "lang": {
+          "type": "string",
+          "maxLength": 20
+         }
+        }
+       }
+      ]
+     },
+     "reference": {
+      "oneOf": [
+       {
+        "type": "object",
+        "required": [
+         "ref"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+         }
+        }
+       },
+       {
+        "type": "object",
+        "required": [
+         "uri"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "uri": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2000,
+          "pattern": "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\u0000-\\u0020\\u007f-\\u00a0<>\"{}|\\\\^`\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+(?![\\s\\S])"
+         }
+        }
+       },
+       {
+        "type": "object",
+        "required": [
+         "identifier"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "identifier": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         }
+        }
+       }
+      ]
+     }
+    }
+   },
+   "conformance": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 10000
+     },
+     "identifier": {
+      "type": "string",
+      "maxLength": 10000
+     }
+    },
+    "$defs": {
+     "concept": {
+      "oneOf": [
+       {
+        "type": "object",
+        "required": [
+         "uri"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "uri": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2000,
+          "pattern": "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\u0000-\\u0020\\u007f-\\u00a0<>\"{}|\\\\^`\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+(?![\\s\\S])"
+         },
+         "label": {
+          "type": "object",
+          "propertyNames": {
+           "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+          },
+          "additionalProperties": {
+           "type": "string",
+           "maxLength": 500
+          }
+         },
+         "unverified": {
+          "type": "boolean"
+         }
+        }
+       },
+       {
+        "type": "object",
+        "required": [
+         "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+         },
+         "lang": {
+          "type": "string",
+          "maxLength": 20
+         }
+        }
+       }
+      ]
+     },
+     "reference": {
+      "oneOf": [
+       {
+        "type": "object",
+        "required": [
+         "ref"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+         }
+        }
+       },
+       {
+        "type": "object",
+        "required": [
+         "uri"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "uri": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2000,
+          "pattern": "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\u0000-\\u0020\\u007f-\\u00a0<>\"{}|\\\\^`\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+(?![\\s\\S])"
+         }
+        }
+       },
+       {
+        "type": "object",
+        "required": [
+         "identifier"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "identifier": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         }
+        }
+       }
+      ]
+     }
+    }
+   },
+   "ui": {
+    "ui:groups": [],
+    "ui:lists": [
+     {
+      "key": "^P31_has_modified",
+      "ui:title": {
+       "en": "Interventions",
+       "de": "Interventions (de)"
+      },
+      "ui:obligation": "mandatory",
+      "ui:targetClass": "https://example.org/onto/Intervention",
+      "back": "P31_has_modified"
+     }
+    ],
+    "ui:order": [
+     "name",
+     "identifier"
+    ],
+    "name": {
+     "ui:title": {
+      "en": "Name",
+      "de": "Name (de)"
+     },
+     "ui:widget": "text",
+     "ui:obligation": "optional"
+    },
+    "identifier": {
+     "ui:title": {
+      "en": "Identifier",
+      "de": "Identifier (de)"
+     },
+     "ui:widget": "text",
+     "ui:obligation": "optional"
+    }
+   }
+  },
+  "intervention": {
+   "structure": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 10000
+     },
+     "P31_has_modified": {
+      "$ref": "#/$defs/reference"
+     }
+    },
+    "$defs": {
+     "concept": {
+      "oneOf": [
+       {
+        "type": "object",
+        "required": [
+         "uri"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "uri": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2000,
+          "pattern": "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\u0000-\\u0020\\u007f-\\u00a0<>\"{}|\\\\^`\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+(?![\\s\\S])"
+         },
+         "label": {
+          "type": "object",
+          "propertyNames": {
+           "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+          },
+          "additionalProperties": {
+           "type": "string",
+           "maxLength": 500
+          }
+         },
+         "unverified": {
+          "type": "boolean"
+         }
+        }
+       },
+       {
+        "type": "object",
+        "required": [
+         "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+         },
+         "lang": {
+          "type": "string",
+          "maxLength": 20
+         }
+        }
+       }
+      ]
+     },
+     "reference": {
+      "oneOf": [
+       {
+        "type": "object",
+        "required": [
+         "ref"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+         }
+        }
+       },
+       {
+        "type": "object",
+        "required": [
+         "uri"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "uri": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2000,
+          "pattern": "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\u0000-\\u0020\\u007f-\\u00a0<>\"{}|\\\\^`\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+(?![\\s\\S])"
+         }
+        }
+       },
+       {
+        "type": "object",
+        "required": [
+         "identifier"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "identifier": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         }
+        }
+       }
+      ]
+     }
+    }
+   },
+   "conformance": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 10000
+     },
+     "P31_has_modified": {
+      "$ref": "#/$defs/reference"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "$defs": {
+     "concept": {
+      "oneOf": [
+       {
+        "type": "object",
+        "required": [
+         "uri"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "uri": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2000,
+          "pattern": "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\u0000-\\u0020\\u007f-\\u00a0<>\"{}|\\\\^`\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+(?![\\s\\S])"
+         },
+         "label": {
+          "type": "object",
+          "propertyNames": {
+           "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+          },
+          "additionalProperties": {
+           "type": "string",
+           "maxLength": 500
+          }
+         },
+         "unverified": {
+          "type": "boolean"
+         }
+        }
+       },
+       {
+        "type": "object",
+        "required": [
+         "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+         },
+         "lang": {
+          "type": "string",
+          "maxLength": 20
+         }
+        }
+       }
+      ]
+     },
+     "reference": {
+      "oneOf": [
+       {
+        "type": "object",
+        "required": [
+         "ref"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+         }
+        }
+       },
+       {
+        "type": "object",
+        "required": [
+         "uri"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "uri": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2000,
+          "pattern": "^[A-Za-z][A-Za-z0-9+.\\-]*:[^\\u0000-\\u0020\\u007f-\\u00a0<>\"{}|\\\\^`\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+(?![\\s\\S])"
+         }
+        }
+       },
+       {
+        "type": "object",
+        "required": [
+         "identifier"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "identifier": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         }
+        }
+       }
+      ]
+     }
+    }
+   },
+   "ui": {
+    "ui:groups": [],
+    "ui:lists": [],
+    "ui:order": [
+     "name",
+     "P31_has_modified"
+    ],
+    "name": {
+     "ui:title": {
+      "en": "Name",
+      "de": "Name (de)"
+     },
+     "ui:widget": "text",
+     "ui:obligation": "mandatory"
+    },
+    "P31_has_modified": {
+     "ui:title": {
+      "en": "Object",
+      "de": "Object (de)"
+     },
+     "ui:widget": "details",
+     "ui:obligation": "optional",
+     "ui:targetClass": "https://example.org/onto/Obj",
+     "ui:nesting": "reference"
+    }
    }
   }
  }
