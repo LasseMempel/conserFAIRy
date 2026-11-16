@@ -8,7 +8,7 @@ import pytest
 from pydantic import TypeAdapter, ValidationError
 
 from core.models import Project, Resource
-from core.schemas.profiles import ProfileContent
+from core.schemas.profiles import ClassForm, ProfileContent, one_form
 from core.schemas.projects import Namespace, Slug
 from core.services.errors import ServiceError
 from core.services.identifiers import NotationGenerator
@@ -23,6 +23,9 @@ from core.testing.records import NAME, release_without_name
 
 SERVICES = Path(__file__).resolve().parent / "services"
 ERRORS = {"ServiceError", "NotFound", "Forbidden", "Conflict", "Invalid", "TooLarge", "TooManyRequests"}
+
+
+C = "https://e.org/C"
 
 
 def uncoded_raises() -> list[str]:
@@ -169,9 +172,11 @@ def unpinned():
         (lambda u, doc: RecordService(doc, u["editor"]).create({NAME: 42}), "record.structure"),
         (lambda u, doc: RecordService(doc, u["editor"]).create({NAME: "bad\x00"}), "record.invalid"),
         (lambda u, doc: ProfileService.get(doc), "profile.not_profile"),
-        (lambda u, doc: ProfileService.validate([], [{"id": "a"}, {"id": "a"}]), "profile.invalid"),
+        (lambda u, doc: ProfileService.validate(**one_form(C, [], [{"id": "a"}, {"id": "a"}])), "profile.invalid"),
         (
-            lambda u, doc: ProfileService(u["owner"]).update(Project.objects.get(slug="prof"), [], [], revision=-1),
+            lambda u, doc: ProfileService(u["owner"]).update(
+                Project.objects.get(slug="prof"), **one_form(C, []), revision=-1
+            ),
             "profile.stale",
         ),
         (
@@ -179,9 +184,7 @@ def unpinned():
             "profile.pin_documentation_only",
         ),
         (
-            lambda u, doc: ProfileService(u["owner"]).create(
-                doc, doc.pinned_profile_release, "https://e.org/C", [], []
-            ),
+            lambda u, doc: ProfileService(u["owner"]).create(doc, doc.pinned_profile_release, **one_form(C, [])),
             "profile.not_profile",
         ),
         (lambda u, doc: RecordExportService(doc, u["owner"]).release("9"), "release.not_found"),
@@ -202,11 +205,11 @@ def test_stale_and_frozen_keep_their_bodies(setup):
     stale = code_of(lambda: records.update(record.local_id, {NAME: "second"}, loaded))
     assert stale.code == "record.stale" and stale.body()["current"]["data"] == {NAME: "first"}
     prof = Project.objects.get(slug="prof")
-    profile_stale = code_of(lambda: ProfileService(users["owner"]).update(prof, [], [], revision=-1))
+    profile_stale = code_of(lambda: ProfileService(users["owner"]).update(prof, **one_form(C, []), revision=-1))
     assert "current" in profile_stale.body() and profile_stale.body()["code"] == "profile.stale"
     Project.objects.filter(pk=prof.pk).update(origin="frozen")
     assert (
-        code_of(lambda: ProfileService(users["owner"]).update(Project.objects.get(pk=prof.pk), [], [])).code
+        code_of(lambda: ProfileService(users["owner"]).update(Project.objects.get(pk=prof.pk), **one_form(C, []))).code
         == "profile.frozen"
     )
 
@@ -254,17 +257,47 @@ FIELD = {"path": [{"property": "https://e.org/p"}], "label": {"en": "P"}, "value
         (TypeAdapter(Slug), "a", "project.slug_invalid"),
         (TypeAdapter(Slug), "admin", "project.slug_reserved"),
         (TypeAdapter(Namespace), "https://own.org/v", "project.namespace_end"),
-        (TypeAdapter(ProfileContent), {"fields": [], "groups": [{"id": "a"}, {"id": "a"}]}, "profile.group_ids_twice"),
-        (TypeAdapter(ProfileContent), {"fields": [FIELD, FIELD]}, "profile.paths_twice"),
-        (TypeAdapter(ProfileContent), {"fields": [{**FIELD, "group": "g"}]}, "profile.unknown_groups"),
-        (TypeAdapter(ProfileContent), {"fields": [{**FIELD, "repeat_at": 3}]}, "profile.repeat_at"),
         (
-            TypeAdapter(ProfileContent),
-            {"fields": [{**FIELD, "value_kind": "entity", "widget": "details"}]},
+            TypeAdapter(ClassForm),
+            {"class": C, "fields": [], "groups": [{"id": "a"}, {"id": "a"}]},
+            "profile.group_ids_twice",
+        ),
+        (TypeAdapter(ClassForm), {"class": C, "fields": [FIELD, FIELD]}, "profile.paths_twice"),
+        (TypeAdapter(ClassForm), {"class": C, "fields": [{**FIELD, "group": "g"}]}, "profile.unknown_groups"),
+        (TypeAdapter(ClassForm), {"class": C, "fields": [{**FIELD, "repeat_at": 3}]}, "profile.repeat_at"),
+        (
+            TypeAdapter(ClassForm),
+            {"class": C, "fields": [{**FIELD, "value_kind": "entity", "widget": "details"}]},
             "profile.entity_nesting",
         ),
-        (TypeAdapter(ProfileContent), {"fields": [{**FIELD, "nesting": "inline"}]}, "profile.nesting_not_entity"),
-        (TypeAdapter(ProfileContent), {"fields": [{**FIELD, "widget": "picker"}]}, "profile.widget"),
+        (
+            TypeAdapter(ClassForm),
+            {"class": C, "fields": [{**FIELD, "nesting": "inline"}]},
+            "profile.nesting_not_entity",
+        ),
+        (TypeAdapter(ClassForm), {"class": C, "fields": [{**FIELD, "widget": "picker"}]}, "profile.widget"),
+        (TypeAdapter(ClassForm), {"class": C, "word": "A b"}, "profile.word_invalid"),
+        (TypeAdapter(ClassForm), {"class": C, "identifier_field": "p"}, "profile.identifier_field_unknown"),
+        (
+            TypeAdapter(ClassForm),
+            {"class": C, "vocabulary_defaults": [{"term_class": C}, {"term_class": C}]},
+            "profile.vocabulary_default_twice",
+        ),
+        (
+            TypeAdapter(ProfileContent),
+            {"class_forms": [{"class": C}, {"class": C}], "default_class": C},
+            "profile.class_twice",
+        ),
+        (
+            TypeAdapter(ProfileContent),
+            {"class_forms": [{"class": C, "word": "w"}, {"class": C + "2", "word": "w"}], "default_class": C},
+            "profile.word_twice",
+        ),
+        (
+            TypeAdapter(ProfileContent),
+            {"class_forms": [{"class": C}], "default_class": C + "2"},
+            "profile.default_class_unknown",
+        ),
     ],
 )
 def test_validator_codes(db, adapter, value, code):

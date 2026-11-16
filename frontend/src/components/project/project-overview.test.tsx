@@ -18,7 +18,7 @@ const REPORT = {
   groups: 4,
   bindings: 4,
   profile: "https://www.w3id.org/conservation/terms/shapes",
-  root_class: "https://www.w3id.org/conservation/terms/ontology/Dokumentation",
+  default_class: "https://www.w3id.org/conservation/terms/ontology/Dokumentation",
   unsupported: [],
   license: { found: "https://creativecommons.org/licenses/by/4.0/", warning: "You are responsible … (ADR-0020)." },
 }

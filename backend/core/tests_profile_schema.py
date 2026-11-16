@@ -6,18 +6,22 @@ from pathlib import Path
 import pytest
 from django.core.management import call_command
 from jsonschema import Draft202012Validator
-from rdflib import Graph
+from rdflib import Graph, URIRef
+from rdflib.namespace import SH
 
 from core.models import Membership, Profile, Project
 from core.services.errors import Invalid
 from core.services.exporters.shacl import ShaclProfileWriter
+from core.services.importers.shacl import ShaclProfileMapper
+from core.services.importers.shacl_fields import CFY
 from core.services.profile_schema import ProfileSchemaBuilder
 from core.services.profiles import ProfileService
 from core.services.record_validation import RecordValidator
-from core.testing.profiles import GOOD, import_profile, reimport
+from core.testing.profiles import GOOD, content, import_profile, reimport, validated_form
 from core.testing import client_for
 
 EX = "https://example.org/onto/"
+FIELD_NOTE = {"path": [{"property": EX + "name"}], "label": {"en": "Note"}, "value_kind": "text", "widget": "text"}
 CRM = "http://www.cidoc-crm.org/cidoc-crm/"
 XSD = "http://www.w3.org/2001/XMLSchema#"
 
@@ -40,7 +44,7 @@ def field(path, kind, **extra):
     }
 
 
-FIELDS = ProfileService.validate(
+FIELDS = validated_form(
     [
         field([EX + "title"], "text", label={"en": "Title"}, obligation="mandatory", order=1),
         field([CRM + "P4_has_time-span", CRM + "P82_at_some_time_within"], "date", label={"en": "Date"}, order=2),
@@ -184,7 +188,7 @@ class TestValidator:
     def test_number_values_match_literal_options_numerically(
         self,
     ):  # WP-069 review: `sh:in ( 1.0 2 )` on a decimal field
-        fields = ProfileService.validate(
+        fields = validated_form(
             [field([EX + "grade"], "number", label={"en": "Grade"}, options=[{"value": "1.0"}, {"value": "2"}])], []
         )
         validator = RecordValidator(fields["fields"])
@@ -232,10 +236,10 @@ def kur(db):
 
 
 def test_kur_schemas_and_empty_record(kur):
-    builder = ProfileSchemaBuilder(kur.fields, kur.groups)
+    builder = ProfileSchemaBuilder(kur.default_form["fields"], kur.default_form["groups"])
     for schema in (builder.structure(), builder.conformance()):
         Draft202012Validator.check_schema(schema)
-    issues = RecordValidator(kur.fields).check({})
+    issues = RecordValidator(kur.default_form["fields"]).check({})
     expected = builder.conformance()["required"]
     assert sorted(i["path"].lstrip("/") for i in issues) == sorted(expected)
     requirement = {node.key: node.requirement for node in builder.tree.root.ordered()}
@@ -248,13 +252,37 @@ def test_kur_schemas_and_empty_record(kur):
 
 
 def test_round_trip_kur(kur):
-    assert reimport(kur) == {"fields": kur.fields, "groups": kur.groups}
+    assert reimport(kur) == content(kur)
 
 
 def test_round_trip_small_fixture(ontology):
     project, _ = import_profile(None, GOOD, mode="continued")
     profile = Profile.objects.get(project=project)
-    assert reimport(profile) == {"fields": profile.fields, "groups": profile.groups}
+    assert reimport(profile) == content(profile)
+
+
+def test_round_trip_keeps_word_and_identifier_field(ontology):  # WP-134
+    project, _ = import_profile(None, GOOD, mode="continued")
+    profile = Profile.objects.get(project=project)
+    form = {**profile.default_form, "word": "doc-a", "identifier_field": "name"}
+    profile = ProfileService().update(project, [form], profile.default_class)
+    assert reimport(profile) == content(profile)
+
+
+def test_two_class_forms_export_two_shapes(
+    ontology,
+):  # WP-134: one root shape per class form; import of several: WP-142
+    project, _ = import_profile(None, GOOD, mode="continued")
+    profile = Profile.objects.get(project=project)
+    part = {"class": EX + "Obj", "word": "obj", "fields": [validated_form([FIELD_NOTE])["fields"][0]]}
+    profile = ProfileService().update(project, [profile.default_form, part], profile.default_class)
+    graph = Graph().parse(data=ShaclProfileWriter(profile).write(), format="turtle")
+    roots = set(graph.objects(None, CFY.rootShape))
+    assert {graph.value(root, SH.targetClass) for root in roots} == {URIRef(EX + "Doc"), URIRef(EX + "Obj")}
+    assert {str(graph.value(root, CFY.word)) for root in roots} == {"doc", "obj"}
+    with pytest.raises(Invalid) as exc:
+        ShaclProfileMapper(graph).map()
+    assert "shacl.root_several" in [item.code for item in exc.value.items]
 
 
 def test_exported_shapes_are_valid_shacl(kur):

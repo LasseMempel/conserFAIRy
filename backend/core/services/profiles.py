@@ -2,12 +2,12 @@
 
 from django.db import transaction
 from django.db.models import F
-from pydantic import TypeAdapter, ValidationError
+from pydantic import ValidationError
 
 from core.models import Profile, Project, Release
 from core.permissions import ProjectPermissions
-from core.schemas.fields import HttpUri
-from core.schemas.profiles import WIDGETS_BY_KIND, ProfileContent
+from core.schemas.profiles import WIDGETS_BY_KIND, ProfileContent, one_form, word_for
+from core.services.profile_tree import local_name
 from core.services.errors import Conflict, ErrorItem, Invalid, NotFound
 from core.services.projects import ProjectService
 from core.services.property_candidates import PropertyCandidates
@@ -23,9 +23,9 @@ class ProfileService:
         self.user = user
 
     @staticmethod
-    def validate(fields: list, groups: list) -> dict:
+    def validate(class_forms: list, default_class: str | None) -> dict:
         try:
-            return ProfileContent.model_validate({"fields": fields, "groups": groups}).dump()
+            return ProfileContent.model_validate({"class_forms": class_forms, "default_class": default_class}).dump()
         except ValidationError as exc:
             raise Invalid(
                 "Invalid profile.", ErrorItem.from_validation(exc, "profile")[:200], code="profile.invalid"
@@ -53,9 +53,8 @@ class ProfileService:
             "revision": profile.project.revision,
             "widgets": WIDGETS_BY_KIND,
             "ontology": ref(profile.ontology_release),
-            "root_class": profile.root_class,
-            "fields": profile.fields,
-            "groups": profile.groups,
+            "class_forms": profile.class_forms,
+            "default_class": profile.default_class,
             "derived_from": ref(profile.derived_from),
         }
 
@@ -68,8 +67,8 @@ class ProfileService:
         return PropertyCandidates(release).for_class(class_uri, inherited)
 
     @transaction.atomic
-    def start(self, project: Project, ontology_slug: str, version: str, root_class: str) -> Profile:
-        """An empty form of a profile project without one (WP-112): documents `root_class`, a class of a data model release the
+    def start(self, project: Project, ontology_slug: str, version: str, class_uri: str) -> Profile:
+        """An empty form of a profile project without one (WP-112): one class form of `class_uri`, a class of a data model release the
         user can read (private data models of others: 404, no hint that they exist). Once per project (409 `profile.exists`)."""
         if project.kind != Project.Kind.PROFILE:
             raise Invalid("Only profile projects have a profile.", code="profile.not_profile")
@@ -81,13 +80,14 @@ class ProfileService:
         ontology, _ = ProjectService(self.user).get(ontology_slug)
         release = ReleaseService.get(ontology, version)
         self._require_ontology(release)
-        if not PropertyCandidates(release).is_class(root_class):
+        if not PropertyCandidates(release).is_class(class_uri):
             raise Invalid(
                 "Choose what the form documents from this version of the data model.",
-                field="root_class",
-                code="profile.root_class_unknown",
+                field="default_class",
+                code="profile.default_class_unknown",
             )
-        profile = self.create(locked, release, root_class, [], [])
+        content = one_form(class_uri, [])
+        profile = self.create(locked, release, content["class_forms"], content["default_class"])
         Project.objects.filter(pk=locked.pk).update(revision=F("revision") + 1)
         locked.refresh_from_db(fields=["revision"])
         profile.project = locked
@@ -98,38 +98,41 @@ class ProfileService:
         if release.project.kind != Project.Kind.ONTOLOGY:
             raise Invalid("A profile references a release of an ontology project.", code="profile.ontology_kind")
 
+    @staticmethod
+    def _default_words(release: Release, class_forms: list) -> list:
+        """Class forms without a `word` get the class label as one (D6); a word another form already has stays empty."""
+        rows, taken = ReleaseService.resources_by_uri(release), {f.get("word") for f in class_forms}
+        forms = []
+        for form in class_forms:
+            if isinstance(form, dict) and "word" not in form:
+                label = ((rows.get(form.get("class")) or {}).get("data") or {}).get("label") or {}
+                word = word_for(label.get("en") or next(iter(label.values()), "") or local_name(str(form.get("class"))))
+                form = {**form, "word": "" if word in taken else word}
+                taken.add(form["word"])
+            forms.append(form)
+        return forms
+
     @transaction.atomic
     def create(
         self,
         project: Project,
         ontology_release: Release,
-        root_class: str,
-        fields: list,
-        groups: list,
+        class_forms: list,
+        default_class: str | None,
         derived_from: Release | None = None,
     ) -> Profile:
         if project.kind != Project.Kind.PROFILE:
             raise Invalid("Only profile projects have a profile.", code="profile.not_profile")
         self._require_ontology(ontology_release)
-        try:
-            TypeAdapter(HttpUri).validate_python(root_class)
-        except ValidationError:
-            raise Invalid(
-                "Invalid profile.",
-                [ErrorItem("root_class: the root class must be an absolute http(s) IRI", "profile.root_class")],
-                code="profile.invalid",
-            ) from None
-        content = self.validate(fields, groups)
+        content = self.validate(self._default_words(ontology_release, class_forms), default_class)
         return Profile.objects.create(
-            project=project,
-            ontology_release=ontology_release,
-            root_class=root_class,
-            derived_from=derived_from,
-            **content,
+            project=project, ontology_release=ontology_release, derived_from=derived_from, **content
         )
 
     @transaction.atomic
-    def update(self, project: Project, fields: list, groups: list, revision: int | None = None) -> Profile:
+    def update(
+        self, project: Project, class_forms: list, default_class: str | None, revision: int | None = None
+    ) -> Profile:
         """Full replacement of the working copy; releases keep their snapshot. Frozen profiles are read-only (ADR-0020).
 
         `revision`: the project revision the edit is based on (WP-022 optimistic lock); a newer one → 409 with `current`."""
@@ -143,10 +146,12 @@ class ProfileService:
                 extra={"current": self.describe(profile)},
                 code="profile.stale",
             )
-        content = self.validate(fields, groups)
-        VocabularySourceService(self.user).fix_ambiguous(content["fields"])
-        profile.fields, profile.groups = content["fields"], content["groups"]
-        profile.save(update_fields=["fields", "groups", "updated_at"])
+        content = self.validate(class_forms, default_class)
+        sources = VocabularySourceService(self.user)
+        for form in content["class_forms"]:
+            sources.fix_ambiguous(form["fields"] + form["vocabulary_defaults"])
+        profile.class_forms, profile.default_class = content["class_forms"], content["default_class"]
+        profile.save(update_fields=["class_forms", "default_class", "updated_at"])
         Project.objects.filter(pk=project.pk).update(revision=F("revision") + 1)
         project.refresh_from_db(fields=["revision"])
         profile.project = project
@@ -178,7 +183,7 @@ class ProfileService:
             raise Invalid(
                 "Choose a newer version of the data model.", field="version", code="profile.ontology_not_newer"
             )
-        report = UpgradeCheck(current, target).check(UpgradeCheck.profile_uses(profile.root_class, profile.fields))
+        report = UpgradeCheck(current, target).check(UpgradeCheck.profile_uses(profile.class_forms))
         if dry_run:
             return profile, report
         if not report.fits:
@@ -239,9 +244,7 @@ class ProfileService:
                 ],
             }
         )
-        self.create(
-            project, ontology_release, content["root_class"], content["fields"], content["groups"], derived_from=release
-        )
+        self.create(project, ontology_release, content["class_forms"], content["default_class"], derived_from=release)
         return project
 
     @transaction.atomic

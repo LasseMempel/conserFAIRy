@@ -1018,7 +1018,7 @@ export const startProfileMutation = (
 /**
  * Update Profile
  *
- * Editors replace fields and groups of the working copy; frozen profiles and stale revisions answer 409 (`current`).
+ * Editors replace the class forms of the working copy; frozen profiles and stale revisions answer 409 (`current`).
  */
 export const updateProfileMutation = (
   options?: Partial<Options<UpdateProfileData>>

@@ -59,7 +59,8 @@ def profile_schema(request: HttpRequest, slug: str, kind: Literal["structure", "
     profile, etag, fresh = _etag(request, slug, kind)
     if fresh:
         return Status(304, None)
-    schema = getattr(ProfileSchemaBuilder(profile.fields, profile.groups), kind)()
+    form = profile.default_form  # one form per class form: WP-148
+    schema = getattr(ProfileSchemaBuilder(form["fields"], form["groups"]), kind)()
     return JsonResponse(schema, headers={"ETag": etag})
 
 
@@ -83,18 +84,18 @@ def start_profile(request: HttpRequest, slug: str, payload: ProfileStartIn):
     projects = ProjectService(request.user)
     project, perms = projects.get(slug)
     projects.require(perms.can_edit())
-    profile = ProfileService(request.user).start(project, payload.ontology, payload.version, payload.root_class)
+    profile = ProfileService(request.user).start(project, payload.ontology, payload.version, payload.default_class)
     return Status(201, ProfileService.describe(profile))
 
 
 @router.put("/{slug}/profile", response=ProfileOut, auth=session)
 def update_profile(request: HttpRequest, slug: str, payload: ProfileUpdate):
-    """Editors replace fields and groups of the working copy; frozen profiles and stale revisions answer 409 (`current`)."""
+    """Editors replace the class forms of the working copy; frozen profiles and stale revisions answer 409 (`current`)."""
     projects = ProjectService(request.user)
     project, perms = projects.get(slug)
     projects.require(perms.can_edit())
     return ProfileService.describe(
-        ProfileService(request.user).update(project, payload.fields, payload.groups, payload.revision)
+        ProfileService(request.user).update(project, payload.class_forms, payload.default_class, payload.revision)
     )
 
 

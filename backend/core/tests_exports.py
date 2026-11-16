@@ -7,7 +7,7 @@ from rdflib.namespace import XSD
 from rdflib.compare import isomorphic
 
 from core.models import Membership, Project, Release
-from core.schemas.profiles import option_values
+from core.schemas.profiles import one_form, option_values
 from core.services.exporters.records import CRM, RecordRdfWriter
 from core.services.profile_tree import ProfileTree, TreeNode
 from core.services.profiles import ProfileService
@@ -15,6 +15,7 @@ from core.services.record_export import RecordExportService
 from core.services.records import RecordService
 from core.services.releases import ReleaseService
 from core.testing import client_for
+from core.testing.profiles import validated_form
 from core.testing.records import EX, NAME, PART, fields as FIXTURE_FIELDS, groups as FIXTURE_GROUPS
 
 P70, P94, P82 = CRM.P70_documents, CRM.P94_has_created, CRM["P82_at_some_time_within"]
@@ -28,15 +29,13 @@ def _offline(no_network):
 def fixture_writer(db) -> RecordRdfWriter:
     """A writer over the frontend fixture profile (every construct), without database rows for the profile."""
     project = Project.objects.create(slug="fixture-doc", kind="documentation", title={"en": "d"})
-    content = ProfileService.validate(FIXTURE_FIELDS, FIXTURE_GROUPS)
+    content = validated_form(FIXTURE_FIELDS, FIXTURE_GROUPS)
     release = Release(
         project=project,
         version="x",
         snapshot={
             "profile": {
-                "root_class": EX + "Doc",
-                "fields": content["fields"],
-                "groups": content["groups"],
+                **one_form(EX + "Doc", content["fields"], content["groups"]),
                 "ontology": {"project": "none", "version": "1"},
             }
         },
@@ -223,7 +222,7 @@ def test_fully_filled_kur_record_conforms_and_empty_one_lists_mandatory_fields(w
     ProfileService(users["owner"]).pin(doc, "kur-standard", "0.3")
     doc.refresh_from_db()
     records = RecordService(doc, users["owner"])
-    tree = ProfileTree(doc.pinned_profile_release.snapshot["profile"]["fields"])
+    tree = ProfileTree(doc.pinned_profile_release.snapshot["profile"]["class_forms"][0]["fields"])
     full = records.create(fill(tree.root))
     writer = RecordExportService(doc).record(full.local_id)
     report = RecordExportService.shacl(writer)

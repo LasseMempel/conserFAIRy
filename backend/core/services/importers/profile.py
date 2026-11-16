@@ -64,9 +64,10 @@ class ProfileImportService(ProjectImportService):
                 code="import.ontology_unreleased",
             )
         known = ReleaseService.resources_by_uri(self.ontology_release)  # by URI, not local id (Q80)
-        outside = sorted({step["property"] for f in result.extra["fields"] for step in f["path"]} - known.keys())
+        fields = [f for form in result.extra["class_forms"] for f in form["fields"]]
+        outside = sorted({step["property"] for f in fields for step in f["path"]} - known.keys())
         sources = VocabularySourceService(user)
-        schemes = sorted({b["scheme"] for f in result.extra["fields"] for b in f.get("bindings", [])})
+        schemes = sorted({b["scheme"] for f in fields for b in f.get("bindings", [])})
         result.report.update(
             ontology_project=project.slug,
             ontology_version=self.ontology_release.version,
@@ -77,6 +78,4 @@ class ProfileImportService(ProjectImportService):
 
     def after_create(self, project: Project, result: MappedImport) -> None:
         extra = result.extra
-        ProfileService(self.user).create(
-            project, self.ontology_release, extra["root_class"], extra["fields"], extra["groups"]
-        )
+        ProfileService(self.user).create(project, self.ontology_release, extra["class_forms"], extra["default_class"])

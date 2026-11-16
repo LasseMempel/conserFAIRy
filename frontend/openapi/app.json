@@ -1888,7 +1888,7 @@
             }
           }
         },
-        "description": "Editors replace fields and groups of the working copy; frozen profiles and stale revisions answer 409 (`current`).",
+        "description": "Editors replace the class forms of the working copy; frozen profiles and stale revisions answer 409 (`current`).",
         "tags": [
           "profiles"
         ],
@@ -5274,25 +5274,26 @@
           "ontology": {
             "$ref": "#/components/schemas/ReleaseRef"
           },
-          "root_class": {
-            "title": "Root Class",
-            "type": "string"
-          },
-          "fields": {
+          "class_forms": {
+            "description": "One form per class (ADR-0028 § 3): class, word, identifier_field, fields, groups",
             "items": {
               "additionalProperties": true,
               "type": "object"
             },
-            "title": "Fields",
+            "title": "Class Forms",
             "type": "array"
           },
-          "groups": {
-            "items": {
-              "additionalProperties": true,
-              "type": "object"
-            },
-            "title": "Groups",
-            "type": "array"
+          "default_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The class whose form \"New record\" starts with",
+            "title": "Default Class"
           },
           "derived_from": {
             "anyOf": [
@@ -5309,9 +5310,8 @@
           "revision",
           "widgets",
           "ontology",
-          "root_class",
-          "fields",
-          "groups"
+          "class_forms",
+          "default_class"
         ],
         "title": "ProfileOut",
         "type": "object"
@@ -5335,17 +5335,17 @@
             "title": "Version",
             "type": "string"
           },
-          "root_class": {
-            "description": "A class of that release",
+          "default_class": {
+            "description": "A class of that release; the first class form documents it",
             "maxLength": 2000,
-            "title": "Root Class",
+            "title": "Default Class",
             "type": "string"
           }
         },
         "required": [
           "ontology",
           "version",
-          "root_class"
+          "default_class"
         ],
         "title": "ProfileStartIn",
         "type": "object"
@@ -5357,27 +5357,33 @@
             "title": "Revision",
             "type": "integer"
           },
-          "fields": {
+          "class_forms": {
+            "description": "Full replacement of the class forms",
             "items": {
               "additionalProperties": true,
               "type": "object"
             },
-            "title": "Fields",
+            "maxItems": 200,
+            "title": "Class Forms",
             "type": "array"
           },
-          "groups": {
-            "default": [],
-            "items": {
-              "additionalProperties": true,
-              "type": "object"
-            },
-            "title": "Groups",
-            "type": "array"
+          "default_class": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Class"
           }
         },
         "required": [
           "revision",
-          "fields"
+          "class_forms",
+          "default_class"
         ],
         "title": "ProfileUpdate",
         "type": "object"

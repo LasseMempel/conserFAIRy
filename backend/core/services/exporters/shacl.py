@@ -1,6 +1,7 @@
 """Profile → SHACL profile file (WP-017, ADR-0010, ADR-0019) in the format of docs/import-formats.md § SHACL profile.
 
-Inverse of `ShaclProfileMapper`: importing the written file yields the same `fields` and `groups` (round trip).
+One root node shape per class form (`cfy:rootShape`, with `cfy:word` and `cfy:identifierField`). Inverse of `ShaclProfileMapper`:
+importing the written file of a one-class-form profile yields the same class form (round trip; several: WP-142).
 """
 
 from dataclasses import dataclass
@@ -31,25 +32,24 @@ class ProfileSource:
     """What the writer needs: the live profile, or the snapshot of one of its releases (record validation, WP-025)."""
 
     project: Project
-    root_class: str
-    fields: list[dict]
-    groups: list[dict]
+    class_forms: list[dict]
+    default_class: str | None
     ontology_project: Project
     version: str | None  # None: the latest release of the project (live profile)
 
     @classmethod
     def of(cls, profile: Profile) -> "ProfileSource":
-        return cls(
-            profile.project, profile.root_class, profile.fields, profile.groups, profile.ontology_release.project, None
-        )
+        return cls(profile.project, profile.class_forms, profile.default_class, profile.ontology_release.project, None)
 
     @classmethod
     def of_release(cls, release: Release) -> "ProfileSource":
         content = release.snapshot["profile"]
         ontology = Project.objects.get(slug=content["ontology"]["project"])
-        return cls(
-            release.project, content["root_class"], content["fields"], content["groups"], ontology, release.version
-        )
+        return cls(release.project, content["class_forms"], content["default_class"], ontology, release.version)
+
+    def ordered_forms(self) -> list[dict]:
+        """The default class form first (stable shape names across exports)."""
+        return sorted(self.class_forms, key=lambda form: form["class"] != self.default_class)
 
 
 class ShaclProfileWriter:
@@ -75,15 +75,19 @@ class ShaclProfileWriter:
         self.graph.bind("shape", Namespace(self.namespace))
 
     def write(self) -> str:
-        tree = ProfileTree(self.profile.fields)
-        root = self._shape_iri(self.profile.root_class)
-        self._header(root)
-        self._groups()
-        self._node_shape(root, self.profile.root_class, None, tree.root)
+        self._header()
+        for form in self.profile.ordered_forms():
+            root = self._shape_iri(form["class"])
+            self.graph.add((self.iri, CFY.rootShape, root))
+            self._groups(form["groups"])
+            self._node_shape(root, form["class"], None, ProfileTree(form["fields"]).root)
+            self.graph.add((root, CFY.word, Literal(form.get("word", ""))))
+            if form.get("identifier_field"):
+                self.graph.add((root, CFY.identifierField, Literal(form["identifier_field"])))
         return self.graph.serialize(format="turtle")
 
     # --- header and groups --------------------------------------------------------------------
-    def _header(self, root: URIRef) -> None:
+    def _header(self) -> None:
         g, p = self.graph, self.iri
         g.add((p, RDF.type, CFY.Profile))
         _literals(g, p, DCTERMS.title, self.project.title)
@@ -96,13 +100,12 @@ class ShaclProfileWriter:
             version = latest.version if latest else "1"
         g.add((p, OWL.versionInfo, Literal(version)))
         g.add((p, CFY.ontology, self.ontology))
-        g.add((p, CFY.rootShape, root))
 
     def _group_iri(self, group_id: str) -> URIRef:
         return URIRef(group_id if is_absolute_uri(group_id) else self.namespace + "group-" + quote(group_id, safe=""))
 
-    def _groups(self) -> None:
-        for group in self.profile.groups:
+    def _groups(self, groups: list[dict]) -> None:
+        for group in groups:
             iri = self._group_iri(group["id"])
             self.graph.add((iri, RDF.type, SH.PropertyGroup))
             _literals(self.graph, iri, RDFS.label, group.get("label"))

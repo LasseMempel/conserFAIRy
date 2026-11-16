@@ -56,20 +56,20 @@ def without_name() -> None:
 
 
 class TestUpgradeCheck:
-    def test_missing_deprecated_fine(self, setup):
+    def test_missing_deprecated_fine_over_two_class_forms(self, setup):  # WP-134: every class form counts
         without_name()
         onto = Project.objects.get(slug="onto")
         check = UpgradeCheck(ReleaseService.get(onto, "1.0"), ReleaseService.get(onto, "2"))
+        objects = {"label": {"en": "Objects"}, "path": [{"property": "http://x/P70", "class": EX + "Part"}]}
         uses = UpgradeCheck.profile_uses(
-            EX + "Doc",
             [
-                {"label": NAME, "path": [{"property": EX + "name"}]},
-                {"label": {"en": "Objects"}, "path": [{"property": "http://x/P70", "class": EX + "Obj"}]},
-            ],
+                {"class": EX + "Doc", "fields": [objects]},
+                {"class": EX + "Obj", "fields": [{"label": NAME, "path": [{"property": EX + "name"}]}]},
+            ]
         )
         report = check.check(uses)
         assert [(e["uri"], e["fields"]) for e in report.missing] == [(EX + "name", [NAME])]
-        assert [(e["uri"], e["fields"]) for e in report.deprecated] == [(EX + "Obj", [{"en": "Objects"}])]
+        assert [(e["uri"], e["fields"], e["root"]) for e in report.deprecated] == [(EX + "Obj", [], True)]
         assert not report.fits
         assert EX + "Doc" not in {e["uri"] for e in report.missing + report.deprecated}  # fine
         assert "http://x/P70" not in {e["uri"] for e in report.missing}  # defined by neither release: left alone

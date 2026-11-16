@@ -10,7 +10,7 @@ import {
 } from "@/api/app/@tanstack/react-query.gen"
 import type { ProfileOut } from "@/api/app/types.gen"
 import { invalidateProjects } from "@/hooks/use-projects"
-import type { ProfileField, ProfileGroup } from "@/lib/profile-draft"
+import type { ClassForm } from "@/lib/class-forms"
 
 /** The working copy of a profile with its revision (optimistic lock) and the widgets per value kind (WP-022). */
 export function useProfile(slug: string) {
@@ -35,8 +35,8 @@ export function useReleaseClasses(slug: string, version: string) {
   })
 }
 
-/** What a new form builds on (WP-112): a data model release and the class the form documents. */
-export type FormBase = { ontology: string; version: string; root_class: string }
+/** What a new form builds on (WP-112): a data model release and the class of its first class form. */
+export type FormBase = { ontology: string; version: string; default_class: string }
 
 /** Starts the empty form of a profile project that has none (WP-112); the designer then shows it. */
 export function useStartProfile(slug: string) {
@@ -53,7 +53,7 @@ export function useStartProfile(slug: string) {
 export function useSaveProfile(slug: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (body: { revision: number; fields: ProfileField[]; groups: ProfileGroup[] }) =>
+    mutationFn: async (body: { revision: number; class_forms: ClassForm[]; default_class: string }) =>
       (await updateProfile({ path: { slug }, body, throwOnError: true })).data,
     onSuccess: (profile) => {
       queryClient.setQueryData(getProfileQueryKey({ path: { slug } }), profile)

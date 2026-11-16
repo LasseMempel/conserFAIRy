@@ -43,12 +43,11 @@ class ReleaseService:
             "resources": sorted(rows, key=lambda row: row["local_id"]),
         }
         profile = Profile.objects.filter(project=project).select_related("ontology_release__project").first()
-        if profile is not None:  # profile projects: fields and groups (ADR-0019)
+        if profile is not None:  # profile projects: class forms (ADR-0019, ADR-0028)
             ontology = profile.ontology_release
             snapshot["profile"] = {
-                "root_class": profile.root_class,
-                "fields": profile.fields,
-                "groups": profile.groups,
+                "class_forms": profile.class_forms,
+                "default_class": profile.default_class,
                 "ontology": {"project": ontology.project.slug, "version": ontology.version},
             }
         pinned = project.pinned_profile_release
@@ -99,10 +98,8 @@ class ReleaseService:
             raise Conflict(
                 "Frozen projects are read-only; their base release is created on import.", code="release.frozen"
             )
-        if (
-            project.kind == Project.Kind.PROFILE
-            and not Profile.objects.filter(project=project).exclude(fields=[]).exists()
-        ):
+        profile = Profile.objects.filter(project=project).first() if project.kind == Project.Kind.PROFILE else None
+        if project.kind == Project.Kind.PROFILE and not (profile and any(f["fields"] for f in profile.class_forms)):
             raise Conflict(
                 "A form needs at least one field before a version is published.", code="profile.empty"
             )  # WP-112 D3

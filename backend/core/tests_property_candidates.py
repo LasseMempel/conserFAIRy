@@ -7,11 +7,10 @@ from core.models import Membership, Profile, Project
 from core.services.importers.ontology import OntologyImportService
 from core.schemas.profiles import DEFAULT_WIDGET, ProfileField
 from core.services.profile_schema import ProfileSchemaBuilder, scalar_schema
-from core.services.profiles import ProfileService
 from core.services.property_candidates import PropertyCandidates
 from core.services.releases import ReleaseService
 from core.testing import client_for
-from core.testing.profiles import CRM, DOMAIN_ONTOLOGY, EX, XSD, import_profile, reimport
+from core.testing.profiles import CRM, DOMAIN_ONTOLOGY, EX, XSD, content, import_profile, reimport, set_fields
 
 OWN = ["Count", "Flag", "has part", "Name", "Page", "Year"]
 
@@ -154,9 +153,9 @@ PART_NOTE = {
 
 
 def save_added(users, prof, *added) -> Profile:
-    profile = Profile.objects.get(project=prof)
+    form = Profile.objects.get(project=prof).default_form
     prof.refresh_from_db()
-    return ProfileService(users["editor"]).update(prof, profile.fields + list(added), profile.groups, prof.revision)
+    return set_fields(users["editor"], prof, form["fields"] + list(added), form["groups"], prof.revision)
 
 
 class TestAddedFields:
@@ -164,12 +163,12 @@ class TestAddedFields:
         users, prof = setup
         save_added(users, prof, COUNT, PART, PART_NOTE)
         profile = Profile.objects.get(project=prof)
-        assert {f["label"]["en"] for f in profile.fields} >= {"Count", "has part", "Part note"}
+        assert {f["label"]["en"] for f in profile.default_form["fields"]} >= {"Count", "has part", "Part note"}
         ReleaseService(users["owner"]).create(prof, "0.2")
-        fields = ReleaseService.get(prof, "0.2").snapshot["profile"]["fields"]
+        fields = ReleaseService.get(prof, "0.2").snapshot["profile"]["class_forms"][0]["fields"]
         structure = ProfileSchemaBuilder(fields).structure()
         assert "count" in structure["properties"] and "partNote" in structure["properties"]["hasPart"]["properties"]
-        assert reimport(profile) == {"fields": profile.fields, "groups": profile.groups}
+        assert reimport(profile) == content(profile)
 
     def test_same_property_with_another_class_gets_its_own_key(self, setup):
         users, prof = setup
@@ -181,7 +180,7 @@ class TestAddedFields:
             "order": 230,
         }
         save_added(users, prof, other)
-        keys = ProfileSchemaBuilder(Profile.objects.get(project=prof).fields).structure()["properties"]
+        keys = ProfileSchemaBuilder(Profile.objects.get(project=prof).default_form["fields"]).structure()["properties"]
         assert {"P70_documents@Part", "P70_documents@Obj", "P70_documents@Thing"} <= set(keys)
 
 

@@ -4,7 +4,7 @@ import { getProfile, listProjects, listReleases, listSources, releaseClasses, st
 import type { ProfileOut } from "@/api/app/types.gen"
 import { ProfileDesigner } from "@/components/profile-editor/profile-designer"
 import { useSession } from "@/hooks/use-session"
-import { projectFixture, sessionFixture } from "@/test/fixtures"
+import { oneForm, projectFixture, sessionFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
 vi.mock("@/api/app/sdk.gen")
@@ -15,9 +15,7 @@ const EMPTY: ProfileOut = {
   revision: 2,
   widgets: { text: ["text"] },
   ontology: { project: "kur", version: "0.1" },
-  root_class: KUR + "Objekt",
-  fields: [],
-  groups: [],
+  ...oneForm(KUR + "Objekt", { fields: [], groups: [] }),
 }
 const MISSING = { detail: "This form has not been started yet.", code: "profile.missing" }
 const formProject = (role: "editor" | "viewer") =>
@@ -50,7 +48,7 @@ describe("a form without a form yet (WP-112)", () => {
     await waitFor(() => expect(startProfile).toHaveBeenCalled())
     expect(vi.mocked(startProfile).mock.calls[0][0]).toMatchObject({
       path: { slug: "new-form" },
-      body: { ontology: "kur", version: "0.1", root_class: KUR + "Objekt" },
+      body: { ontology: "kur", version: "0.1", default_class: KUR + "Objekt" },
     })
     expect(await screen.findByRole("button", { name: /^Add field/ })).toBeInTheDocument()
     expect(screen.queryByRole("alert")).toBeNull()

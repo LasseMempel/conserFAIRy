@@ -3,6 +3,7 @@
 from rdflib import Graph
 
 from core.models import Profile, Project
+from core.schemas.profiles import class_form, one_form
 from core.services.exporters.shacl import ShaclProfileWriter
 from core.services.identifiers import UriBuilder
 from core.services.importers.profile import ProfileImportService
@@ -67,7 +68,26 @@ def import_profile(user, body: str = GOOD, slug: str = "prof", mode: str = "froz
 def reimport(profile: Profile) -> dict:
     result = ShaclProfileMapper(Graph().parse(data=ShaclProfileWriter(profile).write(), format="turtle")).map()
     assert result.report["unsupported"] == [] and result.report["notes"] == {}
-    return ProfileService.validate(result.extra["fields"], result.extra["groups"])
+    return ProfileService.validate(result.extra["class_forms"], result.extra["default_class"])
+
+
+def validated_form(fields: list, groups: list | None = None, cls: str = EX + "Doc") -> dict:
+    """The canonical class form of `fields` (ProfileService.validate of a one-class-form profile)."""
+    return class_form(ProfileService.validate(**one_form(cls, fields, groups)))
+
+
+def content(profile: Profile) -> dict:
+    return {"class_forms": profile.class_forms, "default_class": profile.default_class}
+
+
+def set_fields(
+    user, project: Project, fields: list, groups: list | None = None, revision: int | None = None
+) -> Profile:
+    """Replace fields and groups of the default class form (ProfileService.update with the other class forms unchanged)."""
+    profile = ProfileService.get(project)
+    form = {**profile.default_form, "fields": fields, "groups": groups or []}
+    forms = [form if f["class"] == profile.default_class else f for f in profile.class_forms]
+    return ProfileService(user).update(project, forms, profile.default_class, revision)
 
 
 def platform_ontology(

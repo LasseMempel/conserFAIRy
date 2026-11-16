@@ -17,7 +17,7 @@ MAX_LISTED = 100
 
 @dataclass
 class Use:
-    """Where an element is used: field labels (lang maps); `root` = the class the form describes."""
+    """Where an element is used: field labels (lang maps); `root` = the class of a class form."""
 
     fields: list[dict] = field(default_factory=list)
     root: bool = False
@@ -62,10 +62,11 @@ class UpgradeCheck:
         return {"uri": uri, "label": label, "fields": use.fields, "root": use.root}
 
     @staticmethod
-    def profile_uses(root_class: str, fields: list[dict]) -> dict[str, Use]:
-        """Every path step property and class, every target class and the root class, with the fields that use them (B5)."""
-        used: dict[str, Use] = {root_class: Use(root=True)}
-        for f in fields:
+    def profile_uses(class_forms: list[dict]) -> dict[str, Use]:
+        """Every class of a class form, every path step property and class and every target class, with the fields that use
+        them (B5)."""
+        used: dict[str, Use] = {form["class"]: Use(root=True) for form in class_forms}
+        for f in (f for form in class_forms for f in form["fields"]):
             label = f.get("label") or {}
             uris = [u for step in f["path"] for u in (step["property"], step.get("class")) if u] + [
                 f.get("target_class")

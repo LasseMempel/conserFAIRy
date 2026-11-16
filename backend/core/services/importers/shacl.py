@@ -1,6 +1,6 @@
-"""SHACL profile file → profile header, fields, groups and an import report (WP-016, docs/import-formats.md § SHACL profile).
+"""SHACL profile file → profile header, one class form and an import report (WP-016, docs/import-formats.md § SHACL profile).
 
-The walk starts at `cfy:rootShape`. Named node shapes reached through `sh:node` are inline sections (safety cap, cycle guard: ADR-0022);
+The walk starts at `cfy:rootShape` (one per file; several: WP-142). Named node shapes reached through `sh:node` are inline sections (safety cap, cycle guard: ADR-0022);
 property shapes without `sh:name` are intermediate steps; qualified steps use `sh:qualifiedValueShape`. Strict on structure (Q27); constructs
 outside the subset are reported with their location and skipped.
 """
@@ -39,25 +39,29 @@ class ShaclProfileMapper(RdfMapper):
             CFY.Profile, "cfy:Profile", missing_code="import.profile_missing", several_code="import.profile_several"
         )
         header = self.header(profile, PROFILE, ProfileHeader, HANDLED_HEADER)
-        ontology, root = self.graph.value(profile, CFY.ontology), self.graph.value(profile, CFY.rootShape)
-        root_class = self.graph.value(root, SH.targetClass) if isinstance(root, URIRef) else None
+        ontology, roots = self.graph.value(profile, CFY.ontology), list(self.graph.objects(profile, CFY.rootShape))
+        root = roots[0] if len(roots) == 1 else None
+        target_class = self.graph.value(root, SH.targetClass) if isinstance(root, URIRef) else None
         if not isinstance(ontology, URIRef):
             self.fail("shacl.ontology_missing", f"{profile}: cfy:ontology (the owl:Ontology IRI) is required", profile)
-        if not isinstance(root_class, URIRef):
+        if len(roots) > 1:
+            self.fail("shacl.root_several", f"{profile}: only one cfy:rootShape can be imported", profile)
+            target_class = None
+        elif not isinstance(target_class, URIRef):
             self.fail(
                 "shacl.root_missing",
                 f"{profile}: cfy:rootShape must be a node shape with sh:targetClass (a class IRI)",
                 profile,
             )
-            root_class = None
+            target_class = None
         groups = self._groups()
-        if root_class is not None:
+        if target_class is not None:
             self._walk(root, [], [], 0, {root})
         version = self.version(profile, required=self.release)
         if self.errors:
             raise self.rejected()
-        content = {"fields": self.fields, "groups": groups}
-        report = self._report(profile, ontology, root_class, groups)
+        form = {"class": str(target_class), "fields": self.fields, "groups": groups, **self._naming(root)}
+        report = self._report(profile, ontology, target_class, groups)
         return MappedImport(
             str(profile),
             header,
@@ -66,8 +70,17 @@ class ShaclProfileMapper(RdfMapper):
             version,
             None,
             report,
-            extra={"ontology": str(ontology), "root_class": str(root_class), **content},
+            extra={"ontology": str(ontology), "class_forms": [form], "default_class": str(target_class)},
         )
+
+    def _naming(self, root) -> dict:
+        """`cfy:word` (absent: the service derives it from the class label) and `cfy:identifierField` of the root shape."""
+        naming = {}
+        for key, predicate in (("word", CFY.word), ("identifier_field", CFY.identifierField)):
+            value = self.graph.value(root, predicate)
+            if isinstance(value, Literal):
+                naming[key] = str(value)
+        return naming
 
     def _groups(self) -> list[dict]:
         groups = []
@@ -178,12 +191,12 @@ class ShaclProfileMapper(RdfMapper):
         steps = " / ".join(("^" if s.get("inverse") else "") + compact(s["property"]) for s in path)
         return steps or compact(str(self.current_shape if isinstance(shape, BNode) else shape))
 
-    def _report(self, profile, ontology, root_class, groups) -> dict:
+    def _report(self, profile, ontology, target_class, groups) -> dict:
         bindings = [b for f in self.fields for b in f.get("bindings", [])]
         return {
             "profile": str(profile),
             "ontology": str(ontology) if ontology else None,
-            "root_class": str(root_class) if root_class else None,
+            "default_class": str(target_class) if target_class else None,
             "fields": len(self.fields),
             "sections": sum(1 for f in self.fields if f.get("nesting") == "inline"),
             "groups": len(groups),

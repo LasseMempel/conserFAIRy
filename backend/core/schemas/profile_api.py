@@ -20,9 +20,10 @@ class ProfileOut(Schema):
     revision: int = Field(description="Project revision; send it back with PUT (optimistic lock, WP-022)")
     widgets: dict[str, list[str]] = Field(description="Widgets per value kind that the editor may offer")
     ontology: ReleaseRef
-    root_class: str
-    fields: list[dict]
-    groups: list[dict]
+    class_forms: list[dict] = Field(
+        description="One form per class (ADR-0028 § 3): class, word, identifier_field, fields, groups"
+    )
+    default_class: str | None = Field(description='The class whose form "New record" starts with')
     derived_from: ReleaseRef | None = None
 
 
@@ -48,15 +49,15 @@ class ProfileStartIn(Schema):
 
     ontology: str = Field(max_length=40, description="Slug of the ontology project")
     version: Version
-    root_class: HttpUri = Field(description="A class of that release")
+    default_class: HttpUri = Field(description="A class of that release; the first class form documents it")
 
 
 class ProfileUpdate(Schema):
     revision: int = Field(
         description="The revision the edit is based on; 409 with `current` when the profile changed since"
     )
-    fields: list[dict]
-    groups: list[dict] = []
+    class_forms: list[dict] = Field(max_length=200, description="Full replacement of the class forms")
+    default_class: str | None = Field(max_length=2000)
 
 
 class DeriveIn(Schema):

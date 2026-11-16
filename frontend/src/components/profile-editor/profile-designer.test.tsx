@@ -7,7 +7,8 @@ import { ProfileDesigner } from "@/components/profile-editor/profile-designer"
 import { ReleaseList } from "@/components/project/release-list"
 import { MakeCopyDialog } from "@/components/project/make-copy-dialog"
 import { useSession } from "@/hooks/use-session"
-import { projectFixture, sessionFixture } from "@/test/fixtures"
+import { defaultForm } from "@/lib/class-forms"
+import { oneForm, projectFixture, savedFields, sessionFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
 vi.mock("@/api/app/sdk.gen")
@@ -25,41 +26,43 @@ const PROFILE: ProfileOut = {
     concept: ["picker", "select"],
   },
   ontology: { project: "kur", version: "0.1" },
-  root_class: KUR + "Dokumentation",
-  groups: [{ id: GROUP, label: { de: "Verwaltung", en: "Administration" }, order: 1 }],
-  fields: [
-    {
-      path: [{ property: KUR + "titel" }],
-      label: { de: "Titel", en: "Title" },
-      obligation: "optional",
-      value_kind: "text",
-      datatype: "http://www.w3.org/2001/XMLSchema#string",
-      widget: "text",
-      order: 10,
-      group: GROUP,
-    },
-    {
-      path: [{ property: CRM + "P70_documents", class: KUR + "Eingriff" }],
-      label: { de: "Eingriff", en: "Intervention" },
-      obligation: "mandatory",
-      value_kind: "entity",
-      nesting: "inline",
-      target_class: KUR + "Eingriff",
-      widget: "details",
-      order: 20,
-      group: GROUP,
-    },
-    {
-      path: [{ property: CRM + "P70_documents", class: KUR + "Eingriff" }, { property: CRM + "P4_has_time-span" }],
-      label: { de: "Datum", en: "Date" },
-      obligation: "recommended",
-      value_kind: "date",
-      datatype: "http://www.w3.org/2001/XMLSchema#date",
-      widget: "date",
-      order: 30,
-    },
-  ],
+  ...oneForm(KUR + "Dokumentation", {
+    groups: [{ id: GROUP, label: { de: "Verwaltung", en: "Administration" }, order: 1 }],
+    fields: [
+      {
+        path: [{ property: KUR + "titel" }],
+        label: { de: "Titel", en: "Title" },
+        obligation: "optional",
+        value_kind: "text",
+        datatype: "http://www.w3.org/2001/XMLSchema#string",
+        widget: "text",
+        order: 10,
+        group: GROUP,
+      },
+      {
+        path: [{ property: CRM + "P70_documents", class: KUR + "Eingriff" }],
+        label: { de: "Eingriff", en: "Intervention" },
+        obligation: "mandatory",
+        value_kind: "entity",
+        nesting: "inline",
+        target_class: KUR + "Eingriff",
+        widget: "details",
+        order: 20,
+        group: GROUP,
+      },
+      {
+        path: [{ property: CRM + "P70_documents", class: KUR + "Eingriff" }, { property: CRM + "P4_has_time-span" }],
+        label: { de: "Datum", en: "Date" },
+        obligation: "recommended",
+        value_kind: "date",
+        datatype: "http://www.w3.org/2001/XMLSchema#date",
+        widget: "date",
+        order: 30,
+      },
+    ],
+  }),
 }
+const FORM = defaultForm(PROFILE)
 const profileProject = (patch = {}) =>
   projectFixture({ slug: "prof", kind: "profile", origin: "continued", role: "editor", ...patch })
 
@@ -83,7 +86,10 @@ describe("ProfileDesigner", () => {
     const renamed = {
       ...PROFILE,
       revision: 8,
-      fields: [{ ...PROFILE.fields[0], label: { de: "Titel", en: "Headline" } }, ...PROFILE.fields.slice(1)],
+      ...oneForm(FORM.class, {
+        groups: FORM.groups,
+        fields: [{ ...FORM.fields[0], label: { de: "Titel", en: "Headline" } }, ...FORM.fields.slice(1)],
+      }),
     }
     const refetch = async () => {
       vi.mocked(getProfile).mockResolvedValue({ data: structuredClone(renamed) } as never)
@@ -118,7 +124,7 @@ describe("ProfileDesigner", () => {
       await makeRequired("Edit field: Headline")
       const body = await savedBody()
       expect(body.revision).toBe(8)
-      expect(body.fields[0].label).toEqual({ de: "Titel", en: "Headline" })
+      expect(savedFields(body)[0].label).toEqual({ de: "Titel", en: "Headline" })
     })
 
     it("keeps a changed copy with its old revision, so the save meets the conflict dialog", async () => {
@@ -150,7 +156,7 @@ describe("ProfileDesigner", () => {
     await waitFor(() => expect(updateProfile).toHaveBeenCalled())
     const body = vi.mocked(updateProfile).mock.calls[0][0].body
     expect(body.revision).toBe(7)
-    expect(body.fields[0]).toMatchObject({ obligation: "mandatory" })
+    expect(savedFields(body)[0]).toMatchObject({ obligation: "mandatory" })
     expect(await screen.findByRole("status")).toHaveTextContent("Saved.")
   })
 
@@ -172,14 +178,17 @@ describe("ProfileDesigner", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Remove" }))
     fireEvent.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() => expect(updateProfile).toHaveBeenCalled())
-    expect(vi.mocked(updateProfile).mock.calls[0][0].body.fields.map((f) => (f.label as { en: string }).en)).toEqual([
-      "Intervention",
-      "Date",
-    ])
+    expect(
+      savedFields(vi.mocked(updateProfile).mock.calls[0][0].body).map((f) => (f.label as { en: string }).en)
+    ).toEqual(["Intervention", "Date"])
   })
 
   it("a stale save opens the conflict dialog; reload takes over the current profile", async () => {
-    const current = { ...PROFILE, revision: 9, fields: PROFILE.fields.slice(0, 1) }
+    const current = {
+      ...PROFILE,
+      revision: 9,
+      ...oneForm(FORM.class, { groups: FORM.groups, fields: FORM.fields.slice(0, 1) }),
+    }
     vi.mocked(updateProfile).mockRejectedValue({ detail: "This profile was changed by someone else.", current })
     renderWithProviders(<ProfileDesigner project={profileProject()} />)
     fireEvent.click(await screen.findByRole("button", { name: "Move up: Intervention" }))

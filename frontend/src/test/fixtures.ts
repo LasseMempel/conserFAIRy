@@ -1,4 +1,6 @@
 import type { ProjectDetailOut } from "@/api/app/types.gen"
+import type { ClassForm } from "@/lib/class-forms"
+import type { ProfileField, ProfileGroup } from "@/lib/profile-draft"
 
 /** A project as the API returns it; override what the test needs. */
 export function projectFixture(patch: Partial<ProjectDetailOut> = {}): ProjectDetailOut {
@@ -34,3 +36,12 @@ export function sessionFixture(isAuthenticated: boolean) {
     refetch: () => Promise.resolve(),
   }
 }
+
+/** Profile content with one class form of `cls` (WP-134), as the API returns it. */
+export function oneForm(cls: string, form: { fields: ProfileField[]; groups: ProfileGroup[] }) {
+  const classForm: ClassForm = { class: cls, word: "", identifier_field: null, vocabulary_defaults: [], ...form }
+  return { default_class: cls, class_forms: [classForm] }
+}
+
+/** The fields of the default class form in a profile save body. */
+export const savedFields = (body: { class_forms: unknown[] }) => (body.class_forms[0] as ClassForm).fields

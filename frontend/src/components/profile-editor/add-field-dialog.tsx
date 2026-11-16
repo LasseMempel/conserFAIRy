@@ -116,12 +116,12 @@ function AddFieldBody({
   onDone: () => void
 }) {
   const { t, i18n } = useTranslation()
-  const { slug, rootClass, draft, change, select } = useDesigner()
+  const { slug, formClass, draft, change, select } = useDesigner()
   const id = useId()
   const [inherited, setInherited] = useState(false)
   const [search, setSearch] = useState("")
   const [relation, setRelation] = useState<PropertyCandidateOut | null>(null)
-  const candidates = usePropertyCandidates(slug, section?.target_class ?? rootClass, inherited, true)
+  const candidates = usePropertyCandidates(slug, section?.target_class ?? formClass, inherited, true)
   const text = (map: Record<string, string> | undefined) => pickLang(map, i18n.language)?.text
   const labelOf = (c: PropertyCandidateOut) => text(c.label) ?? t("designer.unnamed")
   const exists = (c: PropertyCandidateOut, choice: AddChoice) =>

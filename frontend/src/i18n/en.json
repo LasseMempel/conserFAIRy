@@ -121,6 +121,7 @@
     "shacl": {
       "ontology_missing": "The form does not say which data model it is built on.",
       "root_missing": "The form does not say what kind of thing it describes.",
+      "root_several": "The file holds several forms; only files with one can be imported for now.",
       "path_too_long": "A field is nested more than {{max}} steps deep.",
       "too_many_shapes": "The form is too large: its sections add up to more than {{max}} fields.",
       "binding_without_scheme": "A field’s vocabulary does not say which vocabulary it is.",
@@ -211,11 +212,10 @@
       "not_profile": "Only forms have fields.",
       "missing": "This form has not been started yet.",
       "exists": "This form has already been started.",
-      "root_class_unknown": "Choose what the form documents from this version of the data model.",
+      "default_class_unknown": "Choose what the form documents from this version of the data model.",
       "empty": "Add at least one field before publishing a version of this form.",
       "ontology_kind": "A form is built on a published version of a data model.",
       "invalid": "The form could not be saved.",
-      "root_class": "The form must say which kind of thing it describes.",
       "frozen": "This form is fixed (read-only). Make your own copy to adapt it.",
       "stale": "Someone else changed this form in the meantime.",
       "ontology_not_newer": "Choose a newer version of the data model.",
@@ -231,7 +231,12 @@
       "widget": "The way of entering a value does not fit this field.",
       "group_ids_twice": "Two sections have the same identifier.",
       "paths_twice": "Two fields describe the same value.",
-      "unknown_groups": "Some fields belong to sections that do not exist: {{groups}}."
+      "unknown_groups": "Some fields belong to sections that do not exist: {{groups}}.",
+      "class_twice": "Two parts of the form describe the same kind of thing.",
+      "word_invalid": "A naming word may only contain lowercase letters, digits and hyphens.",
+      "word_twice": "Two parts of the form use the same naming word.",
+      "identifier_field_unknown": "The field chosen as identifier is not part of this form.",
+      "vocabulary_default_twice": "A kind of term has more than one default vocabulary."
     },
     "record": {
       "not_documentation": "Only documentation projects have records.",
@@ -386,7 +391,7 @@
       "properties_without_domain": "Properties without domain",
       "properties_without_range": "Properties without range",
       "profile": "Profile",
-      "root_class": "Root class",
+      "default_class": "Default class",
       "fields": "Fields",
       "sections": "Sections",
       "groups": "Groups",

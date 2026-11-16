@@ -18,6 +18,8 @@ from core.services.releases import ReleaseService
 from core.services.resources import ResourceService
 from core.testing import call, client_for
 from core.testing.profiles import HEADER, import_profile
+from core.schemas.profiles import one_form
+from core.testing.profiles import set_fields
 from core.testing.records import EX, XSD, step
 from core.testing.profiles import REUSED
 from core.testing.records import documentation, field
@@ -154,21 +156,23 @@ def test_record_write_racing_a_re_pin_is_checked_against_the_new_release(world, 
     doc = documentation(users, ontology, [field([step(EX + "name")], "text", "text", "Name")])
     in_flight = RecordService(Project.objects.get(pk=doc.pk), users["owner"])  # request that started before the re-pin
     profile = Project.objects.get(slug="p1")
-    ProfileService(users["owner"]).update(profile, [field([step(EX + "other")], "text", "text", "Other")], [])
+    set_fields(users["owner"], profile, [field([step(EX + "other")], "text", "text", "Other")])
     ReleaseService(users["owner"]).create(profile, "2")
     ProfileService(users["owner"]).pin(doc, "p1", "2")
     with pytest.raises(ServiceError):
         in_flight.create({"name": "x"})
 
 
-def test_re_pin_to_another_root_class_updates_the_record_type(world, ontology):
-    """`Resource.type` keeps the old root class: the list filter by class misses the record, the export types it with the new one."""
+def test_re_pin_to_another_default_class_updates_the_record_type(world, ontology):
+    """`Resource.type` keeps the old default class: the list filter by class misses the record, the export types it with the new one."""
     users, _ = world
     name = [field([step(EX + "name")], "text", "text", "Name")]
     doc = documentation(users, ontology, name)
     record = RecordService(doc, users["owner"]).create({"name": "x"})
     other = ProjectService(users["owner"]).create({"slug": "p2", "kind": "profile", "title": {"en": "p2"}})
-    ProfileService(users["owner"]).create(other, Release.objects.filter(project=ontology).last(), EX + "Part", name, [])
+    ProfileService(users["owner"]).create(
+        other, Release.objects.filter(project=ontology).last(), **one_form(EX + "Part", name)
+    )
     ReleaseService(users["owner"]).create(other, "1")
     ProfileService(users["owner"]).pin(doc, "p2", "1")
     record.refresh_from_db()
@@ -252,7 +256,7 @@ _:l rdf:first <http://e/1> ; rdf:rest _:l ."""
 
 
 def test_root_class_must_be_an_iri(world, ontology):
-    """A literal `sh:targetClass` used to become `Profile.root_class` unchecked (WP-077: refused in dry run and import)."""
+    """A literal `sh:targetClass` used to become the profile class unchecked (WP-077: refused in dry run and import)."""
     users, _ = world
     body = (
         HEADER

@@ -12,7 +12,7 @@ import { RecordEditor } from "@/components/records/record-editor"
 import { useSession } from "@/hooks/use-session"
 import { mergeRecords } from "@/lib/record-merge"
 import fixture from "@/test/fixtures/record-schemas.json"
-import { projectFixture, sessionFixture } from "@/test/fixtures"
+import { oneForm, projectFixture, savedFields, sessionFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
 vi.mock("@/api/app/sdk.gen")
@@ -23,18 +23,19 @@ const profile = (revision: number, title: string): ProfileOut => ({
   revision,
   widgets: { text: ["text", "textarea", "select", "checkbox"] },
   ontology: { project: "onto", version: "1" },
-  root_class: ONTO + "Doc",
-  groups: [],
-  fields: [
-    {
-      path: [{ property: ONTO + "title" }],
-      label: { en: title },
-      obligation: "optional",
-      value_kind: "text",
-      widget: "text",
-      order: 10,
-    },
-  ],
+  ...oneForm(ONTO + "Doc", {
+    groups: [],
+    fields: [
+      {
+        path: [{ property: ONTO + "title" }],
+        label: { en: title },
+        obligation: "optional",
+        value_kind: "text",
+        widget: "text",
+        order: 10,
+      },
+    ],
+  }),
 })
 
 beforeEach(() => {
@@ -67,12 +68,9 @@ describe("AUDIT-20: form designer and a profile someone else saved meanwhile", (
     fireEvent.keyDown(panel, { key: "Escape" })
     fireEvent.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() => expect(updateProfile).toHaveBeenCalled())
-    const body = vi.mocked(updateProfile).mock.calls[0][0].body as {
-      revision: number
-      fields: { label: { en: string } }[]
-    }
+    const body = vi.mocked(updateProfile).mock.calls[0][0].body
     // Either the save is based on revision 7 (the server answers 409), or it contains the colleague's change. Today: 8 + "Title".
-    expect(body.revision === 7 || body.fields[0].label.en === "Renamed by a colleague").toBe(true)
+    expect(body.revision === 7 || savedFields(body)[0].label?.en === "Renamed by a colleague").toBe(true)
   })
 })
 

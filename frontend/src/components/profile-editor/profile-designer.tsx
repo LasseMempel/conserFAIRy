@@ -22,7 +22,8 @@ import { staleProfile, useProfile, useReplaceProfile, useSaveProfile } from "@/h
 import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard"
 import { errorCode, toProblem } from "@/lib/api-errors"
 import { pickLang } from "@/lib/lang"
-import { ProfileDraft, type ProfileField, type ProfileGroup } from "@/lib/profile-draft"
+import { defaultForm, withDefaultForm } from "@/lib/class-forms"
+import { ProfileDraft, type ProfileGroup } from "@/lib/profile-draft"
 import { canEdit } from "@/lib/roles"
 
 /** The edited copy and the revision it is based on, always set together (ADR-0024 A1). */
@@ -30,7 +31,7 @@ type Copy = { draft: ProfileDraft; revision: number }
 
 function copyOf(profile: ProfileOut): Copy {
   return {
-    draft: new ProfileDraft(profile.fields as ProfileField[], profile.groups as ProfileGroup[]),
+    draft: new ProfileDraft(defaultForm(profile).fields, defaultForm(profile).groups),
     revision: profile.revision,
   }
 }
@@ -127,7 +128,7 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
   const guard = useUnsavedChangesGuard(editable && dirty)
   const state: DesignerState = {
     slug: project.slug,
-    rootClass: profile.root_class,
+    formClass: defaultForm(profile).class,
     draft,
     editable,
     widgets: profile.widgets,
@@ -139,7 +140,7 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
   }
   const submit = () =>
     save.mutate(
-      { revision: copy.revision, fields: draft.fields, groups: draft.groups },
+      { revision: copy.revision, ...withDefaultForm(profile, draft.fields, draft.groups) },
       {
         onSuccess: (result) => stored(draft, result.revision),
       }

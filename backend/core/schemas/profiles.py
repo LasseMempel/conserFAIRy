@@ -1,6 +1,7 @@
 """Profile field configuration (docs/domain-model.md § Profiles and records, ADR-0010, ADR-0019, Q28, Q33)."""
 
 import json
+import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator, model_validator
@@ -9,12 +10,16 @@ from core.schemas.errors import CodedValueError
 from core.schemas.fields import HttpUri, LangMap, LongLangMap, SafeText
 from core.schemas.owl import OntologyHeader
 from core.schemas.registry import expand, registry
+from core.services.profile_tree import ProfileTree
 
 Obligation = Literal["mandatory", "conditional", "recommended", "optional"]
 ValueKind = Literal["text", "number", "date", "uri", "text_or_uri", "concept", "entity"]
 Widget = Literal["text", "textarea", "number", "date", "checkbox", "select", "picker", "details"]
 MAX_FIELDS = 2000
 MAX_STEPS = 30
+MAX_CLASS_FORMS = 200
+WORD_MAX = 40
+WORD = re.compile(r"[a-z0-9-]*")
 
 # Default widget per value kind; `dash:editor` is only written/read when the widget differs (lossless round trip).
 DEFAULT_WIDGET = {
@@ -159,13 +164,34 @@ def path_key(path: list[PathStep]) -> tuple:
     return tuple((s.property, s.inverse, s.class_) for s in path)
 
 
-class ProfileContent(BaseModel):
-    """fields + groups as stored on `Profile`; one field per path, groups must exist, sections must precede their parts."""
+class VocabularyDefault(BaseModel):
+    """Default bindings for the fields of a class form whose value is `term_class` (ADR-0029 § 4)."""
 
     model_config = ConfigDict(extra="forbid")
 
-    fields: list[ProfileField] = Field(max_length=MAX_FIELDS)
+    term_class: HttpUri
+    bindings: list[Binding] = Field(default_factory=list, max_length=20)
+
+
+class ClassForm(BaseModel):
+    """The fields of one class (ADR-0028 § 3): one SHACL node shape with `sh:targetClass`; paths start at `class`. One field per
+    path, groups must exist; `identifier_field` is the record key path (`/`-joined keys, `ProfileTree.field_keys`) of a field."""
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    class_: HttpUri = Field(alias="class")
+    word: str = Field("", max_length=WORD_MAX, description="Naming area of record addresses (D6); may be empty")
+    identifier_field: str | None = Field(None, max_length=2000)
+    fields: list[ProfileField] = Field(default_factory=list, max_length=MAX_FIELDS)
     groups: list[ProfileGroup] = Field(default_factory=list, max_length=200)
+    vocabulary_defaults: list[VocabularyDefault] = Field(default_factory=list, max_length=200)
+
+    @field_validator("word")
+    @classmethod
+    def uri_safe(cls, value: str) -> str:
+        if not WORD.fullmatch(value):
+            raise CodedValueError("profile.word_invalid", "a word has only a-z, 0-9 and -")
+        return value
 
     @model_validator(mode="after")
     def consistent(self):
@@ -178,13 +204,64 @@ class ProfileContent(BaseModel):
         unknown = {f.group for f in self.fields if f.group and f.group not in group_ids}
         if unknown:
             raise CodedValueError("profile.unknown_groups", "unknown groups: {groups}", {"groups": sorted(unknown)[:5]})
+        terms = [d.term_class for d in self.vocabulary_defaults]
+        if len(set(terms)) != len(terms):
+            raise CodedValueError("profile.vocabulary_default_twice", "one vocabulary default per term class")
+        if self.identifier_field is not None:
+            fields = [f.model_dump(mode="json", by_alias=True) for f in self.fields]
+            if self.identifier_field not in ProfileTree(fields).field_keys():
+                raise CodedValueError(
+                    "profile.identifier_field_unknown", "the identifier field is no field of this class form"
+                )
+        return self
+
+
+class ProfileContent(BaseModel):
+    """class_forms + default_class as stored on `Profile` (ADR-0028 § 3): one class form per class, words unique (D6),
+    `default_class` one of the classes."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    class_forms: list[ClassForm] = Field(min_length=1, max_length=MAX_CLASS_FORMS)
+    default_class: HttpUri | None = None
+
+    @model_validator(mode="after")
+    def consistent(self):
+        classes = [form.class_ for form in self.class_forms]
+        if len(set(classes)) != len(classes):
+            raise CodedValueError("profile.class_twice", "one class form per class")
+        words = [form.word for form in self.class_forms if form.word]
+        if len(set(words)) != len(words):
+            raise CodedValueError("profile.word_twice", "each class form needs its own word")
+        if self.default_class not in classes:
+            raise CodedValueError("profile.default_class_unknown", "the default class must have a class form")
         return self
 
     def dump(self) -> dict:
-        """Canonical form: fields by order, then path (stable across SHACL round trips)."""
+        """Canonical form: fields of each class form by order, then path (stable across SHACL round trips)."""
         data = self.model_dump(mode="json", by_alias=True, exclude_none=True)
-        data["fields"].sort(key=lambda f: (f["order"], len(f["path"]), json.dumps(f["path"], sort_keys=True)))
+        for form in data["class_forms"]:
+            form["fields"].sort(key=lambda f: (f["order"], len(f["path"]), json.dumps(f["path"], sort_keys=True)))
+            form.setdefault("identifier_field", None)
         return data
+
+
+def class_form(content: dict, class_uri: str | None = None) -> dict:
+    """The class form of `class_uri` (default: `default_class`) in profile content or a release snapshot (`class_forms`,
+    `default_class`). Records use only the default class form until WP-148."""
+    wanted = class_uri or content.get("default_class")
+    return next(form for form in content["class_forms"] if form["class"] == wanted)
+
+
+def word_for(label: str) -> str:
+    """Default word of a class form (D6): the class label as a URI-safe word, without a leading code such as `E22 `."""
+    label = re.sub(r"^[A-Za-z]{1,3}\d+[a-z]?[\s_.]+", "", label.strip())
+    return re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")[:WORD_MAX].strip("-")
+
+
+def one_form(cls: str, fields: list, groups: list | None = None, **extra) -> dict:
+    """Profile content with a single class form (tests, imports of one node shape)."""
+    return {"class_forms": [{"class": cls, "fields": fields, "groups": groups or [], **extra}], "default_class": cls}
 
 
 class ProfileHeader(OntologyHeader):

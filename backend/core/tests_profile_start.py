@@ -10,7 +10,7 @@ from core.testing import ACTORS, call, client_for
 from core.testing.profiles import DOMAIN_ONTOLOGY, EX, import_profile
 
 URL = "/api/projects/form/profile"
-BODY = {"ontology": "onto", "version": "1.0", "root_class": EX + "Doc"}
+BODY = {"ontology": "onto", "version": "1.0", "default_class": EX + "Doc"}
 
 
 @pytest.fixture(autouse=True)
@@ -41,15 +41,23 @@ class TestStart:
         response = start(users)
         assert response.status_code == 201, response.content
         body = response.json()
-        assert (body["ontology"], body["root_class"], body["fields"], body["groups"]) == (
+        assert (body["ontology"], body["default_class"], body["class_forms"]) == (
             {"project": "onto", "version": "1.0"},
             EX + "Doc",
-            [],
-            [],
+            [
+                {
+                    "class": EX + "Doc",
+                    "word": "doc",
+                    "identifier_field": None,
+                    "fields": [],
+                    "groups": [],
+                    "vocabulary_defaults": [],
+                }
+            ],
         )
         form.refresh_from_db()
         assert body["revision"] == form.revision
-        assert client_for("viewer", users).get(URL).json()["fields"] == []
+        assert client_for("viewer", users).get(URL).json()["class_forms"][0]["fields"] == []
 
     @pytest.mark.parametrize("actor", ACTORS)
     def test_only_editors_and_owners(self, setup, actor):
@@ -61,9 +69,9 @@ class TestStart:
     def test_second_start_is_a_conflict(self, setup):
         users, _ = setup
         assert start(users).status_code == 201
-        response = start(users, root_class=EX + "Part")
+        response = start(users, default_class=EX + "Part")
         assert (response.status_code, response.json()["code"]) == (409, "profile.exists")
-        assert Profile.objects.get(project__slug="form").root_class == EX + "Doc"
+        assert Profile.objects.get(project__slug="form").default_class == EX + "Doc"
 
     def test_imported_profile_already_has_one(self, setup):
         users, _ = setup
@@ -76,17 +84,17 @@ class TestStart:
         response = call(client_for("owner", users), "post", "/api/projects/private-vocab/profile", BODY)
         assert (response.status_code, response.json()["code"]) == (422, "profile.not_profile")
 
-    @pytest.mark.parametrize("root_class", [EX + "nothing", EX + "name", "https://example.org/other/Doc"])
-    def test_root_class_must_be_a_class_of_the_release(self, setup, root_class):
+    @pytest.mark.parametrize("default_class", [EX + "nothing", EX + "name", "https://example.org/other/Doc"])
+    def test_default_class_must_be_a_class_of_the_release(self, setup, default_class):
         users, _ = setup
-        response = start(users, root_class=root_class)
-        assert (response.status_code, response.json()["code"]) == (422, "profile.root_class_unknown")
+        response = start(users, default_class=default_class)
+        assert (response.status_code, response.json()["code"]) == (422, "profile.default_class_unknown")
         assert not Profile.objects.filter(project__slug="form").exists()
 
-    @pytest.mark.parametrize("root_class", ["not an iri", "javascript:alert(1)"])
-    def test_root_class_must_be_an_http_iri(self, setup, root_class):
+    @pytest.mark.parametrize("default_class", ["not an iri", "javascript:alert(1)"])
+    def test_default_class_must_be_an_http_iri(self, setup, default_class):
         users, _ = setup
-        assert start(users, root_class=root_class).status_code == 422
+        assert start(users, default_class=default_class).status_code == 422
 
     def test_unknown_release_and_vocabulary_as_data_model(self, setup):
         users, _ = setup
@@ -159,9 +167,9 @@ class TestPublishEmptyForm:
     def test_form_with_a_field_can_be_published(self, setup):
         users, _ = setup
         start(users)
-        Profile.objects.filter(project__slug="form").update(
-            fields=[{"path": [{"property": EX + "name"}], "value_kind": "text", "widget": "text", "order": 1}]
-        )
+        profile = Profile.objects.get(project__slug="form")
+        field = {"path": [{"property": EX + "name"}], "value_kind": "text", "widget": "text", "order": 1}
+        Profile.objects.filter(pk=profile.pk).update(class_forms=[{**profile.default_form, "fields": [field]}])
         assert (
             call(client_for("editor", users), "post", "/api/projects/form/releases", {"version": "1"}).status_code
             == 201

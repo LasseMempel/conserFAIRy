@@ -14,6 +14,7 @@ from rdflib import RDF, RDFS, BNode, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import DCTERMS, OWL, XSD
 
 from core.models import Project, Release
+from core.schemas.profiles import class_form
 from core.services.identifiers import UriBuilder, is_absolute_uri, is_valid_iri
 from core.services.profile_tree import ProfileTree, TreeNode
 
@@ -41,8 +42,9 @@ class RecordRdfWriter:
 
     def __post_init__(self):
         content = self.profile_release.snapshot["profile"]
-        self.tree = ProfileTree(content["fields"])
-        self.root_class = URIRef(content["root_class"])
+        form = class_form(content)  # records of the default class form only (WP-148)
+        self.tree = ProfileTree(form["fields"])
+        self.record_class = URIRef(form["class"])
         self.namespace = UriBuilder().project_namespace(self.project)
         self.ranges = self._ranges(content["ontology"])
         for prefix, ns in (("crm", CRM), ("dcterms", DCTERMS), ("owl", OWL), ("rdfs", RDFS), ("xsd", XSD)):
@@ -68,7 +70,7 @@ class RecordRdfWriter:
 
     def add(self, local_id: str, data: dict) -> URIRef:
         subject = self.record_uri(local_id)
-        self.graph.add((subject, RDF.type, self.root_class))
+        self.graph.add((subject, RDF.type, self.record_class))
         self.origins[subject] = Origin(local_id, "", self.tree.root)
         self._children(subject, self.tree.root, data, local_id, "")
         return subject

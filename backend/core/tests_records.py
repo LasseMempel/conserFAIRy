@@ -8,6 +8,7 @@ from core.services.profiles import ProfileService
 from core.services.records import RecordService
 from core.services.releases import ReleaseService
 from core.testing import call, client_for
+from core.testing.profiles import set_fields
 from core.testing.records import NAME, OBJ, OBJECTS, PART, READERS, WRITERS, release_without_name
 
 
@@ -168,8 +169,11 @@ class TestDryRun:
         release_without_name(users)
         ProfileService(users["owner"]).pin(doc, "prof", "2")
         prof = Project.objects.get(slug="prof")
-        ProfileService(users["owner"]).update(
-            prof, ReleaseService.get(prof, "0.1").snapshot["profile"]["fields"], ProfileService.get(prof).groups
+        set_fields(
+            users["owner"],
+            prof,
+            ReleaseService.get(prof, "0.1").snapshot["profile"]["class_forms"][0]["fields"],
+            ProfileService.get(prof).default_form["groups"],
         )
         ReleaseService(users["owner"]).create(prof, "3")
         doc.refresh_from_db()

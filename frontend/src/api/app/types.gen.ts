@@ -1113,21 +1113,19 @@ export type ProfileOut = {
   }
   ontology: ReleaseRef
   /**
-   * Root Class
+   * Class Forms
+   *
+   * One form per class (ADR-0028 § 3): class, word, identifier_field, fields, groups
    */
-  root_class: string
-  /**
-   * Fields
-   */
-  fields: Array<{
+  class_forms: Array<{
     [key: string]: unknown
   }>
   /**
-   * Groups
+   * Default Class
+   *
+   * The class whose form "New record" starts with
    */
-  groups: Array<{
-    [key: string]: unknown
-  }>
+  default_class: string | null
   derived_from?: ReleaseRef | null
 }
 
@@ -1148,11 +1146,11 @@ export type ProfileStartIn = {
    */
   version: string
   /**
-   * Root Class
+   * Default Class
    *
-   * A class of that release
+   * A class of that release; the first class form documents it
    */
-  root_class: string
+  default_class: string
 }
 
 /**
@@ -1166,17 +1164,17 @@ export type ProfileUpdate = {
    */
   revision: number
   /**
-   * Fields
+   * Class Forms
+   *
+   * Full replacement of the class forms
    */
-  fields: Array<{
+  class_forms: Array<{
     [key: string]: unknown
   }>
   /**
-   * Groups
+   * Default Class
    */
-  groups?: Array<{
-    [key: string]: unknown
-  }>
+  default_class: string | null
 }
 
 /**

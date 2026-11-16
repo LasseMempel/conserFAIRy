@@ -1,6 +1,6 @@
 # WP-134: Profiles as class forms
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-024, WP-025   ·   Size: M (one commit series)
 
@@ -69,5 +69,12 @@ Batch Things slice, approved by the human 2026-11-15 ("Set ready"; D1: the split
 After the batch: `make db-reset && make demo` (no data migration, D2).
 
 ## Result
+Done 2026-11-16. Shared helpers: `core.schemas.profiles.class_form`/`one_form`/`word_for`, `Profile.default_form`,
+`ProfileTree.field_keys` (identifier field = `/`-joined record key path, written into the domain model); tests use
+`core.testing.profiles.set_fields`/`validated_form`, frontend `lib/class-forms.ts` and `oneForm`/`savedFields` in `src/test/fixtures.ts`.
+Choices made in the package (for the review): an empty word may repeat (only set words must be unique); a default word that another
+form already has stays empty; SHACL group IRIs are shared across class forms (several forms with the same group id share one
+`sh:PropertyGroup`); a file with several `cfy:rootShape` is refused on import until WP-142. Seeds: no seed file changed; the KuR form
+imports as one class form with word `documentation-record` (English label first).
 
 ## Review

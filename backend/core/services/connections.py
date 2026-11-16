@@ -25,16 +25,17 @@ class ProjectConnections:
         if kind == Project.Kind.ONTOLOGY:
             return set(self.project.imports.values_list("project_id", flat=True))
         if kind == Project.Kind.PROFILE:
-            profile = Profile.objects.filter(project=self.project).only("fields").first()
-            return self._bound(profile.fields) if profile else set()
+            profile = Profile.objects.filter(project=self.project).only("class_forms").first()
+            return self._bound(profile.class_forms) if profile else set()
         if kind == Project.Kind.DOCUMENTATION and self.project.pinned_profile_release_id:
             content = self.project.pinned_profile_release.snapshot.get("profile") or {}
-            return self._bound(content.get("fields", []))
+            return self._bound(content.get("class_forms", []))
         return set()
 
-    def _bound(self, fields: list[dict]) -> set[int]:
-        """Projects of the internal sources the fields' bindings name, or find by scheme URI (Q33)."""
-        bindings = [b for f in fields for b in f.get("bindings") or []]
+    def _bound(self, class_forms: list[dict]) -> set[int]:
+        """Projects of the internal sources the bindings of the class forms name, or find by scheme URI (Q33)."""
+        entries = [e for form in class_forms for e in form["fields"] + form.get("vocabulary_defaults", [])]
+        bindings = [b for e in entries for b in e.get("bindings") or []]
         explicit = {b["source"] for b in bindings if b.get("source") is not None}
         ids = set(
             VocabularySource.objects.filter(pk__in=explicit, project__isnull=False).values_list("project_id", flat=True)

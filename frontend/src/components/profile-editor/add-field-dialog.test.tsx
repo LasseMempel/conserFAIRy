@@ -4,7 +4,7 @@ import { getProfile, listSources, profileProperties, updateProfile } from "@/api
 import type { ProfileOut, PropertyCandidateOut } from "@/api/app/types.gen"
 import { ProfileDesigner } from "@/components/profile-editor/profile-designer"
 import { useSession } from "@/hooks/use-session"
-import { projectFixture, sessionFixture } from "@/test/fixtures"
+import { oneForm, projectFixture, savedFields as fieldsOf, sessionFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
 vi.mock("@/api/app/sdk.gen")
@@ -18,20 +18,21 @@ const PROFILE: ProfileOut = {
   revision: 3,
   widgets: { text: ["text", "textarea"], number: ["number"], entity: ["details"], concept: ["picker"] },
   ontology: { project: "kur", version: "0.1" },
-  root_class: KUR + "Objekt",
-  groups: [{ id: GROUP, label: { de: "Objekt", en: "Object" }, order: 1 }],
-  fields: [
-    {
-      path: [{ property: KUR + "titel" }],
-      label: { en: "Title" },
-      obligation: "optional",
-      value_kind: "text",
-      datatype: XSD + "string",
-      widget: "text",
-      order: 10,
-      group: GROUP,
-    },
-  ],
+  ...oneForm(KUR + "Objekt", {
+    groups: [{ id: GROUP, label: { de: "Objekt", en: "Object" }, order: 1 }],
+    fields: [
+      {
+        path: [{ property: KUR + "titel" }],
+        label: { en: "Title" },
+        obligation: "optional",
+        value_kind: "text",
+        datatype: XSD + "string",
+        widget: "text",
+        order: 10,
+        group: GROUP,
+      },
+    ],
+  }),
 }
 const candidate = (name: string, extra: Partial<PropertyCandidateOut> = {}): PropertyCandidateOut => ({
   uri: KUR + name,
@@ -71,7 +72,7 @@ const openDialog = async (section = "Object") => {
 const savedFields = async () => {
   fireEvent.click(screen.getByRole("button", { name: "Save" }))
   await waitFor(() => expect(updateProfile).toHaveBeenCalled())
-  return vi.mocked(updateProfile).mock.calls[0][0].body.fields
+  return fieldsOf(vi.mocked(updateProfile).mock.calls[0][0].body)
 }
 
 beforeEach(() => {

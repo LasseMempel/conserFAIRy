@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-134: Profiles as class forms (2026-11-16)
+- A profile holds `class_forms` (class, word, identifier field, fields, groups, vocabulary defaults) and a `default_class` instead of
+  `root_class` + `fields` + `groups` (schema migration only; reset the dev DB: `make db-reset && make demo`). Rules with codes: one form
+  per class, default class has a form, identifier field is a field of the form, word `[a-z0-9-]` ≤ 40, unique when set (D6).
+- Start, import and derive give a class form without a word the class label as word (`E22 Human-Made Object` → `human-made-object`).
+- Releases snapshot the class forms; the upgrade check covers every class form; records, record export and schemas use the default one.
+- SHACL export writes one root shape per class form with `cfy:word`/`cfy:identifierField`; import refuses several (`shacl.root_several`,
+  WP-142). API: `class_forms`/`default_class` in GET/PUT, `default_class` in the start body; import report key `default_class`.
+- Frontend: generated client, `lib/class-forms.ts`; the designer edits the default class form (no new UI).
+
 ### Review: WP-149, WP-152 (2026-11-15)
 - Both pass, no findings: the reformat commit is reproduced exactly by `make format` on its parent; the backend splits move code
   unchanged. Batch Formatting closed.

@@ -218,7 +218,7 @@ describe("CreateProjectDialog", () => {
       })
       expect(vi.mocked(startProfile).mock.calls[0][0]).toMatchObject({
         path: { slug: "object-form" },
-        body: { ontology: "kur", version: "0.3", root_class: KUR + "Objekt" },
+        body: { ontology: "kur", version: "0.3", default_class: KUR + "Objekt" },
       })
       expect(vi.mocked(releaseClasses).mock.calls[0][0]).toMatchObject({ path: { slug: "kur", version: "0.3" } })
       await waitFor(() => expect(router.state.location.pathname).toBe("/p/object-form/form"))

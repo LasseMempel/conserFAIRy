@@ -783,7 +783,7 @@ export const startProfile = <ThrowOnError extends boolean = false>(
 /**
  * Update Profile
  *
- * Editors replace fields and groups of the working copy; frozen profiles and stale revisions answer 409 (`current`).
+ * Editors replace the class forms of the working copy; frozen profiles and stale revisions answer 409 (`current`).
  */
 export const updateProfile = <ThrowOnError extends boolean = false>(
   options: Options<UpdateProfileData, ThrowOnError>

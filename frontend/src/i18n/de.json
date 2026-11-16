@@ -121,6 +121,7 @@
     "shacl": {
       "ontology_missing": "Das Formular gibt nicht an, auf welchem Datenmodell es aufbaut.",
       "root_missing": "Das Formular gibt nicht an, was es beschreibt.",
+      "root_several": "Die Datei enthält mehrere Formulare; vorerst lassen sich nur Dateien mit einem importieren.",
       "path_too_long": "Ein Feld ist mehr als {{max}} Stufen tief verschachtelt.",
       "too_many_shapes": "Das Formular ist zu groß: seine Abschnitte ergeben mehr als {{max}} Felder.",
       "binding_without_scheme": "Beim Vokabular eines Feldes fehlt die Angabe, welches Vokabular es ist.",
@@ -211,11 +212,10 @@
       "not_profile": "Nur Formulare haben Felder.",
       "missing": "Dieses Formular wurde noch nicht angelegt.",
       "exists": "Dieses Formular wurde bereits angelegt.",
-      "root_class_unknown": "Wählen Sie aus dieser Version des Datenmodells, was das Formular dokumentiert.",
+      "default_class_unknown": "Wählen Sie aus dieser Version des Datenmodells, was das Formular dokumentiert.",
       "empty": "Fügen Sie mindestens ein Feld hinzu, bevor Sie eine Version dieses Formulars veröffentlichen.",
       "ontology_kind": "Ein Formular baut auf einer veröffentlichten Version eines Datenmodells auf.",
       "invalid": "Das Formular konnte nicht gespeichert werden.",
-      "root_class": "Das Formular muss angeben, welche Art von Ding es beschreibt.",
       "frozen": "Dieses Formular ist festgeschrieben (nur lesen). Legen Sie eine eigene Kopie an, um es anzupassen.",
       "stale": "Jemand anderes hat dieses Formular inzwischen geändert.",
       "ontology_not_newer": "Wählen Sie eine neuere Version des Datenmodells.",
@@ -231,7 +231,12 @@
       "widget": "Die Art der Eingabe passt nicht zu diesem Feld.",
       "group_ids_twice": "Zwei Abschnitte haben dieselbe Kennung.",
       "paths_twice": "Zwei Felder beschreiben denselben Wert.",
-      "unknown_groups": "Einige Felder gehören zu Abschnitten, die es nicht gibt: {{groups}}."
+      "unknown_groups": "Einige Felder gehören zu Abschnitten, die es nicht gibt: {{groups}}.",
+      "class_twice": "Zwei Teile des Formulars beschreiben dieselbe Art von Ding.",
+      "word_invalid": "Ein Namenswort darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten.",
+      "word_twice": "Zwei Teile des Formulars verwenden dasselbe Namenswort.",
+      "identifier_field_unknown": "Das als Kennung gewählte Feld gehört nicht zu diesem Formular.",
+      "vocabulary_default_twice": "Für eine Art von Begriff ist mehr als ein Standardvokabular angegeben."
     },
     "record": {
       "not_documentation": "Nur Dokumentationsprojekte haben Datensätze.",
@@ -386,7 +391,7 @@
       "properties_without_domain": "Eigenschaften ohne Domäne",
       "properties_without_range": "Eigenschaften ohne Wertebereich",
       "profile": "Profil",
-      "root_class": "Wurzelklasse",
+      "default_class": "Standardklasse",
       "fields": "Felder",
       "sections": "Abschnitte",
       "groups": "Gruppen",

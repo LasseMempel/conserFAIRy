@@ -4,7 +4,8 @@ from core.models import Project, Release
 from core.services.profiles import ProfileService
 from core.services.projects import ProjectService
 from core.services.releases import ReleaseService
-from core.testing.profiles import CRM, EX, XSD
+from core.schemas.profiles import one_form
+from core.testing.profiles import CRM, EX, XSD, set_fields
 
 
 def step(p, cls=None, inv=False):
@@ -185,9 +186,9 @@ WRITERS = [("anonymous", 401), ("other", 404), ("viewer", 403), ("contributor", 
 def release_without_name(users) -> None:
     """Release 2 of `prof` without the `Name` field: records holding a name no longer fit its structure."""
     prof = Project.objects.get(slug="prof")
-    profile = ProfileService.get(prof)
-    fields = [f for f in profile.fields if f["path"][-1]["property"] != "https://example.org/onto/name"]
-    ProfileService(users["owner"]).update(prof, fields, profile.groups)
+    form = ProfileService.get(prof).default_form
+    fields = [f for f in form["fields"] if f["path"][-1]["property"] != "https://example.org/onto/name"]
+    set_fields(users["owner"], prof, fields, form["groups"])
     ReleaseService(users["owner"]).create(prof, "2")
 
 
@@ -201,7 +202,10 @@ def documentation(users, ontology_project, fields, slug="p1", root=EX + "Doc") -
     """A profile project with `fields` (release 1) and a documentation project pinned to it; `owner` owns both."""
     owner = users["owner"]
     profile = ProjectService(owner).create({"slug": slug, "kind": "profile", "title": {"en": slug}})
-    ProfileService(owner).create(profile, Release.objects.filter(project=ontology_project).last(), root, fields, [])
+    content = one_form(root, fields)
+    ProfileService(owner).create(
+        profile, Release.objects.filter(project=ontology_project).last(), content["class_forms"], root
+    )
     ReleaseService(owner).create(profile, "1")
     doc = ProjectService(owner).create({"slug": f"{slug}-doc", "kind": "documentation", "title": {"en": "d"}})
     ProfileService(owner).pin(doc, slug, "1")

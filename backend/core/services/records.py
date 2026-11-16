@@ -1,6 +1,6 @@
 """Records of documentation projects (WP-024, ADR-0003, ADR-0017).
 
-A record is a `Resource` row: `type` = the profile's root class, `local_id` = UUID4, `data` = nested JSON keyed by the profile's path
+A record is a `Resource` row: `type` = the class of the profile's default class form, `local_id` = UUID4, `data` = nested JSON keyed by the profile's path
 steps (`ProfileTree`), `issues` = stored conformance findings. Every write is checked against the **pinned** profile release: structure
 errors reject it, conformance problems are stored. Writes lock the project row first and read the pin from it (ADR-0024 A4), so a
 write and a re-pin run one after another. Authorization is done by the caller (core/api/records.py).
@@ -15,6 +15,7 @@ from django.db.models import F
 
 from core.models import Project, Release, Resource
 from core.schemas.fields import clean_text
+from core.schemas.profiles import class_form
 from core.services.errors import Conflict, ErrorItem, Invalid, NotFound
 from core.services.profile_tree import ProfileTree, TreeNode
 from core.services.record_fit import FitReport, RecordFit
@@ -32,16 +33,18 @@ class PinnedProfile:
     """The profile content of a release (snapshot), as records are validated and rendered against it."""
 
     release: Release
-    root_class: str
+    class_uri: str
     fields: list[dict]
     groups: list[dict]
 
     @classmethod
     def of(cls, release: Release) -> "PinnedProfile":
+        """The default class form only (records of other classes: WP-148)."""
         content = release.snapshot.get("profile")
         if content is None:
             raise Conflict("This release has no profile.", code="release.no_profile")
-        return cls(release, content["root_class"], content["fields"], content["groups"])
+        form = class_form(content)
+        return cls(release, form["class"], form["fields"], form["groups"])
 
     def tree(self) -> ProfileTree:
         return ProfileTree(self.fields)
@@ -174,7 +177,7 @@ class RecordService:
         issues = self._check(profile, data)
         record = Resource.objects.create(
             project=self.project,
-            type=profile.root_class,
+            type=profile.class_uri,
             local_id=str(uuid.uuid4()),
             data=data,
             issues=issues,
@@ -212,7 +215,7 @@ class RecordService:
 
     def revalidate(self, release: Release, dry_run: bool = False) -> FitReport:
         """Before a (re-)pin (D3, WP-100): which records fit the structure of `release`. Unless `dry_run`, every record must fit
-        (409 naming them, nothing changes); then the stored issues are recomputed and the type follows the new root class (Q57).
+        (409 naming them, nothing changes); then the stored issues are recomputed and the type follows the new default class (Q57).
         Record data is never changed. Callers run this inside the pin transaction, holding the project lock."""
         profile = PinnedProfile.of(release)
         current = self.project.pinned_profile_release
@@ -239,7 +242,7 @@ class RecordService:
                 code="record.not_fitting",
             )
         for record, found in zip(records, issues, strict=True):
-            record.type, record.issues = profile.root_class, found
+            record.type, record.issues = profile.class_uri, found
         Resource.objects.bulk_update(records, ["type", "issues"], batch_size=500)
         return report
 

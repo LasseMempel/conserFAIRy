@@ -13,6 +13,8 @@ from core.services.records import RecordService
 from core.services.releases import ReleaseService
 from core.testing import call, client_for
 from core.testing.records import EX, READERS, WRITERS, documentation, field, step
+from core.schemas.profiles import one_form
+from core.testing.profiles import set_fields
 from core.testing.locks import second_waits
 
 NAME = [field([step(EX + "name")], "text", "text", "Name")]
@@ -30,7 +32,7 @@ def pinned(world, ontology):
     users, _ = world
     doc = documentation(users, ontology, NAME)
     profile = Project.objects.get(slug="p1")
-    ProfileService(users["owner"]).update(profile, OTHER, [])
+    set_fields(users["owner"], profile, OTHER)
     ReleaseService(users["owner"]).create(profile, "2")
     return users, doc
 
@@ -94,7 +96,7 @@ class TestTypeFollowsThePin:
             field([step(EX + "note")], "text", "text", "Note", 20, "mandatory"),
         ]
         ProfileService(users["owner"]).create(
-            other, Release.objects.filter(project=ontology).last(), EX + "Part", mandatory, []
+            other, Release.objects.filter(project=ontology).last(), **one_form(EX + "Part", mandatory)
         )
         ReleaseService(users["owner"]).create(other, "1")
         with CaptureQueriesContext(connection) as queries:

@@ -24,8 +24,10 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   (CRMsci ↔ CRMinf: traverse with a visited set); an import of a missing version stays unresolved (only `seed_cidoc` names stand-ins).
 - Imports (`services/importers/`): safe parsing, size limit, never the network; strict per Q27 with the ADR-0029 § 1 fallbacks; dry
   run. Newer editions of frozen projects: diff by local id, removed → deprecated.
-- Profiles: JSON Schema + UI schema per profile, SHACL round trip; `PUT` needs `revision`; upgrades to a newer ontology release with
-  a check. Documentation projects pin a profile release.
+- Profiles (WP-134): `class_forms` (one per class: word, identifier field, fields, groups, vocabulary defaults) + `default_class`;
+  records, the record export and the schema endpoints read only the default class form (`class_form()`, `Profile.default_form`) until
+  WP-148. SHACL: one `cfy:rootShape` per class form; import takes exactly one. `PUT` needs `revision`; upgrades to a newer ontology
+  release with a check. Documentation projects pin a profile release.
 - Records: `Resource` rows of documentation projects, validated against the **pinned release**; structure errors block, the rest
   warns (ADR-0017); writes and re-pin lock the `Project` row (ADR-0024); no `ResourceLink` rows. Export Turtle/JSON-LD + SHACL report.
 - Vocabulary sources: an `internal` source per vocabulary project; other projects see only released concepts (Q81). Remote adapters

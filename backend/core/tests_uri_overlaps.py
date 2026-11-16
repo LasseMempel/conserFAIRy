@@ -17,7 +17,8 @@ from core.services.projects import ProjectService
 from core.services.resources import ResourceService
 from core.services.uri_overlaps import UriOverlapService
 from core.testing import call, client_for
-from core.testing.profiles import REUSED
+from core.schemas.profiles import one_form
+from core.testing.profiles import REUSED, set_fields
 from core.testing.records import EX, documentation, field, step
 from core.testing.vocabularies import EX as VOC, GOOD, ttl
 
@@ -325,13 +326,13 @@ class TestBindingSource:
     def _profile(self, users, ontology_project):
         profile = ProjectService(users["owner"]).create({"slug": "pp", "kind": "profile", "title": {"en": "p"}})
         ProfileService(users["owner"]).create(
-            profile, Release.objects.filter(project=ontology_project).last(), EX + "Doc", [], []
+            profile, Release.objects.filter(project=ontology_project).last(), **one_form(EX + "Doc", [])
         )
         return profile
 
     def _save(self, users, profile) -> dict:
         concept = field([step(EX + "type")], "concept", "picker", "Type", bindings=[{"scheme": SCHEME}])
-        return ProfileService(users["owner"]).update(profile, [concept], []).fields[0]["bindings"][0]
+        return set_fields(users["owner"], profile, [concept]).default_form["fields"][0]["bindings"][0]
 
     def test_ambiguous_scheme_stores_the_chosen_source(self, world, ontology):
         users, _ = world
