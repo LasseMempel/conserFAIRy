@@ -44,7 +44,16 @@ export type Ui = {
   [key: string]: unknown
 }
 
-export type RootUi = Ui & { "ui:groups"?: { id: string; label: LangMap; order: number }[] }
+/** A linked list of the class form (WP-156): `key` as in `RecordOut.linked`, `back` the key path of the child's back reference. */
+export type UiList = {
+  key: string
+  "ui:title"?: LangMap
+  "ui:obligation"?: Obligation
+  "ui:targetClass": string
+  back: string
+}
+
+export type RootUi = Ui & { "ui:groups"?: { id: string; label: LangMap; order: number }[]; "ui:lists"?: UiList[] }
 
 /** The value kind of a `$ref` to the generator's `$defs`. */
 export function refKind(schema: Schema): "concept" | "reference" | null {

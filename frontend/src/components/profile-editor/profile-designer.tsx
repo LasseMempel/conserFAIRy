@@ -6,6 +6,7 @@ import type { ProfileOut, ProjectDetailOut } from "@/api/app/types.gen"
 import { ProblemAlert } from "@/components/problem-alert"
 import { ConflictDialog } from "@/components/conflict-dialog"
 import { AddFieldDialog } from "@/components/profile-editor/add-field-dialog"
+import { ClassFormTabs } from "@/components/profile-editor/class-form-tabs"
 import { DesignerContext, useDesigner, type DesignerState } from "@/components/profile-editor/designer-context"
 import { FieldCards } from "@/components/profile-editor/field-card"
 import { FieldSettings } from "@/components/profile-editor/field-settings"
@@ -18,23 +19,14 @@ import { UnsavedChangesDialog } from "@/components/unsaved-changes-guard"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import { useClassNames } from "@/hooks/use-class-names"
+import { useDesignerCopy } from "@/hooks/use-designer-copy"
 import { staleProfile, useProfile, useReplaceProfile, useSaveProfile } from "@/hooks/use-profile"
 import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard"
 import { errorCode, toProblem } from "@/lib/api-errors"
 import { pickLang } from "@/lib/lang"
-import { defaultForm, withDefaultForm } from "@/lib/class-forms"
-import { ProfileDraft, type ProfileGroup } from "@/lib/profile-draft"
+import type { ProfileGroup } from "@/lib/profile-draft"
 import { canEdit } from "@/lib/roles"
-
-/** The edited copy and the revision it is based on, always set together (ADR-0024 A1). */
-type Copy = { draft: ProfileDraft; revision: number }
-
-function copyOf(profile: ProfileOut): Copy {
-  return {
-    draft: new ProfileDraft(defaultForm(profile).fields, defaultForm(profile).groups),
-    revision: profile.revision,
-  }
-}
 
 /** The form designer of a profile project (WP-022): loads the working copy, then hands it to the editor; a project without a form
  * yet starts one first (WP-112). */
@@ -45,40 +37,6 @@ export function ProfileDesigner({ project }: { project: ProjectDetailOut }) {
   if (errorCode(profile.error) === "profile.missing") return <StartForm project={project} />
   if (profile.error || !profile.data) return <ProblemAlert problem={toProblem(profile.error)} />
   return <Designer project={project} profile={profile.data} />
-}
-
-/** The edited copy and what the save bar says about it: unsaved changes, saved, or replaced by a newer revision. */
-function useDesignerCopy(profile: ProfileOut) {
-  const [copy, setCopy] = useState(() => copyOf(profile))
-  const [dirty, setDirty] = useState(false)
-  const [saved, setSaved] = useState(false)
-  const [refreshed, setRefreshed] = useState(false)
-  const [seen, setSeen] = useState(profile.revision)
-  // A newer revision from the query (refetch, ADR-0024 A2): a clean copy is replaced with a notice; a changed copy keeps its old
-  // revision, so the save answers 409 and the conflict dialog runs.
-  if (profile.revision !== seen) {
-    setSeen(profile.revision)
-    if (profile.revision > copy.revision && !dirty) {
-      setCopy(copyOf(profile))
-      setRefreshed(true)
-    }
-  }
-  const change = (next: ProfileDraft) => {
-    setCopy((current) => ({ ...current, draft: next }))
-    setDirty(true)
-    setSaved(false)
-    setRefreshed(false)
-  }
-  const stored = (draft: ProfileDraft, revision: number) => {
-    setCopy({ draft, revision })
-    setDirty(false)
-    setSaved(true)
-  }
-  const reload = (newer: ProfileOut) => {
-    setCopy(copyOf(newer))
-    setDirty(false)
-  }
-  return { copy, dirty, saved, refreshed, change, stored, reload }
 }
 
 /** The fields by group, each group a section with its own "add field" for editors; a side navigation jumps between them. */
@@ -117,10 +75,11 @@ function DesignerSections() {
 
 function Designer({ project, profile }: { project: ProjectDetailOut; profile: ProfileOut }) {
   const { t, i18n } = useTranslation()
-  const { copy, dirty, saved, refreshed, change, stored, reload } = useDesignerCopy(profile)
+  const { copy, active, setActive, dirty, saved, refreshed, change, stored, reload } = useDesignerCopy(profile)
   const [selected, setSelected] = useState<string | null>(null)
-  const draft = copy.draft
+  const forms = copy.forms
   const sources = useQuery({ ...listSourcesOptions(), staleTime: 5 * 60_000 })
+  const names = useClassNames(profile.ontology)
   const save = useSaveProfile(project.slug)
   const replace = useReplaceProfile(project.slug)
   const frozen = project.origin === "frozen"
@@ -128,23 +87,27 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
   const guard = useUnsavedChangesGuard(editable && dirty)
   const state: DesignerState = {
     slug: project.slug,
-    formClass: defaultForm(profile).class,
-    draft,
+    ontology: profile.ontology,
+    formClass: active,
+    forms,
+    draft: forms.draftOf(active),
     editable,
     widgets: profile.widgets,
     sources: sources.data ?? [],
     selected,
     select: setSelected,
-    change,
+    change: (next) => change(forms.withDraft(active, next)),
+    changeForms: change,
+    show: (cls) => {
+      setSelected(null)
+      setActive(cls)
+    },
     labelOf: (field) => pickLang(field.label, i18n.language)?.text ?? t("designer.unnamed"),
+    classLabel: names.labelOf,
+    className: (cls) => names.nameOf(cls, forms.form(cls)?.word),
   }
   const submit = () =>
-    save.mutate(
-      { revision: copy.revision, ...withDefaultForm(profile, draft.fields, draft.groups) },
-      {
-        onSuccess: (result) => stored(draft, result.revision),
-      }
-    )
+    save.mutate({ revision: copy.revision, ...forms.body() }, { onSuccess: (result) => stored(forms, result.revision) })
   const conflict = staleProfile(save.error)
   return (
     <DesignerContext.Provider value={state}>
@@ -172,7 +135,8 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
         )}
         {editable && <OntologyUpgrade slug={project.slug} profile={profile} dirty={dirty} />}
         {save.error && !conflict && <ProblemAlert problem={toProblem(save.error)} />}
-        <DesignerSections />
+        <ClassFormTabs />
+        <DesignerSections key={active} />
         <FieldSettings />
         {conflict && (
           <ConflictDialog

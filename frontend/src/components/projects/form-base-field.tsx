@@ -46,8 +46,9 @@ export function FormBaseField({
   )
 }
 
-/** "What do you document?": the classes of the release with search over name and definition. */
-function ClassChooser({
+/** "What do you document?": the classes of the release with search over name and definition (also the designer's "add a form
+ * part", WP-156). */
+export function ClassChooser({
   ontology,
   version,
   chosen,

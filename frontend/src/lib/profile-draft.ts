@@ -17,7 +17,7 @@ export type ProfileField = {
   datatype?: string
   widget: Widget
   options?: ProfileOption[]
-  nesting?: "inline" | "reference"
+  nesting?: "inline" | "list" | "reference"
   target_class?: string
   order: number
   group?: string | null

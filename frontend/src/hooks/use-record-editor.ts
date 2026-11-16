@@ -44,14 +44,15 @@ function useMerge(structure: Schema, apply: (merged: JsonObject, theirs: Base) =
   return { conflict: conflict?.result.conflicts ?? null, merge, resolve }
 }
 
-/** The form data, the saved version it is based on and the notice about the last save or merge. */
-function useRecordState(record: RecordOut | null) {
+/** The form data (a new record starts with `initial`), the saved version it is based on and the notice about the last save or
+ * merge. */
+function useRecordState(record: RecordOut | null, initial: JsonObject) {
   const [base, setBase] = useState<Base>({
     data: record?.data ?? {},
     updatedAt: record?.updated_at ?? null,
     issues: record?.issues ?? [],
   })
-  const [raw, setRaw] = useState<Json>(record?.data ?? {})
+  const [raw, setRaw] = useState<Json>(record?.data ?? initial)
   const [notice, setNotice] = useSavedNotice()
   /** The form now shows `data`, based on the saved version `next`. */
   const rebase = (next: Base, data: JsonObject, outcome: "saved" | "merged") => {
@@ -90,17 +91,19 @@ function useRecordSave(
 /**
  * The form state of one record of the class form `form`: explicit save, optimistic lock with a three-way merge on 409 (WP-024 D7).
  * A restored browser draft is merged the same way when the record was saved since the draft's base (ADR-0024 A3); drafts of new
- * records are kept per class form (`new:<word>`, never an address).
+ * records are kept per class form (`new:<word>`, never an address). `initial`: the data a new record starts with (a linked list's
+ * preset back reference, WP-156).
  */
 export function useRecordEditor(
   project: ProjectDetailOut,
   schemas: RecordSchemas,
   record: RecordOut | null,
-  form: PinnedClassForm | undefined
+  form: PinnedClassForm | undefined,
+  initial: JsonObject = {}
 ) {
   const navigate = useNavigate()
   const editable = canEdit(project)
-  const state = useRecordState(record)
+  const state = useRecordState(record, initial)
   const { base, setRaw, setNotice, rebase } = state
   const findings = useRecordFindings(schemas.structure, schemas.conformance, state.raw)
   const dirty = JSON.stringify(findings.data) !== JSON.stringify(base.data)

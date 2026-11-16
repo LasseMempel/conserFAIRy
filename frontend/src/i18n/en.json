@@ -819,7 +819,12 @@
     "newOf": "New {{name}}",
     "newOther": "Other kinds",
     "kind": "Kind",
-    "unknownForm": "The form has no part for this kind of record. Start from the list of records."
+    "unknownForm": "The form has no part for this kind of record. Start from the list of records.",
+    "linked": {
+      "empty": "None yet.",
+      "add": "Add",
+      "addTo": "Add to “{{name}}”"
+    }
   },
   "pin": {
     "pinned": "Form",
@@ -982,7 +987,25 @@
     "asTermHelp": "You choose the vocabulary next.",
     "add": "Add",
     "back": "Back",
-    "emptySection": "No fields yet."
+    "emptySection": "No fields yet.",
+    "classForms": "Parts of the form",
+    "defaultClassForm": "first",
+    "addClassForm": "Add a form part",
+    "addClassFormHint": "Choose a kind of thing from the data model. Its form part starts empty; records of this kind get their own page.",
+    "showClassForm": "Show",
+    "mode": {
+      "legend": "How is “{{name}}” entered?",
+      "inline": "Part of this record",
+      "inlineHelp": "Entered here, without a page of its own (e.g. a measurement or a date).",
+      "list": "Linked list",
+      "listHelp": "Own records, added from here and listed here (e.g. the interventions of an object).",
+      "reference": "Pick existing",
+      "referenceHelp": "Choose a record that exists already, or create it once (e.g. a person or an organisation).",
+      "locked": "Remove the fields inside this section first to enter it another way.",
+      "listBack": "The form part “{{name}}” gets a field that points back here; it is filled in when a record is added from the list.",
+      "openTarget": "Open the form part “{{name}}”",
+      "addTarget": "Add a form part for “{{name}}”"
+    }
   },
   "publish": {
     "button": "Publish version",

@@ -7,7 +7,7 @@ import { ProfileDesigner } from "@/components/profile-editor/profile-designer"
 import { ReleaseList } from "@/components/project/release-list"
 import { MakeCopyDialog } from "@/components/project/make-copy-dialog"
 import { useSession } from "@/hooks/use-session"
-import { defaultForm } from "@/lib/class-forms"
+import { FormsDraft } from "@/lib/forms-draft"
 import { oneForm, projectFixture, savedFields, sessionFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
@@ -62,7 +62,7 @@ const PROFILE: ProfileOut = {
     ],
   }),
 }
-const FORM = defaultForm(PROFILE)
+const FORM = FormsDraft.of(PROFILE).forms[0]
 const profileProject = (patch = {}) =>
   projectFixture({ slug: "prof", kind: "profile", origin: "continued", role: "editor", ...patch })
 

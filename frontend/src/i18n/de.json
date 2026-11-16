@@ -819,7 +819,12 @@
     "newOf": "{{name}} anlegen",
     "newOther": "Weitere Arten",
     "kind": "Art",
-    "unknownForm": "Das Formular hat keinen Teil für diese Art von Datensatz. Beginnen Sie in der Liste der Datensätze."
+    "unknownForm": "Das Formular hat keinen Teil für diese Art von Datensatz. Beginnen Sie in der Liste der Datensätze.",
+    "linked": {
+      "empty": "Noch keine.",
+      "add": "Hinzufügen",
+      "addTo": "Zu „{{name}}“ hinzufügen"
+    }
   },
   "pin": {
     "pinned": "Formular",
@@ -982,7 +987,25 @@
     "asTermHelp": "Das Vokabular legen Sie als Nächstes fest.",
     "add": "Hinzufügen",
     "back": "Zurück",
-    "emptySection": "Noch keine Felder."
+    "emptySection": "Noch keine Felder.",
+    "classForms": "Teile des Formulars",
+    "defaultClassForm": "zuerst",
+    "addClassForm": "Formularteil hinzufügen",
+    "addClassFormHint": "Wählen Sie eine Art von Ding aus dem Datenmodell. Sein Formularteil beginnt leer; Datensätze dieser Art bekommen eine eigene Seite.",
+    "showClassForm": "Anzeigen",
+    "mode": {
+      "legend": "Wie wird „{{name}}“ erfasst?",
+      "inline": "Teil dieses Datensatzes",
+      "inlineHelp": "Wird hier eingetragen, ohne eigene Seite (z. B. ein Maß oder ein Datum).",
+      "list": "Verknüpfte Liste",
+      "listHelp": "Eigene Datensätze, hier angelegt und hier aufgelistet (z. B. die Eingriffe an einem Objekt).",
+      "reference": "Vorhandenes auswählen",
+      "referenceHelp": "Einen vorhandenen Datensatz wählen oder einmal anlegen (z. B. eine Person oder eine Organisation).",
+      "locked": "Entfernen Sie zuerst die Felder in diesem Abschnitt, um ihn anders zu erfassen.",
+      "listBack": "Der Formularteil „{{name}}“ bekommt ein Feld, das hierher zurückverweist; es wird ausgefüllt, wenn ein Datensatz aus der Liste angelegt wird.",
+      "openTarget": "Formularteil „{{name}}“ öffnen",
+      "addTarget": "Formularteil für „{{name}}“ hinzufügen"
+    }
   },
   "publish": {
     "button": "Version veröffentlichen",

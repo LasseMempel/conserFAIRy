@@ -1,9 +1,10 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Link } from "react-router-dom"
+import { Link, useSearchParams } from "react-router-dom"
 import type { PinnedClassForm, ProjectDetailOut, RecordOut } from "@/api/app/types.gen"
 import { ProblemAlert } from "@/components/problem-alert"
 import { RecordForm } from "@/components/record-form/record-form"
+import { LinkedLists } from "@/components/records/linked-lists"
 import { MergeDialog } from "@/components/records/merge-dialog"
 import { CompletenessCheck } from "@/components/records/completeness-check"
 import { RecordMenu } from "@/components/records/record-menu"
@@ -16,6 +17,7 @@ import { useRecordEditor } from "@/hooks/use-record-editor"
 import { useRecord, useRecordSchemas, type RecordSchemas } from "@/hooks/use-records"
 import type { RecordDraft } from "@/lib/record-drafts"
 import { toProblem } from "@/lib/api-errors"
+import { linkPreset } from "@/lib/linked-lists"
 import { classLabel, formByWord, formOfType } from "@/lib/record-classes"
 import { recordTitle } from "@/lib/records"
 
@@ -64,6 +66,10 @@ function EditorBody({
 }) {
   const { t, i18n } = useTranslation()
   const [formVersion] = useState(project.pinned_profile?.version)
+  const [params] = useSearchParams()
+  const [initial] = useState(() =>
+    record ? {} : linkPreset(schemas.structure, schemas.ui, params.get("link"), params.get("to"))
+  )
   const {
     editable,
     base,
@@ -80,7 +86,7 @@ function EditorBody({
     resolve,
     error,
     pending,
-  } = useRecordEditor(project, schemas, record, form)
+  } = useRecordEditor(project, schemas, record, form, initial)
   const newTitle = t("records.newOf", { name: form ? classLabel(form, i18n.language) : t("records.label") })
   const blocked = findings.errors.size > 0
   return (
@@ -144,6 +150,9 @@ function EditorBody({
         issues={dirty ? [] : base.issues}
         readOnly={!editable || Boolean(draft.offer)}
       />
+      {record && (
+        <LinkedLists project={project} record={record} lists={schemas.ui["ui:lists"] ?? []} editable={editable} />
+      )}
       {record && <CompletenessCheck slug={project.slug} recordId={record.id} schemas={schemas} />}
       <UnsavedChangesDialog blocker={guard.blocker} />
       {conflict && (
