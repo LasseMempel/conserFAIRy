@@ -1,9 +1,11 @@
+import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { ChoiceGroup } from "@/components/choice-group"
 import { useDesigner } from "@/components/profile-editor/designer-context"
+import { PickFieldsDialog } from "@/components/profile-editor/pick-fields"
 import { Button } from "@/components/ui/button"
 import { FormsDraft, MODES, type Mode } from "@/lib/forms-draft"
-import { fieldKey, type ProfileField } from "@/lib/profile-draft"
+import { type FieldPick, fieldKey, type ProfileField } from "@/lib/profile-draft"
 
 /** The English (else any) label of a class, for the word of a class form added on the way (Q117). */
 function wordLabel(label: Record<string, string>): string {
@@ -13,7 +15,8 @@ function wordLabel(label: Record<string, string>): string {
 /**
  * How a relation is filled (WP-156, ADR-0028 § 3), in plain words: part of this record, a linked list, or pick existing. A linked
  * list adds the form part of its target if missing and a field there pointing back (D3); "pick existing" offers to add that form
- * part. A section with fields inside keeps its mode until they are removed.
+ * part. A section with fields inside keeps its mode until they are removed. A form part added on the way asks for its fields first
+ * (WP-136): a linked list adds it at once and then offers its fields; "add the form part" adds it with the picked fields.
  */
 export function RelationMode({ field }: { field: ProfileField }) {
   const { t } = useTranslation()
@@ -22,14 +25,20 @@ export function RelationMode({ field }: { field: ProfileField }) {
   const mode = field.nesting ?? "inline"
   const locked = mode === "inline" && draft.childrenOf(field).length > 0
   const offered = MODES.filter((m) => m !== "list" || m === mode || FormsDraft.canList(field))
-  const set = (next: Mode) =>
+  const [picking, setPicking] = useState(false)
+  const set = (next: Mode) => {
+    if (next === "list" && !forms.form(target)) setPicking(true)
     changeForms(
       forms.setMode(formClass, fieldKey(field), next, {
         child: wordLabel(classLabel(target)),
         back: classLabel(formClass),
       })
     )
-  const addTarget = () => changeForms(forms.addForm(target, wordLabel(classLabel(target))))
+  }
+  const addPicked = (picks: FieldPick[]) =>
+    changeForms(
+      forms.form(target) ? forms.addFields(target, picks) : forms.addForm(target, wordLabel(classLabel(target)), picks)
+    )
   const name = className(target)
   return (
     <div className="grid gap-2">
@@ -64,11 +73,18 @@ export function RelationMode({ field }: { field: ProfileField }) {
           </Button>
         ) : (
           editable && (
-            <Button type="button" variant="outline" size="sm" className="justify-self-start" onClick={addTarget}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="justify-self-start"
+              onClick={() => setPicking(true)}
+            >
               {t("designer.mode.addTarget", { name })}
             </Button>
           )
         ))}
+      <PickFieldsDialog cls={target} open={picking} onOpenChange={setPicking} onAdd={addPicked} />
     </div>
   )
 }

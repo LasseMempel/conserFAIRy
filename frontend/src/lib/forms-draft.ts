@@ -1,7 +1,7 @@
 import type { ProfileOut } from "@/api/app/types.gen"
 import type { ClassForm } from "@/lib/class-forms"
 import type { LangMap } from "@/lib/lang"
-import { fieldKey, ProfileDraft, type ProfileField, type ProfileStep } from "@/lib/profile-draft"
+import { fieldKey, type FieldPick, ProfileDraft, type ProfileField, type ProfileStep } from "@/lib/profile-draft"
 
 /** How a relation between class forms is filled (ADR-0028 § 3): part of, linked list, pick existing. */
 export type Mode = NonNullable<ProfileField["nesting"]>
@@ -81,11 +81,18 @@ export class FormsDraft {
     )
   }
 
-  /** Adds an empty class form for `cls` (nothing if it has one), its word from the class label. */
-  addForm(cls: string, label: string): FormsDraft {
+  /** Adds a class form for `cls` (nothing if it has one), its word from the class label, with the picked fields (WP-136). */
+  addForm(cls: string, label: string, picks: FieldPick[] = []): FormsDraft {
     if (this.form(cls)) return this
     const word = freeWord(label, cls, new Set(this.forms.map((form) => form.word)))
-    return new FormsDraft([...this.forms, { class: cls, word, fields: [], groups: [] }], this.defaultClass)
+    const next = new FormsDraft([...this.forms, { class: cls, word, fields: [], groups: [] }], this.defaultClass)
+    return next.addFields(cls, picks)
+  }
+
+  /** Adds the picked fields at the top level of class form `cls`, in order. */
+  addFields(cls: string, picks: FieldPick[]): FormsDraft {
+    if (!picks.length || !this.form(cls)) return this
+    return this.withDraft(cls, this.draftOf(cls).addFields(null, picks))
   }
 
   /** Whether `field` of `cls` may become a linked list: a top-level relation (the back reference is one step). */

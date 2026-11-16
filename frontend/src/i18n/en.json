@@ -977,7 +977,6 @@
     "addTitle": "Add a field",
     "addHint": "Choose what the new field records. It is added at the end of this section.",
     "searchFields": "Search",
-    "moreGeneral": "Also show fields of more general kinds",
     "noCandidates": "No fitting fields found.",
     "alreadyUsed": "Already in this section",
     "howToFill": "How is “{{label}}” filled in?",
@@ -991,7 +990,7 @@
     "classForms": "Parts of the form",
     "defaultClassForm": "first",
     "addClassForm": "Add a form part",
-    "addClassFormHint": "Choose a kind of thing from the data model. Its form part starts empty; records of this kind get their own page.",
+    "addClassFormHint": "Choose a kind of thing from the data model. Next you pick its fields; records of this kind get their own page.",
     "showClassForm": "Show",
     "mode": {
       "legend": "How is “{{name}}” entered?",
@@ -1005,7 +1004,20 @@
       "listBack": "The form part “{{name}}” gets a field that points back here; it is filled in when a record is added from the list.",
       "openTarget": "Open the form part “{{name}}”",
       "addTarget": "Add a form part for “{{name}}”"
-    }
+    },
+    "asSectionOf": "A section about “{{name}}” with its own fields",
+    "asTermOf": "A term of the kind “{{name}}” from a vocabulary",
+    "fromDataModel": "From {{title}}",
+    "ownDataModel": "your data model",
+    "moreFrom": "More from {{title}}",
+    "ownFitsBetter": "Own fields of your data model fit better.",
+    "reverseRelations": "Reverse relations",
+    "reverseHint": "Relations that point to this kind of thing, read the other way round.",
+    "pickTitle": "Fields of “{{name}}”",
+    "pickHint": "The fields your data model gives this kind of thing are ticked. Untick what you do not need; you can add more later.",
+    "addFields_one": "Add {{count}} field",
+    "addFields_other": "Add {{count}} fields",
+    "next": "Next"
   },
   "publish": {
     "button": "Publish version",

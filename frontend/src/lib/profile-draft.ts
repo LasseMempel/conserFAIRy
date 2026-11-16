@@ -38,6 +38,8 @@ const DEFAULT_WIDGET: Record<ProfileField["value_kind"], Widget> = {
 }
 /** How a property becomes a field (WP-094 D2): a value, a section with its own fields, or a term from a vocabulary. */
 export type AddChoice = "value" | "section" | "term"
+/** A property picked for a new field (WP-136): how it is filled and, for a section, which of its value classes it documents. */
+export type FieldPick = { property: PropertyCandidateOut; choice: AddChoice; range?: string }
 
 /** Stable key of a field: its path (one field per path). */
 export function fieldKey(field: Pick<ProfileField, "path">): string {
@@ -110,17 +112,53 @@ export class ProfileDraft {
     return withEmpty && !shown.length ? [{ group: null, fields: [] }] : shown
   }
 
-  /** The path of a new field on `property` inside `section` (null = top level); a section step names the class of its value. */
-  static pathFor(section: ProfileField | null, property: PropertyCandidateOut, choice: AddChoice): ProfileStep[] {
-    const range = ProfileDraft.firstRange(property)
-    const step: ProfileStep =
-      choice === "section" && range ? { property: property.uri, class: range } : { property: property.uri }
+  /**
+   * The path of a new field on `property` inside `section` (null = top level): a section step names the class of its value (`range`,
+   * else the first value class); a reverse candidate is an inverse step (WP-136).
+   */
+  static pathFor(
+    section: ProfileField | null,
+    property: PropertyCandidateOut,
+    choice: AddChoice,
+    range = ProfileDraft.firstRange(property)
+  ): ProfileStep[] {
+    const step: ProfileStep = {
+      property: property.uri,
+      ...(property.reverse ? { inverse: true } : {}),
+      ...(choice === "section" && range ? { class: range } : {}),
+    }
     return [...(section?.path ?? []), step]
   }
 
-  /** The class a new section on `property` documents: the first of its value classes, until the designer chooses (WP-136). */
+  /** The class a new section on `property` documents unless the designer chooses another of its value classes. */
   static firstRange(property: PropertyCandidateOut): string | undefined {
     return property.ranges[0]?.uri
+  }
+
+  /** How a property is filled when ticked without asking (WP-136): a value; a relation with a term class as a term, else a section. */
+  static defaultPick(property: PropertyCandidateOut): FieldPick {
+    if (property.kind === "datatype") return { property, choice: "value" }
+    const term = property.ranges.find((r) => r.term)
+    if (term || !property.ranges.length) return { property, choice: "term" }
+    return { property, choice: "section", range: ProfileDraft.firstRange(property) }
+  }
+
+  /**
+   * The ways a relation can become a field (WP-136): a section per value class that is not a term class, and one term field (named
+   * by its first term class; without one the relation may still hold terms, as before).
+   */
+  static relationPicks(property: PropertyCandidateOut): FieldPick[] {
+    const sections = property.ranges.filter((r) => !r.term)
+    const term = property.ranges.find((r) => r.term)
+    return [
+      ...sections.map((r) => ({ property, choice: "section" as const, range: r.uri })),
+      { property, choice: "term" as const, ...(term ? { range: term.uri } : {}) },
+    ]
+  }
+
+  /** The field label of a new field: a reverse step is named by its reverse name where the data model gives one. */
+  static labelFor(property: PropertyCandidateOut): LangMap {
+    return property.reverse && Object.keys(property.reverse_label).length ? property.reverse_label : property.label
   }
 
   /** Whether a field directly inside `section` already uses the property (any class). */
@@ -131,22 +169,23 @@ export class ProfileDraft {
 
   /**
    * Adds a field on `property` at the end of `section` (null = the top level, in `group`), WP-094: a value field with the suggested
-   * value kind, a section (inline part of the property's range class) or a vocabulary term field. An existing path changes nothing.
+   * value kind, a section (inline part of `range`, by default the first value class) or a vocabulary term field. An existing path
+   * changes nothing.
    */
   addField(
     section: ProfileField | null,
     property: PropertyCandidateOut,
     choice: AddChoice,
-    group: string | null = null
+    group: string | null = null,
+    range = ProfileDraft.firstRange(property)
   ): ProfileDraft {
-    const path = ProfileDraft.pathFor(section, property, choice)
-    const range = ProfileDraft.firstRange(property)
+    const path = ProfileDraft.pathFor(section, property, choice, range)
     if (this.find(fieldKey({ path })) || (choice === "section" && !range)) return this
     const kind: ProfileField["value_kind"] =
       choice === "section" ? "entity" : choice === "term" ? "concept" : (property.value_kind ?? "text")
     const field: ProfileField = {
       path,
-      label: property.label,
+      label: ProfileDraft.labelFor(property),
       obligation: "optional",
       value_kind: kind,
       widget: DEFAULT_WIDGET[kind],
@@ -157,6 +196,14 @@ export class ProfileDraft {
       ...(section ? {} : { group }),
     }
     return new ProfileDraft([...this.fields, field], this.groups)
+  }
+
+  /** Adds the picked fields in order (WP-136); picks whose path exists already are skipped. */
+  addFields(section: ProfileField | null, picks: FieldPick[], group: string | null = null): ProfileDraft {
+    return picks.reduce<ProfileDraft>(
+      (draft, pick) => draft.addField(section, pick.property, pick.choice, group, pick.range),
+      this
+    )
   }
 
   find(key: string): ProfileField | undefined {

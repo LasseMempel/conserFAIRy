@@ -1,3 +1,4 @@
+import { useMemo } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { createRelease, deriveProfile, moveProfileOntology, startProfile, updateProfile } from "@/api/app/sdk.gen"
 import {
@@ -10,6 +11,7 @@ import {
 } from "@/api/app/@tanstack/react-query.gen"
 import type { ProfileOut } from "@/api/app/types.gen"
 import { invalidateProjects } from "@/hooks/use-projects"
+import { groupCandidates } from "@/lib/candidate-groups"
 import type { ClassForm } from "@/lib/class-forms"
 
 /** The working copy of a profile with its revision (optimistic lock) and the widgets per value kind (WP-022). */
@@ -17,13 +19,22 @@ export function useProfile(slug: string) {
   return useQuery(getProfileOptions({ path: { slug } }))
 }
 
-/** Properties of the form's data model that a section of class `cls` may add as fields (WP-094); loaded while `enabled`. */
-export function usePropertyCandidates(slug: string, cls: string, inherited: boolean, enabled: boolean) {
-  return useQuery({
-    ...profilePropertiesOptions({ path: { slug }, query: { class: cls, inherited } }),
-    enabled,
+/**
+ * The properties a section of class `cls` may add as fields, grouped (WP-094, WP-136): the data model's own, those of the releases
+ * it builds on (also through more general classes) and the reverse relations.
+ */
+export function useFieldCandidates(slug: string, cls: string) {
+  const query = (reverse: boolean) => ({
+    ...profilePropertiesOptions({ path: { slug }, query: { class: cls, inherited: true, reverse } }),
     staleTime: 5 * 60_000,
   })
+  const forward = useQuery(query(false))
+  const reverse = useQuery(query(true))
+  const groups = useMemo(
+    () => (forward.data && reverse.data ? groupCandidates(forward.data, reverse.data) : undefined),
+    [forward.data, reverse.data]
+  )
+  return { groups, isLoading: forward.isLoading || reverse.isLoading, error: forward.error ?? reverse.error }
 }
 
 /** The classes of a data model release (WP-112): what a new form can document; loaded once both are chosen. */

@@ -124,6 +124,25 @@ class TestBuilder:
         assert props["P70_documents@Obj"] == {"$ref": "#/$defs/reference"} and schema["additionalProperties"] is False
         assert "required" not in schema
 
+    def test_inverse_step_field(
+        self,
+    ):  # WP-136: a reverse relation added in the designer, saved as `{property, inverse: true}`
+        step = {"property": CRM + "P108_has_produced", "inverse": True, "class": EX + "Production"}
+        fields = validated_form(
+            [
+                field(
+                    [step], "entity", label={"en": "was produced by"}, nesting="inline", target_class=EX + "Production"
+                ),
+                field([step, CRM + "P3_has_note"], "text", label={"en": "Note"}),
+            ]
+        )["fields"]
+        assert fields[0]["path"] == [step] and fields[0]["label"] == {"en": "was produced by"}
+        builder = ProfileSchemaBuilder(fields)
+        part = builder.structure()["properties"]["^P108_has_produced"]
+        assert part["properties"] == {"P3_has_note": {"type": "string", "maxLength": 10_000}}
+        assert builder.ui()["^P108_has_produced"]["ui:title"] == {"en": "was produced by"}
+        assert RecordValidator(fields).check({"^P108_has_produced": {"P3_has_note": "made in 1900"}}) == []
+
     def test_conformance_adds_required_and_min_items(self):
         schema = ProfileSchemaBuilder(FIELDS).conformance()
         Draft202012Validator.check_schema(schema)

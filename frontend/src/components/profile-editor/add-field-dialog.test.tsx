@@ -13,6 +13,7 @@ vi.mock("@/hooks/use-session", () => ({ useSession: vi.fn() }))
 const CRM = "http://www.cidoc-crm.org/cidoc-crm/"
 const KUR = "https://www.w3id.org/conservation/terms/ontology/"
 const XSD = "http://www.w3.org/2001/XMLSchema#"
+const TECHNICAL = /http|crm:|kur:|\bE\d+|P\d+_/
 const GROUP = "https://www.w3id.org/conservation/terms/shapes/GroupA"
 const PROFILE: ProfileOut = {
   revision: 3,
@@ -55,7 +56,7 @@ const OWN = [
   candidate("count", {
     value_kind: "number",
     datatype: XSD + "integer",
-    definition: { en: "How many pieces (P57 E60)" },
+    definition: { en: "How many pieces" },
   }),
   candidate("contact", {
     kind: "object",
@@ -65,7 +66,38 @@ const OWN = [
     definition: { en: "Who to ask about the object" },
   }),
 ]
-const MORE = [candidate("note", { uri: CRM + "P3_has_note", label: { en: "Note" }, inherited: true })]
+const CRM_SOURCE = { project: "cidoc-crm", version: "7.1.3", title: { en: "CIDOC CRM" }, own: false }
+const MORE = [
+  candidate("note", { uri: CRM + "P3_has_note", label: { en: "Note" }, inherited: true, source: CRM_SOURCE }),
+  candidate("consists", {
+    uri: CRM + "P45_consists_of",
+    label: { en: "consists of" },
+    kind: "object",
+    ranges: [{ uri: CRM + "E57_Material", label: { en: "Material" }, term: true }],
+    value_kind: null,
+    datatype: null,
+    inherited: true,
+    source: CRM_SOURCE,
+  }),
+]
+const REVERSE = [
+  candidate("produced", {
+    uri: CRM + "P108_has_produced",
+    label: { en: "has produced" },
+    kind: "object",
+    ranges: [{ uri: CRM + "E12_Production", label: { en: "Production" }, term: false }],
+    value_kind: null,
+    datatype: null,
+    reverse: true,
+    inverse: CRM + "P108i_was_produced_by",
+    reverse_label: { en: "was produced by" },
+    source: CRM_SOURCE,
+  }),
+]
+const answer = (forward: PropertyCandidateOut[], reverse: PropertyCandidateOut[] = REVERSE) =>
+  vi
+    .mocked(profileProperties)
+    .mockImplementation(async ({ query }) => ({ data: query.reverse ? reverse : forward }) as never)
 
 const editor = () => projectFixture({ slug: "prof", kind: "profile", origin: "continued", role: "editor" })
 const openDialog = async (section = "Object") => {
@@ -81,9 +113,7 @@ const savedFields = async () => {
 beforeEach(() => {
   vi.mocked(getProfile).mockResolvedValue({ data: structuredClone(PROFILE) } as never)
   vi.mocked(listSources).mockResolvedValue({ data: [] } as never)
-  vi.mocked(profileProperties).mockImplementation(
-    async ({ query }) => ({ data: query.inherited ? [...OWN, ...MORE] : OWN }) as never
-  )
+  answer([...OWN, ...MORE])
   vi.mocked(updateProfile).mockImplementation(
     async ({ body }) => ({ data: { ...PROFILE, ...body, revision: 4 } }) as never
   )
@@ -91,15 +121,29 @@ beforeEach(() => {
 })
 
 describe("AddFieldDialog", () => {
-  it("lists the fitting fields in plain words, marks used ones, searches and shows more general ones on request", async () => {
+  it("groups the fitting fields by data model, the built-on ones and reverse relations collapsed, and searches all", async () => {
     renderWithProviders(<ProfileDesigner project={editor()} />)
     const dialog = await openDialog()
     expect(await within(dialog).findByText("Who to ask about the object")).toBeInTheDocument()
-    expect(vi.mocked(profileProperties).mock.calls[0][0].query).toEqual({ class: KUR + "Objekt", inherited: false })
+    expect(vi.mocked(profileProperties).mock.calls.map((c) => c[0].query)).toEqual(
+      expect.arrayContaining([
+        { class: KUR + "Objekt", inherited: true, reverse: false },
+        { class: KUR + "Objekt", inherited: true, reverse: true },
+      ])
+    )
+    expect(within(dialog).getByRole("heading", { name: "From your data model" })).toBeInTheDocument()
     expect(within(dialog).getByRole("button", { name: /^Title\s*Already in this section/ })).toBeDisabled()
+    const more = within(dialog).getByRole("button", { name: "More from CIDOC CRM" })
+    expect(more).toHaveAttribute("aria-expanded", "false")
     expect(within(dialog).queryByText("Note")).toBeNull()
-    fireEvent.click(within(dialog).getByRole("checkbox", { name: "Also show fields of more general kinds" }))
-    expect(await within(dialog).findByText("Note")).toBeInTheDocument()
+    expect(within(dialog).queryByText("was produced by")).toBeNull()
+    fireEvent.click(more)
+    expect(within(dialog).getByRole("list", { name: "More from CIDOC CRM" })).toHaveTextContent("consists of")
+    expect(within(dialog).getByText("Own fields of your data model fit better.")).toBeInTheDocument()
+    fireEvent.click(more)
+    fireEvent.change(within(dialog).getByRole("searchbox", { name: "Search" }), { target: { value: "o" } })
+    expect(within(dialog).getByText("Note")).toBeInTheDocument() // a search looks into the collapsed groups
+    expect(within(dialog).getByText("was produced by")).toBeInTheDocument()
     fireEvent.change(within(dialog).getByRole("searchbox", { name: "Search" }), { target: { value: "ask" } })
     expect(
       within(dialog)
@@ -112,11 +156,13 @@ describe("AddFieldDialog", () => {
     renderWithProviders(<ProfileDesigner project={editor()} />)
     const dialog = await openDialog()
     await within(dialog).findByText("Contact")
-    fireEvent.click(within(dialog).getByRole("checkbox", { name: "Also show fields of more general kinds" }))
+    fireEvent.click(within(dialog).getByRole("button", { name: "More from CIDOC CRM" }))
+    fireEvent.click(within(dialog).getByRole("button", { name: "Reverse relations" }))
     await within(dialog).findByText("Note")
+    expect(dialog.textContent).not.toMatch(TECHNICAL)
     fireEvent.click(within(dialog).getByRole("button", { name: /^Contact/ }))
     await within(dialog).findByRole("radio", { name: /As a section/ })
-    expect(dialog.textContent).not.toMatch(/http|crm:|kur:|\bE\d+|P\d+_/)
+    expect(dialog.textContent).not.toMatch(TECHNICAL)
   })
 
   it("adds a value field at the end of the section and saves it", async () => {
@@ -138,8 +184,9 @@ describe("AddFieldDialog", () => {
     vi.mocked(profileProperties).mockImplementation(
       async ({ query }) =>
         ({
-          data:
-            query.class === CRM + "E21_Person"
+          data: query.reverse
+            ? []
+            : query.class === CRM + "E21_Person"
               ? [candidate("name", { uri: CRM + "P1_is_identified_by", label: { en: "Name" } })]
               : OWN,
         }) as never
@@ -181,6 +228,74 @@ describe("AddFieldDialog", () => {
       value_kind: "concept",
       widget: "picker",
     })
+  })
+
+  it("a relation with several value classes asks which; the term class opens the vocabulary choice", async () => {
+    const documents = candidate("documents", {
+      kind: "object",
+      label: { en: "Documents" },
+      ranges: [
+        { uri: CRM + "E21_Person", label: { en: "Person" }, term: false },
+        { uri: KUR + "Zustand", label: { en: "Condition" }, term: true },
+      ],
+      value_kind: null,
+      datatype: null,
+    })
+    answer([documents])
+    renderWithProviders(<ProfileDesigner project={editor()} />)
+    const dialog = await openDialog()
+    fireEvent.click(await within(dialog).findByRole("button", { name: /^Documents/ }))
+    expect(within(dialog).getByRole("radio", { name: /A section about “Person”/ })).toBeChecked()
+    fireEvent.click(within(dialog).getByRole("radio", { name: /A term of the kind “Condition”/ }))
+    fireEvent.click(within(dialog).getByRole("button", { name: "Add" }))
+    const panel = await screen.findByRole("dialog", { name: "Field settings" })
+    expect(within(panel).getByRole("group", { name: "Terms" })).toBeInTheDocument()
+    fireEvent.keyDown(panel, { key: "Escape" })
+    expect((await savedFields()).at(-1)).toMatchObject({
+      path: [{ property: KUR + "documents" }],
+      value_kind: "concept",
+    })
+  })
+
+  it("a relation whose only value class is a term class becomes a term field at once", async () => {
+    renderWithProviders(<ProfileDesigner project={editor()} />)
+    const dialog = await openDialog()
+    await within(dialog).findByText("Contact")
+    fireEvent.click(within(dialog).getByRole("button", { name: "More from CIDOC CRM" }))
+    fireEvent.click(within(dialog).getByRole("button", { name: /^consists of/ }))
+    const panel = await screen.findByRole("dialog", { name: "Field settings" })
+    expect(within(panel).getByRole("group", { name: "Terms" })).toBeInTheDocument()
+    fireEvent.keyDown(panel, { key: "Escape" })
+    expect((await savedFields()).at(-1)).toMatchObject({
+      path: [{ property: CRM + "P45_consists_of" }],
+      label: { en: "consists of" },
+      value_kind: "concept",
+    })
+  })
+
+  it("a reverse relation is an inverse step named by its reverse name, kept after saving and reloading", async () => {
+    renderWithProviders(<ProfileDesigner project={editor()} />)
+    const dialog = await openDialog()
+    await within(dialog).findByText("Contact")
+    fireEvent.click(within(dialog).getByRole("button", { name: "Reverse relations" }))
+    fireEvent.click(within(dialog).getByRole("button", { name: /^was produced by/ }))
+    fireEvent.click(within(dialog).getByRole("button", { name: "Add" })) // as a section, the default
+    const saved = (await savedFields()).at(-1)
+    expect(saved).toMatchObject({
+      path: [{ property: CRM + "P108_has_produced", inverse: true, class: CRM + "E12_Production" }],
+      label: { en: "was produced by" },
+      nesting: "inline",
+      target_class: CRM + "E12_Production",
+    })
+    const reloaded = { ...structuredClone(PROFILE), ...oneForm(KUR + "Objekt", { groups: [], fields: [saved!] }) }
+    vi.mocked(getProfile).mockResolvedValue({ data: reloaded } as never)
+    renderWithProviders(<ProfileDesigner project={editor()} />)
+    expect(await screen.findAllByRole("button", { name: "Edit field: was produced by" })).not.toHaveLength(0)
+    const again = await openDialog()
+    fireEvent.click(await within(again).findByRole("button", { name: "Reverse relations" }))
+    expect(
+      within(again).getByRole("button", { name: /^was produced by\s*Already in this section/ })
+    ).toBeInTheDocument()
   })
 
   it("is not offered to readers", async () => {

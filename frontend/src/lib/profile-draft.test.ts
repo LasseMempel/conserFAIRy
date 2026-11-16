@@ -152,6 +152,49 @@ describe("ProfileDraft.addField (WP-094)", () => {
     expect(withTerm.uses(PART, relation.uri)).toBe(true)
   })
 
+  it("offers a section per value class and one term field; ticked relations follow the term class (WP-136)", () => {
+    const mixed = {
+      ...relation,
+      ranges: [
+        { uri: "https://ex.org/Piece", label: {}, term: false },
+        { uri: "https://ex.org/Kind", label: {}, term: true },
+        { uri: "https://ex.org/Other", label: {}, term: true },
+      ],
+    }
+    expect(ProfileDraft.relationPicks(mixed).map((p) => [p.choice, p.range])).toEqual([
+      ["section", "https://ex.org/Piece"],
+      ["term", "https://ex.org/Kind"],
+    ])
+    expect(ProfileDraft.relationPicks({ ...relation, ranges: [] }).map((p) => p.choice)).toEqual(["term"])
+    expect(ProfileDraft.defaultPick(mixed).choice).toBe("term")
+    expect(ProfileDraft.defaultPick(relation)).toMatchObject({ choice: "section", range: "https://ex.org/Piece" })
+    expect(ProfileDraft.defaultPick(candidate("count")).choice).toBe("value")
+    const second = { ...relation, ranges: [relation.ranges[0], { uri: "https://ex.org/Lot", label: {}, term: false }] }
+    expect(draft.addField(null, second, "section", "g1", "https://ex.org/Lot").fields.at(-1)).toMatchObject({
+      path: [P("hasPiece", "https://ex.org/Lot")],
+      target_class: "https://ex.org/Lot",
+    })
+  })
+
+  it("a reverse candidate becomes an inverse step named by its reverse name", () => {
+    const reverse = { ...relation, reverse: true, reverse_label: { en: "piece of" } }
+    const added = draft.addFields(null, [{ property: reverse, choice: "section" }], "g1").fields.at(-1)
+    expect(added).toMatchObject({
+      path: [{ property: "https://ex.org/hasPiece", inverse: true, class: "https://ex.org/Piece" }],
+      label: { en: "piece of" },
+    })
+    expect(ProfileDraft.labelFor({ ...reverse, reverse_label: {} })).toEqual(relation.label)
+  })
+
+  it("adds several picks in order and skips existing paths", () => {
+    const next = draft.addFields(PART, [
+      { property: candidate("size"), choice: "value" },
+      { property: candidate("weight"), choice: "value" },
+      { property: relation, choice: "term" },
+    ])
+    expect(labels(next.childrenOf(PART))).toEqual(["partNote", "size", "weight", "hasPiece"])
+  })
+
   it("changes nothing for an existing path or a section without a value class", () => {
     expect(draft.addField(null, candidate("name"), "value", "g1")).toBe(draft)
     expect(draft.addField(null, { ...relation, ranges: [] }, "section")).toBe(draft)

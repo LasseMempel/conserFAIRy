@@ -977,7 +977,6 @@
     "addTitle": "Feld hinzufügen",
     "addHint": "Wählen Sie, was das neue Feld erfasst. Es wird am Ende dieses Abschnitts angefügt.",
     "searchFields": "Suchen",
-    "moreGeneral": "Auch Felder allgemeinerer Arten zeigen",
     "noCandidates": "Keine passenden Felder gefunden.",
     "alreadyUsed": "Schon in diesem Abschnitt",
     "howToFill": "Wie wird „{{label}}“ ausgefüllt?",
@@ -991,7 +990,7 @@
     "classForms": "Teile des Formulars",
     "defaultClassForm": "zuerst",
     "addClassForm": "Formularteil hinzufügen",
-    "addClassFormHint": "Wählen Sie eine Art von Ding aus dem Datenmodell. Sein Formularteil beginnt leer; Datensätze dieser Art bekommen eine eigene Seite.",
+    "addClassFormHint": "Wählen Sie eine Art von Ding aus dem Datenmodell. Danach wählen Sie seine Felder; Datensätze dieser Art bekommen eine eigene Seite.",
     "showClassForm": "Anzeigen",
     "mode": {
       "legend": "Wie wird „{{name}}“ erfasst?",
@@ -1005,7 +1004,20 @@
       "listBack": "Der Formularteil „{{name}}“ bekommt ein Feld, das hierher zurückverweist; es wird ausgefüllt, wenn ein Datensatz aus der Liste angelegt wird.",
       "openTarget": "Formularteil „{{name}}“ öffnen",
       "addTarget": "Formularteil für „{{name}}“ hinzufügen"
-    }
+    },
+    "asSectionOf": "Ein Abschnitt über „{{name}}“ mit eigenen Feldern",
+    "asTermOf": "Ein Begriff der Art „{{name}}“ aus einem Vokabular",
+    "fromDataModel": "Aus {{title}}",
+    "ownDataModel": "Ihrem Datenmodell",
+    "moreFrom": "Mehr aus {{title}}",
+    "ownFitsBetter": "Eigene Felder Ihres Datenmodells passen besser.",
+    "reverseRelations": "Umgekehrte Beziehungen",
+    "reverseHint": "Beziehungen, die auf diese Art von Ding zeigen, andersherum gelesen.",
+    "pickTitle": "Felder von „{{name}}“",
+    "pickHint": "Die Felder, die Ihr Datenmodell dieser Art von Ding gibt, sind angehakt. Entfernen Sie, was Sie nicht brauchen; mehr können Sie später hinzufügen.",
+    "addFields_one": "{{count}} Feld hinzufügen",
+    "addFields_other": "{{count}} Felder hinzufügen",
+    "next": "Weiter"
   },
   "publish": {
     "button": "Version veröffentlichen",
