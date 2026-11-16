@@ -1,6 +1,6 @@
 # WP-135: Record pages per class, pick existing
 
-Status: ready
+Status: review
 
 Tier: strong +review   ·   Depends on: WP-148   ·   Size: M (one commit series)
 
@@ -50,3 +50,14 @@ Batch Things slice, approved by the human 2026-11-15 ("Set ready"; D1: the split
 ## Human steps
 
 ## Result
+Done 2026-11-16. Backend: `PinnedProfile.choices` (`core/services/record_forms.py`), `PinnedClassForm` on `PinnedRef`,
+`without_code` (`core/schemas/fields.py`, also used by `word_for`). Frontend: `lib/record-classes.ts`, `new-record-menu.tsx`,
+`record-table.tsx`, `issue-badges.tsx` (split from `record-list.tsx`), `record-form/record-picker.tsx`, `create-record-dialog.tsx`;
+`useRecordSchemas(slug, pinned, cls)`, `useRecordSearch`, create takes `cls`. Tests: `records/record-classes.test.tsx` (new),
+`tests_record_classes.py`, adjusted `records.test.tsx`, `record-form.test.tsx`, `record-drafts.test.ts`, e2e `setup.spec.ts`.
+Judgement calls for the review:
+- Bug found and fixed: since WP-148 `records/new` read the catch-all `*` (`p/<slug>/records/new`) as the record address.
+- An empty reference field starts in "Pick a record" mode (was "Own ID"); a class form without a word is left out of the menu
+  (no route); a word `new` would be shadowed by the routes (Q117).
+- German "New X" is "X anlegen" (no article declension); the create dialog has no browser draft.
+- The class label is read from the data model release in every project detail read (one release snapshot per request).

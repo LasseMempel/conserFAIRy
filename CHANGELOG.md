@@ -5,6 +5,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-135: Record pages per class, pick existing (2026-11-16)
+- API (D14): the project detail's `pinned_profile.class_forms` lists the class forms of the pinned release, default first
+  (`uri`, `word`, `label` = class label of the data model without a code such as `E22 `, else the word).
+- Routes: `records/new` (default class form), `records/new/<word>` and `records/<word>/<id>`. Fix: the new-record routes read
+  the router's catch-all `*` as an address since WP-148, so "New record" opened a lookup of `p/<slug>/records/new`.
+- Records page: main action "New <default class>", the other class forms under "Other kinds", a "Kind" column.
+- Record editor loads the schemas of the record's class (new: of the chosen class form); creates send `class`; drafts of new
+  records are kept per class form (`new:<word>`).
+- Reference fields start with a record search (`GET records?type=&q=`, names shown) and "New <class>" in a dialog that saves and
+  picks the record; own ID and web address stay. `IssueBadges` and the records table moved to their own files.
+- e2e: the "New record" link is matched as "New …".
+
 ### WP-155: Record links and linked lists (2026-11-16)
 - Every record create, update and re-pin rewrites its `ResourceLink` rows, walking its class form (part-of parts included):
   `{ref}` → the record of this project (none → 422 `record.references`, items `record.reference_unknown`), `{uri}` →
