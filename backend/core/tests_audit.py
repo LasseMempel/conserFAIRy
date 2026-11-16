@@ -157,10 +157,9 @@ def test_reference_to_another_record_conforms_in_both_reports(things):
     assert (writer.record_uri(obj.local_id), RDF.type, URIRef(OBJ)) in writer.graph
 
 
-@pytest.mark.xfail(strict=True, reason="Q116: the SHACL profile omits `list` fields (WP-142)")
 def test_mandatory_linked_list_is_missing_in_both_reports(things):
-    """WP-155 (check 12): a mandatory linked list without children is a stored warning on the parent; the SHACL report has no
-    shape for it, so it says nothing."""
+    """WP-155 (check 12): a mandatory linked list without children is a stored warning on the parent and, since WP-142 writes
+    the list's property shape (Q116), a SHACL result too."""
     users, doc = things
     issues, results, _ = reports(doc, users["owner"], {"identifier": "A"})
     assert [(i["path"], i["code"]) for i in issues] == [("/" + LIST_KEY.replace("/", "~1"), "field.missing")]

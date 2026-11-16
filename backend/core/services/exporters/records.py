@@ -31,6 +31,7 @@ class Origin:
     record: str
     pointer: str
     node: TreeNode
+    lists: TreeNode | None = None  # the linked lists of a record (its root only)
 
 
 @dataclass
@@ -75,7 +76,7 @@ class RecordRdfWriter:
         self.graph.add((subject, RDF.type, URIRef(type_iri)))
         tree = self.trees.get(type_iri)
         if tree is not None:
-            self.origins[subject] = Origin(local_id, "", tree.root)
+            self.origins[subject] = Origin(local_id, "", tree.root, tree.list_root)
             self._children(subject, tree.root, data, local_id, "")
         return subject
 

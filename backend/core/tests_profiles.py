@@ -196,11 +196,19 @@ s:DocShape sh:property [ sh:path ex:stage ; sh:name "Stage"@en ; sh:datatype xsd
     def test_cycles_become_references(self):
         body = (
             GOOD
-            + 's:PartShape sh:property [ sh:path ex:back ; sh:name "Back"@en ; sh:class ex:Doc ; sh:node s:DocShape ] .'
+            + 's:PartShape sh:property [ sh:path ex:back ; sh:name "Back"@en ; sh:class ex:Part ; sh:node s:PartShape ] .'
         )
         result = mapped(body)
         assert by_label(result)["Back"]["nesting"] == "reference"
         assert any("cycle" in u["construct"] for u in result.report["unsupported"])
+
+    def test_a_link_back_to_the_root_shape_is_a_relation(self):  # WP-142: no cycle, the walk never enters a root shape
+        body = (
+            GOOD
+            + 's:PartShape sh:property [ sh:path ex:back ; sh:name "Back"@en ; sh:class ex:Doc ; sh:node s:DocShape ] .'
+        )
+        result = mapped(body)
+        assert (by_label(result)["Back"]["nesting"], result.report["unsupported"]) == ("reference", [])
 
     def test_depth_cap(self):
         chain = "".join(

@@ -29,6 +29,7 @@ EDITORS = {
     DASH.DetailsEditor: "details",
     DASH.BooleanSelectEditor: "checkbox",
 }
+NESTINGS = {None: "reference", CFY["reference"]: "reference", CFY["list"]: "list"}
 OBLIGATIONS = {
     CFY.mandatory: "mandatory",
     CFY.conditional: "conditional",
@@ -61,6 +62,12 @@ class ShaclFields:
         if isinstance(group, URIRef):
             field["group"] = str(group)
         field.update(self._value_kind(ps, value, cls, node, path, depth, stack))
+        if (
+            field.get("nesting") in ("reference", "list")
+            and value == ps
+            and path[-1].get("class") == field["target_class"]
+        ):
+            del path[-1]["class"]  # the writer states the target as `sh:class`: canonical form without the step class
         editor = self.mapper.graph.value(ps, DASH.editor)
         field["widget"] = EDITORS.get(editor, DEFAULT_WIDGET[field["value_kind"]])
         if editor is not None and editor not in EDITORS:
@@ -91,6 +98,8 @@ class ShaclFields:
                 "datatype": str(datatype),
                 **({"options": literals} if literals else {}),
             }
+        if node in self.mapper.roots:  # a relation to another class form (or its own)
+            return self._relation(ps, cls if isinstance(cls, URIRef) else self.mapper.roots[node])
         if isinstance(node, URIRef) and isinstance(cls, URIRef):  # a section: named node shape, inline
             return self._section(ps, node, cls, path, depth, stack)
         options = [o for o in options if o.pop("iri")]
@@ -111,6 +120,13 @@ class ShaclFields:
             return {"value_kind": "entity", "nesting": "inline", "target_class": str(cls)}
         self.mapper.notes["no value kind given; text assumed"] += 1
         return {"value_kind": "text"}
+
+    def _relation(self, ps, cls) -> dict:
+        """`cfy:nesting cfy:list` → linked list, `cfy:reference` or absent → pick existing (WP-142 D2)."""
+        mode = self.mapper.graph.value(ps, CFY.nesting)
+        if mode not in NESTINGS:
+            self.mapper.notes["unknown cfy:nesting; pick existing assumed"] += 1
+        return {"value_kind": "entity", "nesting": NESTINGS.get(mode, "reference"), "target_class": str(cls)}
 
     def _section(self, ps, node, cls, path, depth: int, stack: set) -> dict:
         if node in stack or depth + 1 > MAX_SECTION_DEPTH:

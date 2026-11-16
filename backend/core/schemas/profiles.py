@@ -10,7 +10,7 @@ from core.schemas.fields import HttpUri, LangMap, LongLangMap, SafeText
 from core.schemas.owl import OntologyHeader
 from core.schemas.registry import expand, registry
 from core.schemas.words import Word
-from core.services.profile_tree import ProfileTree
+from core.services.profile_tree import ProfileTree, has_back_reference
 
 Obligation = Literal["mandatory", "conditional", "recommended", "optional"]
 ValueKind = Literal["text", "number", "date", "uri", "text_or_uri", "concept", "entity"]
@@ -241,13 +241,8 @@ class ProfileContent(BaseModel):
                     raise CodedValueError(
                         "profile.list_target_missing", "no class form for linked list {class}", params
                     )
-                back = [(s.property, not s.inverse) for s in reversed(f.path)]
-                if not any(
-                    c.nesting == "reference"
-                    and c.target_class == form.class_
-                    and [(s.property, s.inverse) for s in c.path] == back
-                    for c in child.fields
-                ):
+                children = [c.model_dump(mode="json", by_alias=True) for c in child.fields]
+                if not has_back_reference(f.model_dump(mode="json", by_alias=True), form.class_, children):
                     raise CodedValueError(
                         "profile.list_back_reference_missing",
                         "{class} has no back reference for its linked list",

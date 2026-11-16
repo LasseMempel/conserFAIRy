@@ -6,14 +6,11 @@ from pathlib import Path
 import pytest
 from django.core.management import call_command
 from jsonschema import Draft202012Validator
-from rdflib import Graph, URIRef
-from rdflib.namespace import SH
+from rdflib import Graph
 
 from core.models import Membership, Profile, Project
 from core.services.errors import Invalid
 from core.services.exporters.shacl import ShaclProfileWriter
-from core.services.importers.shacl import ShaclProfileMapper
-from core.services.importers.shacl_fields import CFY
 from core.services.profile_schema import ProfileSchemaBuilder
 from core.services.profiles import ProfileService
 from core.services.record_validation import RecordValidator
@@ -301,22 +298,6 @@ def test_round_trip_keeps_word_and_identifier_field(ontology):  # WP-134
     form = {**profile.default_form, "word": "doc-a", "identifier_field": "name"}
     profile = ProfileService().update(project, [form], profile.default_class)
     assert reimport(profile) == content(profile)
-
-
-def test_two_class_forms_export_two_shapes(
-    ontology,
-):  # WP-134: one root shape per class form; import of several: WP-142
-    project, _ = import_profile(None, GOOD, mode="continued")
-    profile = Profile.objects.get(project=project)
-    part = {"class": EX + "Obj", "word": "obj", "fields": [validated_form([FIELD_NOTE])["fields"][0]]}
-    profile = ProfileService().update(project, [profile.default_form, part], profile.default_class)
-    graph = Graph().parse(data=ShaclProfileWriter(profile).write(), format="turtle")
-    roots = set(graph.objects(None, CFY.rootShape))
-    assert {graph.value(root, SH.targetClass) for root in roots} == {URIRef(EX + "Doc"), URIRef(EX + "Obj")}
-    assert {str(graph.value(root, CFY.word)) for root in roots} == {"doc", "obj"}
-    with pytest.raises(Invalid) as exc:
-        ShaclProfileMapper(graph).map()
-    assert "shacl.root_several" in [item.code for item in exc.value.items]
 
 
 def test_exported_shapes_are_valid_shacl(kur):

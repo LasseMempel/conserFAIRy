@@ -1,7 +1,9 @@
 """Profile → SHACL profile file (WP-017, ADR-0010, ADR-0019) in the format of docs/import-formats.md § SHACL profile.
 
-One root node shape per class form (`cfy:rootShape`, with `cfy:word` and `cfy:identifierField`). Inverse of `ShaclProfileMapper`:
-importing the written file of a one-class-form profile yields the same class form (round trip; several: WP-142).
+One root node shape per class form (`cfy:rootShape`, with `cfy:word` and `cfy:identifierField`; `cfy:defaultShape` for the default).
+A relation to a class with its own class form points `sh:node` to that root shape and names its mode (`cfy:nesting`); linked lists
+are property shapes of the parent too (WP-142). Inverse of `ShaclProfileMapper`: importing the written file yields the same class
+forms (round trip).
 """
 
 from dataclasses import dataclass
@@ -62,6 +64,7 @@ class ShaclProfileWriter:
         self.ontology = URIRef(uris.project_uri(self.profile.ontology_project))
         self.graph = Graph()
         self.shape_names: set[str] = set()
+        self.roots: dict[str, URIRef] = {}  # class → root shape of its class form
         for prefix, ns in (
             ("sh", SH),
             ("cfy", CFY),
@@ -76,11 +79,17 @@ class ShaclProfileWriter:
 
     def write(self) -> str:
         self._header()
-        for form in self.profile.ordered_forms():
-            root = self._shape_iri(form["class"])
+        forms = self.profile.ordered_forms()
+        self.roots = {
+            form["class"]: self._shape_iri(form["class"]) for form in forms
+        }  # named first: relations point here
+        self.graph.add((self.iri, CFY.defaultShape, self.roots[forms[0]["class"]]))
+        for form in forms:
+            root, tree = self.roots[form["class"]], ProfileTree(form["fields"])
             self.graph.add((self.iri, CFY.rootShape, root))
             self._groups(form["groups"])
-            self._node_shape(root, form["class"], None, ProfileTree(form["fields"]).root)
+            self._node_shape(root, form["class"], None, tree.root)
+            self._properties(root, tree.list_root)
             self.graph.add((root, CFY.word, Literal(form["word"])))
             if form.get("identifier_field"):
                 self.graph.add((root, CFY.identifierField, Literal(form["identifier_field"])))
@@ -188,7 +197,7 @@ class ShaclProfileWriter:
                 g.add((b, CFY.root, URIRef(root)))
             g.add((b, CFY.select, CFY[binding.get("select", "any")]))
             g.add((b, CFY.allowManual, Literal(bool(binding.get("allow_manual", True)))))
-        self._value_kind(value, node)
+        self._value_kind(ps, value, node)
 
     def _options(self, value, f: dict) -> None:
         """`sh:in` (WP-069): IRI options with `rdfs:label` in the shapes graph, literal options typed like the field."""
@@ -208,7 +217,7 @@ class ShaclProfileWriter:
         Collection(g, head, members)
         g.add((value, SH["in"], head))
 
-    def _value_kind(self, value, node: TreeNode) -> None:
+    def _value_kind(self, ps, value, node: TreeNode) -> None:
         g, f, kind = self.graph, node.field, node.field["value_kind"]
         if kind in ("text", "number", "date") and f.get("datatype"):
             g.add((value, SH.datatype, URIRef(f["datatype"])))
@@ -223,3 +232,6 @@ class ShaclProfileWriter:
                 shape = self._shape_iri(f["target_class"])
                 g.add((value, SH.node, shape))
                 self._node_shape(shape, f["target_class"], f, node)
+            elif f["target_class"] in self.roots:  # a relation between class forms: never walked into
+                g.add((value, SH.node, self.roots[f["target_class"]]))
+                g.add((ps, CFY.nesting, CFY[f["nesting"]]))

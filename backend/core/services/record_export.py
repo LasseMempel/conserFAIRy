@@ -15,8 +15,10 @@ from core.models import Project, Release, Resource
 from core.services.errors import Conflict
 from core.services.exporters.records import RecordRdfWriter
 from core.services.exporters.shacl import ProfileSource, ShaclProfileWriter
+from core.services.graph import GraphService
 from core.services.identifiers import UriBuilder
 from core.services.importers.shacl_fields import CFY
+from core.services.profile_tree import back_step
 from core.services.records import RecordService
 from core.services.releases import ReleaseService
 
@@ -62,8 +64,22 @@ class RecordExportService:
     def record(self, record_id: str) -> RecordRdfWriter:
         record = self.records.get(record_id)
         writer = RecordRdfWriter(self.project, self.records.profile().release)
-        writer.header([writer.add(record.local_id, record.data, record.type)])
+        subject = writer.add(record.local_id, record.data, record.type)
+        writer.header([subject])
+        self._linked(writer, record, subject)
         return writer
+
+    @staticmethod
+    def _linked(writer: RecordRdfWriter, record: Resource, subject: URIRef) -> None:
+        """The back references of the record's linked lists (stored in the children, ADR-0028 § 5), so that the list's
+        property shape sees them (WP-142); the children are typed but not described, as the targets of references are."""
+        tree = writer.trees.get(record.type)
+        for f in tree.lists.values() if tree else []:
+            prop, inverse = back_step(f)
+            for child in GraphService.linked(record, prop, inverse, f.get("target_class")).only("local_id", "type"):
+                uri = writer.record_uri(child.local_id)
+                writer.graph.add((uri, RDF.type, URIRef(child.type)))
+                writer.graph.add((subject, URIRef(prop), uri) if inverse else (uri, URIRef(prop), subject))
 
     def all(self) -> RecordRdfWriter:
         writer = RecordRdfWriter(self.project, self.records.profile().release)
@@ -101,6 +117,9 @@ class RecordExportService:
         for shape, cls in list(shapes.subject_objects(SH.targetClass)):
             if shape not in roots:
                 shapes.remove((shape, SH.targetClass, cls))
+        for value, root in list(shapes.subject_objects(SH.node)):  # a related record is validated as itself (WP-142)
+            if root in roots:
+                shapes.remove((value, SH.node, root))
         return shapes
 
     @staticmethod
@@ -140,9 +159,10 @@ class RecordExportService:
             source = report.value(node, SH.sourceShape)
             value_shape = shapes.value(source, SH.qualifiedValueShape) if source is not None else None
             qualified = shapes.value(value_shape, SH["class"]) if value_shape is not None else None
+            lists = origin.lists.ordered() if origin.lists is not None else []
             candidates = [
                 c
-                for c in origin.node.ordered()
+                for c in origin.node.ordered() + lists
                 if c.step["property"] == str(prop) and bool(c.step.get("inverse")) == inverse
             ]
             child = next((c for c in candidates if qualified is None or c.step.get("class") == str(qualified)), None)

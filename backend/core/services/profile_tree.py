@@ -49,19 +49,32 @@ def back_step(f: dict) -> tuple[str, bool]:
     return first["property"], not first.get("inverse")
 
 
+def has_back_reference(f: dict, parent_class: str, child_fields: list[dict]) -> bool:
+    """D3, D10 of WP-148: the child class form of a linked list holds its back reference, the list's path reversed with every
+    step in the other direction, as a `reference` to the parent class."""
+    back = [(s["property"], not s.get("inverse")) for s in reversed(f["path"])]
+    return any(
+        c.get("nesting") == "reference"
+        and c.get("target_class") == parent_class
+        and [(s["property"], bool(s.get("inverse"))) for s in c["path"]] == back
+        for c in child_fields
+    )
+
+
 class ProfileTree:
     def __init__(self, fields: list[dict]):
         self.root = TreeNode(None)
+        self.list_root = TreeNode(None)  # the linked lists as steps, for the SHACL writer and report only (WP-142)
         sections = {tuple(map(step_id, f["path"])) for f in fields if f.get("nesting") == "inline"}
         # a linked list (`list`) is a view of the child's back reference: no key in the parent's data (WP-148 D11)
-        stored = [f for f in fields if f.get("nesting") != "list"]
         self.lists = {list_key(f): f for f in fields if f.get("nesting") == "list"}
-        for f in sorted(stored, key=lambda f: (f.get("order", 0), len(f["path"]))):
-            self._insert(f, sections)
+        for f in sorted(fields, key=lambda f: (f.get("order", 0), len(f["path"]))):
+            self._insert(f, sections, self.list_root if f.get("nesting") == "list" else self.root)
         self._assign_keys(self.root)
+        self._assign_keys(self.list_root)
 
-    def _insert(self, f: dict, sections: set) -> None:
-        path, node = f["path"], self.root
+    def _insert(self, f: dict, sections: set, root: TreeNode) -> None:
+        path, node = f["path"], root
         ids = tuple(map(step_id, path))
         owned_from = max(
             (i for i in range(1, len(path)) if ids[:i] in sections), default=0
