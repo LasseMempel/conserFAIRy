@@ -68,7 +68,16 @@ const IDENTIFIER = {
   inverse: null,
   reverse_label: {},
 } as PropertyCandidateOut
-const SOURCE = { id: 1, kind: "internal", title: { en: "Materials" }, scheme_uri: SCHEME, published: true } as SourceOut
+const SOURCE: SourceOut = {
+  id: 1,
+  kind: "internal",
+  title: { en: "Materials" },
+  scheme_uri: SCHEME,
+  project: "materials",
+  license: null,
+  published: true,
+  capabilities: [],
+}
 const project = projectFixture({ slug: "prof", kind: "profile", origin: "continued", role: "editor" })
 
 beforeEach(() => {
