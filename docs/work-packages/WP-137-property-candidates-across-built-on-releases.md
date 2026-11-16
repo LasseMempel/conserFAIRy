@@ -1,6 +1,6 @@
 # WP-137: Property candidates across built-on releases
 
-Status: ready
+Status: review
 
 Tier: strong +review   ·   Depends on: WP-120, WP-132   ·   Size: M (one commit series)
 
@@ -74,5 +74,10 @@ The visited set and readability filter of `ReleaseChain` (no leak of private pro
 Reset the dev database after this package (`make db-reset && make demo`), since snapshots gain `imports`.
 
 ## Result
+Done 2026-11-16. `ReleaseChain` (`core/services/release_chain.py`), `NamingProperties` (`core/services/naming_properties.py`),
+`PropertyCandidates(release, user)` over the chain, snapshot `imports`, `TERM_ROOTS` setting, `reverse` query parameter. Tests:
+`core/tests_release_chain.py` (chain, cycle with a query bound, private import, P45, E57 term, roles, P31 reverse, endpoint 200/404),
+`core/tests_property_candidates.py` updated. Measured: about 10 ms per inherited request on CRM 7.1.3 (task 7, not asserted).
+Not done: snapshots made before `seed_cidoc` links later imports lack them (Q119).
 
 ## Review

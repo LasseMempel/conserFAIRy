@@ -17,13 +17,16 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   defining project; refusals name no project. `LinkBuilder.resolve_uri`: same project → connected readable projects → single
   public match. Deletes detach other projects' links; only own referrers block.
 - Releases: immutable snapshots; freeze slug and published resources. Version IRIs computed for platform projects, else the file's.
-  `Project.imports` may cycle (CRMsci ↔ CRMinf: traverse with a visited set); a missing imported version stays unresolved.
+  Ontology snapshots record `imports`; `ReleaseChain` walks them (cycles CRMsci ↔ CRMinf end by a visited set, unreadable or
+  missing releases skipped silently). A missing imported version stays unresolved.
 - Imports: safe parsing, size limit, never the network; strict per Q27 with the ADR-0029 § 1 fallbacks; dry run. Newer editions
   of frozen projects: diff by local id, removed → deprecated.
 - Profiles: `class_forms` (one per class; word required, unique, not `new`, defaults from the label with `-2` … only on create and
   import, Q117) + `default_class`. Nesting `inline` | `list` (stored only in the child's back reference, which the child class form
   must hold) | `reference`. SHACL: one `cfy:rootShape` per class form. `PUT` needs `revision`. The UI schema lists linked lists in
-  `ui:lists` (`back` = the child's back-reference key path); bump `SCHEMA_VERSION` when generated schemas change.
+  `ui:lists` (`back` = the child's back-reference key path); bump `SCHEMA_VERSION` when generated schemas change. Property
+  candidates read the whole `ReleaseChain` (`source`, `ranges[].term` from `TERM_ROOTS`, `role` from `naming_properties.py`,
+  `reverse=true`); new-form classes stay the release's own.
 - Records: one `Resource` per thing of any class form of the **pinned release**; structure errors block, the rest warns
   (ADR-0017); address `<word>/<id>` fixed at creation (`RecordAddress`; routes `records/{path}` after `…/export`); writes and
   re-pin lock the `Project` row (ADR-0024). Every write rewrites its `ResourceLink` rows and its parents' linked-list issues
@@ -41,7 +44,7 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
 - UX (ADR-0023): glossary, `PageHeader` (one primary action), `TechnicalDetails`; tier-1 tests assert no IRIs/CURIEs/CRM codes.
 - Themes: tokens in `src/themes/*.css` per `VITE_THEME` build; contrast test per theme × mode.
 - Ontology editor: properties are written by value type (`lib/value-types.ts`), never by OWL type; term classes are recognised
-  inside the project only (Q108). Class graph node heights are estimated in `nodeHeight` (`lib/graph-layout.ts`) and clamped in
+  inside the project only (the designer's candidates mark them across built-on releases). Class graph node heights are estimated in `nodeHeight` (`lib/graph-layout.ts`) and clamped in
   `class-node.tsx`: change both together.
 - Resource editor: context comes from `EditorProvider` (`useEditor()` throws outside; tests use `renderInEditor`); a per-entry
   override is a nested `FieldScope`, never a prop.

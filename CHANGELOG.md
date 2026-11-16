@@ -5,6 +5,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-137: Property candidates across built-on releases (2026-11-16)
+- Ontology release snapshots record `imports` (`[{project, version}]`, sorted, D1). New `ReleaseChain`: a release and the releases
+  it builds on, breadth-first with a visited set (cycles end), one query per level; releases of unreadable projects and missing
+  versions are skipped without a hint.
+- `GET …/profile/properties` reads the chain: a KuR class gets the CRM properties of its CRM superclasses (own-release ones first).
+  Each candidate has `source` (`{project, version, title, own}`), `ranges` as `[{uri, label, term}]` (replaces `range`, `ranges`,
+  `range_label`, D2; `term` from the `TERM_ROOTS` setting), `role` (`name`/`identifier`, `core/services/naming_properties.py`);
+  `reverse=true` lists properties whose range holds the class, with `inverse` and `reverse_label`. About 10 ms for a CRM subclass.
+- Designer: reads the first of `ranges` (no UI change). Q108 decided; Q119 (seed imports linked after the base release) opened.
+- Seeds: no change. Dev databases need `make db-reset && make demo` (snapshots gain `imports`).
+
 ### WP-156: Linked lists on the record page, class forms in the designer (2026-11-16)
 - Designer: "Parts of the form" lists the class forms (default first, plain class names without codes); "Add a form part" picks a
   class of the data model release (word from its label, `-2` … when taken); the save sends all class forms with the base revision;
