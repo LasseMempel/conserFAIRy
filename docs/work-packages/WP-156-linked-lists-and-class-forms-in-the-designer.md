@@ -1,6 +1,6 @@
 # WP-156: Linked lists on the record page, class forms in the designer
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-135, WP-155, WP-157   ·   Size: M (one commit series)
 
@@ -48,3 +48,9 @@ Batch Things slice, approved by the human 2026-11-15 ("Set ready"; D1: the split
 ## Human steps
 
 ## Result
+Done 2026-11-16. Designer: `ClassFormTabs`, `RelationMode`, `FormsDraft`, `useDesignerCopy`, `useClassNames`; record page:
+`LinkedLists`, `linkPreset`. The record page learns its lists from a new `ui:lists` entry of the UI schema (backend
+`ProfileSchemaBuilder`, no endpoint change): titles and target classes of linked lists were nowhere on the client.
+Choices made: *linked list* only for top-level relations (the back reference is one step); a section with fields inside keeps its
+mode; the back reference is labelled with the parent's class name. Tests: `class-forms-designer.test.tsx`,
+`linked-lists.test.tsx`, `tests_profile_schema.py` (`ui:lists`).

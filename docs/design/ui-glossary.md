@@ -42,6 +42,9 @@ views (technical terms, each with a one-line explanation where first shown). "Pa
 |---|---|---|
 | record | record / Datensatz | = |
 | field (profile field) | field / Feld | path (CRM properties) / Pfad |
+| class form (WP-156) | form part / Formularteil; list: Parts of the form / Teile des Formulars · Add a form part / Formularteil hinzufügen | class form (node shape) / Klassenformular |
+| relation mode `inline` / `list` / `reference` (ADR-0028 § 3, WP-156) | "How is … entered?" / „Wie wird … erfasst?" — Part of this record / Teil dieses Datensatzes · Linked list / Verknüpfte Liste · Pick existing / Vorhandenes auswählen | `nesting` |
+| linked records of a linked list (record page) | the list's field label; "+ Add" / „+ Hinzufügen"; empty: None yet. / Noch keine. | `linked` |
 | obligation mandatory / conditional / recommended / optional | required / Pflicht · required if applicable / Pflicht, falls zutreffend · recommended / empfohlen · optional / optional | `cfy:obligation` |
 | repeatable | can be entered more than once / mehrfach möglich | `sh:maxCount` |
 | binding | vocabulary of the field / Vokabular des Feldes | binding (scheme URI) / Bindung |

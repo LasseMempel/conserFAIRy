@@ -5,6 +5,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-156: Linked lists on the record page, class forms in the designer (2026-11-16)
+- Designer: "Parts of the form" lists the class forms (default first, plain class names without codes); "Add a form part" picks a
+  class of the data model release (word from its label, `-2` … when taken); the save sends all class forms with the base revision;
+  a refetch keeps the open class form.
+- Field settings of a relation: "How is … entered?" — part of this record / linked list / pick existing. A linked list (top-level
+  relations) adds the target's class form if missing and a *pick existing* field pointing back (D3) in the same save; leaving it
+  removes that field; a section with fields inside keeps its mode. `withDefaultForm`/`defaultForm` replaced by `FormsDraft`.
+- Backend: the UI schema lists the linked lists (`ui:lists`: key, title, obligation, target class, `back`); `SCHEMA_VERSION` 6.
+  The frontend record-schema fixture also holds the generated Object/Intervention class forms (`things`).
+- Record page: one section per linked list with its records by name (links to their pages) and "+ Add", which opens
+  `records/new/<word>?link=<back>&to=<address>` with the back reference preset.
+- Seeds: no change.
+
 ### WP-157: Every class form has a word (2026-11-16)
 - Profiles: `word` is required (`profile.word_missing`) and may not be `new` (`profile.word_reserved`); creates and SHACL imports
   without a word derive it from the class label without code, else the class's local name, else `class`, suffixed `-2`, `-3` …

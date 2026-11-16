@@ -58,8 +58,13 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
 - Resource editor (WP-153): slug, field context, term classes and `builtOn` come from `EditorProvider` (`useEditor()` throws outside
   one; tests use `renderInEditor`); a per-entry override is a nested `FieldScope`, never a prop.
 - Tabs of `/p/:slug/<tab>` in `components/project/project-tabs.ts`; record forms use the own renderer (`record-form/`, ADR-0003).
-- Record pages (WP-135): every class form has a word, so "New …" offers all of them; `records/new[/<word>]` pass `isNew` to `RecordPage` (App sits under the router's catch-all, whose `*`
+- Record pages (WP-135, WP-156): every class form has a word, so "New …" offers all of them; `records/new[/<word>]` pass `isNew` to `RecordPage` (App sits under the router's catch-all, whose `*`
   would read as an address); class forms and their names come from `pinned_profile.class_forms` (`lib/record-classes.ts`).
+  Linked lists come from the UI schema's `ui:lists` (key, title, target class, `back` key path); "+ add" =
+  `records/new/<word>?link=<back>&to=<address>`, applied only where `back` is a reference of that class form (`linkPreset`).
+- Form designer (WP-156): edits all class forms through `FormsDraft` (`lib/forms-draft.ts`) and saves them in one `PUT`; the
+  word of an added class form mirrors the backend's `word_for`/`free_word`; *linked list* (top-level relations only) adds the
+  target class form if missing and its back reference, leaving it removes that back reference.
 - Tests: vitest + RTL; the generated SDK is automocked (`vi.mock("@/api/app/sdk.gen")`, no factory); e2e Playwright
   (`frontend/e2e/`, `make e2e`, own CI job). Backend: shared fixtures in `core/conftest.py`, shared test data in `core/testing/`;
   test modules never import from each other.
