@@ -12,6 +12,7 @@ from core.services.projects import ProjectService
 from core.services.resources import ResourceService
 from core.testing import build_world
 from core.testing.profiles import ONTOLOGY, import_profile
+from core.testing.records import things_project
 from core.testing.vocabularies import NS, vocabulary
 
 
@@ -58,6 +59,12 @@ def setup(world, ontology):
     ProfileService(users["owner"]).pin(doc, "prof", "0.1")
     doc.refresh_from_db()
     return users, doc
+
+
+@pytest.fixture
+def things(world, ontology):
+    """(users, `things`): a private documentation project pinned to the two class forms Object + Intervention (WP-148)."""
+    return world[0], things_project(world[0], ontology)
 
 
 @pytest.fixture

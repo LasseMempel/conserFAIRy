@@ -251,7 +251,11 @@
       "not_fitting": "Some records do not fit this form version:",
       "does_not_fit": "“{{label}}”",
       "class_unknown": "The form has no part for this kind of record.",
-      "address_taken": "The address {{address}} is already used by another record. Change the identifier."
+      "address_taken": "The address {{address}} is already used by another record. Change the identifier.",
+      "referenced": "Other records still link to this one:",
+      "linked_from": "“{{label}}”",
+      "references": "The record links to records that do not exist:",
+      "reference_unknown": "No record with the address {{address}} exists in this project."
     },
     "source": {
       "not_found": "This vocabulary was not found, or you cannot see it.",

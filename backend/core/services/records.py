@@ -4,6 +4,7 @@ A record is a `Resource` row: `type` = its class (one of the pinned form's class
 (`RecordAddress`), `data` = nested JSON keyed by its class form's path steps (`ProfileTree`), `issues` = stored conformance findings.
 Every write is checked against the class form of the **pinned** profile release: structure errors reject it, conformance problems
 are stored. Writes lock the project row first and read the pin from it (ADR-0024 A4), so a write and a re-pin run one after another.
+Every write rewrites the record's link rows and the linked-list issues of the records it links to (`RecordLinks`, WP-155).
 Authorization is done by the caller (core/api/records.py).
 """
 
@@ -16,9 +17,11 @@ from django.db.models.lookups import IContains
 
 from core.models import Project, Release, Resource
 from core.services.errors import Conflict, ErrorItem, NotFound
+from core.services.graph import GraphService
 from core.services.profile_tree import TreeNode
 from core.services.record_addresses import RecordAddress
 from core.services.record_fit import FitReport, ProfileFit
+from core.services.record_links import RecordLinks
 from core.services.record_forms import FormView, PinnedProfile, check_text
 from core.services.releases import ReleaseService
 from core.services.users import UserDirectory
@@ -94,8 +97,16 @@ class RecordService:
             value = value.get("@value")
         return str(value)[:LABEL_MAX] if value not in (None, "") else None
 
-    def describe(self, record: Resource, keys: dict[str, list[str] | None]) -> dict:
+    def describe(self, record: Resource, keys: dict[str, list[str] | None], linked: bool = False) -> dict:
+        """`linked`: also the records of this project in its linked lists (one record, not for list pages)."""
         creator = UserDirectory.display_name(record.created_by) if record.created_by else None
+        release = self.project.pinned_profile_release
+        if linked and release is not None:
+            lists = RecordLinks(self.project, self.user).linked(
+                record, PinnedProfile.of(release), lambda child: self.label(child, keys)
+            )
+        else:
+            lists = None
         return {
             "id": record.local_id,
             "type": record.type,
@@ -105,6 +116,7 @@ class RecordService:
             "created_by": creator,
             "created_at": record.created_at,
             "updated_at": record.updated_at,
+            "linked": lists,
         }
 
     def label_keys(self) -> dict[str, list[str] | None]:
@@ -124,8 +136,10 @@ class RecordService:
     def create(self, data: dict, class_iri: str | None = None) -> Resource:
         """A record of `class_iri` (default: the default class) at its address (D6, D13); a taken address answers 409."""
         self._lock()
-        form = self.profile().form(class_iri)
-        issues = self._check(form, data)
+        profile, links = self.profile(), RecordLinks(self.project, self.user)
+        form = profile.form(class_iri)
+        issues = self._check(form, data) + links.list_issues(form)
+        edges = links.collect(form, data)
         local_id = RecordAddress.build(form.word, form.identifier_field, data)
         if (
             RecordAddress.reserved(local_id)
@@ -145,13 +159,15 @@ class RecordService:
             issues=issues,
             created_by=self.user,
         )
+        links.write(record, edges)
+        links.refresh_parents(links.parent_ids(record), profile)
         self._bump_revision()
         return record
 
     @transaction.atomic
     def update(self, record_id: str, data: dict, loaded_at: datetime) -> Resource:
         """Optimistic lock (D7): a record changed since `loaded_at` answers 409 with the current version for a client-side merge.
-        Lock order: project row, then record row (as every other path that locks both). The address stays (changes: WP-141)."""
+        Lock order: project row, then record row, then the rows of its parents (WP-155 D7). The address stays (WP-141)."""
         self._lock()
         profile = self.profile()
         record = Resource.objects.select_for_update().filter(project=self.project, local_id=record_id).first()
@@ -160,9 +176,14 @@ class RecordService:
         if not BaseVersion.matches(record.updated_at, loaded_at):
             current = {"data": record.data, "updated_at": record.updated_at}
             raise Conflict("This record was changed by someone else.", extra={"current": current}, code="record.stale")
-        record.issues = self._check(profile.form(record.type), data)
+        form, links = profile.form(record.type), RecordLinks(self.project, self.user)
+        edges = links.collect(form, data)
+        parents = links.parent_ids(record)
+        record.issues = self._check(form, data) + links.list_issues(form, record)
         record.data = data
         record.save(update_fields=["data", "issues", "updated_at"])
+        links.write(record, edges)
+        links.refresh_parents(parents | links.parent_ids(record), profile)
         self._bump_revision()
         return record
 
@@ -172,7 +193,19 @@ class RecordService:
         record = self.get(record_id)
         if ReleaseService.contains(self.project, record_id):
             raise Conflict("This record is part of a release and cannot be deleted.", code="record.released")
+        # Only own linking records block and are named; other projects' links are detached (ADR-0028 § 7).
+        keys = self.label_keys()
+        referrers = [
+            ErrorItem(r.local_id, "record.linked_from", {"label": self.label(r, keys) or r.local_id})
+            for r in GraphService.referrers(record).filter(project=self.project).order_by("local_id")[:50]
+        ]
+        if referrers:
+            raise Conflict("Other records still link to this one.", referrers, code="record.referenced")
+        links = RecordLinks(self.project, self.user)
+        parents = links.parent_ids(record)
+        GraphService.detach_foreign_links(self.project, record)
         record.delete()
+        links.refresh_parents(parents, self.profile())
         self._bump_revision()
 
     def revalidate(self, release: Release, dry_run: bool = False) -> FitReport:
@@ -182,7 +215,8 @@ class RecordService:
         current = self.project.pinned_profile_release
         keys = self.label_keys()  # labels as the users know them: the current pin
         records = list(Resource.objects.filter(project=self.project).order_by("local_id"))
-        fit = ProfileFit(PinnedProfile.of(release), PinnedProfile.of(current) if current else None, self.user)
+        target = PinnedProfile.of(release)
+        fit = ProfileFit(target, PinnedProfile.of(current) if current else None, self.user)
         report, issues = fit.check(records, lambda record: self.label(record, keys))
         if dry_run:
             return report
@@ -201,8 +235,10 @@ class RecordService:
                 extra={"report": report.as_dict()},
                 code="record.not_fitting",
             )
+        links = RecordLinks(self.project, self.user)
+        links.rewrite(records, target)  # first all rows, then the linked-list issues that read them
         for record, found in zip(records, issues, strict=True):
-            record.issues = found
+            record.issues = found + links.list_issues(target.form(record.type), record)
         Resource.objects.bulk_update(records, ["issues"], batch_size=500)
         return report
 

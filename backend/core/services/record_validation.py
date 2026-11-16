@@ -22,11 +22,11 @@ MAX_ERRORS = 100
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
-def _issue(path: str, level: str, code: str) -> dict:
+def issue(path: str, level: str, code: str) -> dict:
     return {"path": path, "level": level, "code": code, "message": "issues." + code.replace(".", "_")}
 
 
-def _pointer(parts) -> str:
+def pointer(parts) -> str:
     return "".join("/" + str(p).replace("~", "~0").replace("/", "~1") for p in parts)
 
 
@@ -42,7 +42,7 @@ class RecordValidator:
         if errors:
             raise Invalid(
                 "The record does not match the profile structure.",
-                [f"{_pointer(e.absolute_path) or '/'}: {e.message[:200]}" for e in errors[:MAX_ERRORS]],
+                [f"{pointer(e.absolute_path) or '/'}: {e.message[:200]}" for e in errors[:MAX_ERRORS]],
                 code="record.structure",
             )
         issues: list[dict] = []
@@ -59,7 +59,7 @@ class RecordValidator:
                         if child.requirement == "mandatory"
                         else ("info", "field.recommended")
                     )
-                    issues.append(_issue(_pointer(at + [child.key]), level, code))
+                    issues.append(issue(pointer(at + [child.key]), level, code))
                 continue
             items = list(enumerate(item)) if child.repeat else [(None, item)]
             for index, entry in items:
@@ -69,23 +69,23 @@ class RecordValidator:
                 if child.field and not child.section:
                     own = entry.get("@value") if child.children and isinstance(entry, dict) else entry
                     if own is not None:
-                        issues += self._value_issues(child.field, own, _pointer(where), bindings)
+                        issues += self._value_issues(child.field, own, pointer(where), bindings)
 
     def _value_issues(self, f: dict, value, path: str, bindings: dict) -> list[dict]:
         kind = f["value_kind"]
         if kind == "concept":
             if "text" in value:
-                return [_issue(path, "warning", "concept.free_text")]
-            found = [_issue(path, "info", "concept.unverified")] if value.get("unverified") else []
+                return [issue(path, "warning", "concept.free_text")]
+            found = [issue(path, "info", "concept.unverified")] if value.get("unverified") else []
             return found + self.bindings.check(path, value, bindings.get(path, f.get("bindings", [])))
         if kind == "entity" and "identifier" in value:  # a reference by local ID only (Q40)
-            return [_issue(path, "info", "reference.identifier")]
+            return [issue(path, "info", "reference.identifier")]
         if kind == "date" and f.get("datatype") == XSD + "date" and not self._iso_date(value):
-            return [_issue(path, "warning", "value.format")]
+            return [issue(path, "warning", "value.format")]
         if kind == "uri" and isinstance(value, str) and not is_iri(value):
-            return [_issue(path, "warning", "value.format")]
+            return [issue(path, "warning", "value.format")]
         if f.get("options") and not self._allowed(value, option_values(f), kind):
-            return [_issue(path, "warning", "value.option")]
+            return [issue(path, "warning", "value.option")]
         return []
 
     @staticmethod

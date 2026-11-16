@@ -1,6 +1,6 @@
 """Shared test data for profiles and records: the record schema fixture fields (WP-024), keys, role tables, pinned projects."""
 
-from core.models import Project, Release
+from core.models import Membership, Project, Release
 from core.services.profiles import ProfileService
 from core.services.projects import ProjectService
 from core.services.releases import ReleaseService
@@ -209,5 +209,57 @@ def documentation(users, ontology_project, fields, slug="p1", root=EX + "Doc") -
     ReleaseService(owner).create(profile, "1")
     doc = ProjectService(owner).create({"slug": f"{slug}-doc", "kind": "documentation", "title": {"en": "d"}})
     ProfileService(owner).pin(doc, slug, "1")
+    doc.refresh_from_db()
+    return doc
+
+
+# Two class forms (WP-148, WP-155): an object with a mandatory linked list of interventions, whose back reference is `P31`.
+INT = EX + "Intervention"
+P31 = CRM + "P31_has_modified"
+LIST_KEY, BACK_KEY = "^P31_has_modified", "P31_has_modified"
+OBJECT = {
+    "class": OBJ,
+    "word": "object",
+    "identifier_field": "identifier",
+    "fields": [
+        field([step(EX + "name")], "text", "text", "Name", 10),  # the label field (first text field)
+        field([step(EX + "identifier")], "text", "text", "Identifier", 20),
+        field(
+            [step(P31, inv=True)],
+            "entity",
+            "details",
+            "Interventions",
+            30,
+            "mandatory",
+            repeat_at=0,
+            nesting="list",
+            target_class=INT,
+        ),
+    ],
+    "groups": [],
+}
+INTERVENTION = {
+    "class": INT,
+    "word": "intervention",
+    "fields": [
+        field([step(EX + "name")], "text", "text", "Name", 10, "mandatory"),
+        field([step(P31)], "entity", "details", "Object", 20, nesting="reference", target_class=OBJ),
+    ],
+    "groups": [],
+}
+
+
+def things_project(users, ontology_project) -> Project:
+    """Profile `forms` (release 1: Object + Intervention) and the private documentation project `things` with every role."""
+    owner = users["owner"]
+    prof = ProjectService(owner).create({"slug": "forms", "kind": "profile", "title": {"en": "forms"}})
+    ProfileService(owner).create(
+        prof, Release.objects.filter(project=ontology_project).last(), [OBJECT, INTERVENTION], OBJ
+    )
+    ReleaseService(owner).create(prof, "1")
+    doc = ProjectService(owner).create({"slug": "things", "kind": "documentation", "title": {"en": "things"}})
+    for role in ("viewer", "contributor", "editor"):
+        Membership.objects.create(project=doc, user=users[role], role=role)
+    ProfileService(owner).pin(doc, "forms", "1")
     doc.refresh_from_db()
     return doc

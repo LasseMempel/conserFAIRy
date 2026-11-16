@@ -95,19 +95,23 @@ def record_identifiers(
 @router.post("/{slug}/records", response={201: RecordOut}, auth=session)
 def create_record(request: HttpRequest, slug: str, payload: RecordIn):
     service = _service(request, slug, write=True)
-    return Status(201, service.describe(service.create(payload.data, payload.class_), service.label_keys()))
+    return Status(
+        201, service.describe(service.create(payload.data, payload.class_), service.label_keys(), linked=True)
+    )
 
 
 @router.get("/{slug}/records/{path:record_id}", response=RecordOut, auth=None)
 def get_record(request: HttpRequest, slug: str, record_id: str = ADDRESS):
     service = _service(request, slug)
-    return service.describe(service.get(record_id), service.label_keys())
+    return service.describe(service.get(record_id), service.label_keys(), linked=True)
 
 
 @router.put("/{slug}/records/{path:record_id}", response=RecordOut, auth=session)
 def update_record(request: HttpRequest, slug: str, payload: RecordUpdate, record_id: str = ADDRESS):
     service = _service(request, slug, write=True)
-    return service.describe(service.update(record_id, payload.data, payload.updated_at), service.label_keys())
+    return service.describe(
+        service.update(record_id, payload.data, payload.updated_at), service.label_keys(), linked=True
+    )
 
 
 @router.delete("/{slug}/records/{path:record_id}", response={204: None}, auth=session)

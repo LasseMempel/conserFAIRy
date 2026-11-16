@@ -98,6 +98,24 @@ class GraphService:
         return Resource.objects.filter(pk__in=links.values("source_id")).exclude(pk=getattr(resource, "pk", None))
 
     @staticmethod
+    def linked(resource: Resource, property_iri: str, inverse: bool, type_iri: str | None = None):
+        """Resources of the same project linking to `resource` through `property_iri` (rows of that direction), optionally of
+        one type, oldest first: the linked list of a record is the reverse view of its children's back references (WP-155)."""
+        links = ResourceLink.objects.filter(target=resource, property=property_iri, inverse=inverse)
+        found = Resource.objects.filter(pk__in=links.values("source_id"), project_id=resource.project_id)
+        if type_iri is not None:
+            found = found.filter(type=type_iri)
+        return found.exclude(pk=resource.pk).order_by("created_at", "pk")
+
+    @staticmethod
+    def targets(resource: Resource):
+        """Resources of the same project that `resource` links to, over any property (e.g. the parents of a record)."""
+        links = ResourceLink.objects.filter(source=resource, target__isnull=False)
+        return Resource.objects.filter(pk__in=links.values("target_id"), project_id=resource.project_id).exclude(
+            pk=resource.pk
+        )
+
+    @staticmethod
     def inverse_of(resource: Resource) -> dict | None:
         """The reverse side of a property (ADR-0029 § 6, stored once): its own `inverseOf`, else the property of the same project
         whose `inverseOf` points here (ADR-0028 § 13: derived inside one project; the first by local id if several do)."""

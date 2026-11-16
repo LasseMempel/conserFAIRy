@@ -23,10 +23,16 @@ class RecordUpdate(Schema):
 
 
 class Issue(Schema):
-    path: str = Field(description="JSON pointer into `data`")
+    path: str = Field(description="JSON pointer into `data`, or `/<key>` of a linked list")
     level: Literal["warning", "info"]
     code: str
     message: str = Field(description="i18n key")
+
+
+class LinkedRecord(Schema):
+    id: str = Field(description="Address `<word>/<id>`")
+    type: str = Field(description="Class IRI of the linked record")
+    label: str | None
 
 
 class RecordOut(Schema):
@@ -38,6 +44,11 @@ class RecordOut(Schema):
     created_by: str | None = Field(description="Display name of the creator")
     created_at: datetime
     updated_at: datetime
+    linked: dict[str, list[LinkedRecord]] | None = Field(
+        None,
+        description="Single record reads and writes: per linked list key (e.g. `^P31_has_modified`) the records of this project "
+        "whose back reference points here, oldest first (WP-155); null in lists",
+    )
 
 
 class ShaclResult(Schema):

@@ -169,6 +169,7 @@ export type {
   ImportVocabularyResponses,
   Input,
   Issue,
+  LinkedRecord,
   ListMembersData,
   ListMembersResponse,
   ListMembersResponses,

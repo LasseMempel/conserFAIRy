@@ -251,7 +251,11 @@
       "not_fitting": "Einige Datensätze passen nicht zu dieser Formularversion:",
       "does_not_fit": "„{{label}}“",
       "class_unknown": "Das Formular hat keinen Teil für diese Art von Datensatz.",
-      "address_taken": "Die Adresse {{address}} wird schon von einem anderen Datensatz verwendet. Ändern Sie die Kennung."
+      "address_taken": "Die Adresse {{address}} wird schon von einem anderen Datensatz verwendet. Ändern Sie die Kennung.",
+      "referenced": "Andere Datensätze verweisen noch auf diesen:",
+      "linked_from": "„{{label}}“",
+      "references": "Der Datensatz verweist auf Datensätze, die es nicht gibt:",
+      "reference_unknown": "In diesem Projekt gibt es keinen Datensatz mit der Adresse {{address}}."
     },
     "source": {
       "not_found": "Dieses Vokabular wurde nicht gefunden, oder Sie können es nicht sehen.",

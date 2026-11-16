@@ -53,6 +53,8 @@ class ResourceLink(models.Model):
     # RESTRICT: a referenced resource cannot be deleted alone, but a whole project can be.
     target = models.ForeignKey(Resource, null=True, blank=True, on_delete=models.RESTRICT, related_name="links_in")
     target_uri = models.TextField(blank=True)
+    # The row of an inverse step `^P` of a record: the statement runs target → source (WP-155 D4).
+    inverse = models.BooleanField(default=False)
 
     class Meta:
         indexes = [

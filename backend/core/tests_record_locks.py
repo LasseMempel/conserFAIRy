@@ -12,7 +12,7 @@ from core.services.projects import ProjectService
 from core.services.records import RecordService
 from core.services.releases import ReleaseService
 from core.testing import call, client_for
-from core.testing.records import EX, READERS, WRITERS, documentation, field, step
+from core.testing.records import BACK_KEY, EX, INT, READERS, WRITERS, documentation, field, step
 from core.schemas.profiles import one_form
 from core.testing.profiles import set_fields
 from core.testing.locks import second_waits
@@ -82,6 +82,19 @@ class TestLocks:
         blocked, result = second_waits(lock, lambda: stale(doc, users["editor"]).delete(record.local_id))
         assert blocked and result is None
         assert not doc.resources.exists()
+
+    def test_child_waits_for_a_parent_write_and_then_clears_its_warning(self, things):
+        """WP-155 D7: the parent's linked-list issues are recomputed in the child's transaction, after the project lock."""
+        users, doc = things
+        obj = RecordService(doc, users["editor"]).create({"identifier": "A"})
+        assert obj.issues
+        blocked, result = second_waits(
+            lambda: RecordService(doc, users["editor"]).update(obj.local_id, {"name": "Vase"}, obj.updated_at),
+            lambda: stale(doc, users["editor"]).create({BACK_KEY: {"ref": obj.local_id}}, INT),
+        )
+        assert blocked and result.type == INT, result
+        obj.refresh_from_db()
+        assert obj.data == {"name": "Vase"} and obj.issues == []
 
 
 class TestRePin:

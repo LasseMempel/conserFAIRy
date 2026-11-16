@@ -5,7 +5,7 @@ import re
 import pytest
 from rdflib import RDF, URIRef
 
-from core.models import Membership, Project, Release
+from core.models import Project, Release
 from core.schemas.profiles import one_form
 from core.services.errors import Conflict, Invalid
 from core.services.identifiers import UriBuilder
@@ -16,64 +16,27 @@ from core.services.record_export import RecordExportService
 from core.services.records import RecordService
 from core.services.releases import ReleaseService
 from core.testing import call, client_for
-from core.testing.profiles import CRM, EX
-from core.testing.records import READERS, WRITERS, field, step
+from core.testing.profiles import EX
+from core.testing.records import (
+    BACK_KEY,
+    INT,
+    INTERVENTION,
+    LIST_KEY,
+    OBJ,
+    OBJECT,
+    P31,
+    READERS,
+    WRITERS,
+    field,
+    step,
+)
 
-OBJ, INT = EX + "Obj", EX + "Intervention"
-P31 = CRM + "P31_has_modified"
-LIST_KEY, BACK_KEY = "^P31_has_modified", "P31_has_modified"
-OBJECT = {
-    "class": OBJ,
-    "word": "object",
-    "identifier_field": "identifier",
-    "fields": [
-        field([step(EX + "name")], "text", "text", "Name", 10),  # the label field (first text field)
-        field([step(EX + "identifier")], "text", "text", "Identifier", 20),
-        field(
-            [step(P31, inv=True)],
-            "entity",
-            "details",
-            "Interventions",
-            30,
-            "mandatory",
-            repeat_at=0,
-            nesting="list",
-            target_class=INT,
-        ),
-    ],
-    "groups": [],
-}
-INTERVENTION = {
-    "class": INT,
-    "word": "intervention",
-    "fields": [
-        field([step(EX + "name")], "text", "text", "Name", 10, "mandatory"),
-        field([step(P31)], "entity", "details", "Object", 20, nesting="reference", target_class=OBJ),
-    ],
-    "groups": [],
-}
 URL = "/api/projects/things/records"
 
 
 @pytest.fixture(autouse=True)
 def _offline(no_network):
     """Parsers and pyshacl never fetch (ADR-0018)."""
-
-
-@pytest.fixture
-def things(world, ontology):
-    """Profile `forms` (release 1: Object + Intervention) and the private documentation project `things` with every role."""
-    users, _ = world
-    owner = users["owner"]
-    prof = ProjectService(owner).create({"slug": "forms", "kind": "profile", "title": {"en": "forms"}})
-    ProfileService(owner).create(prof, Release.objects.filter(project=ontology).last(), [OBJECT, INTERVENTION], OBJ)
-    ReleaseService(owner).create(prof, "1")
-    doc = ProjectService(owner).create({"slug": "things", "kind": "documentation", "title": {"en": "things"}})
-    for role in ("viewer", "contributor", "editor"):
-        Membership.objects.create(project=doc, user=users[role], role=role)
-    ProfileService(owner).pin(doc, "forms", "1")
-    doc.refresh_from_db()
-    return users, doc
 
 
 def records(things, actor="editor") -> RecordService:
@@ -153,10 +116,11 @@ class TestService:
             records(things).create({"name": 1}, INT)
 
     def test_a_linked_list_is_not_stored_in_the_parent(self, things):
-        """D11, D12: the list field has no key in the parent's data and its obligation warns nothing until WP-155."""
+        """D11: the list field has no key in the parent's data; its obligation warns until a record links to it (WP-155)."""
         with pytest.raises(Invalid):
             records(things).create({LIST_KEY: [{"ref": "intervention/x"}]})
-        assert records(things).create({"identifier": "A"}).issues == []
+        issues = records(things).create({"identifier": "A"}).issues
+        assert [(i["path"], i["code"]) for i in issues] == [(f"/{LIST_KEY}", "field.missing")]
 
     def test_empty_word_and_reserved_ids(self, world, ontology):
         users, _ = world
@@ -259,7 +223,7 @@ class TestExport:
         assert {r["record"] for r in report.results} == {intervention.local_id}  # the intervention has no name
         single = service.shacl(service.record(intervention.local_id))
         assert {r["record"] for r in single.results} == {intervention.local_id}
-        clean = records(things).create({"name": "Cleaning", BACK_KEY: {"ref": "object/missing"}}, INT)
+        clean = records(things).create({"name": "Cleaning", BACK_KEY: {"ref": obj.local_id}}, INT)
         assert service.shacl(service.record(clean.local_id)).conforms
 
 
@@ -289,7 +253,7 @@ class TestApi:
         client = client_for(actor, things[0])
         created = call(client, "post", URL, {"data": {"name": "x"}, "class": INT})
         assert created.status_code == (expected or 201)
-        obj, _ = object_and_intervention(things)
+        obj = records(things).create({"identifier": "LONE"})  # nothing links to it, so it can be deleted
         url = f"{URL}/{obj.local_id}"
         loaded = client_for("editor", things[0]).get(url).json()["updated_at"]
         assert call(client, "put", url, {"data": {"name": "y"}, "updated_at": loaded}).status_code == (expected or 200)

@@ -38,12 +38,24 @@ class TreeNode:
         return list(self.children.values())
 
 
+def list_key(f: dict) -> str:
+    """The key of a linked list (`list` field) in the `linked` view of its parent (WP-155): its path steps as record keys."""
+    return "/".join(("^" if s.get("inverse") else "") + local_name(s["property"]) for s in f["path"])
+
+
+def back_step(f: dict) -> tuple[str, bool]:
+    """(property, inverse) of the last step of a linked list's back reference: the list's first step, reversed (WP-148 D3)."""
+    first = f["path"][0]
+    return first["property"], not first.get("inverse")
+
+
 class ProfileTree:
     def __init__(self, fields: list[dict]):
         self.root = TreeNode(None)
         sections = {tuple(map(step_id, f["path"])) for f in fields if f.get("nesting") == "inline"}
         # a linked list (`list`) is a view of the child's back reference: no key in the parent's data (WP-148 D11)
         stored = [f for f in fields if f.get("nesting") != "list"]
+        self.lists = {list_key(f): f for f in fields if f.get("nesting") == "list"}
         for f in sorted(stored, key=lambda f: (f.get("order", 0), len(f["path"]))):
             self._insert(f, sections)
         self._assign_keys(self.root)

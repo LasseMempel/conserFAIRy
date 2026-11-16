@@ -1524,7 +1524,7 @@ export type Issue = {
   /**
    * Path
    *
-   * JSON pointer into `data`
+   * JSON pointer into `data`, or `/<key>` of a linked list
    */
   path: string
   /**
@@ -1541,6 +1541,28 @@ export type Issue = {
    * i18n key
    */
   message: string
+}
+
+/**
+ * LinkedRecord
+ */
+export type LinkedRecord = {
+  /**
+   * Id
+   *
+   * Address `<word>/<id>`
+   */
+  id: string
+  /**
+   * Type
+   *
+   * Class IRI of the linked record
+   */
+  type: string
+  /**
+   * Label
+   */
+  label: string | null
 }
 
 /**
@@ -1601,6 +1623,14 @@ export type RecordOut = {
    * Updated At
    */
   updated_at: string
+  /**
+   * Linked
+   *
+   * Single record reads and writes: per linked list key (e.g. `^P31_has_modified`) the records of this project whose back reference points here, oldest first (WP-155); null in lists
+   */
+  linked?: {
+    [key: string]: Array<LinkedRecord>
+  } | null
 }
 
 /**

@@ -5960,7 +5960,7 @@
       "Issue": {
         "properties": {
           "path": {
-            "description": "JSON pointer into `data`",
+            "description": "JSON pointer into `data`, or `/<key>` of a linked list",
             "title": "Path",
             "type": "string"
           },
@@ -5989,6 +5989,38 @@
           "message"
         ],
         "title": "Issue",
+        "type": "object"
+      },
+      "LinkedRecord": {
+        "properties": {
+          "id": {
+            "description": "Address `<word>/<id>`",
+            "title": "Id",
+            "type": "string"
+          },
+          "type": {
+            "description": "Class IRI of the linked record",
+            "title": "Type",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "label"
+        ],
+        "title": "LinkedRecord",
         "type": "object"
       },
       "PagedRecordOut": {
@@ -6068,6 +6100,24 @@
             "format": "date-time",
             "title": "Updated At",
             "type": "string"
+          },
+          "linked": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "$ref": "#/components/schemas/LinkedRecord"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Single record reads and writes: per linked list key (e.g. `^P31_has_modified`) the records of this project whose back reference points here, oldest first (WP-155); null in lists",
+            "title": "Linked"
           }
         },
         "required": [
