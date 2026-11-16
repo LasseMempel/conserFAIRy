@@ -155,7 +155,7 @@ class PinnedClassForm(Schema):
     """A class form a record can start with (WP-135 D14); `label` is the class label of the data model (plain, no code)."""
 
     uri: str = Field(description="Class IRI; send it as `class` when creating a record")
-    word: str = Field(description="First part of the record addresses of this class; may be empty")
+    word: str = Field(description="First part of the record addresses of this class (never empty, Q117)")
     label: dict[str, str]
 
 

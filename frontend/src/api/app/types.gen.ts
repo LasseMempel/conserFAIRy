@@ -473,7 +473,7 @@ export type PinnedClassForm = {
   /**
    * Word
    *
-   * First part of the record addresses of this class; may be empty
+   * First part of the record addresses of this class (never empty, Q117)
    */
   word: string
   /**

@@ -3955,7 +3955,7 @@
             "type": "string"
           },
           "word": {
-            "description": "First part of the record addresses of this class; may be empty",
+            "description": "First part of the record addresses of this class (never empty, Q117)",
             "title": "Word",
             "type": "string"
           },

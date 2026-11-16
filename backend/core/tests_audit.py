@@ -4,7 +4,7 @@ finding, so `make test` stays green and the fix flips it: remove the marker in t
 import json
 
 import pytest
-from rdflib import Graph, Literal
+from rdflib import RDF, Graph, Literal, URIRef
 
 from core.models import Project, Release
 from core.services.errors import Conflict, ServiceError
@@ -22,7 +22,7 @@ from core.schemas.profiles import one_form
 from core.testing.profiles import set_fields
 from core.testing.records import EX, XSD, step
 from core.testing.profiles import REUSED
-from core.testing.records import documentation, field
+from core.testing.records import BACK_KEY, INT, LIST_KEY, OBJ, documentation, field
 
 RDF_NS = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
 
@@ -36,9 +36,9 @@ def _offline(no_network):
     """Parsers, exports and pyshacl never fetch (ADR-0018)."""
 
 
-def reports(doc: Project, user, data: dict):
+def reports(doc: Project, user, data: dict, class_iri: str | None = None):
     """(stored issues of RecordValidator, results of the SHACL report, the RDF writer) for one new record."""
-    record = RecordService(doc, user).create(data)
+    record = RecordService(doc, user).create(data, class_iri)
     writer = RecordExportService(doc).record(record.local_id)
     return record.issues, RecordExportService.shacl(writer).results, writer
 
@@ -146,6 +146,25 @@ def test_free_text_in_an_optional_concept_field_only_warns(world, ontology):
     issues, results, _ = reports(doc, users["owner"], {"type": {"text": "Korrosion"}})
     assert [i["level"] for i in issues] == ["warning"]
     assert {r["severity"] for r in results} <= {"warning", "info"}
+
+
+def test_reference_to_another_record_conforms_in_both_reports(things):
+    """WP-148 (check 12): a *pick existing* `{ref}` is the record's URI, typed with its class; no issue and no SHACL result."""
+    users, doc = things
+    obj = RecordService(doc, users["owner"]).create({"identifier": "A"})
+    issues, results, writer = reports(doc, users["owner"], {"name": "Cleaning", BACK_KEY: {"ref": obj.local_id}}, INT)
+    assert issues == [] and results == []
+    assert (writer.record_uri(obj.local_id), RDF.type, URIRef(OBJ)) in writer.graph
+
+
+@pytest.mark.xfail(strict=True, reason="Q116: the SHACL profile omits `list` fields (WP-142)")
+def test_mandatory_linked_list_is_missing_in_both_reports(things):
+    """WP-155 (check 12): a mandatory linked list without children is a stored warning on the parent; the SHACL report has no
+    shape for it, so it says nothing."""
+    users, doc = things
+    issues, results, _ = reports(doc, users["owner"], {"identifier": "A"})
+    assert [(i["path"], i["code"]) for i in issues] == [("/" + LIST_KEY.replace("/", "~1"), "field.missing")]
+    assert [r["pointer"] for r in results] == ["/" + LIST_KEY]
 
 
 # --- task 1: releases × pinning × records ---------------------------------------------------------------------------
