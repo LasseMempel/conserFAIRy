@@ -5,6 +5,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-161: KuR form as class forms (2026-11-16)
+- The seeded KuR form has twelve pages: Dokumentation (default); Objekt, Probe, Untersuchungsgerät, Person, Einrichtung are picked
+  as existing records; Zustandserfassung, Untersuchung, Probennahme, Erhaltungsmaßnahme and Monitoring are linked lists of the
+  Dokumentation, Eingriff one of the Erhaltungsmaßnahme (generated back references). Measurements, numbers, condition, damage,
+  material use, work time and record creation/change stay parts. Object, sample, examination, intervention, condition assessment
+  and documentation records are addressed by their identifier.
+- KuR ontology: new classes `kur:Person` (⊑ `crm:E21_Person`) and `kur:Einrichtung` (⊑ `crm:E74_Group`) with a name field; person
+  and organisation fields reference them. Untersuchungsgerät gets a name and a type field (`crm:P2_has_type`, web address or free
+  text until Q118).
+- `fixtures/build/build.py`: columns `mode`, `kennung`, `wort` in `kur-mapping.csv`; one root shape per page with word and
+  identifier field, `cfy:defaultShape`, relation modes; byte-identical output across runs (Q114).
+- The example project is one record per thing (21 records); `seed_example` reads `page` and resolves `{"ref": "#key"}`.
+- Fix: a whole number in a decimal field is exported as a valid `xsd:decimal` (AUDIT-1; it was hidden while the parts were inline).
+- Dev databases: `make db-reset && make demo`.
+
 ### WP-158: Class form settings in the designer (2026-11-16)
 - Each page (class form) of the designer has "Settings of this page": naming word (the server's message shows at the input),
   identifier of new records (single text fields, identifying properties first; "None: a generated number") and default

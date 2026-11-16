@@ -1,6 +1,6 @@
 # WP-161: KuR form as class forms
 
-Status: ready
+Status: done
 
 Tier: cheap   ·   Depends on: WP-142, WP-137   ·   Size: S (one commit series)
 
@@ -58,3 +58,18 @@ Importer and exporter changes (WP-142); editing the thesaurus or the CRM files (
 Reset the dev database after this package (`make db-reset && make demo`).
 
 ## Result
+Done 2026-11-16. Twelve pages (class forms) as in D1, with these readings, each a consequence of D1 and ADR-0028 § 10:
+- Persons and organisations had no node rows (they were text-or-address fields), so the ontology gets `kur:Person` ⊑ `crm:E21_Person`
+  and `kur:Einrichtung` ⊑ `crm:E74_Group`, each with a mandatory name field; the 13 `E21`/`E74` fields reference them. *Schöpfer:in*
+  (`E39_Actor`, often unknown or historical) stays a text-or-address field.
+- Untersuchungsgerät gets a name field (*Gerätebezeichnung*), since a picked record needs a name (ADR-0028 § 6, § 10). The type
+  field is text-or-address, not a term field: a term field without binding does not survive SHACL (Q120).
+- Eingriff is a linked list of the Erhaltungsmaßnahme (its parent in the mapping, `crm:P9_consists_of`), not of the Dokumentation.
+- Classes D1 does not name (Gefährdungsbewertung, Erhaltungskonzept, Konservatorische Bedingungen, Umgangsempfehlungen,
+  Lagerungsphase, Messung, physical condition) stay parts. Back references of lists are optional (any page is a starting point,
+  ADR-0028 § 4).
+- New columns besides `mode`: `kennung` (identifier field of a page) and `wort` (address word); objects, samples, examinations,
+  interventions, condition assessments and documentation records are addressed by their identifier, the rest by a UUID.
+- Outside the seeds: `seed_example` reads `page` and `key`; the RDF writer exports an int in a decimal field as a valid decimal
+  (AUDIT-1, which inline parts had hidden; roadmap row 076 narrowed); the `docs/demo.md` walkthrough follows the pages.
+

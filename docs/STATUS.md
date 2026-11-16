@@ -35,7 +35,8 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   re-pin lock the `Project` row (ADR-0024). Every write rewrites its `ResourceLink` rows and its parents' linked-list issues
   (`RecordLinks`); own linking records block a delete. Export root shapes target only the exported records.
 - Vocabulary sources: other projects see only released concepts (Q81); remote adapters not built yet.
-- Seeds: `make demo` = `seed_cidoc`, thesaurus, KuR data model and form, invented example; seeds have no owner.
+- Seeds: `make demo` = `seed_cidoc`, thesaurus, KuR data model and form (pages and modes from the `mode` column of
+  `kur-mapping.csv`), invented example (one entry per record; `{"ref": "#key"}` for generated addresses); seeds have no owner.
 - Settings: `URL_PREFIX` → script name, static URL, cookie paths; placeholder `SECRET_KEY` refused when `DEBUG` is off. Limits in
   `core/api/throttles.py`; project-wide report and export are cached only after the permission check.
 
