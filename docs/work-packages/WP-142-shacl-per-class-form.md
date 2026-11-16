@@ -1,6 +1,6 @@
 # WP-142: SHACL per class form
 
-Status: draft
+Status: ready
 
 Tier: strong +review   ·   Depends on: WP-134, WP-148, WP-155   ·   Size: M (one commit series)
 
@@ -63,6 +63,8 @@ relation to another root never walks into it).
   only reads what the file says (deterministic, no guessing for foreign files). Alternative: the importer applies the rules to
   `sh:node` links without `cfy:nesting` (helps foreign files, but the same file imports differently once the ontology changes).
 - D2: `sh:node` to another root shape without `cfy:nesting`. **Recommendation: *pick existing*** (the target has its own class form).
+
+- Approved by the human 2026-11-16 ("Go!", all as recommended). D1: the mode rules live in the generator (WP-161); the importer reads `cfy:nesting` only. D2: *pick existing*.
 
 ## Human steps
 none

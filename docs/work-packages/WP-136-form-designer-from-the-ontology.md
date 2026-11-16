@@ -1,6 +1,6 @@
 # WP-136: Form designer from the ontology
 
-Status: draft
+Status: ready
 
 Tier: strong   ·   Depends on: WP-134, WP-137, WP-156   ·   Size: M (one commit series)
 
@@ -62,6 +62,8 @@ Creating subproperties in the ontology (WP-159); word, identifier field, vocabul
   prefilled (navigation only), which 136 could do in about 40 lines.
 - D2: Tier. The roadmap row says `strong+review`; split this way 136 touches no security path and no endpoint. **Recommendation:
   `strong`** (AGENTS.md: the tier follows the paths).
+
+- Approved by the human 2026-11-16 ("Go!", all as recommended). D1: "make our own based on this" is WP-159 after Things 2; 136 shows only the hint. D2: tier `strong`.
 
 ## Human steps
 none

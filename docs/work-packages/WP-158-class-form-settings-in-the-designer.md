@@ -1,6 +1,6 @@
 # WP-158: Class form settings in the designer
 
-Status: draft
+Status: ready
 
 Tier: strong +review   ·   Depends on: WP-136, WP-137   ·   Size: M (one commit series)
 
@@ -61,6 +61,8 @@ The changed `PUT …/profile` body (`target_class` on concept fields): validatio
   properties listed first (small forms have no `dcterms:identifier`).
 - D3: Word editable in the designer until WP-141 adds the release rule. **Recommendation: yes**, existing addresses never change
   (fixed at creation), only new records use the new word.
+
+- Approved by the human 2026-11-16 ("Go!", all as recommended).
 
 ## Human steps
 none

@@ -1,6 +1,6 @@
 # WP-137: Property candidates across built-on releases
 
-Status: draft
+Status: ready
 
 Tier: strong +review   ·   Depends on: WP-120, WP-132   ·   Size: M (one commit series)
 
@@ -67,6 +67,8 @@ The visited set and readability filter of `ReleaseChain` (no leak of private pro
   current `imports` (no snapshot change, but releases stop being what they were). Dev databases are reset, so old snapshots need no fallback.
 - D2: Replace `range`/`ranges`/`range_label` by one `ranges` list of `{uri, label, term}`. **Recommendation: yes** (only the designer
   reads them; no second shape).
+
+- Approved by the human 2026-11-16 ("Go!", all as recommended).
 
 ## Human steps
 Reset the dev database after this package (`make db-reset && make demo`), since snapshots gain `imports`.

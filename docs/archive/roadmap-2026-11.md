@@ -100,3 +100,14 @@ Finished rows of the MVP follow-ups, audit, production and URI sections (moved 2
 | 152 | Backend splits after the reformat: profile API schemas, `ResourceService` batch path, importer mappers (split from 149) | cheap+review | 149 |
 | 153 | Resource editor context: shared props (`slug`, `context`, `terms`, `refs`, `builtOn`) of `resource-detail`, `shaped-forms`, `editable-cell` from one context; split its components (split from 149) | strong | 149 |
 | 154 | Frontend splits after the reformat: profile designer, create dialog, record editor, theme provider, ontology graph; empties the frontend allow-list (split from 149) | cheap | 149 |
+
+## Things slice (batch Things slice, done 2026-11-16)
+
+| WP | Title | Tier | Depends |
+|---|---|---|---|
+| 134 | Profiles as class forms: `class_forms` + `default_class` instead of `root_class` + `fields`; every reader of profile content (API, releases, upgrades, SHACL writer/importer, records, designer) follows (ADR-0028 § 3) | strong+review | 024, 025 |
+| 148 | Records of every class form: addresses `<word>/<id>` (identifier field or UUID), validation per class form, `list`/`reference` fields as references, schema per class, `q` search, export with addresses (ADR-0028 § 1–4, 8) | strong+review | 134 |
+| 155 | Record links: `ResourceLink` rows for records (with `inverse`), linked lists read through `GraphService`, parent counts as warnings, delete rules (ADR-0028 § 5, 7, 8) | strong+review | 148 |
+| 135 | Record pages per class: a page per record at its address, "New …" from any class form, pick existing in the project with "create new" | strong | 148 |
+| 157 | Every class form has a word: required, not `new`, defaults with suffix; addresses always `<word>/<id>`; "New …" offers every class form (Q117) | strong+review | 135 |
+| 156 | Linked lists on the record page ("+ add" with the link preset); designer: list and add class forms, set a relation's mode | strong | 135, 155, 157 |

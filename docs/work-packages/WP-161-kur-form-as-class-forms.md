@@ -1,6 +1,6 @@
 # WP-161: KuR form as class forms
 
-Status: draft
+Status: ready
 
 Tier: cheap   ·   Depends on: WP-142, WP-137   ·   Size: S (one commit series)
 
@@ -21,7 +21,7 @@ project are reseeded to match (Q109). Split from WP-142.
 
 ## Tasks
 1. `kur-mapping.csv`: a `mode` column (`part`, `list`, `pick`) on node rows; filled by the ADR-0028 § 10 rules, the human's choices of
-   D1 written in.
+   D1 written in; a new field row "Gerätetyp" under Untersuchungsgerät (`P2_has_type`, term field, no binding until Q118).
 2. `build.py`: one root node shape per class form row, `cfy:defaultShape`, `cfy:nesting` on relations to other root shapes, back
    references for lists; sort shapes and property shapes before serialising (Q114, reproducible output).
 3. Regenerate `kur-ontologie.ttl` and `kur-shapes.ttl`; `git diff` shows only the intended changes.
@@ -46,6 +46,13 @@ Importer and exporter changes (WP-142); editing the thesaurus or the CRM files (
   Monitoring, Zustandserfassung; part of: measurements (Höhe, Breite, Tiefe, Durchmesser, Masse), numbers (Weitere Objektnummer,
   Kennzeichnungsnummer), Zustand, Schaden, Materialeinsatz, Arbeitsaufwand, Datensatzerstellung/-änderung. Dokumentation stays the
   default class form (bundling, ADR-0028 § 4).
+
+- Approved by the human 2026-11-16 ("Go!", all as recommended). D1 confirmed with the human's rule: a class gets its own class form (and page) when it has enough properties to be worth
+  one; *pick existing* for things that exist once (Objekt, Probe, Untersuchungsgerät, persons, organisations), *linked list* for
+  events that can occur more than once, *part of* for values and terms without identity. Added (human, 2026-11-16):
+  Untersuchungsgerät gets a type field (`crm:P2_has_type`, term field) to refer to standardised device types; new mapping row
+  (not in the scheme, so it uses `verpflichtend` = optional); its vocabulary stays open (Q118), meanwhile a typed web address or
+  free text is accepted (ADR-0021).
 
 ## Human steps
 Reset the dev database after this package (`make db-reset && make demo`).

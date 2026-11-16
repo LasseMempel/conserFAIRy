@@ -1,6 +1,6 @@
 # WP-139: Picking things across projects (API)
 
-Status: draft
+Status: draft   <!-- approved 2026-11-16 (decisions final); set ready when Things 2 starts -->
 
 Tier: strong +review   ·   Depends on: WP-135, WP-137   ·   Size: M (one commit series)
 
@@ -63,6 +63,8 @@ Picker UI, "no longer available" display (WP-160); organisations (WP-101, WP-102
 - D2: Fallback name parts. **Recommendation: computed on read only**, not stored (they change with the parent).
 - D3: Organisations do not exist yet (WP-101/102 are drafts). **Recommendation: leave the organisation group out**; WP-102 adds it
   between `readable` and `public` (named in its Tasks).
+
+- Approved by the human 2026-11-16 ("Go!", all as recommended). Moved to the start of Things 2 with WP-160 (smaller Things 1).
 
 ## Human steps
 none

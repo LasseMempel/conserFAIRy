@@ -1,6 +1,6 @@
 # WP-160: Picking things across projects (UI)
 
-Status: draft
+Status: draft   <!-- approved 2026-11-16 (decisions final); set ready when Things 2 starts -->
 
 Tier: strong   ·   Depends on: WP-139   ·   Size: S (one commit series)
 
@@ -45,6 +45,8 @@ Backend (WP-139); same-as links (WP-140); search in organisations (WP-102).
 ## Decisions
 - D1: Uses `lib/urls.ts` (security path) only by calling its existing check. **Recommendation: no change to it**, so tier `strong`;
   if a new helper is needed there, the package becomes `+review` and says so in its Result.
+
+- Approved by the human 2026-11-16 ("Go!", all as recommended). Moved to the start of Things 2 with WP-139.
 
 ## Human steps
 none
