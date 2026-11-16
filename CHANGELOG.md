@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-142: SHACL per class form (2026-11-16)
+- A SHACL profile file holds several class forms: one `cfy:rootShape` each, `cfy:defaultShape` for the default (required with
+  several). A property shape whose `sh:node` is another root shape is a relation with its mode (`cfy:nesting cfy:list` |
+  `cfy:reference`, absent: pick existing); the import never walks into it. Linked lists are written on the parent's shape (Q116).
+- New refusals `shacl.class_twice`, `shacl.list_without_back`, `shacl.default_missing` (`shacl.root_several` is gone); the report
+  counts `class_forms` and `relations` per mode. A reference's step class equal to its target is dropped on import (lossless round trip).
+- The SHACL record report sees mandatory linked lists (audit xfail removed): the single-record export adds the children's back
+  references (typed), and links between root shapes are dropped from the validation shapes. Seeds: no change (WP-161).
+
 ### WP-136: Form designer from the ontology (2026-11-16)
 - "Add field" lists the candidates grouped by the data model that states them: "From <data model>" open, "More from <built-on
   title>" per release and "Reverse relations" collapsed (search looks into all); a hint under built-on groups prefers own fields

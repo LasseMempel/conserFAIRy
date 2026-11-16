@@ -1,6 +1,6 @@
 # WP-142: SHACL per class form
 
-Status: ready
+Status: review
 
 Tier: strong +review   ·   Depends on: WP-134, WP-148, WP-155   ·   Size: M (one commit series)
 
@@ -70,5 +70,17 @@ relation to another root never walks into it).
 none
 
 ## Result
+- Importer: one class form per root shape (`_roots`, `_default`, `_form`, `_check_lists`); `MAX_VISITS` stays one budget for the
+  whole file; a `sh:node` to a root shape is a relation (`ShaclFields._relation`), never walked. Codes `shacl.class_twice`,
+  `shacl.list_without_back`, plus `shacl.default_missing` (several root shapes need `cfy:defaultShape`; not named in the package,
+  added because RDF has no order to pick a default from). Groups are file-wide: each form gets the groups its fields use, the
+  default form also unused ones.
+- Exporter: `cfy:defaultShape`, `sh:node` + `cfy:nesting` for relations to a class form, linked lists from `ProfileTree.list_root`
+  (no record keys). `has_back_reference` (profile_tree) is shared by `ProfileContent` and the importer.
+- Record report: the single-record export adds the children's back references (typed), else a parent with children got a false
+  result; validation shapes drop `sh:node` links to root shapes. Pointer of a list result = its list key.
+- Import canonicalises a reference's step class equal to its target (was lossy before too).
+- Tests: `tests_profile_roundtrip.py` (new); the WP-134 "import of several refused" test removed; `test_cycles_become_references`
+  now uses a section cycle, a link back to the root shape is a relation.
 
 ## Review

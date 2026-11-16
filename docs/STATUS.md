@@ -23,7 +23,8 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   of frozen projects: diff by local id, removed → deprecated.
 - Profiles: `class_forms` (one per class; word required, unique, not `new`, defaults from the label with `-2` … only on create and
   import, Q117) + `default_class`. Nesting `inline` | `list` (stored only in the child's back reference, which the child class form
-  must hold) | `reference`. SHACL: one `cfy:rootShape` per class form. `PUT` needs `revision`. The UI schema lists linked lists in
+  must hold) | `reference`. SHACL: one `cfy:rootShape` per class form, `cfy:defaultShape`; a `sh:node` to a root shape is a relation
+  (`cfy:nesting`, absent = pick existing), never walked into; the record report drops those links (each record is validated as itself). `PUT` needs `revision`. The UI schema lists linked lists in
   `ui:lists` (`back` = the child's back-reference key path); bump `SCHEMA_VERSION` when generated schemas change. Property
   candidates read the whole `ReleaseChain` (`source`, `ranges[].term` from `TERM_ROOTS`, `role` from `naming_properties.py`,
   `reverse=true`); new-form classes stay the release's own.
