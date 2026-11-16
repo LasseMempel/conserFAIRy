@@ -139,7 +139,7 @@ export class ProfileDraft {
   static defaultPick(property: PropertyCandidateOut): FieldPick {
     if (property.kind === "datatype") return { property, choice: "value" }
     const term = property.ranges.find((r) => r.term)
-    if (term || !property.ranges.length) return { property, choice: "term" }
+    if (term || !property.ranges.length) return { property, choice: "term", ...(term ? { range: term.uri } : {}) }
     return { property, choice: "section", range: ProfileDraft.firstRange(property) }
   }
 
@@ -154,6 +154,12 @@ export class ProfileDraft {
       ...sections.map((r) => ({ property, choice: "section" as const, range: r.uri })),
       { property, choice: "term" as const, ...(term ? { range: term.uri } : {}) },
     ]
+  }
+
+  /** The term class of a new term field (WP-158 D1): the picked value class if it is one, else the property's first term class. */
+  static termClass(property: PropertyCandidateOut, range?: string): string | undefined {
+    const terms = property.ranges.filter((r) => r.term)
+    return (terms.find((r) => r.uri === range) ?? terms[0])?.uri
   }
 
   /** The field label of a new field: a reverse step is named by its reverse name where the data model gives one. */
@@ -183,6 +189,7 @@ export class ProfileDraft {
     if (this.find(fieldKey({ path })) || (choice === "section" && !range)) return this
     const kind: ProfileField["value_kind"] =
       choice === "section" ? "entity" : choice === "term" ? "concept" : (property.value_kind ?? "text")
+    const termClass = choice === "term" ? ProfileDraft.termClass(property, range) : undefined
     const field: ProfileField = {
       path,
       label: ProfileDraft.labelFor(property),
@@ -192,7 +199,7 @@ export class ProfileDraft {
       order: Math.max(0, ...this.fields.map((f) => f.order)) + 10,
       ...(choice === "value" && property.datatype ? { datatype: property.datatype } : {}),
       ...(choice === "section" ? { nesting: "inline" as const, target_class: range! } : {}),
-      ...(choice === "term" ? { bindings: [] } : {}),
+      ...(choice === "term" ? { bindings: [], ...(termClass ? { target_class: termClass } : {}) } : {}),
       ...(section ? {} : { group }),
     }
     return new ProfileDraft([...this.fields, field], this.groups)

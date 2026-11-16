@@ -125,3 +125,14 @@ export function errorCode(error: unknown): string | null {
   const code = isRecord(error) ? error.code : null
   return typeof code === "string" && CODE.test(code) ? code : null
 }
+
+/** The coded `items` of an API error body with their input (`params.field`, e.g. `class_forms.0.word`) and sentence (ADR-0027). */
+export function codedItems(error: unknown): { code: string; field: string | null; text: string }[] {
+  const items = isRecord(error) && Array.isArray(error.items) ? (error.items as ListedItem[]) : []
+  return items.flatMap((item) => {
+    const text = translateCode(item.code, item.params)
+    if (text === null || typeof item.code !== "string") return []
+    const field = isRecord(item.params) && typeof item.params.field === "string" ? item.params.field : null
+    return [{ code: item.code, field, text }]
+  })
+}

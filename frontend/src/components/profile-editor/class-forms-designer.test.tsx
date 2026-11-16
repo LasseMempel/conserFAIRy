@@ -105,7 +105,7 @@ beforeEach(() => {
   )
 })
 
-const parts = () => screen.getByRole("navigation", { name: "Parts of the form" })
+const parts = () => screen.getByRole("navigation", { name: "Pages of the form" })
 const savedBody = async () => {
   fireEvent.click(screen.getByRole("button", { name: "Save" }))
   await waitFor(() => expect(updateProfile).toHaveBeenCalled())
@@ -124,10 +124,10 @@ const openSettings = async (name: string) => {
 describe("class forms in the designer", () => {
   it("lists the class forms by plain name, default first, and adds one with its own fields ticked", async () => {
     const { container } = renderWithProviders(<ProfileDesigner project={project} />)
-    await screen.findByRole("navigation", { name: "Parts of the form" })
+    await screen.findByRole("navigation", { name: "Pages of the form" })
     expect(await within(parts()).findByRole("button", { name: /Human-Made Object/, pressed: true })).toBeInTheDocument()
-    fireEvent.click(within(parts()).getByRole("button", { name: "Add a form part" }))
-    const dialog = await screen.findByRole("dialog", { name: "Add a form part" })
+    fireEvent.click(within(parts()).getByRole("button", { name: "Add a page" }))
+    const dialog = await screen.findByRole("dialog", { name: "Add a page" })
     fireEvent.click(await within(dialog).findByRole("button", { name: /Modification/ }))
     fireEvent.click(within(dialog).getByRole("button", { name: "Next" }))
     const pick = await pickDialog()
@@ -149,7 +149,11 @@ describe("class forms in the designer", () => {
     ])
     expect(forms[1].fields).toEqual([
       expect.objectContaining({ path: [{ property: EX + "date" }], value_kind: "date", datatype: XSD + "date" }),
-      expect.objectContaining({ path: [{ property: CRM + "P45_consists_of" }], value_kind: "concept", bindings: [] }),
+      expect.objectContaining({
+        path: [{ property: CRM + "P45_consists_of" }],
+        value_kind: "concept",
+        target_class: CRM + "E57_Material",
+      }),
     ])
     expect(vi.mocked(updateProfile).mock.calls[0][0].body).toMatchObject({ revision: 3, default_class: OBJ })
   })
@@ -157,11 +161,11 @@ describe("class forms in the designer", () => {
   it("a new form part may start without fields", async () => {
     renderWithProviders(<ProfileDesigner project={project} />)
     fireEvent.click(
-      await within(await screen.findByRole("navigation", { name: "Parts of the form" })).findByRole("button", {
-        name: "Add a form part",
+      await within(await screen.findByRole("navigation", { name: "Pages of the form" })).findByRole("button", {
+        name: "Add a page",
       })
     )
-    const dialog = await screen.findByRole("dialog", { name: "Add a form part" })
+    const dialog = await screen.findByRole("dialog", { name: "Add a page" })
     fireEvent.click(await within(dialog).findByRole("button", { name: /Modification/ }))
     fireEvent.click(within(dialog).getByRole("button", { name: "Next" }))
     const pick = await pickDialog()
@@ -201,7 +205,7 @@ describe("class forms in the designer", () => {
     fireEvent.click(within(panel).getByRole("radio", { name: /^Linked list/ }))
     await skipPicking()
     fireEvent.click(within(panel).getByRole("radio", { name: /^Pick existing/ }))
-    expect(within(panel).getByRole("button", { name: "Open the form part “Modification”" })).toBeInTheDocument()
+    expect(within(panel).getByRole("button", { name: "Open the page “Modification”" })).toBeInTheDocument()
     fireEvent.keyDown(panel, { key: "Escape" })
     const [object, child] = formsOf(await savedBody())
     expect(object.fields[1].nesting).toBe("reference")
@@ -213,9 +217,9 @@ describe("class forms in the designer", () => {
     const panel = await openSettings("Interventions")
     fireEvent.click(within(panel).getByRole("radio", { name: /^Pick existing/ }))
     expect(screen.queryByRole("dialog", { name: "Fields of “Modification”" })).toBeNull()
-    fireEvent.click(within(panel).getByRole("button", { name: "Add a form part for “Modification”" }))
+    fireEvent.click(within(panel).getByRole("button", { name: "Add a page for “Modification”" }))
     fireEvent.click(await within(await pickDialog()).findByRole("button", { name: "Add 1 field" }))
-    expect(await within(panel).findByRole("button", { name: "Open the form part “Modification”" })).toBeInTheDocument()
+    expect(await within(panel).findByRole("button", { name: "Open the page “Modification”" })).toBeInTheDocument()
     fireEvent.keyDown(panel, { key: "Escape" })
     const [, child] = formsOf(await savedBody())
     expect(child.fields).toEqual([expect.objectContaining({ path: [{ property: EX + "date" }] })])
@@ -228,7 +232,7 @@ describe("class forms in the designer", () => {
     }
     vi.mocked(getProfile).mockResolvedValue({ data: both } as never)
     renderWithProviders(<ProfileDesigner project={project} />)
-    await screen.findByRole("navigation", { name: "Parts of the form" })
+    await screen.findByRole("navigation", { name: "Pages of the form" })
     fireEvent.click(await within(parts()).findByRole("button", { name: "Modification" }))
     vi.mocked(getProfile).mockResolvedValue({ data: { ...structuredClone(both), revision: 4 } } as never)
     await act(async () => {
@@ -252,8 +256,6 @@ describe("class forms in the designer", () => {
     await skipPicking()
     fireEvent.keyDown(panel, { key: "Escape" })
     await savedBody()
-    expect(
-      await screen.findByText(/needs a field in the linked records' form part that points back/)
-    ).toBeInTheDocument()
+    expect(await screen.findByText(/needs a field on the linked records' page that points back/)).toBeInTheDocument()
   })
 })

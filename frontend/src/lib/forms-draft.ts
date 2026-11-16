@@ -2,6 +2,7 @@ import type { ProfileOut } from "@/api/app/types.gen"
 import type { ClassForm } from "@/lib/class-forms"
 import type { LangMap } from "@/lib/lang"
 import { fieldKey, type FieldPick, ProfileDraft, type ProfileField, type ProfileStep } from "@/lib/profile-draft"
+import { recordKeyPaths } from "@/lib/record-keys"
 
 /** How a relation between class forms is filled (ADR-0028 § 3): part of, linked list, pick existing. */
 export type Mode = NonNullable<ProfileField["nesting"]>
@@ -39,6 +40,17 @@ export function freeWord(label: string, classUri: string, taken: Set<string>): s
   }
   return candidate
 }
+
+/** What the settings panel of a class form changes (WP-158): its word, identifier field and default vocabularies. */
+export type FormSettings = Partial<Pick<ClassForm, "word" | "identifier_field" | "vocabulary_defaults">>
+/** A field the identifier of new records may come from, with its record key path (`identifier_field`). */
+export type IdentifierOption = { field: ProfileField; key: string; identifying: boolean }
+
+const BOOLEAN = "http://www.w3.org/2001/XMLSchema#boolean"
+const repeatsAt = (outer: ProfileField, inner: ProfileField) =>
+  outer.repeat_at != null &&
+  outer.path.length <= inner.path.length &&
+  fieldKey({ path: inner.path.slice(0, outer.path.length) }) === fieldKey(outer)
 
 /** The path of a linked list's back reference in the child: the list's steps reversed, each the other way round (D3). */
 function backPath(path: ProfileStep[]): ProfileStep[] {
@@ -79,6 +91,38 @@ export class FormsDraft {
       this.forms.map((form) => (form.class === cls ? { ...form, fields: draft.fields, groups: draft.groups } : form)),
       this.defaultClass
     )
+  }
+
+  /** Changes the settings of class form `cls` (WP-158). */
+  withSettings(cls: string, patch: FormSettings): FormsDraft {
+    return new FormsDraft(
+      this.forms.map((form) => (form.class === cls ? { ...form, ...patch } : form)),
+      this.defaultClass
+    )
+  }
+
+  /** The term classes the term fields of class form `cls` use, in field order (one default vocabulary each, ADR-0029 § 4). */
+  termClasses(cls: string): string[] {
+    const fields = [...(this.form(cls)?.fields ?? [])].sort((a, b) => a.order - b.order)
+    return [...new Set(fields.flatMap((f) => (f.value_kind === "concept" && f.target_class ? [f.target_class] : [])))]
+  }
+
+  /**
+   * The fields new records of `cls` may take their identifier from (WP-158 D2): single text fields, those whose first step is an
+   * identifying property (`identifying`, from the candidates' `role`) first.
+   */
+  identifierOptions(cls: string, identifying: Set<string>): IdentifierOption[] {
+    const fields = this.form(cls)?.fields ?? []
+    const keys = recordKeyPaths(fields)
+    return fields
+      .filter((f) => f.value_kind === "text" && f.datatype !== BOOLEAN && keys.has(f))
+      .filter((f) => !fields.some((outer) => repeatsAt(outer, f)))
+      .map((f) => ({
+        field: f,
+        key: keys.get(f)!,
+        identifying: !f.path[0].inverse && identifying.has(f.path[0].property),
+      }))
+      .sort((a, b) => Number(b.identifying) - Number(a.identifying) || a.field.order - b.field.order)
   }
 
   /** Adds a class form for `cls` (nothing if it has one), its word from the class label, with the picked fields (WP-136). */

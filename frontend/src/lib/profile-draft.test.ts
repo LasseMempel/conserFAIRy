@@ -166,7 +166,11 @@ describe("ProfileDraft.addField (WP-094)", () => {
       ["term", "https://ex.org/Kind"],
     ])
     expect(ProfileDraft.relationPicks({ ...relation, ranges: [] }).map((p) => p.choice)).toEqual(["term"])
-    expect(ProfileDraft.defaultPick(mixed).choice).toBe("term")
+    expect(ProfileDraft.defaultPick(mixed)).toMatchObject({ choice: "term", range: "https://ex.org/Kind" })
+    const terms = (range?: string) => draft.addField(null, mixed, "term", "g1", range).fields.at(-1)
+    expect(terms("https://ex.org/Other")).toMatchObject({ value_kind: "concept", target_class: "https://ex.org/Other" })
+    expect(terms()).toMatchObject({ target_class: "https://ex.org/Kind" }) // the term class of the value (WP-158 D1)
+    expect(draft.addField(null, relation, "term").fields.at(-1)!.target_class).toBeUndefined()
     expect(ProfileDraft.defaultPick(relation)).toMatchObject({ choice: "section", range: "https://ex.org/Piece" })
     expect(ProfileDraft.defaultPick(candidate("count")).choice).toBe("value")
     const second = { ...relation, ranges: [relation.ranges[0], { uri: "https://ex.org/Lot", label: {}, term: false }] }

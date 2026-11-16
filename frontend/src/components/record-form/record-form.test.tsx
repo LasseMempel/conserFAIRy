@@ -192,7 +192,7 @@ describe("RecordForm constructs", () => {
     show()
     showLevel("Optional")
     expect(screen.queryByLabelText("Deep value")).toBeNull()
-    fireEvent.click(screen.getByRole("button", { name: "Open section" }))
+    fireEvent.click(screen.getByRole("button", { name: "Open part" }))
     fireEvent.change(screen.getByLabelText("Deep value"), { target: { value: "deep" } })
     expect(saved()).toEqual({ a: { b: { c: { d: { deep: "deep" } } } } })
     fireEvent.click(screen.getByRole("button", { name: "Back to the whole record" }))
@@ -203,7 +203,7 @@ describe("RecordForm constructs", () => {
 describe("RecordForm behaviour", () => {
   it("groups become a section navigation", () => {
     show()
-    const nav = screen.getByRole("navigation", { name: "Sections of the form" })
+    const nav = screen.getByRole("navigation", { name: "Chapters of the form" })
     expect(
       within(nav)
         .getAllByRole("link")

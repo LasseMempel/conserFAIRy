@@ -77,7 +77,7 @@ describe("ProfileDesigner", () => {
     const { container } = renderWithProviders(<ProfileDesigner project={profileProject()} />)
     expect(await screen.findByRole("heading", { name: "Administration" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Edit field: Title" })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole("button", { name: "Show fields in this section" }))
+    fireEvent.click(screen.getByRole("button", { name: "Show fields in this part" }))
     expect(screen.getByRole("button", { name: "Edit field: Date" })).toBeInTheDocument()
     expect(container.textContent).not.toMatch(/http|crm:|P70|E52/)
   })
@@ -162,7 +162,7 @@ describe("ProfileDesigner", () => {
 
   it("offers only input types that fit the field", async () => {
     renderWithProviders(<ProfileDesigner project={profileProject()} />)
-    fireEvent.click(await screen.findByRole("button", { name: "Show fields in this section" }))
+    fireEvent.click(await screen.findByRole("button", { name: "Show fields in this part" }))
     fireEvent.click(screen.getByRole("button", { name: "Edit field: Date" }))
     const panel = await screen.findByRole("dialog", { name: "Field settings" })
     expect(within(panel).getByRole("combobox", { name: "Input type" })).toBeDisabled() // a date offers only "Date" without values

@@ -181,17 +181,20 @@ export function BindingEditor({
   bindings,
   onChange,
   disabled,
+  legend,
 }: {
   bindings: Binding[]
   onChange: (next: Binding[]) => void
   disabled: boolean
+  /** Default: "Terms"; the default vocabularies of a page name the kind of term (WP-158). */
+  legend?: string
 }) {
   const { t } = useTranslation()
   const { sources } = useDesigner()
   const first = sources.find((s) => s.scheme_uri)
   return (
     <fieldset className="grid gap-3">
-      <legend className="mb-1 text-sm font-medium">{t("designer.terms")}</legend>
+      <legend className="mb-1 text-sm font-medium">{legend ?? t("designer.terms")}</legend>
       {bindings.map((binding, i) => (
         <BindingRow
           key={`${binding.scheme}-${i}`}

@@ -132,7 +132,7 @@ describe("AddFieldDialog", () => {
       ])
     )
     expect(within(dialog).getByRole("heading", { name: "From your data model" })).toBeInTheDocument()
-    expect(within(dialog).getByRole("button", { name: /^Title\s*Already in this section/ })).toBeDisabled()
+    expect(within(dialog).getByRole("button", { name: /^Title\s*Already used here/ })).toBeDisabled()
     const more = within(dialog).getByRole("button", { name: "More from CIDOC CRM" })
     expect(more).toHaveAttribute("aria-expanded", "false")
     expect(within(dialog).queryByText("Note")).toBeNull()
@@ -161,7 +161,7 @@ describe("AddFieldDialog", () => {
     await within(dialog).findByText("Note")
     expect(dialog.textContent).not.toMatch(TECHNICAL)
     fireEvent.click(within(dialog).getByRole("button", { name: /^Contact/ }))
-    await within(dialog).findByRole("radio", { name: /As a section/ })
+    await within(dialog).findByRole("radio", { name: /As a part/ })
     expect(dialog.textContent).not.toMatch(TECHNICAL)
   })
 
@@ -245,7 +245,7 @@ describe("AddFieldDialog", () => {
     renderWithProviders(<ProfileDesigner project={editor()} />)
     const dialog = await openDialog()
     fireEvent.click(await within(dialog).findByRole("button", { name: /^Documents/ }))
-    expect(within(dialog).getByRole("radio", { name: /A section about “Person”/ })).toBeChecked()
+    expect(within(dialog).getByRole("radio", { name: /A part about “Person”/ })).toBeChecked()
     fireEvent.click(within(dialog).getByRole("radio", { name: /A term of the kind “Condition”/ }))
     fireEvent.click(within(dialog).getByRole("button", { name: "Add" }))
     const panel = await screen.findByRole("dialog", { name: "Field settings" })
@@ -293,9 +293,7 @@ describe("AddFieldDialog", () => {
     expect(await screen.findAllByRole("button", { name: "Edit field: was produced by" })).not.toHaveLength(0)
     const again = await openDialog()
     fireEvent.click(await within(again).findByRole("button", { name: "Reverse relations" }))
-    expect(
-      within(again).getByRole("button", { name: /^was produced by\s*Already in this section/ })
-    ).toBeInTheDocument()
+    expect(within(again).getByRole("button", { name: /^was produced by\s*Already used here/ })).toBeInTheDocument()
   })
 
   it("is not offered to readers", async () => {

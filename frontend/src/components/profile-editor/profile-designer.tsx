@@ -6,6 +6,7 @@ import type { ProfileOut, ProjectDetailOut } from "@/api/app/types.gen"
 import { ProblemAlert } from "@/components/problem-alert"
 import { ConflictDialog } from "@/components/conflict-dialog"
 import { AddFieldDialog } from "@/components/profile-editor/add-field-dialog"
+import { ClassFormSettings } from "@/components/profile-editor/class-form-settings"
 import { ClassFormTabs } from "@/components/profile-editor/class-form-tabs"
 import { DesignerContext, useDesigner, type DesignerState } from "@/components/profile-editor/designer-context"
 import { FieldCards } from "@/components/profile-editor/field-card"
@@ -105,6 +106,7 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
     labelOf: (field) => pickLang(field.label, i18n.language)?.text ?? t("designer.unnamed"),
     classLabel: names.labelOf,
     className: (cls) => names.nameOf(cls, forms.form(cls)?.word),
+    saveError: save.error,
   }
   const submit = () =>
     save.mutate({ revision: copy.revision, ...forms.body() }, { onSuccess: (result) => stored(forms, result.revision) })
@@ -136,6 +138,7 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
         {editable && <OntologyUpgrade slug={project.slug} profile={profile} dirty={dirty} />}
         {save.error && !conflict && <ProblemAlert problem={toProblem(save.error)} />}
         <ClassFormTabs />
+        <ClassFormSettings key={`settings-${active}`} />
         <DesignerSections key={active} />
         <FieldSettings />
         {conflict && (
