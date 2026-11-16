@@ -2,30 +2,26 @@ import { useId, useState } from "react"
 import { Plus } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import type { PropertyCandidateOut } from "@/api/app/types.gen"
-import { ChoiceGroup } from "@/components/choice-group"
+import { CandidateList } from "@/components/profile-editor/candidate-list"
 import { useDesigner } from "@/components/profile-editor/designer-context"
+import { type Relation, RelationStep } from "@/components/profile-editor/relation-step"
 import { ProblemAlert } from "@/components/problem-alert"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
 import { usePropertyCandidates } from "@/hooks/use-profile"
 import { toProblem } from "@/lib/api-errors"
 import { pickLang } from "@/lib/lang"
 import { type AddChoice, fieldKey, ProfileDraft, type ProfileField } from "@/lib/profile-draft"
-
-type Relation = "section" | "term"
 
 /**
  * "Add field" of one section (WP-094, Q55 A): the properties of the data model that fit the section's class, in plain words (label,
@@ -64,48 +60,6 @@ export function AddFieldDialog({
   )
 }
 
-/** A relation's second step: fill it as a section with its own fields or as a vocabulary term (D2). */
-function RelationStep({
-  label,
-  available,
-  onBack,
-  onAdd,
-}: {
-  label: string
-  available: Relation[]
-  onBack: () => void
-  onAdd: (how: Relation) => void
-}) {
-  const { t } = useTranslation()
-  const [how, setHow] = useState<Relation>(available[0])
-  return (
-    <>
-      <DialogHeader>
-        <DialogTitle>{t("designer.addTitle")}</DialogTitle>
-        <DialogDescription>{label}</DialogDescription>
-      </DialogHeader>
-      <ChoiceGroup
-        legend={t("designer.howToFill", { label })}
-        value={how}
-        onChange={setHow}
-        choices={available.map((r) => ({
-          value: r,
-          label: t(r === "section" ? "designer.asSection" : "designer.asTerm"),
-          description: t(r === "section" ? "designer.asSectionHelp" : "designer.asTermHelp"),
-        }))}
-      />
-      <DialogFooter>
-        <Button type="button" variant="outline" onClick={onBack}>
-          {t("designer.back")}
-        </Button>
-        <Button type="button" onClick={() => onAdd(how)}>
-          {t("designer.add")}
-        </Button>
-      </DialogFooter>
-    </>
-  )
-}
-
 function AddFieldBody({
   section,
   group,
@@ -119,11 +73,8 @@ function AddFieldBody({
   const { slug, formClass, draft, change, select } = useDesigner()
   const id = useId()
   const [inherited, setInherited] = useState(false)
-  const [search, setSearch] = useState("")
   const [relation, setRelation] = useState<PropertyCandidateOut | null>(null)
   const candidates = usePropertyCandidates(slug, section?.target_class ?? formClass, inherited, true)
-  const text = (map: Record<string, string> | undefined) => pickLang(map, i18n.language)?.text
-  const labelOf = (c: PropertyCandidateOut) => text(c.label) ?? t("designer.unnamed")
   const exists = (c: PropertyCandidateOut, choice: AddChoice) =>
     Boolean(draft.find(fieldKey({ path: ProfileDraft.pathFor(section, c, choice) })))
   const choices = (c: PropertyCandidateOut): Relation[] =>
@@ -144,30 +95,18 @@ function AddFieldBody({
   if (relation)
     return (
       <RelationStep
-        label={labelOf(relation)}
+        label={pickLang(relation.label, i18n.language)?.text ?? t("designer.unnamed")}
         available={choices(relation)}
         onBack={() => setRelation(null)}
         onAdd={(how) => add(relation, how)}
       />
     )
-  const needle = search.trim().toLocaleLowerCase(i18n.language)
-  const visible = (candidates.data ?? []).filter(
-    (c) => !needle || `${labelOf(c)} ${text(c.definition) ?? ""}`.toLocaleLowerCase(i18n.language).includes(needle)
-  )
   return (
     <>
       <DialogHeader>
         <DialogTitle>{t("designer.addTitle")}</DialogTitle>
         <DialogDescription>{t("designer.addHint")}</DialogDescription>
       </DialogHeader>
-      <Input
-        type="search"
-        aria-label={t("designer.searchFields")}
-        placeholder={t("designer.searchFields")}
-        value={search}
-        maxLength={200}
-        onChange={(e) => setSearch(e.target.value)}
-      />
       <div className="flex items-center gap-2">
         <Checkbox
           id={`${id}-inherited`}
@@ -180,32 +119,14 @@ function AddFieldBody({
       </div>
       {candidates.isLoading && <Spinner aria-label={t("common.loading")} />}
       {candidates.error && <ProblemAlert problem={toProblem(candidates.error)} />}
-      {candidates.data && !visible.length && (
-        <p className="text-sm text-muted-foreground">{t("designer.noCandidates")}</p>
+      {candidates.data && (
+        <CandidateList
+          candidates={candidates.data}
+          isFull={(c) => (c.kind === "datatype" ? exists(c, "value") : !choices(c).length)}
+          isUsed={(c) => draft.uses(section, c.uri)}
+          onPick={pick}
+        />
       )}
-      <ul className="grid gap-1" aria-label={t("designer.addTitle")}>
-        {visible.map((c) => {
-          const full = c.kind === "datatype" ? exists(c, "value") : !choices(c).length
-          return (
-            <li key={c.uri}>
-              <button
-                type="button"
-                disabled={full}
-                onClick={() => pick(c)}
-                className="grid w-full gap-0.5 rounded-md border p-2 text-left hover:bg-accent disabled:opacity-60 disabled:hover:bg-transparent"
-              >
-                <span className="flex flex-wrap items-center gap-2 font-medium">
-                  {labelOf(c)}
-                  {draft.uses(section, c.uri) && <Badge variant="secondary">{t("designer.alreadyUsed")}</Badge>}
-                </span>
-                {text(c.definition) && (
-                  <span className="line-clamp-2 text-xs text-muted-foreground">{text(c.definition)}</span>
-                )}
-              </button>
-            </li>
-          )
-        })}
-      </ul>
     </>
   )
 }
