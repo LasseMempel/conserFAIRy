@@ -5,6 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fix: hierarchy roots with parents in other projects (2026-11-16)
+- `GraphService.project_tree` reports a parent only when it lies in the same project. Since links resolve to classes of
+  connected projects, classes below a CIDOC CRM class had their CRM parent as tree parent and showed nowhere (KuR data model:
+  no classes; CRM extensions: about half missing).
+
 ### WP-161: KuR form as class forms (2026-11-16)
 - The seeded KuR form has twelve pages: Dokumentation (default); Objekt, Probe, Untersuchungsgerät, Person, Einrichtung are picked
   as existing records; Zustandserfassung, Untersuchung, Probennahme, Erhaltungsmaßnahme and Monitoring are linked lists of the

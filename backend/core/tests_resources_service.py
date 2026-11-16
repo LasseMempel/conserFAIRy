@@ -175,6 +175,13 @@ class TestGraph:
         tree = {n["local_id"]: n["parent"] for n in chain.project_tree(project, CONCEPT)}
         assert tree == {"n0": None, "n1": "n0", "n2": "n1", "n3": "n2", "n4": "n3"}
 
+    def test_project_tree_parent_in_another_project_is_a_root(self, chain, project):
+        other = Project.objects.create(slug="other", kind="vocabulary", title={"en": "other"})
+        outside = Resource.objects.create(project=other, type=CONCEPT, local_id="x0", data=concept("x0"))
+        ResourceLink.objects.create(source=Resource.objects.get(local_id="n0"), property=BROADER, target=outside)
+        tree = {n["local_id"]: n["parent"] for n in chain.project_tree(project, CONCEPT)}
+        assert tree == {"n0": None, "n1": "n0", "n2": "n1", "n3": "n2", "n4": "n3"}
+
 
 class TestBulk:
     def test_parents_may_come_after_children(self, service):

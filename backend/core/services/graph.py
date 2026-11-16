@@ -1,7 +1,7 @@
 """The only place that traverses ResourceLink (ADR-0015)."""
 
 from django.db import connection
-from django.db.models import FilteredRelation, Q
+from django.db.models import Case, F, FilteredRelation, Q, When
 
 from core.models import Project, Resource, ResourceLink
 from core.schemas.owl import INVERSE_OF
@@ -156,8 +156,13 @@ class GraphService:
         rows = (
             Resource.objects.filter(project=project, type=type_iri)
             .annotate(parent_link=FilteredRelation("links_out", condition=Q(links_out__property=self.property)))
-            .values_list("local_id", f"data__{label_field}", "parent_link__target__local_id", "status")
-            .order_by("local_id", "parent_link__target__local_id")
+            .annotate(
+                parent=Case(
+                    When(parent_link__target__project=project, then=F("parent_link__target__local_id")), default=None
+                )
+            )
+            .values_list("local_id", f"data__{label_field}", "parent", "status")
+            .order_by("local_id", "parent")
             .distinct()
         )
         return [
