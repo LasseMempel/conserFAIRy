@@ -21,7 +21,9 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   missing releases skipped silently). A missing imported version stays unresolved.
 - Imports: safe parsing, size limit, never the network; strict per Q27 with the ADR-0029 § 1 fallbacks; dry run. Newer editions
   of frozen projects: diff by local id, removed → deprecated.
-- Profiles: `class_forms` (one per class; word required, unique, not `new`, defaults from the label with `-2` … only on create and
+- Profiles: a term field without own bindings uses its class form's `vocabulary_defaults` entry for its `target_class` (term
+  class): `effective_fields` (`record_forms.py`) feeds both UI schemas and the binding check; SHACL does not carry defaults (Q120).
+  `class_forms` (one per class; word required, unique, not `new`, defaults from the label with `-2` … only on create and
   import, Q117) + `default_class`. Nesting `inline` | `list` (stored only in the child's back reference, which the child class form
   must hold) | `reference`. SHACL: one `cfy:rootShape` per class form, `cfy:defaultShape`; a `sh:node` to a root shape is a relation
   (`cfy:nesting`, absent = pick existing), never walked into; the record report drops those links (each record is validated as itself). `PUT` needs `revision`. The UI schema lists linked lists in
@@ -56,6 +58,8 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   backend's `word_for`/`free_word`; *linked list* (top-level relations only) adds the target class form and its back reference,
   leaving it removes the back reference. Field candidates come grouped by `source` (`lib/candidate-groups.ts`); a new class form
   first picks fields (own, non-inherited ones ticked); a reverse candidate becomes an inverse step titled by `reverse_label`.
+  UI words: class form = "page", group = "chapter", inline section = "part" (glossary). The page settings offer as identifier
+  field the record key paths of `lib/record-keys.ts`, a mirror of `ProfileTree` keys: change both together.
 - Tests: the generated SDK is automocked (`vi.mock("@/api/app/sdk.gen")`, no factory); `src/test/fixtures/record-schemas.json` is
   generator output (`core/tests_record_fixture.py`). Backend: shared fixtures in `core/conftest.py`, test data in `core/testing/`;
   test modules never import from each other.

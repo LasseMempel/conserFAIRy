@@ -1,6 +1,6 @@
 # WP-158: Class form settings in the designer
 
-Status: ready
+Status: review
 
 Tier: strong +review   ·   Depends on: WP-136, WP-137   ·   Size: M (one commit series)
 
@@ -63,8 +63,17 @@ The changed `PUT …/profile` body (`target_class` on concept fields): validatio
   (fixed at creation), only new records use the new word.
 
 - Approved by the human 2026-11-16 ("Go!", all as recommended).
+- Task 4 wording (human, 2026-11-16, asked during implementation because "form part" already named class forms): inline
+  sections → "part"/"Teil", groups → "chapter"/"Kapitel", class forms → "page"/"Seite" ("Pages of the form", "Add a page").
 
 ## Human steps
 none
 
 ## Result
+Backend: `effective_fields` (`record_forms.py`) used by `FormView.of` (record schemas, validator, re-pin fit) and the profile
+schema endpoint; SHACL import keeps `sh:class` of a term field as its `target_class` (step class dropped, as for references), the
+writer writes it back. Frontend: `ClassFormSettings` (word, identifier field, defaults), `FormsDraft.withSettings`/`termClasses`/
+`identifierOptions`, `lib/record-keys.ts` (mirror of `ProfileTree` keys), `codedItems` in `api-errors.ts`, term fields get
+`target_class` from the candidate's term range. Not done: a hint in the field settings that a term field uses the page default.
+Open: Q120 (term fields without bindings and the defaults are lost in a SHACL round trip). No new dependency, no seed change.
+

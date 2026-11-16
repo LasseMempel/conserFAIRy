@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-158: Class form settings in the designer (2026-11-16)
+- Each page (class form) of the designer has "Settings of this page": naming word (the server's message shows at the input),
+  identifier of new records (single text fields, identifying properties first; "None: a generated number") and default
+  vocabularies per kind of term its term fields use (binding editor reused). Existing record addresses never change.
+- A term field without own vocabularies uses its page's default for its term class, in the record form (`ui:bindings`) and the
+  binding check (`effective_fields`); own bindings win. Term fields carry `target_class` (the term class): set by the designer
+  from the candidate's range and read from / written as `sh:class` in SHACL (Q120: defaults are not in SHACL yet).
+- Plain words (human, 2026-11-16): class forms are "pages" ("Seiten"), groups "chapters" ("Kapitel"), inline sections "parts"
+  ("Teile"), in designer, record form, profile errors and glossary. Seeds: no change.
+
 ### WP-142: SHACL per class form (2026-11-16)
 - A SHACL profile file holds several class forms: one `cfy:rootShape` each, `cfy:defaultShape` for the default (required with
   several). A property shape whose `sh:node` is another root shape is a relation with its mode (`cfy:nesting cfy:list` |
