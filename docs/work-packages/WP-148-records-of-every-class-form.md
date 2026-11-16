@@ -30,9 +30,10 @@ data format, § Identifiers (records line); `backend/core/services/records.py` (
    address from word + identifier (D6: normalised, else UUID4), clash → 409 `record.address_taken` with a hint.
    `update` keeps the address (changes: WP-141).
 2. `PinnedProfile.class_form(class_iri)`, a tree and validator per class form; `label_keys` per class form.
-3. `profile_schema.py`: `nesting` `list`/`reference` → reference value (`$defs/reference`); profile validation (WP-134 schema) refuses
-   a `list`/`reference` field whose `target_class` has no class form, and a `list` field without the matching back reference on the
-   child class form (D3).
+3. `profile_schema.py`: `nesting` `reference` → reference value (`$defs/reference`); a `list` field is a view of the child's back
+   reference and has no key in the parent's data or schemas (D11), no "missing" warning until WP-155 (D12). Profile validation (WP-134
+   schema) refuses a `list` field whose `target_class` has no class form or whose child class form lacks the matching back reference
+   (D3); a `reference` field may target a class without class form (it then holds `{uri}`/`{identifier}`, D10).
 4. API: record routes take the address as path (`{path:record_id}`, D5); `GET records/schema?class=`; `POST records` takes `class`;
    `GET records?type=&q=` (`q`: address or label, for "pick existing", D9). `make api`.
 5. `revalidate`: per record its class form; `identifiers()` walks every class form.
@@ -65,6 +66,14 @@ Batch Things slice, approved by the human 2026-11-15 ("Set ready"; D1: the split
 - D5 (as recommended): the address is path segments (`records/object/INV-12-3`, `{path:record_id}`).
 - D6 (as recommended): address fixed at creation (changes: WP-141); id = identifier with characters outside `A–Z a–z 0–9 . _ ~ -` replaced by `-`, else UUID4; clash 409.
 - D9 (as recommended): `GET records?type=&q=`, project only, matches address or name.
+Human 2026-11-16 (Q115, all as recommended):
+- D10: a `list` field needs a class form of its target with the back reference; a `reference` field does not (without one it holds only
+  `{uri}`/`{identifier}`, "create new here" only where a class form exists). KuR stays valid; no seed change in this batch (WP-142 reseeds).
+- D11: the parent stores nothing for a linked list: the list field has no key in the parent's data or structure schema (a view only).
+- D12: a mandatory `list` field raises no warning on the parent until WP-155 adds the count check (ADR-0028 § 8).
+- D13: address id from the identifier: each run of characters outside `A–Z a–z 0–9 . _ ~ -` → one `-`, runs of `.` → one `.`, leading
+  and trailing `-`/`.` trimmed, at most 200 characters, case kept; empty result or a value that is not a single text/number → UUID4;
+  a normalised clash → 409 `record.address_taken` with a hint.
 
 ## Human steps
 After the batch: `make db-reset && make demo`.
