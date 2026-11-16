@@ -44,9 +44,8 @@ def reports(doc: Project, user, data: dict, class_iri: str | None = None):
 
 
 # --- task 1: record → RDF → SHACL report vs RecordValidator ---------------------------------------------------------
-@audit(1)
 def test_decimal_number_conforms_in_the_report(world, ontology):
-    """A filled number field (default datatype xsd:decimal) is a Violation in the in-app report; the downloaded Turtle conforms."""
+    """A filled number field (default datatype xsd:decimal) conforms in the in-app report (AUDIT-1, fixed in WP-161)."""
     users, _ = world
     doc = documentation(users, ontology, [field([step(EX + "n")], "number", "number", "N")])
     issues, results, _ = reports(doc, users["owner"], {"n": 3})

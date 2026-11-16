@@ -10,6 +10,7 @@ identifiers in references are CIDOC CRM appellations/identifiers. A header node 
 import re
 from dataclasses import dataclass, field
 from datetime import date
+from decimal import Decimal
 
 from rdflib import RDF, RDFS, BNode, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import DCTERMS, OWL, XSD
@@ -209,8 +210,8 @@ def _literal(value, datatype: str | None) -> Literal:
             return Literal(value, datatype=XSD.date)
         except ValueError:
             return Literal(value)
+    if isinstance(value, (int, float)) and datatype == XSD_NS + "decimal":
+        return Literal(Decimal(str(value)), datatype=XSD.decimal)  # an int kept as int would be an ill-typed decimal
     if isinstance(value, (int, float)):
-        return Literal(
-            value, datatype=URIRef(datatype) if datatype in (XSD_NS + "integer", XSD_NS + "decimal") else None
-        )
+        return Literal(value, datatype=XSD.integer if datatype == XSD_NS + "integer" else None)
     return Literal(str(value))
