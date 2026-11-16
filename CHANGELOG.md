@@ -5,6 +5,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-136: Form designer from the ontology (2026-11-16)
+- "Add field" lists the candidates grouped by the data model that states them: "From <data model>" open, "More from <built-on
+  title>" per release and "Reverse relations" collapsed (search looks into all); a hint under built-on groups prefers own fields
+  (ADR-0029 § 3). The "more general kinds" checkbox is gone (the dialog always asks with `inherited=true`, plus `reverse=true`).
+- A relation asks which value class: a section per class that is not a term class, one term field (named by its term class); when
+  only one way is left it is added at once, a term field opening its vocabulary settings. A reverse relation is saved as
+  `{property, inverse: true}` and titled with its reverse name.
+- New class forms ("Add a form part", the target of a linked list or "pick existing") first pick fields: the class's own properties
+  of the data model are ticked, "Add n fields" adds the ticked ones in candidate order (none is fine). Ticked relations become a
+  term field when a value class is a term class, else a section of the first value class.
+- Split `add-field-dialog.tsx` (candidate list, relation step), `class-form-tabs.tsx` (add-class-form dialog). Seeds: no change.
+
 ### WP-137: Property candidates across built-on releases (2026-11-16)
 - Ontology release snapshots record `imports` (`[{project, version}]`, sorted, D1). New `ReleaseChain`: a release and the releases
   it builds on, breadth-first with a visited set (cycles end), one query per level; releases of unreadable projects and missing

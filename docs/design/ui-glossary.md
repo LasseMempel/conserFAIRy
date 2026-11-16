@@ -44,6 +44,9 @@ views (technical terms, each with a one-line explanation where first shown). "Pa
 | field (profile field) | field / Feld | path (CRM properties) / Pfad |
 | class form (WP-156) | form part / Formularteil; list: Parts of the form / Teile des Formulars · Add a form part / Formularteil hinzufügen | class form (node shape) / Klassenformular |
 | relation mode `inline` / `list` / `reference` (ADR-0028 § 3, WP-156) | "How is … entered?" / „Wie wird … erfasst?" — Part of this record / Teil dieses Datensatzes · Linked list / Verknüpfte Liste · Pick existing / Vorhandenes auswählen | `nesting` |
+| new class form: pick fields (WP-136) | Fields of "…" / Felder von „…" · Add n fields / n Felder hinzufügen; own fields ticked | = |
+| candidates of a built-on data model (WP-136, ADR-0029 § 3) | More from … / Mehr aus … (collapsed) · "Own fields of your data model fit better." / „Eigene Felder Ihres Datenmodells passen besser." | source release |
+| reverse relation (inverse step, WP-136) | Reverse relations / Umgekehrte Beziehungen — "relations that point to this kind of thing, read the other way round"; the field is named by the reverse name | `inverse: true` |
 | linked records of a linked list (record page) | the list's field label; "+ Add" / „+ Hinzufügen"; empty: None yet. / Noch keine. | `linked` |
 | obligation mandatory / conditional / recommended / optional | required / Pflicht · required if applicable / Pflicht, falls zutreffend · recommended / empfohlen · optional / optional | `cfy:obligation` |
 | repeatable | can be entered more than once / mehrfach möglich | `sh:maxCount` |

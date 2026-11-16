@@ -1,6 +1,6 @@
 # WP-136: Form designer from the ontology
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-134, WP-137, WP-156   ·   Size: M (one commit series)
 
@@ -69,3 +69,11 @@ Creating subproperties in the ontology (WP-159); word, identifier field, vocabul
 none
 
 ## Result
+Done 2026-11-16. Split commit first, then the feature. Notes for later packages:
+- Ticked by default = own data model, stated for the class itself (`source.own && !inherited`); own properties reached through a
+  more general class or without a domain are listed in the same group but unticked.
+- Bulk add ("Add n fields") cannot ask per relation: a relation with a term class becomes a term field, else a section of the first
+  value class; the field settings change the mode afterwards. Reverse relations are offered unticked.
+- The linked-list target gets its class form at once (with the back reference); the pick dialog then adds fields to it, so
+  cancelling keeps the empty class form. "Add a form part for …" ("pick existing") adds the class form only on "Add n fields".
+- Seeds: no change.

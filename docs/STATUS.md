@@ -53,7 +53,8 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   `records/new/<word>?link=<back>&to=<address>`, applied only where `back` is a reference of that class form (`linkPreset`).
 - Form designer: all class forms are edited through `FormsDraft` and saved in one `PUT`; an added class form's word mirrors the
   backend's `word_for`/`free_word`; *linked list* (top-level relations only) adds the target class form and its back reference,
-  leaving it removes the back reference.
+  leaving it removes the back reference. Field candidates come grouped by `source` (`lib/candidate-groups.ts`); a new class form
+  first picks fields (own, non-inherited ones ticked); a reverse candidate becomes an inverse step titled by `reverse_label`.
 - Tests: the generated SDK is automocked (`vi.mock("@/api/app/sdk.gen")`, no factory); `src/test/fixtures/record-schemas.json` is
   generator output (`core/tests_record_fixture.py`). Backend: shared fixtures in `core/conftest.py`, test data in `core/testing/`;
   test modules never import from each other.
