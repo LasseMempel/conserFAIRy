@@ -235,6 +235,8 @@
       "class_twice": "Zwei Teile des Formulars beschreiben dieselbe Art von Ding.",
       "word_invalid": "Ein Namenswort darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten.",
       "word_twice": "Zwei Teile des Formulars verwenden dasselbe Namenswort.",
+      "word_missing": "Jeder Teil des Formulars braucht ein Namenswort.",
+      "word_reserved": "Das Namenswort „{{word}}“ ist reserviert; bitte wählen Sie ein anderes.",
       "identifier_field_unknown": "Das als Kennung gewählte Feld gehört nicht zu diesem Formular.",
       "vocabulary_default_twice": "Für eine Art von Begriff ist mehr als ein Standardvokabular angegeben.",
       "list_target_missing": "Eine Liste verknüpfter Datensätze braucht einen Formularteil für die verknüpften Datensätze.",

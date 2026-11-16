@@ -2211,7 +2211,7 @@
             "name": "record_id",
             "schema": {
               "description": "Record address `<word>/<id>`",
-              "pattern": "^(?:[a-z0-9-]{1,40}/)?[A-Za-z0-9._~-]{1,200}$",
+              "pattern": "^[a-z0-9-]{1,40}/[A-Za-z0-9._~-]{1,200}$",
               "title": "Record Id",
               "type": "string"
             },
@@ -2352,7 +2352,7 @@
             "name": "record_id",
             "schema": {
               "description": "Record address `<word>/<id>`",
-              "pattern": "^(?:[a-z0-9-]{1,40}/)?[A-Za-z0-9._~-]{1,200}$",
+              "pattern": "^[a-z0-9-]{1,40}/[A-Za-z0-9._~-]{1,200}$",
               "title": "Record Id",
               "type": "string"
             },
@@ -2746,7 +2746,7 @@
             "name": "record_id",
             "schema": {
               "description": "Record address `<word>/<id>`",
-              "pattern": "^(?:[a-z0-9-]{1,40}/)?[A-Za-z0-9._~-]{1,200}$",
+              "pattern": "^[a-z0-9-]{1,40}/[A-Za-z0-9._~-]{1,200}$",
               "title": "Record Id",
               "type": "string"
             },
@@ -2788,7 +2788,7 @@
             "name": "record_id",
             "schema": {
               "description": "Record address `<word>/<id>`",
-              "pattern": "^(?:[a-z0-9-]{1,40}/)?[A-Za-z0-9._~-]{1,200}$",
+              "pattern": "^[a-z0-9-]{1,40}/[A-Za-z0-9._~-]{1,200}$",
               "title": "Record Id",
               "type": "string"
             },
@@ -2845,7 +2845,7 @@
             "name": "record_id",
             "schema": {
               "description": "Record address `<word>/<id>`",
-              "pattern": "^(?:[a-z0-9-]{1,40}/)?[A-Za-z0-9._~-]{1,200}$",
+              "pattern": "^[a-z0-9-]{1,40}/[A-Za-z0-9._~-]{1,200}$",
               "title": "Record Id",
               "type": "string"
             },

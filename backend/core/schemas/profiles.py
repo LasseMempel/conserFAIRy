@@ -178,7 +178,7 @@ class ClassForm(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     class_: HttpUri = Field(alias="class")
-    word: Word = Field("", description="Naming area of record addresses (D6); may be empty")
+    word: Word = Field("", validate_default=True, description="Naming area of record addresses (D6, Q117)")
     identifier_field: str | None = Field(None, max_length=2000)
     fields: list[ProfileField] = Field(default_factory=list, max_length=MAX_FIELDS)
     groups: list[ProfileGroup] = Field(default_factory=list, max_length=200)
@@ -221,7 +221,7 @@ class ProfileContent(BaseModel):
         classes = [form.class_ for form in self.class_forms]
         if len(set(classes)) != len(classes):
             raise CodedValueError("profile.class_twice", "one class form per class")
-        words = [form.word for form in self.class_forms if form.word]
+        words = [form.word for form in self.class_forms]
         if len(set(words)) != len(words):
             raise CodedValueError("profile.word_twice", "each class form needs its own word")
         if self.default_class not in classes:

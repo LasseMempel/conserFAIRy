@@ -142,9 +142,9 @@ s:DocShape sh:property [ sh:path ex:stage ; sh:name "Stage"@en ; sh:datatype xsd
             "widget": "select",
             "options": ["http://qudt.org/vocab/unit/M"],
         }
-        assert class_form(ProfileService.validate(**one_form(EX + "Doc", [field])))["fields"][0]["options"] == [
-            {"value": "http://qudt.org/vocab/unit/M", "label": {}}
-        ]
+        assert class_form(ProfileService.validate(**one_form(EX + "Doc", [field], word="doc")))["fields"][0][
+            "options"
+        ] == [{"value": "http://qudt.org/vocab/unit/M", "label": {}}]
 
     def test_iri_options_must_be_iris(self):
         field = {

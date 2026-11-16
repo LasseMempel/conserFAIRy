@@ -7,8 +7,7 @@ from pydantic import ValidationError
 from core.models import Profile, Project, Release
 from core.permissions import ProjectPermissions
 from core.schemas.profiles import WIDGETS_BY_KIND, ProfileContent, one_form
-from core.schemas.words import word_for
-from core.services.profile_tree import local_name
+from core.schemas.words import free_word, word_for
 from core.services.errors import Conflict, ErrorItem, Invalid, NotFound
 from core.services.projects import ProjectService
 from core.services.property_candidates import PropertyCandidates
@@ -101,14 +100,15 @@ class ProfileService:
 
     @staticmethod
     def _default_words(release: Release, class_forms: list) -> list:
-        """Class forms without a `word` get the class label as one (D6); a word another form already has stays empty."""
-        rows, taken = ReleaseService.resources_by_uri(release), {f.get("word") for f in class_forms}
+        """Class forms without a `word` get one from the class label (D6, Q117), suffixed `-2`, `-3` … while it is taken."""
+        rows = ReleaseService.resources_by_uri(release)
+        taken = {f.get("word") for f in class_forms if isinstance(f, dict)}
         forms = []
         for form in class_forms:
             if isinstance(form, dict) and "word" not in form:
                 label = ((rows.get(form.get("class")) or {}).get("data") or {}).get("label") or {}
-                word = word_for(label.get("en") or next(iter(label.values()), "") or local_name(str(form.get("class"))))
-                form = {**form, "word": "" if word in taken else word}
+                word = word_for(label.get("en") or next(iter(label.values()), ""), str(form.get("class")))
+                form = {**form, "word": free_word(word, taken)}
                 taken.add(form["word"])
             forms.append(form)
         return forms

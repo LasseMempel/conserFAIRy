@@ -286,5 +286,6 @@ class TestApi:
 
     def test_unknown_record_and_bad_id(self, setup):
         client = client_for("viewer", setup[0])
-        assert client.get("/api/projects/doc/records/00000000-0000-4000-8000-000000000000").status_code == 404
+        assert client.get("/api/projects/doc/records/doc/00000000-0000-4000-8000-000000000000").status_code == 404
+        assert client.get("/api/projects/doc/records/00000000-0000-4000-8000-000000000000").status_code in (404, 422)
         assert client.get("/api/projects/doc/records/not-a-uuid").status_code in (404, 422)

@@ -4,6 +4,7 @@ from rdflib import Graph
 
 from core.models import Profile, Project
 from core.schemas.profiles import class_form, one_form
+from core.schemas.words import word_for
 from core.services.exporters.shacl import ShaclProfileWriter
 from core.services.identifiers import UriBuilder
 from core.services.importers.profile import ProfileImportService
@@ -73,7 +74,7 @@ def reimport(profile: Profile) -> dict:
 
 def validated_form(fields: list, groups: list | None = None, cls: str = EX + "Doc") -> dict:
     """The canonical class form of `fields` (ProfileService.validate of a one-class-form profile)."""
-    return class_form(ProfileService.validate(**one_form(cls, fields, groups)))
+    return class_form(ProfileService.validate(**one_form(cls, fields, groups, word=word_for("", cls))))
 
 
 def content(profile: Profile) -> dict:

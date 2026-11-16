@@ -8,12 +8,11 @@ import { classForms, classLabel, newRecordPath } from "@/lib/record-classes"
 
 /**
  * The page's main action "New <default class>" and, as a secondary menu, the other class forms of the pinned form (WP-135,
- * ADR-0028 § 4). A class form without a word has no route of its own, so only the default one can start without it.
+ * ADR-0028 § 4). Every class form has a word (Q117), so each one starts at `records/new/<word>`.
  */
 export function NewRecordMenu({ project }: { project: ProjectDetailOut }) {
   const { t, i18n } = useTranslation()
-  const [first, ...rest] = classForms(project)
-  const others = rest.filter((form) => form.word)
+  const [first, ...others] = classForms(project)
   const name = first ? classLabel(first, i18n.language) : t("records.label")
   return (
     <>

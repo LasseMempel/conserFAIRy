@@ -141,10 +141,7 @@ class RecordService:
         issues = self._check(form, data) + links.list_issues(form)
         edges = links.collect(form, data)
         local_id = RecordAddress.build(form.word, form.identifier_field, data)
-        if (
-            RecordAddress.reserved(local_id)
-            or Resource.objects.filter(project=self.project, local_id=local_id).exists()
-        ):
+        if Resource.objects.filter(project=self.project, local_id=local_id).exists():
             raise Conflict(
                 f"The address {local_id} is already taken; change the identifier.",
                 field="data",

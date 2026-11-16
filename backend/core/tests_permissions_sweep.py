@@ -14,7 +14,7 @@ from core.testing import ORCID, client_for
 SAFE = {"get", "head", "options"}
 # Placeholders for the other path parameters: the permission check runs before the item is looked up.
 PARAMS = {
-    "record_id": "00000000-0000-4000-8000-000000000000",
+    "record_id": "thing/00000000-0000-4000-8000-000000000000",
     "version": "1.0",
     "project": "missing-project",
     "orcid": ORCID["target"],

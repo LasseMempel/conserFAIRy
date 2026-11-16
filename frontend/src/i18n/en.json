@@ -235,6 +235,8 @@
       "class_twice": "Two parts of the form describe the same kind of thing.",
       "word_invalid": "A naming word may only contain lowercase letters, digits and hyphens.",
       "word_twice": "Two parts of the form use the same naming word.",
+      "word_missing": "Every part of the form needs a naming word.",
+      "word_reserved": "The naming word “{{word}}” is reserved; choose another one.",
       "identifier_field_unknown": "The field chosen as identifier is not part of this form.",
       "vocabulary_default_twice": "A kind of term has more than one default vocabulary.",
       "list_target_missing": "A list of linked records needs a form part for the linked records.",

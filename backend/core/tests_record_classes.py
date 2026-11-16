@@ -12,7 +12,7 @@ from core.services.errors import Conflict, Invalid
 from core.services.identifiers import UriBuilder
 from core.services.profiles import ProfileService
 from core.services.projects import ProjectService
-from core.services.record_addresses import RecordAddress
+from core.services.record_addresses import ADDRESS_PATTERN, RecordAddress
 from core.services.record_export import RecordExportService
 from core.services.records import RecordService
 from core.services.releases import ReleaseService
@@ -85,7 +85,10 @@ class TestAddresses:
         assert RecordAddress.identifier({"a": {"b": {"@value": "X"}}}, "a/b") == "X"
         built = RecordAddress.build("object", "identifier", {"identifier": "  "})
         assert re.fullmatch(r"object/[0-9a-f-]{36}", built)
-        assert re.fullmatch(r"[0-9a-f-]{36}", RecordAddress.build("", None, {}))
+
+    @pytest.mark.parametrize("path,ok", [("object/A-1", True), ("A-1", False), ("/A-1", False), ("new", False)])
+    def test_addresses_always_have_a_word(self, path, ok):  # Q117
+        assert bool(re.fullmatch(ADDRESS_PATTERN, path)) is ok
 
 
 class TestService:
@@ -123,21 +126,14 @@ class TestService:
         issues = records(things).create({"identifier": "A"}).issues
         assert [(i["path"], i["code"]) for i in issues] == [(f"/{LIST_KEY}", "field.missing")]
 
-    def test_empty_word_and_reserved_ids(self, world, ontology):
-        users, _ = world
-        owner = users["owner"]
+    @pytest.mark.parametrize("word,code", [("", "profile.word_missing"), ("new", "profile.word_reserved")])
+    def test_every_class_form_has_a_word(self, world, ontology, word, code):  # Q117
+        owner = world[0]["owner"]
         prof = ProjectService(owner).create({"slug": "plain", "kind": "profile", "title": {"en": "plain"}})
-        content = one_form(EX + "Doc", [field([step(EX + "id")], "text", "text", "Id")], word="", identifier_field="id")
-        ProfileService(owner).create(prof, Release.objects.filter(project=ontology).last(), **content)
-        ReleaseService(owner).create(prof, "1")
-        doc = ProjectService(owner).create({"slug": "plain-doc", "kind": "documentation", "title": {"en": "d"}})
-        ProfileService(owner).pin(doc, "plain", "1")
-        doc.refresh_from_db()
-        service = RecordService(doc, owner)
-        assert service.create({"id": "A 1"}).local_id == "A-1"
-        assert re.fullmatch(r"[0-9a-f-]{36}", service.create({}).local_id)
-        with pytest.raises(Conflict):
-            service.create({"id": "schema"})
+        release = Release.objects.filter(project=ontology).last()
+        with pytest.raises(Invalid) as exc:
+            ProfileService(owner).create(prof, release, **one_form(EX + "Doc", [], word=word))
+        assert code in [item.code for item in exc.value.items]
 
     def test_search_by_address_or_name_and_type(self, things):
         obj, intervention = object_and_intervention(things)
@@ -264,7 +260,7 @@ class TestApi:
         client = client_for("owner", things[0])
         assert call(client, "post", URL, {"data": {}, "class": EX + "Nothing"}).json()["code"] == "record.class_unknown"
         assert client.get(f"{URL}/schema", {"class": EX + "Nothing"}).status_code == 422
-        for bad in ("a/b/c", "object/..", "Object/x", "object/a%20b"):
+        for bad in ("a/b/c", "object/..", "Object/x", "object/a%20b", "INV-12-3"):  # Q117: never without a word
             assert client.get(f"{URL}/{bad}").status_code in (404, 422)
         users, doc = setup  # `doc`, pinned to another profile: its records are not reachable through `things`
         other = RecordService(doc, users["owner"]).create({})

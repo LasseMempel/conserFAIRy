@@ -117,6 +117,15 @@ describe("records page", () => {
     )
     expect(container).not.toHaveTextContent(TECHNICAL)
   })
+
+  it("lists every class form except the default one in the menu (Q117)", async () => {
+    const forms = [...PINNED.class_forms, { uri: OBJ + "Part", word: "part", label: { en: "Part" } }]
+    const many = { ...project, pinned_profile: { ...PINNED, class_forms: forms } }
+    renderWithProviders(<RecordList project={many} />)
+    await userEvent.click(await screen.findByRole("button", { name: "Other kinds" }))
+    const items = screen.getAllByRole("menuitem").map((item) => item.getAttribute("href"))
+    expect(items).toEqual(["/p/x/records/new/intervention", "/p/x/records/new/part"])
+  })
 })
 
 function Form() {

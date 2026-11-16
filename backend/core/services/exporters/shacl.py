@@ -81,7 +81,7 @@ class ShaclProfileWriter:
             self.graph.add((self.iri, CFY.rootShape, root))
             self._groups(form["groups"])
             self._node_shape(root, form["class"], None, ProfileTree(form["fields"]).root)
-            self.graph.add((root, CFY.word, Literal(form.get("word", ""))))
+            self.graph.add((root, CFY.word, Literal(form["word"])))
             if form.get("identifier_field"):
                 self.graph.add((root, CFY.identifierField, Literal(form["identifier_field"])))
         return self.graph.serialize(format="turtle")

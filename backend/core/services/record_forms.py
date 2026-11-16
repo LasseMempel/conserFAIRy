@@ -27,7 +27,7 @@ class FormView:
 
     @classmethod
     def of(cls, form: dict) -> "FormView":
-        return cls(form["class"], form.get("word") or "", form.get("identifier_field"), form["fields"], form["groups"])
+        return cls(form["class"], form["word"], form.get("identifier_field"), form["fields"], form["groups"])
 
     @cached_property
     def tree(self) -> ProfileTree:
