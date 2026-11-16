@@ -17,14 +17,16 @@ type PickerProps = {
   describedBy?: string
 }
 
-/** The picked record by its name, with "Change" to pick another. */
+/** The picked record by its name (its address when it cannot be loaded), with "Change" to pick another. */
 function Picked({ value, onClear }: { value: string; onClear?: () => void }) {
   const { t } = useTranslation()
   const { slug } = useFormState()
   const record = useRecord(slug, value)
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
-      <span className="font-medium">{record.data ? recordTitle(record.data, t) : t("common.loading")}</span>
+      <span className="font-medium">
+        {record.data ? recordTitle(record.data, t) : record.isError ? value : t("common.loading")}
+      </span>
       {onClear && (
         <Button type="button" size="sm" variant="ghost" onClick={onClear}>
           {t("recordForm.changePick")}

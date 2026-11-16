@@ -176,6 +176,16 @@ describe("pick existing", () => {
     expect(container).not.toHaveTextContent(TECHNICAL)
   })
 
+  it("names a picked record that cannot be loaded by its address and lets the user change it", async () => {
+    vi.mocked(listRecords).mockResolvedValue({ data: { count: 1, items: [record()] } } as never)
+    vi.mocked(getRecord).mockRejectedValue(new Error("gone"))
+    const { field } = await picker()
+    await userEvent.click(await within(field).findByRole("button", { name: "Vase" }))
+    expect(await within(field).findByText("object/INV-12-3")).toBeInTheDocument()
+    await userEvent.click(within(field).getByRole("button", { name: "Change" }))
+    expect(saved()).toEqual({})
+  })
+
   it("creates a record of the target class in a dialog and picks it", async () => {
     vi.mocked(createRecord).mockResolvedValue({ data: record({ id: "object/NEW-1", label: "Jug" }) } as never)
     vi.mocked(getRecord).mockResolvedValue({ data: record({ id: "object/NEW-1", label: "Jug" }) } as never)
