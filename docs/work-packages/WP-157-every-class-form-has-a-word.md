@@ -1,6 +1,6 @@
 # WP-157: Every class form has a word
 
-Status: draft
+Status: ready
 
 Tier: strong +review   ·   Depends on: WP-135   ·   Size: S (one commit series)
 
@@ -47,6 +47,9 @@ Editing the word in the designer (WP-156: required field there); renaming a word
 
 ## Decisions
 - Q117 direction (human, 2026-11-16): fix empty words, own follow-up package before WP-156; dev databases are reset, no migration.
+- Approved by the human 2026-11-16 ("go", all as recommended): only `new` is reserved (with a word always present, addresses have
+  two segments and cannot meet `records/schema` or `records/identifiers`); fallback label without code → local name → `class`,
+  suffix `-2`, `-3` … for taken words; WP-156 waits for this package.
 
 ## Human steps
 Reset the dev database after this package (`make db-reset && make demo`).
