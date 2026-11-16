@@ -24,7 +24,7 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   (CRMsci ↔ CRMinf: traverse with a visited set); an import of a missing version stays unresolved (only `seed_cidoc` names stand-ins).
 - Imports (`services/importers/`): safe parsing, size limit, never the network; strict per Q27 with the ADR-0029 § 1 fallbacks; dry
   run. Newer editions of frozen projects: diff by local id, removed → deprecated.
-- Profiles (WP-134): `class_forms` (one per class: word, identifier field, fields, groups, vocabulary defaults) + `default_class`.
+- Profiles (WP-134): `class_forms` (one per class: word (required, unique, not `new`; defaults from the label, `-2` … when taken, Q117), identifier field, fields, groups, vocabulary defaults) + `default_class`.
   Nesting `inline` (part of) | `list` (linked list: stored only in the child's back reference, so no key in the parent; needs the
   child class form with that field) | `reference` (pick existing; target class form optional). SHACL: one `cfy:rootShape` per class
   form; import takes exactly one. `PUT` needs `revision`; upgrades to a newer ontology release with a check. Documentation projects pin a profile release.
@@ -58,7 +58,7 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
 - Resource editor (WP-153): slug, field context, term classes and `builtOn` come from `EditorProvider` (`useEditor()` throws outside
   one; tests use `renderInEditor`); a per-entry override is a nested `FieldScope`, never a prop.
 - Tabs of `/p/:slug/<tab>` in `components/project/project-tabs.ts`; record forms use the own renderer (`record-form/`, ADR-0003).
-- Record pages (WP-135): `records/new[/<word>]` pass `isNew` to `RecordPage` (App sits under the router's catch-all, whose `*`
+- Record pages (WP-135): every class form has a word, so "New …" offers all of them; `records/new[/<word>]` pass `isNew` to `RecordPage` (App sits under the router's catch-all, whose `*`
   would read as an address); class forms and their names come from `pinned_profile.class_forms` (`lib/record-classes.ts`).
 - Tests: vitest + RTL; the generated SDK is automocked (`vi.mock("@/api/app/sdk.gen")`, no factory); e2e Playwright
   (`frontend/e2e/`, `make e2e`, own CI job). Backend: shared fixtures in `core/conftest.py`, shared test data in `core/testing/`;

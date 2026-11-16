@@ -1,6 +1,6 @@
 # WP-157: Every class form has a word
 
-Status: ready
+Status: review
 
 Tier: strong +review   ·   Depends on: WP-135   ·   Size: S (one commit series)
 
@@ -55,3 +55,9 @@ Editing the word in the designer (WP-156: required field there); renaming a word
 Reset the dev database after this package (`make db-reset && make demo`).
 
 ## Result
+Implemented 2026-11-16. `ClassForm.word` required (validated also when absent: `profile.word_missing`), `RESERVED_WORDS = {"new"}`
+(`profile.word_reserved`); `word_for(label, class_uri)` never empty, `free_word` adds the suffix (cut to 40 characters);
+`ADDRESS_PATTERN` requires the word, `RecordAddress.reserved` removed; menu filter removed. Tests: profile write refused for `""`
+and `new`, default words `doc`/`doc-2`/local name/`class`, `free_word` cases, address pattern, id-only API paths 404/422, menu
+lists every non-default class form. Permission sweep placeholder address now has a word. Seeds: `build.py` regenerates the same
+graph (serialisation order only, not committed); `make demo` on the current dev DB is a no-op, the human resets it.

@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-157: Every class form has a word (2026-11-16)
+- Profiles: `word` is required (`profile.word_missing`) and may not be `new` (`profile.word_reserved`); creates and SHACL imports
+  without a word derive it from the class label without code, else the class's local name, else `class`, suffixed `-2`, `-3` …
+  while taken or reserved (`free_word`). Empty words (WP-148 D6) are gone; dev databases are reset, no migration.
+- Record addresses are always `<word>/<id>`: `ADDRESS_PATTERN` requires the word, an id-only path answers 422; the reserved-id
+  check (`schema`, `identifiers`) is gone, two segments never meet those routes.
+- "New …" menu lists every class form except the default one.
+- Seeds: `build.py` output unchanged (only blank-node order differs), the KuR profile and the example need no change.
+
 ### WP-135: Record pages per class, pick existing (2026-11-16)
 - API (D14): the project detail's `pinned_profile.class_forms` lists the class forms of the pinned release, default first
   (`uri`, `word`, `label` = class label of the data model without a code such as `E22 `, else the word).

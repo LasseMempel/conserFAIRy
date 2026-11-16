@@ -75,7 +75,7 @@ and for records the class of their class form (for example `kur:Objekt`, `kur:Ei
 |---|---|---|
 | `Profile` | project (one-to-one, kind `profile`), ontology_release (FK Release of an ontology project), class_forms (JSONB list, below; replaces root_class + fields *(0028)*), default_class (IRI, nullable: the class "New record" starts with), derived_from (FK Release of another profile project, nullable) | title, license, status and releases come from its project; a profile release snapshots `class_forms`. The KuR profile is imported from `fixtures/seeds/kur-shapes.ttl` (one class form per node shape) |
 
-**Class form** *(0028 § 3)*: `class` (IRI, unique in the profile), `word` (URI-safe text, nullable: naming area of record addresses),
+**Class form** *(0028 § 3)*: `class` (IRI, unique in the profile), `word` (URI-safe text `a-z 0-9 -`, 1–40, required, not `new`: naming area of record addresses, Q117),
 `identifier_field` (record key path of one of its fields, keys `/`-joined, nullable), `fields` (field config, below; paths start at this class), `groups` (list of
 {id, label (lang map), order}: chapters), `vocabulary_defaults` (list of {term_class (IRI), bindings}: default bindings for fields whose value
 is that term class *(0029 § 4)*). Profiles stored before ADR-0028 become one class form (their root class) whose relations are all `inline`.
