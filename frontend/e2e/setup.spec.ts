@@ -41,9 +41,9 @@ async function importSeeds(page: Page, slugs: { vocabulary: string; ontology: st
   await page.goto("/setup")
   await importStep(page, "conservationthesaurus.ttl", slugs.vocabulary, /Ready to import: 1024 terms/)
   await page.getByRole("button", { name: "Next" }).click()
-  await importStep(page, "kur-ontologie.ttl", slugs.ontology, /Ready to import: 30 classes and 41 properties/)
+  await importStep(page, "kur-ontologie.ttl", slugs.ontology, /Ready to import: 32 classes and 41 properties/)
   await page.getByRole("button", { name: "Next" }).click()
-  await importStep(page, "kur-shapes.ttl", slugs.profile, /Ready to import: 150 fields in 29 sections/)
+  await importStep(page, "kur-shapes.ttl", slugs.profile, /Ready to import: 160 fields in 20 sections/)
 }
 
 /** A documentation project created in one step with its form version (WP-071 B5); it opens on its records. */
