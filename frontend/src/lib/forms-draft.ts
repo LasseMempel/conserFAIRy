@@ -88,9 +88,21 @@ export class FormsDraft {
 
   withDraft(cls: string, draft: ProfileDraft): FormsDraft {
     return new FormsDraft(
-      this.forms.map((form) => (form.class === cls ? { ...form, fields: draft.fields, groups: draft.groups } : form)),
+      this.forms.map((form) =>
+        form.class === cls
+          ? { ...form, fields: draft.fields, groups: draft.groups, ...FormsDraft.keptIdentifier(form, draft.fields) }
+          : form
+      ),
       this.defaultClass
     )
+  }
+
+  /** The identifier field after the fields changed: the same field under its new record key, none once it is gone (WP-158). */
+  private static keptIdentifier(form: ClassForm, fields: ProfileField[]): Pick<ClassForm, "identifier_field"> {
+    if (!form.identifier_field) return {}
+    const before = [...recordKeyPaths(form.fields)].find(([, key]) => key === form.identifier_field)?.[0]
+    const after = before && [...recordKeyPaths(fields)].find(([f]) => fieldKey(f) === fieldKey(before))?.[1]
+    return { identifier_field: after ?? null }
   }
 
   /** Changes the settings of class form `cls` (WP-158). */
