@@ -1,0 +1,53 @@
+# WP-161: KuR form as class forms
+
+Status: draft
+
+Tier: cheap   ·   Depends on: WP-142, WP-137   ·   Size: S (one commit series)
+
+## Goal
+The seeded KuR form is several class forms with relation modes (ADR-0028 § 10): things with an identifier or name (object, sample,
+device, person) are their own class forms, picked or listed; parts without identity stay *part of*; the demo data and the example
+project are reseeded to match (Q109). Split from WP-142.
+
+## Read first
+`docs/adr/0028-records-are-things-forms-are-views.md` § 10; `docs/work-packages/WP-142-shacl-per-class-form.md` § Tasks 1 (format);
+`fixtures/build/README.md`; `fixtures/build/build.py` (`emit`, rootShape line ~353); `fixtures/build/kur-mapping.csv` (header);
+`fixtures/examples/README.md`; `backend/core/management/commands/seed_profile.py`, `seed_example.py`.
+
+## Seams
+- `make demo` and `core/tests_demo.py` (counts of class forms and records).
+- Tests that read `kur-shapes.ttl` (field counts change): find them with `grep -l kur-shapes backend/core/tests*.py`.
+- Frontend fixtures generated from the KuR form (`src/test/fixtures/record-schemas.json`, `core/tests_record_fixture.py`): regenerate.
+
+## Tasks
+1. `kur-mapping.csv`: a `mode` column (`part`, `list`, `pick`) on node rows; filled by the ADR-0028 § 10 rules, the human's choices of
+   D1 written in.
+2. `build.py`: one root node shape per class form row, `cfy:defaultShape`, `cfy:nesting` on relations to other root shapes, back
+   references for lists; sort shapes and property shapes before serialising (Q114, reproducible output).
+3. Regenerate `kur-ontologie.ttl` and `kur-shapes.ttl`; `git diff` shows only the intended changes.
+4. Example project (`fixtures/examples/kur-example.json`) and demo records follow the class forms; `make db-reset && make demo` runs clean.
+5. Q114 to `docs/archive/decided-questions.md`; `fixtures/build/README.md`, `docs/STATUS.md` (Seeds line), `CHANGELOG.md`.
+
+## Acceptance criteria
+- Two runs of `build.py` give byte-identical files.
+- `make demo` seeds a KuR form whose class forms include Dokumentation (default), Objekt (pick existing), Erhaltungsmaßnahme
+  (linked list of Dokumentation), and records of each.
+- `tests_demo.py` and the record fixture test pass with the new counts.
+
+## Tests required
+Updated `tests_demo.py`; regenerated frontend fixture; no new tests for the generator (fixture tooling, README).
+
+## Out of scope
+Importer and exporter changes (WP-142); editing the thesaurus or the CRM files (never).
+
+## Decisions
+- D1: Which KuR classes become own class forms and with which mode. **Recommendation:** pick existing: Objekt, Probe,
+  Untersuchungsgerät, persons/organisations; linked list from Dokumentation (the bundling class, ADR-0028 § 10): Eingriff, Erhaltungsmaßnahme, Untersuchung, Probennahme,
+  Monitoring, Zustandserfassung; part of: measurements (Höhe, Breite, Tiefe, Durchmesser, Masse), numbers (Weitere Objektnummer,
+  Kennzeichnungsnummer), Zustand, Schaden, Materialeinsatz, Arbeitsaufwand, Datensatzerstellung/-änderung. Dokumentation stays the
+  default class form (bundling, ADR-0028 § 4).
+
+## Human steps
+Reset the dev database after this package (`make db-reset && make demo`).
+
+## Result
