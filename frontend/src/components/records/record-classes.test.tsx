@@ -96,7 +96,7 @@ describe("record pages", () => {
 
   it("names a word the form does not have instead of opening an empty form", async () => {
     renderWithProviders(<App />, { route: "/p/x/records/new/nothing" })
-    expect(await screen.findByText(/The form has no part for this kind of record/)).toBeInTheDocument()
+    expect(await screen.findByText(/The form has no page for this kind of record/)).toBeInTheDocument()
     expect(recordSchema).not.toHaveBeenCalled()
   })
 })
