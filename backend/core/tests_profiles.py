@@ -554,38 +554,46 @@ def test_seed_profile_installs_the_kur_standard_profile(db):
     assert (project.origin, project.visibility, project.releases.get().version) == ("frozen", "public", "0.3")
     assert profile.default_class == "https://www.w3id.org/conservation/terms/ontology/Dokumentation"
     assert report["unsupported"] == [] and report["bindings_without_source"] == [] and report["notes"] == {}
+    fields = [f for form in profile.class_forms for f in form["fields"]]
     kinds = {}
-    for field in profile.default_form["fields"]:
+    for field in fields:
         kinds[field["value_kind"]] = kinds.get(field["value_kind"], 0) + 1
     summary = {
-        "fields": len(profile.default_form["fields"]),
+        "fields": len(fields),
+        "forms": {form["word"]: len(form["fields"]) for form in profile.class_forms},
+        "identifiers": sorted(form["word"] for form in profile.class_forms if form.get("identifier_field")),
         "groups": [g["label"]["de"] for g in profile.default_form["groups"]],
         "kinds": kinds,
-        "sections": sum(1 for f in profile.default_form["fields"] if f.get("nesting") == "inline"),
+        "sections": sum(1 for f in fields if f.get("nesting") == "inline"),
+        "relations": {mode: sum(1 for f in fields if f.get("nesting") == mode) for mode in ("list", "reference")},
         "obligations": {
-            level: sum(1 for f in profile.default_form["fields"] if f["obligation"] == level)
+            level: sum(1 for f in fields if f["obligation"] == level)
             for level in ("mandatory", "conditional", "recommended", "optional")
         },
-        "bound": sorted(f["label"]["de"] for f in profile.default_form["fields"] if f.get("bindings")),
-        "yes_no": sorted(
-            f["label"]["de"] for f in profile.default_form["fields"] if f.get("datatype", "").endswith("#boolean")
-        ),
+        "bound": sorted(f["label"]["de"] for f in fields if f.get("bindings")),
+        "yes_no": sorted(f["label"]["de"] for f in fields if f.get("datatype", "").endswith("#boolean")),
         "choices": {
             f["label"]["de"]: [o["label"].get("en", o["value"].rsplit("/", 1)[-1]) for o in f["options"]]
-            for f in profile.default_form["fields"]
+            for f in fields
             if f.get("options")
         },
     }
     assert summary == json.loads(SNAPSHOT), json.dumps(summary, ensure_ascii=False)
 
 
-# Summary of the KuR profile (2026-11-10, four obligation levels from WP-046, input types from WP-069); check its plausibility when the seeds change.
-SNAPSHOT = """{"fields": 150, "groups": ["Administrative Metadaten", "Präventive Konservierung", "Objektbeschreibung", "aktuelle Maße"],
- "kinds": {"entity": 44, "text": 47, "text_or_uri": 29, "date": 11, "concept": 4, "number": 6, "uri": 9}, "sections": 29,
- "obligations": {"mandatory": 61, "conditional": 29, "recommended": 35, "optional": 25},
+# Summary of the KuR profile (2026-11-16, class forms from WP-161; obligation levels WP-046, input types WP-069); check its plausibility when the seeds change.
+SNAPSHOT = """{"fields": 160,
+ "forms": {"documentation": 45, "treatment": 8, "organisation": 1, "intervention": 12, "monitoring": 10, "object": 18, "person": 1,
+  "sample": 2, "sampling": 9, "examination": 14, "instrument": 3, "condition": 37},
+ "identifiers": ["condition", "documentation", "examination", "intervention", "object", "sample"],
+ "groups": ["Administrative Metadaten", "Präventive Konservierung"],
+ "kinds": {"entity": 63, "text": 50, "date": 11, "text_or_uri": 17, "concept": 4, "number": 6, "uri": 9}, "sections": 20,
+ "relations": {"list": 6, "reference": 37},
+ "obligations": {"mandatory": 64, "conditional": 29, "recommended": 35, "optional": 32},
  "bound": ["Eingriff", "Schadensphänomen", "Verwendetes Material (Eingriff)", "bisherige Umgebungsbedingungen"],
  "yes_no": ["Klimawerte", "Lichtexposition", "Schadstoffe", "biologischer Befall"],
- "choices": {"Erfassungszeitpunkt (Zustandserfassung)": ["before intervention", "after intervention", "during intervention", "monitoring"],
+ "choices": {"Einheit (Zeitaufwand)": ["minutes", "hours", "days"],
+  "Erfassungszeitpunkt (Zustandserfassung)": ["before intervention", "after intervention", "during intervention", "monitoring"],
   "Einheit (Höhe)": ["millimetre (mm)", "centimetre (cm)", "metre (m)"], "Einheit (Breite)": ["millimetre (mm)", "centimetre (cm)", "metre (m)"],
   "Einheit (Tiefe)": ["millimetre (mm)", "centimetre (cm)", "metre (m)"], "Einheit (Durchmesser)": ["millimetre (mm)", "centimetre (cm)", "metre (m)"],
-  "Einheit (Masse)": ["gram (g)", "kilogram (kg)"], "Einheit (Zeitaufwand)": ["minutes", "hours", "days"]}}"""
+  "Einheit (Masse)": ["gram (g)", "kilogram (kg)"]}}"""

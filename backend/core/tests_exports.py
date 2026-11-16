@@ -1,14 +1,16 @@
 """Record export and SHACL report (WP-025): RDF per value kind and step type, round trips, pyshacl reports, release exports, permissions."""
 
+from decimal import Decimal
+
 import pytest
 from django.core.management import call_command
 from rdflib import RDF, RDFS, BNode, Graph, Literal, URIRef
 from rdflib.namespace import XSD
 from rdflib.compare import isomorphic
 
-from core.models import Membership, Project, Release
+from core.models import Membership, Project, Release, Resource
 from core.schemas.profiles import one_form, option_values
-from core.services.exporters.records import CRM, RecordRdfWriter
+from core.services.exporters.records import CRM, RecordRdfWriter, _literal
 from core.services.profile_tree import ProfileTree, TreeNode
 from core.services.profiles import ProfileService
 from core.services.record_export import RecordExportService
@@ -169,6 +171,14 @@ class TestWriter:
 
 
 # --- SHACL ---------------------------------------------------------------------------------------------
+def test_numbers_are_typed_by_their_field():  # WP-161: an int in a decimal field was an ill-typed decimal for pyshacl
+    decimal, integer = str(XSD.decimal), str(XSD.integer)
+    assert _literal(38, decimal) == Literal("38", datatype=XSD.decimal) and not _literal(38, decimal).ill_typed
+    assert _literal(2.5, decimal).value == Decimal("2.5")
+    assert _literal(3, integer) == Literal(3, datatype=XSD.integer)
+    assert _literal(3, None) == Literal(3)
+
+
 def test_shacl_report_maps_violations_to_fields(setup):
     users, doc = setup
     empty = RecordService(doc, users["editor"]).create({})
@@ -225,16 +235,32 @@ def test_fully_filled_kur_record_conforms_and_empty_one_lists_mandatory_fields(w
     ProfileService(users["owner"]).pin(doc, "kur-standard", "0.3")
     doc.refresh_from_db()
     records = RecordService(doc, users["owner"])
-    tree = ProfileTree(doc.pinned_profile_release.snapshot["profile"]["class_forms"][0]["fields"])
-    full = records.create(fill(tree.root))
-    writer = RecordExportService(doc).record(full.local_id)
-    report = RecordExportService.shacl(writer)
-    assert report.conforms, report.results[:5]
+    forms = doc.pinned_profile_release.snapshot["profile"]["class_forms"]
+    # one full record per page (WP-161); each linked-list child then points back to its parent, so the lists are filled
+    full = {form["class"]: records.create(fill(ProfileTree(form["fields"]).root), form["class"]) for form in forms}
+    for form in forms:
+        for f in (f for f in form["fields"] if f.get("nesting") == "list"):
+            child = Resource.objects.get(pk=full[f["target_class"]].pk)
+            back = next(
+                c.key
+                for c in ProfileTree(next(g for g in forms if g["class"] == f["target_class"])["fields"]).root.ordered()
+                if c.field and c.field.get("nesting") == "reference" and c.field.get("target_class") == form["class"]
+            )
+            records.update(
+                child.local_id, {**child.data, back: {"ref": full[form["class"]].local_id}}, child.updated_at
+            )
     pests = URIRef("https://www.w3id.org/conservation/terms/ontology/biologischerBefall")
-    assert list(writer.graph.objects(None, pests)) == [Literal(False)]  # "Nein" is exported, not left out (WP-069)
+    exported = []
+    for form in forms:
+        writer = RecordExportService(doc).record(full[form["class"]].local_id)
+        report = RecordExportService.shacl(writer)
+        assert report.conforms, (form["word"], report.results[:5])
+        exported += list(writer.graph.objects(None, pests))
+    assert exported == [Literal(False)]  # "Nein" is exported, not left out (WP-069)
+    tree = ProfileTree(forms[0]["fields"])
     empty = records.create({})
     results = RecordExportService.shacl(RecordExportService(doc).record(empty.local_id)).results
-    mandatory = {f"/{c.key}" for c in tree.root.ordered() if c.requirement == "mandatory"}
+    mandatory = {f"/{c.key}" for c in tree.root.ordered() + tree.list_root.ordered() if c.requirement == "mandatory"}
     assert {r["pointer"] for r in results if r["severity"] == "violation"} == mandatory
     assert {r["severity"] for r in results} == {"violation", "warning"}  # recommended fields: sh:Warning
 

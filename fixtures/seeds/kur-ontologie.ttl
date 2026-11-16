@@ -60,6 +60,13 @@ kur:Eingriff a owl:Class ;
     rdfs:subClassOf crm:E11_Modification ;
     skos:definition "Beschreibung der konkreten Vorgehensweise und Techniken mit denen das Objekt zur Erreichung der festgelegten konservatorischen Zielsetzung behandelt wurde."@de .
 
+kur:Einrichtung a owl:Class ;
+    rdfs:label "Einrichtung"@de,
+        "organisation"@en ;
+    rdfs:comment "Ergänzung (WP-161): eigene Klasse, damit Beteiligte als eigene Datensätze verknüpft und wiederverwendet werden (ADR-0028 § 10)."@de ;
+    rdfs:subClassOf crm:E74_Group ;
+    skos:definition "Eine Einrichtung (Institution, Werkstatt, Labor), die Daten hält oder Arbeiten durchführt."@de .
+
 kur:Hoehe a owl:Class ;
     rdfs:label "Höhe"@de,
         "hight"@en ;
@@ -129,7 +136,7 @@ kur:ansprechperson a owl:ObjectProperty ;
         "contact person"@en ;
     rdfs:comment "Kein passendes CRM-Property für eine Kontaktperson; eigenes Property mit Range E21 Person, ohne Superproperty (Rolle, keine Unterklasse). Ist die Person zugleich Verwahrer/Eigentümer, kommen zusätzlich P50 has current keeper / P52 has current owner in Frage."@de ;
     rdfs:domain kur:Objekt ;
-    rdfs:range crm:E21_Person ;
+    rdfs:range kur:Person ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/F3G8D1> ;
     skos:definition "Benannte Person, die für Rückfragen in Bezug auf das Objekt und den Umgang mit diesem kontaktiert werden kann. Dies kann bei Privatbesitz der/die Eigentümer:in sein oder bei Objekten aus öffentlichen Einrichtungen z.B. der/die zuständige Kurator:in."@de .
 
@@ -510,6 +517,13 @@ kur:Erhaltungsmassnahme a owl:Class ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/DA9CGG> ;
     rdfs:subClassOf crm:E11_Modification ;
     skos:definition "Oberbegriff für die Angaben, die zur Durchführung einer konkreten Maßnahme erfasst werden."@de .
+
+kur:Person a owl:Class ;
+    rdfs:label "Person"@de,
+        "person"@en ;
+    rdfs:comment "Ergänzung (WP-161): eigene Klasse, damit Beteiligte als eigene Datensätze verknüpft und wiederverwendet werden (ADR-0028 § 10)."@de ;
+    rdfs:subClassOf crm:E21_Person ;
+    skos:definition "Eine Person, die an Dokumentation, Untersuchung oder Maßnahme beteiligt ist."@de .
 
 kur:Probe a owl:Class ;
     rdfs:label "Probe"@de,

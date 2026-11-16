@@ -13,6 +13,12 @@ Zeilen ohne Eintrag im Schema (eigene +-Zeilen) nehmen verpflichtend ja/nein -> 
 Die CSV ist die Quelle. Aenderungen am Mapping (Pfade, Pflicht, Wiederholbarkeit) macht man dort
 und erzeugt beide Dateien neu.
 
+Seiten (Klassenformulare, ADR-0028 § 3, docs/import-formats.md § SHACL profile): Spalte `mode` der Knotenzeilen:
+  part = Teil des Elternknotens (Abschnitt, inline) | list = verknuepfte Liste (eigene Datensaetze, Rueckverweis wird erzeugt)
+  | pick = vorhandenen Datensatz auswaehlen | leer ohne Elternklasse = Standardseite (Dokumentation).
+  Jede Seite wird ein cfy:rootShape mit cfy:word (Spalte `wort`) und cfy:identifierField (Feldzeile mit `kennung` = ja).
+  Ein Verweis-Feld auf die Klasse einer Seite wird eine Beziehung (sh:node auf deren Shape, cfy:nesting cfy:reference).
+
 Pfad-Syntax in den Spalten pfad_zum_knoten / pfad_im_knoten:
   Hop       :  [^]Property>Klasse[*]      Hops getrennt durch |
   ^         :  inverse Richtung
@@ -326,6 +332,14 @@ DASH = Namespace("http://datashapes.org/dash#")
 QUDT = Namespace("http://qudt.org/vocab/unit/")
 SHP = Namespace("https://www.w3id.org/conservation/terms/shapes/")
 s = Graph()
+_bnodes = iter(range(10**6))
+
+
+def bnode():
+    """Blank nodes in Erzeugungsreihenfolge benannt: zwei Laeufe serialisieren byte-gleich (Q114)."""
+    return BNode(f"b{next(_bnodes):05d}")
+
+
 for pfx, ns in (
     ("kur", KUR),
     ("crm", CRM),
@@ -350,7 +364,6 @@ s.add((PROFILE, DCT.title, Literal("KuR standard profile", lang="en")))
 s.add((PROFILE, DCT.license, URIRef("https://creativecommons.org/licenses/by/4.0/")))
 s.add((PROFILE, OWL.versionInfo, Literal("0.3")))
 s.add((PROFILE, CFY.ontology, ONT))
-s.add((PROFILE, CFY.rootShape, SHP["DokumentationShape"]))
 
 # Einheiten je Maß-Knoten (sh:in, Auswahlfeld)
 LENGTH = [QUDT.MilliM, QUDT.CentiM, QUDT.M]
@@ -412,6 +425,19 @@ def group_of(r):
 
 
 node_rows = {n: r for n, r in cdef.items()}
+# Seiten (Klassenformulare): list/pick und die Standardseite ohne Elternklasse
+ROOTS = [n for n, r in node_rows.items() if r["mode"] in ("list", "pick") or not r["eltern_klasse"]]
+DEFAULT = [n for n in ROOTS if not node_rows[n]["mode"]]
+if len(DEFAULT) != 1:
+    sys.exit(f"genau eine Standardseite (Knoten ohne Elternklasse und ohne mode) erwartet, gefunden: {DEFAULT}")
+for n, r in node_rows.items():
+    if r["mode"] not in ("part", "list", "pick", ""):
+        sys.exit(f"{r['notation']}: unbekannter mode {r['mode']!r}")
+    if r["mode"] == "list" and r["eltern_klasse"][4:] not in ROOTS:
+        sys.exit(f"{r['notation']}: eine verknuepfte Liste haengt nur an einer Seite")
+s.add((PROFILE, CFY.defaultShape, SHP[DEFAULT[0] + "Shape"]))
+for n in ROOTS:
+    s.add((PROFILE, CFY.rootShape, SHP[n + "Shape"]))
 children = defaultdict(list)  # Elternklasse -> [Knotenzeile]
 fields = defaultdict(list)  # Knotenklasse -> [Feldzeile]
 for r in rows:
@@ -480,7 +506,7 @@ def add_field(trie, r):
 def path_node(h):
     pi = prop_iri(h.prop)
     if h.inv:
-        bn = BNode()
+        bn = bnode()
         s.add((bn, SH.inversePath, pi))
         return bn
     return pi
@@ -521,7 +547,7 @@ def describe_leaf(v, ps, h):
             s.add((ps, DASH.editor, DASH.DatePickerEditor))
     elif binding:
         s.add((v, SH.nodeKind, SH.IRI))
-        b = BNode()
+        b = bnode()
         s.add((ps, CFY.binding, b))
         s.add((b, CFY.scheme, URIRef(binding["scheme"])))
         for root in binding["roots"].split():
@@ -531,6 +557,11 @@ def describe_leaf(v, ps, h):
         s.add((ps, DASH.editor, DASH.AutoCompleteEditor))
     elif h.kind in ("Verweis", "Relation"):
         s.add((v, SH["class"], cls_iri(h.cls)))  # Verweis auf einen eigenen Datensatz
+        if (
+            h.cls.startswith("kur:") and h.cls[4:] in ROOTS
+        ):  # Beziehung zu einer Seite: vorhandenen Datensatz auswaehlen
+            s.add((v, SH.node, SHP[h.cls[4:] + "Shape"]))
+            s.add((ps, CFY.nesting, CFY.reference))
     elif h.kind == "IRI":
         s.add((v, SH.nodeKind, SH.IRI))
         units = UNITS.get(r["feld_klasse"][4:]) if h.prop == "P91" else None
@@ -542,7 +573,7 @@ def describe_leaf(v, ps, h):
                 s.add((opt, RDFS.label, Literal(OPTION_EN[o], lang="en")))
                 units.append(opt)
         if units:
-            lst = BNode()
+            lst = bnode()
             Collection(s, lst, list(units))
             s.add((v, SH["in"], lst))
             s.add((ps, DASH.editor, DASH.EnumSelectEditor))
@@ -550,7 +581,15 @@ def describe_leaf(v, ps, h):
         s.add((v, SH.nodeKind, SH.BlankNodeOrIRI))
 
 
-def emit(parent, trie):
+SECTION_KEY = {}  # Abschnittsklasse -> (Klasse des Elternshapes, Datensatzschluessel des Abschnitts darin)
+LEAF_KEY = {}  # Notation -> Datensatzschluessel im eigenen Node-Shape (ProfileTree: Schritt, ^ invers, @Klasse qualifiziert)
+
+
+def local(iri):
+    return str(iri).rstrip("/").rsplit("/", 1)[-1]
+
+
+def emit(parent, trie, shape, keys=()):
     """Ein sh:property je Pfadschritt; gleiche Property mit verschiedenen Klassen -> sh:qualifiedValueShape."""
     byprop = defaultdict(list)
     for h in trie.values():
@@ -558,12 +597,15 @@ def emit(parent, trie):
     for (prop, inv), hs in sorted(byprop.items()):
         qualified = len(hs) > 1
         for h in sorted(hs, key=lambda x: x.cls):
-            ps = BNode()
+            key = keys + (
+                ("^" if inv else "") + local(prop_iri(prop)) + ("@" + local(cls_iri(h.cls)) if qualified else ""),
+            )
+            ps = bnode()
             s.add((parent, SH.property, ps))
             s.add((ps, SH.path, path_node(h)))
             v = ps
             if qualified:
-                v = BNode()
+                v = bnode()
                 s.add((ps, SH.qualifiedValueShape, v))
                 # SHACL needs at least one qualified count; 0 = optional and repeatable
                 if h.min or h.max != 1:
@@ -575,15 +617,20 @@ def emit(parent, trie):
                     s.add((ps, SH.minCount, Literal(1)))
                 if h.max == 1:
                     s.add((ps, SH.maxCount, Literal(1)))
-            if h.node is not None:  # Abschnitt: eigener Node-Shape, inline
+            if h.node is not None:  # Abschnitt (eigener Node-Shape, inline) oder Beziehung zu einer Seite
                 annotate(ps, h.node)
-                s.add((v, SH["class"], KUR[h.node["kur_klasse"][4:]]))
-                s.add((v, SH.node, SHP[h.node["kur_klasse"][4:] + "Shape"]))
+                target = h.node["kur_klasse"][4:]
+                s.add((v, SH["class"], KUR[target]))
+                s.add((v, SH.node, SHP[target + "Shape"]))
+                if target in ROOTS:
+                    s.add((ps, CFY.nesting, CFY.list if h.node["mode"] == "list" else CFY.reference))
+                else:
+                    SECTION_KEY[target] = (shape, "/".join(key))
             elif h.kids:  # Zwischenschritt (z. B. E52 Time-Span): Klasse + innerer Shape
                 s.add((v, SH["class"], cls_iri(h.cls)))
-                inner = BNode()
+                inner = bnode()
                 s.add((v, SH.node, inner))
-                emit(inner, h.kids)
+                emit(inner, h.kids, shape, key)
                 if h.row is not None:
                     annotate(ps, h.row)
             else:
@@ -591,6 +638,8 @@ def emit(parent, trie):
                     s.add((v, SH["class"], cls_iri(h.cls)))
                 annotate(ps, h.row)
                 describe_leaf(v, ps, h)
+            if h.row is not None:
+                LEAF_KEY[h.row["notation"]] = "/".join(key)
 
 
 # Knoten-Shapes
@@ -609,9 +658,36 @@ for name, r in node_rows.items():
         n.min = 1 if obligation(ch) in REQUIRING else 0
         n.max = None if yes(ch["wiederholbar"]) else 1
         trie[n.prop, n.cls, n.inv] = n
+    if r["mode"] == "list":  # Rueckverweis der verknuepften Liste: der umgekehrte Schritt zur Elternseite (WP-142)
+        h = parse_hops(r["pfad_zum_knoten"])[0]
+        back = Hop(h["prop"], r["eltern_klasse"], not h["inv"])
+        parent_row = node_rows[r["eltern_klasse"][4:]]
+        notation = "+rueckverweis-" + name
+        order[notation] = order[r["notation"]]
+        back.row = dict(
+            parent_row,
+            notation=notation,
+            eltern_notation=r["notation"],
+            stufe="optional",
+            definition_de="",
+            verwendungshinweis="",
+        )
+        back.kind = "Verweis"
+        trie[back.prop, back.cls, back.inv] = back
     for f in fields[name]:
         add_field(trie, f)
-    emit(sh_, trie)
+    emit(sh_, trie, name)
+    if name in ROOTS:
+        s.add((sh_, CFY.word, Literal(r["wort"])))
+
+# Kennungsfeld je Seite: Schluessel des Feldes, ueber die Abschnitte bis zur Seite (cfy:identifierField)
+for r in rows:
+    if r["kennung"] == "ja":
+        cls, key = r["feld_klasse"][4:], LEAF_KEY[r["notation"]]
+        while cls not in ROOTS:
+            cls, outer = SECTION_KEY[cls]
+            key = outer + "/" + key
+        s.add((SHP[cls + "Shape"], CFY.identifierField, Literal(key)))
 
 s.serialize(OUT_SH, format="turtle")
 print(
