@@ -223,6 +223,8 @@ class ShaclProfileWriter:
             g.add((value, SH.datatype, URIRef(f["datatype"])))
         elif kind in ("uri", "concept"):
             g.add((value, SH.nodeKind, SH.IRI))
+            if f.get("target_class") and not node.step.get("class"):  # the term class of a term field (WP-158)
+                g.add((value, SH["class"], URIRef(f["target_class"])))
         elif kind == "text_or_uri":
             g.add((value, SH.nodeKind, SH.BlankNodeOrIRI))
         elif kind == "entity":

@@ -9,6 +9,8 @@ from core.models import Project, Resource, VocabularySource
 from core.schemas.skos import BROADER, CONCEPT
 from core.services.graph import GraphService
 from core.services.projects import ProjectService
+from core.services.record_forms import effective_fields
+from core.services.record_validation import RecordValidator
 from core.services.releases import ReleaseService
 from core.services.resources import ResourceService
 from core.services.sources.bindings import BindingChecker
@@ -199,6 +201,23 @@ class TestBindingChecker:
         binding = [self.binding(srcs["private"], p)]
         assert BindingChecker(users["viewer"]).check("x", {"uri": uri(p, "ESENXX")}, binding) == []
         assert BindingChecker(users["other"]).check("x", {"uri": uri(p, "ESENXX")}, binding)  # cannot be verified
+
+    def test_the_check_uses_the_term_class_default_unless_the_field_has_own_bindings(self, sources):  # WP-158
+        _, projects, srcs = sources
+        p, term = projects["public"], "https://example.org/onto/Material"
+
+        def concept(prop: str, **extra) -> dict:
+            path = [{"property": "https://example.org/onto/" + prop}]
+            return {"path": path, "value_kind": "concept", "widget": "picker", "target_class": term, **extra}
+
+        form = {
+            "fields": [concept("damage"), concept("material", bindings=[self.binding(srcs["public"], p, ["MATERL"])])],
+            "vocabulary_defaults": [{"term_class": term, "bindings": [self.binding(srcs["public"], p, ["SCHADN"])]}],
+        }
+        validator = RecordValidator(effective_fields(form))
+        iron = {"uri": uri(p, "ESENXX")}
+        issues = validator.check({"damage": iron, "material": iron})
+        assert [(i["path"], i["code"]) for i in issues] == [("/damage", "binding.outside")]
 
 
 def test_seed_thesaurus_search_speed_and_full_path(db):

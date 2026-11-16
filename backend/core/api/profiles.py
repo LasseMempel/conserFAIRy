@@ -23,6 +23,7 @@ from core.schemas.projects import ProjectOut
 from core.services.exporters.shacl import ShaclProfileWriter
 from core.services.profile_schema import SCHEMA_VERSION, ProfileSchemaBuilder
 from core.services.profiles import ProfileService
+from core.services.record_forms import effective_fields
 from core.services.projects import ProjectService
 
 session = SessionAuth()
@@ -65,7 +66,7 @@ def profile_schema(request: HttpRequest, slug: str, kind: Literal["structure", "
     if fresh:
         return Status(304, None)
     form = profile.default_form  # one form per class form: WP-148
-    schema = getattr(ProfileSchemaBuilder(form["fields"], form["groups"]), kind)()
+    schema = getattr(ProfileSchemaBuilder(effective_fields(form), form["groups"]), kind)()
     return JsonResponse(schema, headers={"ETag": etag})
 
 

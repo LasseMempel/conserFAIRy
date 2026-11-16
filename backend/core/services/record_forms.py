@@ -27,7 +27,7 @@ class FormView:
 
     @classmethod
     def of(cls, form: dict) -> "FormView":
-        return cls(form["class"], form["word"], form.get("identifier_field"), form["fields"], form["groups"])
+        return cls(form["class"], form["word"], form.get("identifier_field"), effective_fields(form), form["groups"])
 
     @cached_property
     def tree(self) -> ProfileTree:
@@ -98,6 +98,18 @@ class PinnedProfile:
     def label_keys(self) -> dict[str, list[str] | None]:
         """Label keys per class (D5 of WP-024, per class form)."""
         return {cls: form.label_keys() for cls, form in self.forms.items()}
+
+
+def effective_fields(form: dict) -> list[dict]:
+    """The fields of a class form as the record form and the binding check use them (ADR-0029 § 4): a term field without own
+    bindings takes the class form's `vocabulary_defaults` entry for its term class (`target_class`); own bindings win."""
+    defaults = {d["term_class"]: d.get("bindings") or [] for d in form.get("vocabulary_defaults") or []}
+    return [
+        {**f, "bindings": defaults[f["target_class"]]}
+        if f["value_kind"] == "concept" and not f.get("bindings") and defaults.get(f.get("target_class"))
+        else f
+        for f in form["fields"]
+    ]
 
 
 def label_keys(tree: ProfileTree) -> list[str] | None:

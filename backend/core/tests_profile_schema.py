@@ -13,6 +13,7 @@ from core.services.errors import Invalid
 from core.services.exporters.shacl import ShaclProfileWriter
 from core.services.profile_schema import ProfileSchemaBuilder
 from core.services.profiles import ProfileService
+from core.services.record_forms import effective_fields
 from core.services.record_validation import RecordValidator
 from core.testing.profiles import GOOD, content, import_profile, reimport, validated_form
 from core.testing import client_for
@@ -159,6 +160,28 @@ class TestBuilder:
         assert ui["P2_has_type"]["ui:bindings"][0]["scheme"] == "https://example.org/voc"
         assert ui["ui:lists"] == []
 
+    def test_ui_bindings_fall_back_to_the_term_class_default(self):  # WP-158, ADR-0029 § 4
+        material, kind = EX + "Material", EX + "Kind"
+        default = [{"scheme": "https://example.org/materials"}]
+        own = [{"scheme": "https://example.org/own"}]
+        form = validated_form(
+            [
+                field([CRM + "P45_consists_of"], "concept", label={"en": "Material"}, target_class=material, order=1),
+                field([CRM + "P46_is_composed_of"], "concept", target_class=material, bindings=own, order=2),
+                field([CRM + "P2_has_type"], "concept", target_class=kind, order=3),
+            ]
+        )
+        form["vocabulary_defaults"] = [{"term_class": material, "bindings": default}]
+        ui = ProfileSchemaBuilder(effective_fields(form)).ui()
+        assert [b["scheme"] for b in ui["P45_consists_of"]["ui:bindings"]] == ["https://example.org/materials"]
+        assert [b["scheme"] for b in ui["P46_is_composed_of"]["ui:bindings"]] == ["https://example.org/own"]
+        assert "ui:bindings" not in ui["P2_has_type"]  # another term class is unaffected
+
+    @pytest.mark.parametrize("target", ["not an iri", "javascript:alert(1)"])
+    def test_term_class_must_be_an_iri(self, target):
+        with pytest.raises(Invalid):
+            validated_form([field([CRM + "P2_has_type"], "concept", target_class=target)])
+
     def test_ui_schema_lists_linked_lists(self):  # WP-156: the record page shows them, "+ add" presets `back`
         ui = ProfileSchemaBuilder(OBJECT["fields"]).ui()
         assert LIST_KEY not in ui["ui:order"]
@@ -290,6 +313,18 @@ def test_round_trip_small_fixture(ontology):
     project, _ = import_profile(None, GOOD, mode="continued")
     profile = Profile.objects.get(project=project)
     assert reimport(profile) == content(profile)
+
+
+def test_round_trip_keeps_the_term_class_of_term_fields(ontology):  # WP-158 D1
+    project, _ = import_profile(None, GOOD, mode="continued")
+    profile = Profile.objects.get(project=project)
+    form = profile.default_form
+    term = field([CRM + "P45_consists_of"], "concept", label={"en": "Material"}, target_class=EX + "Material", order=90)
+    term["bindings"] = [{"scheme": "https://example.org/voc/scheme"}]
+    profile = ProfileService().update(project, [{**form, "fields": form["fields"] + [term]}], profile.default_class)
+    assert reimport(profile) == content(profile)
+    stored = next(f for f in profile.default_form["fields"] if f["path"][0]["property"] == CRM + "P45_consists_of")
+    assert stored["target_class"] == EX + "Material" and "class" not in stored["path"][0]
 
 
 def test_round_trip_keeps_word_and_identifier_field(ontology):  # WP-134

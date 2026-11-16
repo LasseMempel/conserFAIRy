@@ -63,11 +63,12 @@ class ShaclFields:
             field["group"] = str(group)
         field.update(self._value_kind(ps, value, cls, node, path, depth, stack))
         if (
-            field.get("nesting") in ("reference", "list")
+            (field.get("nesting") in ("reference", "list") or field["value_kind"] == "concept")
             and value == ps
-            and path[-1].get("class") == field["target_class"]
+            and "class" in path[-1]
+            and path[-1]["class"] == field.get("target_class")
         ):
-            del path[-1]["class"]  # the writer states the target as `sh:class`: canonical form without the step class
+            del path[-1]["class"]  # the writer states the target (term) class as `sh:class`: no step class
         editor = self.mapper.graph.value(ps, DASH.editor)
         field["widget"] = EDITORS.get(editor, DEFAULT_WIDGET[field["value_kind"]])
         if editor is not None and editor not in EDITORS:
@@ -108,6 +109,7 @@ class ShaclFields:
             return {
                 "value_kind": "concept",
                 "bindings": [b for b in bindings if b],
+                **({"target_class": str(cls)} if isinstance(cls, URIRef) else {}),  # the term class (WP-158 D1)
                 **({"options": options} if options else {}),
             }
         if kind in (SH.BlankNodeOrIRI, SH.IRIOrLiteral):

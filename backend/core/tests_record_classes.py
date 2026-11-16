@@ -172,6 +172,19 @@ class TestRePin:
         assert exc.value.code == "record.not_fitting"
         assert [item.params["label"] for item in exc.value.items] == [intervention.local_id]
 
+    def test_new_word_and_identifier_field_change_only_new_addresses(self, things):  # WP-158 D3
+        users, doc = things
+        obj, _ = object_and_intervention(things)
+        prof = Project.objects.get(slug="forms")
+        renamed = {**OBJECT, "word": "thing", "identifier_field": None}
+        ProfileService(users["owner"]).update(prof, [renamed, INTERVENTION], OBJ)
+        ReleaseService(users["owner"]).create(prof, "2")
+        ProfileService(users["owner"]).pin(doc, "forms", "2")
+        new = records(things).create({"identifier": "INV 9"})
+        obj.refresh_from_db()
+        assert obj.local_id == "object/INV-12-3"
+        assert re.fullmatch(r"thing/[0-9a-f-]{36}", new.local_id)
+
     def test_each_record_against_its_class_form(self, things):
         users, doc = things
         obj, intervention = object_and_intervention(things)
