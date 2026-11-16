@@ -6,7 +6,8 @@ from pydantic import ValidationError
 
 from core.models import Profile, Project, Release
 from core.permissions import ProjectPermissions
-from core.schemas.profiles import WIDGETS_BY_KIND, ProfileContent, one_form, word_for
+from core.schemas.profiles import WIDGETS_BY_KIND, ProfileContent, one_form
+from core.schemas.words import word_for
 from core.services.profile_tree import local_name
 from core.services.errors import Conflict, ErrorItem, Invalid, NotFound
 from core.services.projects import ProjectService

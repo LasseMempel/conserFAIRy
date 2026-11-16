@@ -1,15 +1,15 @@
 """Profile field configuration (docs/domain-model.md § Profiles and records, ADR-0010, ADR-0019, Q28, Q33)."""
 
 import json
-import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator, model_validator
 
 from core.schemas.errors import CodedValueError
-from core.schemas.fields import HttpUri, LangMap, LongLangMap, SafeText, without_code
+from core.schemas.fields import HttpUri, LangMap, LongLangMap, SafeText
 from core.schemas.owl import OntologyHeader
 from core.schemas.registry import expand, registry
+from core.schemas.words import Word
 from core.services.profile_tree import ProfileTree
 
 Obligation = Literal["mandatory", "conditional", "recommended", "optional"]
@@ -18,8 +18,6 @@ Widget = Literal["text", "textarea", "number", "date", "checkbox", "select", "pi
 MAX_FIELDS = 2000
 MAX_STEPS = 30
 MAX_CLASS_FORMS = 200
-WORD_MAX = 40
-WORD = re.compile(r"[a-z0-9-]*")
 
 # Default widget per value kind; `dash:editor` is only written/read when the widget differs (lossless round trip).
 DEFAULT_WIDGET = {
@@ -180,18 +178,11 @@ class ClassForm(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     class_: HttpUri = Field(alias="class")
-    word: str = Field("", max_length=WORD_MAX, description="Naming area of record addresses (D6); may be empty")
+    word: Word = Field("", description="Naming area of record addresses (D6); may be empty")
     identifier_field: str | None = Field(None, max_length=2000)
     fields: list[ProfileField] = Field(default_factory=list, max_length=MAX_FIELDS)
     groups: list[ProfileGroup] = Field(default_factory=list, max_length=200)
     vocabulary_defaults: list[VocabularyDefault] = Field(default_factory=list, max_length=200)
-
-    @field_validator("word")
-    @classmethod
-    def uri_safe(cls, value: str) -> str:
-        if not WORD.fullmatch(value):
-            raise CodedValueError("profile.word_invalid", "a word has only a-z, 0-9 and -")
-        return value
 
     @model_validator(mode="after")
     def consistent(self):
@@ -277,11 +268,6 @@ def class_form(content: dict, class_uri: str | None = None) -> dict:
     `default_class`)."""
     wanted = class_uri or content.get("default_class")
     return next(form for form in content["class_forms"] if form["class"] == wanted)
-
-
-def word_for(label: str) -> str:
-    """Default word of a class form (D6): the class label as a URI-safe word, without a leading code."""
-    return re.sub(r"[^a-z0-9]+", "-", without_code(label).lower()).strip("-")[:WORD_MAX].strip("-")
 
 
 def one_form(cls: str, fields: list, groups: list | None = None, **extra) -> dict:

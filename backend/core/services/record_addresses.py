@@ -10,7 +10,7 @@ import uuid
 ID_MAX = 200
 UNSAFE = re.compile(r"[^A-Za-z0-9._~-]+")
 DOTS = re.compile(r"\.{2,}")
-# A record address as a path parameter: an optional word (profile `WORD`) and one id segment.
+# A record address as a path parameter: an optional word (`core.schemas.words`) and one id segment.
 ADDRESS_PATTERN = r"^(?:[a-z0-9-]{1,40}/)?[A-Za-z0-9._~-]{1,200}$"
 # With an empty word an id must not be one of the fixed routes below `records/`.
 RESERVED = frozenset({"schema", "identifiers"})

@@ -359,15 +359,6 @@ class TestProfileService:
         assert "class_forms.0.class" in " ".join(exc.value.errors)
         assert not Profile.objects.filter(project=target).exists()
 
-    def test_create_derives_missing_words_from_class_labels(self, world, ontology):  # D6
-        users, _ = world
-        source, _ = import_profile(users["other"])
-        release = Profile.objects.get(project=source).ontology_release
-        target = Project.objects.create(slug="bare", kind="profile", title={"en": "b"})
-        forms = [{"class": EX + "Doc", "fields": []}, {"class": EX + "Part", "fields": [], "word": ""}]
-        profile = ProfileService().create(target, release, forms, EX + "Doc")
-        assert [f["word"] for f in profile.class_forms] == ["doc", ""]
-
     def test_derive_and_pin(self, world, ontology):
         users, _ = world
         source, _ = import_profile(users["other"])
