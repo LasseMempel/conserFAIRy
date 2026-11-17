@@ -1064,6 +1064,42 @@
         ]
       }
     },
+    "/api/projects/{slug}/ontology-checks": {
+      "get": {
+        "operationId": "ontology_checks",
+        "summary": "Ontology Checks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OntologyChecksOut"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified"
+          }
+        },
+        "description": "Hints for an ontology built on CIDOC CRM (WP-144, ADR-0029 § 7). The ETag follows the revision, the built-on releases\n(adding one does not move the revision) and the caller (what they can read decides the chain).",
+        "tags": [
+          "resources"
+        ]
+      }
+    },
     "/api/projects/{slug}/resources/item": {
       "get": {
         "operationId": "get_resource",
@@ -4800,6 +4836,52 @@
           "status"
         ],
         "title": "TreeNode",
+        "type": "object"
+      },
+      "OntologyCheckItem": {
+        "properties": {
+          "local_id": {
+            "title": "Local Id",
+            "type": "string"
+          },
+          "code": {
+            "enum": [
+              "ontology.no_crm_superclass",
+              "ontology.no_crm_superproperty",
+              "ontology.term_property_unaligned"
+            ],
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "local_id",
+          "code"
+        ],
+        "title": "OntologyCheckItem",
+        "type": "object"
+      },
+      "OntologyChecksOut": {
+        "properties": {
+          "active": {
+            "description": "The ontology builds on CIDOC CRM (ADR-0029 § 2); without it `items` is empty",
+            "title": "Active",
+            "type": "boolean"
+          },
+          "items": {
+            "description": "Hints, never errors: at most one per own class or property",
+            "items": {
+              "$ref": "#/components/schemas/OntologyCheckItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "active",
+          "items"
+        ],
+        "title": "OntologyChecksOut",
         "type": "object"
       },
       "ResourceUpdate": {

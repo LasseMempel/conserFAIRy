@@ -12,6 +12,7 @@ from core.schemas.fields import LANG_TAG, LocalId
 from core.schemas.registry import compact, expand, registry
 from core.schemas.resources import (
     DeprecateIn,
+    OntologyChecksOut,
     PropertyOut,
     ResourceCreate,
     ResourceOut,
@@ -22,6 +23,7 @@ from core.schemas.skos import BROADER
 from core.services.entry_connections import ConnectionsService
 from core.services.errors import NotFound
 from core.services.graph import GraphService
+from core.services.ontology_checks import OntologyChecks
 from core.services.projects import ProjectService
 from core.services.resource_query import ResourceQuery
 from core.services.resources import ResourceService
@@ -111,6 +113,19 @@ def resource_tree(
     ]
     # Serialized directly: validating 50 000 rows against TreeNode would double the response time (spike WP-011).
     return JsonResponse(body, safe=False, headers={"ETag": etag})
+
+
+@router.get("/{slug}/ontology-checks", response={200: OntologyChecksOut, 304: None}, auth=None)
+def ontology_checks(request: HttpRequest, slug: str):
+    """Hints for an ontology built on CIDOC CRM (WP-144, ADR-0029 § 7). The ETag follows the revision, the built-on releases
+    (adding one does not move the revision) and the caller (what they can read decides the chain)."""
+    project = _project(request, slug)
+    imports = "-".join(str(pk) for pk in sorted(project.imports.values_list("pk", flat=True)))
+    etag = f'"{project.slug}-{project.revision}-{imports}-{request.user.pk or 0}"'
+    if request.headers.get("If-None-Match") == etag:
+        return Status(304, None)
+    checks = OntologyChecks(project, request.user)
+    return JsonResponse({"active": checks.active, "items": checks.items()}, headers={"ETag": etag})
 
 
 @router.get("/{slug}/resources/item", response=ResourceOut, auth=None)

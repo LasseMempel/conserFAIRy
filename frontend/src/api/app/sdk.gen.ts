@@ -86,6 +86,8 @@ import type {
   ListSourcesResponses,
   MoveProfileOntologyData,
   MoveProfileOntologyResponses,
+  OntologyChecksData,
+  OntologyChecksResponses,
   PinProfileData,
   PinProfileResponses,
   ProfilePropertiesData,
@@ -467,6 +469,20 @@ export const resourceTree = <ThrowOnError extends boolean = false>(
 ): RequestResult<ResourceTreeResponses, unknown, ThrowOnError> =>
   (options.client ?? client).get<ResourceTreeResponses, unknown, ThrowOnError>({
     url: "/api/projects/{slug}/resources/tree",
+    ...options,
+  })
+
+/**
+ * Ontology Checks
+ *
+ * Hints for an ontology built on CIDOC CRM (WP-144, ADR-0029 § 7). The ETag follows the revision, the built-on releases
+ * (adding one does not move the revision) and the caller (what they can read decides the chain).
+ */
+export const ontologyChecks = <ThrowOnError extends boolean = false>(
+  options: Options<OntologyChecksData, ThrowOnError>
+): RequestResult<OntologyChecksResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<OntologyChecksResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/ontology-checks",
     ...options,
   })
 

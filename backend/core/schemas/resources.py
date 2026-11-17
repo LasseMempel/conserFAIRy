@@ -1,6 +1,7 @@
 """Request/response schemas for resources and the registry."""
 
 from datetime import datetime
+from typing import Literal
 
 from ninja import Schema
 from pydantic import Field
@@ -70,3 +71,13 @@ class PropertyOut(Schema):
     visible: bool
     derived: bool
     csv_header: str
+
+
+class OntologyCheckItem(Schema):
+    local_id: str
+    code: Literal["ontology.no_crm_superclass", "ontology.no_crm_superproperty", "ontology.term_property_unaligned"]
+
+
+class OntologyChecksOut(Schema):
+    active: bool = Field(description="The ontology builds on CIDOC CRM (ADR-0029 § 2); without it `items` is empty")
+    items: list[OntologyCheckItem] = Field(description="Hints, never errors: at most one per own class or property")
