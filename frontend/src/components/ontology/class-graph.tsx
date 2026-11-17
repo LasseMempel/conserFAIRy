@@ -2,18 +2,11 @@ import "@xyflow/react/dist/style.css"
 import "./class-graph.css"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import {
-  Controls,
-  MarkerType,
-  Position,
-  ReactFlow,
-  type Connection as FlowConnection,
-  type Edge,
-  type NodeChange,
-  type NodeHandle,
-} from "@xyflow/react"
+import { Controls, ReactFlow, type Connection as FlowConnection, type NodeChange } from "@xyflow/react"
 import type { ProjectOut } from "@/api/app/types.gen"
-import { ClassNode, type ClassFlowNode, type ClassNodeData } from "@/components/ontology/class-node"
+import { flowEdges, flowNodes, type Moved } from "@/components/ontology/class-graph-flow"
+import { ClassNode, type ClassFlowNode } from "@/components/ontology/class-node"
+import { GraphLegend } from "@/components/ontology/graph-legend"
 import { ConnectDialog, EdgeDialog } from "@/components/ontology/graph-dialogs"
 import { ProblemAlert } from "@/components/problem-alert"
 import { MoveFeedback } from "@/components/resources/move-feedback"
@@ -23,19 +16,10 @@ import { useClassGraph } from "@/hooks/use-class-graph"
 import { refOf, useGraphEdit, type Connection } from "@/hooks/use-graph-edit"
 import { toProblem } from "@/lib/api-errors"
 import { pickLang, type LangMap } from "@/lib/lang"
-import type { LayoutBox } from "@/lib/graph-layout"
-import { NODE_CAP, type GraphEdge, type GraphNode, type OntologyGraph } from "@/lib/ontology-graph"
+import { NODE_CAP, type GraphEdge } from "@/lib/ontology-graph"
 import type { Tree } from "@/lib/tree"
 
 const NODE_TYPES = { class: ClassNode }
-
-/** Handles at known places (outgoing on top, incoming at the bottom), so edges are drawn before the browser measures the nodes. */
-function handlesOf(width: number, height: number): NodeHandle[] {
-  return [
-    { type: "source", position: Position.Top, x: width / 2, y: 0, width: 1, height: 1 },
-    { type: "target", position: Position.Bottom, x: width / 2, y: height, width: 1, height: 1 },
-  ]
-}
 
 type Props = {
   project: ProjectOut
@@ -46,108 +30,6 @@ type Props = {
   blocked: string | null
   /** "New relation from A to B": opens the form of a new relation with these values (domain A, range B). */
   onRelation: (values: Record<string, unknown>) => void
-}
-
-/** A short line with its arrowhead as in the graph: closed for "is a kind of", open and dashed for relations. */
-function LegendLine({ kind }: { kind: GraphEdge["kind"] }) {
-  return (
-    <svg className="h-3 w-9 text-muted-foreground" viewBox="0 0 36 12" aria-hidden="true">
-      <line
-        x1="1"
-        y1="6"
-        x2="28"
-        y2="6"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeDasharray={kind === "relation" ? "4 3" : undefined}
-      />
-      {kind === "kindOf" ? (
-        <path d="M27 1 L35 6 L27 11 Z" fill="currentColor" />
-      ) : (
-        <path d="M28 1 L35 6 L28 11" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      )}
-    </svg>
-  )
-}
-
-function Legend() {
-  const { t } = useTranslation()
-  return (
-    <dl
-      className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"
-      aria-label={t("ontology.graph.legend")}
-    >
-      <div className="flex items-center gap-1.5">
-        <dt>
-          <LegendLine kind="kindOf" />
-        </dt>
-        <dd>{t("ontology.graph.legendKindOf")}</dd>
-      </div>
-      <div className="flex items-center gap-1.5">
-        <dt>
-          <LegendLine kind="relation" />
-        </dt>
-        <dd>{t("ontology.graph.legendRelation")}</dd>
-      </div>
-      <div className="flex items-center gap-1.5">
-        <dt className="inline-block h-3 w-5 rounded-md border border-dashed bg-muted" aria-hidden="true" />
-        <dd>{t("ontology.graph.legendForeign")}</dd>
-      </div>
-    </dl>
-  )
-}
-
-const ARROW = { color: "var(--muted-foreground)", width: 16, height: 16 }
-
-/** React Flow edges, told apart by line and arrow, not colour (WP-127): "is a kind of" solid with a closed arrow to the parent,
- * relations dashed with an open arrow to the range and the property's label on a plate. */
-function flowEdges(graph: OntologyGraph, kindOf: string): Edge[] {
-  return graph.edges.map((edge) => ({
-    id: edge.id,
-    source: edge.source,
-    target: edge.target,
-    label: edge.label ?? undefined,
-    ariaLabel: edge.label ?? kindOf,
-    markerEnd: { ...ARROW, type: edge.kind === "relation" ? MarkerType.Arrow : MarkerType.ArrowClosed },
-    style: edge.kind === "relation" ? { strokeDasharray: "6 4", strokeWidth: 1.5 } : { strokeWidth: 1.5 },
-    labelBgPadding: [6, 3] as [number, number],
-    labelBgBorderRadius: 4,
-    focusable: false,
-    selectable: false,
-  }))
-}
-
-type Moved = Record<string, { x: number; y: number }>
-
-/** React Flow nodes at their layout place, or where the user dragged them in this session (positions are never stored). */
-type Callbacks = Pick<ClassNodeData, "onOpen" | "onExpand"> & {
-  canStart: (node: GraphNode) => boolean
-  canEnd: (node: GraphNode) => boolean
-}
-
-function flowNodes(
-  graph: OntologyGraph,
-  positions: Map<string, LayoutBox>,
-  moved: Moved,
-  { canStart, canEnd, ...data }: Callbacks,
-  selected: string | null
-): ClassFlowNode[] {
-  return graph.nodes.map((node) => {
-    const { x, y, width, height } = positions.get(node.id)!
-    const start = canStart(node)
-    const end = canEnd(node)
-    return {
-      id: node.id,
-      type: "class",
-      position: moved[node.id] ?? { x, y },
-      width,
-      height,
-      handles: handlesOf(width, height),
-      connectable: start || end,
-      selectable: false,
-      data: { ...data, node, start, end, selected: node.id === selected },
-    }
-  })
 }
 
 /** The classes around a chosen class as a graph (WP-054): starts at `selected`, else at the roots; "show more" on a node adds its
@@ -190,7 +72,7 @@ export function ClassGraph({ project, tree, selected, onSelect, blocked, onRelat
   if (!graph.nodes.length) return <p className="text-sm text-muted-foreground">{t("ontology.graph.empty")}</p>
   return (
     <div className="grid gap-2">
-      <Legend />
+      <GraphLegend />
       <MoveFeedback notice={edit.notice} mutation={edit.mutation} />
       {edit.refusal && (
         <Alert variant="destructive">
