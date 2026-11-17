@@ -12,7 +12,7 @@ from core.services.errors import Conflict, ErrorItem, Invalid, NotFound
 from core.services.projects import ProjectService
 from core.services.property_candidates import PropertyCandidates
 from core.services.record_fit import FitReport
-from core.services.records import RecordService
+from core.services.record_revalidation import RecordRevalidation
 from core.services.releases import ReleaseService
 from core.services.sources.service import VocabularySourceService
 from core.services.upgrades import UpgradeCheck, UpgradeReport
@@ -266,7 +266,7 @@ class ProfileService:
         locked = Project.objects.select_for_update().get(
             pk=documentation.pk
         )  # waits for running record writes (ADR-0024 A4)
-        report = RecordService(locked, self.user).revalidate(release, dry_run)
+        report = RecordRevalidation(locked, self.user).run(release, dry_run)
         if dry_run:
             return release, report
         locked.pinned_profile_release = release
