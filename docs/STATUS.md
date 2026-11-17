@@ -26,7 +26,7 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
 - Records: one `Resource` per thing of any class form of the **pinned release**; structure errors block, the rest warns
   (ADR-0017); address `<word>/<id>`: follows the identifier while in no release (own referrers rewritten, foreign links
   detached; the word stays the record's), afterwards 409 `record.address_released` and `replace` (old one deprecated, `replaced_by`,
-  own referrers moved; hidden from lists and search unless `status`), all in `RecordMoves`; writes and re-pin lock the `Project` row (ADR-0024). Every write rewrites
+  own referrers moved; hidden from lists, search and linked lists), all in `RecordMoves`; writes and re-pin lock the `Project` row (ADR-0024). Every write rewrites
   its `ResourceLink` rows and its parents' linked-list issues (`RecordLinks`). Names only via `RecordNames` (computed, never
   stored). `/api/records/search` starts every group from `visible_projects`, ≤ 50 projects and 20 hits per group, own anonymous throttle; picks from
   other projects are stored `{uri, label}`, the label never refreshed. `sameAs`/`seeAlso` are top-level record keys outside the
