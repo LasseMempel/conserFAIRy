@@ -1,6 +1,6 @@
 # WP-144: Ontology checks against CIDOC CRM
 
-Status: review
+Status: done
 
 Tier: strong +review   ·   Depends on: WP-120, WP-132   ·   Size: M (one commit series)
 
@@ -84,3 +84,14 @@ none
   `components/ontology/check-hint.test.tsx`; sweep covers the new operation automatically.
 
 ## Review
+- 2026-11-17, reviewer: Claude (Opus 5.5), fresh session, checklist 1–12 on `reviewed..HEAD`.
+- Scope, acceptance criteria and tests: met (`tests_ontology_checks.py` incl. KuR, cycle, unreadable import, ETag, permissions;
+  `check-hint.test.tsx`).
+- Finding 1 (small, fixed): `OntologyChecks.__init__` built `ReleaseChain.live` (the full live snapshot) for **every** project
+  before `active` said no; the endpoint is public, so an anonymous call on a large public documentation project read all its
+  records for an empty answer. The chain and candidates are now lazy and only built for ontologies
+  (`ontology_checks.py`); test `test_other_kinds_read_nothing` (0 queries, fails on the old code).
+- ETag: slug, revision, import ids and caller. An import's visibility is not in it; not a finding: the hints only name own
+  entries, so a stale copy shows no data of the import, and the next edit moves the revision.
+- UI: hints in plain words ("CIDOC CRM", no codes); badges only when `active`.
+- Verdict: **pass** (after the fix).

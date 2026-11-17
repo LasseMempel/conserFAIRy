@@ -1,6 +1,6 @@
 # WP-162: Same as and connections (UI)
 
-Status: review
+Status: done
 
 Tier: strong +review   ·   Depends on: WP-140, WP-160   ·   Size: S (one commit series)
 
@@ -61,3 +61,14 @@ none
   for `sameAs`/`seeAlso`), else "Used in N <kind>" with the field's name; inverse groups use the fallback. Mounted in
   `RecordEditor` (existing records) and `ResourceBody` (terms, classes, properties).
 - Backend: `RecordSearch.search` with an empty class = every class form (D2), test in `core/tests_record_search.py`.
+
+## Review
+- 2026-11-17, reviewer: Claude (Opus 5.5), fresh session, checklist 1–12 on `reviewed..HEAD`.
+- Scope, acceptance criteria and tests: met (`connections-section.test.tsx`, `record-form.test.tsx`, `records.test.tsx`).
+- Links: entries open in-app routes built from `slug` and the address / `?item=` (`URLSearchParams`); foreign addresses go through
+  `safeHttpUrl` with `rel="noopener noreferrer"`; no `dangerouslySetInnerHTML`.
+- Writes: both lists are saved with the record under its `updated_at` lock (merge dialog names them in plain words);
+  `invalidateRecords` refetches all connections.
+- Tier 1: Connections labels come from the registry words or the property's ontology label; CRM seed labels carry no codes.
+- D2 (`class=""` searches every class form): covered by `test_no_class_searches_every_class_form`; same bounds as WP-139.
+- Verdict: **pass**.

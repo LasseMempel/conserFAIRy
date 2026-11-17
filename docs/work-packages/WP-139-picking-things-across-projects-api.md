@@ -1,6 +1,6 @@
 # WP-139: Picking things across projects (API)
 
-Status: review   <!-- ready set by the human 2026-11-17 ("set Things 2 to ready") -->
+Status: done   <!-- ready set by the human 2026-11-17 ("set Things 2 to ready") -->
 
 Tier: strong +review   ·   Depends on: WP-135, WP-137   ·   Size: M (one commit series)
 
@@ -81,3 +81,15 @@ none
 - Sweep: `test_a_private_slug_in_the_query_shows_nothing` covers reads that take `slug` as a query parameter.
 
 ## Review
+- 2026-11-17, reviewer: Claude (Opus 5.5), fresh session, checklist 1–12 on `reviewed..HEAD`.
+- Scope, acceptance criteria and tests: met (`tests_record_search.py`, sweep `test_a_private_slug_in_the_query_shows_nothing`).
+- Visibility: every group of `RecordSearch._projects` starts from `visible_projects`; `slug` of a private project of others gives
+  an empty `project` group (sweep). Bounded: ≤ 50 projects per group, ≤ 20 hits, `RecordNames` cached per pinned release.
+- Label input: `{uri, label}` uses `LANG_MAP` (≤ 500 characters per value, language tag pattern); the label is never read back
+  (`_edge` by `uri`), never exported.
+- Check 12: new audit row `test_links_elsewhere_and_same_as_conform_in_both_reports` (`core/tests_audit.py`): `{uri, label}` and
+  same-as lists give no stored issue and no SHACL result, the stored name is not written.
+- Seams looked at: `records.py` (list, describe, delete, re-pin), `record_links.py` (`collect`, re-pin path without `address`),
+  `entry_connections.py`, `api/records.py`; no reader of the removed `label`/`label_keys` is left.
+- Note (open): N+1 parent lookup in fallback names and unindexed name search → Q128; anonymous throttle stays Q126.
+- Verdict: **pass**.

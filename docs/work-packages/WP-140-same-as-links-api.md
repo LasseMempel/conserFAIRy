@@ -1,6 +1,6 @@
 # WP-140: Same as and connections (API)
 
-Status: review   <!-- ready set by the human 2026-11-17 ("set Things 2 to ready") -->
+Status: done   <!-- ready set by the human 2026-11-17 ("set Things 2 to ready") -->
 
 Tier: strong +review   ·   Depends on: WP-133, WP-139   ·   Size: M (one commit series)
 
@@ -80,3 +80,17 @@ none
   record address never resolves (`UriBuilder.parse`, Q127). The detach on delete therefore never meets a cross-project record row.
 
 ## Review
+- 2026-11-17, reviewer: Claude (Opus 5.5), fresh session, checklist 1–12 on `reviewed..HEAD`.
+- Scope, acceptance criteria and tests: met (`tests_entry_connections.py`, both endpoints allowed/denied, sweep).
+- Visibility: `GraphService.incoming` filters `source__project__in=visible`; property labels and linking names are read from
+  visible projects only; the entry itself is authorized by `_service`/`_project`. Bounded: ≤ 10 groups × ≤ 20 entries, one count
+  query plus one per group.
+- Finding 1 (small, fixed): `ConnectionsService` built `RecordNames` (profile tree, data model chain) once **per linking project**,
+  so a term used in records of many projects on the same profile rebuilt the same chain for every project, on an anonymous
+  endpoint. Now cached per pinned release, as `RecordSearch` does (`entry_connections.py` `_record_name`); test
+  `test_names_are_built_once_per_pinned_release` (fails on the old code).
+- Self link: checked on create and update; the re-pin re-collect (`strict=False`, no `address`) cannot raise it.
+- Seams looked at: `record_links.py`, `exporters/records.py` (`_same`: URI only, `is_valid_iri`), `profile_schema.py`
+  (`LINK_KEYS`, a field of the same key wins), `graph.py`, `api/resources.py`, `api/records.py` (route order before `records/{path}`).
+- Note (open): Q127 (cross-project addresses never resolve) stays open as recorded; name cost → Q128.
+- Verdict: **pass** (after the fix).
