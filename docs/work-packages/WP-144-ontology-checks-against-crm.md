@@ -6,7 +6,8 @@ Tier: strong +review   ·   Depends on: WP-120, WP-132   ·   Size: M (one commi
 
 ## Goal
 An ontology that builds on CIDOC CRM shows warnings (never blocks) for a class without a CRM superclass, a property without a CRM
-superproperty and a term property whose super-properties do not reach `P2_has_type` (ADR-0029 § 7); other ontologies get none.
+superproperty and a term property not under a CRM property whose value is a term class (ADR-0029 § 7 as amended 2026-11-17);
+aligned entries get no hint; other ontologies get none.
 
 ## Read first
 `docs/adr/0029-cidoc-crm-reference-model.md` § Decision 2, 4, 7; `backend/core/services/release_chain.py` (`ReleaseChain`,
@@ -26,7 +27,8 @@ superproperty and a term property whose super-properties do not reach `P2_has_ty
 1. `ReleaseChain.live(project, user)`.
 2. `OntologyChecks` (`core/services/ontology_checks.py`): active only when the chain contains a release of the CRM namespace
    (`naming_properties.CRM`); per own class/property: `ontology.no_crm_superclass`, `ontology.no_crm_superproperty`,
-   `ontology.term_property_not_p2` (range is a term class, `is_term`, and `P2_has_type` not among its super-properties);
+   `ontology.term_property_unaligned` (range is a term class, `is_term`, and none of its CRM super-properties has a term class as
+   value: `P2_has_type`, `P45_consists_of` → `E57_Material`, `P32_used_general_technique`, … are fine);
    deprecated and reused elements are skipped.
 3. `GET /api/projects/{slug}/ontology-checks` → `{active: bool, items: [{local_id, code}]}` (ADR-0027 codes), ETag by revision.
 4. UI: a warning badge with the plain-language text on the entry in the class list, the property table and the detail panel; a
@@ -36,7 +38,9 @@ superproperty and a term property whose super-properties do not reach `P2_has_ty
 
 ## Acceptance criteria
 - In an ontology built on CRM, a new class without "is a kind of" shows the hint; giving it `E22` removes it.
-- A property whose value is a term class and that is not under `P2_has_type` shows the term hint.
+- A property whose value is a term class and that is under `P45_consists_of` shows no hint; one under `P3_has_note` (a text value)
+  shows the term hint.
+- All KuR classes and properties are aligned: the KuR ontology shows no hints.
 - An ontology without CRM in its chain shows no hints.
 
 ## Tests required
@@ -51,9 +55,10 @@ Fix-it actions ("add a CRM superclass" button), checks in the import dry run, ch
 Bounded work per request (one chain build, no per-element queries); visibility of imports.
 
 ## Decisions
-- D1: The roadmap row says tier `cheap`, but there is no ontology report yet, so the package adds an endpoint and a design choice.
-  **Recommendation: `strong+review`, one M package** (API + badges); split API/UI only if the human prefers smaller packages.
-- D2: Where hints are shown. **Recommendation: on the entries themselves** (list, table, detail) plus a count; no separate report page.
+Decided by the human 2026-11-17:
+- D1: `strong+review`, one M package (API + hints).
+- D2: Hints on the entries themselves (list, table, detail) plus a count; no separate report page; never blocks saving.
+- D3: Term check per amended ADR-0029 § 7: under any CRM property whose value is a term class, not only `P2_has_type`.
 
 ## Human steps
 none

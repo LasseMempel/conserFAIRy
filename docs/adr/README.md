@@ -34,5 +34,6 @@ Accepted ADRs are not re-opened by agents; if one blocks you, stop and say so.
 | [0027](0027-error-codes.md) | Service errors carry a dotted `code` + JSON-safe `params` (body only grows: `code`, `params`, `items`); the UI translates, the English `detail` stays for technical details. |
 | [0028](0028-records-are-things-forms-are-views.md) | Every instance is a record with its own address (identifier field or UUID); a form is a set of class forms whose relations are *part of*, *linked list* or *pick existing*; any class form is a starting point. |
 | [0029](0029-cidoc-crm-reference-model.md) | CIDOC CRM (+ extensions, CPM) shipped as reference model; inheritance only as suggestions; term classes = subclasses of `E55_Type`/`skos:Concept`; domain/range lists; inverses stored once. |
+| [0030](0030-documentation-csv-format.md) | Documentation records import from one CSV: columns `<word>: <field>` from the pinned form, rows with the same identifier are one record, relations by mode, more values in repeated columns (no separator), dry run, template and export in the same format. |
 
 New ADR: copy the shape of an existing one (Status, Decision, Why/Options, Consequences), add a row here.

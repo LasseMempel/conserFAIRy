@@ -111,3 +111,13 @@ Finished rows of the MVP follow-ups, audit, production and URI sections (moved 2
 | 135 | Record pages per class: a page per record at its address, "New …" from any class form, pick existing in the project with "create new" | strong | 148 |
 | 157 | Every class form has a word: required, not `new`, defaults with suffix; addresses always `<word>/<id>`; "New …" offers every class form (Q117) | strong+review | 135 |
 | 156 | Linked lists on the record page ("+ add" with the link preset); designer: list and add class forms, set a relation's mode | strong | 135, 155, 157 |
+
+## Things 1 (batch Things 1, done 2026-11-16)
+
+| WP | Title | Tier | Depends |
+|---|---|---|---|
+| 137 | Property candidates across built-on releases: properties inherited through CRM superclasses, term classes detected, properties for several classes; `Project.imports` may hold cycles (CRMsci ↔ CRMinf, WP-120), traverse with a visited set (ADR-0029 § 3–5) | strong+review | 120, 132 |
+| 136 | Form designer from the ontology: a class form starts with its own properties ticked, CRM ones collapsed, reverse relations, several value classes, term ranges become term fields (replaces 125, 126; settings → 158, own subproperty → 159) | strong | 134, 137, 156 |
+| 158 | Class form settings in the designer: word, identifier field, vocabulary default per term class (`target_class` on term fields), plain words for chapters and parts (split from 136) | strong+review | 136, 137 |
+| 142 | SHACL per class form: several root shapes, relation modes (`cfy:nesting`), linked lists written and read back (ADR-0028 § 10, Q116; KuR reseed → 161) | strong+review | 134, 148, 155 |
+| 161 | KuR form as class forms: generator writes one root shape per class form with modes, reproducible output (Q114), demo data and example reseeded | cheap | 142, 137 |

@@ -1,7 +1,8 @@
 # ADR-0028: Records are things, forms are views
 
 Status: accepted (2026-11-15, human; discussion 2026-11-14/15). Replaces the record tree of ADR-0003 (§ nesting rule) and
-ADR-0022; ADR-0017 (structure blocks, conformance warns) and ADR-0008 (vocabulary links in the form) stay.
+ADR-0022; ADR-0017 (structure blocks, conformance warns) and ADR-0008 (vocabulary links in the form) stay. Amended 2026-11-17
+(human, Things 2 prepare): § 2, § 7, § 11, § 12 (marked *(2026-11-17)*).
 
 ## Context
 Today a documentation project holds records of one class only, the form's root class. Everything else is nested inside that record's
@@ -24,6 +25,11 @@ existing ones with create new"; that part was never built.
      without one, a generated UUID. Unique per project (word + id); a clash is refused with a hint.
    - While a record is in no release its address can be changed (with the identifier); afterwards a wrong address is fixed by a new
      record with the corrected address, the old one deprecated with `replaced_by` (ADR-0004), own links moved to the new one.
+     Links from other projects are never changed: they keep pointing to the replaced record, whose `replaced_by` leads on.
+   - *(2026-11-17)* The full URI is project namespace + word + id (`…/conserfairy/<slug>/object/A1`). A word changed in a newer form
+     release names only records created after the re-pin; older records keep theirs (mixed words of one class in one project are
+     accepted, no `owl:sameAs` between them: they are different things). What a record is comes from its class (`rdf:type`), so
+     records of different form versions are found and combined by class and properties, never by word.
 3. **A form is a set of class forms.** Per class: its fields (one property shape each: obligation, repeatable, input, vocabulary link,
    order, chapter), i.e. one SHACL node shape with `sh:targetClass`. Between class forms, each relation has a **mode**:
    - *part of*: no identity of its own (dimension, name, time span, measurement); stored inside the parent's data, as today;
@@ -42,8 +48,9 @@ existing ones with create new"; that part was never built.
    `rdfs:label`), else by class and key values (date, type, linked parent); search also matches identifier and address.
 7. **Editing** is for members of the owning project (ADR-0005). Comment threads (ADR-0013) may target any `Resource`, records included.
    Links to another project's record or to a foreign address keep the target's name as it was when linked (`{uri, label}`, like term
-   values, ADR-0008); a deleted or unreachable target shows that name, marked "no longer available". Other projects' links never block
-   a delete; released records are deprecated, not deleted (ADR-0004).
+   values, ADR-0008); a deleted or unreachable target shows that name *(2026-11-17: without a "no longer available" mark: the app does
+   not guess whether an address ever existed)*. Other projects' links never block a delete and cause no warning; released records are
+   deprecated, not deleted (ADR-0004).
 8. **Validation per record** against its class form; structure errors block, conformance problems warn (ADR-0017). Counts of a linked
    list (e.g. at least one intervention) are conformance issues of the parent.
 9. **Building a form from the ontology**: adding a class preselects its own properties (ticked, untick to drop); inherited CRM
@@ -51,15 +58,18 @@ existing ones with create new"; that part was never built.
 10. **SHACL** import and export work per class form (node shape per class); the KuR import maps each node shape to a class form and each
     `sh:node` link to a relation (mode *part of* unless the target class has an identifier or name property, then *pick existing*;
     repeatable activity links of a bundling class become *linked list*).
-11. **The same thing elsewhere.** Before a record is created, the picker search of § 6 shows matches. The default is an **own record**
-    linked to the match: *the same thing* (`owl:sameAs`) or, for cautious links, *describes the same thing, not checked*
+11. **The same thing elsewhere.** *(2026-11-17: no match suggestion before creating; every project describes the thing with its own
+    data model.)* The default is an **own record** linked to the other one: *the same thing* (`owl:sameAs`) or, for cautious links, *describes the same thing, not checked*
     (`rdfs:seeAlso`). A field may also just hold a foreign address without an own record (`{uri}`, as today). The link is the linking
     project's own statement; the target record is never changed. Classes may differ (a sample here, an object there); the link dialog
-    shows both classes and the chain of existing same-as links before saving; links are never created automatically.
+    shows both classes before saving; links are never created automatically. *(2026-11-17: no chain of same-as links in the dialog;
+    following chains belongs to the later triple store and reasoning.)*
 12. **Same as on every entry, by kind**: records `owl:sameAs`/`rdfs:seeAlso`, vocabulary terms `skos:exactMatch`/`closeMatch`, classes
-    and properties `owl:equivalentClass`/`owl:equivalentProperty` (imported, no longer ignored). Each entry page has a "Same as" panel
-    with its own links (clickable: an entry in the app opens its page, else the web address) and, read-only, "Linked from other
-    projects" from projects the viewer may read.
+    and properties `owl:equivalentClass`/`owl:equivalentProperty` (imported, no longer ignored). *(2026-11-17)* Records show
+    and edit theirs as a last section of the record form and page; terms, classes and properties keep their fields where they are.
+    Every entry page has a read-only **"Connections"** section: the entries of projects the viewer may read that link to it, grouped
+    by relation in plain words ("the same thing", "uses this term", "is a kind of this class"), each opening its page; it shows what
+    linking makes visible.
 13. **Derivation stays inside a project.** The app derives within one project (narrower from broader, the reverse side of a relation
     from its stored direction). Across projects nothing is merged in the database; merging same-as links and adding inferred
     statements happen only in the export on request ("with inferred statements", ADR-0029 § 6) or in the later Oxigraph read model.

@@ -51,7 +51,7 @@ member), caps; names (name property first, fallback parts); `{uri, label}` accep
 the new endpoint (anonymous sees only public, member sees own) and sweep entry.
 
 ## Out of scope
-Picker UI, "no longer available" display (WP-160); organisations (WP-101, WP-102); same-as links (WP-140); remote addresses lookup.
+Picker UI (WP-160); organisations (WP-101, WP-102); same-as links (WP-140); remote addresses lookup.
 
 ## Review focus
 `visible_projects` in every branch of the search; no unbounded loop over public projects; label input limits (ADR-0018).
@@ -65,6 +65,8 @@ Picker UI, "no longer available" display (WP-160); organisations (WP-101, WP-102
   between `readable` and `public` (named in its Tasks).
 
 - Approved by the human 2026-11-16 ("Go!", all as recommended). Moved to the start of Things 2 with WP-160 (smaller Things 1).
+- 2026-11-17 (human): picks from other projects are not limited to published records; no match suggestion before
+  creating a record (ADR-0028 § 11 amended). No change to the tasks.
 
 ## Human steps
 none

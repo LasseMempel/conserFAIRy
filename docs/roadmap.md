@@ -13,11 +13,13 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 **Tier** = model class. `cheap` = clear spec, local change. `strong` = multi-file design or tricky logic.
 `review` = after implementation, a stronger model or a human runs `docs/review-checklist.md` before `done`.
 
-## Order of the next batches (human, 2026-11-12)
+## Order of the next batches (human, 2026-11-12; 2026-11-17)
 The only place the order is written. Every Prepare starts here with the first line; when every package of a batch is done, its line goes
 (at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Editing comes before audit C/D and organisations.
-1. Things 2: 139, 160, 138, 140, 141, 128, 144.
-2. Then 129, 130, 131, 076, the rest of audit B–D, organisations (101, 102), 110, 143, Phase 3.
+1. Things 2: 139, 160, 140, 162, 144.
+2. Things 3: 141, 163, 128.
+3. Documentation CSV (ADR-0030): 041, 138, 164, 165.
+4. Then 129, 130, 131, 076, the rest of audit B–D, organisations (101, 102), 110, 143, Phase 3.
 
 ## Editing (human, 2026-11-12)
 Vocabularies, ontologies and forms become editable. Paths: vocabularies in the detail view, tree (hierarchy) and table;
@@ -32,7 +34,7 @@ and get their own actions where ontologies need them; the graph becomes a pleasa
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
-| 128 | Ontology graph content: "+ value" on a node opens 124's form; deprecated elements hidden by default, with a switch, in graph and class list; properties for every kind of thing (no domain) shown apart (relations as edges and values on nodes exist since WP-118) | strong | 124, 127 |
+| 128 | Ontology graph content: "+ value" on a node opens 124's form; deprecated elements hidden by default, with a switch, in graph and class list; properties for every kind of thing (no domain) shown apart; switch for the classes of built-on data models, off by default (relations as edges and values on nodes exist since WP-118) | strong | 124, 127 |
 | 129 | Ontology views: list/tree and graph side by side for classes and properties (one selection); vocabulary parts reused only where they fit; ontology actions first ("add property", "add value"), "new entry below" and "is a kind of" in a secondary menu | strong | 128 |
 | 130 | Chain after a data model release: form designer and documentation project offer the newer version in one guided step (check, use, publish the form, use it in the documentation) instead of four separate places | cheap | 088 |
 | 131 | Year, date and time, multilingual text end to end: value types in "What is entered here?", record form inputs (year, date-time, one text per language), JSON Schema, validator, RDF writer (`xsd:gYear`, `xsd:dateTime`, `rdf:langString`); a text field may hold a language map (domain model change; Q102, split from 124) | strong | 124 |
@@ -45,22 +47,20 @@ are reseeded. Row sizes are estimates; Prepare splits by seam.
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
-| 137 | Property candidates across built-on releases: properties inherited through CRM superclasses, term classes detected, properties for several classes; `Project.imports` may hold cycles (CRMsci ↔ CRMinf, WP-120), traverse with a visited set (ADR-0029 § 3–5) | strong+review | 120, 132 |
-| 136 | Form designer from the ontology: a class form starts with its own properties ticked, CRM ones collapsed, reverse relations, several value classes, term ranges become term fields (replaces 125, 126; settings → 158, own subproperty → 159) | strong | 134, 137, 156 |
-| 158 | Class form settings in the designer: word, identifier field, vocabulary default per term class (`target_class` on term fields), plain words for chapters and parts (split from 136) | strong+review | 136, 137 |
 | 159 | "Make our own based on this": an application subproperty of a CRM property created in the ontology, then used by forms after the next data model release; place (ontology view, recommended, or designer) is its D1 (split from 136, ADR-0029 § 3) | strong+review | 137, 136, 130 |
 | 139 | Picking things (API): names from the ontology's name properties, else class and key values; one search over the project, the user's documentation projects and public ones; `{uri, label}` picks (ADR-0028 § 6–7; UI → 160) | strong+review | 135, 137 |
 | 160 | Picking things (UI): grouped results, address by hand, a foreign pick keeps its name, "no longer available" (split from 139) | strong | 139 |
-| 142 | SHACL per class form: several root shapes, relation modes (`cfy:nesting`), linked lists written and read back (ADR-0028 § 10, Q116; KuR reseed → 161) | strong+review | 134, 148, 155 |
-| 161 | KuR form as class forms: generator writes one root shape per class form with modes, reproducible output (Q114), demo data and example reseeded | cheap | 142, 137 |
-| 138 | Bulk entry: a linked list as a table (rows = records, columns = their fields, terms in cells), copy the row above | strong+review | 156 |
-| 140 | Same as (API): `sameAs`/`seeAlso` on records, incoming links and same-as chain from readable projects for every entry kind (ADR-0028 § 11–13; UI → 162) | strong+review | 133, 139 |
-| 162 | Same as (UI): "Same as" panel on every entry by kind, link dialog with both classes and the chain (split from 140) | strong | 140, 160 |
+| 140 | Same as and connections (API): `sameAs`/`seeAlso` on records; "Connections": incoming links of readable projects per entry, grouped by relation (ADR-0028 § 11–13 as amended 2026-11-17; UI → 162) | strong+review | 133, 139 |
+| 162 | Same as and connections (UI): same-as section in the record form and page, "Connections" section on every entry page (split from 140) | strong | 140, 160 |
 | 141 | Record addresses (API): changed with the identifier before a release; after it `replace` creates a new record and deprecates the old one (own links moved); word rules (ADR-0028 § 2; UI → 163) | strong+review | 148 |
 | 163 | Record addresses (UI): editor follows the new address, "Create a corrected record", replaced records hidden and linked (split from 141) | strong | 141 |
 | 144 | Ontology checks against CRM (warnings only): class without CRM superclass, property without CRM superproperty, term property not under `P2_has_type` (ADR-0029 § 7) | strong+review | 120, 132 |
+| 041 | Documentation CSV template and export: "Download empty table" with the columns of the pinned form, record export in the same columns (ADR-0030 § 2, 5, 8) | cheap | 139, 142 |
+| 138 | Documentation CSV import (API): one table into records of every class form, identity by identifier, relations by mode, terms looked up, dry run report per row and column (ADR-0030 § 1–7; replaces the interactive bulk-entry table, human 2026-11-17) | strong+review | 041 |
+| 164 | Documentation CSV import (UI): upload, dry-run report with row and column, import or cancel, "update existing" | strong | 138 |
+| 165 | Column mapping for the CSV import: assign own column names to form fields, kept per project (ADR-0030 § 9; backlog "Record import") | strong+review | 164 |
 | 143 | Export "with inferred statements": inverse statements, CRM superclasses and superproperties, merged same-as links, on request (ADR-0029 § 6, ADR-0028 § 13) | strong | 133, 140 |
-| 145 | BACKLOG: documentation importer (RDF, CSV) to make legacy records FAIR into class forms | strong+review | 142 |
+| 145 | BACKLOG: documentation importer from RDF into class forms (CSV: ADR-0030, rows 041, 138, 164, 165) | strong+review | 142 |
 
 ## Audit 2026-11 follow-ups
 Every finding of `docs/audit/2026-11/` is one of these rows, an open question, or listed as "no action" in the audit README
@@ -99,7 +99,6 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 | 036 | SKOS export (Turtle, JSON-LD) and CSV export | cheap | 011 |
 | 038 | Public resolver: URI routes, content negotiation for the conserFAIRy namespace (ADR-0020); w3id `conserfairy/*` redirects to `<app>/id/*` (Q3) | strong | 012, 036 |
 | 039 | Vocabulary import in mode `reused` (re-mint notations, new scheme URI, `exactMatch`; conserFAIRy or own namespace) | strong+review | 014, 030 |
-| 041 | Record CSV export and CSV template from profile | cheap | 025 |
 | 042 | Graph view of a record project (React Flow); where-used of terms and records (`ResourceLink` rows for records come with WP-155) | cheap | 024 |
 | 043 | Staged table import: invalid rows with cell errors, re-mint all | strong | 030, 032 |
 | 044 | Structural (guide) concepts: stored flag, import option for `[label]` concepts, shown in the tree, never pickable (Q31) | strong | 018, 021 |

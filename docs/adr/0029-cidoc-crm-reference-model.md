@@ -1,6 +1,6 @@
 # ADR-0029: CIDOC CRM as reference model
 
-Status: accepted (2026-11-15, human; discussion 2026-11-14/15). Amends ADR-0014 ("the app is domain-agnostic").
+Status: accepted (2026-11-15, human; discussion 2026-11-14/15). Amends ADR-0014 ("the app is domain-agnostic"). Amended 2026-11-17: § 7 (term property check).
 
 ## Context
 CIDOC CRM is the reference model of the domain. Application ontologies such as KuR are meant to point to it through superclasses and
@@ -32,7 +32,9 @@ the designer. The ontology model had one class for "applies to" and one for "val
    superproperties ("with inferred statements") for users without a reasoner. Full reasoning (OWL RL, or the Oxigraph read model of
    ADR-0001) is for later analysis, not for data entry.
 7. **Checks warn, never block:** in an ontology that builds on CRM, a class without a CRM superclass, a property without a CRM
-   superproperty, a term property not under `P2_has_type`. Imported foreign ontologies only get these in their report.
+   superproperty, a term property not under a CRM property whose value is a term class (`P2_has_type`, `P45_consists_of`,
+   `P32_used_general_technique` …; amended 2026-11-17, human: `P45` → `E57_Material` is correct modelling but not under `P2`).
+   Imported foreign ontologies only get these in their report.
 8. **CRM patterns are the model** for names and identifiers in the record export (`P1_is_identified_by` → `E41`/`E42` →
    `P190_has_symbolic_content`, as today) and for the ready-made building blocks: measurement (`P40` → `E54` → `P90`/`P91`, Q103) and
    time span (`P4` → `E52` → `P82`, Q104).

@@ -11,8 +11,7 @@ record's identifier changed, and deprecated records show "Replaced by …" and a
 ## Read first
 `docs/work-packages/WP-141-record-addresses-api.md` § Tasks, Decisions; `frontend/src/components/records/record-editor.tsx`;
 `frontend/src/components/records/record-list.tsx`; `frontend/src/components/resources/deprecate-resource-dialog.tsx`;
-`frontend/src/hooks/use-records.ts`; `frontend/src/components/profile-editor/` (the word input of the class form settings);
-`docs/design/ui-glossary.md`.
+`frontend/src/hooks/use-records.ts`; `docs/design/ui-glossary.md`.
 
 ## Seams
 - Query cache: after a rename the old address's query is removed and the new one set; the parent's linked lists are invalidated.
@@ -24,8 +23,7 @@ record's identifier changed, and deprecated records show "Replaced by …" and a
 2. On 409 `record.address_released`: a dialog "This record is published; its address cannot change" with "Create a corrected record"
    (calls `replace`, then opens the new record) or "Keep the old address" (restores the identifier).
 3. Deprecated record page: read-only, a notice "Replaced by <name>" linking to it; record list filter "Show replaced records".
-4. Form designer: hint under the word that existing records keep their addresses (WP-141 D4).
-5. i18n de + en, glossary; tier-1 no-technical-text test; `docs/STATUS.md` (Record pages line), `CHANGELOG.md`.
+4. i18n de + en, glossary; tier-1 no-technical-text test; `docs/STATUS.md` (Record pages line), `CHANGELOG.md`.
 
 ## Acceptance criteria
 - Changing the identifier of an unreleased record and saving shows the record at its new address.

@@ -19,7 +19,7 @@ own links moved to the new one (ADR-0028 § 2, ADR-0004). The record editor part
 - Own referrers: their `{ref}` values in `data` (nested parts and lists included) are rewritten to the new address in the same
   transaction, their `ResourceLink` rows and issues refreshed (`RecordLinks`); `tests_record_links.py`.
 - Other projects' `{uri}` links to an unreleased record: detached like on delete (`detach_foreign_links`); they keep their stored
-  name and show "no longer available" (WP-160) (D1).
+  name and address in their data (D1). Links from other projects to a replaced record are never changed (D2).
 - Release check: `ReleaseService.contains` (as `delete`); a re-pin or release running at the same time waits on the project lock.
 - Record list and search: deprecated records are hidden by default (`status` filter, D3); `tests_records.py`.
 - RDF export: a deprecated record gets `owl:deprecated true` and `dcterms:isReplacedBy`; `tests_exports.py`.
@@ -33,7 +33,8 @@ own links moved to the new one (ADR-0028 § 2, ADR-0004). The record editor part
    released records (`record.not_released` otherwise); one transaction, project lock first.
 3. Deprecated records: refused by `update` (`record.deprecated`); `list_records` gets `status=active|deprecated|all` (default
    `active`); `RecordOut` gains `status` and `replaced_by`.
-4. Word rule (D4): no change in code; `docs/domain-model.md` § Profiles and records says a word change names only new records.
+4. Word rule (D4): no code; `docs/domain-model.md` § Profiles and records (class form `word`) gets one sentence: a word changed in a
+   newer form release names only records created after the re-pin; older records keep theirs (ADR-0028 § 2 as amended).
 5. `docs/STATUS.md` (Records line), `CHANGELOG.md`; `make api-check`.
 
 ## Acceptance criteria
@@ -55,14 +56,16 @@ Referrer rewrite touches only own project rows; lock order (project → record �
 unvalidated input (`RecordAddress.normalise`).
 
 ## Decisions
-- D1: Other projects linking to an unreleased record whose address changes. **Recommendation: detach** (as delete; they keep the
-  stored name, "no longer available"); unreleased records are work in progress. Alternative: refuse the change while foreign links exist.
-- D2: Released record, identifier changed. **Recommendation: 409 and an explicit `replace` call**, so the user decides in the editor
-  (WP-163); the server never deprecates on a plain save.
-- D3: Deprecated records in lists. **Recommendation: hidden by default**, shown with a filter; their pages stay reachable.
-- D4: Word rule of ADR-0028 § 2 ("editable until the first release that contains a record with it"). The word lives in the form,
-  the records in documentation projects, and addresses are fixed at creation, so existing records never change with the word.
-  **Recommendation: no lock in the designer**, a hint there that existing records keep their addresses (WP-163).
+Decided by the human 2026-11-17 (ADR-0028 § 2, § 7 amended):
+- D1: Other projects linking to an unreleased record whose address changes: their link is detached as on delete, no warning; the
+  linking project keeps name and address in its data.
+- D2: Released record, identifier changed: 409 `record.address_released`, then an explicit `replace` (new record, old one deprecated
+  and `replaced_by` the new one). Own links move to the new record (a corrected address of the same thing); links from other
+  projects are never changed and stay on the replaced record (its `replaced_by` leads on; no "update link?" offer). Release
+  snapshots keep the old record and links.
+- D3: Replaced records are always kept (page reachable, "Replaced by"), hidden in lists by default.
+- D4: No word lock: a word change names only new records after a re-pin; mixed words of one class in a project are accepted, without
+  `owl:sameAs` between them (different things). Records are combined across form versions by class and properties.
 
 ## Human steps
 none

@@ -9,13 +9,15 @@ further adapters (Wikidata, GND), owner-registered sources, real-time co-editing
 URI-pattern dialog for new elements (ADR-0020), writing back to DANTE through its ingestion API with a user's key (needs its own ADR; Q21),
 welcome area for visitors and an interactive tutorial that guides new users through documenting, defining a form and the
 vocabularies (inclusion; human, 2026-11-10), documentation package upload (one zip with vocabularies, ontology and profile in one transaction; dropped from the MVP 2026-11-10, Q35),
+**Same-as chains and merged views** (human, 2026-11-17, from WP-140): following chains of `owl:sameAs` across projects, showing
+what a thing is transitively the same as, and merged views belong to the triple store (Oxigraph read model, ADR-0001) and reasoning,
+not to the entry pages (ADR-0028 § 11 amended).
 **FrankenOnt**: load an existing ontology (e.g. CIDOC CRM, uploaded or via WP-067) side by side with the own ontology project and drag & drop
 classes and properties into it (reused elements keep their canonical URIs, ADR-0020; counterpart of Frankenvok, WP-065; builds on WP-053/054).
 
 **Semantic enrichment** (human, 2026-11-11; open questions Q60–Q67; order: record import → rules → extraction):
-- **Record import**: records from RDF (validated against the pinned shapes) and from CSV/TSV with a column-mapping wizard onto profile
-  field paths (the WP-041 template is the identity mapping); values reconciled against the bound vocabularies, free text per ADR-0021;
-  staged like WP-043, warnings per ADR-0017.
+- **Record import**: records from RDF (validated against the pinned shapes; roadmap row 145). CSV is decided in ADR-0030 (rows 041,
+  138, 164, 165, column mapping in 165).
 - **Text extraction** (NER, entity linking, relation extraction into nested records): the profile's JSON Schema is the extraction
   target, help texts are the field instructions, bindings give the linking candidates. Results are proposals a human accepts, never
   direct writes (Q62). Users plug in an OpenAI-compatible endpoint with their own token (Q61); local models through the same interface
