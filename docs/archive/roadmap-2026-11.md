@@ -121,3 +121,13 @@ Finished rows of the MVP follow-ups, audit, production and URI sections (moved 2
 | 158 | Class form settings in the designer: word, identifier field, vocabulary default per term class (`target_class` on term fields), plain words for chapters and parts (split from 136) | strong+review | 136, 137 |
 | 142 | SHACL per class form: several root shapes, relation modes (`cfy:nesting`), linked lists written and read back (ADR-0028 § 10, Q116; KuR reseed → 161) | strong+review | 134, 148, 155 |
 | 161 | KuR form as class forms: generator writes one root shape per class form with modes, reproducible output (Q114), demo data and example reseeded | cheap | 142, 137 |
+
+## Things 2 (batch Things 2, done 2026-11-17)
+
+| WP | Title | Tier | Depends |
+|---|---|---|---|
+| 139 | Picking things (API): names from the ontology's name properties, else class and key values; one search over the project, the user's documentation projects and public ones; `{uri, label}` picks (ADR-0028 § 6–7; UI → 160) | strong+review | 135, 137 |
+| 160 | Picking things (UI): grouped results, address by hand, a foreign pick keeps its name, "no longer available" (split from 139) | strong | 139 |
+| 140 | Same as and connections (API): `sameAs`/`seeAlso` on records; "Connections": incoming links of readable projects per entry, grouped by relation (ADR-0028 § 11–13 as amended 2026-11-17; UI → 162) | strong+review | 133, 139 |
+| 162 | Same as and connections (UI): same-as section in the record form and page, "Connections" section on every entry page (split from 140) | strong | 140, 160 |
+| 144 | Ontology checks against CRM (warnings only): class without CRM superclass, property without CRM superproperty, term property not under `P2_has_type` (ADR-0029 § 7) | strong+review | 120, 132 |

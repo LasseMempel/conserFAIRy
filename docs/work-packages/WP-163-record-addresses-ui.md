@@ -1,6 +1,6 @@
 # WP-163: Record addresses (UI)
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-17 ("approved to all", Things 3 prepare) -->
 
 Tier: strong   ·   Depends on: WP-141   ·   Size: S (one commit series)
 
@@ -14,6 +14,8 @@ record's identifier changed, and deprecated records show "Replaced by …" and a
 `frontend/src/hooks/use-records.ts`; `docs/design/ui-glossary.md`.
 
 ## Seams
+- `record-editor.tsx` (224 lines, `EditorBody` about 114): the rename/replace flow goes into a hook (`use-record-address.ts` or
+  `use-records.ts`) and the dialog into its own component; `EditorBody` gains no logic.
 - Query cache: after a rename the old address's query is removed and the new one set; the parent's linked lists are invalidated.
 - Browser drafts (ADR-0024) keyed by address move with the record.
 - `record.address_released` comes from the server (ADR-0027); `record-versions.test.tsx`.
@@ -23,7 +25,7 @@ record's identifier changed, and deprecated records show "Replaced by …" and a
 2. On 409 `record.address_released`: a dialog "This record is published; its address cannot change" with "Create a corrected record"
    (calls `replace`, then opens the new record) or "Keep the old address" (restores the identifier).
 3. Deprecated record page: read-only, a notice "Replaced by <name>" linking to it; record list filter "Show replaced records".
-4. i18n de + en, glossary; tier-1 no-technical-text test; `docs/STATUS.md` (Record pages line), `CHANGELOG.md`.
+4. i18n de + en; glossary row "replaced" (de "ersetzt") for deprecated records/entries, reused by WP-128's switch; tier-1 no-technical-text test; `docs/STATUS.md` (Record pages line), `CHANGELOG.md`.
 
 ## Acceptance criteria
 - Changing the identifier of an unreleased record and saving shows the record at its new address.
@@ -37,7 +39,8 @@ vitest: navigation after rename, dialog both choices, deprecated page read-only 
 Backend (WP-141).
 
 ## Decisions
-none
+Decided by the human 2026-11-17 (Things 3 prepare): D1: "Show replaced records" (here) and "Show replaced entries" (WP-128) both
+use the glossary word "replaced", added here.
 
 ## Human steps
 none

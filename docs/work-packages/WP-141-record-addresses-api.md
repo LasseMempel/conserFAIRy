@@ -1,6 +1,6 @@
 # WP-141: Record addresses (API)
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-17 ("approved to all", Things 3 prepare) -->
 
 Tier: strong +review   ·   Depends on: WP-148   ·   Size: M (one commit series)
 
@@ -16,10 +16,13 @@ own links moved to the new one (ADR-0028 § 2, ADR-0004). The record editor part
 `detach_foreign_links`); `backend/core/services/resources.py` (`deprecate`); `backend/core/api/records.py`.
 
 ## Seams
+- `records.py` (262 lines) is split first in its own commit (the address change and `replace` go into `RecordAddresses`/a
+  new service module, not into `RecordService`), so no file passes 300 lines.
 - Own referrers: their `{ref}` values in `data` (nested parts and lists included) are rewritten to the new address in the same
   transaction, their `ResourceLink` rows and issues refreshed (`RecordLinks`); `tests_record_links.py`.
 - Other projects' `{uri}` links to an unreleased record: detached like on delete (`detach_foreign_links`); they keep their stored
-  name and address in their data (D1). Links from other projects to a replaced record are never changed (D2).
+  name and address in their data (D1). Today such links never resolve (Q127), so the call is a no-op for them; test it with a
+  resolved row so it holds once Q127 is fixed. Links from other projects to a replaced record are never changed (D2).
 - Release check: `ReleaseService.contains` (as `delete`); a re-pin or release running at the same time waits on the project lock.
 - Record list and search: deprecated records are hidden by default (`status` filter, D3); `tests_records.py`.
 - RDF export: a deprecated record gets `owl:deprecated true` and `dcterms:isReplacedBy`; `tests_exports.py`.
@@ -33,9 +36,12 @@ own links moved to the new one (ADR-0028 § 2, ADR-0004). The record editor part
    released records (`record.not_released` otherwise); one transaction, project lock first.
 3. Deprecated records: refused by `update` (`record.deprecated`); `list_records` gets `status=active|deprecated|all` (default
    `active`); `RecordOut` gains `status` and `replaced_by`.
-4. Word rule (D4): no code; `docs/domain-model.md` § Profiles and records (class form `word`) gets one sentence: a word changed in a
+4. Anonymous search throttle (D5, Q126): `GET /api/records/search` gets its own `AnonymousThrottle` group
+   (`ANONYMOUS_SEARCH`, 30/min per client address, signed-in users not throttled) in `core/api/throttles.py`; 429 in the
+   service-error shape; test in `core/tests_limits.py` (anonymous throttled, signed-in not).
+5. Word rule (D4): no code; `docs/domain-model.md` § Profiles and records (class form `word`) gets one sentence: a word changed in a
    newer form release names only records created after the re-pin; older records keep theirs (ADR-0028 § 2 as amended).
-5. `docs/STATUS.md` (Records line), `CHANGELOG.md`; `make api-check`.
+6. `docs/STATUS.md` (Records line), `CHANGELOG.md`; `make api-check`.
 
 ## Acceptance criteria
 - An unreleased record `object/A1` saved with identifier "A2" is now `object/A2`; an intervention that linked to it links to `object/A2`.
@@ -66,6 +72,11 @@ Decided by the human 2026-11-17 (ADR-0028 § 2, § 7 amended):
 - D3: Replaced records are always kept (page reachable, "Replaced by"), hidden in lists by default.
 - D4: No word lock: a word change names only new records after a re-pin; mixed words of one class in a project are accepted, without
   `owl:sameAs` between them (different things). Records are combined across form versions by class and properties.
+
+Decided by the human 2026-11-17 (Things 3 prepare):
+- D5: Q126: anonymous calls of the record search get their own per-address throttle (task 4); a proxy-level backstop and bot
+  policy are WP-167.
+- D6: Q127: other projects' record URIs are made resolvable in WP-166, not here; D1's detach is tested with a resolved row.
 
 ## Human steps
 none

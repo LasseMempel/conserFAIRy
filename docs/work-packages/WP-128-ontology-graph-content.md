@@ -1,6 +1,6 @@
 # WP-128: Ontology graph content
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-17 ("approved to all", Things 3 prepare) -->
 
 Tier: strong   ·   Depends on: WP-124, WP-127   ·   Size: M (one commit series)
 
@@ -18,6 +18,7 @@ ontology builds on (e.g. all CIDOC CRM superclasses in KuR), so the graph shows 
 
 ## Seams
 - `class-graph.tsx` (257 lines) is split first in its own commit (legend and flow wiring into separate files) before anything is added.
+- `lib/ontology-graph.ts` (279 lines) is split before the two options are added (e.g. the filters into `lib/ontology-graph-filter.ts`).
 - "+ value" on a node changes its height: `nodeHeight` and `class-node.tsx` change together (STATUS rule); `class-graph.test.tsx`.
 - "+ value" goes through the existing `onRelation`/`newProperty` path of `ClassBrowser` with `{domain: [ref]}` and the value type
   preset to text; blocked while the class's edit form is dirty (`blocked`), as connections; `class-graph-connect.test.tsx`.
@@ -36,7 +37,7 @@ ontology builds on (e.g. all CIDOC CRM superclasses in KuR), so the graph shows 
    remembered per project with `useView`; shown only when the ontology builds on another one.
 5. "For every kind of thing": a short list beside the graph of object and datatype properties without `domain`, each opening its
    detail.
-6. i18n de + en; `docs/STATUS.md` (Ontology editor line), `CHANGELOG.md`.
+6. i18n de + en (the switch uses the glossary word "replaced" from WP-163 D1); `docs/STATUS.md` (Ontology editor line), `CHANGELOG.md`.
 
 ## Acceptance criteria
 - "+ value" on "Object" opens the new-property form with "applies to: Object" and value type text.

@@ -18,7 +18,7 @@ The only place the order is written. Every Prepare starts here with the first li
 (at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Editing comes before audit C/D and organisations.
 1. Things 3: 141, 163, 128.
 2. Documentation CSV (ADR-0030): 041, 138, 164, 165.
-3. Then 129, 130, 131, 076, the rest of audit B–D, organisations (101, 102), 110, 143, Phase 3.
+3. Then 166, 129, 130, 131, 076, the rest of audit B–D, organisations (101, 102), 110, 143, Phase 3.
 
 ## Editing (human, 2026-11-12)
 Vocabularies, ontologies and forms become editable. Paths: vocabularies in the detail view, tree (hierarchy) and table;
@@ -47,13 +47,10 @@ are reseeded. Row sizes are estimates; Prepare splits by seam.
 | WP | Title | Tier | Depends |
 |---|---|---|---|
 | 159 | "Make our own based on this": an application subproperty of a CRM property created in the ontology, then used by forms after the next data model release; place (ontology view, recommended, or designer) is its D1 (split from 136, ADR-0029 § 3) | strong+review | 137, 136, 130 |
-| 139 | Picking things (API): names from the ontology's name properties, else class and key values; one search over the project, the user's documentation projects and public ones; `{uri, label}` picks (ADR-0028 § 6–7; UI → 160) | strong+review | 135, 137 |
-| 160 | Picking things (UI): grouped results, address by hand, a foreign pick keeps its name, "no longer available" (split from 139) | strong | 139 |
-| 140 | Same as and connections (API): `sameAs`/`seeAlso` on records; "Connections": incoming links of readable projects per entry, grouped by relation (ADR-0028 § 11–13 as amended 2026-11-17; UI → 162) | strong+review | 133, 139 |
-| 162 | Same as and connections (UI): same-as section in the record form and page, "Connections" section on every entry page (split from 140) | strong | 140, 160 |
 | 141 | Record addresses (API): changed with the identifier before a release; after it `replace` creates a new record and deprecates the old one (own links moved); word rules (ADR-0028 § 2; UI → 163) | strong+review | 148 |
 | 163 | Record addresses (UI): editor follows the new address, "Create a corrected record", replaced records hidden and linked (split from 141) | strong | 141 |
-| 144 | Ontology checks against CRM (warnings only): class without CRM superclass, property without CRM superproperty, term property not under `P2_has_type` (ADR-0029 § 7) | strong+review | 120, 132 |
+| 166 | Record URIs of other projects resolve: `UriBuilder.parse` accepts `slug/word/id`, `version` refused as a class form word; `{uri}` picks and `sameAs` rows get their target, detached on delete and rename (Q127) | strong+review | 141 |
+| 168 | Search at scale: parents of a page prefetched for record names, stored name column with a trigram index for the cross-project search (Q128, Q126 alternative) | strong+review | 139 |
 | 041 | Documentation CSV template and export: "Download empty table" with the columns of the pinned form, record export in the same columns (ADR-0030 § 2, 5, 8) | cheap | 139, 142 |
 | 138 | Documentation CSV import (API): one table into records of every class form, identity by identifier, relations by mode, terms looked up, dry run report per row and column (ADR-0030 § 1–7; replaces the interactive bulk-entry table, human 2026-11-17) | strong+review | 041 |
 | 164 | Documentation CSV import (UI): upload, dry-run report with row and column, import or cancel, "update existing" | strong | 138 |
@@ -87,6 +84,7 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 | WP | Title | Tier | Depends |
 |---|---|---|---|
 | 109 | Record form validation without `eval` (an interpreting JSON Schema validator instead of ajv, same error mapping), then `'unsafe-eval'` dropped from the CSP (Q83) | strong | 024, 081 |
+| 167 | Bot policy before deployment: nginx request limit per address for `/api/` as a backstop; with LEIZA: edge challenge or WAF against distributed crawlers, global cap on concurrent anonymous API requests; cache headers on released exports (Q126) | strong+review | 081 |
 
 ## Post-MVP · Phase 3 — Native vocabularies (to ~May 2027)
 | WP | Title | Tier | Depends |
