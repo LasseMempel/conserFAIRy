@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next"
 import type { ResourceOut } from "@/api/app/types.gen"
+import { ConnectionsSection } from "@/components/connections/connections-section"
 import { ValueSummary } from "@/components/ontology/value-summary"
 import { Badge } from "@/components/ui/badge"
 import { useEditor } from "@/components/resources/edit/use-editor"
@@ -30,6 +31,7 @@ function RefList({ ids, refs }: { ids: string[]; refs: RefHandler }) {
 /**
  * The resource's values, path and children first (derived from the tree, never stored); code, web address and type as a secondary
  * line (ADR-0023). A property's value in plain words; its OWL type and range address only in "Technical details" (WP-124).
+ * What other projects link to it under "Connections" (WP-162).
  */
 export function ResourceBody({
   project,
@@ -116,6 +118,7 @@ export function ResourceBody({
           <RefList ids={narrower} refs={refs} />
         </section>
       )}
+      {id && <ConnectionsSection slug={project.slug} entry={{ resource: id }} />}
       <p className="flex flex-wrap items-center gap-x-2 border-t pt-3 text-xs text-muted-foreground">
         {notation && (
           <span>

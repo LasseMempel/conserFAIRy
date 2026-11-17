@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import { FormContext, type FormState, type StoredIssue } from "@/components/record-form/form-context"
 import { Container, NodeField } from "@/components/record-form/node-field"
 import { ObligationFilter } from "@/components/record-form/obligation-filter"
+import { SameAsSection } from "@/components/record-form/same-as-section"
 import {
   children,
   childUi,
@@ -53,7 +54,10 @@ function groupAnchor(index: number): string {
   return `record-group-${index}`
 }
 
-/** The record form generated from the pinned profile (own renderer, ADR-0003): groups, obligation filter, drill-down (ADR-0022). */
+const SAME_AS_ANCHOR = "record-same-as"
+
+/** The record form generated from the pinned profile (own renderer, ADR-0003): groups, obligation filter, drill-down (ADR-0022);
+ * "The same thing elsewhere" last, around the generated part (its keys are no class form fields, WP-162). */
 export function RecordForm({
   slug,
   structure,
@@ -97,6 +101,8 @@ export function RecordForm({
     saveLevels(next)
   }
   const sections = groups(ui, i18n.language, t("recordForm.otherGroup"))
+  const sameAs = Boolean(structure.properties?.sameAs)
+  const nav = sections.map((group, index) => ({ anchor: groupAnchor(index), label: group.label }))
   return (
     <FormContext.Provider value={state}>
       <div className="grid gap-4">
@@ -107,7 +113,7 @@ export function RecordForm({
           <div className="grid gap-6 lg:grid-cols-[12rem_1fr]">
             <SectionNav
               label={t("recordForm.groups")}
-              sections={sections.map((group, index) => ({ anchor: groupAnchor(index), label: group.label }))}
+              sections={sameAs ? [...nav, { anchor: SAME_AS_ANCHOR, label: t("sameAs.title") }] : nav}
             />
             <div className="grid gap-8">
               {sections.map((group, index) => (
@@ -129,6 +135,7 @@ export function RecordForm({
                   />
                 </section>
               ))}
+              {sameAs && <SameAsSection anchor={SAME_AS_ANCHOR} />}
             </div>
           </div>
         )}

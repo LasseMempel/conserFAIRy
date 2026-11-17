@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { listRecords, listSources, recordIdentifiers } from "@/api/app/sdk.gen"
+import { getProject, listProjects, listRecords, listSources, recordIdentifiers, searchRecords } from "@/api/app/sdk.gen"
 import type { StoredIssue } from "@/components/record-form/form-context"
 import { RecordForm } from "@/components/record-form/record-form"
 import type { Json, RootUi, Schema } from "@/components/record-form/schema"
@@ -210,7 +210,7 @@ describe("RecordForm behaviour", () => {
       within(nav)
         .getAllByRole("link")
         .map((a) => a.textContent)
-    ).toEqual(["Basics", "Parts"])
+    ).toEqual(["Basics", "Parts", "The same thing elsewhere"])
   })
 
   it("filled fields and fields with structure errors are always shown", () => {
@@ -239,5 +239,60 @@ describe("RecordForm behaviour", () => {
     show({ readOnly: true, initial: { name: "n" } })
     expect(screen.getByLabelText("Name")).toHaveAttribute("readonly")
     expect(screen.queryByRole("button", { name: "Add" })).toBeNull()
+  })
+})
+
+describe("The same thing elsewhere (WP-162)", () => {
+  const vase = {
+    uri: "https://w3id.org/cfy/b/vase/7",
+    label: "Vase of B",
+    project_title: { en: "B" },
+    class_label: { en: "Vase" },
+  }
+  const section = () => screen.getByRole("region", { name: "The same thing elsewhere" })
+
+  beforeEach(() => {
+    vi.mocked(getProject).mockResolvedValue({
+      data: { slug: "doc", effective_namespace: "https://w3id.org/cfy/doc/", pinned_profile: null },
+    } as never)
+    vi.mocked(listProjects).mockResolvedValue({
+      data: [{ slug: "b", title: { en: "B" }, effective_namespace: "https://w3id.org/cfy/b/" }],
+    } as never)
+    vi.mocked(searchRecords).mockResolvedValue({
+      data: [{ group: "readable", hits: [vase] }],
+    } as never)
+  })
+
+  it("both lists search any class and are saved as their own keys", async () => {
+    show()
+    fireEvent.change(within(section()).getByRole("textbox", { name: "The same thing" }), { target: { value: "Vase" } })
+    fireEvent.click(await within(section()).findByRole("button", { name: "Vase of B" }))
+    expect(vi.mocked(searchRecords).mock.calls[0][0]).toMatchObject({ query: { q: "Vase", class: "", slug: "doc" } })
+    const unchecked = within(section()).getByRole("textbox", { name: "Describes the same thing, not checked" })
+    fireEvent.change(unchecked, { target: { value: "Va" } })
+    fireEvent.click(await within(section()).findByRole("button", { name: "Vase of B" }))
+    fireEvent.click(within(section()).getAllByRole("button", { name: "Enter a web address" })[1])
+    fireEvent.change(within(section()).getByRole("textbox", { name: "Describes the same thing, not checked" }), {
+      target: { value: "https://example.org/thing" },
+    })
+    fireEvent.click(within(section()).getByRole("button", { name: "Use this address" }))
+    const link = { uri: vase.uri, label: { en: "Vase of B" } }
+    expect(saved()).toEqual({ sameAs: [link], seeAlso: [link, { uri: "https://example.org/thing" }] })
+    fireEvent.click(within(section()).getAllByRole("button", { name: "Change" })[0])
+    expect(saved()).toEqual({ seeAlso: [link, { uri: "https://example.org/thing" }] })
+  })
+
+  it("viewers see the links read-only: an entry in the app opens its page, else the address", async () => {
+    show({
+      readOnly: true,
+      initial: { sameAs: [{ uri: vase.uri, label: { en: "Vase of B" } }], seeAlso: [{ uri: "https://example.org/x" }] },
+    })
+    await waitFor(() =>
+      expect(within(section()).getByRole("link", { name: "Vase of B" })).toHaveAttribute("href", "/p/b/records/vase/7")
+    )
+    const address = within(section()).getByRole("link", { name: "https://example.org/x" })
+    expect(address).toHaveAttribute("rel", "noopener noreferrer")
+    expect(within(section()).queryByRole("textbox")).toBeNull()
+    expect(within(section()).queryByRole("button")).toBeNull()
   })
 })

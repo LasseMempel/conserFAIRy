@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { getResource, listResources, registryProperties } from "@/api/app/sdk.gen"
+import { getResource, listResources, registryProperties, resourceConnections } from "@/api/app/sdk.gen"
 import { ResourceDetail } from "@/components/resources/resource-detail"
 import { buildTree } from "@/lib/tree"
 import { projectFixture } from "@/test/fixtures"
@@ -50,6 +50,7 @@ const PROPERTIES = [
 ]
 
 beforeEach(() => {
+  vi.mocked(resourceConnections).mockResolvedValue({ data: { groups: [] } } as never)
   vi.mocked(listResources).mockResolvedValue({ data: { count: 0, items: [] } } as never)
   vi.mocked(registryProperties).mockResolvedValue({ data: PROPERTIES } as never)
   vi.mocked(getResource).mockResolvedValue({
@@ -72,6 +73,23 @@ beforeEach(() => {
 })
 
 describe("ResourceDetail", () => {
+  it("lists what other projects link to the term under Connections (WP-162)", async () => {
+    const entries = [{ project_title: { en: "Doc A" }, slug: "a", local_id: "object/1", label: "Jug", kind: "record" }]
+    const group = {
+      property: "https://example.org/onto/material",
+      inverse: false,
+      name: null,
+      label: { en: "material" },
+    }
+    vi.mocked(resourceConnections).mockResolvedValue({ data: { groups: [{ ...group, total: 1, entries }] } } as never)
+    renderWithProviders(
+      <ResourceDetail project={projectFixture({ kind: "vocabulary" })} tree={TREE} localId="M" onSelect={vi.fn()} />
+    )
+    const used = await screen.findByRole("group", { name: "Used in 1 record" })
+    expect(within(used).getByRole("link", { name: "Jug" })).toHaveAttribute("href", "/p/a/records/object/1")
+    expect(vi.mocked(resourceConnections).mock.calls[0][0]).toMatchObject({ query: { local_id: "M" } })
+  })
+
   it("shows values, refs, links, unknown keys, path and children", async () => {
     const onSelect = vi.fn()
     renderWithProviders(

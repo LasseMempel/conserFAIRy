@@ -17,3 +17,8 @@ export function addressUnder(namespace: string, uri: string): string | null {
   const rest = uri.slice(namespace.length)
   return ADDRESS.test(rest) ? rest : null
 }
+
+/** Top-level record keys outside the class form's fields (backend `LINK_KEYS`, WP-140): the same thing, or a cautious, unchecked
+ * link. */
+export const LINK_KEYS = ["sameAs", "seeAlso"] as const
+export type LinkKey = (typeof LINK_KEYS)[number]

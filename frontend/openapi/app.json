@@ -2990,13 +2990,13 @@
             "in": "query",
             "name": "class",
             "schema": {
-              "description": "Class IRI; its subclasses match too",
+              "description": "Class IRI; its subclasses match too; empty: every class form",
               "maxLength": 2000,
               "title": "Class",
               "type": "string"
             },
             "required": true,
-            "description": "Class IRI; its subclasses match too"
+            "description": "Class IRI; its subclasses match too; empty: every class form"
           },
           {
             "in": "query",

@@ -61,6 +61,8 @@ views (technical terms, each with a one-line explanation where first shown). "Pa
 | reference `{ref}` | linked record / verknüpfter Datensatz | = |
 | search groups of *pick existing* (WP-160) | In this project / In diesem Projekt · In your other projects / In Ihren anderen Projekten · Public / Öffentlich; each hit: name, project title · class | = |
 | reference `{uri, label}` / `{uri}` (WP-160) | the stored name (a link); by hand: Enter a web address / Webadresse eingeben · Use this address / Diese Adresse verwenden | URI |
+| `sameAs` / `seeAlso` of a record (WP-162, ADR-0028 § 11) | The same thing elsewhere / Dasselbe Ding anderswo — The same thing / Dasselbe Ding · Describes the same thing, not checked / Beschreibt dasselbe Ding, nicht geprüft | `owl:sameAs` / `rdfs:seeAlso` |
+| connections of an entry (WP-162, ADR-0028 § 12) | Connections / Verbindungen — per relation "The same thing · 2 records" / „Dasselbe Ding · 2 Datensätze", else "Used in 12 records" / „Verwendet in 12 Datensätzen" with the field's name; Show all / Alle anzeigen | incoming links |
 | issues (warning / info) | hints / Hinweise (needs attention / bitte prüfen · note / Hinweis) | = |
 | structure error | cannot be saved: … / kann nicht gespeichert werden: … | = |
 | SHACL report | completeness check / Vollständigkeitsprüfung | SHACL report / SHACL-Bericht |

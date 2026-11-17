@@ -202,6 +202,10 @@ class TestSearch:
         assert search(users["editor"], cls=EVENT) == {"project": ["A"], "readable": ["B"], "public": ["C"]}
         assert search(users["editor"], cls=EX + "Unknown") == {"project": [], "readable": [], "public": []}
 
+    def test_no_class_searches_every_class_form(self, projects):
+        users, _ = projects  # WP-162 D2: the same-as pickers search things of any class
+        assert search(users["editor"], cls="") == {"project": ["A", "A"], "readable": ["B", "B"], "public": ["C", "C"]}
+
     def test_caps(self, projects, monkeypatch):
         users, found = projects
         newer = documentation(users["owner"], "c2", "public")

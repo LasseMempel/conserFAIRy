@@ -32,7 +32,8 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   `Project` row (ADR-0024). Every write rewrites its `ResourceLink` rows and its parents' linked-list issues
   (`RecordLinks`); own linking records block a delete. Export root shapes target only the exported records. Names only via
   `RecordNames` (name property across the data model chain, else first text field, else class · key values; computed, never
-  stored). `/api/records/search` starts every group from `visible_projects`, ≤ 50 projects and 20 hits per group; picks from
+  stored). `/api/records/search` starts every group from `visible_projects`, ≤ 50 projects and 20 hits per group (empty `class`: every
+  class form); picks from
   other projects are stored `{uri, label}` and the label is never refreshed. `sameAs`/`seeAlso` are top-level record keys
   outside the fields (`LINK_KEYS`; a field of the same key wins). Connections (`GraphService.incoming`): rows of other
   `visible_projects` to the entry or, unresolved, to its URI (other projects' record URIs never resolve yet, Q127).
@@ -56,7 +57,9 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   `records/new/<word>?link=<back>&to=<address>`, applied only where `back` is a reference of that class form (`linkPreset`).
   *Pick existing* searches `/api/records/search` (≥ 2 characters); an own hit is stored `{ref}` (address under the project's
   `effective_namespace`, `addressUnder`), others `{uri, label}` (label under the UI language, Q125), a hand-typed address `{uri}`
-  only after `safeHttpUrl`. A `{uri}` links to its page when a readable project's namespace holds it, else to the address.
+  only after `safeHttpUrl`. A `{uri}` links to its page when a readable project's namespace holds it, else to the address. `sameAs`/`seeAlso` are
+  rendered by `RecordForm` (`SameAsSection`, any class), never as class form fields. `ConnectionsSection` sits on record pages and in
+  `ResourceBody`; every record save refetches all connections.
 - Form designer: all class forms go through `FormsDraft`, saved in one `PUT`; a new word mirrors `word_for`/`free_word`;
   *linked list* (top-level relations only) adds/removes the child's back reference. Candidates grouped by `source`
   (`lib/candidate-groups.ts`); a reverse candidate becomes an inverse step. UI words: class form = "page", group = "chapter",

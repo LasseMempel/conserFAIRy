@@ -102,7 +102,9 @@ def record_identifiers(
 def search_records(
     request: HttpRequest,
     q: str = Query(..., min_length=2, max_length=200, description="Part of the name, identifier or address"),
-    cls: str = Query(..., alias="class", max_length=2000, description="Class IRI; its subclasses match too"),
+    cls: str = Query(
+        ..., alias="class", max_length=2000, description="Class IRI; its subclasses match too; empty: every class form"
+    ),
     slug: str | None = Query(None, max_length=40, description="The project being documented: its records come first"),
 ):
     """Things to pick (WP-139, ADR-0028 § 6): this project, then readable documentation projects, then public ones; private

@@ -1,4 +1,5 @@
-"""Picking things across projects (WP-139, ADR-0028 § 6): one search over the records of a class (or its subclasses).
+"""Picking things across projects (WP-139, ADR-0028 § 6): one search over the records of a class (or its subclasses), or of
+every class form when no class is given (the same-as pickers of a record, WP-162 D2: the same thing may have another class).
 
 Groups, in this order: `project` (the project the user documents in), `readable` (documentation projects the user is a member of),
 `public` (public documentation projects). Every group starts from `ProjectPermissions.visible_projects`, so a private project of
@@ -57,7 +58,7 @@ class RecordSearch:
         hits: list[dict] = []
         for project in projects.order_by("-created_at", "slug")[:PROJECTS_MAX]:
             names = self._names_of(project)
-            classes = names.classes_of(class_uri)
+            classes = names.classes_of(class_uri) if class_uri else list(names.classes)
             if not classes:
                 continue
             records = (

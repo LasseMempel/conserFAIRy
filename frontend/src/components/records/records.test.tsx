@@ -9,6 +9,7 @@ import {
   listReleases,
   listSources,
   pinProfile,
+  recordConnections,
   recordSchema,
   recordShacl,
   recordsShacl,
@@ -54,6 +55,7 @@ beforeEach(() => {
   window.localStorage.clear()
   vi.mocked(recordSchema).mockImplementation(async (options) => ({ data: fixture[options.query!.kind!] }) as never)
   vi.mocked(listSources).mockResolvedValue({ data: [] } as never)
+  vi.mocked(recordConnections).mockResolvedValue({ data: { groups: [] } } as never)
 })
 
 describe("RecordList", () => {
@@ -103,11 +105,25 @@ describe("RecordList", () => {
   })
 })
 
+const SAME_AS_GROUP = {
+  property: "http://www.w3.org/2002/07/owl#sameAs",
+  inverse: false,
+  name: "sameAs",
+  label: null,
+  total: 1,
+  entries: [{ project_title: { en: "B" }, slug: "b", local_id: "vase/7", label: "Vase of B", kind: "record" }],
+}
+
 describe("RecordEditor", () => {
   it("shows no web addresses or SHACL words in the default view (ADR-0023)", async () => {
-    vi.mocked(getRecord).mockResolvedValue({ data: record() } as never)
+    vi.mocked(getRecord).mockResolvedValue({
+      data: record({ data: { name: "A", sameAs: [{ ref: "doc/other" }] } }),
+    } as never)
+    vi.mocked(recordConnections).mockResolvedValue({ data: { groups: [SAME_AS_GROUP] } } as never)
     const { container } = renderWithProviders(<RecordEditor project={doc()} recordId={ID} />)
     await screen.findByRole("button", { name: "Check this record" })
+    await screen.findByRole("heading", { name: "Connections" })
+    expect(screen.getByRole("heading", { name: "The same thing elsewhere" })).toBeInTheDocument()
     expect(container).not.toHaveTextContent(/https?:|SHACL|Turtle|JSON-LD|\bURI\b|\b[a-z]+:[A-Z]\w+/)
   })
 
@@ -170,6 +186,48 @@ describe("RecordEditor", () => {
     renderWithProviders(<RecordEditor project={doc({ role: "viewer" })} recordId={ID} />)
     expect(await screen.findByText("You can read this record but not edit it.")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull()
+  })
+
+  it("viewers see the same-as links and the connections read-only (WP-162)", async () => {
+    vi.mocked(getRecord).mockResolvedValue({
+      data: record({ data: { name: "A", seeAlso: [{ uri: "https://example.org/x" }] } }),
+    } as never)
+    vi.mocked(recordConnections).mockResolvedValue({ data: { groups: [SAME_AS_GROUP] } } as never)
+    renderWithProviders(<RecordEditor project={doc({ role: "viewer" })} recordId={ID} />)
+    const connections = await screen.findByRole("region", { name: "Connections" })
+    expect(within(connections).getByRole("link", { name: "Vase of B" })).toHaveAttribute("href", "/p/b/records/vase/7")
+    expect(vi.mocked(recordConnections).mock.calls[0][0]).toMatchObject({ path: { slug: "doc", record_id: ID } })
+    const sameAs = screen.getByRole("region", { name: "The same thing elsewhere" })
+    expect(within(sameAs).getByRole("link", { name: "https://example.org/x" })).toBeInTheDocument()
+    expect(within(sameAs).queryByRole("textbox")).toBeNull()
+    expect(within(sameAs).queryByRole("button")).toBeNull()
+  })
+
+  it("saves the same-as links with the record; both sides changed them: the dialog names the list (WP-162)", async () => {
+    const mine = { uri: "https://example.org/mine" }
+    vi.mocked(getRecord).mockResolvedValue({ data: record() } as never)
+    vi.mocked(updateRecord)
+      .mockRejectedValueOnce({
+        detail: "changed",
+        current: { data: { name: "A", sameAs: [{ uri: "https://example.org/theirs" }] }, updated_at: "t2" },
+      })
+      .mockResolvedValueOnce({ data: record({ data: { name: "A", sameAs: [mine] }, updated_at: "t3" }) } as never)
+    renderWithProviders(<RecordEditor project={doc()} recordId={ID} />)
+    const sameAs = await screen.findByRole("region", { name: "The same thing elsewhere" })
+    fireEvent.click(within(sameAs).getAllByRole("button", { name: "Enter a web address" })[0])
+    fireEvent.change(within(sameAs).getByRole("textbox", { name: "The same thing" }), { target: { value: mine.uri } })
+    fireEvent.click(within(sameAs).getByRole("button", { name: "Use this address" }))
+    fireEvent.click(screen.getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(updateRecord).toHaveBeenCalledTimes(1))
+    expect(vi.mocked(updateRecord).mock.calls[0][0]).toMatchObject({ body: { data: { name: "A", sameAs: [mine] } } })
+    const dialog = await screen.findByRole("dialog", { name: "Conflicting changes" })
+    expect(within(dialog).getByRole("group", { name: "The same thing" })).toBeInTheDocument()
+    fireEvent.click(within(dialog).getByRole("button", { name: "Apply" }))
+    fireEvent.click(screen.getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(updateRecord).toHaveBeenCalledTimes(2))
+    expect(vi.mocked(updateRecord).mock.calls[1][0]).toMatchObject({
+      body: { data: { name: "A", sameAs: [mine] }, updated_at: "t2" },
+    })
   })
 })
 

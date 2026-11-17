@@ -2,6 +2,7 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Link, useSearchParams } from "react-router-dom"
 import type { PinnedClassForm, ProjectDetailOut, RecordOut } from "@/api/app/types.gen"
+import { ConnectionsSection } from "@/components/connections/connections-section"
 import { ProblemAlert } from "@/components/problem-alert"
 import { RecordForm } from "@/components/record-form/record-form"
 import { LinkedLists } from "@/components/records/linked-lists"
@@ -153,6 +154,7 @@ function EditorBody({
       {record && (
         <LinkedLists project={project} record={record} lists={schemas.ui["ui:lists"] ?? []} editable={editable} />
       )}
+      {record && <ConnectionsSection slug={project.slug} entry={{ record: record.id }} />}
       {record && <CompletenessCheck slug={project.slug} recordId={record.id} schemas={schemas} />}
       <UnsavedChangesDialog blocker={guard.blocker} />
       {conflict && (

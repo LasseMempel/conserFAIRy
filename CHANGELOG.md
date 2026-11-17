@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-162: Same as and connections (UI) (2026-11-17)
+- The record form and page end with "The same thing elsewhere": two repeatable pickers, "The same thing" and "Describes the same
+  thing, not checked", over things of any class in readable projects or a web address; saved with the record (merge dialog on a
+  concurrent change names the list). Viewers see the links: an entry in the app opens its page, else the address.
+- Record pages and the panels of terms, classes and properties show a read-only "Connections" section: what other readable
+  projects link to the entry, one group per relation in plain words ("The same thing · 2 records", "Used in 12 records"), five
+  entries each, "Show all" for the rest; hidden when nothing links to it. Saving a record refetches all connections.
+- `GET /api/records/search` with an empty `class` searches every class form (D2).
+
 ### WP-140: Same as and connections (API) (2026-11-17)
 - Every record may hold `sameAs` and `seeAlso` (outside its form's fields, up to 50 each, `{ref}` or `{uri, label}`); they are
   stored as `owl:sameAs` / `rdfs:seeAlso` links and exported with the target's address only. A link to the record itself is refused.

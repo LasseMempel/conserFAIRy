@@ -1343,5 +1343,56 @@
     "owlType": "Kind (OWL)",
     "rangeAddress": "Value (address)",
     "reverseEnds": "A plain value has no reverse name. Saving ends the pairing with"
+  },
+  "sameAs": {
+    "title": "The same thing elsewhere",
+    "hint": "Records in other projects (or web addresses) that describe this thing too. Only this record says so; the other one is not changed.",
+    "sameAs": "The same thing",
+    "seeAlso": "Describes the same thing, not checked"
+  },
+  "connections": {
+    "title": "Connections",
+    "hint": "Entries of other projects you can read that link to this one.",
+    "showAll": "Show all ({{count}})",
+    "notListed_one": "{{count}} more is not listed here.",
+    "notListed_other": "{{count}} more are not listed here.",
+    "relations": {
+      "sameAs": "The same thing",
+      "seeAlso": "Describes the same thing, not checked",
+      "exactMatch": "The same term",
+      "closeMatch": "A similar term",
+      "broader": "Narrower terms",
+      "broadMatch": "Narrower terms",
+      "narrowMatch": "Broader terms",
+      "related": "Related terms",
+      "relatedMatch": "Related terms",
+      "subClassOf": "Kinds of this class",
+      "subPropertyOf": "Kinds of this property",
+      "equivalentClass": "The same class",
+      "equivalentProperty": "The same property",
+      "domain": "Apply to this class",
+      "range": "Have this as value"
+    },
+    "count": {
+      "record_one": "{{count}} record",
+      "record_other": "{{count}} records",
+      "term_one": "{{count}} term",
+      "term_other": "{{count}} terms",
+      "class_one": "{{count}} class",
+      "class_other": "{{count}} classes",
+      "property_one": "{{count}} property",
+      "property_other": "{{count}} properties"
+    },
+    "usedIn": {
+      "record_one": "Used in {{count}} record",
+      "record_other": "Used in {{count}} records",
+      "term_one": "Used in {{count}} term",
+      "term_other": "Used in {{count}} terms",
+      "class_one": "Used in {{count}} class",
+      "class_other": "Used in {{count}} classes",
+      "property_one": "Used in {{count}} property",
+      "property_other": "Used in {{count}} properties"
+    },
+    "as": "as “{{name}}”"
   }
 }

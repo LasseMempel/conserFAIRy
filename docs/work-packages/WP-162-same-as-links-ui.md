@@ -1,8 +1,8 @@
 # WP-162: Same as and connections (UI)
 
-Status: ready   <!-- set by the human 2026-11-17 ("set Things 2 to ready") -->
+Status: review
 
-Tier: strong   ·   Depends on: WP-140, WP-160   ·   Size: S (one commit series)
+Tier: strong +review   ·   Depends on: WP-140, WP-160   ·   Size: S (one commit series)
 
 ## Goal
 Records get "The same thing" and "Describes the same thing, not checked" as a last section of the record form and page; every entry
@@ -45,8 +45,19 @@ Backend (WP-140); chains (backlog); merged export (WP-143).
 ## Decisions
 - D1: No separate panel or tab; record same-as links in the record form, other kinds keep their fields, Connections in the existing
   views (human, 2026-11-17).
+- D2: "Any class": `/api/records/search` with an empty `class` searches every class form (`RecordSearch`, no new endpoint); the
+  endpoint's behaviour changes, so the tier gets `+review` (human, 2026-11-17, during implementation).
 
 ## Human steps
 none
 
 ## Result
+- `useConnections` / `invalidateConnections` in `hooks/use-connections.ts`; `invalidateRecords` refetches all connections (a
+  record's targets can sit in any project). `ANY_CLASS` (`""`) in `hooks/use-records.ts`; `LINK_KEYS` in `lib/records.ts`.
+- `SameAsSection` (`components/record-form/same-as-section.tsx`) is rendered by `RecordForm` after the groups (and in its section
+  navigation) when the structure schema has `sameAs`; each list is the WP-160 picker per stored link plus one empty picker. The
+  merge dialog names a conflicting list by its plain words instead of the pointer.
+- `ConnectionsSection` (`components/connections/`): plain heading per group from `connections.relations.<name>` (record-only words
+  for `sameAs`/`seeAlso`), else "Used in N <kind>" with the field's name; inverse groups use the fallback. Mounted in
+  `RecordEditor` (existing records) and `ResourceBody` (terms, classes, properties).
+- Backend: `RecordSearch.search` with an empty class = every class form (D2), test in `core/tests_record_search.py`.

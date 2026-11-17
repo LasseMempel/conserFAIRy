@@ -11,6 +11,7 @@ import {
 } from "@/api/app/@tanstack/react-query.gen"
 import type { ListRecordsData, RecordOut } from "@/api/app/types.gen"
 import type { RootUi, Schema } from "@/components/record-form/schema"
+import { invalidateConnections } from "@/hooks/use-connections"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { useProjects } from "@/hooks/use-projects"
 import { addressUnder } from "@/lib/records"
@@ -19,7 +20,7 @@ export type IssueFilter = NonNullable<NonNullable<ListRecordsData["query"]>["iss
 export type RecordSchemas = { structure: Schema; conformance: Schema; ui: RootUi }
 export const PAGE_SIZE = 50
 
-/** Refetch record lists, single records and the project (revision, pinned profile). */
+/** Refetch record lists, single records, the project (revision, pinned profile) and connections (WP-162). */
 function invalidateRecords(queryClient: QueryClient, slug: string) {
   return Promise.all([
     queryClient.invalidateQueries({
@@ -32,6 +33,7 @@ function invalidateRecords(queryClient: QueryClient, slug: string) {
       },
     }),
     queryClient.invalidateQueries({ queryKey: getProjectQueryKey({ path: { slug } }) }),
+    invalidateConnections(queryClient),
   ])
 }
 
@@ -42,15 +44,19 @@ export function useRecords(slug: string, issues: IssueFilter | undefined, offset
 /** The minimum length of a search text (WP-139 task 5). */
 export const SEARCH_MIN = 2
 
+/** The search over things of any class (the same-as pickers of a record). */
+export const ANY_CLASS = ""
+
 /**
- * Things of `cls` (or its subclasses) to pick, grouped: this project, the user's other documentation projects, public ones
- * (WP-139, ADR-0028 § 6); after the user stopped typing, from `SEARCH_MIN` characters on.
+ * Things of `cls` (or its subclasses; `ANY_CLASS`: of every class form, WP-162 D2) to pick, grouped: this project, the user's
+ * other documentation projects, public ones (WP-139, ADR-0028 § 6); after the user stopped typing, from `SEARCH_MIN` characters
+ * on. No `cls`: nothing is searched.
  */
 export function useThingSearch(slug: string, cls: string | undefined, text: string, enabled = true) {
   const q = useDebouncedValue(text.trim(), 300)
   return useQuery({
     ...searchRecordsOptions({ query: { q, class: cls ?? "", slug } }),
-    enabled: enabled && Boolean(cls) && q.length >= SEARCH_MIN,
+    enabled: enabled && cls !== undefined && q.length >= SEARCH_MIN,
   })
 }
 

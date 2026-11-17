@@ -3568,7 +3568,7 @@ export type SearchRecordsData = {
     /**
      * Class
      *
-     * Class IRI; its subclasses match too
+     * Class IRI; its subclasses match too; empty: every class form
      */
     class: string
     /**

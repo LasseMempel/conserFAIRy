@@ -1343,5 +1343,56 @@
     "owlType": "Art (OWL)",
     "rangeAddress": "Wert (Adresse)",
     "reverseEnds": "Ein einfacher Wert hat keinen Umkehrnamen. Speichern beendet die Verbindung mit"
+  },
+  "sameAs": {
+    "title": "Dasselbe Ding anderswo",
+    "hint": "Datensätze anderer Projekte (oder Webadressen), die dieses Ding ebenfalls beschreiben. Nur dieser Datensatz sagt das; der andere wird nicht geändert.",
+    "sameAs": "Dasselbe Ding",
+    "seeAlso": "Beschreibt dasselbe Ding, nicht geprüft"
+  },
+  "connections": {
+    "title": "Verbindungen",
+    "hint": "Einträge anderer Projekte, die Sie lesen können und die auf diesen verweisen.",
+    "showAll": "Alle anzeigen ({{count}})",
+    "notListed_one": "{{count}} weiterer ist hier nicht aufgeführt.",
+    "notListed_other": "{{count}} weitere sind hier nicht aufgeführt.",
+    "relations": {
+      "sameAs": "Dasselbe Ding",
+      "seeAlso": "Beschreibt dasselbe Ding, nicht geprüft",
+      "exactMatch": "Derselbe Begriff",
+      "closeMatch": "Ein ähnlicher Begriff",
+      "broader": "Unterbegriffe",
+      "broadMatch": "Unterbegriffe",
+      "narrowMatch": "Oberbegriffe",
+      "related": "Verwandte Begriffe",
+      "relatedMatch": "Verwandte Begriffe",
+      "subClassOf": "Arten dieser Klasse",
+      "subPropertyOf": "Arten dieser Eigenschaft",
+      "equivalentClass": "Dieselbe Klasse",
+      "equivalentProperty": "Dieselbe Eigenschaft",
+      "domain": "Gelten für diese Klasse",
+      "range": "Haben dies als Wert"
+    },
+    "count": {
+      "record_one": "{{count}} Datensatz",
+      "record_other": "{{count}} Datensätze",
+      "term_one": "{{count}} Begriff",
+      "term_other": "{{count}} Begriffe",
+      "class_one": "{{count}} Klasse",
+      "class_other": "{{count}} Klassen",
+      "property_one": "{{count}} Eigenschaft",
+      "property_other": "{{count}} Eigenschaften"
+    },
+    "usedIn": {
+      "record_one": "Verwendet in {{count}} Datensatz",
+      "record_other": "Verwendet in {{count}} Datensätzen",
+      "term_one": "Verwendet in {{count}} Begriff",
+      "term_other": "Verwendet in {{count}} Begriffen",
+      "class_one": "Verwendet in {{count}} Klasse",
+      "class_other": "Verwendet in {{count}} Klassen",
+      "property_one": "Verwendet in {{count}} Eigenschaft",
+      "property_other": "Verwendet in {{count}} Eigenschaften"
+    },
+    "as": "als „{{name}}“"
   }
 }
