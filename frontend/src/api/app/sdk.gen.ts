@@ -116,6 +116,8 @@ import type {
   RemoveMemberResponses,
   RemoveReusedElementData,
   RemoveReusedElementResponses,
+  ReplaceRecordData,
+  ReplaceRecordResponses,
   ResourceConnectionsData,
   ResourceConnectionsResponses,
   ResourceTreeData,
@@ -1086,6 +1088,30 @@ export const recordConnections = <ThrowOnError extends boolean = false>(
   })
 
 /**
+ * Replace Record
+ *
+ * A released record with a wrong address: the new record from `data`; the old one is deprecated and replaced by it (WP-141); before `records/{path}`.
+ */
+export const replaceRecord = <ThrowOnError extends boolean = false>(
+  options: Options<ReplaceRecordData, ThrowOnError>
+): RequestResult<ReplaceRecordResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).post<ReplaceRecordResponses, unknown, ThrowOnError>({
+    security: [
+      {
+        in: "cookie",
+        name: "conserfairy_sessionid",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/projects/{slug}/records/{record_id}/replace",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  })
+
+/**
  * Delete Record
  */
 export const deleteRecord = <ThrowOnError extends boolean = false>(
@@ -1140,7 +1166,7 @@ export const updateRecord = <ThrowOnError extends boolean = false>(
  * Search Records
  *
  * Things to pick (WP-139, ADR-0028 § 6): this project, then readable documentation projects, then public ones; private
- * projects of others are never searched.
+ * projects of others are never searched, replaced records never offered. Anonymous calls are throttled per client (Q126).
  */
 export const searchRecords = <ThrowOnError extends boolean = false>(
   options: Options<SearchRecordsData, ThrowOnError>

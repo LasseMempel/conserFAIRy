@@ -28,6 +28,7 @@ function record(patch: Partial<RecordOut> = {}): RecordOut {
     data: { name: "A" },
     issues: [],
     label: "A",
+    status: "active",
     created_by: "Jane",
     created_at: T1,
     updated_at: T1,

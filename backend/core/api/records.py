@@ -13,6 +13,7 @@ from ninja import Path, Query, Router, Status
 from ninja.pagination import LimitOffsetPagination, paginate
 from ninja.security import SessionAuth
 
+from core.api.throttles import ANONYMOUS_SEARCH
 from core.schemas.connections import ConnectionsOut
 from core.schemas.records import RecordIn, RecordOut, RecordSearchGroup, RecordUpdate
 from core.services.profile_schema import SCHEMA_VERSION, ProfileSchemaBuilder
@@ -42,9 +43,9 @@ def _service(request: HttpRequest, slug: str, write: bool = False) -> RecordServ
 class _DescribedPage:
     """A record queryset that the paginator counts and slices; only the requested page is described (labels, creators)."""
 
-    def __init__(self, service: RecordService, issues: str | None, type_iri: str | None, q: str | None):
+    def __init__(self, service: RecordService, issues: str | None, type_iri: str | None, q: str | None, status: str):
         self.service, self.names = service, service.names()
-        self.records = service.records(issues, type_iri, q, self.names)
+        self.records = service.records(issues, type_iri, q, self.names, status)
 
     def __len__(self) -> int:
         return self.records.count()
@@ -61,9 +62,12 @@ def list_records(
     issues: Literal["warning", "info", "none"] | None = None,
     type: str | None = Query(None, max_length=2000, description="Class IRI of the records"),
     q: str | None = Query(None, min_length=1, max_length=200, description="Part of the address or name (D9)"),
+    status: Literal["active", "deprecated", "all"] = Query(
+        "active", description="Replaced records are hidden unless asked for (WP-141 D3)"
+    ),
 ):
     service = _service(request, slug)
-    return _DescribedPage(service, issues, type, q)
+    return _DescribedPage(service, issues, type, q, status)
 
 
 @router.get("/{slug}/records/schema", response={200: dict, 304: None}, auth=None)
@@ -98,7 +102,7 @@ def record_identifiers(
     return _service(request, slug).identifiers(cls, q)
 
 
-@search_router.get("/search", response=list[RecordSearchGroup], auth=None)
+@search_router.get("/search", response=list[RecordSearchGroup], auth=None, throttle=ANONYMOUS_SEARCH)
 def search_records(
     request: HttpRequest,
     q: str = Query(..., min_length=2, max_length=200, description="Part of the name, identifier or address"),
@@ -108,7 +112,7 @@ def search_records(
     slug: str | None = Query(None, max_length=40, description="The project being documented: its records come first"),
 ):
     """Things to pick (WP-139, ADR-0028 § 6): this project, then readable documentation projects, then public ones; private
-    projects of others are never searched."""
+    projects of others are never searched, replaced records never offered. Anonymous calls are throttled per client (Q126)."""
     return RecordSearch(request.user).search(q, cls, slug)
 
 
@@ -122,6 +126,14 @@ def create_record(request: HttpRequest, slug: str, payload: RecordIn):
 def record_connections(request: HttpRequest, slug: str, record_id: str = ADDRESS):
     """Entries of other readable projects that link to this record, by relation (WP-140); before `records/{path}`."""
     return ConnectionsService(request.user).of(_service(request, slug).get(record_id))
+
+
+@router.post("/{slug}/records/{path:record_id}/replace", response={201: RecordOut}, auth=session)
+def replace_record(request: HttpRequest, slug: str, payload: RecordUpdate, record_id: str = ADDRESS):
+    """A released record with a wrong address: the new record from `data`; the old one is deprecated and replaced by it (WP-141); before `records/{path}`."""
+    service = _service(request, slug, write=True)
+    record = service.replace(record_id, payload.data, payload.updated_at)
+    return Status(201, service.describe(record, service.names(), linked=True))
 
 
 @router.get("/{slug}/records/{path:record_id}", response=RecordOut, auth=None)

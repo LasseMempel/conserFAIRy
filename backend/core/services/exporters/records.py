@@ -71,18 +71,29 @@ class RecordRdfWriter:
     def record_uri(self, local_id: str) -> URIRef:
         return URIRef(self.namespace + local_id)
 
-    def add(self, local_id: str, data: dict, type_iri: str) -> URIRef:
+    def add(
+        self, local_id: str, data: dict, type_iri: str, status: str | None = None, replaced_by: dict | None = None
+    ) -> URIRef:
         """A record under its address, typed with its class, walked with the tree of its class form (WP-148); a record whose class
-        has no class form in this release keeps only its type."""
+        has no class form in this release keeps only its type. A replaced record is `owl:deprecated` (WP-141, ADR-0004)."""
         subject = self.record_uri(local_id)
         self.records[subject] = type_iri
         self.graph.add((subject, RDF.type, URIRef(type_iri)))
+        if status == "deprecated":
+            self._deprecated(subject, replaced_by)
         tree = self.trees.get(type_iri)
         if tree is not None:
             self.origins[subject] = Origin(local_id, "", tree.root, tree.list_root)
             self._children(subject, tree.root, data, local_id, "")
             self._same(subject, tree.root, data)
         return subject
+
+    def _deprecated(self, subject: URIRef, replaced_by: dict | None) -> None:
+        self.graph.add((subject, OWL.deprecated, Literal(True)))
+        ref, uri = (replaced_by.get("ref"), replaced_by.get("uri")) if isinstance(replaced_by, dict) else (None, None)
+        iri = self.namespace + ref if isinstance(ref, str) else uri
+        if isinstance(iri, str) and is_valid_iri(iri):
+            self.graph.add((subject, DCTERMS.isReplacedBy, URIRef(iri)))
 
     def _same(self, subject: URIRef, root: TreeNode, data: dict) -> None:
         fields = {child.key for child in root.ordered()}

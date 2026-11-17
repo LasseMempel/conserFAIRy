@@ -1,6 +1,6 @@
 # WP-141: Record addresses (API)
 
-Status: ready   <!-- ready set by the human 2026-11-17 ("approved to all", Things 3 prepare) -->
+Status: review
 
 Tier: strong +review   ·   Depends on: WP-148   ·   Size: M (one commit series)
 
@@ -82,5 +82,12 @@ Decided by the human 2026-11-17 (Things 3 prepare):
 none
 
 ## Result
+- `RecordMoves` (`services/record_moves.py`) holds the address rules: `wanted` (the record's own word + normalised identifier;
+  none → address stays), `check_rename`, `renamed`, `replaced`; the referrer rewrite lives there instead of a
+  `RecordLinks.rename` (it moves rows of other records, not the record's own). `RecordService.update`/`replace` orchestrate;
+  `revalidate` moved to `RecordRevalidation` first so `records.py` stays at 272 lines.
+- `replace` uses the old record's word, like a rename (the corrected address of the same thing).
+- Codes: `record.address_released`, `record.not_released`, `record.address_unchanged`, `record.deprecated` (texts de + en).
+- Search hides replaced records (no `status` parameter there). Open: Q129 (replaced records still in linked lists).
 
 ## Review

@@ -21,7 +21,9 @@ class AnonymousThrottle(SimpleRateThrottle):
     of the address, never the address: the database cache deletes expired rows only once it is full, so a plain address could stay
     in the table long after its minute (WP-108 data minimisation; the privacy notice says so)."""
 
-    scope = "anonymous_exports"
+    def __init__(self, rate: str, scope: str):
+        self.scope = scope
+        super().__init__(rate)
 
     def get_cache_key(self, request: HttpRequest) -> str | None:
         if request.user.is_authenticated:
@@ -34,4 +36,5 @@ class AnonymousThrottle(SimpleRateThrottle):
 
 # One instance per group: the endpoints of a group share the bucket.
 IMPORTS = ImportThrottle("30/hour")
-ANONYMOUS_EXPORTS = AnonymousThrottle("30/min")
+ANONYMOUS_EXPORTS = AnonymousThrottle("30/min", "anonymous_exports")
+ANONYMOUS_SEARCH = AnonymousThrottle("30/min", "anonymous_search")  # record search across projects (WP-141 D5, Q126)

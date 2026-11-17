@@ -260,7 +260,11 @@
       "linked_from": "“{{label}}”",
       "references": "The record links to records that do not exist:",
       "reference_unknown": "No record with the address {{address}} exists in this project.",
-      "same_as_self": "A record cannot be the same as itself; remove the link to this record."
+      "same_as_self": "A record cannot be the same as itself; remove the link to this record.",
+      "address_released": "The record is part of a published version, so its address {{address}} stays. To use the address {{wanted}}, replace the record.",
+      "address_unchanged": "The new record needs another address than {{address}}. Change the identifier.",
+      "not_released": "This record is not published yet; change its identifier instead of replacing it.",
+      "deprecated": "This record was replaced by another one and cannot be changed."
     },
     "source": {
       "not_found": "This vocabulary was not found, or you cannot see it.",

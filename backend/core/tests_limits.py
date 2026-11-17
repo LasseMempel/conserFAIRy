@@ -11,7 +11,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from ninja.conf import settings as ninja_settings
 
-from core.api.throttles import ANONYMOUS_EXPORTS, IMPORTS
+from core.api.throttles import ANONYMOUS_EXPORTS, ANONYMOUS_SEARCH, IMPORTS
 from core.models import Project
 from core.services import record_export
 from core.services.errors import TooLarge
@@ -36,6 +36,7 @@ def low_rates(monkeypatch):
     """Two requests per bucket instead of 30, so the third is the throttled one."""
     monkeypatch.setattr(IMPORTS, "num_requests", 2)
     monkeypatch.setattr(ANONYMOUS_EXPORTS, "num_requests", 2)
+    monkeypatch.setattr(ANONYMOUS_SEARCH, "num_requests", 2)
 
 
 def dry_run(client, slug="limits"):
@@ -109,6 +110,19 @@ def test_anonymous_exports_are_throttled_and_members_are_not(public_doc, low_rat
     assert anonymous.get("/api/projects/doc/export", REMOTE_ADDR="198.51.100.7").status_code == 200  # another client
     viewer = client_for("other", users)
     assert {viewer.get("/api/projects/doc/shacl").status_code for _ in range(3)} == {200}
+
+
+def test_anonymous_searches_have_their_own_bucket_and_members_are_not_throttled(public_doc, low_rates):
+    """WP-141 D5 (Q126): the record search across projects is throttled per client address for visitors without a session."""
+    users, _ = public_doc
+    anonymous = client_for("anonymous", users)
+    search = "/api/records/search?q=first&class="
+    assert anonymous.get("/api/projects/doc/export").status_code == 200  # the export bucket is another one
+    assert [anonymous.get(search).status_code for _ in range(3)] == [200, 200, 429]
+    assert anonymous.get(search).json()["code"] == "throttle.too_many"
+    assert anonymous.get(search, REMOTE_ADDR="198.51.100.8").status_code == 200  # another client
+    member = client_for("viewer", users)
+    assert {member.get(search).status_code for _ in range(3)} == {200}
 
 
 def test_no_proxies_by_default_ignores_the_forwarded_header(public_doc, low_rates):

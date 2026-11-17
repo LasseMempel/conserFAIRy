@@ -64,7 +64,7 @@ class RecordExportService:
     def record(self, record_id: str) -> RecordRdfWriter:
         record = self.records.get(record_id)
         writer = RecordRdfWriter(self.project, self.records.profile().release)
-        subject = writer.add(record.local_id, record.data, record.type)
+        subject = writer.add(record.local_id, record.data, record.type, record.status, record.replaced_by)
         writer.header([subject])
         self._linked(writer, record, subject)
         return writer
@@ -84,7 +84,9 @@ class RecordExportService:
     def all(self) -> RecordRdfWriter:
         writer = RecordRdfWriter(self.project, self.records.profile().release)
         rows = (
-            Resource.objects.filter(project=self.project).order_by("local_id").values_list("local_id", "data", "type")
+            Resource.objects.filter(project=self.project)
+            .order_by("local_id")
+            .values_list("local_id", "data", "type", "status", "replaced_by")
         )
         writer.header([writer.add(*row) for row in rows])
         return writer
@@ -101,7 +103,10 @@ class RecordExportService:
             )
         writer = RecordRdfWriter(self.project, profile)
         writer.header(
-            [writer.add(row["local_id"], row["data"], row["type"]) for row in release.snapshot["resources"]],
+            [
+                writer.add(row["local_id"], row["data"], row["type"], row.get("status"), row.get("replaced_by"))
+                for row in release.snapshot["resources"]
+            ],
             version=release.version,
         )
         return writer

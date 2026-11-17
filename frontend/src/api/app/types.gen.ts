@@ -1827,6 +1827,20 @@ export type RecordOut = {
    */
   label: string | null
   /**
+   * Status
+   *
+   * `deprecated`: replaced by another record (WP-141)
+   */
+  status: "active" | "deprecated"
+  /**
+   * Replaced By
+   *
+   * The record that replaces this one: `{ref}` (address in this project) or `{uri}`
+   */
+  replaced_by?: {
+    [key: string]: unknown
+  } | null
+  /**
    * Created By
    *
    * Display name of the creator
@@ -3391,6 +3405,12 @@ export type ListRecordsData = {
      */
     q?: string | null
     /**
+     * Status
+     *
+     * Replaced records are hidden unless asked for (WP-141 D3)
+     */
+    status?: "active" | "deprecated" | "all"
+    /**
      * Limit
      */
     limit?: number
@@ -3526,6 +3546,33 @@ export type RecordConnectionsResponses = {
 }
 
 export type RecordConnectionsResponse = RecordConnectionsResponses[keyof RecordConnectionsResponses]
+
+export type ReplaceRecordData = {
+  body: RecordUpdate
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+    /**
+     * Record Id
+     *
+     * Record address `<word>/<id>`
+     */
+    record_id: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/records/{record_id}/replace"
+}
+
+export type ReplaceRecordResponses = {
+  /**
+   * Created
+   */
+  201: RecordOut
+}
+
+export type ReplaceRecordResponse = ReplaceRecordResponses[keyof ReplaceRecordResponses]
 
 export type DeleteRecordData = {
   body?: never

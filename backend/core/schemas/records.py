@@ -44,6 +44,10 @@ class RecordOut(Schema):
         description="Name of the record: its name field, else class label and up to two key values (WP-139); "
         "null only for a record without a class form"
     )
+    status: Literal["active", "deprecated"] = Field(description="`deprecated`: replaced by another record (WP-141)")
+    replaced_by: dict | None = Field(
+        None, description="The record that replaces this one: `{ref}` (address in this project) or `{uri}`"
+    )
     created_by: str | None = Field(description="Display name of the creator")
     created_at: datetime
     updated_at: datetime

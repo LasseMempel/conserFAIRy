@@ -64,6 +64,7 @@ import {
   removeImport,
   removeMember,
   removeReusedElement,
+  replaceRecord,
   resourceConnections,
   resourceTree,
   searchConcepts,
@@ -180,6 +181,8 @@ import type {
   RemoveMemberResponse,
   RemoveReusedElementData,
   RemoveReusedElementResponse,
+  ReplaceRecordData,
+  ReplaceRecordResponse,
   ResourceConnectionsData,
   ResourceConnectionsResponse,
   ResourceTreeData,
@@ -1494,6 +1497,27 @@ export const recordConnectionsOptions = (options: Options<RecordConnectionsData>
   })
 
 /**
+ * Replace Record
+ *
+ * A released record with a wrong address: the new record from `data`; the old one is deprecated and replaced by it (WP-141); before `records/{path}`.
+ */
+export const replaceRecordMutation = (
+  options?: Partial<Options<ReplaceRecordData>>
+): UseMutationOptions<ReplaceRecordResponse, DefaultError, Options<ReplaceRecordData>> => {
+  const mutationOptions: UseMutationOptions<ReplaceRecordResponse, DefaultError, Options<ReplaceRecordData>> = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await replaceRecord({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
+
+/**
  * Delete Record
  */
 export const deleteRecordMutation = (
@@ -1556,7 +1580,7 @@ export const searchRecordsQueryKey = (options: Options<SearchRecordsData>) => cr
  * Search Records
  *
  * Things to pick (WP-139, ADR-0028 § 6): this project, then readable documentation projects, then public ones; private
- * projects of others are never searched.
+ * projects of others are never searched, replaced records never offered. Anonymous calls are throttled per client (Q126).
  */
 export const searchRecordsOptions = (options: Options<SearchRecordsData>) =>
   queryOptions<SearchRecordsResponse, DefaultError, SearchRecordsResponse, ReturnType<typeof searchRecordsQueryKey>>({

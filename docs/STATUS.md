@@ -24,9 +24,11 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   A term field without own bindings uses its class form's `vocabulary_defaults` (`effective_fields`; not in SHACL, Q120). A
   `sh:node` to a root shape is a relation (`cfy:nesting`), never walked into. Bump `SCHEMA_VERSION` when generated schemas change.
 - Records: one `Resource` per thing of any class form of the **pinned release**; structure errors block, the rest warns
-  (ADR-0017); address `<word>/<id>` fixed at creation; writes and re-pin lock the `Project` row (ADR-0024). Every write rewrites
+  (ADR-0017); address `<word>/<id>`: follows the identifier while in no release (own referrers rewritten, foreign links
+  detached; the word stays the record's), afterwards 409 `record.address_released` and `replace` (old one deprecated, `replaced_by`,
+  own referrers moved; hidden from lists and search unless `status`), all in `RecordMoves`; writes and re-pin lock the `Project` row (ADR-0024). Every write rewrites
   its `ResourceLink` rows and its parents' linked-list issues (`RecordLinks`). Names only via `RecordNames` (computed, never
-  stored). `/api/records/search` starts every group from `visible_projects`, ≤ 50 projects and 20 hits per group; picks from
+  stored). `/api/records/search` starts every group from `visible_projects`, ≤ 50 projects and 20 hits per group, own anonymous throttle; picks from
   other projects are stored `{uri, label}`, the label never refreshed. `sameAs`/`seeAlso` are top-level record keys outside the
   fields (`LINK_KEYS`). Connections (`GraphService.incoming`): rows of other `visible_projects` to the entry or, unresolved, to
   its URI (other projects' record URIs never resolve yet, Q127).

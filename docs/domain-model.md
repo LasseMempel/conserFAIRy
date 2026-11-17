@@ -78,7 +78,7 @@ and for records the class of their class form (for example `kur:Objekt`, `kur:Ei
 **Class form** *(0028 § 3)*: `class` (IRI, unique in the profile), `word` (URI-safe text `a-z 0-9 -`, 1–40, required, not `new`: naming area of record addresses, Q117),
 `identifier_field` (record key path of one of its fields, keys `/`-joined, nullable), `fields` (field config, below; paths start at this class), `groups` (list of
 {id, label (lang map), order}: chapters), `vocabulary_defaults` (list of {term_class (IRI), bindings}: default bindings for fields whose value
-is that term class *(0029 § 4)*). Profiles stored before ADR-0028 become one class form (their root class) whose relations are all `inline`.
+is that term class *(0029 § 4)*). Profiles stored before ADR-0028 become one class form (their root class) whose relations are all `inline`. A word changed in a newer form release names only records created after the re-pin; older records keep theirs (ADR-0028 § 2).
 
 **Field config** (one entry per property path): `path` (list of steps `{property, inverse, class}` from the class form's class, Q28; one field per path), `repeat_at` (index of the step that repeats, null = not repeatable), `label` (lang map, optional override),
 `obligation` (`mandatory`\|`conditional`\|`recommended`\|`optional`), `repeatable` (bool), `value_kind` (`text`\|`number`\|`date`\|`uri`\|`text_or_uri`\|`concept`\|`entity`),

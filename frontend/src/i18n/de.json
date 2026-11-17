@@ -260,7 +260,11 @@
       "linked_from": "„{{label}}“",
       "references": "Der Datensatz verweist auf Datensätze, die es nicht gibt:",
       "reference_unknown": "In diesem Projekt gibt es keinen Datensatz mit der Adresse {{address}}.",
-      "same_as_self": "Ein Datensatz kann nicht derselbe sein wie er selbst; entfernen Sie den Verweis auf diesen Datensatz."
+      "same_as_self": "Ein Datensatz kann nicht derselbe sein wie er selbst; entfernen Sie den Verweis auf diesen Datensatz.",
+      "address_released": "Der Datensatz ist Teil einer veröffentlichten Version, daher bleibt seine Adresse {{address}}. Um die Adresse {{wanted}} zu verwenden, ersetzen Sie den Datensatz.",
+      "address_unchanged": "Der neue Datensatz braucht eine andere Adresse als {{address}}. Ändern Sie die Kennung.",
+      "not_released": "Dieser Datensatz ist noch nicht veröffentlicht; ändern Sie seine Kennung, statt ihn zu ersetzen.",
+      "deprecated": "Dieser Datensatz wurde durch einen anderen ersetzt und kann nicht geändert werden."
     },
     "source": {
       "not_found": "Dieses Vokabular wurde nicht gefunden, oder Sie können es nicht sehen.",

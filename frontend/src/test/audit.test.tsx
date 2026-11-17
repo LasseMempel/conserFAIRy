@@ -82,6 +82,7 @@ describe("AUDIT-21: browser draft and a record someone else saved meanwhile", ()
     data: { name: "A" },
     issues: [],
     label: "A",
+    status: "active",
     created_by: "Jane",
     created_at: "2026-11-10T10:00:00.000Z",
     updated_at: "2026-11-10T10:00:00.000Z",

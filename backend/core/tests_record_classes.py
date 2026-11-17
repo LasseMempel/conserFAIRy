@@ -101,10 +101,13 @@ class TestService:
                 records(things).create({"identifier": same})
             assert exc.value.code == "record.address_taken" and exc.value.params == {"address": "object/INV-12-3"}
 
-    def test_update_keeps_the_address(self, things):
-        obj, _ = object_and_intervention(things)
-        updated = records(things).update(obj.local_id, {"identifier": "NEW 1"}, obj.updated_at)
-        assert updated.local_id == "object/INV-12-3"
+    def test_update_without_identifier_keeps_the_address(self, things):
+        """WP-141: only a new identifier moves a record; an emptied one keeps the address, a generated UUID never changes."""
+        obj, intervention = object_and_intervention(things)
+        assert records(things).update(obj.local_id, {"name": "x"}, obj.updated_at).local_id == "object/INV-12-3"
+        assert records(things).update(intervention.local_id, {"name": "y"}, intervention.updated_at).local_id == (
+            intervention.local_id
+        )
 
     def test_unknown_class(self, things):
         with pytest.raises(Invalid) as exc:

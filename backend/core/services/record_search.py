@@ -62,7 +62,7 @@ class RecordSearch:
             if not classes:
                 continue
             records = (
-                Resource.objects.filter(project=project, type__in=classes)
+                Resource.objects.filter(project=project, type__in=classes, status=Resource.Status.ACTIVE)
                 .filter(names.matching(q))
                 .order_by("-updated_at", "local_id")[: HITS_MAX - len(hits)]
             )

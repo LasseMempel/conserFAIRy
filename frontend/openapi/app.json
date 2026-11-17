@@ -2604,6 +2604,23 @@
           },
           {
             "in": "query",
+            "name": "status",
+            "schema": {
+              "default": "active",
+              "description": "Replaced records are hidden unless asked for (WP-141 D3)",
+              "enum": [
+                "active",
+                "deprecated",
+                "all"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "required": false,
+            "description": "Replaced records are hidden unless asked for (WP-141 D3)"
+          },
+          {
+            "in": "query",
             "name": "limit",
             "schema": {
               "default": 100,
@@ -2863,6 +2880,66 @@
         ]
       }
     },
+    "/api/projects/{slug}/records/{record_id}/replace": {
+      "post": {
+        "operationId": "replace_record",
+        "summary": "Replace Record",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "record_id",
+            "schema": {
+              "description": "Record address `<word>/<id>`",
+              "pattern": "^[a-z0-9-]{1,40}/[A-Za-z0-9._~-]{1,200}$",
+              "title": "Record Id",
+              "type": "string"
+            },
+            "required": true,
+            "description": "Record address `<word>/<id>`"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "A released record with a wrong address: the new record from `data`; the old one is deprecated and replaced by it (WP-141); before `records/{path}`.",
+        "tags": [
+          "records"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
     "/api/projects/{slug}/records/{record_id}": {
       "get": {
         "operationId": "get_record",
@@ -3070,7 +3147,7 @@
             }
           }
         },
-        "description": "Things to pick (WP-139, ADR-0028 § 6): this project, then readable documentation projects, then public ones; private\nprojects of others are never searched.",
+        "description": "Things to pick (WP-139, ADR-0028 § 6): this project, then readable documentation projects, then public ones; private\nprojects of others are never searched, replaced records never offered. Anonymous calls are throttled per client (Q126).",
         "tags": [
           "records"
         ]
@@ -6584,6 +6661,28 @@
             "description": "Name of the record: its name field, else class label and up to two key values (WP-139); null only for a record without a class form",
             "title": "Label"
           },
+          "status": {
+            "description": "`deprecated`: replaced by another record (WP-141)",
+            "enum": [
+              "active",
+              "deprecated"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "replaced_by": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The record that replaces this one: `{ref}` (address in this project) or `{uri}`",
+            "title": "Replaced By"
+          },
           "created_by": {
             "anyOf": [
               {
@@ -6631,6 +6730,7 @@
           "data",
           "issues",
           "label",
+          "status",
           "created_by",
           "created_at",
           "updated_at"

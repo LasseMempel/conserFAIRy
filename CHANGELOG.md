@@ -5,6 +5,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-141: Record addresses (API) (2026-11-17)
+- A record in no release follows its identifier: saving "A2" moves `object/A1` to `object/A2` (the word stays the record's own);
+  own records that link to it (nested parts, linked lists, same-as lists, `replaced_by`) are rewritten in the same transaction,
+  other projects' links are detached as on delete. A taken address is refused; without an identifier the address stays.
+- A released record keeps its address: 409 `record.address_released` (`address`, `wanted`), nothing saved. `POST
+  …/records/{path}/replace` creates the corrected record, deprecates the old one with `replaced_by` and moves own links to it;
+  other projects' links stay. Replaced records cannot be edited, are hidden from the record list (`status=active|deprecated|all`)
+  and the search, keep their page, and export with `owl:deprecated` and `dcterms:isReplacedBy`. `RecordOut` gains `status` and
+  `replaced_by`.
+- Anonymous record searches get their own throttle (30/min per client, Q126).
+- Open: Q129 (replaced records in linked lists).
+
 ### WP-144: Ontology checks against CIDOC CRM (2026-11-17)
 - An ontology that builds on CIDOC CRM shows hints (never blocks): a class that is not a kind of any CRM class, a property not
   based on any CRM property, and a property whose values are vocabulary terms but whose CRM property takes none (under `P45` →
