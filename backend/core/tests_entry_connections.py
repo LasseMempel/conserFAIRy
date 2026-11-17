@@ -5,6 +5,7 @@ from rdflib import RDFS, URIRef
 from rdflib.namespace import OWL
 
 from core.models import Membership, Project, Release, Resource, ResourceLink
+from core.services import entry_connections
 from core.services.errors import Invalid
 from core.services.graph import GraphService
 from core.services.identifiers import UriBuilder
@@ -205,6 +206,18 @@ class TestConnections:
         assert (
             connections(users, "anonymous", f"/api/projects/voc/resources/item/connections?local_id={TERM}")[0] == 404
         )
+
+    def test_names_are_built_once_per_pinned_release(self, linked, monkeypatch):
+        """Review 2026-11-17: projects pinning the same profile release share one `RecordNames` (bounded work per request)."""
+        users, a, b, _ = linked
+        for project in (a, b):
+            records(project, users["editor"]).create({"label": project.slug, "material": [{"uri": TERM}]})
+        built = []
+        real = entry_connections.RecordNames
+        monkeypatch.setattr(entry_connections, "RecordNames", lambda profile: built.append(profile) or real(profile))
+        status, body = connections(users, "editor", f"/api/projects/voc/resources/item/connections?local_id={TERM}")
+        assert status == 200 and {e["label"] for e in body["groups"][0]["entries"]} == {"a", "b"}
+        assert len(built) == 1
 
     def test_a_class_is_a_kind_of_another_projects_class(self, linked):
         users, *_ = linked

@@ -29,7 +29,7 @@ PROPERTY_TYPES = (OBJECT_PROPERTY, DATATYPE_PROPERTY)
 class ConnectionsService:
     def __init__(self, user=None):
         self.visible = ProjectPermissions.visible_projects(user)
-        self._names: dict[int, RecordNames | None] = {}  # per project: its pinned release names its records
+        self._names: dict[int, RecordNames] = {}  # per pinned release: many projects pin the same profile release
 
     def of(self, resource: Resource) -> dict:
         groups = GraphService.incoming(resource, UriBuilder().resource_uri(resource), self.visible)
@@ -81,12 +81,12 @@ class ConnectionsService:
         }
 
     def _record_name(self, record: Resource) -> str:
-        project = record.project
-        if project.pk not in self._names:
-            release = project.pinned_profile_release
-            self._names[project.pk] = RecordNames(PinnedProfile.of(release)) if release else None
-        names = self._names[project.pk]
-        return (names.name(record) if names else None) or record.local_id
+        pin = record.project.pinned_profile_release_id
+        if pin is None:
+            return record.local_id
+        if pin not in self._names:
+            self._names[pin] = RecordNames(PinnedProfile.of(record.project.pinned_profile_release))
+        return self._names[pin].name(record) or record.local_id
 
     @staticmethod
     def _resource_name(resource: Resource) -> str:
