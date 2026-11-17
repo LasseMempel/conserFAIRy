@@ -156,6 +156,22 @@ def test_reference_to_another_record_conforms_in_both_reports(things):
     assert (writer.record_uri(obj.local_id), RDF.type, URIRef(OBJ)) in writer.graph
 
 
+def test_links_elsewhere_and_same_as_conform_in_both_reports(things):
+    """WP-139/WP-140 (check 12, review 2026-11-17): a reference `{uri, label}` and the `sameAs`/`seeAlso` lists (no field, no
+    shape) give no stored issue and no SHACL result; the stored name is never written."""
+    users, doc = things
+    elsewhere = "https://example.org/elsewhere/object/X1"
+    data = {
+        "name": "Cleaning",
+        BACK_KEY: {"uri": elsewhere, "label": {"en": "Stored name"}},
+        "sameAs": [{"uri": elsewhere, "label": {"en": "Stored name"}}],
+        "seeAlso": [{"uri": "https://example.org/page"}],
+    }
+    issues, results, writer = reports(doc, users["owner"], data, INT)
+    assert issues == [] and results == []
+    assert not any(isinstance(o, Literal) and str(o) == "Stored name" for o in writer.graph.objects())
+
+
 def test_mandatory_linked_list_is_missing_in_both_reports(things):
     """WP-155 (check 12): a mandatory linked list without children is a stored warning on the parent and, since WP-142 writes
     the list's property shape (Q116), a SHACL result too."""
