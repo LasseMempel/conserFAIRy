@@ -53,7 +53,7 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   hand-typed address `{uri}` only after `safeHttpUrl`. `sameAs`/`seeAlso` are rendered by `RecordForm` (`SameAsSection`), never as
   class form fields; every record save refetches all connections. A save follows the returned address (`useRecordAddress`);
   "Keep the old address" finds the identifier by `normaliseId` (`lib/record-address.ts`, mirrors `RecordAddress.normalise`:
-  change both together); replaced records are read-only.
+  change both together, until WP-169); replaced records are read-only.
 - Form designer: all class forms go through `FormsDraft`, saved in one `PUT`; *linked list* (top-level relations only)
   adds/removes the child's back reference. UI words: class form = "page", group = "chapter", section = "part".
   `lib/record-keys.ts` mirrors `ProfileTree` keys: change both together.

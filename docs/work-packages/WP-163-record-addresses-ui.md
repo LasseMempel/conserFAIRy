@@ -52,7 +52,7 @@ none
   The dialog is `AddressDialog`; closing it keeps the old address.
 - The frontend does not know the class form's identifier field (`PinnedClassForm` has none), so "Keep the old address" puts back
   every changed value that gives the wanted id (`keepIdentifier`, `normaliseId` mirrors the backend). Exposing `identifier_field`
-  on the pinned class forms would make this exact; noted in the report, not done (backend, `+review`).
+  on the pinned class forms would make this exact: roadmap row WP-169 (human 2026-11-17).
 - Draft key: after a save the form is clean, so the draft is cleared and the new address starts without one; after `correct` the
   old record's draft is cleared.
 - The list marks replaced rows with a "Replaced" badge; `useRecords` lost its unused `type` parameter.
