@@ -1,6 +1,6 @@
 # WP-160: Picking things across projects (UI)
 
-Status: ready   <!-- set by the human 2026-11-17 ("set Things 2 to ready") -->
+Status: done   <!-- ready set by the human 2026-11-17 ("set Things 2 to ready") -->
 
 Tier: strong   ·   Depends on: WP-139   ·   Size: S (one commit series)
 
@@ -54,3 +54,10 @@ Backend (WP-139); same-as links (WP-140); search in organisations (WP-102).
 none
 
 ## Result
+- `useThingSearch` + `useRecordAt` (`hooks/use-records.ts`, replaces `useRecordSearch`), `addressUnder` (`lib/records.ts`);
+  `RecordPicker` composes `ThingResults`, `AddressInput`, `PickedThing`. `lib/urls.ts` unchanged (D1, tier stays `strong`).
+- The reference field's "Web address" kind is gone: hand-typed addresses live behind "Enter a web address" in the picker and are
+  stored only once `safeHttpUrl` accepts them ("Use this address").
+- An own hit is recognised by the project's `effective_namespace`; the readable-project link uses the documentation project list.
+- The hit's name has no language: it is stored under the UI language (noted in Q125). Below two characters nothing is listed
+  (the project-only list of all records of the class is gone).

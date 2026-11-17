@@ -52,6 +52,9 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
 - Record pages: `records/new[/<word>]` pass `isNew` to `RecordPage` (App sits under the router's catch-all, whose `*` would read
   as an address); class forms come from `pinned_profile.class_forms`. Linked lists come from `ui:lists`; "+ add" =
   `records/new/<word>?link=<back>&to=<address>`, applied only where `back` is a reference of that class form (`linkPreset`).
+  *Pick existing* searches `/api/records/search` (≥ 2 characters); an own hit is stored `{ref}` (address under the project's
+  `effective_namespace`, `addressUnder`), others `{uri, label}` (label under the UI language, Q125), a hand-typed address `{uri}`
+  only after `safeHttpUrl`. A `{uri}` links to its page when a readable project's namespace holds it, else to the address.
 - Form designer: all class forms go through `FormsDraft`, saved in one `PUT`; a new word mirrors `word_for`/`free_word`;
   *linked list* (top-level relations only) adds/removes the child's back reference. Candidates grouped by `source`
   (`lib/candidate-groups.ts`); a reverse candidate becomes an inverse step. UI words: class form = "page", group = "chapter",

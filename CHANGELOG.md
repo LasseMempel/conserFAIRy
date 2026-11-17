@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-160: Picking things across projects (UI) (2026-11-17)
+- *Pick existing* searches this project, then the user's other documentation projects, then public ones (three titled groups,
+  each hit with project title and class); a pick from elsewhere stores `{uri, label}`, an own one `{ref}`.
+- "Enter a web address" in the picker replaces the separate "Web address" kind; only http(s) addresses can be used.
+- A thing from elsewhere shows the name it had when linked and links to its page (readable project) or to its address.
+
 ### WP-139: Picking things across projects (API) (2026-11-17)
 - Records are named by the first single text field on a name property of the data model (`rdfs:label`, `skos:prefLabel`,
   CRM `P1 → E41 → P190`, their subproperties …), else by the first text field; an empty name shows the class label and up to

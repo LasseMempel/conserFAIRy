@@ -4,20 +4,21 @@ import { useFormState } from "@/components/record-form/form-context"
 import { getAt, type Path, type Ui } from "@/components/record-form/schema"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import type { PickedValue } from "@/components/record-form/picked-thing"
 import { RecordPicker } from "@/components/record-form/record-picker"
 import { useIdentifierSuggestions } from "@/hooks/use-records"
-import { safeHttpUrl } from "@/lib/urls"
 
-/** A reference value (ADR-0003, Q40): another record of this project, any URI, or a local/legacy identifier. */
-type Reference = { ref: string } | { uri: string } | { identifier: string }
-type Mode = "identifier" | "uri" | "ref"
-const MODES: Mode[] = ["ref", "identifier", "uri"]
+/**
+ * A reference value (ADR-0003, Q40, ADR-0028 § 6–7): a record of this project, a thing elsewhere (picked with its name, or a web
+ * address typed by hand; both in the picker, WP-160), or a local/legacy identifier.
+ */
+type Reference = PickedValue | { identifier: string }
+type Mode = "identifier" | "ref"
+const MODES: Mode[] = ["ref", "identifier"]
 
 /** The kind of a stored value; an empty field starts with the record search (WP-135). */
 function modeOf(value: Reference | undefined): Mode {
-  if (value && "uri" in value) return "uri"
-  if (value && "identifier" in value) return "identifier"
-  return "ref"
+  return value && "identifier" in value ? "identifier" : "ref"
 }
 
 function IdentifierInput({
@@ -88,12 +89,7 @@ export function ReferenceField({
   const value = getAt(data, path) as Reference | undefined
   const [mode, setMode] = useState<Mode>(modeOf(value))
   const targetClass = ui["ui:targetClass"]
-  const text = value && "identifier" in value ? value.identifier : value && "uri" in value ? value.uri : ""
-  const uriInvalid = mode === "uri" && text !== "" && !safeHttpUrl(text)
-  const change = (next: string) => {
-    if (!next) set(path, undefined)
-    else set(path, mode === "uri" ? { uri: next } : mode === "ref" ? { ref: next } : { identifier: next })
-  }
+  const identifier = value && "identifier" in value ? value.identifier : ""
   return (
     <div className="grid gap-2">
       {!readOnly && (
@@ -116,28 +112,20 @@ export function ReferenceField({
         </div>
       )}
       {mode === "identifier" && (
-        <IdentifierInput id={id} value={text} targetClass={targetClass} onChange={change} describedBy={describedBy} />
-      )}
-      {mode === "uri" && (
-        <>
-          <Input
-            id={id}
-            value={text}
-            readOnly={readOnly}
-            aria-describedby={describedBy}
-            placeholder={t("recordForm.uriPlaceholder")}
-            aria-invalid={uriInvalid}
-            onChange={(e) => change(e.target.value)}
-          />
-          {uriInvalid && <p className="text-xs text-destructive">{t("recordForm.uriInvalid")}</p>}
-        </>
+        <IdentifierInput
+          id={id}
+          value={identifier}
+          targetClass={targetClass}
+          onChange={(next) => set(path, next ? { identifier: next } : undefined)}
+          describedBy={describedBy}
+        />
       )}
       {mode === "ref" && (
         <RecordPicker
           id={id}
-          value={value && "ref" in value ? value.ref : undefined}
+          value={value && !("identifier" in value) ? value : undefined}
           targetClass={targetClass}
-          onChange={change}
+          onChange={(next) => set(path, next)}
           describedBy={describedBy}
         />
       )}

@@ -733,11 +733,9 @@
     "datePlaceholder": "YYYY-MM-DD",
     "identifierPlaceholder": "Own ID, e.g. X878732",
     "identifierSuggestions": "Used in this project",
-    "noRecordsOfClass": "No records of this kind in the project yet.",
     "referenceKind": "Kind of reference",
     "reference": {
       "identifier": "Own ID (e.g. inventory number)",
-      "uri": "Web address",
       "ref": "Pick a record"
     },
     "uriInvalid": "Enter a web address starting with http:// or https://.",
@@ -762,7 +760,14 @@
     "searchResults": "Matching records",
     "noRecordsFound": "No matching records.",
     "changePick": "Change",
-    "createAndPick": "Save and pick"
+    "createAndPick": "Save and pick",
+    "enterAddress": "Enter a web address",
+    "useAddress": "Use this address",
+    "found": {
+      "project": "In this project",
+      "readable": "In your other projects",
+      "public": "Public"
+    }
   },
   "issues": {
     "field_missing": "Required field is empty.",

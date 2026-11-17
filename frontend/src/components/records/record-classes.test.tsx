@@ -3,7 +3,15 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { App } from "@/App"
-import { createRecord, getProject, getRecord, listRecords, listSources, recordSchema } from "@/api/app/sdk.gen"
+import {
+  createRecord,
+  getProject,
+  getRecord,
+  listRecords,
+  listSources,
+  recordSchema,
+  searchRecords,
+} from "@/api/app/sdk.gen"
 import type { RecordOut } from "@/api/app/types.gen"
 import { RecordForm } from "@/components/record-form/record-form"
 import type { Json, RootUi, Schema } from "@/components/record-form/schema"
@@ -160,14 +168,32 @@ async function picker() {
 }
 const saved = () => JSON.parse(screen.getByTestId("data").textContent!)
 
+const OWN_HIT = {
+  data: [
+    {
+      group: "project",
+      hits: [
+        {
+          uri: "https://example.org/kur/object/INV-12-3",
+          label: "Vase",
+          project_title: { en: "X" },
+          class_label: { en: "Object" },
+        },
+      ],
+    },
+  ],
+}
+
 describe("pick existing", () => {
   it("searches the project's records of the class by name and picks one", async () => {
-    vi.mocked(listRecords).mockResolvedValue({ data: { count: 1, items: [record()] } } as never)
+    vi.mocked(searchRecords).mockResolvedValue(OWN_HIT as never)
     vi.mocked(getRecord).mockResolvedValue({ data: record() } as never)
     const { field, container } = await picker()
     fireEvent.change(within(field).getByLabelText("Object"), { target: { value: "Va" } })
     await waitFor(() =>
-      expect(vi.mocked(listRecords).mock.calls.at(-1)![0]).toMatchObject({ query: { type: OBJ, q: "Va" } })
+      expect(vi.mocked(searchRecords).mock.calls.at(-1)![0]).toMatchObject({
+        query: { class: OBJ, q: "Va", slug: "x" },
+      })
     )
     await userEvent.click(await within(field).findByRole("button", { name: "Vase" }))
     expect(saved()).toMatchObject({ "P70_documents@Obj": { ref: "object/INV-12-3" } })
@@ -177,9 +203,10 @@ describe("pick existing", () => {
   })
 
   it("names a picked record that cannot be loaded by its address and lets the user change it", async () => {
-    vi.mocked(listRecords).mockResolvedValue({ data: { count: 1, items: [record()] } } as never)
+    vi.mocked(searchRecords).mockResolvedValue(OWN_HIT as never)
     vi.mocked(getRecord).mockRejectedValue(new Error("gone"))
     const { field } = await picker()
+    fireEvent.change(within(field).getByLabelText("Object"), { target: { value: "Va" } })
     await userEvent.click(await within(field).findByRole("button", { name: "Vase" }))
     expect(await within(field).findByText("object/INV-12-3")).toBeInTheDocument()
     await userEvent.click(within(field).getByRole("button", { name: "Change" }))

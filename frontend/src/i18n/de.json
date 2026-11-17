@@ -733,11 +733,9 @@
     "datePlaceholder": "JJJJ-MM-TT",
     "identifierPlaceholder": "Eigene Kennung, z. B. X878732",
     "identifierSuggestions": "In diesem Projekt verwendet",
-    "noRecordsOfClass": "Noch keine Datensätze dieser Art im Projekt.",
     "referenceKind": "Art des Verweises",
     "reference": {
       "identifier": "Eigene Kennung (z. B. Inventarnummer)",
-      "uri": "Webadresse",
       "ref": "Datensatz auswählen"
     },
     "uriInvalid": "Bitte eine Webadresse mit http:// oder https:// eingeben.",
@@ -762,7 +760,14 @@
     "searchResults": "Passende Datensätze",
     "noRecordsFound": "Keine passenden Datensätze.",
     "changePick": "Ändern",
-    "createAndPick": "Speichern und auswählen"
+    "createAndPick": "Speichern und auswählen",
+    "enterAddress": "Webadresse eingeben",
+    "useAddress": "Diese Adresse verwenden",
+    "found": {
+      "project": "In diesem Projekt",
+      "readable": "In Ihren anderen Projekten",
+      "public": "Öffentlich"
+    }
   },
   "issues": {
     "field_missing": "Pflichtfeld ist leer.",

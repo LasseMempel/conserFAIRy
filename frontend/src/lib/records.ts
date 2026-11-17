@@ -7,3 +7,13 @@ export function recordTitle(
 ): string {
   return record.label ?? t("records.untitled", { id: record.id.slice(0, 8) })
 }
+
+/** Mirrors the backend `ADDRESS_PATTERN`: `<word>/<id>`. */
+const ADDRESS = /^[a-z0-9-]{1,40}\/[A-Za-z0-9._~-]{1,200}$/
+
+/** The record address `<word>/<id>` of a platform URI under `namespace` (a project's effective namespace), else null. */
+export function addressUnder(namespace: string, uri: string): string | null {
+  if (!namespace || !uri.startsWith(namespace)) return null
+  const rest = uri.slice(namespace.length)
+  return ADDRESS.test(rest) ? rest : null
+}

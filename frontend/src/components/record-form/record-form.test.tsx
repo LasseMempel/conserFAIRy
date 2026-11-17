@@ -161,7 +161,7 @@ describe("RecordForm constructs", () => {
     expect(saved()).not.toHaveProperty("P70_documents@Part")
   })
 
-  it("reference: a local ID with suggestions from the project, or a checked URI", async () => {
+  it("reference: a local ID with suggestions from the project, or a web address in the picker", async () => {
     show()
     showLevel("Optional")
     const reference = field("/P70_documents@Obj")
@@ -175,9 +175,11 @@ describe("RecordForm constructs", () => {
     expect(vi.mocked(recordIdentifiers).mock.calls[0][0]).toMatchObject({
       query: { class: "https://example.org/onto/Obj", q: "X87" },
     })
-    fireEvent.click(within(reference).getByRole("button", { name: "Web address" }))
-    fireEvent.change(within(reference).getByLabelText("Object"), { target: { value: "ftp://x" } })
-    expect(within(reference).getByText("Enter a web address starting with http:// or https://.")).toBeInTheDocument()
+    fireEvent.click(within(reference).getByRole("button", { name: "Pick a record" }))
+    fireEvent.click(within(reference).getByRole("button", { name: "Enter a web address" }))
+    fireEvent.change(within(reference).getByLabelText("Object"), { target: { value: "https://example.org/x" } })
+    fireEvent.click(within(reference).getByRole("button", { name: "Use this address" }))
+    expect(saved()).toMatchObject({ "P70_documents@Obj": { uri: "https://example.org/x" } })
   })
 
   it("field with inner steps: own value under @value, inner fields below", () => {

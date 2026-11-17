@@ -7,10 +7,13 @@ import {
   listRecordsOptions,
   recordIdentifiersOptions,
   recordSchemaOptions,
+  searchRecordsOptions,
 } from "@/api/app/@tanstack/react-query.gen"
 import type { ListRecordsData, RecordOut } from "@/api/app/types.gen"
 import type { RootUi, Schema } from "@/components/record-form/schema"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
+import { useProjects } from "@/hooks/use-projects"
+import { addressUnder } from "@/lib/records"
 
 export type IssueFilter = NonNullable<NonNullable<ListRecordsData["query"]>["issues"]>
 export type RecordSchemas = { structure: Schema; conformance: Schema; ui: RootUi }
@@ -36,10 +39,29 @@ export function useRecords(slug: string, issues: IssueFilter | undefined, offset
   return useQuery(listRecordsOptions({ path: { slug }, query: { issues, type, limit: PAGE_SIZE, offset } }))
 }
 
-/** Records of `type` in this project whose address or name contains the text, after the user stopped typing (WP-135 D9). */
-export function useRecordSearch(slug: string, type: string | undefined, text: string, enabled = true) {
+/** The minimum length of a search text (WP-139 task 5). */
+export const SEARCH_MIN = 2
+
+/**
+ * Things of `cls` (or its subclasses) to pick, grouped: this project, the user's other documentation projects, public ones
+ * (WP-139, ADR-0028 § 6); after the user stopped typing, from `SEARCH_MIN` characters on.
+ */
+export function useThingSearch(slug: string, cls: string | undefined, text: string, enabled = true) {
   const q = useDebouncedValue(text.trim(), 300)
-  return useQuery({ ...listRecordsOptions({ path: { slug }, query: { type, q: q || undefined, limit: 10 } }), enabled })
+  return useQuery({
+    ...searchRecordsOptions({ query: { q, class: cls ?? "", slug } }),
+    enabled: enabled && Boolean(cls) && q.length >= SEARCH_MIN,
+  })
+}
+
+/** The documentation project the caller may read whose namespace holds the record at `uri`, with its address; else null. */
+export function useRecordAt(uri: string) {
+  const projects = useProjects("documentation")
+  for (const project of projects.data ?? []) {
+    const address = addressUnder(project.effective_namespace, uri)
+    if (address) return { project, address }
+  }
+  return null
 }
 
 export function useRecord(slug: string, id: string | undefined) {

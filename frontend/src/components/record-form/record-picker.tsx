@@ -1,56 +1,58 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
+import type { RecordHit } from "@/api/app/types.gen"
+import { AddressInput } from "@/components/record-form/address-input"
 import { CreateRecordDialog } from "@/components/record-form/create-record-dialog"
 import { useFormState } from "@/components/record-form/form-context"
+import { PickedThing, type PickedValue } from "@/components/record-form/picked-thing"
+import { ThingResults, type Group } from "@/components/record-form/thing-results"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useProject } from "@/hooks/use-projects"
-import { useRecord, useRecordSearch } from "@/hooks/use-records"
+import { useThingSearch } from "@/hooks/use-records"
 import { formOfType } from "@/lib/record-classes"
-import { recordTitle } from "@/lib/records"
+import { addressUnder } from "@/lib/records"
 
 type PickerProps = {
   id: string
-  value: string | undefined
+  value: PickedValue | undefined
   targetClass?: string
-  onChange: (address: string) => void
+  onChange: (value: PickedValue | undefined) => void
   describedBy?: string
 }
 
-/** The picked record by its name (its address when it cannot be loaded), with "Change" to pick another. */
-function Picked({ value, onClear }: { value: string; onClear?: () => void }) {
-  const { t } = useTranslation()
-  const { slug } = useFormState()
-  const record = useRecord(slug, value)
-  return (
-    <div className="flex flex-wrap items-center gap-2 text-sm">
-      <span className="font-medium">
-        {record.data ? recordTitle(record.data, t) : record.isError ? value : t("common.loading")}
-      </span>
-      {onClear && (
-        <Button type="button" size="sm" variant="ghost" onClick={onClear}>
-          {t("recordForm.changePick")}
-        </Button>
-      )}
-    </div>
-  )
-}
+/** The language a picked name is stored under: the UI language (the hit's name carries none, WP-160 Result). */
+const nameLang = (language: string) => /^[a-z]{2,3}/.exec(language)?.[0] ?? "en"
 
 /**
- * *Pick existing* (WP-135, ADR-0028 § 3, 6): search this project's records of the target class by name or address, pick one, or
- * create one with the target class form in a dialog (only when the pinned form has that class form).
+ * *Pick existing* (WP-135, WP-160, ADR-0028 § 3, 6–7): search things of the target class in this project, the user's other
+ * projects and public ones; pick one (own: `{ref}`, elsewhere: `{uri, label}`), enter a web address by hand (`{uri}`), or create
+ * one with the target class form in a dialog (own project only, when the pinned form has that class form).
  */
 export function RecordPicker({ id, value, targetClass, onChange, describedBy }: PickerProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { slug, readOnly } = useFormState()
   const [text, setText] = useState("")
-  const search = useRecordSearch(slug, targetClass, text, !value && !readOnly)
+  const [byHand, setByHand] = useState(false)
+  const search = useThingSearch(slug, targetClass, text, !value && !readOnly && !byHand)
   const project = useProject(slug)
   const form = project.data ? formOfType(project.data, targetClass) : undefined
   const version = project.data?.pinned_profile?.version
-  if (value) return <Picked value={value} onClear={readOnly ? undefined : () => onChange("")} />
+  const pick = (group: Group, hit: RecordHit) => {
+    const own = group === "project" && project.data ? addressUnder(project.data.effective_namespace, hit.uri) : null
+    onChange(own ? { ref: own } : { uri: hit.uri, label: { [nameLang(i18n.language)]: hit.label } })
+  }
+  if (value) return <PickedThing value={value} onClear={readOnly ? undefined : () => onChange(undefined)} />
   if (readOnly) return <p className="text-xs text-muted-foreground">{t("common.none")}</p>
-  const items = search.data?.items ?? []
+  if (byHand) {
+    const done = (uri: string) => {
+      setByHand(false)
+      onChange({ uri })
+    }
+    return <AddressInput id={id} describedBy={describedBy} onPick={done} onCancel={() => setByHand(false)} />
+  }
+  const groups = search.data ?? []
+  const found = groups.some((group) => group.hits.length > 0)
   return (
     <div className="grid gap-2">
       <Input
@@ -60,23 +62,16 @@ export function RecordPicker({ id, value, targetClass, onChange, describedBy }: 
         placeholder={t("recordForm.searchRecords")}
         onChange={(e) => setText(e.target.value)}
       />
-      {items.length > 0 && (
-        <ul className="grid gap-1" aria-label={t("recordForm.searchResults")}>
-          {items.map((record) => (
-            <li key={record.id}>
-              <Button type="button" size="sm" variant="ghost" onClick={() => onChange(record.id)}>
-                {recordTitle(record, t)}
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {search.data && !items.length && (
-        <p className="text-xs text-muted-foreground">
-          {text.trim() ? t("recordForm.noRecordsFound") : t("recordForm.noRecordsOfClass")}
-        </p>
-      )}
-      {form && version && <CreateRecordDialog slug={slug} version={version} form={form} onCreated={onChange} />}
+      {found && <ThingResults groups={groups} onPick={pick} />}
+      {search.data && !found && <p className="text-xs text-muted-foreground">{t("recordForm.noRecordsFound")}</p>}
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" size="sm" variant="outline" onClick={() => setByHand(true)}>
+          {t("recordForm.enterAddress")}
+        </Button>
+        {form && version && (
+          <CreateRecordDialog slug={slug} version={version} form={form} onCreated={(ref) => onChange({ ref })} />
+        )}
+      </div>
     </div>
   )
 }

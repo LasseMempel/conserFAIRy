@@ -59,6 +59,8 @@ views (technical terms, each with a one-line explanation where first shown). "Pa
 | free text value | own wording / eigene Formulierung | free text (not linked) / Freitext |
 | reference `{identifier}` | own ID (e.g. inventory number) / eigene Kennung (z. B. Inventarnummer) | identifier / Identifikator |
 | reference `{ref}` | linked record / verknüpfter Datensatz | = |
+| search groups of *pick existing* (WP-160) | In this project / In diesem Projekt · In your other projects / In Ihren anderen Projekten · Public / Öffentlich; each hit: name, project title · class | = |
+| reference `{uri, label}` / `{uri}` (WP-160) | the stored name (a link); by hand: Enter a web address / Webadresse eingeben · Use this address / Diese Adresse verwenden | URI |
 | issues (warning / info) | hints / Hinweise (needs attention / bitte prüfen · note / Hinweis) | = |
 | structure error | cannot be saved: … / kann nicht gespeichert werden: … | = |
 | SHACL report | completeness check / Vollständigkeitsprüfung | SHACL report / SHACL-Bericht |
