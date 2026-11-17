@@ -32,12 +32,12 @@ ontology builds on (e.g. all CIDOC CRM superclasses in KuR), so the graph shows 
 1. Split `class-graph.tsx` (no behaviour change).
 2. `ClassNode`: "+ value" button (editors only, not on foreign nodes); `nodeHeight` follows.
 3. `OntologyGraphBuilder`: option `deprecated: boolean` (default false) drops deprecated classes and their edges; the class list
-   filters the same way (`lib/tree` helper, tested); one switch "Show replaced entries" above both views, remembered with `useView`.
+   filters the same way (`lib/tree` helper, tested); one switch "Show entries no longer in use" above both views, remembered with `useView`.
 4. `OntologyGraphBuilder` option `foreign: boolean`; switch "Show classes of the data models this builds on", **off by default**,
    remembered per project with `useView`; shown only when the ontology builds on another one.
 5. "For every kind of thing": a short list beside the graph of object and datatype properties without `domain`, each opening its
    detail.
-6. i18n de + en (the switch uses the glossary word "replaced" from WP-163 D1); `docs/STATUS.md` (Ontology editor line), `CHANGELOG.md`.
+6. i18n de + en (the switch uses the existing glossary word "no longer in use" for deprecated, D4); `docs/STATUS.md` (Ontology editor line), `CHANGELOG.md`.
 
 ## Acceptance criteria
 - "+ value" on "Object" opens the new-property form with "applies to: Object" and value type text.
@@ -59,6 +59,9 @@ Decided by the human 2026-11-17:
 - D2: The deprecated switch also hides deprecated properties (edges, values on nodes, the property table).
 - D3: Superproperties are not drawn in the graph (properties are edges; it would not stay readable); they stay visible and
   editable in the property's detail. A switch hides the classes of built-on data models (off by default).
+- D4 (human, 2026-11-17, Things 3 approve): the deprecated switch says "Show entries no longer in use" (glossary word for
+  deprecated), not "replaced": ontology entries are often deprecated without `replaced_by`. An entry with `replaced_by` keeps
+  its "Replaced by …" link in its detail.
 
 ## Human steps
 none

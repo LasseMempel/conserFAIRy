@@ -25,7 +25,7 @@ record's identifier changed, and deprecated records show "Replaced by …" and a
 2. On 409 `record.address_released`: a dialog "This record is published; its address cannot change" with "Create a corrected record"
    (calls `replace`, then opens the new record) or "Keep the old address" (restores the identifier).
 3. Deprecated record page: read-only, a notice "Replaced by <name>" linking to it; record list filter "Show replaced records".
-4. i18n de + en; glossary row "replaced" (de "ersetzt") for deprecated records/entries, reused by WP-128's switch; tier-1 no-technical-text test; `docs/STATUS.md` (Record pages line), `CHANGELOG.md`.
+4. i18n de + en; glossary row "replaced" (de "ersetzt") for a deprecated record with `replaced_by`; tier-1 no-technical-text test; `docs/STATUS.md` (Record pages line), `CHANGELOG.md`.
 
 ## Acceptance criteria
 - Changing the identifier of an unreleased record and saving shows the record at its new address.
@@ -39,8 +39,9 @@ vitest: navigation after rename, dialog both choices, deprecated page read-only 
 Backend (WP-141).
 
 ## Decisions
-Decided by the human 2026-11-17 (Things 3 prepare): D1: "Show replaced records" (here) and "Show replaced entries" (WP-128) both
-use the glossary word "replaced", added here.
+Decided by the human 2026-11-17 (Things 3 prepare): D1: records are deprecated only by `replace`, so they always have a
+successor: "Show replaced records" and "Replaced by …" use the glossary word "replaced", added here. Entries deprecated without
+`replaced_by` are "no longer in use" (WP-128 D4).
 
 ## Human steps
 none
