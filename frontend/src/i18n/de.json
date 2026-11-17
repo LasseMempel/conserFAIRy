@@ -797,7 +797,8 @@
       "all": "Alle Datensätze",
       "warning": "Mit „bitte prüfen“",
       "info": "Nur Notizen",
-      "none": "Ohne Hinweise"
+      "none": "Ohne Hinweise",
+      "replaced": "Ersetzte Datensätze anzeigen"
     },
     "warnings_one": "{{count}} bitte prüfen",
     "warnings_other": "{{count}} bitte prüfen",
@@ -840,6 +841,18 @@
       "empty": "Noch keine.",
       "add": "Hinzufügen",
       "addTo": "Zu „{{name}}“ hinzufügen"
+    },
+    "address": {
+      "title": "Dieser Datensatz ist veröffentlicht; seine Adresse kann sich nicht ändern",
+      "description": "Die geänderte Kennung ergäbe eine andere Adresse. Ein korrigierter Datensatz übernimmt die neue Kennung und ersetzt diesen; Verknüpfungen in diesem Projekt gehen auf ihn über.",
+      "correct": "Korrigierten Datensatz anlegen",
+      "keep": "Alte Adresse behalten"
+    },
+    "replaced": {
+      "by": "Ersetzt durch",
+      "next": "den neuen Datensatz",
+      "other": "Dieser Datensatz wurde durch einen anderen ersetzt.",
+      "badge": "Ersetzt"
     }
   },
   "pin": {

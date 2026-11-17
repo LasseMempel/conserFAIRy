@@ -4,6 +4,7 @@ import type { PinnedClassForm, ProjectDetailOut, RecordOut } from "@/api/app/typ
 import type { Json, JsonObject, Schema } from "@/components/record-form/schema"
 import { useRecordFindings } from "@/components/record-form/use-record-findings"
 import { useRecordDraft } from "@/hooks/use-record-draft"
+import { addressReleased, useRecordAddress } from "@/hooks/use-record-address"
 import { staleCurrent, useRecordMutations, type RecordSchemas } from "@/hooks/use-records"
 import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard"
 import { mergeRecords, resolveConflicts, type MergeResult } from "@/lib/record-merge"
@@ -67,32 +68,52 @@ function useRecordState(record: RecordOut | null, initial: JsonObject) {
   return { base, raw, setRaw, notice, setNotice, rebase, change }
 }
 
-/** Create, or update under the optimistic lock: a 409 hands the newer saved version to `stale` instead of showing an error. */
+/** Create, or update under the optimistic lock: a 409 hands the newer saved version to `stale` and a refused address change to
+ * `refused` (true when it was one) instead of showing an error. */
 function useRecordSave(
   slug: string,
   cls: string | undefined,
   record: RecordOut | null,
   updatedAt: string | null,
-  on: { saved: (result: RecordOut) => void; created: (result: RecordOut) => void; stale: (current: Base) => void }
+  on: { saved: (result: RecordOut) => void; stale: (current: Base) => void; refused: (error: unknown) => boolean }
 ) {
   const { create, update } = useRecordMutations(slug)
-  const stale = (error: unknown) => {
+  const failed = (error: unknown) => {
     const current = staleCurrent(error)
     if (current) on.stale({ data: current.data, updatedAt: current.updated_at, issues: [] })
+    else on.refused(error)
   }
   const save = (data: JsonObject) => {
-    if (!record) create.mutate({ data, cls }, { onSuccess: on.created })
-    else update.mutate({ id: record.id, data, updatedAt: updatedAt! }, { onSuccess: on.saved, onError: stale })
+    if (!record) create.mutate({ data, cls }, { onSuccess: on.saved })
+    else update.mutate({ id: record.id, data, updatedAt: updatedAt! }, { onSuccess: on.saved, onError: failed })
   }
-  const error = create.error ?? (update.error && !staleCurrent(update.error) ? update.error : null)
+  const shown = update.error && !staleCurrent(update.error) && !addressReleased(update.error)
+  const error = create.error ?? (shown ? update.error : null)
   return { save, error, pending: create.isPending || update.isPending }
+}
+
+/** The browser draft of the form: keyed by the record's address, or `new:<word>` for a new record of that class form. */
+function useEditorDraft(
+  slug: string,
+  record: RecordOut | null,
+  form: PinnedClassForm | undefined,
+  base: Base,
+  data: JsonObject,
+  dirty: boolean,
+  editable: boolean
+) {
+  const draftBase = useMemo(
+    () => (record && base.updatedAt ? { data: base.data, updatedAt: base.updatedAt } : null),
+    [record, base]
+  )
+  return useRecordDraft(slug, record?.id ?? `new:${form?.word ?? ""}`, record?.data, data, draftBase, dirty, editable)
 }
 
 /**
  * The form state of one record of the class form `form`: explicit save, optimistic lock with a three-way merge on 409 (WP-024 D7).
  * A restored browser draft is merged the same way when the record was saved since the draft's base (ADR-0024 A3); drafts of new
  * records are kept per class form (`new:<word>`, never an address). `initial`: the data a new record starts with (a linked list's
- * preset back reference, WP-156).
+ * preset back reference, WP-156). A saved record follows its address (`address`, WP-163); a replaced record is read-only.
  */
 export function useRecordEditor(
   project: ProjectDetailOut,
@@ -101,32 +122,27 @@ export function useRecordEditor(
   form: PinnedClassForm | undefined,
   initial: JsonObject = {}
 ) {
-  const navigate = useNavigate()
-  const editable = canEdit(project)
+  const editable = canEdit(project) && record?.status !== "deprecated"
   const state = useRecordState(record, initial)
   const { base, setRaw, setNotice, rebase } = state
   const findings = useRecordFindings(schemas.structure, schemas.conformance, state.raw)
   const dirty = JSON.stringify(findings.data) !== JSON.stringify(base.data)
   const guard = useUnsavedChangesGuard(editable && dirty)
-  const draftBase = useMemo(
-    () => (record && base.updatedAt ? { data: base.data, updatedAt: base.updatedAt } : null),
-    [record, base]
-  )
-  const draftKey = record?.id ?? `new:${form?.word ?? ""}`
-  const draft = useRecordDraft(project.slug, draftKey, record?.data, findings.data, draftBase, dirty, editable)
+  const draft = useEditorDraft(project.slug, record, form, base, findings.data, dirty, editable)
   const { conflict, merge, resolve } = useMerge(schemas.structure, (merged, theirs) => rebase(theirs, merged, "merged"))
-  const saved = (result: RecordOut) => {
+  const shown = { saved: base.data, updatedAt: base.updatedAt, data: findings.data, set: setRaw }
+  const address = useRecordAddress(project.slug, record, shown, () => {
     draft.clear()
-    rebase({ data: result.data, updatedAt: result.updated_at, issues: result.issues }, result.data, "saved")
-  }
+    guard.allow()
+  })
   const saving = useRecordSave(project.slug, form?.uri, record, base.updatedAt, {
-    saved,
-    created: (result) => {
-      saved(result)
-      guard.allow()
-      navigate(`/p/${project.slug}/records/${result.id}`, { replace: true, state: { saved: true } })
+    saved: (result) => {
+      draft.clear()
+      rebase({ data: result.data, updatedAt: result.updated_at, issues: result.issues }, result.data, "saved")
+      address.follow(result)
     },
     stale: (current) => merge(base.data, findings.data, { ...current, issues: base.issues }),
+    refused: address.refuse,
   })
   const save = () => {
     setNotice(null)
@@ -137,6 +153,5 @@ export function useRecordEditor(
     if (offer.base && offer.base.updatedAt !== base.updatedAt) merge(offer.base.data, offer.data, base)
     else setRaw(offer.data)
   }
-  const { error, pending } = saving
-  return { ...state, editable, findings, dirty, guard, draft, restore, save, conflict, resolve, error, pending }
+  return { ...state, ...saving, editable, findings, dirty, guard, draft, restore, save, conflict, resolve, address }
 }

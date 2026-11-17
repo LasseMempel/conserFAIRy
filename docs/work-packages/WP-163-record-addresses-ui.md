@@ -1,6 +1,6 @@
 # WP-163: Record addresses (UI)
 
-Status: ready   <!-- ready set by the human 2026-11-17 ("approved to all", Things 3 prepare) -->
+Status: done   <!-- ready set by the human 2026-11-17 ("approved to all", Things 3 prepare) -->
 
 Tier: strong   ·   Depends on: WP-141   ·   Size: S (one commit series)
 
@@ -47,3 +47,12 @@ successor: "Show replaced records" and "Replaced by …" use the glossary word "
 none
 
 ## Result
+- `useRecordAddress` (`hooks/use-record-address.ts`) holds the flow: `follow` after every save (also the first one of a new record),
+  `refuse` on 409 `record.address_released`, `correct` (`replace`, then opens the new record as a new history entry), `keep`.
+  The dialog is `AddressDialog`; closing it keeps the old address.
+- The frontend does not know the class form's identifier field (`PinnedClassForm` has none), so "Keep the old address" puts back
+  every changed value that gives the wanted id (`keepIdentifier`, `normaliseId` mirrors the backend). Exposing `identifier_field`
+  on the pinned class forms would make this exact; noted in the report, not done (backend, `+review`).
+- Draft key: after a save the form is clean, so the draft is cleared and the new address starts without one; after `correct` the
+  old record's draft is cleared.
+- The list marks replaced rows with a "Replaced" badge; `useRecords` lost its unused `type` parameter.

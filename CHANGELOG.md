@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-163: Record addresses (UI) (2026-11-17)
+- Saving a changed identifier moves the record page to its new address (the history entry is replaced, the old address's
+  cached record dropped, linked lists refreshed).
+- A published record whose identifier changed asks: "Create a corrected record" replaces it and opens the new one; "Keep the
+  old address" puts the saved identifier back into the form.
+- A replaced record is read-only and says "Replaced by <name>" with a link; the record list hides replaced records unless
+  "Show replaced records" is ticked, and marks them "Replaced". Glossary: "replaced" / „ersetzt".
+
 ### WP-141: Record addresses (API) (2026-11-17)
 - A record in no release follows its identifier: saving "A2" moves `object/A1` to `object/A2` (the word stays the record's own);
   own records that link to it (nested parts, linked lists, same-as lists, `replaced_by`) are rewritten in the same transaction,

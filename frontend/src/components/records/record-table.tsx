@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 import { Link } from "react-router-dom"
 import type { ProjectDetailOut, RecordOut } from "@/api/app/types.gen"
 import { IssueBadges } from "@/components/records/issue-badges"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { PAGE_SIZE } from "@/hooks/use-records"
@@ -18,6 +19,11 @@ function RecordRow({ project, record }: { project: ProjectDetailOut; record: Rec
         <Link to={`/p/${project.slug}/records/${record.id}`} className="underline underline-offset-2">
           {recordTitle(record, t)}
         </Link>
+        {record.status === "deprecated" && (
+          <Badge variant="outline" className="ml-2">
+            {t("records.replaced.badge")}
+          </Badge>
+        )}
       </TableCell>
       <TableCell>{form ? classLabel(form, i18n.language) : t("common.none")}</TableCell>
       <TableCell>

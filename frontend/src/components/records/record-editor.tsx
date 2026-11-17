@@ -6,10 +6,12 @@ import { ConnectionsSection } from "@/components/connections/connections-section
 import { ProblemAlert } from "@/components/problem-alert"
 import { RecordForm } from "@/components/record-form/record-form"
 import { LinkedLists } from "@/components/records/linked-lists"
+import { AddressDialog } from "@/components/records/address-dialog"
 import { MergeDialog } from "@/components/records/merge-dialog"
 import { CompletenessCheck } from "@/components/records/completeness-check"
 import { RecordMenu } from "@/components/records/record-menu"
 import { IssueBadges } from "@/components/records/issue-badges"
+import { ReadOnlyNote } from "@/components/records/replaced-notice"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
@@ -87,6 +89,7 @@ function EditorBody({
     resolve,
     error,
     pending,
+    address,
   } = useRecordEditor(project, schemas, record, form, initial)
   const newTitle = t("records.newOf", { name: form ? classLabel(form, i18n.language) : t("records.label") })
   const blocked = findings.errors.size > 0
@@ -126,7 +129,7 @@ function EditorBody({
           <AlertDescription role="status">{t("records.formVersionChanged")}</AlertDescription>
         </Alert>
       )}
-      {!editable && <p className="text-sm text-muted-foreground">{t("records.readOnly")}</p>}
+      {!editable && <ReadOnlyNote slug={project.slug} record={record} />}
       {blocked && editable && (
         <p role="alert" className="text-sm text-destructive">
           {t("records.structureErrors")}
@@ -160,6 +163,7 @@ function EditorBody({
       {conflict && (
         <MergeDialog conflicts={conflict} structure={schemas.structure} ui={schemas.ui} onResolve={resolve} />
       )}
+      {address.refusal && <AddressDialog address={address} />}
     </div>
   )
 }

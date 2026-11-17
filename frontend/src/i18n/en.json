@@ -797,7 +797,8 @@
       "all": "All records",
       "warning": "Needing attention",
       "info": "Only notes",
-      "none": "Without hints"
+      "none": "Without hints",
+      "replaced": "Show replaced records"
     },
     "warnings_one": "{{count}} needs attention",
     "warnings_other": "{{count}} need attention",
@@ -840,6 +841,18 @@
       "empty": "None yet.",
       "add": "Add",
       "addTo": "Add to “{{name}}”"
+    },
+    "address": {
+      "title": "This record is published; its address cannot change",
+      "description": "The changed identifier would give it another address. A corrected record takes the new identifier and replaces this one; links in this project move to it.",
+      "correct": "Create a corrected record",
+      "keep": "Keep the old address"
+    },
+    "replaced": {
+      "by": "Replaced by",
+      "next": "the new record",
+      "other": "This record was replaced by another one.",
+      "badge": "Replaced"
     }
   },
   "pin": {
