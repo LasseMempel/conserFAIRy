@@ -126,6 +126,13 @@ class TestActive:
         vocabulary = next(iter(world[1].values()))
         assert OntologyChecks(vocabulary).active is False
 
+    def test_other_kinds_read_nothing(self, world, django_assert_num_queries):
+        """Review 2026-11-17: the public endpoint on a large documentation or vocabulary project builds no live snapshot."""
+        vocabulary = next(iter(world[1].values()))
+        with django_assert_num_queries(0):
+            checks = OntologyChecks(vocabulary)
+            assert (checks.active, checks.items()) == (False, [])
+
     def test_cycle_in_imports_ends(self, app, django_assert_max_num_queries):
         users, project = app
         sci = ReleaseService.latest(Project.objects.get(slug="crmsci"))

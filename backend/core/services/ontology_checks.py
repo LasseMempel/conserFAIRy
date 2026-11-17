@@ -31,9 +31,16 @@ PROPERTY_TYPES = (OBJECT_PROPERTY, DATATYPE_PROPERTY)
 
 class OntologyChecks:
     def __init__(self, project: Project, user=None):
-        self.project = project
-        self.chain = ReleaseChain.live(project, user)
-        self.candidates = PropertyCandidates(self.chain.own, user, chain=self.chain)
+        self.project, self.user = project, user
+
+    @cached_property
+    def chain(self) -> ReleaseChain:
+        """Built only for an ontology: the live snapshot of any other project would be read for nothing."""
+        return ReleaseChain.live(self.project, self.user)
+
+    @cached_property
+    def candidates(self) -> PropertyCandidates:
+        return PropertyCandidates(self.chain.own, self.user, chain=self.chain)
 
     @cached_property
     def active(self) -> bool:
