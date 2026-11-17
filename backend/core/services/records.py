@@ -218,11 +218,13 @@ class RecordService:
         record = self.get(record_id)
         if ReleaseService.contains(self.project, record_id):
             raise Conflict("This record is part of a release and cannot be deleted.", code="record.released")
-        # Only own linking records block and are named; other projects' links are detached (ADR-0028 § 7).
+        # Only own linking records block and are named; other projects' links are detached (ADR-0028 § 7). A record replaced by
+        # this one names it in `replaced_by`, which has no link row (WP-141).
         names = self.names()
+        own = GraphService.referrers(record) | Resource.objects.filter(replaced_by={"ref": record.local_id})
         referrers = [
             ErrorItem(r.local_id, "record.linked_from", {"label": names.name(r) or r.local_id})
-            for r in GraphService.referrers(record).filter(project=self.project).order_by("local_id")[:50]
+            for r in own.filter(project=self.project).order_by("local_id")[:50]
         ]
         if referrers:
             raise Conflict("Other records still link to this one.", referrers, code="record.referenced")

@@ -1,6 +1,6 @@
 # WP-141: Record addresses (API)
 
-Status: review
+Status: done
 
 Tier: strong +review   ·   Depends on: WP-148   ·   Size: M (one commit series)
 
@@ -93,3 +93,19 @@ none
   `replace` refreshes the parents of the old and the new record.
 
 ## Review
+2026-11-17, Claude Opus 5.5 (batch review Things 3, `docs/review-checklist.md`), diff `reviewed..HEAD` (WP-141 commits).
+- Scope, criteria, permissions: all tasks done; every acceptance criterion has a test in `core/tests_record_addresses.py`;
+  `replace` has the WRITERS test and is covered by the route sweep; anonymous search throttle tested in `core/tests_limits.py`.
+- Review focus: the referrer rewrite filters `project=self.project` on referrers, link rows and `replaced_by` (`record_moves.py:307-325`);
+  lock order project → record (`_locked`) → referrers (`select_for_update`, by pk) → parents (`refresh_parents`); releases lock the
+  project row too (`releases.py:76`), so `ReleaseService.contains` cannot race a rename. Addresses come only from
+  `RecordAddress.normalise`; `replaced_by` in the RDF writer is IRI-checked.
+- Seams looked at: `GraphService.referrers`, `detach_foreign_links`, `linked`; `RecordLinks.write`/`rewrite`; `ResourceService.deprecate`
+  (mirrors `replaced_by` as a link row, records do not); `RecordService.delete`; `RecordExportService`; `RecordSearch`. Referrers'
+  `updated_at` is bumped, so an open copy of a referrer answers `record.stale` instead of writing the old address back.
+- Check 12: the RDF writer gains `owl:deprecated`/`dcterms:isReplacedBy` only; the SHACL shapes are open, so no audit-matrix row is needed.
+- **F1 (fixed):** `records.py` `delete`: a record's `replaced_by` is no `ResourceLink` row, so the unreleased replacement could be
+  deleted and the replaced (read-only) record kept a dangling `replaced_by` and an `isReplacedBy` to nothing in the export. Fix: records
+  naming it in `replaced_by` count as referrers (`record.referenced`); test
+  `test_the_replacement_cannot_be_deleted_while_the_replaced_record_names_it` (failed on the old code).
+- Verdict: **pass**.

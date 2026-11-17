@@ -149,6 +149,15 @@ class TestReleased:
             records(things).replace(obj.local_id, {"identifier": "B"}, obj.updated_at)
         assert exc.value.code == "record.address_taken"
 
+    def test_the_replacement_cannot_be_deleted_while_the_replaced_record_names_it(self, things):
+        """Review 2026-11-17: `replaced_by` is no link row, so a delete of the replacement must check it itself."""
+        old = records(things).create({"identifier": "C1"})
+        release(things)
+        records(things).replace(old.local_id, {"identifier": "C2"}, old.updated_at)
+        with pytest.raises(Conflict) as exc:
+            records(things).delete("object/C2")
+        assert exc.value.code == "record.referenced" and exc.value.errors == ["object/C1"]
+
     def test_a_replaced_record_cannot_be_changed(self, things, linked):
         obj, _, _ = linked
         release(things)
