@@ -1205,6 +1205,14 @@
         "removeRange": "„{{target}}“ aus „Wert“ entfernen",
         "reverseFollows": "Der Umkehrname „{{reverse}}“ ändert sich mit."
       }
+    },
+    "checks": {
+      "badge": "Hinweis",
+      "count_one": "{{count}} Hinweis zu CIDOC CRM",
+      "count_other": "{{count}} Hinweise zu CIDOC CRM",
+      "no_crm_superclass": "Noch keine Art einer CIDOC-CRM-Klasse. Wählen Sie, wovon es eine Art ist, damit andere die Daten verstehen und verbinden können.",
+      "no_crm_superproperty": "Noch nicht auf einer CIDOC-CRM-Eigenschaft aufgebaut. Wählen Sie die CIDOC-CRM-Eigenschaft, die sie genauer fasst, damit andere die Daten verstehen und verbinden können.",
+      "term_property_unaligned": "Ihre Werte sind Begriffe aus einem Vokabular, aber die CIDOC-CRM-Eigenschaft, auf der sie aufbaut, nimmt keine Begriffe. Wählen Sie eine, die das tut, zum Beispiel „hat Typus“."
     }
   },
   "colorMode": {

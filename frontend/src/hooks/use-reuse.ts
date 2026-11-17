@@ -88,12 +88,12 @@ export function useBuiltOn(project: ReusingProject) {
 
 export type BuiltOn = ReturnType<typeof useBuiltOn>
 
-/** "Add another ontology": builds on one more release; the project detail (its `imports`) is refetched. */
+/** "Add another ontology": builds on one more release; the project detail (its `imports`) and the CRM hints are refetched. */
 export function useAddImport(slug: string) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (ref: ReleaseRef) => (await addImport({ path: { slug }, body: ref, throwOnError: true })).data,
-    onSuccess: () => invalidateProjects(queryClient),
+    onSuccess: () => Promise.all([invalidateProjects(queryClient), invalidateResources(queryClient, slug)]),
   })
 }
 

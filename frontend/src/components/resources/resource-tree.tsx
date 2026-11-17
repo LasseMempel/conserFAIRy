@@ -1,4 +1,4 @@
-import { useMemo, useState, type DragEvent } from "react"
+import { useMemo, useState, type DragEvent, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { ChevronRightIcon } from "lucide-react"
 import { Input } from "@/components/ui/input"
@@ -28,11 +28,12 @@ type NodeProps = {
   onToggle: (key: string) => void
   onSelect: (id: string) => void
   drag: Drag
+  badge?: (id: string) => ReactNode
 }
 
 const TOP = "\u0000top"
 
-function TreeItem({ tree, id, parent, path, expanded, visible, selected, onToggle, onSelect, drag }: NodeProps) {
+function TreeItem({ tree, id, parent, path, expanded, visible, selected, onToggle, onSelect, drag, badge }: NodeProps) {
   const { t } = useTranslation()
   const key = `${path}/${id}`
   const children = (tree.children.get(id) ?? []).filter((child) => !visible || visible.has(child))
@@ -80,13 +81,14 @@ function TreeItem({ tree, id, parent, path, expanded, visible, selected, onToggl
           {labelOf(tree, id)}
         </button>
         {deprecated && <span className="sr-only">{t("resources.deprecated")}</span>}
+        {badge?.(id)}
       </div>
       {open && children.length > 0 && (
         <ul role="group" className="ml-4">
           {children.map((child) => (
             <TreeItem
               key={child}
-              {...{ tree, expanded, visible, selected, onToggle, onSelect, drag }}
+              {...{ tree, expanded, visible, selected, onToggle, onSelect, drag, badge }}
               id={child}
               parent={id}
               path={key}
@@ -138,10 +140,12 @@ type Props = {
   onMove?: OnMove
   /** Which entries may be dragged (e.g. not imported ones, not one with unsaved changes). */
   canMove?: (id: string) => boolean
+  /** Shown after an entry's name (e.g. a CRM hint, WP-144). */
+  badge?: (id: string) => ReactNode
 }
 
 /** A collapsed hierarchy; children are rendered only when their parent is expanded. Search shows matches with their path. */
-export function ResourceTree({ tree, selected, onSelect, label, onMove, canMove }: Props) {
+export function ResourceTree({ tree, selected, onSelect, label, onMove, canMove, badge }: Props) {
   const { t } = useTranslation()
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
   const [query, setQuery] = useState("")
@@ -197,6 +201,7 @@ export function ResourceTree({ tree, selected, onSelect, label, onMove, canMove 
               onToggle={toggle}
               onSelect={onSelect}
               drag={drag}
+              badge={badge}
             />
           ))}
         </ul>

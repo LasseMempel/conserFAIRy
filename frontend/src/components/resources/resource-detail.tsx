@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
+import { CheckHint } from "@/components/ontology/check-hint"
 import { FindBeforeCreate } from "@/components/ontology/find-before-create"
 import { ProblemAlert } from "@/components/problem-alert"
 import { Button } from "@/components/ui/button"
@@ -16,6 +17,7 @@ import { ResourceBody } from "@/components/resources/resource-body"
 import { ResourceMenu } from "@/components/resources/resource-menu"
 import { LangText } from "@/components/values/lang-text"
 import { CLASS, HIERARCHY, useResource } from "@/hooks/use-resources"
+import { useOntologyChecks } from "@/hooks/use-ontology-checks"
 import { useTermClasses } from "@/hooks/use-term-classes"
 import { elementKind, useBuiltOn, useReuseSearch, type ReusingProject } from "@/hooks/use-reuse"
 import type { NewItem } from "@/hooks/use-selected-item"
@@ -50,6 +52,7 @@ function Existing({
   const { t } = useTranslation()
   const { refs, builtOn } = useEditor()
   const resource = useResource(project.slug, localId)
+  const hint = useOntologyChecks(project.slug, project.kind === "ontology").codeOf(localId)
   const [editing, setEditing] = useState(false)
   const [replacing, setReplacing] = useState<Attempt | null>(null)
   const [moved, setMoved] = useState<string | null>(null)
@@ -66,6 +69,7 @@ function Existing({
       <SheetHeader>
         <SheetTitle>{title ? <LangText value={title} /> : localId}</SheetTitle>
         <SheetDescription className="sr-only">{t("resources.detail")}</SheetDescription>
+        <CheckHint code={hint} />
         {mayEdit && !editing && (
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
