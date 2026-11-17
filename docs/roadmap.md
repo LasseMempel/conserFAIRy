@@ -18,6 +18,7 @@ The only place the order is written. Every Prepare starts here with the first li
 (at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Editing comes before audit C/D and organisations.
 1. Documentation CSV (ADR-0030): 041, 138, 164, 165.
 2. Then 166, 129, 130, 131, 076, the rest of audit B–D, organisations (101, 102), 110, 143, Phase 3.
+3. Usability (human, 2026-11-17: after the more essential functions): 174, 175, 170–173, then 176.
 
 ## Editing (human, 2026-11-12)
 Vocabularies, ontologies and forms become editable. Paths: vocabularies in the detail view, tree (hierarchy) and table;
@@ -37,16 +38,22 @@ and get their own actions where ontologies need them; the graph becomes a pleasa
 | 130 | Chain after a data model release: form designer and documentation project offer the newer version in one guided step (check, use, publish the form, use it in the documentation) instead of four separate places | cheap | 088 |
 | 131 | Year, date and time, multilingual text end to end: value types in "What is entered here?", record form inputs (year, date-time, one text per language), JSON Schema, validator, RDF writer (`xsd:gYear`, `xsd:dateTime`, `rdf:langString`); a text field may hold a language map (domain model change; Q102, split from 124) | strong | 124 |
 
-## Form designer usability (human, 2026-11-17)
-Found while building a small example form (vocabulary → ontology → form with several pages → records): everything the designer
-needs exists, but the way to it is hidden. Relations to classes with their own page default to *part of*, so they show as empty,
-uneditable sections; field settings (importance, more than once, relation mode) open only from the field name; the "first" badge
-on a page is unexplained. Questions: Q130.
+## Usability (human, 2026-11-17)
+Found while building a small example (vocabulary → ontology → form with several pages → records): what is needed exists, but the
+way to it is hidden or crowded. Relations to classes with their own page default to *part of* and show as empty, uneditable sections;
+field settings open only from the field name; the "first" page of a form has no value; deleting a published entry fails after its
+warning; menus show more than a workflow needs; German wording is awkward. Order: journeys first (they decide what is shown), the
+tutorial last (it describes the result). Questions: Q130, Q131.
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
-| 170 | Designer guidance: a visible settings button on every field card, mode of a relation shown on its card, a new relation to a class with its own page starts as *pick existing* (else *part of*), a *part of* section without fields warns in the designer, the "first" page explained (what it starts, how to change it), a short first-use explanation of pages and the three relation modes | strong | 156 |
+| 170 | Designer guidance: a visible settings button on every field card, mode of a relation shown on its card, a new relation to a class with its own page starts as *pick existing* (else *part of*), a *part of* section without fields warns in the designer | strong | 156 |
 | 171 | Record form: a *part of* section without fields says so instead of showing an empty, uneditable block (hint for form editors, nothing for others) | cheap | 156 |
+| 172 | Drop the start page of a form: `default_class` leaves profile, API, SHACL exchange and generated schemas; "new record" without a word asks which page; KuR profile generator and example follow (seed change, Q109) | strong+review | 156 |
+| 173 | Delete of a published entry (term, class, property): the dialog knows beforehand that the entry is in a release and offers "mark as no longer in use" instead of a delete that fails with an error after the warning | cheap+review | 053 |
+| 174 | User journeys: walk the main workflows per role (vocabulary, data model, form, documentation, import, publish), list what each screen shows and decide per item: shown, behind "more", in technical details, or gone; result is a journey document (pattern of `docs/audit/`) plus one row per change | strong | – |
+| 175 | Wording: plain and technical mode as a user setting (plain words vs. the usual Semantic Web/RDF/LOD terms), one glossary with both columns in de and en, German wording pass (Q131; amends ADR-0023) | strong+review | 174 |
+| 176 | Tutorial: a guided first-use tour through the whole app (projects, vocabulary, data model, form pages and the three relation modes, documentation, import, publish) | strong | 170, 174, 175 |
 
 ## Things and CIDOC CRM (ADR-0028, ADR-0029; human, 2026-11-15)
 Records are things with their own addresses; a form is a set of class forms with a mode per relation (*part of*, *linked list*, *pick
