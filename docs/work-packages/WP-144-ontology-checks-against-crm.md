@@ -1,6 +1,6 @@
 # WP-144: Ontology checks against CIDOC CRM
 
-Status: ready   <!-- set by the human 2026-11-17 ("set Things 2 to ready") -->
+Status: review
 
 Tier: strong +review   ·   Depends on: WP-120, WP-132   ·   Size: M (one commit series)
 
@@ -40,7 +40,8 @@ aligned entries get no hint; other ontologies get none.
 - In an ontology built on CRM, a new class without "is a kind of" shows the hint; giving it `E22` removes it.
 - A property whose value is a term class and that is under `P45_consists_of` shows no hint; one under `P3_has_note` (a text value)
   shows the term hint.
-- All KuR classes and properties are aligned: the KuR ontology shows no hints.
+- KuR shows exactly two hints, both "no CRM superproperty": `kur:ansprechperson` and `kur:hatArbeitsaufwand` leave CRM on
+  purpose (their comments say why); no seed change (D4, amended 2026-11-17).
 - An ontology without CRM in its chain shows no hints.
 
 ## Tests required
@@ -59,10 +60,27 @@ Decided by the human 2026-11-17:
 - D1: `strong+review`, one M package (API + hints).
 - D2: Hints on the entries themselves (list, table, detail) plus a count; no separate report page; never blocks saving.
 - D3: Term check per amended ADR-0029 § 7: under any CRM property whose value is a term class, not only `P2_has_type`.
+- D4 (during implementation): the two deliberate KuR exceptions keep their hint; the acceptance criterion is amended, the seed stays.
+- D5 (during implementation): the CRM family counts as aligned: a superclass or superproperty under `http://www.cidoc-crm.org/`
+  (CRM, CRMsci, CRMinf, CRMdig, CRMarchaeo, CRMtex). The checks switch on only when the chain holds the CRM release itself.
 
 ## Human steps
 none
 
 ## Result
+- `ReleaseChain.live(project, user)`: an unsaved `Release` holding `ReleaseService.snapshot(project)`, walked as usual (never
+  stored). `PropertyCandidates(release, user, chain=)` reuses a built chain (`is_term`, `superclasses`).
+- `OntologyChecks` (`core/services/ontology_checks.py`): CRM is recognised by the release's ontology IRI (`snapshot.project.uri`),
+  since frozen imports keep URIs and store no namespace; the ontology itself being CRM switches it off. At most one code per entry:
+  no CRM superproperty wins over the term check. Reused copies = `origin=reused` + absolute local id (as `ResourceService._foreign`).
+- `GET /api/projects/{slug}/ontology-checks` (in `core/api/resources.py`): ETag = slug, revision, built-on release ids (adding an
+  import does not move the revision) and the caller (readable imports decide the chain). Queries stay constant (test: ≤ 10 for 20
+  classes with an import cycle).
+- UI: `useOntologyChecks` (`hooks/use-ontology-checks.ts`), `CheckHint`/`CheckCount` (`components/ontology/check-hint.tsx`);
+  `ResourceTree` gained a `badge` prop; refetched through `invalidateResources` and after "add another ontology".
+- The shipped frozen extensions show hints in their own project (CRMsci 43, CPM 169: CPM is not under CRM at all), per ADR-0029 § 7
+  "only in their report".
+- Tests: `core/tests_ontology_checks.py` (incl. KuR), `core/tests_release_chain.py` (live chain),
+  `components/ontology/check-hint.test.tsx`; sweep covers the new operation automatically.
 
 ## Review

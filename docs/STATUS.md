@@ -49,7 +49,8 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
 - UX (ADR-0023): glossary, `PageHeader` (one primary action), `TechnicalDetails`; tier-1 tests assert no IRIs/CURIEs/CRM codes.
 - Themes: tokens in `src/themes/*.css` per `VITE_THEME` build; contrast test per theme × mode.
 - Ontology editor: properties are written by value type (`lib/value-types.ts`), never by OWL type; term classes are recognised
-  inside the project only. Node heights: `nodeHeight` (`lib/graph-layout.ts`) and `class-node.tsx` change together.
+  inside the project only. CRM hints (`OntologyChecks`, live chain via `ReleaseChain.live`) switch on only when the chain holds the
+  CRM release (by ontology IRI); any `http://www.cidoc-crm.org/` ancestor counts as aligned; one code per entry. Node heights: `nodeHeight` (`lib/graph-layout.ts`) and `class-node.tsx` change together.
 - Resource editor: context comes from `EditorProvider` (`useEditor()` throws outside; tests use `renderInEditor`); a per-entry
   override is a nested `FieldScope`, never a prop.
 - Record pages: `records/new[/<word>]` pass `isNew` to `RecordPage` (App sits under the router's catch-all, whose `*` would read

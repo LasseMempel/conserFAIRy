@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-144: Ontology checks against CIDOC CRM (2026-11-17)
+- An ontology that builds on CIDOC CRM shows hints (never blocks): a class that is not a kind of any CRM class, a property not
+  based on any CRM property, and a property whose values are vocabulary terms but whose CRM property takes none (under `P45` →
+  `E57_Material` is fine). CRM extensions count as CRM. Deprecated entries and reused copies get none.
+- Hints appear on the entry in the class list, the property table and the detail panel, with a count ("3 hints about CIDOC CRM").
+- `GET /api/projects/{slug}/ontology-checks` (`{active, items: [{local_id, code}]}`, ETag); `ReleaseChain.live(project, user)`.
+- KuR keeps two deliberate hints (`ansprechperson`, `hatArbeitsaufwand`).
+
 ### WP-162: Same as and connections (UI) (2026-11-17)
 - The record form and page end with "The same thing elsewhere": two repeatable pickers, "The same thing" and "Describes the same
   thing, not checked", over things of any class in readable projects or a web address; saved with the record (merge dialog on a
