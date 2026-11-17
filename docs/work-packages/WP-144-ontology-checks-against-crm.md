@@ -1,0 +1,63 @@
+# WP-144: Ontology checks against CIDOC CRM
+
+Status: draft
+
+Tier: strong +review   ·   Depends on: WP-120, WP-132   ·   Size: M (one commit series)
+
+## Goal
+An ontology that builds on CIDOC CRM shows warnings (never blocks) for a class without a CRM superclass, a property without a CRM
+superproperty and a term property whose super-properties do not reach `P2_has_type` (ADR-0029 § 7); other ontologies get none.
+
+## Read first
+`docs/adr/0029-cidoc-crm-reference-model.md` § Decision 2, 4, 7; `backend/core/services/release_chain.py` (`ReleaseChain`,
+`ancestors`); `backend/core/services/property_candidates.py` (`is_term`); `backend/core/services/naming_properties.py` (`CRM`);
+`backend/core/api/resources.py`; `frontend/src/components/ontology/class-browser.tsx`; `frontend/src/components/ontology/property-table.tsx`;
+`frontend/src/components/resources/resource-detail.tsx`.
+
+## Seams
+- Live chain: the checks read the project's own live resources plus its `Project.imports` releases; `ReleaseChain` gets a
+  constructor for that (`ReleaseChain.live(project, user)`) instead of a second walker; `tests_release_chain.py`.
+- Visibility: an import the user cannot read is skipped (as today), so its classes count as "outside CRM" only if CRM itself is not
+  readable; CRM seeds are public.
+- Cache: the result changes with `Project.revision` (ETag, ADR-0015); the frontend query is invalidated with the resource lists.
+- Frozen and imported foreign ontologies: same endpoint, read-only display (ADR-0029 § 7 "only in their report").
+
+## Tasks
+1. `ReleaseChain.live(project, user)`.
+2. `OntologyChecks` (`core/services/ontology_checks.py`): active only when the chain contains a release of the CRM namespace
+   (`naming_properties.CRM`); per own class/property: `ontology.no_crm_superclass`, `ontology.no_crm_superproperty`,
+   `ontology.term_property_not_p2` (range is a term class, `is_term`, and `P2_has_type` not among its super-properties);
+   deprecated and reused elements are skipped.
+3. `GET /api/projects/{slug}/ontology-checks` → `{active: bool, items: [{local_id, code}]}` (ADR-0027 codes), ETag by revision.
+4. UI: a warning badge with the plain-language text on the entry in the class list, the property table and the detail panel; a
+   count above the views ("3 hints"); no badge when `active` is false.
+5. i18n de + en; tier-1 no-technical-text test (texts say "CIDOC CRM", no codes); `docs/STATUS.md` (Ontology editor line),
+   `CHANGELOG.md`; `make api-check`.
+
+## Acceptance criteria
+- In an ontology built on CRM, a new class without "is a kind of" shows the hint; giving it `E22` removes it.
+- A property whose value is a term class and that is not under `P2_has_type` shows the term hint.
+- An ontology without CRM in its chain shows no hints.
+
+## Tests required
+pytest `core/tests_ontology_checks.py`: each code, transitive superclasses through CRMsci, deprecated skipped, no CRM → inactive,
+cycle in imports; permission test (public: anonymous allowed; private: non-member 404) and sweep entry. vitest: badges, count,
+inactive state, no-technical-text.
+
+## Out of scope
+Fix-it actions ("add a CRM superclass" button), checks in the import dry run, checks on forms.
+
+## Review focus
+Bounded work per request (one chain build, no per-element queries); visibility of imports.
+
+## Decisions
+- D1: The roadmap row says tier `cheap`, but there is no ontology report yet, so the package adds an endpoint and a design choice.
+  **Recommendation: `strong+review`, one M package** (API + badges); split API/UI only if the human prefers smaller packages.
+- D2: Where hints are shown. **Recommendation: on the entries themselves** (list, table, detail) plus a count; no separate report page.
+
+## Human steps
+none
+
+## Result
+
+## Review

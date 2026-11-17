@@ -53,10 +53,12 @@ are reseeded. Row sizes are estimates; Prepare splits by seam.
 | 160 | Picking things (UI): grouped results, address by hand, a foreign pick keeps its name, "no longer available" (split from 139) | strong | 139 |
 | 142 | SHACL per class form: several root shapes, relation modes (`cfy:nesting`), linked lists written and read back (ADR-0028 § 10, Q116; KuR reseed → 161) | strong+review | 134, 148, 155 |
 | 161 | KuR form as class forms: generator writes one root shape per class form with modes, reproducible output (Q114), demo data and example reseeded | cheap | 142, 137 |
-| 138 | Bulk entry: a linked list as a table (rows = records, columns = their fields, terms in cells), copy the row above | strong | 156 |
-| 140 | Same as: `sameAs`/`seeAlso` on records, "Same as" panel on every entry by kind, incoming links from readable projects, link dialog with both classes and the chain (ADR-0028 § 11–13) | strong+review | 133, 139 |
-| 141 | Record addresses: changed with the identifier before a release; after it a new record replaces the old one (deprecated, own links moved); word rules (ADR-0028 § 2) | strong+review | 148 |
-| 144 | Ontology checks against CRM (warnings only): class without CRM superclass, property without CRM superproperty, term property not under `P2_has_type` (ADR-0029 § 7) | cheap | 120, 132 |
+| 138 | Bulk entry: a linked list as a table (rows = records, columns = their fields, terms in cells), copy the row above | strong+review | 156 |
+| 140 | Same as (API): `sameAs`/`seeAlso` on records, incoming links and same-as chain from readable projects for every entry kind (ADR-0028 § 11–13; UI → 162) | strong+review | 133, 139 |
+| 162 | Same as (UI): "Same as" panel on every entry by kind, link dialog with both classes and the chain (split from 140) | strong | 140, 160 |
+| 141 | Record addresses (API): changed with the identifier before a release; after it `replace` creates a new record and deprecates the old one (own links moved); word rules (ADR-0028 § 2; UI → 163) | strong+review | 148 |
+| 163 | Record addresses (UI): editor follows the new address, "Create a corrected record", replaced records hidden and linked (split from 141) | strong | 141 |
+| 144 | Ontology checks against CRM (warnings only): class without CRM superclass, property without CRM superproperty, term property not under `P2_has_type` (ADR-0029 § 7) | strong+review | 120, 132 |
 | 143 | Export "with inferred statements": inverse statements, CRM superclasses and superproperties, merged same-as links, on request (ADR-0029 § 6, ADR-0028 § 13) | strong | 133, 140 |
 | 145 | BACKLOG: documentation importer (RDF, CSV) to make legacy records FAIR into class forms | strong+review | 142 |
 
