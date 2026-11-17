@@ -18,7 +18,7 @@ The only place the order is written. Every Prepare starts here with the first li
 (at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Editing comes before audit C/D and organisations.
 1. Documentation CSV (ADR-0030): 041, 138, 164, 165.
 2. Then 166, 129, 130, 131, 076, the rest of audit B–D, organisations (101, 102), 110, 143, Phase 3.
-3. Usability (human, 2026-11-17: after the more essential functions): 174, 175, 170–173, then 176.
+3. Usability (human, 2026-11-17: after the more essential functions): 174, 175, 170–173, 177, then 176.
 
 ## Editing (human, 2026-11-12)
 Vocabularies, ontologies and forms become editable. Paths: vocabularies in the detail view, tree (hierarchy) and table;
@@ -43,7 +43,7 @@ Found while building a small example (vocabulary → ontology → form with seve
 way to it is hidden or crowded. Relations to classes with their own page default to *part of* and show as empty, uneditable sections;
 field settings open only from the field name; the "first" page of a form has no value; deleting a published entry fails after its
 warning; menus show more than a workflow needs; German wording is awkward. Order: journeys first (they decide what is shown), the
-tutorial last (it describes the result). Questions: Q130, Q131.
+tutorial last (it describes the result). Questions: Q130–Q133.
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
@@ -53,6 +53,7 @@ tutorial last (it describes the result). Questions: Q130, Q131.
 | 173 | Delete of a published entry (term, class, property): the dialog knows beforehand that the entry is in a release and offers "mark as no longer in use" instead of a delete that fails with an error after the warning | cheap+review | 115 |
 | 174 | User journeys: walk the main workflows per role (vocabulary, data model, form, documentation, import, publish), list what each screen shows and decide per item: shown, behind "more", in technical details, or gone; result is a journey document (pattern of `docs/audit/`) plus one row per change | strong | – |
 | 175 | Wording: plain and technical mode as a user setting (plain words vs. the usual Semantic Web/RDF/LOD terms), one glossary with both columns in de and en, German wording pass (Q131; amends ADR-0023) | strong+review | 174 |
+| 177 | Record form opens on what to fill: obligation filter never hides every field and appears only with more than one level, no "other fields" heading without chapters, empty same-as section closed below the fields (Q133) | cheap | 024 |
 | 176 | Tutorial: a guided first-use tour through the whole app (projects, vocabulary, data model, form pages and the three relation modes, documentation, import, publish) | strong | 170, 174, 175 |
 
 ## Things and CIDOC CRM (ADR-0028, ADR-0029; human, 2026-11-15)
