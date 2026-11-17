@@ -126,10 +126,13 @@ class GraphService:
 
     @staticmethod
     def linked(resource: Resource, property_iri: str, inverse: bool, type_iri: str | None = None):
-        """Resources of the same project linking to `resource` through `property_iri` (rows of that direction), optionally of
-        one type, oldest first: the linked list of a record is the reverse view of its children's back references (WP-155)."""
+        """Active resources of the same project linking to `resource` through `property_iri` (rows of that direction), optionally
+        of one type, oldest first: the linked list of a record is the reverse view of its children's back references (WP-155);
+        replaced records are not in it (Q129)."""
         links = ResourceLink.objects.filter(target=resource, property=property_iri, inverse=inverse)
-        found = Resource.objects.filter(pk__in=links.values("source_id"), project_id=resource.project_id)
+        found = Resource.objects.filter(
+            pk__in=links.values("source_id"), project_id=resource.project_id, status=Resource.Status.ACTIVE
+        )
         if type_iri is not None:
             found = found.filter(type=type_iri)
         return found.exclude(pk=resource.pk).order_by("created_at", "pk")

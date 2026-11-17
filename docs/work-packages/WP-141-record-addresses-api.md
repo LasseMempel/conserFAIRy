@@ -88,6 +88,8 @@ none
   `revalidate` moved to `RecordRevalidation` first so `records.py` stays at 272 lines.
 - `replace` uses the old record's word, like a rename (the corrected address of the same thing).
 - Codes: `record.address_released`, `record.not_released`, `record.address_unchanged`, `record.deprecated` (texts de + en).
-- Search hides replaced records (no `status` parameter there). Open: Q129 (replaced records still in linked lists).
+- Search hides replaced records (no `status` parameter there).
+- Q129 (decided by the human 2026-11-17): linked lists and their issues count only active records (`GraphService.linked`);
+  `replace` refreshes the parents of the old and the new record.
 
 ## Review

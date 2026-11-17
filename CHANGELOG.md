@@ -15,7 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   and the search, keep their page, and export with `owl:deprecated` and `dcterms:isReplacedBy`. `RecordOut` gains `status` and
   `replaced_by`.
 - Anonymous record searches get their own throttle (30/min per client, Q126).
-- Open: Q129 (replaced records in linked lists).
+- Linked lists and their "at least one" checks count only active records (Q129).
 
 ### WP-144: Ontology checks against CIDOC CRM (2026-11-17)
 - An ontology that builds on CIDOC CRM shows hints (never blocks): a class that is not a kind of any CRM class, a property not

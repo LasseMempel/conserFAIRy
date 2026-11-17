@@ -207,7 +207,8 @@ class RecordService:
             )
         new = self._insert(profile, form, data, address)
         moves.replaced(old, new)
-        RecordLinks(self.project, self.user).refresh_parents({old.pk, new.pk}, profile)
+        links = RecordLinks(self.project, self.user)  # the old record leaves its parents' linked lists (Q129)
+        links.refresh_parents({old.pk, new.pk} | links.parent_ids(old) | links.parent_ids(new), profile)
         self._bump_revision()
         return new
 

@@ -126,6 +126,16 @@ class TestReleased:
         assert (old_uri, OWL.deprecated, Literal(True)) in graph and (old_uri, DCTERMS.isReplacedBy, new_uri) in graph
         assert (new_uri, OWL.deprecated, None) not in graph
 
+    def test_linked_lists_count_only_active_records(self, things, linked):
+        """Q129: a replaced child leaves its parent's linked list and no longer fills its mandatory list."""
+        obj, intervention, _ = linked
+        Resource.objects.filter(pk=intervention.pk).update(status="deprecated")
+        service = records(things)
+        service.update(obj.local_id, {"identifier": "A1", "name": "Vase"}, obj.updated_at)
+        obj.refresh_from_db()
+        assert service.describe(obj, service.names(), linked=True)["linked"][LIST_KEY] == []
+        assert any(i["path"] == f"/{LIST_KEY}" and i["level"] == "warning" for i in obj.issues)
+
     def test_replace_needs_a_released_record_and_another_address(self, things, linked):
         obj, _, _ = linked
         with pytest.raises(Conflict) as exc:
