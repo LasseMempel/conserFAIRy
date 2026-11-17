@@ -1221,7 +1221,11 @@
         "removeDomain": "Remove “{{source}}” from “applies to”",
         "removeRange": "Remove “{{target}}” from “value”",
         "reverseFollows": "The reverse name “{{reverse}}” changes too."
-      }
+      },
+      "value": "Value",
+      "addValue": "Add a value to “{{label}}”",
+      "general": "For every kind of thing",
+      "generalHint": "These apply to every kind of thing, so they are not drawn on a class."
     },
     "checks": {
       "badge": "Hint",
@@ -1230,6 +1234,10 @@
       "no_crm_superclass": "Not yet a kind of any CIDOC CRM class. Choose what it is a kind of, so that others can understand and combine the data.",
       "no_crm_superproperty": "Not yet based on any CIDOC CRM property. Choose the CIDOC CRM property it narrows down, so that others can understand and combine the data.",
       "term_property_unaligned": "Its values are vocabulary terms, but the CIDOC CRM property it is based on does not take terms. Choose one that does, for example “has type”."
+    },
+    "filters": {
+      "deprecated": "Show entries no longer in use",
+      "foreign": "Show classes of the data models this builds on"
     }
   },
   "colorMode": {

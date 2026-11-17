@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-128: Ontology graph content (2026-11-17)
+- "+ Value" on an own class in the graph (editors) opens the new-property form with "applies to" set to the class and text as
+  value type; it waits while the class's edit form has unsaved changes.
+- "Show entries no longer in use" above the class list, the graph and the property table (off by default, remembered per
+  project): deprecated classes and properties are hidden with their edges and values; hiding ends the selection of a hidden class.
+- "Show classes of the data models this builds on" in the graph (off by default, only where the ontology builds on one): taken
+  classes reached only through "is a kind of" are left out; one that is the value or "applies to" of a relation stays as a muted node.
+- "For every kind of thing" beside the graph lists the properties without "applies to"; each opens its detail.
+- Split: `class-graph-flow.ts`, `graph-legend.tsx` out of the graph; `lib/ontology-relations.ts` out of the graph builder.
+
 ### WP-163: Record addresses (UI) (2026-11-17)
 - Saving a changed identifier moves the record page to its new address (the history entry is replaced, the old address's
   cached record dropped, linked lists refreshed).

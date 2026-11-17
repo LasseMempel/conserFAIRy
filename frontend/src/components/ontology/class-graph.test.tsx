@@ -33,7 +33,7 @@ const objects = [
     range: [{ uri: "http://www.cidoc-crm.org/cidoc-crm/E53_Place" }],
   }),
 ]
-const datatypes = [resource("name", "owl:DatatypeProperty", { label: { en: "has name" }, domain: [{ ref: "person" }] })]
+let datatypes: ResourceOut[]
 const project = projectFixture({ slug: "onto", origin: "new" })
 
 // jsdom does not lay out SVG; React Flow measures edge labels with getBBox (ResizeObserver is stubbed in `src/test/setup.ts`).
@@ -43,6 +43,7 @@ beforeAll(() => {
 })
 
 beforeEach(() => {
+  datatypes = [resource("name", "owl:DatatypeProperty", { label: { en: "has name" }, domain: [{ ref: "person" }] })]
   classes = [
     { local_id: "thing", label: "Thing", parent: null, status: "active" },
     { local_id: "actor", label: "Actor", parent: "thing", status: "active" },
@@ -155,5 +156,79 @@ describe("ClassBrowser graph view (WP-054)", () => {
     expect(box).toHaveClass("overflow-hidden", "rounded-2xl")
     // The node is laid out for two label lines (`nodeHeight`), so the wrapped label stays inside it.
     expect(parseFloat((box.closest(".react-flow__node") as HTMLElement).style.height)).toBeGreaterThanOrEqual(62)
+  })
+})
+
+describe("what the class views leave out (WP-128)", () => {
+  const CRM = "http://www.cidoc-crm.org/cidoc-crm/"
+  const toggle = (name: string) => screen.findByRole("checkbox", { name, ...hidden })
+
+  it("hides classes no longer in use in graph and list until the switch is on, remembered per project", async () => {
+    classes.push({ local_id: "old", label: "Old event", parent: null, status: "deprecated" })
+    window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
+    renderWithProviders(<ClassBrowser project={project} />)
+    expect(await node("Event")).toBeInTheDocument()
+    expect(await noNode("Old event")).not.toBeInTheDocument()
+    fireEvent.click(await toggle("Show entries no longer in use"))
+    expect(await node("Old event")).toBeInTheDocument()
+    expect(window.localStorage.getItem("conserfairy:view:deprecated:onto")).toBe("show")
+
+    fireEvent.click(screen.getByRole("button", { name: "List", ...hidden }))
+    const tree = await screen.findByRole("tree", hidden)
+    expect(within(tree).getByRole("button", { name: "Old event", ...hidden })).toBeInTheDocument()
+    fireEvent.click(await toggle("Show entries no longer in use"))
+    expect(within(tree).queryByRole("button", { name: "Old event", ...hidden })).toBeNull()
+  })
+
+  it("ends the selection of a class that the switch hides", async () => {
+    classes.push({ local_id: "old", label: "Old event", parent: null, status: "deprecated" })
+    window.localStorage.setItem("conserfairy:view:deprecated:onto", "show")
+    const { router } = renderWithProviders(<ClassBrowser project={project} />, { route: "/?item=old" })
+    fireEvent.click(await toggle("Show entries no longer in use"))
+    await waitFor(() => expect(router.state.location.search).toBe(""))
+  })
+
+  it("lists properties without “applies to” beside the graph, each opening its detail", async () => {
+    datatypes.push(resource("note", "owl:DatatypeProperty", { label: { en: "note" } }))
+    window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
+    const { router } = renderWithProviders(<ClassBrowser project={project} />)
+    const list = await screen.findByRole("region", { name: "For every kind of thing", ...hidden })
+    expect(within(await graph()).queryByText("note")).toBeNull()
+    fireEvent.click(within(list).getByRole("button", { name: "note", ...hidden }))
+    expect(router.state.location.search).toBe("?item=note")
+  })
+
+  it("hides the classes of built-on data models by default; one that ends a relation stays muted", async () => {
+    const reusing = {
+      ...projectFixture({ slug: "onto", origin: "reused" }),
+      imports: [{ project: "crm", version: "7.1.3", title: { en: "CIDOC CRM" } }],
+    }
+    classes = [
+      { local_id: `${CRM}E77`, label: "Persistent Item", parent: null, status: "active" },
+      { local_id: `${CRM}E53`, label: "Place", parent: `${CRM}E77`, status: "active" },
+      { local_id: "thing", label: "Thing", parent: `${CRM}E77`, status: "active" },
+      { local_id: "event", label: "Event", parent: "thing", status: "active" },
+    ]
+    objects[1] = { ...objects[1], data: { ...objects[1].data, range: [{ uri: `${CRM}E53` }] } }
+    window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
+    renderWithProviders(<ClassBrowser project={reusing} />, { route: "/?item=event" })
+    const region = await graph()
+    expect(await node("Thing")).toBeInTheDocument()
+    expect(within(region).getByText("Place")).toBeInTheDocument()
+    expect(await noNode("Place")).not.toBeInTheDocument()
+    expect(within(region).queryByText("Persistent Item")).toBeNull()
+
+    fireEvent.click(await toggle("Show classes of the data models this builds on"))
+    expect(await node("Place")).toBeInTheDocument()
+    expect(window.localStorage.getItem("conserfairy:view:foreign:onto")).toBe("show")
+  })
+
+  it("offers the switch for built-on data models only where the ontology builds on one", async () => {
+    window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
+    renderWithProviders(<ClassBrowser project={project} />)
+    expect(await toggle("Show entries no longer in use")).toBeInTheDocument()
+    expect(
+      screen.queryByRole("checkbox", { name: "Show classes of the data models this builds on", ...hidden })
+    ).toBeNull()
   })
 })

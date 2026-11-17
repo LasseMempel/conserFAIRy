@@ -138,9 +138,13 @@ describe("OntologyGraphBuilder", () => {
     expect(graph.edges.find((e) => e.target === place!.id)?.label).toBe("took place at")
   })
 
-  it("ignores properties without a domain and unknown start classes", () => {
+  it("lists properties without a domain apart instead of drawing them (WP-128)", () => {
     expect(builder.build(["event"]).edges.map((e) => e.label)).not.toContain("without domain")
-    expect(builder.build(["missing"]).nodes).toEqual([])
+    expect(builder.general).toEqual([{ id: "loose", label: "without domain" }])
+  })
+
+  it("starts at the roots when no start class is known", () => {
+    expect(builder.build(["missing"]).nodes.map((n) => n.id)).toEqual(["thing", "actor", "event"])
   })
 
   it("never shows more than the cap, even for 500 classes", () => {
@@ -153,6 +157,53 @@ describe("OntologyGraphBuilder", () => {
       graph.edges.every((e) => graph.nodes.some((n) => n.id === e.source) && graph.nodes.some((n) => n.id === e.target))
     ).toBe(true)
     expect(big.build(["c1"]).truncated).toBe(false)
+  })
+})
+
+describe("what the graph leaves out (WP-128)", () => {
+  const CRM = "http://www.cidoc-crm.org/cidoc-crm/"
+  // CRM E1 > E77 > E39 Actor (taken copies) > Person (own) > Old person (deprecated); Person —owns→ E22 (taken copy).
+  const taken = buildTree([
+    row(`${CRM}E1`, null, "CRM Entity"),
+    row(`${CRM}E77`, `${CRM}E1`, "Persistent Item"),
+    row(`${CRM}E39`, `${CRM}E77`, "Actor"),
+    row(`${CRM}E22`, `${CRM}E1`, "Human-Made Object"),
+    row("person", `${CRM}E39`, "Person"),
+    { ...row("old", "person", "Old person"), status: "deprecated" },
+  ])
+  const owns = property("owns", "owl:ObjectProperty", "owns", [{ ref: "person" }], [{ uri: `${CRM}E22` }])
+  const gone = { ...property("gone", "owl:DatatypeProperty", "gone", [{ ref: "person" }]), status: "deprecated" }
+  const aged = property("aged", "owl:ObjectProperty", "aged", [{ ref: "old" }], [{ ref: "person" }])
+  const items = [owns, gone, aged]
+  const imported = (id: string) => id.startsWith(CRM)
+  const ids = (graph: { nodes: { id: string }[] }) => graph.nodes.map((n) => n.id).sort()
+
+  it("hides classes and properties no longer in use by default, with their edges and values", () => {
+    const graph = new OntologyGraphBuilder(taken, items, "en").build(["person"])
+    expect(ids(graph)).not.toContain("old")
+    expect(graph.edges.map((e) => e.property)).not.toContain("aged")
+    expect(graph.nodes.find((n) => n.id === "person")!.attributes).toEqual([])
+
+    const all = new OntologyGraphBuilder(taken, items, "en", { deprecated: true }).build(["person"])
+    expect(ids(all)).toContain("old")
+    expect(all.nodes.find((n) => n.id === "person")!.attributes).toEqual(["gone"])
+  })
+
+  it("hides the classes of built-on data models except those that end a relation, which stay muted", () => {
+    const graph = new OntologyGraphBuilder(taken, items, "en", { foreign: false, imported }).build([])
+    expect(ids(graph)).toEqual([`${CRM}E22`, "person"])
+    expect(graph.edges.map((e) => e.kind)).toEqual(["relation"])
+    expect(graph.nodes.find((n) => n.id === `${CRM}E22`)).toMatchObject({
+      label: "Human-Made Object",
+      foreign: true,
+      own: false,
+      uri: `${CRM}E22`,
+      expandable: false,
+    })
+
+    const shown = new OntologyGraphBuilder(taken, items, "en", { foreign: true, imported }).build(["person"])
+    expect(ids(shown)).toEqual([`${CRM}E22`, `${CRM}E39`, "person"])
+    expect(shown.nodes.find((n) => n.id === `${CRM}E39`)).toMatchObject({ foreign: false, own: false })
   })
 })
 
@@ -245,6 +296,7 @@ describe("node size (WP-127)", () => {
       foreign: false,
       uri: null,
       deprecated: false,
+      own: true,
       attributes,
       expandable: false,
     })
@@ -252,5 +304,6 @@ describe("node size (WP-127)", () => {
     expect(nodeHeight(node("Konservierungs- und Restaurierungsmaßnahme"))).toBe(short + 20)
     expect(nodeHeight(node("Person", ["name", "born"]))).toBe(short + 44)
     expect(nodeHeight(node("Person", Array(9).fill("x")))).toBe(short + 104)
+    expect(nodeHeight(node("Person"), true)).toBe(short + 28)
   })
 })

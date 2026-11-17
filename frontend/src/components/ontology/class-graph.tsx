@@ -4,8 +4,9 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Controls, ReactFlow, type Connection as FlowConnection, type NodeChange } from "@xyflow/react"
 import type { ProjectOut } from "@/api/app/types.gen"
-import { flowEdges, flowNodes, type Moved } from "@/components/ontology/class-graph-flow"
+import { flowEdges, flowLabels, flowNodes, type Moved } from "@/components/ontology/class-graph-flow"
 import { ClassNode, type ClassFlowNode } from "@/components/ontology/class-node"
+import { GeneralProperties } from "@/components/ontology/general-properties"
 import { GraphLegend } from "@/components/ontology/graph-legend"
 import { ConnectDialog, EdgeDialog } from "@/components/ontology/graph-dialogs"
 import { ProblemAlert } from "@/components/problem-alert"
@@ -17,6 +18,7 @@ import { refOf, useGraphEdit, type Connection } from "@/hooks/use-graph-edit"
 import { toProblem } from "@/lib/api-errors"
 import { pickLang, type LangMap } from "@/lib/lang"
 import { NODE_CAP, type GraphEdge } from "@/lib/ontology-graph"
+import type { GraphOptions } from "@/lib/ontology-graph-filter"
 import type { Tree } from "@/lib/tree"
 
 const NODE_TYPES = { class: ClassNode }
@@ -30,20 +32,24 @@ type Props = {
   blocked: string | null
   /** "New relation from A to B": opens the form of a new relation with these values (domain A, range B). */
   onRelation: (values: Record<string, unknown>) => void
+  /** What is left out (WP-128): entries no longer in use, classes of built-on data models. */
+  options: GraphOptions
 }
 
 /** The classes around a chosen class as a graph (WP-054): starts at `selected`, else at the roots; "show more" on a node adds its
  * neighbourhood; at most `NODE_CAP` nodes. Same caches as the class tree and the property table, so edits re-render it. Editors
- * connect classes by dragging and remove edges they own (WP-118, `useGraphEdit`). */
-export function ClassGraph({ project, tree, selected, onSelect, blocked, onRelation }: Props) {
+ * connect classes by dragging and remove edges they own (WP-118, `useGraphEdit`); "+ value" on a class starts a new property that
+ * applies to it (WP-128). Properties without "applies to" are listed beside the graph. */
+export function ClassGraph({ project, tree, selected, onSelect, blocked, onRelation, options }: Props) {
   const { t, i18n } = useTranslation()
   const [focus, setFocus] = useState<string[]>(() => (selected && tree.nodes.has(selected) ? [selected] : tree.roots))
   const [moved, setMoved] = useState<Moved>({})
   const [connection, setConnection] = useState<Connection | null>(null)
   const [edge, setEdge] = useState<GraphEdge | null>(null)
   const lang = i18n.language.split("-")[0]
-  const { graph, positions, relations, error } = useClassGraph(project.slug, tree, focus, lang)
   const edit = useGraphEdit(project, tree, blocked)
+  const shown = useClassGraph(project.slug, tree, focus, lang, options, edit.editable)
+  const { graph, positions, relations, general, error } = shown
   const own = relations.flatMap((r) =>
     r.local_id && edit.canRelate(r.local_id)
       ? [{ id: r.local_id, label: pickLang(r.data.label as LangMap | undefined, lang)?.text ?? r.local_id }]
@@ -61,6 +67,10 @@ export function ClassGraph({ project, tree, selected, onSelect, blocked, onRelat
   const onEdgeClick = (id: string) => {
     const found = graph?.edges.find((g) => g.id === id)
     if (found && (found.property || edit.canRemove(found))) setEdge(found)
+  }
+  const onValue = (id: string) => {
+    const node = nodeOf(id)
+    if (node && edit.canStart(node)) onRelation({ domain: [refOf(node)] })
   }
   const onExpand = (id: string) => setFocus((current) => (current.includes(id) ? current : [...current, id]))
   const onNodesChange = (changes: NodeChange<ClassFlowNode>[]) => {
@@ -84,35 +94,44 @@ export function ClassGraph({ project, tree, selected, onSelect, blocked, onRelat
           {t("ontology.graph.truncated", { count: NODE_CAP })}
         </p>
       )}
-      <div className="h-[32rem] overflow-hidden rounded-md border" role="region" aria-label={t("ontology.graph.label")}>
-        <ReactFlow
-          className="cfy-graph"
-          edges={flowEdges(graph, t("ontology.graph.kindOf"))}
-          nodeTypes={NODE_TYPES}
-          nodes={flowNodes(
-            graph,
-            positions,
-            moved,
-            { onOpen: onSelect, onExpand, canStart: edit.canStart, canEnd: edit.canEnd },
-            selected
-          )}
-          onNodesChange={onNodesChange}
-          nodesConnectable={edit.editable}
-          isValidConnection={valid}
-          onConnect={onConnect}
-          onEdgeClick={(_, e) => onEdgeClick(e.id)}
-          elementsSelectable={false}
-          fitView
-          minZoom={0.1}
-          ariaLabelConfig={{
-            "controls.ariaLabel": t("ontology.graph.controls"),
-            "controls.zoomIn.ariaLabel": t("ontology.graph.zoomIn"),
-            "controls.zoomOut.ariaLabel": t("ontology.graph.zoomOut"),
-            "controls.fitView.ariaLabel": t("ontology.graph.fitView"),
-          }}
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_16rem]">
+        <div
+          className="h-[32rem] overflow-hidden rounded-md border"
+          role="region"
+          aria-label={t("ontology.graph.label")}
         >
-          <Controls showInteractive={false} />
-        </ReactFlow>
+          <ReactFlow
+            className="cfy-graph"
+            edges={flowEdges(graph, t("ontology.graph.kindOf"))}
+            nodeTypes={NODE_TYPES}
+            nodes={flowNodes(
+              graph,
+              positions,
+              moved,
+              {
+                onOpen: onSelect,
+                onExpand,
+                onValue,
+                canStart: edit.canStart,
+                canEnd: edit.canEnd,
+                editable: edit.editable,
+              },
+              selected
+            )}
+            onNodesChange={onNodesChange}
+            nodesConnectable={edit.editable}
+            isValidConnection={valid}
+            onConnect={onConnect}
+            onEdgeClick={(_, e) => onEdgeClick(e.id)}
+            elementsSelectable={false}
+            fitView
+            minZoom={0.1}
+            ariaLabelConfig={flowLabels(t)}
+          >
+            <Controls showInteractive={false} />
+          </ReactFlow>
+        </div>
+        <GeneralProperties items={general} onOpen={onSelect} />
       </div>
       {connection && (
         <ConnectDialog

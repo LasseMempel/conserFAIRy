@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { BuildsOn } from "@/components/ontology/builds-on"
 import { CheckCount, CheckHint } from "@/components/ontology/check-hint"
+import { EntryFilters } from "@/components/ontology/entry-filters"
 import { ProblemAlert } from "@/components/problem-alert"
 import { Spinner } from "@/components/ui/spinner"
 import { NewResourceButton } from "@/components/resources/new-resource-button"
@@ -11,6 +12,7 @@ import { ResourceTree } from "@/components/resources/resource-tree"
 import { ViewSwitch } from "@/components/resources/view-switch"
 import { CLASS, OBJECT_PROPERTY, useResourceTree } from "@/hooks/use-resources"
 import { useOntologyChecks } from "@/hooks/use-ontology-checks"
+import { useOntologyFilters } from "@/hooks/use-ontology-filters"
 import { useBuiltOn, type ReusingProject } from "@/hooks/use-reuse"
 import { useSelectedItem } from "@/hooks/use-selected-item"
 import { useTreeMove } from "@/hooks/use-tree-move"
@@ -21,7 +23,8 @@ import { toProblem } from "@/lib/api-errors"
 const ClassGraph = lazy(() => import("@/components/ontology/class-graph").then((m) => ({ default: m.ClassGraph })))
 
 /** The class hierarchy (`rdfs:subClassOf` inside the project; classes whose parents are external are roots) as a list or a graph
- * (remembered per project; editors connect classes in it, WP-118), with the detail panel. */
+ * (remembered per project; editors connect classes in it, WP-118), with the detail panel; switches above both leave out entries no
+ * longer in use and, in the graph, the classes of built-on data models (WP-128). */
 export function ClassBrowser({ project }: { project: ReusingProject }) {
   const { t, i18n } = useTranslation()
   const [view, setView] = useView("classes", project.slug)
@@ -34,6 +37,7 @@ export function ClassBrowser({ project }: { project: ReusingProject }) {
   const move = useTreeMove(project, tree.data)
   const builtOn = useBuiltOn(project)
   const checks = useOntologyChecks(project.slug)
+  const filters = useOntologyFilters(project, tree.data, selected, select)
   const loading = <Spinner aria-label={t("common.loading")} />
   const newProperty = (values: Record<string, unknown>) => {
     setRelation(values)
@@ -47,12 +51,13 @@ export function ClassBrowser({ project }: { project: ReusingProject }) {
         <CheckCount checks={checks} />
         <NewResourceButton project={project} type={CLASS} onCreate={create} />
       </div>
+      {tree.data && <EntryFilters filters={filters} foreign={view === "graph"} />}
       {tree.isLoading && loading}
       {tree.error && <ProblemAlert problem={toProblem(tree.error)} />}
       {view === "list" && <MoveFeedback notice={move.notice} mutation={move.mutation} />}
-      {view === "list" && tree.data && (
+      {view === "list" && filters.listed && (
         <ResourceTree
-          tree={tree.data}
+          tree={filters.listed}
           selected={selected}
           onSelect={select}
           label={t("resources.classTree")}
@@ -69,6 +74,7 @@ export function ClassBrowser({ project }: { project: ReusingProject }) {
             onSelect={select}
             blocked={move.dirty}
             onRelation={newProperty}
+            options={filters.options}
           />
         </Suspense>
       )}

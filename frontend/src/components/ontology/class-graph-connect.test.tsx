@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react"
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import {
@@ -237,6 +237,50 @@ describe("connecting classes in the graph (WP-118)", () => {
     fireEvent.change((await screen.findAllByLabelText("English"))[0], { target: { value: "Human" } })
     await waitFor(() => expect(handle("person", "source")).not.toHaveClass("connectablestart"))
     expect(handle("actor", "source")).toHaveClass("connectablestart")
+  })
+})
+
+describe("“+ value” on a class (WP-128)", () => {
+  const addValue = (label: string) => screen.queryByRole("button", { name: `Add a value to “${label}”`, ...hidden })
+
+  it("opens the new-property form that applies to the class, with text as its value type", async () => {
+    await open()
+    fireEvent.click(addValue("Person")!)
+    const form = await screen.findByRole("form")
+    expect(within(form).getByRole("radio", { name: "Text" })).toBeChecked()
+    fireEvent.change(within(form).getAllByLabelText("English")[0], { target: { value: "nickname" } })
+    fireEvent.click(within(form).getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(createResource).toHaveBeenCalled())
+    expect(vi.mocked(createResource).mock.calls[0][0].body).toEqual({
+      type: "owl:DatatypeProperty",
+      data: {
+        label: { en: "nickname" },
+        domain: [{ ref: "person" }],
+        range: [{ uri: "http://www.w3.org/2001/XMLSchema#string" }],
+      },
+    })
+  })
+
+  it("is not on classes outside the project and is blocked while the class's edit form has unsaved changes", async () => {
+    await open(EDITOR, "/?item=event")
+    expect(addValue("Event")).toBeInTheDocument()
+    expect(addValue("E53_Place")).toBeNull()
+    fireEvent.click(await screen.findByRole("button", { name: "Edit" }))
+    fireEvent.change((await screen.findAllByLabelText("English"))[0], { target: { value: "Happening" } })
+    await waitFor(() => expect(addValue("Event")).toBeDisabled())
+    expect(addValue("Thing")).toBeEnabled()
+  })
+
+  it("is not offered to viewers nor on classes taken from a built-on data model", async () => {
+    await open(projectFixture({ slug: "onto", origin: "new", role: "viewer" }))
+    expect(addValue("Person")).toBeNull()
+    cleanup()
+    const E21 = "http://www.cidoc-crm.org/cidoc-crm/E21_Person"
+    store.set("person", cls("person", "Person", ["actor", E21]))
+    store.set(E21, cls(E21, "E21 Person", ["thing"]))
+    await open(projectFixture({ slug: "onto", origin: "reused", role: "editor" }))
+    expect(addValue("Person")).toBeInTheDocument()
+    expect(addValue("E21 Person")).toBeNull()
   })
 })
 

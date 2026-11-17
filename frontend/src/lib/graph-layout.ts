@@ -28,18 +28,28 @@ export function labelLines(label: string): number {
   return Math.min(lines, LABEL_LINES)
 }
 
-/** Node height: the label lines plus one line per attribute (at most four, then "+n"). */
-export function nodeHeight(node: GraphNode): number {
+/** The "+ value" button below the values (`class-node.tsx`): its height and the gap above it. */
+const VALUE_LINE = 28
+
+/** Node height: the label lines plus one line per attribute (at most four, then "+n"), plus the "+ value" line (`value`, WP-128). */
+export function nodeHeight(node: GraphNode, value = false): number {
   const attributes = Math.min(node.attributes.length, 5)
-  return FRAME + labelLines(node.label) * LINE + (attributes ? 4 + attributes * LINE : 0)
+  return FRAME + labelLines(node.label) * LINE + (attributes ? 4 + attributes * LINE : 0) + (value ? VALUE_LINE : 0)
 }
 
-/** Positions by dagre (parents above their children); nothing is stored, a dragged node stays moved for the session only. */
-export function layoutGraph(graph: OntologyGraph): Map<string, LayoutBox> {
+/** Whether a node carries "+ value": own classes, for editors (`editable`); the same rule sizes the node and draws the button. */
+export function hasValueButton(node: GraphNode, editable: boolean): boolean {
+  return editable && node.own
+}
+
+/** Positions by dagre (parents above their children); nothing is stored, a dragged node stays moved for the session only.
+ * `editable`: own classes carry "+ value" (`hasValueButton`). */
+export function layoutGraph(graph: OntologyGraph, editable = false): Map<string, LayoutBox> {
   const g = new dagre.graphlib.Graph({ multigraph: true })
   g.setGraph({ rankdir: "BT", nodesep: 48, ranksep: 96 })
   g.setDefaultEdgeLabel(() => ({}))
-  for (const node of graph.nodes) g.setNode(node.id, { width: NODE_WIDTH, height: nodeHeight(node) })
+  for (const node of graph.nodes)
+    g.setNode(node.id, { width: NODE_WIDTH, height: nodeHeight(node, hasValueButton(node, editable)) })
   for (const edge of graph.edges) g.setEdge(edge.source, edge.target, {}, edge.id)
   dagre.layout(g)
   const positions = new Map<string, LayoutBox>()

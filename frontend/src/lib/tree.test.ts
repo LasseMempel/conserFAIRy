@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { ancestorsOf, buildTree, descendantsOf, filterTree, parentsOf, searchTree } from "@/lib/tree"
+import { ancestorsOf, buildTree, descendantsOf, filterTree, parentsOf, searchTree, withoutNodes } from "@/lib/tree"
 
 const ROWS = [
   { local_id: "R", label: "Root", parent: null, status: "active" },
@@ -53,5 +53,25 @@ describe("tree", () => {
     expect(searchTree(tree, "a", new Set(["A"]))).toEqual(["B", "X"])
     expect(searchTree(tree, " ")).toEqual([])
     expect(searchTree(undefined, "a")).toEqual([])
+  })
+})
+
+describe("withoutNodes (WP-128)", () => {
+  const row = (local_id: string, parent: string | null, status = "active") => ({
+    local_id,
+    label: local_id,
+    parent,
+    status,
+  })
+  // a > b (deprecated) > c; a > d; c also below d.
+  const tree = buildTree([row("a", null), row("b", "a", "deprecated"), row("c", "b"), row("c", "d"), row("d", "a")])
+
+  it("leaves out the hidden nodes; a node keeps its other parents, else it becomes a root", () => {
+    const shown = withoutNodes(tree, (id) => id === "b")
+    expect([...shown.nodes.keys()].sort()).toEqual(["a", "c", "d"])
+    expect(shown.parents.get("c")).toEqual(["d"])
+    expect(shown.children.get("a")).toEqual(["d"])
+    expect(shown.roots).toEqual(["a"])
+    expect(withoutNodes(tree, (id) => id === "a").roots).toEqual(["b", "d"])
   })
 })

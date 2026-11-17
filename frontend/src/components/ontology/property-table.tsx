@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 import type { ProjectOut, ResourceOut } from "@/api/app/types.gen"
 import { BuildsOn } from "@/components/ontology/builds-on"
 import { CheckCount, CheckHint } from "@/components/ontology/check-hint"
+import { EntryFilters } from "@/components/ontology/entry-filters"
 import { ValueSummary } from "@/components/ontology/value-summary"
 import { ProblemAlert } from "@/components/problem-alert"
 import { Badge } from "@/components/ui/badge"
@@ -13,10 +14,12 @@ import { ResourceDetail } from "@/components/resources/resource-detail"
 import { LangText } from "@/components/values/lang-text"
 import { CLASS, DATATYPE_PROPERTY, OBJECT_PROPERTY, useAllResources, useMergedTree } from "@/hooks/use-resources"
 import { useOntologyChecks, type CheckCode } from "@/hooks/use-ontology-checks"
+import { useOntologyFilters } from "@/hooks/use-ontology-filters"
 import { useBuiltOn, type ReusingProject } from "@/hooks/use-reuse"
 import { useSelectedItem } from "@/hooks/use-selected-item"
 import { useTermClasses, type TermClasses } from "@/hooks/use-term-classes"
 import { toProblem } from "@/lib/api-errors"
+import { isDeprecated } from "@/lib/ontology-graph-filter"
 import { isForeign } from "@/lib/resources"
 import { labelOf } from "@/lib/tree"
 
@@ -58,7 +61,8 @@ function Row({
 }
 
 /** Object and datatype properties with "applies to" and the value in plain words (WP-124) (labels for classes of the project, safe links otherwise); all of them,
- * loaded page by page (WP-116), with their number. */
+ * loaded page by page (WP-116), with their number; those no longer in use only when the switch shared with the class views is on
+ * (WP-128 D2). */
 export function PropertyTable({ project }: { project: ReusingProject }) {
   const { t, i18n } = useTranslation()
   const [selected, select, creating, create] = useSelectedItem()
@@ -68,9 +72,12 @@ export function PropertyTable({ project }: { project: ReusingProject }) {
   const builtOn = useBuiltOn(project)
   const terms = useTermClasses(project.slug, builtOn, true)
   const checks = useOntologyChecks(project.slug)
+  const filters = useOntologyFilters(project, tree.data, selected, select)
   const refs: RefHandler = { label: (id) => (tree.data?.nodes.has(id) ? labelOf(tree.data, id) : null), open: select }
   const error = objects.error ?? datatypes.error
-  const rows = [...(objects.data?.items ?? []), ...(datatypes.data?.items ?? [])]
+  const rows = [...(objects.data?.items ?? []), ...(datatypes.data?.items ?? [])].filter(
+    (p) => filters.options.deprecated || !isDeprecated(p.status)
+  )
   return (
     <div className="grid gap-3">
       <BuildsOn
@@ -88,6 +95,7 @@ export function PropertyTable({ project }: { project: ReusingProject }) {
         <CheckCount checks={checks} />
         <NewResourceButton project={project} type={OBJECT_PROPERTY} onCreate={create} />
       </div>
+      <EntryFilters filters={filters} />
       {(objects.isLoading || datatypes.isLoading) && <Spinner aria-label={t("common.loading")} />}
       {error && <ProblemAlert problem={toProblem(error)} />}
       <Table>

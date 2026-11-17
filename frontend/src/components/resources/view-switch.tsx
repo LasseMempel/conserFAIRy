@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next"
 import { Button } from "@/components/ui/button"
-import { viewsOf, type ViewKind, type ViewOf } from "@/lib/view-preference"
+import { viewsOf, type BrowserKind, type ViewOf } from "@/lib/view-preference"
 
 /** A small button group that switches between the views of a kind. */
-export function ViewSwitch<K extends ViewKind>({
+export function ViewSwitch<K extends BrowserKind>({
   kind,
   value,
   onChange,
@@ -23,7 +23,7 @@ export function ViewSwitch<K extends ViewKind>({
           aria-pressed={value === option}
           onClick={() => onChange(option)}
         >
-          {t(`resources.views.${option as ViewOf<ViewKind>}`)}
+          {t(`resources.views.${option as ViewOf<BrowserKind>}`)}
         </Button>
       ))}
     </div>

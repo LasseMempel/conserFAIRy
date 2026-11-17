@@ -1221,7 +1221,11 @@
         "removeDomain": "„{{source}}“ aus „Gilt für“ entfernen",
         "removeRange": "„{{target}}“ aus „Wert“ entfernen",
         "reverseFollows": "Der Umkehrname „{{reverse}}“ ändert sich mit."
-      }
+      },
+      "value": "Wert",
+      "addValue": "„{{label}}“ einen Wert hinzufügen",
+      "general": "Für jede Art von Ding",
+      "generalHint": "Diese gelten für jede Art von Ding und werden daher an keiner Klasse gezeichnet."
     },
     "checks": {
       "badge": "Hinweis",
@@ -1230,6 +1234,10 @@
       "no_crm_superclass": "Noch keine Art einer CIDOC-CRM-Klasse. Wählen Sie, wovon es eine Art ist, damit andere die Daten verstehen und verbinden können.",
       "no_crm_superproperty": "Noch nicht auf einer CIDOC-CRM-Eigenschaft aufgebaut. Wählen Sie die CIDOC-CRM-Eigenschaft, die sie genauer fasst, damit andere die Daten verstehen und verbinden können.",
       "term_property_unaligned": "Ihre Werte sind Begriffe aus einem Vokabular, aber die CIDOC-CRM-Eigenschaft, auf der sie aufbaut, nimmt keine Begriffe. Wählen Sie eine, die das tut, zum Beispiel „hat Typus“."
+    },
+    "filters": {
+      "deprecated": "Nicht mehr verwendete Einträge zeigen",
+      "foreign": "Klassen der Datenmodelle zeigen, auf denen dies aufbaut"
     }
   },
   "colorMode": {

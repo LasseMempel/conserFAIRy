@@ -9,14 +9,17 @@ const MAX_ATTRIBUTES = 5
 /** Wraps at word boundaries (long words break, hyphenated where the language allows) and cuts after two lines (`LABEL_LINES`). */
 const LABEL = "line-clamp-2 min-w-0 flex-1 leading-5 break-words hyphens-auto"
 
-/** `start`: a connection may be drawn from this class; `end`: one may end on it (WP-118). */
+/** `start`: a connection may be drawn from this class; `end`: one may end on it (WP-118). `value`: it carries "+ value" (WP-128), usable
+ * when `start` is (not while its edit form has unsaved changes). */
 export type ClassNodeData = {
   node: GraphNode
   selected: boolean
   start: boolean
   end: boolean
+  value: boolean
   onOpen: (id: string) => void
   onExpand: (id: string) => void
+  onValue: (id: string) => void
 }
 export type ClassFlowNode = Node<ClassNodeData, "class">
 
@@ -25,8 +28,10 @@ const COVER = { top: 0, left: 0, width: "100%", height: "100%", transform: "none
 
 /** One class in the graph (WP-127 D1: a rounded rectangle): its label on up to two lines (opens the detail panel), its datatype
  * properties, "show more" while it has hidden neighbours. Classes outside the project are muted, dashed and only show their local
- * name; deprecated ones are struck through. The height comes from `nodeHeight`, which counts the same two label lines. */
-export function ClassNode({ data: { node, selected, start, end, onOpen, onExpand } }: NodeProps<ClassFlowNode>) {
+ * name; deprecated ones are struck through. Own classes have "+ value" for editors. The height comes from `nodeHeight`, which counts
+ * the same two label lines and the "+ value" line. */
+export function ClassNode({ data }: NodeProps<ClassFlowNode>) {
+  const { node, selected, start, end, onOpen, onExpand } = data
   const { t } = useTranslation()
   const connecting = useStore((state) => state.connection.inProgress || state.connectionClickStartHandle !== null)
   const shown = node.attributes.length > MAX_ATTRIBUTES ? node.attributes.slice(0, MAX_ATTRIBUTES - 1) : node.attributes
@@ -96,6 +101,21 @@ export function ClassNode({ data: { node, selected, start, end, onOpen, onExpand
             </li>
           )}
         </ul>
+      )}
+      {data.value && (
+        <Button
+          type="button"
+          size="xs"
+          variant="ghost"
+          className="nodrag mt-1 self-start"
+          disabled={!start}
+          aria-label={t("ontology.graph.addValue", { label: node.label })}
+          title={t("ontology.graph.addValue", { label: node.label })}
+          onClick={() => data.onValue(node.id)}
+        >
+          <Plus />
+          {t("ontology.graph.value")}
+        </Button>
       )}
       <Handle
         type="source"

@@ -1,7 +1,15 @@
-/** Per-project view choice in browser storage (ADR-0012: a browser preference is enough), one key per view kind. Storage may be unavailable. */
-const VIEWS = { concepts: ["table", "tree"], classes: ["list", "graph"] } as const
+/** Per-project view choice in browser storage (ADR-0012: a browser preference is enough), one key per view kind. Storage may be unavailable.
+ * `deprecated`, `foreign`: whether the ontology views show entries no longer in use and classes of built-on data models (WP-128). */
+const VIEWS = {
+  concepts: ["table", "tree"],
+  classes: ["list", "graph"],
+  deprecated: ["hide", "show"],
+  foreign: ["hide", "show"],
+} as const
 
 export type ViewKind = keyof typeof VIEWS
+/** The kinds that switch between views of a browser (`ViewSwitch`); the others are shown/hidden switches. */
+export type BrowserKind = "concepts" | "classes"
 export type ViewOf<K extends ViewKind> = (typeof VIEWS)[K][number]
 export type ConceptView = ViewOf<"concepts">
 export type ClassView = ViewOf<"classes">

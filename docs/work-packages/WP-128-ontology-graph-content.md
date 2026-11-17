@@ -1,6 +1,6 @@
 # WP-128: Ontology graph content
 
-Status: ready   <!-- ready set by the human 2026-11-17 ("approved to all", Things 3 prepare) -->
+Status: done   <!-- ready set by the human 2026-11-17 ("approved to all", Things 3 prepare) -->
 
 Tier: strong   ·   Depends on: WP-124, WP-127   ·   Size: M (one commit series)
 
@@ -67,3 +67,8 @@ Decided by the human 2026-11-17:
 none
 
 ## Result
+Done 2026-11-17. "+ value" uses the shared `onRelation` path with `{domain}` only (a fresh property without range is text). Both
+switches are `useView` kinds (`deprecated`, `foreign`: hide | show). Taken classes are recognised by `isForeign` (absolute id in a
+reused project); while hidden, one that ends a relation is a muted foreign node with its own label. A selected class is cleared
+when the deprecated switch hides it, not when a link opens a hidden one (its detail still shows). The property count above the
+table stays the total, including hidden properties. Unknown start classes now fall back to the roots inside the builder.

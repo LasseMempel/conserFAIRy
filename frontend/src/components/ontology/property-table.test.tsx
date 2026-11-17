@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react"
+import { fireEvent, screen, waitFor } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 import { listResources, resourceTree } from "@/api/app/sdk.gen"
 import { PropertyTable } from "@/components/ontology/property-table"
@@ -104,5 +104,32 @@ describe("PropertyTable", () => {
       const properties = vi.mocked(listResources).mock.calls.filter(([o]) => o.query?.type !== "owl:Class")
       expect(properties.map(([o]) => o.query?.limit)).toEqual([500, 500])
     })
+  })
+
+  it("shows properties no longer in use only when the switch is on (WP-128 D2)", async () => {
+    const row = (local_id: string, status: string) => ({
+      local_id,
+      uri: null,
+      type: "owl:DatatypeProperty",
+      status,
+      replaced_by: null,
+      created_at: "",
+      updated_at: "",
+      data: { label: { en: local_id } },
+    })
+    vi.mocked(listResources).mockReset()
+    vi.mocked(resourceTree).mockResolvedValue({ data: [] } as never)
+    vi.mocked(listResources).mockImplementation(async (options) => {
+      const items =
+        options.query?.type === "owl:DatatypeProperty" ? [row("width", "active"), row("girth", "deprecated")] : []
+      return { data: { count: items.length, items } } as never
+    })
+    renderWithProviders(<PropertyTable project={projectFixture({ slug: "onto" })} />)
+    expect(await screen.findByText("width")).toBeInTheDocument()
+    expect(screen.queryByText("girth")).toBeNull()
+    fireEvent.click(screen.getByRole("checkbox", { name: "Show entries no longer in use" }))
+    expect(await screen.findByText("girth")).toBeInTheDocument()
+    expect(window.localStorage.getItem("conserfairy:view:deprecated:onto")).toBe("show")
+    window.localStorage.clear()
   })
 })

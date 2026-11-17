@@ -44,7 +44,9 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
 - Themes: tokens in `src/themes/*.css` per `VITE_THEME` build; contrast test per theme × mode.
 - Ontology editor: properties are written by value type (`lib/value-types.ts`), never by OWL type; term classes are recognised
   inside the project only. CRM hints (`OntologyChecks`) only when the chain holds the CRM release (by ontology IRI); any
-  `cidoc-crm.org` ancestor counts. `nodeHeight` (`lib/graph-layout.ts`) and `class-node.tsx` change together.
+  `cidoc-crm.org` ancestor counts. `nodeHeight` (`lib/graph-layout.ts`) and `class-node.tsx` change together ("+ value" via
+  `hasValueButton`). What the graph leaves out (no longer in use, built-on classes) is `GraphFilter`; the switches are
+  `useOntologyFilters` (class views and property table share one setting).
 - Resource editor: context comes from `EditorProvider` (`useEditor()` throws outside; tests use `renderInEditor`); a per-entry
   override is a nested `FieldScope`, never a prop.
 - Record pages: `records/new[/<word>]` pass `isNew` to `RecordPage` (under the router's catch-all, `*` would read as an

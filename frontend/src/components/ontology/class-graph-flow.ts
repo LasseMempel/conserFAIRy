@@ -1,6 +1,7 @@
+import type { TFunction } from "i18next"
 import { MarkerType, Position, type Edge, type NodeHandle } from "@xyflow/react"
 import type { ClassFlowNode, ClassNodeData } from "@/components/ontology/class-node"
-import type { LayoutBox } from "@/lib/graph-layout"
+import { hasValueButton, type LayoutBox } from "@/lib/graph-layout"
 import type { GraphNode, OntologyGraph } from "@/lib/ontology-graph"
 
 /** Handles at known places (outgoing on top, incoming at the bottom), so edges are drawn before the browser measures the nodes. */
@@ -34,9 +35,11 @@ export function flowEdges(graph: OntologyGraph, kindOf: string): Edge[] {
 export type Moved = Record<string, { x: number; y: number }>
 
 /** What a node may start or end, and the callbacks it passes on to `ClassNode`. */
-export type Callbacks = Pick<ClassNodeData, "onOpen" | "onExpand"> & {
+export type Callbacks = Pick<ClassNodeData, "onOpen" | "onExpand" | "onValue"> & {
   canStart: (node: GraphNode) => boolean
   canEnd: (node: GraphNode) => boolean
+  /** The user may change the ontology: own classes carry "+ value" (`hasValueButton`, as in the layout). */
+  editable: boolean
 }
 
 /** React Flow nodes at their layout place, or where the user dragged them in this session (positions are never stored). */
@@ -44,7 +47,7 @@ export function flowNodes(
   graph: OntologyGraph,
   positions: Map<string, LayoutBox>,
   moved: Moved,
-  { canStart, canEnd, ...data }: Callbacks,
+  { canStart, canEnd, editable, ...data }: Callbacks,
   selected: string | null
 ): ClassFlowNode[] {
   return graph.nodes.map((node) => {
@@ -60,7 +63,17 @@ export function flowNodes(
       handles: handlesOf(width, height),
       connectable: start || end,
       selectable: false,
-      data: { ...data, node, start, end, selected: node.id === selected },
+      data: { ...data, node, start, end, value: hasValueButton(node, editable), selected: node.id === selected },
     }
   })
+}
+
+/** What React Flow reads out for its zoom controls. */
+export function flowLabels(t: TFunction) {
+  return {
+    "controls.ariaLabel": t("ontology.graph.controls"),
+    "controls.zoomIn.ariaLabel": t("ontology.graph.zoomIn"),
+    "controls.zoomOut.ariaLabel": t("ontology.graph.zoomOut"),
+    "controls.fitView.ariaLabel": t("ontology.graph.fitView"),
+  }
 }

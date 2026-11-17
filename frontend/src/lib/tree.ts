@@ -108,3 +108,20 @@ export function pickNodes(tree: Tree | undefined, keep: (id: string) => boolean)
     nodes: new Map([...tree.nodes].filter(([id]) => keep(id))),
   }
 }
+
+/** The same hierarchy without the nodes `hide` accepts (e.g. deprecated entries); a node whose parents are all hidden becomes a root. */
+export function withoutNodes(tree: Tree, hide: (id: string) => boolean): Tree {
+  const kept = (ids: string[]) => ids.filter((id) => !hide(id))
+  const nodes = new Map([...tree.nodes].filter(([id]) => !hide(id)))
+  const parents = new Map<string, string[]>()
+  const children = new Map<string, string[]>()
+  for (const [id, ups] of tree.parents) {
+    if (nodes.has(id) && kept(ups).length) parents.set(id, kept(ups))
+  }
+  for (const [id, downs] of tree.children) {
+    if (nodes.has(id) && kept(downs).length) children.set(id, kept(downs))
+  }
+  const roots = [...nodes.keys()].filter((id) => !parents.has(id))
+  roots.sort((a, b) => labelOf(tree, a).localeCompare(labelOf(tree, b)))
+  return { roots, children, parents, nodes }
+}
