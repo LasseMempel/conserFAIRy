@@ -1,6 +1,6 @@
 # WP-162: Same as and connections (UI)
 
-Status: draft
+Status: ready   <!-- set by the human 2026-11-17 ("set Things 2 to ready") -->
 
 Tier: strong   ·   Depends on: WP-140, WP-160   ·   Size: S (one commit series)
 

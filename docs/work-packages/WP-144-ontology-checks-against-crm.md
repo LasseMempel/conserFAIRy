@@ -1,6 +1,6 @@
 # WP-144: Ontology checks against CIDOC CRM
 
-Status: draft
+Status: ready   <!-- set by the human 2026-11-17 ("set Things 2 to ready") -->
 
 Tier: strong +review   ·   Depends on: WP-120, WP-132   ·   Size: M (one commit series)
 

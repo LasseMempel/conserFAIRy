@@ -1,6 +1,6 @@
 # WP-160: Picking things across projects (UI)
 
-Status: draft   <!-- approved 2026-11-16 (decisions final); set ready when Things 2 starts -->
+Status: ready   <!-- set by the human 2026-11-17 ("set Things 2 to ready") -->
 
 Tier: strong   ·   Depends on: WP-139   ·   Size: S (one commit series)
 

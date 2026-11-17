@@ -1,6 +1,6 @@
 # WP-140: Same as and connections (API)
 
-Status: draft
+Status: ready   <!-- set by the human 2026-11-17 ("set Things 2 to ready") -->
 
 Tier: strong +review   ·   Depends on: WP-133, WP-139   ·   Size: M (one commit series)
 
