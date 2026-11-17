@@ -144,3 +144,33 @@ def test_writes_without_slug_need_a_login(world, op):
     users, _ = world
     code, body = status("anonymous", users, op, "")
     assert code == 401, body
+
+
+def query_slug_operations() -> list[tuple[str, str]]:
+    """Reads without `{slug}` in the path that take the project as a `slug` query parameter (WP-139 search)."""
+    return [
+        (method, path)
+        for method, path in operations(slug_only=False, safe=True)
+        if any(p["name"] == "slug" and p["in"] == "query" for p in SCHEMA["paths"][path][method].get("parameters", []))
+    ]
+
+
+def test_query_slug_operations_are_known():
+    assert [ids(op) for op in query_slug_operations()] == ["GET search_records"]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("op", query_slug_operations(), ids=ids)
+@pytest.mark.parametrize("actor", ["anonymous", "other"])
+def test_a_private_slug_in_the_query_shows_nothing(world, op, actor):
+    """The minimal request with `slug` of a private project: answered, but nothing of that project in it."""
+    users, projects = world
+    method, path = op
+    operation = SCHEMA["paths"][path][method]
+    query = {p["name"]: SAMPLE.value(p["schema"], p["name"]) for p in operation["parameters"] if p.get("required")}
+    query["q"] = "sweep"
+    response = getattr(client_for(actor, users), method)(
+        path.replace("/api", "/api", 1), {**query, "slug": projects["private"].slug}
+    )
+    assert response.status_code == 200, response.content[:200]
+    assert projects["private"].slug not in response.content.decode()

@@ -116,6 +116,8 @@ import type {
   ResourceTreeResponses,
   SearchConceptsData,
   SearchConceptsResponses,
+  SearchRecordsData,
+  SearchRecordsResponses,
   SourceRootsData,
   SourceRootsResponses,
   StartProfileData,
@@ -1086,6 +1088,20 @@ export const updateRecord = <ThrowOnError extends boolean = false>(
       "Content-Type": "application/json",
       ...options.headers,
     },
+  })
+
+/**
+ * Search Records
+ *
+ * Things to pick (WP-139, ADR-0028 § 6): this project, then readable documentation projects, then public ones; private
+ * projects of others are never searched.
+ */
+export const searchRecords = <ThrowOnError extends boolean = false>(
+  options: Options<SearchRecordsData, ThrowOnError>
+): RequestResult<SearchRecordsResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<SearchRecordsResponses, unknown, ThrowOnError>({
+    url: "/api/records/search",
+    ...options,
   })
 
 /**

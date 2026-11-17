@@ -11,9 +11,7 @@ Authorization is done by the caller (core/api/records.py).
 from datetime import datetime
 
 from django.db import connection, transaction
-from django.db.models import F, Q
-from django.db.models.fields.json import KeyTextTransform, KeyTransform
-from django.db.models.lookups import IContains
+from django.db.models import F
 
 from core.models import Project, Release, Resource
 from core.services.errors import Conflict, ErrorItem, NotFound
@@ -23,11 +21,11 @@ from core.services.record_addresses import RecordAddress
 from core.services.record_fit import FitReport, ProfileFit
 from core.services.record_links import RecordLinks
 from core.services.record_forms import FormView, PinnedProfile, check_text
+from core.services.record_names import RecordNames
 from core.services.releases import ReleaseService
 from core.services.users import UserDirectory
 from core.services.versions import BaseVersion
 
-LABEL_MAX = 200
 SUGGESTIONS = 20
 
 
@@ -51,7 +49,13 @@ class RecordService:
         return PinnedProfile.of(release)
 
     # --- reads -------------------------------------------------------------
-    def records(self, issues: str | None = None, type_iri: str | None = None, q: str | None = None):
+    def records(
+        self,
+        issues: str | None = None,
+        type_iri: str | None = None,
+        q: str | None = None,
+        names: RecordNames | None = None,
+    ):
         records = (
             Resource.objects.filter(project=self.project)
             .select_related("created_by")
@@ -60,7 +64,7 @@ class RecordService:
         if type_iri:
             records = records.filter(type=type_iri)
         if q:
-            records = records.filter(self._matching(q))
+            records = records.filter((names or self.names()).matching(q))
         if issues == "warning":
             records = records.filter(issues__contains=[{"level": "warning"}])
         elif issues == "info":
@@ -71,40 +75,17 @@ class RecordService:
             records = records.filter(issues=[])
         return records
 
-    def _matching(self, q: str) -> Q:
-        """D9: the address, or the name (label field of the record's class form) contains `q`; ORM lookups only."""
-        found = Q(local_id__icontains=q)
-        for cls, keys in self.label_keys().items():
-            if keys:
-                value = "data"
-                for key in keys[:-1]:
-                    value = KeyTransform(key, value)
-                found |= Q(type=cls) & Q(IContains(KeyTextTransform(keys[-1], value), q))
-        return found
-
     def get(self, record_id: str) -> Resource:
         record = Resource.objects.filter(project=self.project, local_id=record_id).select_related("created_by").first()
         if record is None:
             raise NotFound("Record not found.", code="record.not_found")
         return record
 
-    @staticmethod
-    def label(record: Resource, keys: dict[str, list[str] | None]) -> str | None:
-        value = record.data
-        for key in keys.get(record.type) or []:
-            value = value.get(key) if isinstance(value, dict) else None
-        if isinstance(value, dict):  # a field with inner steps keeps its own value under "@value"
-            value = value.get("@value")
-        return str(value)[:LABEL_MAX] if value not in (None, "") else None
-
-    def describe(self, record: Resource, keys: dict[str, list[str] | None], linked: bool = False) -> dict:
+    def describe(self, record: Resource, names: RecordNames, linked: bool = False) -> dict:
         """`linked`: also the records of this project in its linked lists (one record, not for list pages)."""
         creator = UserDirectory.display_name(record.created_by) if record.created_by else None
-        release = self.project.pinned_profile_release
-        if linked and release is not None:
-            lists = RecordLinks(self.project, self.user).linked(
-                record, PinnedProfile.of(release), lambda child: self.label(child, keys)
-            )
+        if linked and names.profile is not None:
+            lists = RecordLinks(self.project, self.user).linked(record, names.profile, names.name)
         else:
             lists = None
         return {
@@ -112,17 +93,17 @@ class RecordService:
             "type": record.type,
             "data": record.data,
             "issues": record.issues,
-            "label": self.label(record, keys),
+            "label": names.name(record),
             "created_by": creator,
             "created_at": record.created_at,
             "updated_at": record.updated_at,
             "linked": lists,
         }
 
-    def label_keys(self) -> dict[str, list[str] | None]:
-        """Label keys per class of the current pin (empty without one)."""
+    def names(self) -> RecordNames:
+        """The record names of the current pin (all empty without one)."""
         release = self.project.pinned_profile_release
-        return PinnedProfile.of(release).label_keys() if release else {}
+        return RecordNames(PinnedProfile.of(release) if release else None)
 
     # --- writes ------------------------------------------------------------
     def _check(self, form: FormView, data: dict) -> list[dict]:
@@ -191,9 +172,9 @@ class RecordService:
         if ReleaseService.contains(self.project, record_id):
             raise Conflict("This record is part of a release and cannot be deleted.", code="record.released")
         # Only own linking records block and are named; other projects' links are detached (ADR-0028 § 7).
-        keys = self.label_keys()
+        names = self.names()
         referrers = [
-            ErrorItem(r.local_id, "record.linked_from", {"label": self.label(r, keys) or r.local_id})
+            ErrorItem(r.local_id, "record.linked_from", {"label": names.name(r) or r.local_id})
             for r in GraphService.referrers(record).filter(project=self.project).order_by("local_id")[:50]
         ]
         if referrers:
@@ -210,11 +191,11 @@ class RecordService:
         record must fit (409 naming them, nothing changes); then the stored issues are recomputed. Record data and types are never
         changed. Callers run this inside the pin transaction, holding the project lock."""
         current = self.project.pinned_profile_release
-        keys = self.label_keys()  # labels as the users know them: the current pin
+        names = self.names()  # names as the users know them: the current pin
         records = list(Resource.objects.filter(project=self.project).order_by("local_id"))
         target = PinnedProfile.of(release)
         fit = ProfileFit(target, PinnedProfile.of(current) if current else None, self.user)
-        report, issues = fit.check(records, lambda record: self.label(record, keys))
+        report, issues = fit.check(records, names.name)
         if dry_run:
             return report
         if not report.fits:

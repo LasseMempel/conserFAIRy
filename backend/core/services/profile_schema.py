@@ -17,7 +17,7 @@ from core.services.profile_tree import ProfileTree, TreeNode, local_name
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
 XSD = "http://www.w3.org/2001/XMLSchema#"
 # Part of the schema ETags: bump when the generated schemas change, so cached client copies are refetched.
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 IRI = {
     "type": "string",
     "format": "uri",
@@ -59,7 +59,12 @@ DEFS = {
                 "additionalProperties": False,
                 "properties": {"ref": {"type": "string", "minLength": 1, "maxLength": 2000}},
             },
-            {"type": "object", "required": ["uri"], "additionalProperties": False, "properties": {"uri": IRI}},
+            {  # another project's record or a foreign address, with its name as it was when linked (ADR-0028 § 7)
+                "type": "object",
+                "required": ["uri"],
+                "additionalProperties": False,
+                "properties": {"uri": IRI, "label": LANG_MAP},
+            },
             {
                 "type": "object",
                 "required": ["identifier"],

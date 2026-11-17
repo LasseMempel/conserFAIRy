@@ -4,6 +4,7 @@ A record of class C is validated, labelled and exported with the class form of C
 form of the release snapshot.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import cached_property
 
@@ -35,9 +36,6 @@ class FormView:
 
     def validator(self, user=None) -> RecordValidator:
         return RecordValidator(self.fields, self.groups, user)
-
-    def label_keys(self) -> list[str] | None:
-        return label_keys(self.tree)
 
 
 @dataclass
@@ -74,19 +72,25 @@ class PinnedProfile:
     def choices(self) -> list[dict]:
         """The class forms a record can start with (WP-135 D14), default first; `label` is the class label in the data model
         release the profile builds on, without a code (ADR-0023), else the word."""
-        labels = self._class_labels()
+        labels = self.class_labels
         ordered = sorted(self.forms.values(), key=lambda form: form.class_uri != self.default_class)
         return [
             {"uri": form.class_uri, "word": form.word, "label": labels.get(form.class_uri) or {"en": form.word}}
             for form in ordered
         ]
 
-    def _class_labels(self) -> dict[str, dict[str, str]]:
+    @cached_property
+    def ontology_release(self) -> Release | None:
+        """The data model release the profile builds on (None if it no longer exists)."""
         ref = self.release.snapshot["profile"].get("ontology") or {}
-        release = Release.objects.filter(project__slug=ref.get("project"), version=ref.get("version")).first()
-        if release is None:
+        return Release.objects.filter(project__slug=ref.get("project"), version=ref.get("version")).first()
+
+    @cached_property
+    def class_labels(self) -> dict[str, dict[str, str]]:
+        """Per class form: the class label in the data model release, without a code (ADR-0023); empty if unknown."""
+        if self.ontology_release is None:
             return {}
-        rows = ReleaseService.resources_by_uri(release)
+        rows = ReleaseService.resources_by_uri(self.ontology_release)
         return {
             uri: {
                 lang: without_code(text)
@@ -94,10 +98,6 @@ class PinnedProfile:
             }
             for uri in self.forms
         }
-
-    def label_keys(self) -> dict[str, list[str] | None]:
-        """Label keys per class (D5 of WP-024, per class form)."""
-        return {cls: form.label_keys() for cls, form in self.forms.items()}
 
 
 def effective_fields(form: dict) -> list[dict]:
@@ -112,15 +112,20 @@ def effective_fields(form: dict) -> list[dict]:
     ]
 
 
-def label_keys(tree: ProfileTree) -> list[str] | None:
-    """Keys to the label value (D5): the first field in profile order that is a single text field outside sections and repeats."""
+def is_text(node: TreeNode) -> bool:
+    """A plain text field (no inner steps, a text or textarea widget): what can name a record (D5 of WP-024)."""
+    f = node.field
+    return bool(f and f["value_kind"] == "text" and not node.children and f.get("widget") in ("text", "textarea"))
+
+
+def first_keys(tree: ProfileTree, accept: Callable[[TreeNode], bool], repeats: bool = False) -> list[str] | None:
+    """Keys to the first field in profile order that `accept`s, outside sections (and repeats unless `repeats`)."""
 
     def walk(node: TreeNode, keys: list[str]):
         for child in node.ordered():
-            if child.repeat or child.section:
+            if child.section or (child.repeat and not repeats):
                 continue
-            f = child.field
-            if f and f["value_kind"] == "text" and not child.children and f.get("widget") in ("text", "textarea"):
+            if child.field and accept(child):
                 return keys + [child.key]
             found = walk(child, keys + [child.key])
             if found:

@@ -30,7 +30,10 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
 - Records: one `Resource` per thing of any class form of the **pinned release**; structure errors block, the rest warns
   (ADR-0017); address `<word>/<id>` fixed at creation (routes `records/{path}` after `…/export`); writes and re-pin lock the
   `Project` row (ADR-0024). Every write rewrites its `ResourceLink` rows and its parents' linked-list issues
-  (`RecordLinks`); own linking records block a delete. Export root shapes target only the exported records.
+  (`RecordLinks`); own linking records block a delete. Export root shapes target only the exported records. Names only via
+  `RecordNames` (name property across the data model chain, else first text field, else class · key values; computed, never
+  stored). `/api/records/search` starts every group from `visible_projects`, ≤ 50 projects and 20 hits per group; picks from
+  other projects are stored `{uri, label}` and the label is never refreshed.
 - Vocabulary sources: other projects see only released concepts (Q81); no remote adapters yet.
 - Settings: `URL_PREFIX` → script name, static URL, cookie paths; placeholder `SECRET_KEY` refused when `DEBUG` is off. Limits in
   `core/api/throttles.py`; project-wide report and export are cached only after the permission check.

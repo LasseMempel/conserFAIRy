@@ -1,6 +1,6 @@
 # WP-139: Picking things across projects (API)
 
-Status: ready   <!-- set by the human 2026-11-17 ("set Things 2 to ready") -->
+Status: review   <!-- ready set by the human 2026-11-17 ("set Things 2 to ready") -->
 
 Tier: strong +review   ·   Depends on: WP-135, WP-137   ·   Size: M (one commit series)
 
@@ -72,5 +72,12 @@ Picker UI (WP-160); organisations (WP-101, WP-102); same-as links (WP-140); remo
 none
 
 ## Result
+- `services/record_names.py` (`RecordNames`: name keys per class form, fallback, `matching`, `classes_of`) replaces
+  `RecordService.label`/`label_keys`; `services/record_search.py` (`RecordSearch`); `search_router` in `core/api/records.py`
+  mounted at `/api/records`. `PropertyCandidates.role(uri, value_class)` is public; `record_forms.first_keys` generalises the
+  label walk.
+- The name chain is read with public visibility (a name never depends on the reader). Fallback language: English, else the
+  first (Q125). No throttle on the anonymous search (Q126, review).
+- Sweep: `test_a_private_slug_in_the_query_shows_nothing` covers reads that take `slug` as a query parameter.
 
 ## Review

@@ -135,14 +135,14 @@ class TestLinkedLists:
         obj = service.create({"identifier": "A"})
         first = service.create({"name": "first", BACK_KEY: {"ref": obj.local_id}}, INT)
         second = service.create({"name": "second", BACK_KEY: {"ref": obj.local_id}}, INT)
-        linked = service.describe(obj, service.label_keys(), linked=True)["linked"]
+        linked = service.describe(obj, service.names(), linked=True)["linked"]
         assert linked == {
             LIST_KEY: [
                 {"id": first.local_id, "type": INT, "label": "first"},
                 {"id": second.local_id, "type": INT, "label": "second"},
             ]
         }
-        assert service.describe(obj, service.label_keys())["linked"] is None
+        assert service.describe(obj, service.names())["linked"] is None
 
     def test_parent_warning_follows_child_create_move_and_delete(self, things):
         service = records(things)
@@ -176,7 +176,7 @@ class TestDelete:
             source=foreign, property=P31, target=obj, target_uri="https://e.org/things/object/A"
         )
         service = records(things)
-        assert service.describe(obj, service.label_keys(), linked=True)["linked"] == {LIST_KEY: []}
+        assert service.describe(obj, service.names(), linked=True)["linked"] == {LIST_KEY: []}
         assert warned(obj)
         service.delete(obj.local_id)
         link = ResourceLink.objects.get(source=foreign)

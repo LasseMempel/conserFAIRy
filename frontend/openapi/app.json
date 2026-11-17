@@ -2878,6 +2878,78 @@
         ]
       }
     },
+    "/api/records/search": {
+      "get": {
+        "operationId": "search_records",
+        "summary": "Search Records",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "description": "Part of the name, identifier or address",
+              "maxLength": 200,
+              "minLength": 2,
+              "title": "Q",
+              "type": "string"
+            },
+            "required": true,
+            "description": "Part of the name, identifier or address"
+          },
+          {
+            "in": "query",
+            "name": "class",
+            "schema": {
+              "description": "Class IRI; its subclasses match too",
+              "maxLength": 2000,
+              "title": "Class",
+              "type": "string"
+            },
+            "required": true,
+            "description": "Class IRI; its subclasses match too"
+          },
+          {
+            "in": "query",
+            "name": "slug",
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The project being documented: its records come first",
+              "title": "Slug"
+            },
+            "required": false,
+            "description": "The project being documented: its records come first"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RecordSearchGroup"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            }
+          }
+        },
+        "description": "Things to pick (WP-139, ADR-0028 § 6): this project, then readable documentation projects, then public ones; private\nprojects of others are never searched.",
+        "tags": [
+          "records"
+        ]
+      }
+    },
     "/api/registry/{type}": {
       "get": {
         "operationId": "registry_properties",
@@ -6211,7 +6283,7 @@
                 "type": "null"
               }
             ],
-            "description": "Value of the profile's label field (WP-024 D5); null when empty",
+            "description": "Name of the record: its name field, else class label and up to two key values (WP-139); null only for a record without a class form",
             "title": "Label"
           },
           "created_by": {
@@ -6314,6 +6386,70 @@
           "updated_at"
         ],
         "title": "RecordUpdate",
+        "type": "object"
+      },
+      "RecordHit": {
+        "properties": {
+          "uri": {
+            "description": "Address of the record; stored as `{uri, label}` when picked from another project",
+            "title": "Uri",
+            "type": "string"
+          },
+          "label": {
+            "description": "Name of the record (name field, else class and key values)",
+            "title": "Label",
+            "type": "string"
+          },
+          "project_title": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Project Title",
+            "type": "object"
+          },
+          "class_label": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Class Label",
+            "type": "object"
+          }
+        },
+        "required": [
+          "uri",
+          "label",
+          "project_title",
+          "class_label"
+        ],
+        "title": "RecordHit",
+        "type": "object"
+      },
+      "RecordSearchGroup": {
+        "properties": {
+          "group": {
+            "description": "`project`: the given project; `readable`: documentation projects the user is a member of; `public`: public documentation projects",
+            "enum": [
+              "project",
+              "readable",
+              "public"
+            ],
+            "title": "Group",
+            "type": "string"
+          },
+          "hits": {
+            "description": "At most 20, newest projects first (WP-139 D1)",
+            "items": {
+              "$ref": "#/components/schemas/RecordHit"
+            },
+            "title": "Hits",
+            "type": "array"
+          }
+        },
+        "required": [
+          "group",
+          "hits"
+        ],
+        "title": "RecordSearchGroup",
         "type": "object"
       },
       "PropertyOut": {

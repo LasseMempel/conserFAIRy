@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-139: Picking things across projects (API) (2026-11-17)
+- Records are named by the first single text field on a name property of the data model (`rdfs:label`, `skos:prefLabel`,
+  CRM `P1 → E41 → P190`, their subproperties …), else by the first text field; an empty name shows the class label and up to
+  two key values (date, term, linked parent), e.g. "Object · 2024-03-01 · Wood". Search by `q` also matches the identifier value.
+- `GET /api/records/search?q=&class=&slug=`: hits of the class and its subclasses in this project, then in documentation
+  projects the caller is a member of, then in public ones (≤ 50 projects and 20 hits per group); private projects of others are
+  never searched.
+- Entity references accept `{uri, label}` (label: language map, ≤ 500 characters per value); the label is kept as linked.
+  Record schemas: `SCHEMA_VERSION` 7.
+
 ### Fix: hierarchy roots with parents in other projects (2026-11-16)
 - `GraphService.project_tree` reports a parent only when it lies in the same project. Since links resolve to classes of
   connected projects, classes below a CIDOC CRM class had their CRM parent as tree parent and showed nowhere (KuR data model:

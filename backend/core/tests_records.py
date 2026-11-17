@@ -67,7 +67,7 @@ class TestService:
         revision = Project.objects.get(slug="doc").revision
         updated = records.update(record.local_id, {NAME: "Record 1"}, record.updated_at)
         assert [i["path"] for i in updated.issues] == [f"/{PART}"]
-        assert records.label(updated, records.label_keys()) == "Record 1"
+        assert records.names().name(updated) == "Record 1"
         assert Project.objects.get(slug="doc").revision == revision + 1
 
     def test_stale_update_returns_the_current_record(self, setup):

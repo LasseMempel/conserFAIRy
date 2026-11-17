@@ -64,6 +64,7 @@ import {
   removeReusedElement,
   resourceTree,
   searchConcepts,
+  searchRecords,
   sourceRoots,
   startProfile,
   updateOntologyHeader,
@@ -176,6 +177,8 @@ import type {
   ResourceTreeResponse,
   SearchConceptsData,
   SearchConceptsResponse,
+  SearchRecordsData,
+  SearchRecordsResponse,
   SourceRootsData,
   SourceRootsResponse,
   StartProfileData,
@@ -1458,6 +1461,28 @@ export const updateRecordMutation = (
   }
   return mutationOptions
 }
+
+export const searchRecordsQueryKey = (options: Options<SearchRecordsData>) => createQueryKey("searchRecords", options)
+
+/**
+ * Search Records
+ *
+ * Things to pick (WP-139, ADR-0028 § 6): this project, then readable documentation projects, then public ones; private
+ * projects of others are never searched.
+ */
+export const searchRecordsOptions = (options: Options<SearchRecordsData>) =>
+  queryOptions<SearchRecordsResponse, DefaultError, SearchRecordsResponse, ReturnType<typeof searchRecordsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await searchRecords({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: searchRecordsQueryKey(options),
+  })
 
 export const registryPropertiesQueryKey = (options: Options<RegistryPropertiesData>) =>
   createQueryKey("registryProperties", options)

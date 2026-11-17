@@ -40,7 +40,10 @@ class RecordOut(Schema):
     type: str
     data: dict
     issues: list[Issue]
-    label: str | None = Field(description="Value of the profile's label field (WP-024 D5); null when empty")
+    label: str | None = Field(
+        description="Name of the record: its name field, else class label and up to two key values (WP-139); "
+        "null only for a record without a class form"
+    )
     created_by: str | None = Field(description="Display name of the creator")
     created_at: datetime
     updated_at: datetime
@@ -49,6 +52,21 @@ class RecordOut(Schema):
         description="Single record reads and writes: per linked list key (e.g. `^P31_has_modified`) the records of this project "
         "whose back reference points here, oldest first (WP-155); null in lists",
     )
+
+
+class RecordHit(Schema):
+    uri: str = Field(description="Address of the record; stored as `{uri, label}` when picked from another project")
+    label: str = Field(description="Name of the record (name field, else class and key values)")
+    project_title: dict[str, str]
+    class_label: dict[str, str]
+
+
+class RecordSearchGroup(Schema):
+    group: Literal["project", "readable", "public"] = Field(
+        description="`project`: the given project; `readable`: documentation projects the user is a member of; "
+        "`public`: public documentation projects"
+    )
+    hits: list[RecordHit] = Field(description="At most 20, newest projects first (WP-139 D1)")
 
 
 class ShaclResult(Schema):

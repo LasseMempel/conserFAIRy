@@ -2,6 +2,7 @@
 
 Reads follow the project's visibility (private: members only, 404 otherwise); writes need `can_edit`. A record is addressed by
 its path `<word>/<id>` (D5), checked against `ADDRESS_PATTERN`; it is looked up in the project of `slug` only.
+`search_router` (/api/records) searches across projects (WP-139); its visibility rules live in `RecordSearch`.
 """
 
 import hashlib
@@ -12,14 +13,16 @@ from ninja import Path, Query, Router, Status
 from ninja.pagination import LimitOffsetPagination, paginate
 from ninja.security import SessionAuth
 
-from core.schemas.records import RecordIn, RecordOut, RecordUpdate
+from core.schemas.records import RecordIn, RecordOut, RecordSearchGroup, RecordUpdate
 from core.services.profile_schema import SCHEMA_VERSION, ProfileSchemaBuilder
 from core.services.projects import ProjectService
 from core.services.record_addresses import ADDRESS_PATTERN
+from core.services.record_search import RecordSearch
 from core.services.records import RecordService
 
 session = SessionAuth()
 router = Router(tags=["records"])
+search_router = Router(tags=["records"])
 CLASS = Query(
     None, alias="class", max_length=2000, description="Class IRI of the class form (default: the default class)"
 )
@@ -37,14 +40,15 @@ def _service(request: HttpRequest, slug: str, write: bool = False) -> RecordServ
 class _DescribedPage:
     """A record queryset that the paginator counts and slices; only the requested page is described (labels, creators)."""
 
-    def __init__(self, service: RecordService, records):
-        self.service, self.records, self.keys = service, records, service.label_keys()
+    def __init__(self, service: RecordService, issues: str | None, type_iri: str | None, q: str | None):
+        self.service, self.names = service, service.names()
+        self.records = service.records(issues, type_iri, q, self.names)
 
     def __len__(self) -> int:
         return self.records.count()
 
     def __getitem__(self, page: slice) -> list[dict]:
-        return [self.service.describe(record, self.keys) for record in self.records[page]]
+        return [self.service.describe(record, self.names) for record in self.records[page]]
 
 
 @router.get("/{slug}/records", response=list[RecordOut], auth=None)
@@ -57,7 +61,7 @@ def list_records(
     q: str | None = Query(None, min_length=1, max_length=200, description="Part of the address or name (D9)"),
 ):
     service = _service(request, slug)
-    return _DescribedPage(service, service.records(issues, type, q))
+    return _DescribedPage(service, issues, type, q)
 
 
 @router.get("/{slug}/records/schema", response={200: dict, 304: None}, auth=None)
@@ -92,26 +96,34 @@ def record_identifiers(
     return _service(request, slug).identifiers(cls, q)
 
 
+@search_router.get("/search", response=list[RecordSearchGroup], auth=None)
+def search_records(
+    request: HttpRequest,
+    q: str = Query(..., min_length=2, max_length=200, description="Part of the name, identifier or address"),
+    cls: str = Query(..., alias="class", max_length=2000, description="Class IRI; its subclasses match too"),
+    slug: str | None = Query(None, max_length=40, description="The project being documented: its records come first"),
+):
+    """Things to pick (WP-139, ADR-0028 § 6): this project, then readable documentation projects, then public ones; private
+    projects of others are never searched."""
+    return RecordSearch(request.user).search(q, cls, slug)
+
+
 @router.post("/{slug}/records", response={201: RecordOut}, auth=session)
 def create_record(request: HttpRequest, slug: str, payload: RecordIn):
     service = _service(request, slug, write=True)
-    return Status(
-        201, service.describe(service.create(payload.data, payload.class_), service.label_keys(), linked=True)
-    )
+    return Status(201, service.describe(service.create(payload.data, payload.class_), service.names(), linked=True))
 
 
 @router.get("/{slug}/records/{path:record_id}", response=RecordOut, auth=None)
 def get_record(request: HttpRequest, slug: str, record_id: str = ADDRESS):
     service = _service(request, slug)
-    return service.describe(service.get(record_id), service.label_keys(), linked=True)
+    return service.describe(service.get(record_id), service.names(), linked=True)
 
 
 @router.put("/{slug}/records/{path:record_id}", response=RecordOut, auth=session)
 def update_record(request: HttpRequest, slug: str, payload: RecordUpdate, record_id: str = ADDRESS):
     service = _service(request, slug, write=True)
-    return service.describe(
-        service.update(record_id, payload.data, payload.updated_at), service.label_keys(), linked=True
-    )
+    return service.describe(service.update(record_id, payload.data, payload.updated_at), service.names(), linked=True)
 
 
 @router.delete("/{slug}/records/{path:record_id}", response={204: None}, auth=session)

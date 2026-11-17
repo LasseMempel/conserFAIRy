@@ -1701,7 +1701,7 @@ export type RecordOut = {
   /**
    * Label
    *
-   * Value of the profile's label field (WP-024 D5); null when empty
+   * Name of the record: its name field, else class label and up to two key values (WP-139); null only for a record without a class form
    */
   label: string | null
   /**
@@ -1762,6 +1762,54 @@ export type RecordUpdate = {
    * The `updated_at` the client loaded; a newer record answers 409 with `current`
    */
   updated_at: string
+}
+
+/**
+ * RecordHit
+ */
+export type RecordHit = {
+  /**
+   * Uri
+   *
+   * Address of the record; stored as `{uri, label}` when picked from another project
+   */
+  uri: string
+  /**
+   * Label
+   *
+   * Name of the record (name field, else class and key values)
+   */
+  label: string
+  /**
+   * Project Title
+   */
+  project_title: {
+    [key: string]: string
+  }
+  /**
+   * Class Label
+   */
+  class_label: {
+    [key: string]: string
+  }
+}
+
+/**
+ * RecordSearchGroup
+ */
+export type RecordSearchGroup = {
+  /**
+   * Group
+   *
+   * `project`: the given project; `readable`: documentation projects the user is a member of; `public`: public documentation projects
+   */
+  group: "project" | "readable" | "public"
+  /**
+   * Hits
+   *
+   * At most 20, newest projects first (WP-139 D1)
+   */
+  hits: Array<RecordHit>
 }
 
 /**
@@ -3363,6 +3411,43 @@ export type UpdateRecordResponses = {
 }
 
 export type UpdateRecordResponse = UpdateRecordResponses[keyof UpdateRecordResponses]
+
+export type SearchRecordsData = {
+  body?: never
+  path?: never
+  query: {
+    /**
+     * Q
+     *
+     * Part of the name, identifier or address
+     */
+    q: string
+    /**
+     * Class
+     *
+     * Class IRI; its subclasses match too
+     */
+    class: string
+    /**
+     * Slug
+     *
+     * The project being documented: its records come first
+     */
+    slug?: string | null
+  }
+  url: "/api/records/search"
+}
+
+export type SearchRecordsResponses = {
+  /**
+   * Response
+   *
+   * OK
+   */
+  200: Array<RecordSearchGroup>
+}
+
+export type SearchRecordsResponse = SearchRecordsResponses[keyof SearchRecordsResponses]
 
 export type RegistryPropertiesData = {
   body?: never

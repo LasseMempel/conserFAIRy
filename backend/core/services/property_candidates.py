@@ -115,7 +115,7 @@ class PropertyCandidates:
             "ranges": [self._value_class(c) for c in ranges],
             "value_kind": value_kind,
             "datatype": field_datatype,
-            "role": self._role(uri, ranges),
+            "role": self.role(uri),
             "reverse": False,
             "inverse": None,
             "reverse_label": {},
@@ -164,7 +164,9 @@ class PropertyCandidates:
         roots = set(settings.TERM_ROOTS)
         return class_uri in roots or bool(roots.intersection(self.superclasses(class_uri)))
 
-    def _role(self, uri: str, ranges: list[str]) -> str | None:
+    def role(self, uri: str, value_class: str | None = None) -> str | None:
+        """`name`, `identifier` or None (`NamingProperties`); the range is `value_class` (a qualified step's class) if given."""
+        ranges = [value_class] if value_class else self.chain.refs(uri, "range")
         parents = self.chain.ancestors(uri, "subPropertyOf")
         for parent in parents if not ranges else []:  # without a range: that of the nearest superproperty stating one
             ranges = self.chain.refs(parent, "range")

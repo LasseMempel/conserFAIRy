@@ -170,7 +170,9 @@ class TestRePin:
         with pytest.raises(Conflict) as exc:
             ProfileService(users["owner"]).pin(doc, "forms", "2")
         assert exc.value.code == "record.not_fitting"
-        assert [item.params["label"] for item in exc.value.items] == [intervention.local_id]
+        assert [item.params["label"] for item in exc.value.items] == [
+            "intervention · Vase"
+        ]  # its fallback name (WP-139)
 
     def test_new_word_and_identifier_field_change_only_new_addresses(self, things):  # WP-158 D3
         users, doc = things
