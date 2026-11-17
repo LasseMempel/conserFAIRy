@@ -10,7 +10,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import type { Connection } from "@/hooks/use-graph-edit"
-import type { GraphEdge, RelationEnd } from "@/lib/ontology-graph"
+import type { GraphEdge } from "@/lib/ontology-graph"
+import type { RelationEnd } from "@/lib/ontology-relations"
 
 const OPTION = "h-auto w-full justify-start whitespace-normal text-left"
 
