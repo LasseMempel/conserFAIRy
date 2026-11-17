@@ -259,7 +259,8 @@
       "referenced": "Other records still link to this one:",
       "linked_from": "“{{label}}”",
       "references": "The record links to records that do not exist:",
-      "reference_unknown": "No record with the address {{address}} exists in this project."
+      "reference_unknown": "No record with the address {{address}} exists in this project.",
+      "same_as_self": "A record cannot be the same as itself; remove the link to this record."
     },
     "source": {
       "not_found": "This vocabulary was not found, or you cannot see it.",

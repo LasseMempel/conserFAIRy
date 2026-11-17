@@ -33,7 +33,9 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   (`RecordLinks`); own linking records block a delete. Export root shapes target only the exported records. Names only via
   `RecordNames` (name property across the data model chain, else first text field, else class · key values; computed, never
   stored). `/api/records/search` starts every group from `visible_projects`, ≤ 50 projects and 20 hits per group; picks from
-  other projects are stored `{uri, label}` and the label is never refreshed.
+  other projects are stored `{uri, label}` and the label is never refreshed. `sameAs`/`seeAlso` are top-level record keys
+  outside the fields (`LINK_KEYS`; a field of the same key wins). Connections (`GraphService.incoming`): rows of other
+  `visible_projects` to the entry or, unresolved, to its URI (other projects' record URIs never resolve yet, Q127).
 - Vocabulary sources: other projects see only released concepts (Q81); no remote adapters yet.
 - Settings: `URL_PREFIX` → script name, static URL, cookie paths; placeholder `SECRET_KEY` refused when `DEBUG` is off. Limits in
   `core/api/throttles.py`; project-wide report and export are cached only after the permission check.

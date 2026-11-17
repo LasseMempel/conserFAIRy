@@ -259,7 +259,8 @@
       "referenced": "Andere Datensätze verweisen noch auf diesen:",
       "linked_from": "„{{label}}“",
       "references": "Der Datensatz verweist auf Datensätze, die es nicht gibt:",
-      "reference_unknown": "In diesem Projekt gibt es keinen Datensatz mit der Adresse {{address}}."
+      "reference_unknown": "In diesem Projekt gibt es keinen Datensatz mit der Adresse {{address}}.",
+      "same_as_self": "Ein Datensatz kann nicht derselbe sein wie er selbst; entfernen Sie den Verweis auf diesen Datensatz."
     },
     "source": {
       "not_found": "Dieses Vokabular wurde nicht gefunden, oder Sie können es nicht sehen.",

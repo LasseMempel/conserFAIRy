@@ -120,8 +120,8 @@ class RecordService:
         profile, links = self.profile(), RecordLinks(self.project, self.user)
         form = profile.form(class_iri)
         issues = self._check(form, data) + links.list_issues(form)
-        edges = links.collect(form, data)
         local_id = RecordAddress.build(form.word, form.identifier_field, data)
+        edges = links.collect(form, data, address=local_id)
         if Resource.objects.filter(project=self.project, local_id=local_id).exists():
             raise Conflict(
                 f"The address {local_id} is already taken; change the identifier.",
@@ -155,7 +155,7 @@ class RecordService:
             current = {"data": record.data, "updated_at": record.updated_at}
             raise Conflict("This record was changed by someone else.", extra={"current": current}, code="record.stale")
         form, links = profile.form(record.type), RecordLinks(self.project, self.user)
-        edges = links.collect(form, data)
+        edges = links.collect(form, data, address=record.local_id)
         parents = links.parent_ids(record)
         record.issues = self._check(form, data) + links.list_issues(form, record)
         record.data = data

@@ -5,6 +5,7 @@ Walks the `ProfileTree` of the record's class form, the same tree that defines t
 inline sections and intermediate steps are blank nodes typed with their step class; inverse steps are written in their direction;
 concept IRIs carry their stored labels; free text becomes a typed blank node (ADR-0021); names in text-or-URI fields and local
 identifiers in references are CIDOC CRM appellations/identifiers. A header node names the profile the data conforms to.
+`sameAs`/`seeAlso` become `owl:sameAs`/`rdfs:seeAlso` to the target's address only: its stored name is never written (WP-140).
 """
 
 import re
@@ -17,6 +18,7 @@ from rdflib.namespace import DCTERMS, OWL, XSD
 
 from core.models import Project, Release
 from core.services.identifiers import UriBuilder, is_absolute_uri, is_valid_iri
+from core.services.profile_schema import LINK_KEYS
 from core.services.profile_tree import ProfileTree, TreeNode
 
 CRM = Namespace("http://www.cidoc-crm.org/cidoc-crm/")
@@ -79,7 +81,18 @@ class RecordRdfWriter:
         if tree is not None:
             self.origins[subject] = Origin(local_id, "", tree.root, tree.list_root)
             self._children(subject, tree.root, data, local_id, "")
+            self._same(subject, tree.root, data)
         return subject
+
+    def _same(self, subject: URIRef, root: TreeNode, data: dict) -> None:
+        fields = {child.key for child in root.ordered()}
+        for key, prop in LINK_KEYS.items():
+            values = data.get(key) if key not in fields else None
+            for value in values if isinstance(values, list) else []:
+                ref, uri = (value.get("ref"), value.get("uri")) if isinstance(value, dict) else (None, None)
+                iri = self.namespace + ref if isinstance(ref, str) else uri
+                if isinstance(iri, str) and is_valid_iri(iri):
+                    self.graph.add((subject, URIRef(prop), URIRef(iri)))
 
     def header(self, subjects: list[URIRef], version: str | None = None) -> None:
         """The dataset node: the documentation project (and release), the profile it conforms to, its license (D5)."""

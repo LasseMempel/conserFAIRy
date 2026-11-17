@@ -1205,6 +1205,51 @@
         ]
       }
     },
+    "/api/projects/{slug}/resources/item/connections": {
+      "get": {
+        "operationId": "resource_connections",
+        "summary": "Resource Connections",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "local_id",
+            "schema": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "pattern": "^\\S+$",
+              "title": "Local Id",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "Entries of other readable projects that link to this term, class or property, by relation (WP-140).",
+        "tags": [
+          "resources"
+        ]
+      }
+    },
     "/api/projects/{slug}/resources/item/deprecate": {
       "post": {
         "operationId": "deprecate_resource",
@@ -2732,6 +2777,51 @@
           }
         },
         "description": "Identifiers already used in this project's reference fields to `class`, best matches first (WP-024 D4).",
+        "tags": [
+          "records"
+        ]
+      }
+    },
+    "/api/projects/{slug}/records/{record_id}/connections": {
+      "get": {
+        "operationId": "record_connections",
+        "summary": "Record Connections",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "record_id",
+            "schema": {
+              "description": "Record address `<word>/<id>`",
+              "pattern": "^[a-z0-9-]{1,40}/[A-Za-z0-9._~-]{1,200}$",
+              "title": "Record Id",
+              "type": "string"
+            },
+            "required": true,
+            "description": "Record address `<word>/<id>`"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "Entries of other readable projects that link to this record, by relation (WP-140); before `records/{path}`.",
         "tags": [
           "records"
         ]
@@ -4762,6 +4852,132 @@
           "updated_at"
         ],
         "title": "ResourceUpdate",
+        "type": "object"
+      },
+      "ConnectionEntry": {
+        "properties": {
+          "project_title": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Title of the linking entry's project (language map)",
+            "title": "Project Title",
+            "type": "object"
+          },
+          "slug": {
+            "description": "Slug of the linking entry's project",
+            "title": "Slug",
+            "type": "string"
+          },
+          "local_id": {
+            "description": "Address of the linking record, or local id of the term, class or property",
+            "title": "Local Id",
+            "type": "string"
+          },
+          "label": {
+            "description": "Its name (records: from their own project's form, else the address)",
+            "title": "Label",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "record",
+              "term",
+              "class",
+              "property"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_title",
+          "slug",
+          "local_id",
+          "label",
+          "kind"
+        ],
+        "title": "ConnectionEntry",
+        "type": "object"
+      },
+      "ConnectionGroup": {
+        "properties": {
+          "property": {
+            "description": "IRI of the relation",
+            "title": "Property",
+            "type": "string"
+          },
+          "inverse": {
+            "description": "The statement runs from this entry to the linking ones (an inverse step `^P`)",
+            "title": "Inverse",
+            "type": "boolean"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Built-in property name to translate (`sameAs`, `exactMatch`, `subClassOf` …)",
+            "title": "Name"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Label of the property in a readable ontology (language map)",
+            "title": "Label"
+          },
+          "total": {
+            "description": "Linking entries in readable projects; `entries` holds at most 20, newest first",
+            "title": "Total",
+            "type": "integer"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/ConnectionEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "property",
+          "inverse",
+          "name",
+          "label",
+          "total",
+          "entries"
+        ],
+        "title": "ConnectionGroup",
+        "type": "object"
+      },
+      "ConnectionsOut": {
+        "properties": {
+          "groups": {
+            "description": "At most 10, largest first",
+            "items": {
+              "$ref": "#/components/schemas/ConnectionGroup"
+            },
+            "title": "Groups",
+            "type": "array"
+          }
+        },
+        "required": [
+          "groups"
+        ],
+        "title": "ConnectionsOut",
         "type": "object"
       },
       "DeprecateIn": {

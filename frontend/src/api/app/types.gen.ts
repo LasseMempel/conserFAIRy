@@ -868,6 +868,96 @@ export type ResourceUpdate = {
 }
 
 /**
+ * ConnectionEntry
+ */
+export type ConnectionEntry = {
+  /**
+   * Project Title
+   *
+   * Title of the linking entry's project (language map)
+   */
+  project_title: {
+    [key: string]: string
+  }
+  /**
+   * Slug
+   *
+   * Slug of the linking entry's project
+   */
+  slug: string
+  /**
+   * Local Id
+   *
+   * Address of the linking record, or local id of the term, class or property
+   */
+  local_id: string
+  /**
+   * Label
+   *
+   * Its name (records: from their own project's form, else the address)
+   */
+  label: string
+  /**
+   * Kind
+   */
+  kind: "record" | "term" | "class" | "property"
+}
+
+/**
+ * ConnectionGroup
+ */
+export type ConnectionGroup = {
+  /**
+   * Property
+   *
+   * IRI of the relation
+   */
+  property: string
+  /**
+   * Inverse
+   *
+   * The statement runs from this entry to the linking ones (an inverse step `^P`)
+   */
+  inverse: boolean
+  /**
+   * Name
+   *
+   * Built-in property name to translate (`sameAs`, `exactMatch`, `subClassOf` …)
+   */
+  name: string | null
+  /**
+   * Label
+   *
+   * Label of the property in a readable ontology (language map)
+   */
+  label: {
+    [key: string]: string
+  } | null
+  /**
+   * Total
+   *
+   * Linking entries in readable projects; `entries` holds at most 20, newest first
+   */
+  total: number
+  /**
+   * Entries
+   */
+  entries: Array<ConnectionEntry>
+}
+
+/**
+ * ConnectionsOut
+ */
+export type ConnectionsOut = {
+  /**
+   * Groups
+   *
+   * At most 10, largest first
+   */
+  groups: Array<ConnectionGroup>
+}
+
+/**
  * DeprecateIn
  */
 export type DeprecateIn = {
@@ -2532,6 +2622,32 @@ export type UpdateResourceResponses = {
 
 export type UpdateResourceResponse = UpdateResourceResponses[keyof UpdateResourceResponses]
 
+export type ResourceConnectionsData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query: {
+    /**
+     * Local Id
+     */
+    local_id: string
+  }
+  url: "/api/projects/{slug}/resources/item/connections"
+}
+
+export type ResourceConnectionsResponses = {
+  /**
+   * OK
+   */
+  200: ConnectionsOut
+}
+
+export type ResourceConnectionsResponse = ResourceConnectionsResponses[keyof ResourceConnectionsResponses]
+
 export type DeprecateResourceData = {
   body: DeprecateIn
   path: {
@@ -3330,6 +3446,33 @@ export type RecordIdentifiersResponses = {
 }
 
 export type RecordIdentifiersResponse = RecordIdentifiersResponses[keyof RecordIdentifiersResponses]
+
+export type RecordConnectionsData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+    /**
+     * Record Id
+     *
+     * Record address `<word>/<id>`
+     */
+    record_id: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/records/{record_id}/connections"
+}
+
+export type RecordConnectionsResponses = {
+  /**
+   * OK
+   */
+  200: ConnectionsOut
+}
+
+export type RecordConnectionsResponse = RecordConnectionsResponses[keyof RecordConnectionsResponses]
 
 export type DeleteRecordData = {
   body?: never

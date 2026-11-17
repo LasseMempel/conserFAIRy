@@ -94,6 +94,8 @@ import type {
   ProfileSchemaResponses,
   ProfileShapesData,
   ProfileShapesResponses,
+  RecordConnectionsData,
+  RecordConnectionsResponses,
   RecordIdentifiersData,
   RecordIdentifiersResponses,
   RecordSchemaData,
@@ -112,6 +114,8 @@ import type {
   RemoveMemberResponses,
   RemoveReusedElementData,
   RemoveReusedElementResponses,
+  ResourceConnectionsData,
+  ResourceConnectionsResponses,
   ResourceTreeData,
   ResourceTreeResponses,
   SearchConceptsData,
@@ -515,6 +519,19 @@ export const updateResource = <ThrowOnError extends boolean = false>(
       "Content-Type": "application/json",
       ...options.headers,
     },
+  })
+
+/**
+ * Resource Connections
+ *
+ * Entries of other readable projects that link to this term, class or property, by relation (WP-140).
+ */
+export const resourceConnections = <ThrowOnError extends boolean = false>(
+  options: Options<ResourceConnectionsData, ThrowOnError>
+): RequestResult<ResourceConnectionsResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<ResourceConnectionsResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/resources/item/connections",
+    ...options,
   })
 
 /**
@@ -1036,6 +1053,19 @@ export const recordIdentifiers = <ThrowOnError extends boolean = false>(
 ): RequestResult<RecordIdentifiersResponses, unknown, ThrowOnError> =>
   (options.client ?? client).get<RecordIdentifiersResponses, unknown, ThrowOnError>({
     url: "/api/projects/{slug}/records/identifiers",
+    ...options,
+  })
+
+/**
+ * Record Connections
+ *
+ * Entries of other readable projects that link to this record, by relation (WP-140); before `records/{path}`.
+ */
+export const recordConnections = <ThrowOnError extends boolean = false>(
+  options: Options<RecordConnectionsData, ThrowOnError>
+): RequestResult<RecordConnectionsResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<RecordConnectionsResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/records/{record_id}/connections",
     ...options,
   })
 

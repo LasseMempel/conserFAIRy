@@ -7,6 +7,7 @@ from ninja import Query, Router, Status
 from ninja.pagination import LimitOffsetPagination, paginate
 from ninja.security import SessionAuth
 
+from core.schemas.connections import ConnectionsOut
 from core.schemas.fields import LANG_TAG, LocalId
 from core.schemas.registry import compact, expand, registry
 from core.schemas.resources import (
@@ -18,6 +19,7 @@ from core.schemas.resources import (
     TreeNode,
 )
 from core.schemas.skos import BROADER
+from core.services.entry_connections import ConnectionsService
 from core.services.errors import NotFound
 from core.services.graph import GraphService
 from core.services.projects import ProjectService
@@ -118,6 +120,12 @@ def get_resource(request: HttpRequest, slug: str, local_id: LocalId):
         GraphService.inverse_of(resource) if compact(resource.type) in INVERSE_TYPES else None
     )  # records: user classes
     return _out(resource) | {"inverse": inverse}
+
+
+@router.get("/{slug}/resources/item/connections", response=ConnectionsOut, auth=None)
+def resource_connections(request: HttpRequest, slug: str, local_id: LocalId):
+    """Entries of other readable projects that link to this term, class or property, by relation (WP-140)."""
+    return ConnectionsService(request.user).of(ResourceService(_project(request, slug)).get(local_id))
 
 
 @router.post("/{slug}/resources", response={201: ResourceOut}, auth=session)

@@ -8,6 +8,8 @@
   `ui:bindings`, `ui:options`, `ui:targetClass`, `ui:nesting`); intermediate steps without an own field have `ui:step: true`.
   `ui:lists`: the linked lists (`list` fields, no key in the data) in field order: `key` as in `RecordOut.linked`, title,
   obligation, target class and `back`, the record key path of the back reference in the child (WP-156).
+- `sameAs`/`seeAlso` (`LINK_KEYS`, ADR-0028 § 11–12): top-level keys of every record, outside the class form's fields (no
+  obligation, no SHACL shape, no UI entry): lists of up to `LINKS_MAX` `{ref}` | `{uri, label}` (WP-140).
 """
 
 from core.schemas.fields import IRI_PATTERN
@@ -17,7 +19,7 @@ from core.services.profile_tree import ProfileTree, TreeNode, local_name
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
 XSD = "http://www.w3.org/2001/XMLSchema#"
 # Part of the schema ETags: bump when the generated schemas change, so cached client copies are refetched.
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 IRI = {
     "type": "string",
     "format": "uri",
@@ -29,6 +31,11 @@ LANG_MAP = {
     "propertyNames": {"pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"},
     "additionalProperties": {"type": "string", "maxLength": 500},
 }
+LINK_KEYS = {  # record key → property: the same thing, or a cautious "describes the same thing, not checked"
+    "sameAs": "http://www.w3.org/2002/07/owl#sameAs",
+    "seeAlso": "http://www.w3.org/2000/01/rdf-schema#seeAlso",
+}
+LINKS_MAX = 50
 DEFS = {
     # ADR-0021: a picked concept, a manually entered URI (unverified) or free text
     "concept": {
@@ -75,6 +82,11 @@ DEFS = {
     },
 }
 
+DEFS["link"] = {
+    "oneOf": DEFS["reference"]["oneOf"][:2]
+}  # a record of this project or an address with its name (WP-139)
+LINKS = {"type": "array", "maxItems": LINKS_MAX, "items": {"$ref": "#/$defs/link"}}
+
 
 def scalar_schema(f: dict) -> dict:
     kind, datatype = f["value_kind"], f.get("datatype")
@@ -105,7 +117,10 @@ class ProfileSchemaBuilder:
         return self._document(conformance=True)
 
     def _document(self, conformance: bool) -> dict:
-        return {"$schema": DIALECT, **self._object(self.tree.root, conformance), "$defs": DEFS}
+        root = self._object(self.tree.root, conformance)
+        own = root["properties"]  # a field of the same key wins
+        root["properties"] = {**own, **{key: LINKS for key in LINK_KEYS if key not in own}}
+        return {"$schema": DIALECT, **root, "$defs": DEFS}
 
     def _object(self, node: TreeNode, conformance: bool) -> dict:
         schema = {

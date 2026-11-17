@@ -1,6 +1,6 @@
 # WP-140: Same as and connections (API)
 
-Status: ready   <!-- set by the human 2026-11-17 ("set Things 2 to ready") -->
+Status: review   <!-- ready set by the human 2026-11-17 ("set Things 2 to ready") -->
 
 Tier: strong +review   ·   Depends on: WP-133, WP-139   ·   Size: M (one commit series)
 
@@ -69,5 +69,14 @@ before creating a record (dropped, ADR-0028 § 11 amended).
 none
 
 ## Result
+- Schema: `LINK_KEYS`/`LINKS_MAX` in `profile_schema.py`, `$defs/link` = `{ref}` | `{uri, label}`, `SCHEMA_VERSION` 8; no UI
+  schema entry (WP-162). `RecordLinks.collect(…, address=)` writes the rows and refuses a self link (`record.same_as_self`,
+  de + en text); the exporter writes URI-only triples.
+- `GraphService.incoming(resource, uri, visible, groups, per_group)`; `ConnectionsService` in `core/services/entry_connections.py`.
+  Group: `property`, `inverse`, `name` (registry or `sameAs`/`seeAlso`, for the UI's plain words), `label` (ontology label from
+  a readable project), `total`, `entries` `{project_title, slug, local_id, label, kind}`; labels are text (English, else first).
+- Resource endpoint is `resources/item/connections?local_id=` (local ids may be URIs, as every resource route).
+- Deviation: unresolved rows count by the entry's URI, because term values never store a target (WP-155 D8) and another project's
+  record address never resolves (`UriBuilder.parse`, Q127). The detach on delete therefore never meets a cross-project record row.
 
 ## Review

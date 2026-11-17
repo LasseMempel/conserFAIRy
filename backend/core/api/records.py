@@ -13,8 +13,10 @@ from ninja import Path, Query, Router, Status
 from ninja.pagination import LimitOffsetPagination, paginate
 from ninja.security import SessionAuth
 
+from core.schemas.connections import ConnectionsOut
 from core.schemas.records import RecordIn, RecordOut, RecordSearchGroup, RecordUpdate
 from core.services.profile_schema import SCHEMA_VERSION, ProfileSchemaBuilder
+from core.services.entry_connections import ConnectionsService
 from core.services.projects import ProjectService
 from core.services.record_addresses import ADDRESS_PATTERN
 from core.services.record_search import RecordSearch
@@ -112,6 +114,12 @@ def search_records(
 def create_record(request: HttpRequest, slug: str, payload: RecordIn):
     service = _service(request, slug, write=True)
     return Status(201, service.describe(service.create(payload.data, payload.class_), service.names(), linked=True))
+
+
+@router.get("/{slug}/records/{path:record_id}/connections", response=ConnectionsOut, auth=None)
+def record_connections(request: HttpRequest, slug: str, record_id: str = ADDRESS):
+    """Entries of other readable projects that link to this record, by relation (WP-140); before `records/{path}`."""
+    return ConnectionsService(request.user).of(_service(request, slug).get(record_id))
 
 
 @router.get("/{slug}/records/{path:record_id}", response=RecordOut, auth=None)

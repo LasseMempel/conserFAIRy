@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-140: Same as and connections (API) (2026-11-17)
+- Every record may hold `sameAs` and `seeAlso` (outside its form's fields, up to 50 each, `{ref}` or `{uri, label}`); they are
+  stored as `owl:sameAs` / `rdfs:seeAlso` links and exported with the target's address only. A link to the record itself is refused.
+- `GET /api/projects/{slug}/records/{path}/connections` and `GET /api/projects/{slug}/resources/item/connections?local_id=`:
+  the entries of other readable projects that link to a record, term, class or property, grouped by relation (≤ 10 groups,
+  ≤ 20 newest entries each, with totals); unreadable projects are never counted.
+
 ### WP-160: Picking things across projects (UI) (2026-11-17)
 - *Pick existing* searches this project, then the user's other documentation projects, then public ones (three titled groups,
   each hit with project title and class); a pick from elsewhere stores `{uri, label}`, an own one `{ref}`.

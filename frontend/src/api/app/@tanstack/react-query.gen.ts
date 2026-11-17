@@ -53,6 +53,7 @@ import {
   profileProperties,
   profileSchema,
   profileShapes,
+  recordConnections,
   recordIdentifiers,
   recordSchema,
   recordShacl,
@@ -62,6 +63,7 @@ import {
   removeImport,
   removeMember,
   removeReusedElement,
+  resourceConnections,
   resourceTree,
   searchConcepts,
   searchRecords,
@@ -155,6 +157,8 @@ import type {
   ProfileSchemaData,
   ProfileSchemaResponse,
   ProfileShapesData,
+  RecordConnectionsData,
+  RecordConnectionsResponse,
   RecordIdentifiersData,
   RecordIdentifiersResponse,
   RecordSchemaData,
@@ -173,6 +177,8 @@ import type {
   RemoveMemberResponse,
   RemoveReusedElementData,
   RemoveReusedElementResponse,
+  ResourceConnectionsData,
+  ResourceConnectionsResponse,
   ResourceTreeData,
   ResourceTreeResponse,
   SearchConceptsData,
@@ -706,6 +712,33 @@ export const updateResourceMutation = (
   }
   return mutationOptions
 }
+
+export const resourceConnectionsQueryKey = (options: Options<ResourceConnectionsData>) =>
+  createQueryKey("resourceConnections", options)
+
+/**
+ * Resource Connections
+ *
+ * Entries of other readable projects that link to this term, class or property, by relation (WP-140).
+ */
+export const resourceConnectionsOptions = (options: Options<ResourceConnectionsData>) =>
+  queryOptions<
+    ResourceConnectionsResponse,
+    DefaultError,
+    ResourceConnectionsResponse,
+    ReturnType<typeof resourceConnectionsQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await resourceConnections({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: resourceConnectionsQueryKey(options),
+  })
 
 /**
  * Deprecate Resource
@@ -1403,6 +1436,33 @@ export const recordIdentifiersOptions = (options: Options<RecordIdentifiersData>
       return data
     },
     queryKey: recordIdentifiersQueryKey(options),
+  })
+
+export const recordConnectionsQueryKey = (options: Options<RecordConnectionsData>) =>
+  createQueryKey("recordConnections", options)
+
+/**
+ * Record Connections
+ *
+ * Entries of other readable projects that link to this record, by relation (WP-140); before `records/{path}`.
+ */
+export const recordConnectionsOptions = (options: Options<RecordConnectionsData>) =>
+  queryOptions<
+    RecordConnectionsResponse,
+    DefaultError,
+    RecordConnectionsResponse,
+    ReturnType<typeof recordConnectionsQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await recordConnections({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: recordConnectionsQueryKey(options),
   })
 
 /**

@@ -2,7 +2,8 @@
 
 Every record write rewrites the record's `ResourceLink` rows from its data, walking its class form tree (part-of parts included):
 `{ref}` → the record of this project, `{uri}` → `LinkBuilder.resolve_uri` (unresolved: `target_uri` only), a term value `{uri}` →
-`target_uri` only (D8); an inverse step `^P` gives a row with `inverse` (D4). A linked list (`list` field) is the reverse view of its
+`target_uri` only (D8); an inverse step `^P` gives a row with `inverse` (D4); the top-level `sameAs`/`seeAlso` entries give
+`owl:sameAs`/`rdfs:seeAlso` rows like references (WP-140). A linked list (`list` field) is the reverse view of its
 children's back references (D3), read through `GraphService.linked`; its obligation is a conformance issue of the parent (§ 8),
 recomputed when a child is written (D7). Callers hold the project lock (ADR-0024 A4); parent rows are locked after it.
 """
@@ -14,6 +15,7 @@ from core.models import Project, Resource, ResourceLink
 from core.services.errors import ErrorItem, Invalid
 from core.services.graph import GraphService
 from core.services.links import LinkBuilder
+from core.services.profile_schema import LINK_KEYS
 from core.services.profile_tree import REQUIRING, TreeNode, back_step
 from core.services.record_forms import FormView, PinnedProfile
 from core.services.record_validation import issue, pointer
@@ -43,11 +45,13 @@ class RecordLinks:
         return Resource.objects.filter(project=self.project, local_id=local_id).first()
 
     # --- rows --------------------------------------------------------------
-    def collect(self, form: FormView, data: dict, strict: bool = True) -> list[Edge]:
-        """The rows of `data`; a `{ref}` to no record of this project rejects the write (`strict`) or is left out."""
+    def collect(self, form: FormView, data: dict, strict: bool = True, address: str | None = None) -> list[Edge]:
+        """The rows of `data`; a `{ref}` to no record of this project rejects the write (`strict`) or is left out. With the
+        record's `address`, a same-as or see-also link to the record itself rejects the write."""
         edges: dict[tuple, Edge] = {}
         errors: list[ErrorItem] = []
         self._walk(form.tree.root, data, [], edges, errors)
+        self._same(form, data, address, edges, errors)
         if errors and strict:
             raise Invalid(
                 "The record links to records that do not exist.", errors, field="data", code="record.references"
@@ -68,11 +72,31 @@ class RecordLinks:
                 if child.children:
                     self._walk(child, entry, where, edges, errors)
 
+    def _same(self, form: FormView, data: dict, address: str | None, edges: dict, errors: list) -> None:
+        """The `sameAs`/`seeAlso` lists (keys outside the class form's fields; a field of the same key is walked as a field)."""
+        fields = {child.key for child in form.tree.root.ordered()}
+        own = self.builder.uris.project_namespace(self.project) + address if address else None
+        for key, prop in LINK_KEYS.items():
+            values = data.get(key) if key not in fields else None
+            for index, value in enumerate(values if isinstance(values, list) else []):
+                if address and isinstance(value, dict) and (value.get("ref") == address or value.get("uri") == own):
+                    at = pointer([key, index])
+                    raise Invalid(
+                        "A record cannot be linked as the same as itself.",
+                        [ErrorItem(f"{at}: the record itself", "record.same_as_self", {"field": at})],
+                        field="data",
+                        code="record.same_as_self",
+                    )
+                self._add(prop, False, "entity", value, [key, index], edges, errors)
+
     def _edge(self, node: TreeNode, value, where: list, edges: dict, errors: list) -> None:
         kind = node.field["value_kind"]
-        if not isinstance(value, dict) or kind not in ("entity", "concept"):
+        if kind in ("entity", "concept"):
+            self._add(node.step["property"], bool(node.step.get("inverse")), kind, value, where, edges, errors)
+
+    def _add(self, prop: str, inverse: bool, kind: str, value, where: list, edges: dict, errors: list) -> None:
+        if not isinstance(value, dict):
             return
-        prop, inverse = node.step["property"], bool(node.step.get("inverse"))
         if kind == "entity" and isinstance(value.get("ref"), str):
             target = self._local(value["ref"])
             if target is None:

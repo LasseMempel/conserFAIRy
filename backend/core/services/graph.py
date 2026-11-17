@@ -1,7 +1,7 @@
 """The only place that traverses ResourceLink (ADR-0015)."""
 
 from django.db import connection
-from django.db.models import Case, F, FilteredRelation, Q, When
+from django.db.models import Case, Count, F, FilteredRelation, Q, QuerySet, When
 
 from core.models import Project, Resource, ResourceLink
 from core.schemas.owl import INVERSE_OF
@@ -96,6 +96,33 @@ class GraphService:
         links = ResourceLink.objects.all()
         links = links.filter(target=resource) if resource is not None else links.filter(target_uri=uri)
         return Resource.objects.filter(pk__in=links.values("source_id")).exclude(pk=getattr(resource, "pk", None))
+
+    @staticmethod
+    def incoming(resource: Resource, uri: str, visible: QuerySet, groups: int = 10, per_group: int = 20) -> list[dict]:
+        """Entries of other projects in `visible` linking to `resource` (rows with it as target, or unresolved rows naming its `uri`,
+        e.g. term values, D8 of WP-155), per (property, direction): the `groups` largest groups, each with its total and its
+        `per_group` newest linking entries (ADR-0028 § 12, WP-140)."""
+        links = ResourceLink.objects.filter(
+            Q(target=resource) | Q(target__isnull=True, target_uri=uri), source__project__in=visible
+        ).exclude(source__project_id=resource.project_id)
+        counts = (
+            links.values("property", "inverse")
+            .annotate(total=Count("source_id", distinct=True))
+            .order_by("-total", "property", "inverse")[:groups]
+        )
+        return [
+            {
+                **group,
+                "sources": list(
+                    Resource.objects.filter(
+                        pk__in=links.filter(property=group["property"], inverse=group["inverse"]).values("source_id")
+                    )
+                    .select_related("project")
+                    .order_by("-updated_at", "-pk")[:per_group]
+                ),
+            }
+            for group in counts
+        ]
 
     @staticmethod
     def linked(resource: Resource, property_iri: str, inverse: bool, type_iri: str | None = None):
