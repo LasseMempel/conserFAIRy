@@ -26,7 +26,7 @@ on 2026-11-27 (dev server, so 109 and 167 are not needed for it; human 2026-11-1
 6. FrankenVoc on conserFAIRy vocabularies: 065 (if there is time before the meeting).
 7. Documentation CSV (ADR-0030): 041, 138, 164, 165.
 8. Form designer after the two structure spikes (Q135): 181, 172, 177, 170, 171 (170 and 171 may be replaced by the structure view).
-9. Then FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
+9. Then 183, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
 10. Usability: 174, 175, 173, then 176.
 
 ## Editing (human, 2026-11-12)
@@ -85,6 +85,7 @@ are reseeded. Row sizes are estimates; Prepare splits by seam.
 | 164 | Documentation CSV import (UI): upload, dry-run report with row and column, import or cancel, "update existing" | strong | 138 |
 | 165 | Column mapping for the CSV import: assign own column names to form fields, kept per project (ADR-0030 § 9; backlog "Record import") | strong+review | 164 |
 | 143 | Export "with inferred statements": inverse statements, CRM superclasses and superproperties, merged same-as links, on request; computed on the RDF graph the writer produces (Oxigraph has no reasoner), so a later inferred named graph uses the same code (ADR-0029 § 6, ADR-0028 § 13) | strong | 133, 140 |
+| 183 | A property of a built-on model (CIDOC CRM) used directly between own classes: connecting them in the graph writes an `owl:allValuesFrom` restriction on the own class (union for several targets), drawn as an edge, plain words in the relation's detail, the restriction read-only under technical details; report check when the classes do not fit the property's domain or range; the form designer lists these relations as own properties; OWL importer reads and OWL export writes them (Q138; domain model change, amends ADR-0029 § 5) | strong | 178, 179 |
 | 180 | FrankenOnt: a reference model or another released ontology side by side with the own ontology; classes and properties dragged into it keep their canonical URIs (ADR-0020; builds on 053/054 and the browser of 159; TS4NFDI ontologies with 067) | strong | 159, 178 |
 | 181 | Linked lists: "+ link existing" next to "+ add" (same project only); the designer shows "belongs to one / several" on the relation (the back-reference field's `repeatable`); a record linked elsewhere moves only after a question when it may belong to one (Q136) | strong | 156 |
 | 182 | KuR data model regenerated (`fixtures/build/`, seed change, Q109; human 2026-11-18): own KuR relation properties for every relation the form uses, each a subproperty of the CRM property used today, with KuR "applies to" and "value" (Q135 a), so the ontology view is connected; the object is the hub and lists its condition assessments, interventions, examinations, monitorings, samplings, risk assessments, conservation concepts and documentations; conservation concept and risk assessment become pages (an intervention links to its concept); conservation conditions, handling recommendations and previous environmental conditions become sections of the object; Dokumentation keeps the record metadata and links only to the object; default page: the object until 172; example project follows | strong | – |
