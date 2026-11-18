@@ -15,18 +15,19 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 
 ## Order of the next batches (human, 2026-11-12; 2026-11-17; 2026-11-18)
 The only place the order is written. Every Prepare starts here with the first line; when every package of a batch is done, its line goes
-(at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Lines 1–5 are the demo target for the meeting
+(at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Lines 1–6 are the demo target for the meeting
 on 2026-11-27 (dev server, so 109 and 167 are not needed for it; human 2026-11-18). A seam audit (`docs/audit/`) follows line 2; the
 2026-11 audit rows wait for it, except 076.
 1. Addresses and organisations: 166, 169, 101, 102 (one change of `UriBuilder.parse` for record words and organisation segments; a demo organisation in `make demo`).
-2. Graph overhaul: 178, 129, 159.
-3. RDF everywhere: 036, 179, 076, 047, 038.
-4. Comments: 050, 052.
-5. FrankenVoc on conserFAIRy vocabularies: 065 (if there is time before the meeting).
-6. Documentation CSV (ADR-0030): 041, 138, 164, 165.
-7. Form designer after the two structure spikes (Q135): 181, 172, 177, 170, 171 (170 and 171 may be replaced by the structure view).
-8. Then FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
-9. Usability: 174, 175, 173, then 176.
+2. KuR data model for the demo: 182 (seed change, Q109).
+3. Graph overhaul: 178, 129, 159.
+4. RDF everywhere: 036, 179, 076, 047, 038.
+5. Comments: 050, 052.
+6. FrankenVoc on conserFAIRy vocabularies: 065 (if there is time before the meeting).
+7. Documentation CSV (ADR-0030): 041, 138, 164, 165.
+8. Form designer after the two structure spikes (Q135): 181, 172, 177, 170, 171 (170 and 171 may be replaced by the structure view).
+9. Then FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
+10. Usability: 174, 175, 173, then 176.
 
 ## Editing (human, 2026-11-12)
 Vocabularies, ontologies and forms become editable. Paths: vocabularies in the detail view, tree (hierarchy) and table;
@@ -86,6 +87,7 @@ are reseeded. Row sizes are estimates; Prepare splits by seam.
 | 143 | Export "with inferred statements": inverse statements, CRM superclasses and superproperties, merged same-as links, on request; computed on the RDF graph the writer produces (Oxigraph has no reasoner), so a later inferred named graph uses the same code (ADR-0029 § 6, ADR-0028 § 13) | strong | 133, 140 |
 | 180 | FrankenOnt: a reference model or another released ontology side by side with the own ontology; classes and properties dragged into it keep their canonical URIs (ADR-0020; builds on 053/054 and the browser of 159; TS4NFDI ontologies with 067) | strong | 159, 178 |
 | 181 | Linked lists: "+ link existing" next to "+ add" (same project only); the designer shows "belongs to one / several" on the relation (the back-reference field's `repeatable`); a record linked elsewhere moves only after a question when it may belong to one (Q136) | strong | 156 |
+| 182 | KuR data model regenerated (`fixtures/build/`, seed change, Q109; human 2026-11-18): own KuR relation properties for every relation the form uses, each a subproperty of the CRM property used today, with KuR "applies to" and "value" (Q135 a), so the ontology view is connected; the object is the hub and lists its condition assessments, interventions, examinations, monitorings, samplings, risk assessments, conservation concepts and documentations; conservation concept and risk assessment become pages (an intervention links to its concept); conservation conditions, handling recommendations and previous environmental conditions become sections of the object; Dokumentation keeps the record metadata and links only to the object; default page: the object until 172; example project follows | strong | – |
 | 145 | BACKLOG: documentation importer from RDF into class forms (CSV: ADR-0030, rows 041, 138, 164, 165) | strong+review | 142 |
 
 ## Audit 2026-11 follow-ups
