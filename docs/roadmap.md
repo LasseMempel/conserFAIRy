@@ -13,12 +13,20 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 **Tier** = model class. `cheap` = clear spec, local change. `strong` = multi-file design or tricky logic.
 `review` = after implementation, a stronger model or a human runs `docs/review-checklist.md` before `done`.
 
-## Order of the next batches (human, 2026-11-12; 2026-11-17)
+## Order of the next batches (human, 2026-11-12; 2026-11-17; 2026-11-18)
 The only place the order is written. Every Prepare starts here with the first line; when every package of a batch is done, its line goes
-(at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Editing comes before audit C/D and organisations.
-1. Documentation CSV (ADR-0030): 041, 138, 164, 165.
-2. Then 166, 129, 130, 131, 076, the rest of audit B–D, organisations (101, 102), 110, 143, Phase 3.
-3. Usability (human, 2026-11-17: after the more essential functions): 174, 175, 170–173, 177, then 176.
+(at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Lines 1–5 are the demo target for the meeting
+on 2026-11-27 (dev server, so 109 and 167 are not needed for it; human 2026-11-18). A seam audit (`docs/audit/`) follows line 2; the
+2026-11 audit rows wait for it, except 076.
+1. Addresses and organisations: 166, 169, 101, 102 (one change of `UriBuilder.parse` for record words and organisation segments; a demo organisation in `make demo`).
+2. Graph overhaul: 178, 129, 159.
+3. RDF everywhere: 036, 179, 076, 047, 038.
+4. Comments: 050, 052.
+5. FrankenVoc on conserFAIRy vocabularies: 065 (if there is time before the meeting).
+6. Documentation CSV (ADR-0030): 041, 138, 164, 165.
+7. Form designer after the two structure spikes (Q135): 181, 172, 177, 170, 171 (170 and 171 may be replaced by the structure view).
+8. Then FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
+9. Usability: 174, 175, 173, then 176.
 
 ## Editing (human, 2026-11-12)
 Vocabularies, ontologies and forms become editable. Paths: vocabularies in the detail view, tree (hierarchy) and table;
@@ -34,7 +42,8 @@ and get their own actions where ontologies need them; the graph becomes a pleasa
 | WP | Title | Tier | Depends |
 |---|---|---|---|
 | 128 | Ontology graph content: "+ value" on a node opens 124's form; deprecated elements hidden by default, with a switch, in graph and class list; properties for every kind of thing (no domain) shown apart; switch for the classes of built-on data models, off by default (relations as edges and values on nodes exist since WP-118) | strong | 124, 127 |
-| 129 | Ontology views: list/tree and graph side by side for classes and properties (one selection); vocabulary parts reused only where they fit; ontology actions first ("add property", "add value"), "new entry below" and "is a kind of" in a secondary menu | strong | 128 |
+| 178 | Graph overhaul, one graph component for ontology, vocabulary and records (042 reuses it): focus on a node (only nodes connected by properties, depth 1, a step to 2, breadcrumb back, "show all"), search that jumps to a node, a toolbar next to the selected node and the same actions in a context menu (right-click, long press, "⋯"); click keeps opening the details; node and edge actions move out of the detail panel (human 2026-11-18: toolbar, no wheel, no double-click) | strong | 128 |
+| 129 | Ontology views: flat list and tree (sub/super, for classes and properties) next to the graph, one selection, like the vocabulary views; sub-properties shown in the tree and in the edge tooltip, not as graph lines | strong | 178 |
 | 130 | Chain after a data model release: form designer and documentation project offer the newer version in one guided step (check, use, publish the form, use it in the documentation) instead of four separate places | cheap | 088 |
 | 131 | Year, date and time, multilingual text end to end: value types in "What is entered here?", record form inputs (year, date-time, one text per language), JSON Schema, validator, RDF writer (`xsd:gYear`, `xsd:dateTime`, `rdf:langString`); a text field may hold a language map (domain model change; Q102, split from 124) | strong | 124 |
 
@@ -64,7 +73,7 @@ are reseeded. Row sizes are estimates; Prepare splits by seam.
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
-| 159 | "Make our own based on this": an application subproperty of a CRM property created in the ontology, then used by forms after the next data model release; place (ontology view, recommended, or designer) is its D1 (split from 136, ADR-0029 § 3) | strong+review | 137, 136, 130 |
+| 159 | "Based on": an optional field (never a forced step) in the create and edit form of classes and properties, opening a browser of the shipped reference models (CRM and extensions) to pick a superclass or superproperty; nothing of it in the form designer, which lists inherited properties behind a closed "More properties"; CRM checks only in the report, not while editing (Q134, amends ADR-0029 § 3, § 7) | strong+review | 137, 136, 178 |
 | 141 | Record addresses (API): changed with the identifier before a release; after it `replace` creates a new record and deprecates the old one (own links moved); word rules (ADR-0028 § 2; UI → 163) | strong+review | 148 |
 | 163 | Record addresses (UI): editor follows the new address, "Create a corrected record", replaced records hidden and linked (split from 141) | strong | 141 |
 | 166 | Record URIs of other projects resolve: `UriBuilder.parse` accepts `slug/word/id`, `version` refused as a class form word; `{uri}` picks and `sameAs` rows get their target, detached on delete and rename (Q127) | strong+review | 141 |
@@ -74,7 +83,9 @@ are reseeded. Row sizes are estimates; Prepare splits by seam.
 | 138 | Documentation CSV import (API): one table into records of every class form, identity by identifier, relations by mode, terms looked up, dry run report per row and column (ADR-0030 § 1–7; replaces the interactive bulk-entry table, human 2026-11-17) | strong+review | 041 |
 | 164 | Documentation CSV import (UI): upload, dry-run report with row and column, import or cancel, "update existing" | strong | 138 |
 | 165 | Column mapping for the CSV import: assign own column names to form fields, kept per project (ADR-0030 § 9; backlog "Record import") | strong+review | 164 |
-| 143 | Export "with inferred statements": inverse statements, CRM superclasses and superproperties, merged same-as links, on request (ADR-0029 § 6, ADR-0028 § 13) | strong | 133, 140 |
+| 143 | Export "with inferred statements": inverse statements, CRM superclasses and superproperties, merged same-as links, on request; computed on the RDF graph the writer produces (Oxigraph has no reasoner), so a later inferred named graph uses the same code (ADR-0029 § 6, ADR-0028 § 13) | strong | 133, 140 |
+| 180 | FrankenOnt: a reference model or another released ontology side by side with the own ontology; classes and properties dragged into it keep their canonical URIs (ADR-0020; builds on 053/054 and the browser of 159; TS4NFDI ontologies with 067) | strong | 159, 178 |
+| 181 | Linked lists: "+ link existing" next to "+ add" (same project only); the designer shows "belongs to one / several" on the relation (the back-reference field's `repeatable`); a record linked elsewhere moves only after a question when it may belong to one (Q136) | strong | 156 |
 | 145 | BACKLOG: documentation importer from RDF into class forms (CSV: ADR-0030, rows 041, 138, 164, 165) | strong+review | 142 |
 
 ## Audit 2026-11 follow-ups
@@ -113,6 +124,7 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 | 121 | Class tree shows `subClassOf` parents outside the project (external superclasses as read-only nodes, droppable; label: resolved from readable/imported projects, else readable local name with an "outside" badge, else generic "external class"; address only in `TechnicalDetails`; no web fetch; human 2026-11-13); moves then act on all visible parents (Q94) | strong | 033 |
 | 034 | Sunburst view | cheap | 021 |
 | 036 | SKOS export (Turtle, JSON-LD) and CSV export | cheap | 011 |
+| 179 | OWL export of an ontology project and release (Turtle, JSON-LD, RDF/XML): classes, properties, union lists, inverses, deprecation, version IRI; round trip through the OWL importer as its test | strong | 025 |
 | 038 | Public resolver: URI routes, content negotiation for the conserFAIRy namespace (ADR-0020); w3id `conserfairy/*` redirects to `<app>/id/*` (Q3) | strong | 012, 036 |
 | 039 | Vocabulary import in mode `reused` (re-mint notations, new scheme URI, `exactMatch`; conserFAIRy or own namespace) | strong+review | 014, 030 |
 | 042 | Graph view of a record project (React Flow); where-used of terms and records (`ResourceLink` rows for records come with WP-155) | cheap | 024 |
@@ -125,7 +137,7 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 | 056 | Moderation: site-admin block of a project (hidden, source disabled, no new pins/derives/imports), dependents list and banner (Q34) | strong+review | 016, 018 |
 | 055 | Site admin: transfer project ownership (admin action + API, audit entry), hint "add a second owner" in project settings (Q4) | strong+review | 010 |
 | 050 | `Annotation`: comment threads, API and UI (ADR-0013, ADR-0018) | strong+review | 010, 011 |
-| 051 | Change suggestions (patch, accept/reject closes thread) | strong+review | 050 |
+| 051 | BACKLOG: change suggestions (patch, accept/reject closes thread; postponed, human 2026-11-18) | strong+review | 050 |
 | 052 | Discussion view: project-wide threads, open/closed filter | cheap | 051 |
 | 122 | Stop building on another ontology, UI: remove a whole built-on release (`DELETE …/imports/{project}`, WP-053) when no copies from it remain; the refusal lists the copies left | cheap | 119 |
 
@@ -137,7 +149,7 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 | 062 | Provenance and license UI, publish gate (ADR-0009) | cheap | 039 |
 | 063 | Derive flow: reuse and extend a foreign vocabulary (upload or remote adapter) | strong+review | 039, 060 |
 | 064 | Binding overrides editor + vocabulary overview in project settings | cheap | 022, 024 |
-| 065 | Frankenvok: side-by-side trees, derive native copy with `exactMatch` | strong | 060, 033 |
+| 065 | Frankenvok: side-by-side trees, derive a copy with `exactMatch`; first from released conserFAIRy vocabularies through the internal source, DANTE (060), Getty and TS4NFDI join as sources later (human 2026-11-18) | strong | 033 |
 | 066 | BACKLOG: SSSOM export, match suggestions | cheap | 039 |
 | 067 | BACKLOG: remote ontology source adapter (TS4NFDI / OLS) | strong | 015, 018 |
 | 068 | BACKLOG: `dcat:Dataset` export (after Q15) | cheap | 040 |
@@ -153,7 +165,7 @@ Batches E and F are done; G = 101–102 and 110 are open.
 |---|---|---|---|
 | 110 | Reusing ontology on a newer base release (compatibility report, reused copies updated; split from 099) | strong | 099 |
 | 101 | Organisations created by site admins, members by ORCID iD, memberships with `source` (federation later) | strong+review | 010, 045 |
-| 102 | Projects in an organisation's namespace (`BASE_URI/segment/slug/`), organisation admins as owners; built-on URIs in the UI follow the backend (WP-119) | strong+review | 096, 101, 119 |
+| 102 | Projects in an organisation's namespace (`BASE_URI/segment/slug/`), organisation admins as owners; built-on URIs in the UI follow the backend (WP-119) | strong+review | 096, 101, 119, 166 |
 | 103 | BACKLOG: organisations as record values: source of registered organisations, ROR/Wikidata lookup (outbound) | strong+review | 101 |
 | 104 | BACKLOG: federated academic login (NFDI AAI / DFN-AAI) as a second login; `federation` memberships from claims | strong+review | 101 |
 

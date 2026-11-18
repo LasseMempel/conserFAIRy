@@ -2,7 +2,10 @@
 
 Status: draft
 
-Tier: strong +review   ·   Depends on: WP-137, WP-136, WP-130   ·   Size: M (one commit series, to be checked at Prepare)
+**Rewrite at Prepare (human 2026-11-18, Q134):** "Based on" in the ontology builder only (roadmap row 159); nothing of
+this in the form designer. The text below is the earlier draft.
+
+Tier: strong +review   ·   Depends on: WP-137, WP-136, WP-178   ·   Size: M (one commit series, to be checked at Prepare)
 
 ## Goal
 An ontology that builds on CIDOC CRM gets its own application properties from CRM ones in one step: "make our own based on this"

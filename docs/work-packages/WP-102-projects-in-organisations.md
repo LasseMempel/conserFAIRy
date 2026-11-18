@@ -2,7 +2,7 @@
 
 Status: draft
 
-Tier: strong+review   ·   Depends on: WP-096, WP-101, WP-119   ·   Size: M (one commit series)
+Tier: strong+review   ·   Depends on: WP-096, WP-101, WP-119, WP-166   ·   Size: M (one commit series)
 
 ## Goal
 Members create projects in their organisation; such projects live at `BASE_URI + segment + "/" + slug + "/"`, and organisation admins
