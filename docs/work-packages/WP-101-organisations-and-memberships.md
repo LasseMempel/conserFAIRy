@@ -1,41 +1,65 @@
-# WP-101: Organisations, verified by a site admin, with members
+# WP-101: Organisations, verified by a site admin, with members (API)
 
 Status: draft
 
 Tier: strong+review   ·   Depends on: WP-010, WP-045   ·   Size: M (one commit series)
 
 ## Goal
-Site admins create verified organisations; organisation admins manage their members by ORCID iD; memberships record their source so a
-federated login can add memberships later without changing a permission check (ADR-0026 C1–C3).
+Site admins create verified organisations with a management command; organisation admins manage members by ORCID iD through the API;
+memberships record their source so a federated login can add memberships later without changing a permission check (ADR-0026 C1–C3,
+C7, C9, C10). The UI follows in WP-184.
 
 ## Read first
-`docs/adr/0026-organisations-and-institutional-namespaces.md` (C1–C3, C5–C10); `docs/domain-model.md` § Users and projects,
+`docs/adr/0026-organisations-and-institutional-namespaces.md` (C1–C3, C7–C10); `docs/domain-model.md` § Users and projects,
 § Roles and permissions; `backend/core/permissions.py`; `backend/core/services/projects.py` (`MembershipService`, last-owner rule);
-`frontend/src/components/members/`.
+`backend/core/api/` members endpoints of projects (pattern to follow); `backend/core/schemas/projects.py` (`Slug`, `RESERVED_SLUGS`).
+
+## Seams
+- Project slugs and organisation segments are reserved against each other (C8): project create refuses a taken segment, the command
+  refuses a taken slug → tests on both sides (the project side is the only change outside the new files).
+- `UserDirectory` (ORCID lookup) is shared with project members → existing members tests stay green.
+- `make api-check`: new endpoints in the generated client.
 
 ## Tasks
-1. Domain model: `Organisation` (segment, name, identifiers, verified_by, verified_at), `OrganisationMembership` (role, source).
-2. `manage.py create_organisation --segment --name --identifier … --admin <orcid>` (C7); refuses taken segments and identifiers.
-3. `OrganisationService` and `OrganisationPermissions` in `core/permissions.py`; last admin cannot leave (C10).
-4. API: `GET /api/organisations` (public, C9), `GET /api/organisations/{segment}`, members list/add/change/remove (organisation admins).
-5. Frontend: organisation page (name, identifiers as links, public projects) and members dialog, reusing `members/` components.
-6. `docs/STATUS.md`, `CHANGELOG.md`.
+1. Models + migration as in `docs/domain-model.md` § Users and projects (D1): `Organisation`, `OrganisationMembership`.
+2. `manage.py create_organisation --segment --name-de --name-en [--identifier IRI …] [--admin ORCID]`; refuses taken segments
+   (also project slugs) and taken identifiers, unknown ORCID iDs; run again on an existing segment with `--admin`, it adds that admin
+   (D2); never changes segment or identifiers.
+3. `OrganisationService` (`core/services/organisations.py`) and `OrganisationPermissions` in `core/permissions.py`; membership
+   changes lock the organisation row; the last admin cannot leave or be demoted (C10, code `organisation.last_admin`, ADR-0027).
+4. API (`core/api/organisations.py`): `GET /api/organisations` and `GET /api/organisations/{segment}` (public, C9: name, identifiers,
+   public projects later via WP-102); `GET/POST /api/organisations/{segment}/members`, `PATCH/DELETE …/members/{orcid}` (organisation
+   admins; members list also for members). `source` is output only, always `manual`.
+5. Project create refuses a slug that is an organisation segment (`project.slug_reserved`).
+6. `docs/STATUS.md` (new line: organisations), `CHANGELOG.md`.
 
 ## Acceptance criteria
-- Only the command creates organisations; the API offers no create.
-- An organisation admin adds a member by ORCID iD; a member or stranger cannot (403/404).
-- Two organisations cannot share a segment or an identifier IRI.
+- Only the command creates organisations; the API offers no create, rename or verify.
+- An organisation admin adds a member by ORCID iD; a member or stranger cannot (403), anonymous 401.
+- Two organisations cannot share a segment or an identifier IRI; no project slug equals a segment and vice versa.
 
 ## Tests required
-Command (taken segment, taken identifier, unknown ORCID); permission tests for every endpoint (admin allowed; member, stranger,
-anonymous denied); last-admin rule; vitest for the organisation page (no technical text on tier 1).
+Command (taken segment, taken slug, taken identifier, invalid IRI, unknown ORCID, re-run adds admin); permission tests for every
+endpoint (admin allowed; member, stranger, anonymous denied where not public); last-admin rule incl. demotion.
 
 ## Out of scope
-Projects in organisations (WP-102); federated login (WP-104); organisations as record values (WP-103).
+UI (WP-184); projects in organisations (WP-102); federated login (WP-104); organisations as record values (WP-103).
 
 ## Review focus
-No API path creates or verifies an organisation; `source` is never settable through the API; identifiers are validated IRIs and
-encoded on output (ADR-0018).
+No API path creates or verifies an organisation; `source` is never settable through the API; identifiers are validated http(s) IRIs
+and encoded on output (ADR-0018); the reserved-names check holds both ways.
+
+## Decisions
+- D1 Domain model (written at approval): `Organisation`: segment (unique, slug pattern, immutable), name (lang map, like
+  `Project.title`), identifiers (JSONB list of http(s) IRIs, each in at most one organisation, checked by the service), verified_by
+  (FK User, nullable: the site admin who ran the command, `--verified-by <username>`), verified_at. `OrganisationMembership`:
+  organisation, user, role (`admin`|`member`), source (`manual`|`federation`), unique (organisation, user). Recommendation: as written.
+- D2 `create_organisation` re-run with `--admin` adds an admin to an existing organisation (the demo needs it after the first sign-in,
+  WP-185). Recommendation: yes.
 
 ## Human steps
-Name the first organisations and their admins (C5–C11 decided).
+Name the first real organisations and their admins (not needed for the demo).
+
+## Result
+
+## Review

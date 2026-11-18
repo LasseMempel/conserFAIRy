@@ -1,47 +1,67 @@
-# WP-102: Projects in an organisation's namespace
+# WP-102: Projects in an organisation's namespace (API)
 
 Status: draft
 
-Tier: strong+review   ·   Depends on: WP-096, WP-101, WP-119, WP-166   ·   Size: M (one commit series)
+Tier: strong+review   ·   Depends on: WP-096, WP-101, WP-166   ·   Size: M (one commit series)
 
 ## Goal
-Members create projects in their organisation; such projects live at `BASE_URI + segment + "/" + slug + "/"`, and organisation admins
-become fallback owners (ADR-0026 C4–C6, C8).
+Members create projects in their organisation; such projects live at `BASE_URI + segment + "/" + slug + "/"`, `UriBuilder.parse`
+reads the segment, organisation admins become fallback owners, and the record search has the organisation group (ADR-0026 C4–C6,
+C8; ADR-0028 § 6). UI and demo follow in WP-185.
 
 ## Read first
 `docs/adr/0026-organisations-and-institutional-namespaces.md` (C4–C6, C8); `docs/adr/0002-uri-policy.md`;
-`backend/core/services/identifiers.py` (`UriBuilder`, `parse` from WP-096); `backend/core/permissions.py`;
-`backend/core/schemas/projects.py` (slugs, reserved list); `frontend/src/components/projects/create-project-dialog.tsx`.
+`backend/core/services/identifiers.py` (`UriBuilder`, `PlatformAddress` from WP-166); `backend/core/services/links.py` (`_defining`);
+`backend/core/permissions.py`; `backend/core/services/projects.py` (`ProjectService.create`, `MembershipService`);
+`backend/core/services/record_search.py` (module docstring, groups); `backend/core/services/organisations.py` (WP-101).
+
+## Seams
+- Every `parse` reader (`links.py`, ontology import) now gets a `segment`; `_defining` and the import look up the project by
+  (segment, slug) → links and import tests with an organisation project.
+- `UriBuilder.conserfairy_namespace` is read by exporters, releases (version IRIs, WP-095) and `ReleaseService.namespace` → version IRI
+  and export test of an organisation project.
+- Imports (vocabulary, ontology, profile) create projects through `ProjectService.create` → one import test with an organisation.
+- Organisation membership removal (WP-101 service) triggers fallback owners → service test.
+- Record search groups (`project`, `readable`, `organisation`, `public`) → search test.
 
 ## Tasks
-1. Domain model: `Project.organisation` (set at creation, fixed).
-2. `UriBuilder`: organisation segment in namespaces and URIs; `parse` understands it; version IRIs follow (WP-095).
-3. Project create (and imports) take an organisation the user is a member of (C6); segments and slugs reserved against each other (C8).
+1. Domain model (at approval): `Project.organisation` (FK, nullable, set at creation, fixed). Migration.
+2. `UriBuilder`: namespace `BASE_URI + segment + "/" + slug + "/"` for organisation projects; `parse` fills `PlatformAddress.segment`
+   when the first segment is an organisation segment (segments and slugs are reserved against each other, so one lookup decides; cache
+   per `UriBuilder` instance); version IRIs follow.
+3. Project create and imports take `organisation` (segment); only members of it (C6), else 403 `organisation.not_member`.
 4. Fallback owners (C5): when an organisation project would lose its last owner who is an organisation member (leaving the project,
-   removal from the organisation), the organisation admins become ordinary owners, in the same transaction; the last-owner rule
-   applies to personal projects only.
-5. Frontend: "Belongs to" choice in the create dialog and the import flow (personal or one of my organisations); organisation name in
-   project lists.
-6. Built-on elements (WP-119): `hooks/use-reuse.ts` builds full URIs from `snapshot.project.namespace` / `effective_namespace`, which
-   can differ from `ReleaseService.namespace` for organisation projects; make the UI use the backend's URIs (or namespace) so both match;
-   test with an organisation project as the built-on source.
+   removal from the organisation), the organisation admins become ordinary owners in the same transaction (project row locked, then
+   organisation row, always in this order); the last-owner rule stays for personal projects only.
+5. `ProjectOut` gets `organisation` (segment and name, or `null`); `GET /api/organisations/{segment}` lists its public projects (C9).
+6. Record search: group `organisation` (projects of the user's organisations) between `readable` and `public` (WP-139 D3).
 7. `docs/STATUS.md`, `CHANGELOG.md`.
 
 ## Acceptance criteria
-- A member creates `leiza`'s project `conservationthesaurus`; its concepts get `…/conserfairy/leiza/conservationthesaurus/<notation>`.
+- A member creates project `conservationthesaurus` in `leiza`; its concepts get `…/conserfairy/leiza/conservationthesaurus/<notation>`,
+  its records `…/leiza/<slug>/<word>/<id>`, and both parse back to (`leiza`, slug, local id).
 - A non-member cannot create a project in `leiza` (403); no project slug `leiza` can be created.
 - An organisation admin who is no project member has no rights in it; after the last member-owner leaves, the organisation admins are
-   its owners; a plain member never gets a role this way.
+  its owners; a plain member never gets a role this way.
 
 ## Tests required
-`UriBuilder` and `parse` with and without segment; create/import permission tests (member, admin, stranger, anonymous); implicit
-fallback owners (leave, removal from the organisation, concurrent changes); reserved names; vitest for the create dialog choice.
+`UriBuilder` and `parse` with and without segment (incl. a personal project `a` whose record word equals a segment); create/import
+permission tests (member, admin, stranger, anonymous); fallback owners (leave, removal from the organisation, concurrent changes);
+search group order; reserved names.
 
 ## Out of scope
-Moving existing projects (not planned, C4); reuse of a personal project into an organisation beyond the existing reuse import.
+UI and demo (WP-185); moving existing projects (not planned, C4); reuse into an organisation beyond the existing reuse import.
 
 ## Review focus
-`parse` and permission checks for every URI and project path; fallback ownership is granted only on the two events and never to members or other organisations.
+`parse` and permission checks for every URI and project path; fallback ownership only on the two events, never to members or other
+organisations; lock order project → organisation everywhere.
+
+## Decisions
+None (C5 decided).
 
 ## Human steps
-None (C5 decided).
+None.
+
+## Result
+
+## Review
