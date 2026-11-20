@@ -29,6 +29,8 @@ Do not read the whole codebase; open a file only to check a specific finding or 
     data, component state, `localStorage`): what makes it stale, and is the version it was based on sent back with the write?
 12. **Two reports, one truth:** when the diff touches `ProfileTree`, the schema builder, `RecordValidator`, the RDF writer or the
     SHACL writer, add the new construct to the matrix in `core/tests_audit.py` (same record: stored issues vs. SHACL results).
+13. **Special cases:** does the diff add a per-kind rule, flag or code path next to similar ones for other kinds (about three or
+    more)? Then name it as a finding with a proposed general rule (AGENTS.md § Engineering rules); do not refactor it in the review.
 
 ## Result
 Write findings into the package file under `## Review` (date, reviewer, findings with file:line, verdict).

@@ -1,8 +1,8 @@
 # WP-102: Projects in an organisation's namespace (API)
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
 
-Tier: strong+review   ·   Depends on: WP-096, WP-101, WP-166   ·   Size: M (one commit series)
+Tier: strong+review   ·   Depends on: WP-096, WP-101, WP-186   ·   Size: M (one commit series)
 
 ## Goal
 Members create projects in their organisation; such projects live at `BASE_URI + segment + "/" + slug + "/"`, `UriBuilder.parse`
@@ -11,7 +11,7 @@ C8; ADR-0028 § 6). UI and demo follow in WP-185.
 
 ## Read first
 `docs/adr/0026-organisations-and-institutional-namespaces.md` (C4–C6, C8); `docs/adr/0002-uri-policy.md`;
-`backend/core/services/identifiers.py` (`UriBuilder`, `PlatformAddress` from WP-166); `backend/core/services/links.py` (`_defining`);
+`backend/core/services/identifiers.py` (`UriBuilder.parse`); `backend/core/services/links.py` (`_defining`);
 `backend/core/permissions.py`; `backend/core/services/projects.py` (`ProjectService.create`, `MembershipService`);
 `backend/core/services/record_search.py` (module docstring, groups); `backend/core/services/organisations.py` (WP-101).
 
@@ -26,8 +26,8 @@ C8; ADR-0028 § 6). UI and demo follow in WP-185.
 
 ## Tasks
 1. Domain model (at approval): `Project.organisation` (FK, nullable, set at creation, fixed). Migration.
-2. `UriBuilder`: namespace `BASE_URI + segment + "/" + slug + "/"` for organisation projects; `parse` fills `PlatformAddress.segment`
-   when the first segment is an organisation segment (segments and slugs are reserved against each other, so one lookup decides; cache
+2. `UriBuilder`: namespace `BASE_URI + segment + "/" + slug + "/"` for organisation projects; `parse` returns a named tuple
+   `(segment, slug, local_id)` and accepts `segment/slug/local_id` when the first segment is an organisation segment (segments and slugs are reserved against each other, so one lookup decides; cache
    per `UriBuilder` instance); version IRIs follow.
 3. Project create and imports take `organisation` (segment); only members of it (C6), else 403 `organisation.not_member`.
 4. Fallback owners (C5): when an organisation project would lose its last owner who is an organisation member (leaving the project,
@@ -39,13 +39,13 @@ C8; ADR-0028 § 6). UI and demo follow in WP-185.
 
 ## Acceptance criteria
 - A member creates project `conservationthesaurus` in `leiza`; its concepts get `…/conserfairy/leiza/conservationthesaurus/<notation>`,
-  its records `…/leiza/<slug>/<word>/<id>`, and both parse back to (`leiza`, slug, local id).
+  its records `…/leiza/<slug>/<notation>` (ADR-0031), and both parse back to (`leiza`, slug, local id).
 - A non-member cannot create a project in `leiza` (403); no project slug `leiza` can be created.
 - An organisation admin who is no project member has no rights in it; after the last member-owner leaves, the organisation admins are
   its owners; a plain member never gets a role this way.
 
 ## Tests required
-`UriBuilder` and `parse` with and without segment (incl. a personal project `a` whose record word equals a segment); create/import
+`UriBuilder` and `parse` with and without segment (`slug/version/…` and `segment/slug/version/…` stay version IRIs); create/import
 permission tests (member, admin, stranger, anonymous); fallback owners (leave, removal from the organisation, concurrent changes);
 search group order; reserved names.
 

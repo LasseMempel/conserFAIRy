@@ -1,0 +1,56 @@
+# WP-188: Class forms are named by their class (no word)
+
+Status: ready   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
+
+Tier: strong+review   ·   Depends on: WP-186   ·   Size: M (one commit series)
+
+## Goal
+A class form is named by its class (ADR-0031 § 3): the `word` and its rules are gone; "New record" of a class form and "+ add" in
+linked lists name the class; the KuR form and the example no longer carry words.
+
+## Read first
+`docs/adr/0031-one-life-cycle-for-every-address.md` § 3; `docs/domain-model.md` § Profiles and records (class form);
+`backend/core/schemas/words.py`; `backend/core/schemas/projects.py` (`PinnedClassForm`); `backend/core/services/record_forms.py`;
+`frontend/src/lib/record-classes.ts` (`formByWord`, `newRecordPath`); `frontend/src/pages/RecordPage.tsx`;
+`backend/core/management/commands/seed_example.py`.
+
+## Seams
+- SHACL profile writer/reader (`cfy:word`) → round-trip test.
+- Profile upgrades/re-pin (`services/upgrades.py`) and the designer draft (`lib/forms-draft.ts`) read words → their tests.
+- Linked lists "+ add" (`lib/linked-lists.ts`, `linked-lists.tsx`) and `new-record-menu.tsx` build `records/new/<word>` → vitest.
+- `RecordNames` uses the word as last fallback → class local name instead.
+- `api-errors.ts` translates `profile.word_*` codes → removed with them.
+
+## Tasks
+1. Delete `word` from class forms (schema, `ProfileContent`, `PinnedClassForm`, SHACL writer/reader), `core/schemas/words.py` and
+   its codes; `free_word` callers take nothing instead.
+2. "New record" route: `records/new?class=<class IRI>` (URL-encoded; no parameter = default class form); `formByWord` becomes
+   `formByClass`.
+3. Designer: the word field goes from the class form settings.
+4. Names: class label, else the class IRI's local name (`local_name`).
+5. Seed change: `fixtures/build/build.py` stops writing `cfy:word`; regenerate the KuR form; `fixtures/examples/kur-example.json`
+   names pages by class (`"class": "<IRI>"` instead of `"page"`); `seed_example` reads it; `make demo` loads.
+6. `docs/STATUS.md`, `CHANGELOG.md`.
+
+## Acceptance criteria
+- "+ add" under an object's interventions opens the intervention form with the link preset, as before.
+- `rg "\bword\b" backend/core/schemas backend/core/services/record_forms.py frontend/src/lib/record-classes.ts` finds no class form word.
+
+## Tests required
+SHACL round trip; profile schema without word; route and "+ add" vitest; seed_example test; names fallback.
+
+## Out of scope
+CSV columns (ADR-0030 § 2 is amended by ADR-0031; the format is written with WP-041).
+
+## Review focus
+The class IRI in the route is only matched against the pinned class forms, never rendered raw or fetched.
+
+## Decisions
+None.
+
+## Human steps
+None.
+
+## Result
+
+## Review

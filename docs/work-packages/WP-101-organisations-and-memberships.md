@@ -1,6 +1,6 @@
 # WP-101: Organisations, verified by a site admin, with members (API)
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
 
 Tier: strong+review   ·   Depends on: WP-010, WP-045   ·   Size: M (one commit series)
 
@@ -21,7 +21,7 @@ C7, C9, C10). The UI follows in WP-184.
 - `make api-check`: new endpoints in the generated client.
 
 ## Tasks
-1. Models + migration as in `docs/domain-model.md` § Users and projects (D1): `Organisation`, `OrganisationMembership`.
+1. Models + migration as in `docs/domain-model.md` § Users and projects: `Organisation`, `OrganisationMembership`.
 2. `manage.py create_organisation --segment --name-de --name-en [--identifier IRI …] [--admin ORCID]`; refuses taken segments
    (also project slugs) and taken identifiers, unknown ORCID iDs; run again on an existing segment with `--admin`, it adds that admin
    (D2); never changes segment or identifiers.
@@ -53,9 +53,10 @@ and encoded on output (ADR-0018); the reserved-names check holds both ways.
 - D1 Domain model (written at approval): `Organisation`: segment (unique, slug pattern, immutable), name (lang map, like
   `Project.title`), identifiers (JSONB list of http(s) IRIs, each in at most one organisation, checked by the service), verified_by
   (FK User, nullable: the site admin who ran the command, `--verified-by <username>`), verified_at. `OrganisationMembership`:
-  organisation, user, role (`admin`|`member`), source (`manual`|`federation`), unique (organisation, user). Recommendation: as written.
+  organisation, user, role (`admin`|`member`), source (`manual`|`federation`), unique (organisation, user). Decided (human,
+  2026-11-20): as written; in `docs/domain-model.md`.
 - D2 `create_organisation` re-run with `--admin` adds an admin to an existing organisation (the demo needs it after the first sign-in,
-  WP-185). Recommendation: yes.
+  WP-185). Decided (human, 2026-11-20): yes.
 
 ## Human steps
 Name the first real organisations and their admins (not needed for the demo).

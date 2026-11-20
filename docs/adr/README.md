@@ -35,5 +35,6 @@ Accepted ADRs are not re-opened by agents; if one blocks you, stop and say so.
 | [0028](0028-records-are-things-forms-are-views.md) | Every instance is a record with its own address (identifier field or UUID); a form is a set of class forms whose relations are *part of*, *linked list* or *pick existing*; any class form is a starting point. |
 | [0029](0029-cidoc-crm-reference-model.md) | CIDOC CRM (+ extensions, CPM) shipped as reference model; inheritance only as suggestions; term classes = subclasses of `E55_Type`/`skos:Concept`; domain/range lists; inverses stored once. |
 | [0030](0030-documentation-csv-format.md) | Documentation records import from one CSV: columns `<word>: <field>` from the pinned form, rows with the same identifier are one record, relations by mode, more values in repeated columns (no separator), dry run, template and export in the same format. |
+| [0031](0031-one-life-cycle-for-every-address.md) | Every resource (records included) gets a notation, fixed when first saved; no rename: delete while unreleased, else deprecate with optional `replaced_by`, which inherits the project's own links; slugs fixed at creation; class forms have no word or identifier field. |
 
 New ADR: copy the shape of an existing one (Status, Decision, Why/Options, Consequences), add a row here.

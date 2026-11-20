@@ -131,3 +131,18 @@ Finished rows of the MVP follow-ups, audit, production and URI sections (moved 2
 | 140 | Same as and connections (API): `sameAs`/`seeAlso` on records; "Connections": incoming links of readable projects per entry, grouped by relation (ADR-0028 § 11–13 as amended 2026-11-17; UI → 162) | strong+review | 133, 139 |
 | 162 | Same as and connections (UI): same-as section in the record form and page, "Connections" section on every entry page (split from 140) | strong | 140, 160 |
 | 144 | Ontology checks against CRM (warnings only): class without CRM superclass, property without CRM superproperty, term property not under `P2_has_type` (ADR-0029 § 7) | strong+review | 120, 132 |
+
+## Things 3 (batch Things 3, done 2026-11-17)
+
+| WP | Title | Tier | Depends |
+|---|---|---|---|
+| 128 | Ontology graph content: "+ value" on a node opens 124's form; deprecated elements hidden by default, with a switch, in graph and class list; properties for every kind of thing (no domain) shown apart; switch for the classes of built-on data models, off by default (relations as edges and values on nodes exist since WP-118) | strong | 124, 127 |
+| 141 | Record addresses (API): changed with the identifier before a release; after it `replace` creates a new record and deprecates the old one (own links moved); word rules (ADR-0028 § 2; UI → 163) | strong+review | 148 |
+| 163 | Record addresses (UI): editor follows the new address, "Create a corrected record", replaced records hidden and linked (split from 141) | strong | 141 |
+
+## Absorbed at the Prepare of batch Addresses and organisations (2026-11-20, ADR-0031 → WP-186)
+
+| WP | Title | Tier | Depends |
+|---|---|---|---|
+| 166 | Record URIs of other projects resolve: `UriBuilder.parse` accepts `slug/word/id`, `version` refused as a class form word; `{uri}` picks and `sameAs` rows get their target, detached on delete and rename (Q127) | strong+review | 141 |
+| 169 | Pinned class forms name their identifier field (`PinnedClassForm.identifier_field`); "Keep the old address" restores exactly that field instead of guessing by `normaliseId`, and the frontend copy of `RecordAddress.normalise` goes (shortcut of WP-163) | cheap+review | 163 |

@@ -1,6 +1,6 @@
 # WP-184: Organisation page and members (UI)
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
 
 Tier: strong   ·   Depends on: WP-101   ·   Size: M (one commit series)
 
@@ -39,9 +39,9 @@ As task 5; `members.test.tsx` green.
 A list of all organisations in the navigation (D2); creating organisations in the UI (C7: command only).
 
 ## Decisions
-- D1 Route `/o/:segment` next to `/p/:slug`. Recommendation: yes.
+- D1 Route `/o/:segment` next to `/p/:slug`. Decided (human, 2026-11-20): yes.
 - D2 No "Organisations" entry in the sidebar yet; the page is reached from a project's "Belongs to" (WP-185) and the user menu
-  ("My organisations"). Recommendation: yes.
+  ("My organisations"). Decided (human, 2026-11-20): yes.
 
 ## Human steps
 None.

@@ -1,8 +1,8 @@
 # WP-185: Projects in organisations (UI) and the demo organisation
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
 
-Tier: strong   ·   Depends on: WP-102, WP-119, WP-184   ·   Size: M (one commit series)
+Tier: strong   ·   Depends on: WP-102, WP-119, WP-184, WP-188   ·   Size: M (one commit series)
 
 ## Goal
 The create dialog and the import flow offer "Belongs to" (personal or one of my organisations); project lists and headers name the
@@ -18,8 +18,8 @@ organisation; built-on URIs follow the backend; `make demo` creates an invented 
 - `use-reuse.ts` builds full URIs from `snapshot.project.namespace` / `effective_namespace`, which differ from
   `ReleaseService.namespace` for organisation projects: use the backend's URIs so both match → test with an organisation project as
   built-on source.
-- The example project's record addresses change (`…/<segment>/kur-example/…`); WP-182 (next batch) regenerates KuR but not the
-  example's addresses → `seed_example` test.
+- The example project's record addresses change (`…/<segment>/kur-example/<notation>`); WP-188 changed the example file before
+  → `seed_example` test.
 
 ## Tasks
 1. Split `create-project-dialog.tsx` (134 lines) in a separate commit before adding the choice.
@@ -33,7 +33,7 @@ organisation; built-on URIs follow the backend; `make demo` creates an invented 
 6. `docs/STATUS.md`, `CHANGELOG.md`.
 
 ## Acceptance criteria
-- After `make db-reset && make demo` the example project's records have `…/<segment>/kur-example/<word>/<id>` addresses.
+- After `make db-reset && make demo` the example project's records have `…/<segment>/kur-example/<notation>` addresses.
 - A user without organisations sees the create dialog unchanged.
 
 ## Tests required
@@ -44,8 +44,9 @@ Organisation page (WP-184).
 
 ## Decisions
 - D1 The demo organisation is invented, like the example data: segment `werkstatt`, name "Restaurierungswerkstatt Beispielstadt
-  (erfunden)" / "Conservation workshop Exampletown (invented)", no identifiers. Recommendation: yes (no real institution in demo data).
-- D2 The example project moves into it (its record addresses change); the frozen seeds stay personal projects. Recommendation: yes.
+  (erfunden)" / "Conservation workshop Exampletown (invented)", no identifiers. Decided (human, 2026-11-20): yes.
+- D2 The example project moves into it (its record addresses change); the frozen seeds stay personal projects. Decided (human,
+  2026-11-20): yes.
 
 ## Human steps
 After `make demo`, add yourself as organisation admin (demo preparation, task 4).

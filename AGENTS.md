@@ -63,6 +63,9 @@ If nothing is delegable, **stop** and say which packages need to be written or a
   exceptions only in `scripts/check_rules_allow.json`, each with its reason or the package that removes it.
 - **State in classes.** Shared state, domain services and DB access live in classes/services, not loose functions.
 - **No dead code.** Delete instead of commenting out.
+- **Several special cases → propose a general rule.** When a change would add another special case for one kind of thing and similar
+  ones already exist for other kinds (about three or more), propose a general rule that covers them in the package's Decisions instead
+  of adding the next one. Do not refactor on your own; the human decides.
 - **Stay in scope.** Clean up only code you are changing anyway (types, duplicates in the same function). Anything else → note it in the summary.
 - **Tests are part of the change.** Backend: `pytest` + `pytest-django`. Frontend: `vitest` + React Testing Library.
   Every new endpoint gets a permission test (allowed and denied).

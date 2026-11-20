@@ -18,7 +18,7 @@ The only place the order is written. Every Prepare starts here with the first li
 (at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Lines 1–6 are the demo target for the meeting
 on 2026-11-27 (dev server, so 109 and 167 are not needed for it; human 2026-11-18). A seam audit (`docs/audit/`) follows line 2; the
 2026-11 audit rows wait for it, except 076.
-1. Addresses and organisations: 166, 169, 101, 102 (one change of `UriBuilder.parse` for record words and organisation segments; a demo organisation in `make demo`).
+1. Addresses and organisations: 186, 188, 189, 101, 184, 102, 185 (ADR-0031: one life cycle for every address; organisations; a demo organisation in `make demo`).
 2. KuR data model for the demo: 182 (seed change, Q109).
 3. Graph overhaul: 178, 129, 159.
 4. RDF everywhere: 036, 179, 076, 047, 038.
@@ -26,7 +26,7 @@ on 2026-11-27 (dev server, so 109 and 167 are not needed for it; human 2026-11-1
 6. FrankenVoc on conserFAIRy vocabularies: 065 (if there is time before the meeting).
 7. Documentation CSV (ADR-0030): 041, 138, 164, 165.
 8. Form designer after the two structure spikes (Q135): 181, 172, 177, 170, 171 (170 and 171 may be replaced by the structure view).
-9. Then 183, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
+9. Then the special-case audit 187, 183, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
 10. Usability: 174, 175, 173, then 176.
 
 ## Editing (human, 2026-11-12)
@@ -42,7 +42,6 @@ and get their own actions where ontologies need them; the graph becomes a pleasa
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
-| 128 | Ontology graph content: "+ value" on a node opens 124's form; deprecated elements hidden by default, with a switch, in graph and class list; properties for every kind of thing (no domain) shown apart; switch for the classes of built-on data models, off by default (relations as edges and values on nodes exist since WP-118) | strong | 124, 127 |
 | 178 | Graph overhaul, one graph component for ontology, vocabulary and records (042 reuses it): focus on a node (only nodes connected by properties, depth 1, a step to 2, breadcrumb back, "show all"), search that jumps to a node, a toolbar next to the selected node and the same actions in a context menu (right-click, long press, "⋯"); click keeps opening the details; node and edge actions move out of the detail panel (human 2026-11-18: toolbar, no wheel, no double-click) | strong | 128 |
 | 129 | Ontology views: flat list and tree (sub/super, for classes and properties) next to the graph, one selection, like the vocabulary views; sub-properties shown in the tree and in the edge tooltip, not as graph lines | strong | 178 |
 | 130 | Chain after a data model release: form designer and documentation project offer the newer version in one guided step (check, use, publish the form, use it in the documentation) instead of four separate places | cheap | 088 |
@@ -75,10 +74,9 @@ are reseeded. Row sizes are estimates; Prepare splits by seam.
 | WP | Title | Tier | Depends |
 |---|---|---|---|
 | 159 | "Based on": an optional field (never a forced step) in the create and edit form of classes and properties, opening a browser of the shipped reference models (CRM and extensions) to pick a superclass or superproperty; nothing of it in the form designer, which lists inherited properties behind a closed "More properties"; CRM checks only in the report, not while editing (Q134, amends ADR-0029 § 3, § 7) | strong+review | 137, 136, 178 |
-| 141 | Record addresses (API): changed with the identifier before a release; after it `replace` creates a new record and deprecates the old one (own links moved); word rules (ADR-0028 § 2; UI → 163) | strong+review | 148 |
-| 163 | Record addresses (UI): editor follows the new address, "Create a corrected record", replaced records hidden and linked (split from 141) | strong | 141 |
-| 166 | Record URIs of other projects resolve: `UriBuilder.parse` accepts `slug/word/id`, `version` refused as a class form word; `{uri}` picks and `sameAs` rows get their target, detached on delete and rename (Q127) | strong+review | 141 |
-| 169 | Pinned class forms name their identifier field (`PinnedClassForm.identifier_field`); "Keep the old address" restores exactly that field instead of guessing by `normaliseId`, and the frontend copy of `RecordAddress.normalise` goes (shortcut of WP-163) | cheap+review | 163 |
+| 186 | Records minted like every other resource (ADR-0031): notation addresses fixed when first saved; identifier field, address following, record `replace` and the address dialog removed; another project's records resolve as link targets (absorbs 166 and 169; seed change) | strong+review | 141, 163 |
+| 188 | Class forms named by their class (ADR-0031 § 3): `word` and its rules removed, "New record" and "+ add" by class; KuR form and example without words (seed change) | strong+review | 186 |
+| 189 | Deprecate with a replacement, the same for every kind (records included, published or not): the replacement inherits the project's own links; slugs fixed at creation (ADR-0031 § 2, 4–6) | strong+review | 186 |
 | 168 | Search at scale: parents of a page prefetched for record names, stored name column with a trigram index for the cross-project search (Q128, Q126 alternative) | strong+review | 139 |
 | 041 | Documentation CSV template and export: "Download empty table" with the columns of the pinned form, record export in the same columns (ADR-0030 § 2, 5, 8) | cheap | 139, 142 |
 | 138 | Documentation CSV import (API): one table into records of every class form, identity by identifier, relations by mode, terms looked up, dry run report per row and column (ADR-0030 § 1–7; replaces the interactive bulk-entry table, human 2026-11-17) | strong+review | 041 |
@@ -98,6 +96,7 @@ reproducing test is fixed when its `AUDIT-n` marker (`core/tests_audit.py`, `src
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
+| 187 | Special-case audit (human 2026-11-20): screen the codebase for per-kind rules, flags and code paths that one general rule could replace (AGENTS.md § Engineering rules, pattern ADR-0031); every finding becomes a roadmap row or an open question; report in `docs/audit/` | strong | - |
 | 076 | RDF writer and SHACL report agree with the validator: literals typed by lexical form (integer, gYear, langString; decimal done in WP-161), values typed with their step class, empty values skipped, mandatory field with inner steps needs its own value, inverse step with a literal refused, numeric options normalised, severity of value problems in optional fields; one module of pure value helpers for validator and writer (audit 01 § AUDIT-2, 3, 4, 12, 13, 16, 25; 05 #1, #5; Q56, amends ADR-0010) | strong+review | 025 |
 | 079 | Project metadata: shapes ETag follows title and license; what owners may change on a frozen project (audit 01 § AUDIT-14, AUDIT-26; Q54) | strong+review | 016 |
 | 082 | Delete a wrongly imported frozen or continued project while nothing uses its releases (audit 01 § Q-A; Q53) | strong+review | 013 |
@@ -168,9 +167,9 @@ Batches E and F are done; G = 101–102 and 110 are open.
 |---|---|---|---|
 | 110 | Reusing ontology on a newer base release (compatibility report, reused copies updated; split from 099) | strong | 099 |
 | 101 | Organisations created by site admins, members by ORCID iD, memberships with `source` (federation later; API, UI → 184) | strong+review | 010, 045 |
-| 102 | Projects in an organisation's namespace (`BASE_URI/segment/slug/`, API): `parse` reads the segment, organisation admins as fallback owners, organisation group in the record search | strong+review | 096, 101, 166 |
+| 102 | Projects in an organisation's namespace (`BASE_URI/segment/slug/`, API): `parse` reads the segment, organisation admins as fallback owners, organisation group in the record search | strong+review | 096, 101, 186 |
 | 184 | Organisation page and members (UI; split from 101) | strong | 101 |
-| 185 | Projects in organisations (UI): "Belongs to" in create and import, organisation in lists and header, built-on URIs follow the backend (WP-119); invented demo organisation holding the example project (seed change, Q109; split from 102) | strong | 102, 119, 184 |
+| 185 | Projects in organisations (UI): "Belongs to" in create and import, organisation in lists and header, built-on URIs follow the backend (WP-119); invented demo organisation holding the example project (seed change, Q109; split from 102) | strong | 102, 119, 184, 188 |
 | 103 | BACKLOG: organisations as record values: source of registered organisations, ROR/Wikidata lookup (outbound) | strong+review | 101 |
 | 104 | BACKLOG: federated academic login (NFDI AAI / DFN-AAI) as a second login; `federation` memberships from claims | strong+review | 101 |
 
