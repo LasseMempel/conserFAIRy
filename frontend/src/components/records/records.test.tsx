@@ -26,7 +26,7 @@ import { renderWithProviders } from "@/test/render"
 
 vi.mock("@/api/app/sdk.gen")
 
-const ID = "doc/6f1c1d2e-0000-4000-8000-000000000001" // an address `<word>/<id>` (WP-148)
+const ID = "K7P2QX" // a notation (ADR-0031)
 const DOC = "https://example.org/onto/Doc"
 const PINNED = {
   project: "kur-standard",

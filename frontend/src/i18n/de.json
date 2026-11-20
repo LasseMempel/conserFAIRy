@@ -239,7 +239,6 @@
       "word_twice": "Zwei Seiten des Formulars verwenden dasselbe Namenswort.",
       "word_missing": "Jede Seite des Formulars braucht ein Namenswort.",
       "word_reserved": "Das Namenswort „{{word}}“ ist reserviert; bitte wählen Sie ein anderes.",
-      "identifier_field_unknown": "Das als Kennung gewählte Feld gehört nicht zu diesem Formular.",
       "vocabulary_default_twice": "Für eine Art von Begriff ist mehr als ein Standardvokabular angegeben.",
       "list_target_missing": "Eine Liste verknüpfter Datensätze braucht eine Seite für die verknüpften Datensätze.",
       "list_back_reference_missing": "Eine Liste verknüpfter Datensätze braucht auf der Seite der verknüpften Datensätze ein Feld, das zurückverweist."
@@ -255,15 +254,11 @@
       "not_fitting": "Einige Datensätze passen nicht zu dieser Formularversion:",
       "does_not_fit": "„{{label}}“",
       "class_unknown": "Das Formular hat keine Seite für diese Art von Datensatz.",
-      "address_taken": "Die Adresse {{address}} wird schon von einem anderen Datensatz verwendet. Ändern Sie die Kennung.",
       "referenced": "Andere Datensätze verweisen noch auf diesen:",
       "linked_from": "„{{label}}“",
       "references": "Der Datensatz verweist auf Datensätze, die es nicht gibt:",
       "reference_unknown": "In diesem Projekt gibt es keinen Datensatz mit der Adresse {{address}}.",
       "same_as_self": "Ein Datensatz kann nicht derselbe sein wie er selbst; entfernen Sie den Verweis auf diesen Datensatz.",
-      "address_released": "Der Datensatz ist Teil einer veröffentlichten Version, daher bleibt seine Adresse {{address}}. Um die Adresse {{wanted}} zu verwenden, ersetzen Sie den Datensatz.",
-      "address_unchanged": "Der neue Datensatz braucht eine andere Adresse als {{address}}. Ändern Sie die Kennung.",
-      "not_released": "Dieser Datensatz ist noch nicht veröffentlicht; ändern Sie seine Kennung, statt ihn zu ersetzen.",
       "deprecated": "Dieser Datensatz wurde durch einen anderen ersetzt und kann nicht geändert werden."
     },
     "source": {
@@ -842,12 +837,6 @@
       "add": "Hinzufügen",
       "addTo": "Zu „{{name}}“ hinzufügen"
     },
-    "address": {
-      "title": "Dieser Datensatz ist veröffentlicht; seine Adresse kann sich nicht ändern",
-      "description": "Die geänderte Kennung ergäbe eine andere Adresse. Ein korrigierter Datensatz übernimmt die neue Kennung und ersetzt diesen; Verknüpfungen in diesem Projekt gehen auf ihn über.",
-      "correct": "Korrigierten Datensatz anlegen",
-      "keep": "Alte Adresse behalten"
-    },
     "replaced": {
       "by": "Ersetzt durch",
       "next": "den neuen Datensatz",
@@ -1049,10 +1038,7 @@
     "next": "Weiter",
     "pageSettings": "Einstellungen dieser Seite",
     "word": "Namenswort",
-    "wordHint": "Die Webadressen neuer Datensätze dieser Seite beginnen damit. Kleinbuchstaben, Ziffern und Bindestriche.",
-    "identifierField": "Kennung neuer Datensätze",
-    "identifierNone": "Keine: eine erzeugte Nummer",
-    "identifierHint": "Neue Datensätze bekommen ihre Webadresse aus diesem Feld. Bestehende Datensätze behalten ihre.",
+    "wordHint": "Ein Kurzname für diese Seite. Kleinbuchstaben, Ziffern und Bindestriche.",
     "vocabularyDefaults": "Standardvokabulare",
     "vocabularyDefaultsHint": "Felder für diese Arten von Begriffen verwenden dieses Vokabular, wenn sie kein eigenes haben."
   },

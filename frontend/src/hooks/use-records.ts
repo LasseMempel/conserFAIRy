@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { useMutation, useQueries, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
-import { createRecord, deleteRecord, pinProfile, replaceRecord, updateRecord } from "@/api/app/sdk.gen"
+import { createRecord, deleteRecord, pinProfile, updateRecord } from "@/api/app/sdk.gen"
 import {
   getProjectQueryKey,
   getRecordOptions,
@@ -15,7 +15,7 @@ import type { RootUi, Schema } from "@/components/record-form/schema"
 import { invalidateConnections } from "@/hooks/use-connections"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { useProjects } from "@/hooks/use-projects"
-import { addressUnder } from "@/lib/records"
+import { notationUnder } from "@/lib/records"
 
 export type IssueFilter = NonNullable<NonNullable<ListRecordsData["query"]>["issues"]>
 export type RecordSchemas = { structure: Schema; conformance: Schema; ui: RootUi }
@@ -67,7 +67,7 @@ export function useThingSearch(slug: string, cls: string | undefined, text: stri
 export function useRecordAt(uri: string) {
   const projects = useProjects("documentation")
   for (const project of projects.data ?? []) {
-    const address = addressUnder(project.effective_namespace, uri)
+    const address = notationUnder(project.effective_namespace, uri)
     if (address) return { project, address }
   }
   return null
@@ -124,10 +124,8 @@ type Write = { id: string; data: Record<string, unknown>; updatedAt: string }
 export function useRecordMutations(slug: string) {
   const queryClient = useQueryClient()
   const refresh = () => invalidateRecords(queryClient, slug)
-  /** A record now at another address: the old address's query goes, the new one starts from the result (WP-163). */
-  const moved = (result: RecordOut, from: string) => {
-    if (result.id !== from)
-      queryClient.removeQueries({ queryKey: getRecordQueryKey({ path: { slug, record_id: from } }) })
+  /** A saved record: its query starts from the result (the address never changes, ADR-0031 § 2). */
+  const saved = (result: RecordOut) => {
     queryClient.setQueryData(getRecordQueryKey({ path: { slug, record_id: result.id } }), result)
     return refresh()
   }
@@ -140,19 +138,7 @@ export function useRecordMutations(slug: string) {
     mutationFn: async ({ id, data, updatedAt }: Write) =>
       (await updateRecord({ path: { slug, record_id: id }, body: { data, updated_at: updatedAt }, throwOnError: true }))
         .data,
-    onSuccess: (result, { id }) => moved(result, id),
-  })
-  /** A released record with a changed identifier: the new record from `data` replaces it (WP-141). */
-  const replace = useMutation({
-    mutationFn: async ({ id, data, updatedAt }: Write) =>
-      (
-        await replaceRecord({
-          path: { slug, record_id: id },
-          body: { data, updated_at: updatedAt },
-          throwOnError: true,
-        })
-      ).data,
-    onSuccess: (result) => moved(result, result.id),
+    onSuccess: saved,
   })
   const remove = useMutation({
     mutationFn: async (id: string) => {
@@ -160,7 +146,7 @@ export function useRecordMutations(slug: string) {
     },
     onSuccess: refresh,
   })
-  return { create, update, replace, remove }
+  return { create, update, remove }
 }
 
 /** The current record from a stale-write 409 (`{detail, current: {data, updated_at}}`), if the error is one. */

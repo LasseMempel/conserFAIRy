@@ -244,7 +244,7 @@ describe("RecordForm behaviour", () => {
 
 describe("The same thing elsewhere (WP-162)", () => {
   const vase = {
-    uri: "https://w3id.org/cfy/b/vase/7",
+    uri: "https://w3id.org/cfy/b/VS7777",
     label: "Vase of B",
     project_title: { en: "B" },
     class_label: { en: "Vase" },
@@ -288,7 +288,7 @@ describe("The same thing elsewhere (WP-162)", () => {
       initial: { sameAs: [{ uri: vase.uri, label: { en: "Vase of B" } }], seeAlso: [{ uri: "https://example.org/x" }] },
     })
     await waitFor(() =>
-      expect(within(section()).getByRole("link", { name: "Vase of B" })).toHaveAttribute("href", "/p/b/records/vase/7")
+      expect(within(section()).getByRole("link", { name: "Vase of B" })).toHaveAttribute("href", "/p/b/records/VS7777")
     )
     const address = within(section()).getByRole("link", { name: "https://example.org/x" })
     expect(address).toHaveAttribute("rel", "noopener noreferrer")

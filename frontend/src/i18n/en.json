@@ -239,7 +239,6 @@
       "word_twice": "Two pages of the form use the same naming word.",
       "word_missing": "Every page of the form needs a naming word.",
       "word_reserved": "The naming word “{{word}}” is reserved; choose another one.",
-      "identifier_field_unknown": "The field chosen as identifier is not part of this form.",
       "vocabulary_default_twice": "A kind of term has more than one default vocabulary.",
       "list_target_missing": "A list of linked records needs a page for the linked records.",
       "list_back_reference_missing": "A list of linked records needs a field on the linked records' page that points back."
@@ -255,15 +254,11 @@
       "not_fitting": "Some records do not fit this form version:",
       "does_not_fit": "“{{label}}”",
       "class_unknown": "The form has no page for this kind of record.",
-      "address_taken": "The address {{address}} is already used by another record. Change the identifier.",
       "referenced": "Other records still link to this one:",
       "linked_from": "“{{label}}”",
       "references": "The record links to records that do not exist:",
       "reference_unknown": "No record with the address {{address}} exists in this project.",
       "same_as_self": "A record cannot be the same as itself; remove the link to this record.",
-      "address_released": "The record is part of a published version, so its address {{address}} stays. To use the address {{wanted}}, replace the record.",
-      "address_unchanged": "The new record needs another address than {{address}}. Change the identifier.",
-      "not_released": "This record is not published yet; change its identifier instead of replacing it.",
       "deprecated": "This record was replaced by another one and cannot be changed."
     },
     "source": {
@@ -842,12 +837,6 @@
       "add": "Add",
       "addTo": "Add to “{{name}}”"
     },
-    "address": {
-      "title": "This record is published; its address cannot change",
-      "description": "The changed identifier would give it another address. A corrected record takes the new identifier and replaces this one; links in this project move to it.",
-      "correct": "Create a corrected record",
-      "keep": "Keep the old address"
-    },
     "replaced": {
       "by": "Replaced by",
       "next": "the new record",
@@ -1049,10 +1038,7 @@
     "next": "Next",
     "pageSettings": "Settings of this page",
     "word": "Naming word",
-    "wordHint": "The web addresses of new records of this page start with it. Lowercase letters, digits and hyphens.",
-    "identifierField": "Identifier of new records",
-    "identifierNone": "None: a generated number",
-    "identifierHint": "New records get their web address from this field. Existing records keep theirs.",
+    "wordHint": "A short name for this page. Lowercase letters, digits and hyphens.",
     "vocabularyDefaults": "Default vocabularies",
     "vocabularyDefaultsHint": "Fields for these kinds of terms use this vocabulary unless they have their own."
   },

@@ -6,7 +6,6 @@ import { ConnectionsSection } from "@/components/connections/connections-section
 import { ProblemAlert } from "@/components/problem-alert"
 import { RecordForm } from "@/components/record-form/record-form"
 import { LinkedLists } from "@/components/records/linked-lists"
-import { AddressDialog } from "@/components/records/address-dialog"
 import { MergeDialog } from "@/components/records/merge-dialog"
 import { CompletenessCheck } from "@/components/records/completeness-check"
 import { RecordMenu } from "@/components/records/record-menu"
@@ -89,7 +88,6 @@ function EditorBody({
     resolve,
     error,
     pending,
-    address,
   } = useRecordEditor(project, schemas, record, form, initial)
   const newTitle = t("records.newOf", { name: form ? classLabel(form, i18n.language) : t("records.label") })
   const blocked = findings.errors.size > 0
@@ -163,7 +161,6 @@ function EditorBody({
       {conflict && (
         <MergeDialog conflicts={conflict} structure={schemas.structure} ui={schemas.ui} onResolve={resolve} />
       )}
-      {address.refusal && <AddressDialog address={address} />}
     </div>
   )
 }

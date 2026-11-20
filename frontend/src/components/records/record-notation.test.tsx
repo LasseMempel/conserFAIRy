@@ -1,26 +1,27 @@
-/** WP-163: a record follows its address, a published one asks before it is replaced, replaced records point to their successor. */
-import { fireEvent, screen, waitFor, within } from "@testing-library/react"
+/** WP-186: records live at their notation, fixed when first saved (ADR-0031); deprecated records point to their successor. */
+import { fireEvent, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+import { Route, Routes } from "react-router-dom"
 import {
+  createRecord,
   getRecord,
   listRecords,
   listSources,
   recordConnections,
   recordSchema,
-  replaceRecord,
   updateRecord,
 } from "@/api/app/sdk.gen"
 import type { RecordOut } from "@/api/app/types.gen"
-import { RecordEditor } from "@/components/records/record-editor"
 import { RecordList } from "@/components/records/record-list"
-import { keepIdentifier, normaliseId } from "@/lib/record-address"
+import { RecordPage } from "@/pages/RecordPage"
 import fixture from "@/test/fixtures/record-schemas.json"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
 vi.mock("@/api/app/sdk.gen")
 
-const ID = "doc/A"
+const ID = "K7P2QX"
+const NEXT = "M3R8TW"
 const DOC = "https://example.org/onto/Doc"
 const PINNED = {
   project: "kur-standard",
@@ -46,19 +47,22 @@ function record(patch: Partial<RecordOut> = {}): RecordOut {
   }
 }
 
-function open(id = ID) {
-  return renderWithProviders(<RecordEditor project={doc()} recordId={id} />, { route: `/p/doc/records/${id}` })
+vi.mock("@/hooks/use-project-context", () => ({ useProjectContext: () => doc() }))
+
+/** The app's record routes (`App.tsx`) around the page. */
+function open(path: string) {
+  return renderWithProviders(
+    <Routes>
+      <Route path="/p/:slug/records/new" element={<RecordPage isNew />} />
+      <Route path="/p/:slug/records/:recordId" element={<RecordPage />} />
+    </Routes>,
+    { route: path }
+  )
 }
 
 async function rename(to: string) {
   fireEvent.change(await screen.findByLabelText("Name"), { target: { value: to } })
   fireEvent.click(screen.getByRole("button", { name: "Save" }))
-}
-
-const REFUSED = {
-  detail: "The record is part of a published version.",
-  code: "record.address_released",
-  params: { address: ID, wanted: "doc/B" },
 }
 
 beforeEach(() => {
@@ -69,46 +73,34 @@ beforeEach(() => {
   vi.mocked(getRecord).mockImplementation(
     async (options) =>
       ({
-        data: options.path.record_id === "doc/B" ? record({ id: "doc/B", data: { name: "B" }, label: "B" }) : record(),
+        data: options.path.record_id === NEXT ? record({ id: NEXT, data: { name: "B" }, label: "B" }) : record(),
       }) as never
   )
 })
 
-describe("record addresses (WP-163)", () => {
-  it("an unpublished record shows at its new address after the identifier changed", async () => {
-    vi.mocked(updateRecord).mockResolvedValue({ data: record({ id: "doc/B", data: { name: "B" } }) } as never)
-    const { router } = open()
+describe("record notations (WP-186)", () => {
+  it("reads the notation from the path", async () => {
+    open(`/p/doc/records/${ID}`)
+    expect(await screen.findByLabelText("Name")).toHaveValue("A")
+    expect(vi.mocked(getRecord).mock.calls[0][0].path).toEqual({ slug: "doc", record_id: ID })
+  })
+
+  it("a new record opens at its notation once saved", async () => {
+    vi.mocked(createRecord).mockResolvedValue({ data: record({ id: NEXT, data: { name: "B" } }) } as never)
+    const { router } = open("/p/doc/records/new")
     await rename("B")
-    await waitFor(() => expect(router.state.location.pathname).toBe("/p/doc/records/doc/B"))
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/p/doc/records/${NEXT}`))
     expect(router.state.historyAction).toBe("REPLACE")
     expect(window.localStorage.length).toBe(0)
   })
 
-  it("a published record asks; a corrected record replaces it and opens", async () => {
-    vi.mocked(updateRecord).mockRejectedValueOnce(REFUSED)
-    vi.mocked(replaceRecord).mockResolvedValue({ data: record({ id: "doc/B", data: { name: "B" } }) } as never)
-    const { router, container } = open()
+  it("a changed name keeps the record where it is, published or not", async () => {
+    vi.mocked(updateRecord).mockResolvedValue({ data: record({ data: { name: "B" }, label: "B" }) } as never)
+    const { router } = open(`/p/doc/records/${ID}`)
     await rename("B")
-    const dialog = await screen.findByRole("dialog", { name: "This record is published; its address cannot change" })
-    expect(container.ownerDocument.body).not.toHaveTextContent(/doc\/B|https?:/)
-    fireEvent.click(within(dialog).getByRole("button", { name: "Create a corrected record" }))
-    await waitFor(() => expect(router.state.location.pathname).toBe("/p/doc/records/doc/B"))
-    expect(vi.mocked(replaceRecord).mock.calls[0][0]).toMatchObject({
-      path: { slug: "doc", record_id: ID },
-      body: { data: { name: "B" }, updated_at: T1 },
-    })
-    expect(screen.queryByRole("alert")).toBeNull()
-  })
-
-  it("keeping the old address puts the identifier back and leaves the record where it is", async () => {
-    vi.mocked(updateRecord).mockRejectedValueOnce(REFUSED)
-    const { router } = open()
-    await rename("B")
-    fireEvent.click(await screen.findByRole("button", { name: "Keep the old address" }))
-    expect(screen.queryByRole("dialog")).toBeNull()
-    expect(screen.getByLabelText("Name")).toHaveValue("A")
+    expect(await screen.findByText("Saved.")).toBeInTheDocument()
     expect(router.state.location.pathname).toBe(`/p/doc/records/${ID}`)
-    expect(replaceRecord).not.toHaveBeenCalled()
+    expect(screen.queryByRole("dialog")).toBeNull()
   })
 
   it("a replaced record is read-only and links to the record that replaces it", async () => {
@@ -116,13 +108,13 @@ describe("record addresses (WP-163)", () => {
       async (options) =>
         ({
           data:
-            options.path.record_id === "doc/B"
-              ? record({ id: "doc/B", label: "Corrected" })
-              : record({ status: "deprecated", replaced_by: { ref: "doc/B" } }),
+            options.path.record_id === NEXT
+              ? record({ id: NEXT, label: "Corrected" })
+              : record({ status: "deprecated", replaced_by: { ref: NEXT } }),
         }) as never
     )
-    const { container } = open()
-    expect(await screen.findByRole("link", { name: "Corrected" })).toHaveAttribute("href", "/p/doc/records/doc/B")
+    const { container } = open(`/p/doc/records/${ID}`)
+    expect(await screen.findByRole("link", { name: "Corrected" })).toHaveAttribute("href", `/p/doc/records/${NEXT}`)
     expect(screen.getByText("Replaced by")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull()
     expect(screen.getByLabelText("Name")).toHaveAttribute("readonly")
@@ -137,7 +129,7 @@ describe("record list shows replaced records on request (WP-163)", () => {
         ({
           data:
             options.query?.status === "all"
-              ? { count: 1, items: [record({ status: "deprecated", replaced_by: { ref: "doc/B" } })] }
+              ? { count: 1, items: [record({ status: "deprecated", replaced_by: { ref: NEXT } })] }
               : { count: 0, items: [] },
         }) as never
     )
@@ -147,20 +139,5 @@ describe("record list shows replaced records on request (WP-163)", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "Show replaced records" }))
     expect(await screen.findByRole("link", { name: "A" })).toBeInTheDocument()
     expect(screen.getByText("Replaced")).toBeInTheDocument()
-  })
-})
-
-describe("keepIdentifier", () => {
-  it("puts back only the changed value that gives the wanted address, also inside a part", () => {
-    const saved = { name: "A", note: "x", part: { id: { "@value": "INV 1" } } }
-    const data = { name: "A", note: "y", part: { id: { "@value": "INV 2" } } }
-    expect(keepIdentifier(data, saved, "doc/INV-2")).toEqual({ ...data, part: { id: { "@value": "INV 1" } } })
-  })
-
-  it("normalises like the server", () => {
-    expect(normaliseId(" a/b..c ")).toBe("a-b.c")
-    expect(normaliseId("--")).toBeNull()
-    expect(normaliseId(true)).toBeNull()
-    expect(normaliseId(42)).toBe("42")
   })
 })

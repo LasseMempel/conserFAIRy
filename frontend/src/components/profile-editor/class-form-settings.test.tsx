@@ -19,7 +19,7 @@ const CRM = "http://www.cidoc-crm.org/cidoc-crm/"
 const OBJ = EX + "Obj"
 const MATERIAL = CRM + "E57_Material"
 const SCHEME = "https://example.org/voc/materials"
-const TECHNICAL = /https?:|crm:|dcterms|\bE\d+|SHACL|identifier_field|vocabulary_defaults/
+const TECHNICAL = /https?:|crm:|dcterms|\bE\d+|SHACL|vocabulary_defaults/
 const text = (property: string, label: string, order: number, extra: Partial<ProfileField> = {}): ProfileField => ({
   path: [{ property }],
   label: { en: label },
@@ -32,7 +32,6 @@ const text = (property: string, label: string, order: number, extra: Partial<Pro
 const FORM: ClassForm = {
   class: OBJ,
   word: "object",
-  identifier_field: null,
   groups: [],
   vocabulary_defaults: [],
   fields: [
@@ -104,24 +103,14 @@ const save = async () => {
   await waitFor(() => expect(updateProfile).toHaveBeenCalled())
   return (vi.mocked(updateProfile).mock.calls[0][0].body.class_forms as ClassForm[])[0]
 }
-const openSelect = (name: string) =>
-  fireEvent.pointerDown(screen.getByRole("combobox", { name }), { button: 0, ctrlKey: false, pointerType: "mouse" })
 
 describe("page settings in the designer", () => {
-  it("offers identifying fields first, then other single text fields, and saves the chosen one", async () => {
+  it("has no identifier choice: records get notations (ADR-0031 § 3)", async () => {
     const panel = await settings()
-    await waitFor(() => expect(profileProperties).toHaveBeenCalled())
-    openSelect("Identifier of new records")
-    await waitFor(() =>
-      expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
-        "None: a generated number",
-        "Inventory number",
-        "Name",
-      ])
-    )
-    fireEvent.click(screen.getByRole("option", { name: "Inventory number" }))
+    expect(within(panel).queryByRole("combobox", { name: /identifier/i })).toBeNull()
+    fireEvent.change(within(panel).getByRole("textbox", { name: "Naming word" }), { target: { value: "thing" } })
     expect(panel).not.toHaveTextContent(TECHNICAL)
-    expect((await save()).identifier_field).toBe("identifier")
+    expect(Object.keys(await save()).sort()).toEqual(["class", "fields", "groups", "vocabulary_defaults", "word"])
   })
 
   it("shows the server's message about the naming word next to the input and stays in the designer", async () => {

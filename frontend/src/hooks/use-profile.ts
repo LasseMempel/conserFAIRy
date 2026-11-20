@@ -37,21 +37,6 @@ export function useFieldCandidates(slug: string, cls: string) {
   return { groups, isLoading: forward.isLoading || reverse.isLoading, error: forward.error ?? reverse.error }
 }
 
-/** The properties that identify things of class `cls` (candidates with role `identifier`, WP-137): offered first as identifier field. */
-export function useIdentifyingProperties(slug: string, cls: string): Set<string> {
-  const { groups } = useFieldCandidates(slug, cls)
-  return useMemo(
-    () =>
-      new Set(
-        (groups ?? [])
-          .flatMap((g) => g.items)
-          .filter((c) => c.role === "identifier" && !c.reverse)
-          .map((c) => c.uri)
-      ),
-    [groups]
-  )
-}
-
 /** The classes of a data model release (WP-112): what a new form can document; loaded once both are chosen. */
 export function useReleaseClasses(slug: string, version: string) {
   return useQuery({

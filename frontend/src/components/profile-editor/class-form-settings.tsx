@@ -4,14 +4,11 @@ import { BindingEditor } from "@/components/profile-editor/binding-editor"
 import { useDesigner } from "@/components/profile-editor/designer-context"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { useIdentifyingProperties } from "@/hooks/use-profile"
 import { codedItems } from "@/lib/api-errors"
 import type { ClassForm } from "@/lib/class-forms"
 import type { FormSettings, FormsDraft } from "@/lib/forms-draft"
 import { pickLang } from "@/lib/lang"
 
-const NONE = "\u0000none"
 type Props = { form: ClassForm; set: (patch: FormSettings) => void }
 
 /** The server's message about the word of class form `cls` from the last save (ADR-0027), or null. */
@@ -53,36 +50,6 @@ function WordSetting({ form, set }: Props) {
   )
 }
 
-function IdentifierSetting({ form, set }: Props) {
-  const { t } = useTranslation()
-  const { forms, slug, editable, labelOf } = useDesigner()
-  const options = forms.identifierOptions(form.class, useIdentifyingProperties(slug, form.class))
-  const id = useId()
-  return (
-    <div className="grid gap-1">
-      <Label htmlFor={id}>{t("designer.identifierField")}</Label>
-      <Select
-        value={form.identifier_field ?? NONE}
-        disabled={!editable}
-        onValueChange={(value) => set({ identifier_field: value === NONE ? null : value })}
-      >
-        <SelectTrigger id={id} className="w-full">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={NONE}>{t("designer.identifierNone")}</SelectItem>
-          {options.map((o) => (
-            <SelectItem key={o.key} value={o.key}>
-              {labelOf(o.field)}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <p className="text-xs text-muted-foreground">{t("designer.identifierHint")}</p>
-    </div>
-  )
-}
-
 function VocabularyDefaults({ form, set }: Props) {
   const { t, i18n } = useTranslation()
   const { forms, editable, classLabel, labelOf } = useDesigner()
@@ -117,7 +84,7 @@ function VocabularyDefaults({ form, set }: Props) {
   )
 }
 
-/** The settings of the page (class form) on screen (WP-158): naming word, identifier of new records, default vocabularies. */
+/** The settings of the page (class form) on screen (WP-158): naming word, default vocabularies. */
 export function ClassFormSettings() {
   const { t } = useTranslation()
   const { forms, formClass, changeForms } = useDesigner()
@@ -131,7 +98,6 @@ export function ClassFormSettings() {
       </h2>
       <div className="grid gap-4 md:grid-cols-2">
         <WordSetting form={form} set={set} />
-        <IdentifierSetting form={form} set={set} />
       </div>
       <VocabularyDefaults form={form} set={set} />
     </section>

@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input"
 import { useProject } from "@/hooks/use-projects"
 import { useThingSearch } from "@/hooks/use-records"
 import { formOfType } from "@/lib/record-classes"
-import { addressUnder } from "@/lib/records"
+import { notationUnder } from "@/lib/records"
 
 type PickerProps = {
   id: string
@@ -39,7 +39,7 @@ export function RecordPicker({ id, value, targetClass, onChange, describedBy }: 
   const form = project.data ? formOfType(project.data, targetClass) : undefined
   const version = project.data?.pinned_profile?.version
   const pick = (group: Group, hit: RecordHit) => {
-    const own = group === "project" && project.data ? addressUnder(project.data.effective_namespace, hit.uri) : null
+    const own = group === "project" && project.data ? notationUnder(project.data.effective_namespace, hit.uri) : null
     onChange(own ? { ref: own } : { uri: hit.uri, label: { [nameLang(i18n.language)]: hit.label } })
   }
   if (value) return <PickedThing value={value} onClear={readOnly ? undefined : () => onChange(undefined)} />

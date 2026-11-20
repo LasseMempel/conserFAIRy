@@ -65,9 +65,9 @@ beforeEach(() => {
   } as never)
   vi.mocked(searchRecords).mockResolvedValue({
     data: [
-      { group: "project", hits: [hit("https://w3id.org/cfy/doc/obj/1", "Vase here", "This documentation")] },
-      { group: "readable", hits: [hit("https://w3id.org/cfy/other/obj/7", "Vase there", "Other documentation")] },
-      { group: "public", hits: [hit("https://w3id.org/cfy/pub/obj/9", "Vase public", "Public documentation")] },
+      { group: "project", hits: [hit("https://w3id.org/cfy/doc/KX2222", "Vase here", "This documentation")] },
+      { group: "readable", hits: [hit("https://w3id.org/cfy/other/KX7777", "Vase there", "Other documentation")] },
+      { group: "public", hits: [hit("https://w3id.org/cfy/pub/KX9999", "Vase public", "Public documentation")] },
     ],
   } as never)
 })
@@ -86,12 +86,12 @@ describe("RecordPicker across projects (WP-160)", () => {
     expect(within(groups[1]).getByText("Other documentation · Object")).toBeInTheDocument()
     fireEvent.click(within(groups[1]).getByRole("button", { name: "Vase there" }))
     expect(saved()).toMatchObject({
-      "P70_documents@Obj": { uri: "https://w3id.org/cfy/other/obj/7", label: { en: "Vase there" } },
+      "P70_documents@Obj": { uri: "https://w3id.org/cfy/other/KX7777", label: { en: "Vase there" } },
     })
     fireEvent.click(within(reference()).getByRole("button", { name: "Change" }))
     fireEvent.change(within(reference()).getByLabelText("Object"), { target: { value: "Vase" } })
     fireEvent.click(await within(reference()).findByRole("button", { name: "Vase here" }))
-    expect(saved()).toMatchObject({ "P70_documents@Obj": { ref: "obj/1" } })
+    expect(saved()).toMatchObject({ "P70_documents@Obj": { ref: "KX2222" } })
   })
 
   it("searches only from two characters on", async () => {
@@ -106,7 +106,7 @@ describe("RecordPicker across projects (WP-160)", () => {
     fireEvent.click(within(reference()).getByRole("button", { name: "Enter a web address" }))
     const input = within(reference()).getByLabelText("Object")
     const use = within(reference()).getByRole("button", { name: "Use this address" })
-    for (const bad of ["javascript:alert(1)", "/records/obj/1", "obj/1"]) {
+    for (const bad of ["javascript:alert(1)", "/records/KX2222", "KX2222"]) {
       fireEvent.change(input, { target: { value: bad } })
       expect(
         within(reference()).getByText("Enter a web address starting with http:// or https://.")
@@ -122,10 +122,10 @@ describe("RecordPicker across projects (WP-160)", () => {
   it("a thing of a readable project links to its page with the project title", async () => {
     show({
       readOnly: true,
-      initial: { "P70_documents@Obj": { uri: "https://w3id.org/cfy/other/obj/7", label: { de: "Vase" } } },
+      initial: { "P70_documents@Obj": { uri: "https://w3id.org/cfy/other/KX7777", label: { de: "Vase" } } },
     })
     await waitFor(() =>
-      expect(within(reference()).getByRole("link", { name: "Vase" })).toHaveAttribute("href", "/p/other/records/obj/7")
+      expect(within(reference()).getByRole("link", { name: "Vase" })).toHaveAttribute("href", "/p/other/records/KX7777")
     )
     expect(within(reference()).getByText("Other documentation")).toBeInTheDocument()
   })
@@ -133,10 +133,10 @@ describe("RecordPicker across projects (WP-160)", () => {
   it("an unreadable target shows its stored name and links to the address, nothing more", async () => {
     show({
       readOnly: true,
-      initial: { "P70_documents@Obj": { uri: "https://w3id.org/cfy/gone/obj/3", label: { en: "Old vase" } } },
+      initial: { "P70_documents@Obj": { uri: "https://w3id.org/cfy/gone/KX3333", label: { en: "Old vase" } } },
     })
     const link = within(reference()).getByRole("link", { name: "Old vase" })
-    expect(link).toHaveAttribute("href", "https://w3id.org/cfy/gone/obj/3")
+    expect(link).toHaveAttribute("href", "https://w3id.org/cfy/gone/KX3333")
     expect(link).toHaveAttribute("rel", "noopener noreferrer")
     await waitFor(() => expect(listProjects).toHaveBeenCalled())
     expect(within(reference()).queryByText(/available|exist/i)).toBeNull()

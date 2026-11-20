@@ -22,7 +22,6 @@ const TECHNICAL = /https?:|crm:|\bP31\b|\bE\d+\b|SHACL/
 const OBJECT: ClassForm = {
   class: OBJ,
   word: "object",
-  identifier_field: null,
   groups: [],
   vocabulary_defaults: [],
   fields: [

@@ -6,7 +6,6 @@ import type { ProfileField, ProfileGroup } from "@/lib/profile-draft"
 export type ClassForm = {
   class: string
   word: string
-  identifier_field?: string | null
   fields: ProfileField[]
   groups: ProfileGroup[]
   vocabulary_defaults?: { term_class: string; bindings: Binding[] }[]

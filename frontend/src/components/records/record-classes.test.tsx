@@ -48,7 +48,7 @@ const TECHNICAL = /https?:|SHACL|Turtle|JSON-LD|\bURI\b|\b[a-z]+:[A-Z]\w+|\b[EP]
 
 function record(patch: Partial<RecordOut> = {}): RecordOut {
   return {
-    id: "object/INV-12-3",
+    id: "GH2345",
     type: OBJ,
     data: { name: "Vase" },
     issues: [],
@@ -73,17 +73,17 @@ beforeEach(() => {
 const schemaClasses = () => new Set(vi.mocked(recordSchema).mock.calls.map((call) => call[0].query?.class))
 
 describe("record pages", () => {
-  it("opens a record at its address with `/` and loads the form of its class", async () => {
+  it("opens a record at its notation and loads the form of its class", async () => {
     vi.mocked(getRecord).mockResolvedValue({ data: record() } as never)
-    const { container } = renderWithProviders(<App />, { route: "/p/x/records/object/INV-12-3" })
+    const { container } = renderWithProviders(<App />, { route: "/p/x/records/GH2345" })
     expect(await screen.findByLabelText("Name")).toHaveValue("Vase")
-    expect(vi.mocked(getRecord).mock.calls[0][0]).toMatchObject({ path: { slug: "x", record_id: "object/INV-12-3" } })
+    expect(vi.mocked(getRecord).mock.calls[0][0]).toMatchObject({ path: { slug: "x", record_id: "GH2345" } })
     expect(schemaClasses()).toEqual(new Set([OBJ]))
     expect(container).not.toHaveTextContent(TECHNICAL)
   })
 
   it("starts a new record with the chosen class form and keeps its draft apart", async () => {
-    vi.mocked(createRecord).mockResolvedValue({ data: record({ id: "intervention/abc", type: INT }) } as never)
+    vi.mocked(createRecord).mockResolvedValue({ data: record({ id: "JK2345", type: INT }) } as never)
     renderWithProviders(<App />, { route: "/p/x/records/new/intervention" })
     expect(await screen.findByRole("heading", { name: "New Intervention" })).toBeInTheDocument()
     expect(schemaClasses()).toEqual(new Set([INT]))
@@ -113,7 +113,7 @@ describe("record pages", () => {
 describe("records page", () => {
   it("offers the default class form as main action, the others in a menu, and shows each record's kind", async () => {
     vi.mocked(listRecords).mockResolvedValue({
-      data: { count: 2, items: [record(), record({ id: "intervention/a", type: INT, label: "Cleaning" })] },
+      data: { count: 2, items: [record(), record({ id: "LM2345", type: INT, label: "Cleaning" })] },
     } as never)
     const { container } = renderWithProviders(<RecordList project={project} />)
     const row = (await screen.findByRole("link", { name: "Cleaning" })).closest("tr")!
@@ -175,7 +175,7 @@ const OWN_HIT = {
       group: "project",
       hits: [
         {
-          uri: "https://example.org/kur/object/INV-12-3",
+          uri: "https://example.org/kur/GH2345",
           label: "Vase",
           project_title: { en: "X" },
           class_label: { en: "Object" },
@@ -197,7 +197,7 @@ describe("pick existing", () => {
       })
     )
     await userEvent.click(await within(field).findByRole("button", { name: "Vase" }))
-    expect(saved()).toMatchObject({ "P70_documents@Obj": { ref: "object/INV-12-3" } })
+    expect(saved()).toMatchObject({ "P70_documents@Obj": { ref: "GH2345" } })
     expect(await within(field).findByText("Vase")).toBeInTheDocument()
     expect(within(field).getByRole("button", { name: "Change" })).toBeInTheDocument()
     expect(container).not.toHaveTextContent(TECHNICAL)
@@ -209,20 +209,20 @@ describe("pick existing", () => {
     const { field } = await picker()
     fireEvent.change(within(field).getByLabelText("Object"), { target: { value: "Va" } })
     await userEvent.click(await within(field).findByRole("button", { name: "Vase" }))
-    expect(await within(field).findByText("object/INV-12-3")).toBeInTheDocument()
+    expect(await within(field).findByText("GH2345")).toBeInTheDocument()
     await userEvent.click(within(field).getByRole("button", { name: "Change" }))
     expect(saved()).toEqual({})
   })
 
   it("creates a record of the target class in a dialog and picks it", async () => {
-    vi.mocked(createRecord).mockResolvedValue({ data: record({ id: "object/NEW-1", label: "Jug" }) } as never)
-    vi.mocked(getRecord).mockResolvedValue({ data: record({ id: "object/NEW-1", label: "Jug" }) } as never)
+    vi.mocked(createRecord).mockResolvedValue({ data: record({ id: "NP2345", label: "Jug" }) } as never)
+    vi.mocked(getRecord).mockResolvedValue({ data: record({ id: "NP2345", label: "Jug" }) } as never)
     const { field } = await picker()
     await userEvent.click(await within(field).findByRole("button", { name: "New Object" }))
     const dialog = await screen.findByRole("dialog", { name: "New Object" })
     fireEvent.change(await within(dialog).findByLabelText("Name"), { target: { value: "Jug" } })
     await userEvent.click(within(dialog).getByRole("button", { name: "Save and pick" }))
-    await waitFor(() => expect(saved()).toMatchObject({ "P70_documents@Obj": { ref: "object/NEW-1" } }))
+    await waitFor(() => expect(saved()).toMatchObject({ "P70_documents@Obj": { ref: "NP2345" } }))
     expect(vi.mocked(createRecord).mock.calls[0][0]).toMatchObject({ body: { data: { name: "Jug" }, class: OBJ } })
     expect(vi.mocked(recordSchema).mock.calls.every((call) => call[0].query?.class === OBJ)).toBe(true)
     expect(screen.queryByRole("dialog")).toBeNull()
