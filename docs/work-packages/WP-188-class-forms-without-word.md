@@ -26,18 +26,23 @@ linked lists name the class; the KuR form and the example no longer carry words.
    its codes; `free_word` callers take nothing instead.
 2. "New record" route: `records/new?class=<class IRI>` (URL-encoded; no parameter = default class form); `formByWord` becomes
    `formByClass`.
-3. Designer: the word field goes from the class form settings.
+3. Designer: the word field (and its hint) goes from the class form settings.
 4. Names: class label, else the class IRI's local name (`local_name`).
+4a. New record form: an optional "Code" input (glossary: notation) inside `TechnicalDetails`, sent as `notation` on create
+   (WP-186 API); empty = generated; a refusal (`resource.exists`, `resource.notation_invalid`) shows next to the input; not shown
+   for existing records (their code is fixed, ADR-0031 § 2).
 5. Seed change: `fixtures/build/build.py` stops writing `cfy:word`; regenerate the KuR form; `fixtures/examples/kur-example.json`
    names pages by class (`"class": "<IRI>"` instead of `"page"`); `seed_example` reads it; `make demo` loads.
 6. `docs/STATUS.md`, `CHANGELOG.md`.
 
 ## Acceptance criteria
 - "+ add" under an object's interventions opens the intervention form with the link preset, as before.
+- A new record created with the code typed in "Code" opens at `/p/<slug>/records/<code>`; an empty input gives a generated one.
 - `rg "\bword\b" backend/core/schemas backend/core/services/record_forms.py frontend/src/lib/record-classes.ts` finds no class form word.
 
 ## Tests required
-SHACL round trip; profile schema without word; route and "+ add" vitest; seed_example test; names fallback.
+SHACL round trip; profile schema without word; route and "+ add" vitest; seed_example test; names fallback; new record with
+typed, taken and empty code (vitest, incl. the tier-1 no-technical-text check with the details closed).
 
 ## Out of scope
 CSV columns (ADR-0030 § 2 is amended by ADR-0031; the format is written with WP-041).
@@ -46,7 +51,7 @@ CSV columns (ADR-0030 § 2 is amended by ADR-0031; the format is written with WP
 The class IRI in the route is only matched against the pinned class forms, never rendered raw or fetched.
 
 ## Decisions
-None.
+- D1 The typed notation input of the create form belongs here (human, 2026-11-20: "if it fits into WP-188, put it there").
 
 ## Human steps
 None.
