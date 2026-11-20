@@ -16,7 +16,7 @@ from core.services.records import RecordService
 
 class ExampleRecords:
     """Creates the example's records in file order, each on its page (`page` = the class form's word, absent: the default).
-    A record with a `key` can be referenced before its address is known (generated UUIDs): `{"ref": "#key"}` becomes its address."""
+    A record with a `key` can be referenced before its notation is known (generated, ADR-0031): `{"ref": "#key"}` becomes it."""
 
     def __init__(self, records: RecordService):
         self.records = records

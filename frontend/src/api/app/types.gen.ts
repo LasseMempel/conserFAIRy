@@ -1269,7 +1269,7 @@ export type ProfileOut = {
   /**
    * Class Forms
    *
-   * One form per class (ADR-0028 § 3): class, word, identifier_field, fields, groups
+   * One form per class (ADR-0028 § 3): class, word, fields, groups
    */
   class_forms: Array<{
     [key: string]: unknown
@@ -1767,7 +1767,7 @@ export type LinkedRecord = {
   /**
    * Id
    *
-   * Address `<word>/<id>`
+   * Notation of the linked record
    */
   id: string
   /**
@@ -1803,7 +1803,7 @@ export type RecordOut = {
   /**
    * Id
    *
-   * Address `<word>/<id>` (WP-148)
+   * Notation of the record, fixed when first saved (ADR-0031)
    */
   id: string
   /**
@@ -1823,19 +1823,19 @@ export type RecordOut = {
   /**
    * Label
    *
-   * Name of the record: its name field, else class label and up to two key values (WP-139); null only for a record without a class form
+   * Name of the record: its name field, else class label, notation and up to two key values (WP-139); null only for a record without a class form
    */
   label: string | null
   /**
    * Status
    *
-   * `deprecated`: replaced by another record (WP-141)
+   * `deprecated`: no longer in use, maybe replaced (ADR-0031 § 4)
    */
   status: "active" | "deprecated"
   /**
    * Replaced By
    *
-   * The record that replaces this one: `{ref}` (address in this project) or `{uri}`
+   * The record that replaces this one: `{ref}` (notation in this project) or `{uri}`
    */
   replaced_by?: {
     [key: string]: unknown
@@ -1874,6 +1874,12 @@ export type RecordIn = {
   data: {
     [key: string]: unknown
   }
+  /**
+   * Notation
+   *
+   * The record's notation (ADR-0031 § 1); empty: a generated one
+   */
+  notation?: string | null
   /**
    * Class
    *
@@ -3249,7 +3255,7 @@ export type ExportRecordData = {
     /**
      * Record Id
      *
-     * Record address `<word>/<id>`
+     * Notation of the record
      */
     record_id: string
   }
@@ -3331,7 +3337,7 @@ export type RecordShaclData = {
     /**
      * Record Id
      *
-     * Record address `<word>/<id>`
+     * Notation of the record
      */
     record_id: string
   }
@@ -3401,7 +3407,7 @@ export type ListRecordsData = {
     /**
      * Q
      *
-     * Part of the address or name (D9)
+     * Part of the notation or name (D9)
      */
     q?: string | null
     /**
@@ -3530,7 +3536,7 @@ export type RecordConnectionsData = {
     /**
      * Record Id
      *
-     * Record address `<word>/<id>`
+     * Notation of the record
      */
     record_id: string
   }
@@ -3547,33 +3553,6 @@ export type RecordConnectionsResponses = {
 
 export type RecordConnectionsResponse = RecordConnectionsResponses[keyof RecordConnectionsResponses]
 
-export type ReplaceRecordData = {
-  body: RecordUpdate
-  path: {
-    /**
-     * Slug
-     */
-    slug: string
-    /**
-     * Record Id
-     *
-     * Record address `<word>/<id>`
-     */
-    record_id: string
-  }
-  query?: never
-  url: "/api/projects/{slug}/records/{record_id}/replace"
-}
-
-export type ReplaceRecordResponses = {
-  /**
-   * Created
-   */
-  201: RecordOut
-}
-
-export type ReplaceRecordResponse = ReplaceRecordResponses[keyof ReplaceRecordResponses]
-
 export type DeleteRecordData = {
   body?: never
   path: {
@@ -3584,7 +3563,7 @@ export type DeleteRecordData = {
     /**
      * Record Id
      *
-     * Record address `<word>/<id>`
+     * Notation of the record
      */
     record_id: string
   }
@@ -3611,7 +3590,7 @@ export type GetRecordData = {
     /**
      * Record Id
      *
-     * Record address `<word>/<id>`
+     * Notation of the record
      */
     record_id: string
   }
@@ -3638,7 +3617,7 @@ export type UpdateRecordData = {
     /**
      * Record Id
      *
-     * Record address `<word>/<id>`
+     * Notation of the record
      */
     record_id: string
   }
@@ -3662,7 +3641,7 @@ export type SearchRecordsData = {
     /**
      * Q
      *
-     * Part of the name, identifier or address
+     * Part of the name or notation
      */
     q: string
     /**

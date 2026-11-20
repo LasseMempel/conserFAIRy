@@ -48,7 +48,6 @@ class TestStart:
                 {
                     "class": EX + "Doc",
                     "word": "doc",
-                    "identifier_field": None,
                     "fields": [],
                     "groups": [],
                     "vocabulary_defaults": [],

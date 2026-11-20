@@ -2301,13 +2301,13 @@
             "in": "path",
             "name": "record_id",
             "schema": {
-              "description": "Record address `<word>/<id>`",
-              "pattern": "^[a-z0-9-]{1,40}/[A-Za-z0-9._~-]{1,200}$",
+              "description": "Notation of the record",
+              "pattern": "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$",
               "title": "Record Id",
               "type": "string"
             },
             "required": true,
-            "description": "Record address `<word>/<id>`"
+            "description": "Notation of the record"
           },
           {
             "in": "query",
@@ -2442,13 +2442,13 @@
             "in": "path",
             "name": "record_id",
             "schema": {
-              "description": "Record address `<word>/<id>`",
-              "pattern": "^[a-z0-9-]{1,40}/[A-Za-z0-9._~-]{1,200}$",
+              "description": "Notation of the record",
+              "pattern": "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$",
               "title": "Record Id",
               "type": "string"
             },
             "required": true,
-            "description": "Record address `<word>/<id>`"
+            "description": "Notation of the record"
           },
           {
             "in": "query",
@@ -2596,11 +2596,11 @@
                   "type": "null"
                 }
               ],
-              "description": "Part of the address or name (D9)",
+              "description": "Part of the notation or name (D9)",
               "title": "Q"
             },
             "required": false,
-            "description": "Part of the address or name (D9)"
+            "description": "Part of the notation or name (D9)"
           },
           {
             "in": "query",
@@ -2853,13 +2853,13 @@
             "in": "path",
             "name": "record_id",
             "schema": {
-              "description": "Record address `<word>/<id>`",
-              "pattern": "^[a-z0-9-]{1,40}/[A-Za-z0-9._~-]{1,200}$",
+              "description": "Notation of the record",
+              "pattern": "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$",
               "title": "Record Id",
               "type": "string"
             },
             "required": true,
-            "description": "Record address `<word>/<id>`"
+            "description": "Notation of the record"
           }
         ],
         "responses": {
@@ -2874,69 +2874,9 @@
             }
           }
         },
-        "description": "Entries of other readable projects that link to this record, by relation (WP-140); before `records/{path}`.",
+        "description": "Entries of other readable projects that link to this record, by relation (WP-140).",
         "tags": [
           "records"
-        ]
-      }
-    },
-    "/api/projects/{slug}/records/{record_id}/replace": {
-      "post": {
-        "operationId": "replace_record",
-        "summary": "Replace Record",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "slug",
-            "schema": {
-              "title": "Slug",
-              "type": "string"
-            },
-            "required": true
-          },
-          {
-            "in": "path",
-            "name": "record_id",
-            "schema": {
-              "description": "Record address `<word>/<id>`",
-              "pattern": "^[a-z0-9-]{1,40}/[A-Za-z0-9._~-]{1,200}$",
-              "title": "Record Id",
-              "type": "string"
-            },
-            "required": true,
-            "description": "Record address `<word>/<id>`"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RecordOut"
-                }
-              }
-            }
-          }
-        },
-        "description": "A released record with a wrong address: the new record from `data`; the old one is deprecated and replaced by it (WP-141); before `records/{path}`.",
-        "tags": [
-          "records"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RecordUpdate"
-              }
-            }
-          },
-          "required": true
-        },
-        "security": [
-          {
-            "SessionAuth": []
-          }
         ]
       }
     },
@@ -2958,13 +2898,13 @@
             "in": "path",
             "name": "record_id",
             "schema": {
-              "description": "Record address `<word>/<id>`",
-              "pattern": "^[a-z0-9-]{1,40}/[A-Za-z0-9._~-]{1,200}$",
+              "description": "Notation of the record",
+              "pattern": "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$",
               "title": "Record Id",
               "type": "string"
             },
             "required": true,
-            "description": "Record address `<word>/<id>`"
+            "description": "Notation of the record"
           }
         ],
         "responses": {
@@ -3000,13 +2940,13 @@
             "in": "path",
             "name": "record_id",
             "schema": {
-              "description": "Record address `<word>/<id>`",
-              "pattern": "^[a-z0-9-]{1,40}/[A-Za-z0-9._~-]{1,200}$",
+              "description": "Notation of the record",
+              "pattern": "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$",
               "title": "Record Id",
               "type": "string"
             },
             "required": true,
-            "description": "Record address `<word>/<id>`"
+            "description": "Notation of the record"
           }
         ],
         "responses": {
@@ -3057,13 +2997,13 @@
             "in": "path",
             "name": "record_id",
             "schema": {
-              "description": "Record address `<word>/<id>`",
-              "pattern": "^[a-z0-9-]{1,40}/[A-Za-z0-9._~-]{1,200}$",
+              "description": "Notation of the record",
+              "pattern": "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$",
               "title": "Record Id",
               "type": "string"
             },
             "required": true,
-            "description": "Record address `<word>/<id>`"
+            "description": "Notation of the record"
           }
         ],
         "responses": {
@@ -3090,14 +3030,14 @@
             "in": "query",
             "name": "q",
             "schema": {
-              "description": "Part of the name, identifier or address",
+              "description": "Part of the name or notation",
               "maxLength": 200,
               "minLength": 2,
               "title": "Q",
               "type": "string"
             },
             "required": true,
-            "description": "Part of the name, identifier or address"
+            "description": "Part of the name or notation"
           },
           {
             "in": "query",
@@ -5818,7 +5758,7 @@
             "$ref": "#/components/schemas/ReleaseRef"
           },
           "class_forms": {
-            "description": "One form per class (ADR-0028 § 3): class, word, identifier_field, fields, groups",
+            "description": "One form per class (ADR-0028 § 3): class, word, fields, groups",
             "items": {
               "additionalProperties": true,
               "type": "object"
@@ -6576,7 +6516,7 @@
       "LinkedRecord": {
         "properties": {
           "id": {
-            "description": "Address `<word>/<id>`",
+            "description": "Notation of the linked record",
             "title": "Id",
             "type": "string"
           },
@@ -6629,7 +6569,7 @@
       "RecordOut": {
         "properties": {
           "id": {
-            "description": "Address `<word>/<id>` (WP-148)",
+            "description": "Notation of the record, fixed when first saved (ADR-0031)",
             "title": "Id",
             "type": "string"
           },
@@ -6658,11 +6598,11 @@
                 "type": "null"
               }
             ],
-            "description": "Name of the record: its name field, else class label and up to two key values (WP-139); null only for a record without a class form",
+            "description": "Name of the record: its name field, else class label, notation and up to two key values (WP-139); null only for a record without a class form",
             "title": "Label"
           },
           "status": {
-            "description": "`deprecated`: replaced by another record (WP-141)",
+            "description": "`deprecated`: no longer in use, maybe replaced (ADR-0031 § 4)",
             "enum": [
               "active",
               "deprecated"
@@ -6680,7 +6620,7 @@
                 "type": "null"
               }
             ],
-            "description": "The record that replaces this one: `{ref}` (address in this project) or `{uri}`",
+            "description": "The record that replaces this one: `{ref}` (notation in this project) or `{uri}`",
             "title": "Replaced By"
           },
           "created_by": {
@@ -6744,6 +6684,19 @@
             "additionalProperties": true,
             "title": "Data",
             "type": "object"
+          },
+          "notation": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The record's notation (ADR-0031 § 1); empty: a generated one",
+            "title": "Notation"
           },
           "class": {
             "anyOf": [

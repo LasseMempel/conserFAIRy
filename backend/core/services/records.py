@@ -1,11 +1,10 @@
 """Records of documentation projects (WP-024, WP-148, ADR-0003, ADR-0017, ADR-0028).
 
-A record is a `Resource` row: `type` = its class (one of the pinned form's class forms), `local_id` = its address `<word>/<id>`
-(`RecordAddress`), `data` = nested JSON keyed by its class form's path steps (`ProfileTree`), `issues` = stored conformance findings.
+A record is a `Resource` row: `type` = its class (one of the pinned form's class forms), `local_id` = a notation like every
+resource's, fixed when first saved (ADR-0031 § 1–2), `data` = nested JSON keyed by its class form's path steps (`ProfileTree`), `issues` = stored conformance findings.
 Every write is checked against the class form of the **pinned** profile release: structure errors reject it, conformance problems
 are stored. Writes lock the project row first and read the pin from it (ADR-0024 A4), so a write and a re-pin run one after another.
 Every write rewrites the record's link rows and the linked-list issues of the records it links to (`RecordLinks`, WP-155).
-Address changes and replacements of released records: `RecordMoves` (WP-141).
 Authorization is done by the caller (core/api/records.py).
 """
 
@@ -17,10 +16,9 @@ from django.db.models import F
 from core.models import Project, Resource
 from core.services.errors import Conflict, ErrorItem, NotFound
 from core.services.graph import GraphService
+from core.services.identifiers import NotationGenerator
 from core.services.profile_tree import TreeNode
-from core.services.record_addresses import RecordAddress
 from core.services.record_links import RecordLinks
-from core.services.record_moves import RecordMoves
 from core.services.record_forms import FormView, PinnedProfile, check_text
 from core.services.record_names import RecordNames
 from core.services.releases import ReleaseService
@@ -120,11 +118,11 @@ class RecordService:
     def _bump_revision(self) -> None:
         Project.objects.filter(pk=self.project.pk).update(revision=F("revision") + 1)
 
-    def _insert(self, profile: PinnedProfile, form: FormView, data: dict, local_id: str) -> Resource:
-        links, moves = RecordLinks(self.project, self.user), RecordMoves(self.project)
+    def _insert(self, profile: PinnedProfile, form: FormView, data: dict, notation: str | None) -> Resource:
+        links = RecordLinks(self.project, self.user)
         issues = self._check(form, data) + links.list_issues(form)
+        local_id = NotationGenerator().claim(self.project, notation)
         edges = links.collect(form, data, address=local_id)
-        moves.require_free(local_id)
         record = Resource.objects.create(
             project=self.project,
             type=form.class_uri,
@@ -151,66 +149,30 @@ class RecordService:
         return record
 
     @transaction.atomic
-    def create(self, data: dict, class_iri: str | None = None) -> Resource:
-        """A record of `class_iri` (default: the default class) at its address (D6, D13); a taken address answers 409."""
+    def create(self, data: dict, class_iri: str | None = None, notation: str | None = None) -> Resource:
+        """A record of `class_iri` (default: the default class) at `notation`, else a generated one; a taken one answers 409."""
         self._lock()
         profile = self.profile()
-        form = profile.form(class_iri)
-        record = self._insert(profile, form, data, RecordAddress.build(form.word, form.identifier_field, data))
+        record = self._insert(profile, profile.form(class_iri), data, notation)
         self._bump_revision()
         return record
 
     @transaction.atomic
     def update(self, record_id: str, data: dict, loaded_at: datetime) -> Resource:
-        """Lock order: project row, record row, its referrers, its parents (WP-155 D7). A changed identifier moves a record in no
-        release to its new address; a released one answers 409 `record.address_released` and nothing is saved (WP-141 D2)."""
+        """Lock order: project row, record row, its referrers, its parents (WP-155 D7). The address never changes (ADR-0031 § 2)."""
         self._lock()
         profile = self.profile()
         record = self._locked(record_id, loaded_at)
-        form, links, moves = profile.form(record.type), RecordLinks(self.project, self.user), RecordMoves(self.project)
+        form, links = profile.form(record.type), RecordLinks(self.project, self.user)
         issues = self._check(form, data) + links.list_issues(form, record)
-        old, address = record.local_id, moves.wanted(record, form, data)
-        if address != old:
-            moves.check_rename(record, address)
-        edges = links.collect(form, data, address=address)
+        edges = links.collect(form, data, address=record.local_id)
         parents = links.parent_ids(record)
-        record.issues = issues
-        record.data, record.local_id = data, address
-        record.save(update_fields=["data", "issues", "local_id", "updated_at"])
+        record.issues, record.data = issues, data
+        record.save(update_fields=["data", "issues", "updated_at"])
         links.write(record, edges)
-        if address != old:
-            moves.renamed(record, old)
         links.refresh_parents(parents | links.parent_ids(record), profile)
         self._bump_revision()
         return record
-
-    @transaction.atomic
-    def replace(self, record_id: str, data: dict, loaded_at: datetime) -> Resource:
-        """A released record with a wrong address (WP-141 D2): a new record from `data` at its (different) address; the old one is
-        deprecated and `replaced_by` it, own referrers move to it, other projects' links stay."""
-        self._lock()
-        profile = self.profile()
-        old = self._locked(record_id, loaded_at)
-        moves = RecordMoves(self.project)
-        if not moves.released(old):
-            raise Conflict(
-                "Only released records are replaced; change the identifier instead.", code="record.not_released"
-            )
-        form = profile.form(old.type)
-        address = moves.wanted(old, form, data)
-        if address == old.local_id:
-            raise Conflict(
-                "The replacement needs another address; change the identifier.",
-                field="data",
-                code="record.address_unchanged",
-                params={"address": address},
-            )
-        new = self._insert(profile, form, data, address)
-        moves.replaced(old, new)
-        links = RecordLinks(self.project, self.user)  # the old record leaves its parents' linked lists (Q129)
-        links.refresh_parents({old.pk, new.pk} | links.parent_ids(old) | links.parent_ids(new), profile)
-        self._bump_revision()
-        return new
 
     @transaction.atomic
     def delete(self, record_id: str) -> None:

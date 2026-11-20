@@ -81,8 +81,7 @@ class ResourceService(ResourceGuards):
                 [ErrorItem("notation: must equal local_id (it is derived from it)", "resource.notation_mismatch")],
                 code="resource.notation",
             )
-        chosen = local_id or notation
-        return NotationGenerator.validate(chosen) if chosen else NotationGenerator().generate(self.project)
+        return NotationGenerator().claim(self.project, local_id or notation)
 
     @transaction.atomic
     def create(self, type_iri: str, local_id: str | None, data: dict) -> Resource:
@@ -90,12 +89,6 @@ class ResourceService(ResourceGuards):
         type_iri = expand(type_iri)
         clean = PropertyRules.clean(type_iri, self.validate(type_iri, data))
         local_id = self._local_id(local_id, clean)
-        if Resource.objects.filter(project=self.project, local_id=local_id).exists():
-            raise Conflict(
-                f"A resource {local_id!r} already exists in this project.",
-                code="resource.exists",
-                params={"id": local_id},
-            )
         resource = Resource.objects.create(
             project=self.project, type=type_iri, local_id=local_id, data=clean, created_by=self.user
         )

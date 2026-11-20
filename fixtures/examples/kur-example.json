@@ -1,5 +1,5 @@
 {
- "_comment": "Invented example data for the demo (WP-026). Every name, number and site is fictional. Loaded by `manage.py seed_example`: one entry per record, `page` = the word of its page (absent: the default page), `{\"ref\": \"#key\"}` = the address of the earlier entry with that `key`.",
+ "_comment": "Invented example data for the demo (WP-026). Every name, number and site is fictional. Loaded by `manage.py seed_example`: one entry per record, `page` = the word of its page (absent: the default page), `{\"ref\": \"#key\"}` = the notation of the earlier entry with that `key`.",
  "project": {
   "slug": "kur-example",
   "title": {
@@ -67,6 +67,7 @@
   },
   {
    "page": "object",
+   "key": "brooch",
    "data": {
     "P102_has_title": [
      {
@@ -128,6 +129,7 @@
   },
   {
    "page": "object",
+   "key": "necklace",
    "data": {
     "P102_has_title": [
      {
@@ -152,6 +154,7 @@
   },
   {
    "page": "sample",
+   "key": "fibre-sample",
    "data": {
     "P1_is_identified_by": {
      "P190_has_symbolic_content": "EX-2026-0112-P1"
@@ -160,6 +163,7 @@
    }
   },
   {
+   "key": "brooch-documentation",
    "data": {
     "P1_is_identified_by": {
      "P190_has_symbolic_content": "EX-2026-0112-D1"
@@ -214,7 +218,7 @@
        }
       },
       "P12_occurred_in_the_presence_of": {
-       "ref": "object/EX-2026-0112"
+       "ref": "#brooch"
       }
      }
     ],
@@ -223,7 +227,7 @@
       "anlass": "new acquisition; preparation for study and a later exhibition",
       "zielsetzung": "Stabilise the corrosion, expose the gilded front, keep the textile remains on the reverse.",
       "P129_is_about": {
-       "ref": "object/EX-2026-0112"
+       "ref": "#brooch"
       }
      }
     ],
@@ -244,7 +248,7 @@
       "wear nitrile gloves when handling"
      ],
      "P140_assigned_attribute_to": {
-      "ref": "object/EX-2026-0112"
+      "ref": "#brooch"
      }
     },
     "P70_documents@KonservatorischeBedingungen": {
@@ -253,7 +257,7 @@
      "beleuchtungsstaerke": "max. 50 lx",
      "uvSchutz": "UV filter, below 10 µW/lm",
      "P129_is_about": {
-      "ref": "object/EX-2026-0112"
+      "ref": "#brooch"
      }
     },
     "P70_documents@Umgangsempfehlungen": {
@@ -267,15 +271,16 @@
       "Transport lying down on the fitted support, in a closed box with silica gel."
      ],
      "P129_is_about": {
-      "ref": "object/EX-2026-0112"
+      "ref": "#brooch"
      }
     },
     "P70_documents@Objekt": {
-     "ref": "object/EX-2026-0112"
+     "ref": "#brooch"
     }
    }
   },
   {
+   "key": "necklace-documentation",
    "data": {
     "P1_is_identified_by": {
      "P190_has_symbolic_content": "EX-2026-0113-D1"
@@ -295,12 +300,12 @@
      {
       "zielsetzung": "Keep the beads in their original order; re-thread for storage.",
       "P129_is_about": {
-       "ref": "object/EX-2026-0113"
+       "ref": "#necklace"
       }
      }
     ],
     "P70_documents@Objekt": {
-     "ref": "object/EX-2026-0113"
+     "ref": "#necklace"
     }
    }
   },
@@ -308,7 +313,7 @@
    "page": "condition",
    "data": {
     "^P70_documents": {
-     "ref": "documentation/EX-2026-0112-D1"
+     "ref": "#brooch-documentation"
     },
     "P1_is_identified_by": {
      "P190_has_symbolic_content": "Z_2026-02-04"
@@ -392,14 +397,14 @@
       "P91_has_unit": "http://qudt.org/vocab/unit/GM"
      },
      "P39_measured": {
-      "ref": "object/EX-2026-0112"
+      "ref": "#brooch"
      }
     },
     "konservatorischeVorgeschichte": [
      "none known; lifted as a soil block on site"
     ],
     "P34_concerned": {
-     "ref": "object/EX-2026-0112"
+     "ref": "#brooch"
     }
    }
   },
@@ -407,7 +412,7 @@
    "page": "condition",
    "data": {
     "^P70_documents": {
-     "ref": "documentation/EX-2026-0112-D1"
+     "ref": "#brooch-documentation"
     },
     "P1_is_identified_by": {
      "P190_has_symbolic_content": "Z_2026-03-21"
@@ -451,7 +456,7 @@
      ]
     },
     "P34_concerned": {
-     "ref": "object/EX-2026-0112"
+     "ref": "#brooch"
     },
     "konservatorischeVorgeschichte": [
      "conservation intervention LAB-2026-031 (March 2026)"
@@ -462,7 +467,7 @@
    "page": "examination",
    "data": {
     "^P70_documents": {
-     "ref": "documentation/EX-2026-0112-D1"
+     "ref": "#brooch-documentation"
     },
     "P1_is_identified_by": {
      "P190_has_symbolic_content": "2026-02-10_XR_1"
@@ -497,7 +502,7 @@
    "page": "examination",
    "data": {
     "^P70_documents": {
-     "ref": "documentation/EX-2026-0112-D1"
+     "ref": "#brooch-documentation"
     },
     "P1_is_identified_by": {
      "P190_has_symbolic_content": "2026-02-18_RFA_1"
@@ -532,7 +537,7 @@
    "page": "sampling",
    "data": {
     "^P70_documents": {
-     "ref": "documentation/EX-2026-0112-D1"
+     "ref": "#brooch-documentation"
     },
     "probennahmeanlass": "fibre identification of the textile remains",
     "P14_carried_out_by@Person": {
@@ -549,18 +554,19 @@
      "reverse, below the pin holder"
     ],
     "O3_sampled_from": {
-     "ref": "object/EX-2026-0112"
+     "ref": "#brooch"
     },
     "O5_removed": {
-     "ref": "sample/EX-2026-0112-P1"
+     "ref": "#fibre-sample"
     }
    }
   },
   {
    "page": "intervention",
+   "key": "brooch-intervention",
    "data": {
     "^P70_documents": {
-     "ref": "documentation/EX-2026-0112-D1"
+     "ref": "#brooch-documentation"
     },
     "P1_is_identified_by": {
      "P190_has_symbolic_content": "LAB-2026-031"
@@ -580,7 +586,7 @@
      "P91_has_unit": "http://qudt.org/vocab/unit/HR"
     },
     "P31_has_modified": {
-     "ref": "object/EX-2026-0112"
+     "ref": "#brooch"
     }
    }
   },
@@ -588,7 +594,7 @@
    "page": "treatment",
    "data": {
     "^P9_consists_of": {
-     "ref": "intervention/LAB-2026-031"
+     "ref": "#brooch-intervention"
     },
     "P32_used_general_technique": [
      {
@@ -623,7 +629,7 @@
    "page": "treatment",
    "data": {
     "^P9_consists_of": {
-     "ref": "intervention/LAB-2026-031"
+     "ref": "#brooch-intervention"
     },
     "P32_used_general_technique": [
      {
@@ -658,7 +664,7 @@
    "page": "treatment",
    "data": {
     "^P9_consists_of": {
-     "ref": "intervention/LAB-2026-031"
+     "ref": "#brooch-intervention"
     },
     "P32_used_general_technique": [
      {
@@ -710,7 +716,7 @@
    "page": "monitoring",
    "data": {
     "^P70_documents": {
-     "ref": "documentation/EX-2026-0112-D1"
+     "ref": "#brooch-documentation"
     },
     "P14_carried_out_by": {
      "ref": "#erika"
@@ -726,7 +732,7 @@
      "All values within the target range; no new corrosion."
     ],
     "P12_occurred_in_the_presence_of": {
-     "ref": "object/EX-2026-0112"
+     "ref": "#brooch"
     },
     "ueberpruefteBedingung": [
      "climate cabinet 2",
@@ -738,7 +744,7 @@
    "page": "condition",
    "data": {
     "^P70_documents": {
-     "ref": "documentation/EX-2026-0113-D1"
+     "ref": "#necklace-documentation"
     },
     "P4_has_time-span": {
      "P82_at_some_time_within": "2026-02-05"
@@ -774,7 +780,7 @@
     },
     "erfassungsanlass": "new acquisition",
     "P34_concerned": {
-     "ref": "object/EX-2026-0113"
+     "ref": "#necklace"
     }
    }
   }

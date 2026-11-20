@@ -4,6 +4,7 @@ import pytest
 
 from core.models import Project, Resource
 from core.services.errors import Conflict, Invalid, NotFound
+from core.services.identifiers import STRICT
 from core.services.profiles import ProfileService
 from core.services.records import RecordService
 from core.services.releases import ReleaseService
@@ -37,11 +38,7 @@ class TestService:
 
     def test_empty_record_saves_with_warnings(self, setup):
         record = service(setup).create({})
-        assert (
-            record.type == "https://example.org/onto/Doc"
-            and record.local_id.startswith("doc/")
-            and len(record.local_id) == 40
-        )
+        assert record.type == "https://example.org/onto/Doc" and STRICT.fullmatch(record.local_id)
         assert sorted((i["path"], i["level"]) for i in record.issues) == [
             (f"/{PART}", "warning"),
             (f"/{NAME}", "warning"),
@@ -286,6 +283,6 @@ class TestApi:
 
     def test_unknown_record_and_bad_id(self, setup):
         client = client_for("viewer", setup[0])
-        assert client.get("/api/projects/doc/records/doc/00000000-0000-4000-8000-000000000000").status_code == 404
-        assert client.get("/api/projects/doc/records/00000000-0000-4000-8000-000000000000").status_code in (404, 422)
-        assert client.get("/api/projects/doc/records/not-a-uuid").status_code in (404, 422)
+        assert client.get("/api/projects/doc/records/K7P2QX").status_code == 404
+        assert client.get("/api/projects/doc/records/doc/K7P2QX").status_code == 404
+        assert client.get("/api/projects/doc/records/not-a-notation").status_code in (404, 422)

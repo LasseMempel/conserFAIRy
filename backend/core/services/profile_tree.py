@@ -111,13 +111,3 @@ class ProfileTree:
         for child in (node or self.root).ordered():
             yield child
             yield from self.nodes(child)
-
-    def field_keys(self, node: TreeNode | None = None, prefix: str = "") -> dict[str, dict]:
-        """Record key path (`/`-joined keys) → field, for every field (e.g. the identifier field of a class form)."""
-        found = {}
-        for child in (node or self.root).ordered():
-            path = prefix + child.key
-            if child.field:
-                found[path] = child.field
-            found.update(self.field_keys(child, path + "/"))
-        return found

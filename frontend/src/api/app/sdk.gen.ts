@@ -116,8 +116,6 @@ import type {
   RemoveMemberResponses,
   RemoveReusedElementData,
   RemoveReusedElementResponses,
-  ReplaceRecordData,
-  ReplaceRecordResponses,
   ResourceConnectionsData,
   ResourceConnectionsResponses,
   ResourceTreeData,
@@ -1077,7 +1075,7 @@ export const recordIdentifiers = <ThrowOnError extends boolean = false>(
 /**
  * Record Connections
  *
- * Entries of other readable projects that link to this record, by relation (WP-140); before `records/{path}`.
+ * Entries of other readable projects that link to this record, by relation (WP-140).
  */
 export const recordConnections = <ThrowOnError extends boolean = false>(
   options: Options<RecordConnectionsData, ThrowOnError>
@@ -1085,30 +1083,6 @@ export const recordConnections = <ThrowOnError extends boolean = false>(
   (options.client ?? client).get<RecordConnectionsResponses, unknown, ThrowOnError>({
     url: "/api/projects/{slug}/records/{record_id}/connections",
     ...options,
-  })
-
-/**
- * Replace Record
- *
- * A released record with a wrong address: the new record from `data`; the old one is deprecated and replaced by it (WP-141); before `records/{path}`.
- */
-export const replaceRecord = <ThrowOnError extends boolean = false>(
-  options: Options<ReplaceRecordData, ThrowOnError>
-): RequestResult<ReplaceRecordResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).post<ReplaceRecordResponses, unknown, ThrowOnError>({
-    security: [
-      {
-        in: "cookie",
-        name: "conserfairy_sessionid",
-        type: "apiKey",
-      },
-    ],
-    url: "/api/projects/{slug}/records/{record_id}/replace",
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...options.headers,
-    },
   })
 
 /**

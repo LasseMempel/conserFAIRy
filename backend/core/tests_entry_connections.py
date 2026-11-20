@@ -37,7 +37,6 @@ ext:Bowl a owl:Class ; rdfs:label "Bowl"@en ; rdfs:subClassOf <https://example.o
 OBJECT_FORM = {
     "class": OBJ,
     "word": "object",
-    "identifier_field": "identifier",
     "fields": [
         field([step(RDFS_LABEL)], "text", "text", "Name", 10),
         field([step(EX + "identifier")], "text", "text", "Identifier", 20),
@@ -67,7 +66,7 @@ def records(project: Project, user) -> RecordService:
 @pytest.fixture
 def linked(voc):
     """A and B private documentation projects on the public profile `forms`; `editor` is a member of both, `viewer` of B only.
-    B holds the vase `object/V1`; `voc` holds the term `a`."""
+    B holds the vase `V1AAAA`; `voc` holds the term `a`."""
     users, _ = voc
     owner = users["owner"]
     onto, _ = OntologyImportService(owner).run(ONTOLOGY.encode(), "o.ttl", "things", "frozen", visibility="public")
@@ -80,7 +79,7 @@ def linked(voc):
     for project in (a, b):
         Membership.objects.create(project=project, user=users["editor"], role="editor")
     Membership.objects.create(project=b, user=users["viewer"], role="viewer")
-    vase = records(b, owner).create({"label": "Vase", "identifier": "V1"})
+    vase = records(b, owner).create({"label": "Vase", "identifier": "V1"}, notation="V2AAAA")
     return users, a, b, vase
 
 
@@ -122,14 +121,14 @@ class TestSchema:
             with pytest.raises(Invalid) as error:
                 service.update(record.local_id, {"identifier": "J1", "sameAs": [link]}, record.updated_at)
             assert error.value.code == "record.same_as_self"
-        with pytest.raises(Invalid) as error:  # on create, the address it will get
-            service.create({"identifier": "J2", "seeAlso": [{"ref": "object/J2"}]})
+        with pytest.raises(Invalid) as error:  # on create, the notation it will get
+            service.create({"identifier": "J2", "seeAlso": [{"ref": "J2AAAA"}]}, notation="J2AAAA")
         assert error.value.code == "record.same_as_self"
 
     def test_an_unknown_own_record_is_refused(self, linked):
         users, a, _, _ = linked
         with pytest.raises(Invalid) as error:
-            records(a, users["owner"]).create({"sameAs": [{"ref": "object/missing"}]})
+            records(a, users["owner"]).create({"sameAs": [{"ref": "MXXXXX"}]})
         assert error.value.code == "record.references"
 
 
@@ -148,8 +147,8 @@ class TestRowsAndExport:
         found = {
             (link.property, link.target_id, link.target_uri) for link in ResourceLink.objects.filter(source=record)
         }
-        # a record address of another project stays unresolved (`target_uri` only): `UriBuilder.parse` reads `slug/id` only
-        assert found == {(SAME_AS, None, vase_uri(vase)), (SEE_ALSO, other.pk, "")}
+        # another project's record resolves for a writer who can read it, released or not (WP-186 D1)
+        assert found == {(SAME_AS, vase.pk, vase_uri(vase)), (SEE_ALSO, other.pk, "")}
         before = vase.data
         vase.refresh_from_db()
         assert vase.data == before  # the target is never changed
@@ -159,9 +158,22 @@ class TestRowsAndExport:
         assert (subject, RDFS.seeAlso, URIRef(UriBuilder().resource_uri(other))) in graph
         assert not list(graph.triples((URIRef(vase_uri(vase)), RDFS.label, None)))
 
+    def test_another_projects_record_resolves_only_for_readers(self, linked):
+        """WP-186 D1: unreleased records of a readable project are link targets; a private project's never for a stranger."""
+        users, _, b, vase = linked
+        stranger = records(documentation(users["other"], "c"), users["other"])
+
+        def target(record: Resource):
+            return ResourceLink.objects.get(source=record, property=SAME_AS).target
+
+        assert target(stranger.create({"sameAs": [{"uri": vase_uri(vase)}]})) is None
+        Project.objects.filter(pk=b.pk).update(visibility=Project.Visibility.PUBLIC)
+        assert not ReleaseService.contains(b, vase.local_id)
+        assert target(stranger.create({"sameAs": [{"uri": vase_uri(vase)}]})) == vase
+
 
 class TestConnections:
-    URL = "/api/projects/b/records/object/V1/connections"
+    URL = "/api/projects/b/records/V2AAAA/connections"
 
     def test_the_same_thing_for_a_member_of_both(self, linked):
         users, a, _, vase = linked

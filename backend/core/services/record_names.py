@@ -2,8 +2,8 @@
 
 Per class form of a pinned release the name is the first single text field whose path starts at a property with role `name`
 (`NamingProperties`, read across the data model's `ReleaseChain`; a qualified first step `P1 → E41` names, `P1 → E42` identifies),
-else the first single text field (WP-024 D5). An empty name falls back to the class label and up to two key values (first date,
-first term, linked parent's name), computed on read and never stored (D2). Language maps are shown in English, else in their first
+else the first single text field (WP-024 D5). An empty name falls back to the class label, the notation (ADR-0031 § 3) and up to
+two key values (first date, first term, linked parent's name), computed on read and never stored (D2). Language maps are shown in English, else in their first
 language (Q125).
 """
 
@@ -60,7 +60,6 @@ class ClassNaming:
     word: str
     label: dict[str, str]
     name: list[str] | None
-    identifier: list[str] | None
     parts: list[tuple[str, list[str]]] = field(default_factory=list)  # ("date" | "term" | "parent", keys)
 
 
@@ -103,7 +102,6 @@ class RecordNames:
             word=form.word,
             label=self.profile.class_labels.get(form.class_uri) or {},
             name=first_keys(tree, self._names) or first_keys(tree, is_text),
-            identifier=form.identifier_field.split("/") if form.identifier_field else None,
             parts=parts,
         )
 
@@ -115,7 +113,7 @@ class RecordNames:
         return str(found)[:NAME_MAX] if found not in (None, "") and not isinstance(found, dict | list) else None
 
     def name(self, record: Resource) -> str | None:
-        """The name, else class label · up to two key values (D2); None for a record whose class has no class form."""
+        """The name, else class label · notation · up to two key values (D2); None for a record whose class has no class form."""
         own = self.value(record)
         naming = self.classes.get(record.type)
         if own is not None or naming is None:
@@ -127,7 +125,7 @@ class RecordNames:
                 found.append(text)
             if len(found) == FALLBACK_PARTS:
                 break
-        return SEPARATOR.join([pick(naming.label) or naming.word, *found])[:NAME_MAX]
+        return SEPARATOR.join([pick(naming.label) or naming.word, record.local_id, *found])[:NAME_MAX]
 
     def _part(self, record: Resource, kind: str, value) -> str | None:
         if kind == "date":
@@ -147,15 +145,14 @@ class RecordNames:
 
     # --- search ------------------------------------------------------------
     def matching(self, q: str) -> Q:
-        """The address, the name or the identifier value contains `q` (ORM lookups only, ADR-0018)."""
+        """The notation or the name value contains `q` (ORM lookups only, ADR-0018)."""
         found = Q(local_id__icontains=q)
         for cls, naming in self.classes.items():
-            for keys in (naming.name, naming.identifier):
-                if keys:
-                    value = "data"
-                    for key in keys[:-1]:
-                        value = KeyTransform(key, value)
-                    found |= Q(type=cls) & Q(IContains(KeyTextTransform(keys[-1], value), q))
+            if naming.name:
+                value = "data"
+                for key in naming.name[:-1]:
+                    value = KeyTransform(key, value)
+                found |= Q(type=cls) & Q(IContains(KeyTextTransform(naming.name[-1], value), q))
         return found
 
     def classes_of(self, class_uri: str) -> list[str]:

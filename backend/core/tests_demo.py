@@ -13,11 +13,15 @@ pytestmark = pytest.mark.django_db
 BROOCH, NECKLACE = "EX-2026-0112-D1", "EX-2026-0113-D1"
 
 
+def example_records():
+    return Resource.objects.filter(project__slug="kur-example")
+
+
 def records_by_label() -> dict[str, Resource]:
     """The documentation records (default page) by their identifier."""
+    default = Project.objects.get(slug="kur-form").profile.default_class
     return {
-        r.data["P1_is_identified_by"]["P190_has_symbolic_content"]: r
-        for r in Resource.objects.filter(project__slug="kur-example", local_id__startswith="documentation/")
+        r.data["P1_is_identified_by"]["P190_has_symbolic_content"]: r for r in example_records().filter(type=default)
     }
 
 
@@ -57,7 +61,8 @@ def test_the_kur_form_has_pages_and_the_example_records_on_each():
         for f in forms["intervention"]["fields"]
         if f.get("nesting")
     }
-    pages = Counter(r.local_id.split("/")[0] for r in Resource.objects.filter(project__slug="kur-example"))
+    words = {form["class"]: word for word, form in forms.items()}
+    pages = Counter(words[r.type] for r in example_records())
     assert set(pages) == set(forms)  # a record on each page
     assert (pages["documentation"], pages["object"], pages["intervention"], pages["treatment"]) == (2, 2, 1, 3)
 

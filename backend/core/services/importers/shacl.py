@@ -128,13 +128,9 @@ class ShaclProfileMapper(RdfMapper):
             ]
 
     def _naming(self, root) -> dict:
-        """`cfy:word` (absent: the service derives it from the class label) and `cfy:identifierField` of the root shape."""
-        naming = {}
-        for key, predicate in (("word", CFY.word), ("identifier_field", CFY.identifierField)):
-            value = self.graph.value(root, predicate)
-            if isinstance(value, Literal):
-                naming[key] = str(value)
-        return naming
+        """`cfy:word` of the root shape (absent: the service derives it from the class label)."""
+        value = self.graph.value(root, CFY.word)
+        return {"word": str(value)} if isinstance(value, Literal) else {}
 
     def _groups(self) -> list[dict]:
         groups = []

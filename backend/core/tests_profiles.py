@@ -466,10 +466,6 @@ class TestApi:
         [
             (lambda forms, cls: (forms + [{**forms[0], "word": "other"}], cls), "profile.class_twice"),
             (lambda forms, cls: (forms, EX + "Unknown"), "profile.default_class_unknown"),
-            (
-                lambda forms, cls: ([{**forms[0], "identifier_field": "nothing"}], cls),
-                "profile.identifier_field_unknown",
-            ),
             (lambda forms, cls: ([{**forms[0], "word": "Not Safe"}], cls), "profile.word_invalid"),
             (lambda forms, cls: ([{**forms[0], "word": "x" * 41}], cls), "validation.string_too_long"),
             (
@@ -561,7 +557,6 @@ def test_seed_profile_installs_the_kur_standard_profile(db):
     summary = {
         "fields": len(fields),
         "forms": {form["word"]: len(form["fields"]) for form in profile.class_forms},
-        "identifiers": sorted(form["word"] for form in profile.class_forms if form.get("identifier_field")),
         "groups": [g["label"]["de"] for g in profile.default_form["groups"]],
         "kinds": kinds,
         "sections": sum(1 for f in fields if f.get("nesting") == "inline"),
@@ -585,7 +580,6 @@ def test_seed_profile_installs_the_kur_standard_profile(db):
 SNAPSHOT = """{"fields": 160,
  "forms": {"documentation": 45, "treatment": 8, "organisation": 1, "intervention": 12, "monitoring": 10, "object": 18, "person": 1,
   "sample": 2, "sampling": 9, "examination": 14, "instrument": 3, "condition": 37},
- "identifiers": ["condition", "documentation", "examination", "intervention", "object", "sample"],
  "groups": ["Administrative Metadaten", "Präventive Konservierung"],
  "kinds": {"entity": 63, "text": 50, "date": 11, "text_or_uri": 17, "concept": 4, "number": 6, "uri": 9}, "sections": 20,
  "relations": {"list": 6, "reference": 37},

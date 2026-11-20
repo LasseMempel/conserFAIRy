@@ -86,8 +86,8 @@ class TestCollector:
 
     def test_unknown_ref_is_rejected(self, things):
         with pytest.raises(Invalid) as exc:
-            records(things).create({BACK_KEY: {"ref": "object/missing"}}, INT)
-        assert exc.value.code == "record.references" and exc.value.items[0].params["address"] == "object/missing"
+            records(things).create({BACK_KEY: {"ref": "MXXXXX"}}, INT)
+        assert exc.value.code == "record.references" and exc.value.items[0].params["address"] == "MXXXXX"
         assert not Resource.objects.filter(project=things[1]).exists()
 
 
@@ -95,7 +95,7 @@ class TestRows:
     def test_create_update_and_term_rows(self, things, setup):
         service = records(things)
         obj, other = service.create({"identifier": "INV 12/3"}), service.create({"identifier": "B"})
-        intervention = service.create({BACK_KEY: {"ref": "object/INV-12-3"}}, INT)
+        intervention = service.create({BACK_KEY: {"ref": obj.local_id}}, INT)
         assert rows(intervention) == [(P31, False, obj.local_id, "")]
         service.update(intervention.local_id, {BACK_KEY: {"ref": other.local_id}}, intervention.updated_at)
         assert rows(intervention) == [(P31, False, other.local_id, "")]
@@ -172,15 +172,13 @@ class TestDelete:
         obj = records(things).create({"identifier": "A"})
         users, doc = setup
         foreign = RecordService(doc, users["owner"]).create({})
-        ResourceLink.objects.create(
-            source=foreign, property=P31, target=obj, target_uri="https://e.org/things/object/A"
-        )
+        ResourceLink.objects.create(source=foreign, property=P31, target=obj, target_uri="https://e.org/things/AAAAAA")
         service = records(things)
         assert service.describe(obj, service.names(), linked=True)["linked"] == {LIST_KEY: []}
         assert warned(obj)
         service.delete(obj.local_id)
         link = ResourceLink.objects.get(source=foreign)
-        assert link.target is None and link.target_uri == "https://e.org/things/object/A"
+        assert link.target is None and link.target_uri == "https://e.org/things/AAAAAA"
 
 
 class TestApi:
@@ -188,7 +186,7 @@ class TestApi:
     def test_get_shows_the_linked_list(self, things, actor, expected):
         obj = records(things).create({"identifier": "INV 12/3"})
         intervention = records(things).create({"name": "Cleaning", BACK_KEY: {"ref": obj.local_id}}, INT)
-        response = client_for(actor, things[0]).get(f"{URL}/object/INV-12-3")
+        response = client_for(actor, things[0]).get(f"{URL}/{obj.local_id}")
         assert response.status_code == expected
         if expected == 200:
             assert response.json()["linked"] == {

@@ -13,6 +13,8 @@ from core.services.errors import Conflict, ErrorItem, Invalid
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 LENGTH = 6
 STRICT = re.compile(rf"^[{ALPHABET}]{{{LENGTH}}}$")
+# A record as a path parameter: its notation (records are minted through the API only, ADR-0031 § 1).
+NOTATION_PATTERN = STRICT.pattern
 LEGACY = re.compile(r"^[A-Za-z0-9._~-]{1,100}$")
 DEFAULT_PORTS = {"http": 80, "https": 443}
 
@@ -37,6 +39,20 @@ class NotationGenerator:
         raise Conflict(
             f"Could not find a free notation after {self.MAX_ATTEMPTS} attempts.", code="resource.notation_exhausted"
         )
+
+    def claim(self, project: Project, notation: str | None) -> str:
+        """The local id of a resource created through the API, records included (ADR-0031 § 1): the typed notation if valid and
+        free, else a generated one."""
+        if not notation:
+            return self.generate(project)
+        self.validate(notation)
+        if Resource.objects.filter(project=project, local_id=notation).exists():
+            raise Conflict(
+                f"A resource {notation!r} already exists in this project.",
+                code="resource.exists",
+                params={"id": notation},
+            )
+        return notation
 
     @staticmethod
     def validate(notation: str, allow_legacy: bool = False) -> str:

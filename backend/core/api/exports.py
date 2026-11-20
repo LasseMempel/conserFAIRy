@@ -13,12 +13,12 @@ from core.schemas.records import ShaclReportOut
 from core.schemas.releases import VERSION_PATTERN
 from core.services.exporters.records import FORMATS, RecordRdfWriter
 from core.services.projects import ProjectService
-from core.services.record_addresses import ADDRESS_PATTERN
+from core.services.identifiers import NOTATION_PATTERN
 from core.services.record_export import RecordExportService
 
 router = Router(tags=["exports"])
 RdfFormat = Literal["ttl", "jsonld"]
-ADDRESS = Path(..., pattern=ADDRESS_PATTERN, description="Record address `<word>/<id>`")
+NOTATION = Path(..., pattern=NOTATION_PATTERN, description="Notation of the record")
 
 
 def _service(request: HttpRequest, slug: str) -> RecordExportService:
@@ -28,7 +28,7 @@ def _service(request: HttpRequest, slug: str) -> RecordExportService:
 
 def _download(body: str, fmt: str, name: str) -> HttpResponse:
     _, content_type, extension = FORMATS[fmt]
-    # name is built from validated slugs, record addresses (`/` → `-`) and versions only, so it needs no further encoding.
+    # name is built from validated slugs, notations and versions only, so it needs no further encoding.
     return HttpResponse(
         body,
         content_type=f"{content_type}; charset=utf-8",
@@ -47,10 +47,10 @@ def _report(body: dict | str):
     return HttpResponse(body, content_type="text/turtle; charset=utf-8") if isinstance(body, str) else body
 
 
-@router.get("/{slug}/records/{path:record_id}/export", auth=None, response={200: None}, throttle=ANONYMOUS_EXPORTS)
-def export_record(request: HttpRequest, slug: str, record_id: str = ADDRESS, format: RdfFormat = "ttl"):
+@router.get("/{slug}/records/{record_id}/export", auth=None, response={200: None}, throttle=ANONYMOUS_EXPORTS)
+def export_record(request: HttpRequest, slug: str, record_id: str = NOTATION, format: RdfFormat = "ttl"):
     body = _service(request, slug).record(record_id).serialize(format)
-    return _download(body, format, f"{slug}-{record_id.replace('/', '-')}")
+    return _download(body, format, f"{slug}-{record_id}")
 
 
 @router.get("/{slug}/export", auth=None, response={200: None}, throttle=ANONYMOUS_EXPORTS)
@@ -71,8 +71,8 @@ def export_release(
     return _download(_service(request, slug).release(version).serialize(format), format, f"{slug}-{version}")
 
 
-@router.get("/{slug}/records/{path:record_id}/shacl", auth=None, response=ShaclReportOut, throttle=ANONYMOUS_EXPORTS)
-def record_shacl(request: HttpRequest, slug: str, record_id: str = ADDRESS, format: Literal["json", "ttl"] = "json"):
+@router.get("/{slug}/records/{record_id}/shacl", auth=None, response=ShaclReportOut, throttle=ANONYMOUS_EXPORTS)
+def record_shacl(request: HttpRequest, slug: str, record_id: str = NOTATION, format: Literal["json", "ttl"] = "json"):
     return _report(_report_body(_service(request, slug).record(record_id), format))
 
 

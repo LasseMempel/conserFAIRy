@@ -28,7 +28,6 @@ DATE = [step(CRM + "P4_has_time-span", CRM + "E52_Time-Span"), step(CRM + "P82_a
 OBJECT_FORM = {
     "class": OBJ,
     "word": "object",
-    "identifier_field": "identifier",
     "fields": [
         field([step(EX + "note")], "text", "text", "Note", 10),  # the first text field, but not a name property
         field([step(RDFS_LABEL)], "text", "text", "Name", 20),
@@ -136,7 +135,7 @@ class TestNames:
         )
         assert service.names().name(record) == "Fair"
 
-    def test_an_empty_name_shows_class_and_key_values(self, projects):
+    def test_an_empty_name_shows_class_notation_and_key_values(self, projects):
         users, found = projects
         service = records(found["a"], users["owner"])
         record = service.create(
@@ -146,23 +145,26 @@ class TestNames:
             },
             OBJ,
         )
-        assert service.names().name(record) == "Object · 2024-03-01 · Wood"
-        assert service.describe(record, service.names())["label"] == "Object · 2024-03-01 · Wood"
+        expected = f"Object · {record.local_id} · 2024-03-01 · Wood"  # ADR-0031 § 3
+        assert service.names().name(record) == expected
+        assert service.describe(record, service.names())["label"] == expected
 
     def test_the_fallback_names_the_linked_parent(self, projects):
         users, found = projects
         service = records(found["a"], users["owner"])
         obj = service.create({NAME: "Amphora"}, OBJ)
         event = service.create({"of": {"ref": obj.local_id}}, EVENT)
-        assert service.names().name(event) == "Event · Amphora"
-        assert service.names().name(service.create({}, EVENT)) == "Event"
+        assert service.names().name(event) == f"Event · {event.local_id} · Amphora"
+        empty = service.create({}, EVENT)
+        assert service.names().name(empty) == f"Event · {empty.local_id}"
 
-    def test_q_matches_the_identifier_value(self, projects):
+    def test_q_matches_name_or_notation_only(self, projects):  # ADR-0031 § 3: an identifier is an ordinary field
         users, found = projects
         service = records(found["a"], users["owner"])
         record = service.create({NAME: "Jug", "identifier": "INV 7/1"}, OBJ)
-        assert record.local_id == "object/INV-7-1"
-        assert [r.local_id for r in service.records(q="INV 7/1")] == [record.local_id]
+        assert [r.local_id for r in service.records(q="jug")] == [record.local_id]
+        assert [r.local_id for r in service.records(q=record.local_id)] == [record.local_id]
+        assert list(service.records(q="INV 7/1")) == []
 
 
 class TestReferences:
@@ -175,7 +177,7 @@ class TestReferences:
         other.update(vase.local_id, {NAME: "Urn"}, vase.updated_at)
         event.refresh_from_db()
         assert event.data["of"] == {"uri": uri, "label": {"de": "Vase"}}
-        assert records(found["a"], users["owner"]).names().name(event) == "Event · Vase"
+        assert records(found["a"], users["owner"]).names().name(event) == f"Event · {event.local_id} · Vase"
 
     def test_an_over_long_label_is_refused(self, projects):
         users, found = projects

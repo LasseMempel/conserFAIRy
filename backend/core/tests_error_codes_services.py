@@ -290,11 +290,6 @@ FIELD = {"path": [{"property": "https://e.org/p"}], "label": {"en": "P"}, "value
         (TypeAdapter(ClassForm), {"class": C, "word": "new"}, "profile.word_reserved"),
         (
             TypeAdapter(ClassForm),
-            {"class": C, "word": "w", "identifier_field": "p"},
-            "profile.identifier_field_unknown",
-        ),
-        (
-            TypeAdapter(ClassForm),
             {"class": C, "word": "w", "vocabulary_defaults": [{"term_class": C}, {"term_class": C}]},
             "profile.vocabulary_default_twice",
         ),

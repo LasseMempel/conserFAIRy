@@ -1,6 +1,6 @@
 """Profile → SHACL profile file (WP-017, ADR-0010, ADR-0019) in the format of docs/import-formats.md § SHACL profile.
 
-One root node shape per class form (`cfy:rootShape`, with `cfy:word` and `cfy:identifierField`; `cfy:defaultShape` for the default).
+One root node shape per class form (`cfy:rootShape`, with `cfy:word`; `cfy:defaultShape` for the default).
 A relation to a class with its own class form points `sh:node` to that root shape and names its mode (`cfy:nesting`); linked lists
 are property shapes of the parent too (WP-142). Inverse of `ShaclProfileMapper`: importing the written file yields the same class
 forms (round trip).
@@ -91,8 +91,6 @@ class ShaclProfileWriter:
             self._node_shape(root, form["class"], None, tree.root)
             self._properties(root, tree.list_root)
             self.graph.add((root, CFY.word, Literal(form["word"])))
-            if form.get("identifier_field"):
-                self.graph.add((root, CFY.identifierField, Literal(form["identifier_field"])))
         return self.graph.serialize(format="turtle")
 
     # --- header and groups --------------------------------------------------------------------

@@ -1298,7 +1298,6 @@ Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfas
             sh:path kur:untersuchungsstelle ;
             cfy:obligation cfy:conditional ] ;
     sh:targetClass kur:Untersuchung ;
-    cfy:identifierField "P1_is_identified_by/P190_has_symbolic_content" ;
     cfy:word "examination" .
 
 kurshape:UntersuchungsgeraetShape a sh:NodeShape ;
@@ -1462,7 +1461,6 @@ In Angabe des Zeitaufwandes soll nach Möglichkeit in Stunden erfolgen"""@de ;
             sh:path kur:hatArbeitsaufwand ;
             cfy:obligation cfy:optional ] ;
     sh:targetClass kur:Erhaltungsmassnahme ;
-    cfy:identifierField "P1_is_identified_by/P190_has_symbolic_content" ;
     cfy:word "intervention" .
 
 kurshape:ProbeShape a sh:NodeShape ;
@@ -1495,7 +1493,6 @@ Der genaue Aufbau der Kennung kann individuell gestaltet werden. Im Idealfall wi
             sh:severity sh:Warning ;
             cfy:obligation cfy:recommended ] ;
     sh:targetClass kur:Probe ;
-    cfy:identifierField "P1_is_identified_by/P190_has_symbolic_content" ;
     cfy:word "sample" .
 
 kurshape:ZustandserfassungShape a sh:NodeShape ;
@@ -1638,7 +1635,6 @@ Der Verweis kann je nach Medium unterschiedlich ausfallen. Als URI/URL zu einem 
             sh:severity sh:Warning ;
             cfy:obligation cfy:recommended ] ;
     sh:targetClass kur:Zustandserfassung ;
-    cfy:identifierField "P1_is_identified_by/P190_has_symbolic_content" ;
     cfy:word "condition" .
 
 unit:CentiM rdfs:label "Zentimeter (cm)"@de,
@@ -1880,7 +1876,6 @@ Gängige wissenschaftliche Zitationsweisen sind einzuhalten. Im Idealfall enthä
             sh:severity sh:Violation ;
             cfy:obligation cfy:mandatory ] ;
     sh:targetClass kur:Dokumentation ;
-    cfy:identifierField "P1_is_identified_by/P190_has_symbolic_content" ;
     cfy:word "documentation" .
 
 kurshape:GroupDBC278 a sh:PropertyGroup ;
@@ -2080,7 +2075,6 @@ An dieser Stelle sollten auch ergänzende Informationen zu anderen Metadaten ein
             sh:path kur:weitereObjekteigenschaften ;
             cfy:obligation cfy:optional ] ;
     sh:targetClass kur:Objekt ;
-    cfy:identifierField "P1_is_identified_by@Kennzeichnungsnummer/P190_has_symbolic_content" ;
     cfy:word "object" .
 
 kurshape:GroupC93638 a sh:PropertyGroup ;

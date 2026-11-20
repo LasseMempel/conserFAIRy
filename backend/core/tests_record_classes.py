@@ -1,6 +1,4 @@
-"""WP-148: records of every class form, addresses `<word>/<id>`, per-class validation, schema, re-pin, search, export, permissions."""
-
-import re
+"""WP-148: records of every class form, notations (WP-186), per-class validation, schema, re-pin, search, export, permissions."""
 
 import pytest
 from rdflib import RDF, URIRef
@@ -9,10 +7,9 @@ from core.models import Project, Release
 from core.schemas.fields import without_code
 from core.schemas.profiles import one_form
 from core.services.errors import Conflict, Invalid
-from core.services.identifiers import UriBuilder
+from core.services.identifiers import STRICT, UriBuilder
 from core.services.profiles import ProfileService
 from core.services.projects import ProjectService
-from core.services.record_addresses import ADDRESS_PATTERN, RecordAddress
 from core.services.record_export import RecordExportService
 from core.services.records import RecordService
 from core.services.releases import ReleaseService
@@ -53,61 +50,12 @@ def object_and_intervention(things):
     return obj, intervention
 
 
-class TestAddresses:
-    @pytest.mark.parametrize(
-        "value,expected",
-        [
-            ("INV 12/3", "INV-12-3"),
-            ("  a..b  ", "a.b"),
-            ("../../etc", "etc"),
-            ("a/../b", "a-.-b"),
-            ("x?y#z&", "x-y-z"),
-            ("Ä Ö", None),
-            ("..", None),
-            ("", None),
-            (12, "12"),
-            (True, None),
-            (["x"], None),
-            ({"x": 1}, None),
-            (None, None),
-        ],
-    )
-    def test_normalise(self, value, expected):
-        assert RecordAddress.normalise(value) == expected
-
-    def test_never_unsafe_dot_segments_or_too_long(self):
-        for value in ("a" * 300, "-." * 200 + "b", "x" + "/.." * 80, "%2e%2e", "‮\u0000a", "~_~"):
-            ident = RecordAddress.normalise(value)
-            assert ident is None or (re.fullmatch(r"[A-Za-z0-9._~-]{1,200}", ident) and ".." not in ident)
-            assert ident is None or not ident.startswith((".", "-"))
-
-    def test_identifier_inside_a_field_with_inner_steps_and_fallback(self):
-        assert RecordAddress.identifier({"a": {"b": {"@value": "X"}}}, "a/b") == "X"
-        built = RecordAddress.build("object", "identifier", {"identifier": "  "})
-        assert re.fullmatch(r"object/[0-9a-f-]{36}", built)
-
-    @pytest.mark.parametrize("path,ok", [("object/A-1", True), ("A-1", False), ("/A-1", False), ("new", False)])
-    def test_addresses_always_have_a_word(self, path, ok):  # Q117
-        assert bool(re.fullmatch(ADDRESS_PATTERN, path)) is ok
-
-
 class TestService:
-    def test_addresses_from_identifier_or_uuid_and_clash(self, things):
+    def test_every_class_form_mints_notations(self, things):
         obj, intervention = object_and_intervention(things)
-        assert obj.local_id == "object/INV-12-3" and obj.type == OBJ
-        assert re.fullmatch(r"intervention/[0-9a-f-]{36}", intervention.local_id) and intervention.type == INT
-        for same in ("INV 12/3", "INV-12-3"):
-            with pytest.raises(Conflict) as exc:
-                records(things).create({"identifier": same})
-            assert exc.value.code == "record.address_taken" and exc.value.params == {"address": "object/INV-12-3"}
-
-    def test_update_without_identifier_keeps_the_address(self, things):
-        """WP-141: only a new identifier moves a record; an emptied one keeps the address, a generated UUID never changes."""
-        obj, intervention = object_and_intervention(things)
-        assert records(things).update(obj.local_id, {"name": "x"}, obj.updated_at).local_id == "object/INV-12-3"
-        assert records(things).update(intervention.local_id, {"name": "y"}, intervention.updated_at).local_id == (
-            intervention.local_id
-        )
+        assert STRICT.fullmatch(obj.local_id) and obj.type == OBJ
+        assert STRICT.fullmatch(intervention.local_id) and intervention.type == INT
+        assert records(things).create({"identifier": "INV 12/3"}).local_id != obj.local_id  # identifiers mean nothing
 
     def test_unknown_class(self, things):
         with pytest.raises(Invalid) as exc:
@@ -125,7 +73,7 @@ class TestService:
     def test_a_linked_list_is_not_stored_in_the_parent(self, things):
         """D11: the list field has no key in the parent's data; its obligation warns until a record links to it (WP-155)."""
         with pytest.raises(Invalid):
-            records(things).create({LIST_KEY: [{"ref": "intervention/x"}]})
+            records(things).create({LIST_KEY: [{"ref": "XXXXXX"}]})
         issues = records(things).create({"identifier": "A"}).issues
         assert [(i["path"], i["code"]) for i in issues] == [(f"/{LIST_KEY}", "field.missing")]
 
@@ -138,11 +86,12 @@ class TestService:
             ProfileService(owner).create(prof, release, **one_form(EX + "Doc", [], word=word))
         assert code in [item.code for item in exc.value.items]
 
-    def test_search_by_address_or_name_and_type(self, things):
+    def test_search_by_notation_or_name_and_type(self, things):
         obj, intervention = object_and_intervention(things)
         service = records(things)
-        assert [r.local_id for r in service.records(q="inv-12")] == [obj.local_id]
+        assert [r.local_id for r in service.records(q=obj.local_id.lower())] == [obj.local_id]
         assert [r.local_id for r in service.records(q="vas")] == [obj.local_id]
+        assert list(service.records(q="inv 12")) == []  # an identifier field is an ordinary field (ADR-0031 § 3)
         assert [r.local_id for r in service.records(type_iri=INT)] == [intervention.local_id]
         assert list(service.records(type_iri=INT, q="vase")) == []
 
@@ -150,11 +99,11 @@ class TestService:
         records(things).create({BACK_KEY: {"identifier": "X878732"}}, INT)
         assert records(things).identifiers(OBJ, "X87") == ["X878732"]
 
-    def test_release_contains_and_delete_with_a_slash(self, things):
+    def test_release_contains_and_delete(self, things):
         users, doc = things
         obj, _ = object_and_intervention(things)
         ReleaseService(users["owner"]).create(doc, "1")
-        assert ReleaseService.contains(doc, obj.local_id) and not ReleaseService.contains(doc, "object/other")
+        assert ReleaseService.contains(doc, obj.local_id) and not ReleaseService.contains(doc, "XXXXXX")
         with pytest.raises(Conflict) as exc:
             records(things).delete(obj.local_id)
         assert exc.value.code == "record.released"
@@ -174,21 +123,8 @@ class TestRePin:
             ProfileService(users["owner"]).pin(doc, "forms", "2")
         assert exc.value.code == "record.not_fitting"
         assert [item.params["label"] for item in exc.value.items] == [
-            "intervention · Vase"
-        ]  # its fallback name (WP-139)
-
-    def test_new_word_and_identifier_field_change_only_new_addresses(self, things):  # WP-158 D3
-        users, doc = things
-        obj, _ = object_and_intervention(things)
-        prof = Project.objects.get(slug="forms")
-        renamed = {**OBJECT, "word": "thing", "identifier_field": None}
-        ProfileService(users["owner"]).update(prof, [renamed, INTERVENTION], OBJ)
-        ReleaseService(users["owner"]).create(prof, "2")
-        ProfileService(users["owner"]).pin(doc, "forms", "2")
-        new = records(things).create({"identifier": "INV 9"})
-        obj.refresh_from_db()
-        assert obj.local_id == "object/INV-12-3"
-        assert re.fullmatch(r"thing/[0-9a-f-]{36}", new.local_id)
+            f"intervention · {intervention.local_id} · Vase"
+        ]  # its fallback name (WP-139, ADR-0031 § 3)
 
     def test_each_record_against_its_class_form(self, things):
         users, doc = things
@@ -223,11 +159,11 @@ class TestProfileRules:
 
 
 class TestExport:
-    def test_records_under_their_addresses_with_their_class(self, things):
+    def test_records_under_their_notations_with_their_class(self, things):
         obj, intervention = object_and_intervention(things)
         writer = RecordExportService(things[1]).all()
         ns = UriBuilder().project_namespace(things[1])
-        obj_uri, int_uri = URIRef(ns + "object/INV-12-3"), URIRef(ns + intervention.local_id)
+        obj_uri, int_uri = URIRef(ns + obj.local_id), URIRef(ns + intervention.local_id)
         assert (obj_uri, RDF.type, URIRef(OBJ)) in writer.graph and (int_uri, RDF.type, URIRef(INT)) in writer.graph
         assert (int_uri, URIRef(P31), obj_uri) in writer.graph
 
@@ -247,21 +183,21 @@ class TestApi:
     def test_reads(self, things, actor, expected):
         obj, intervention = object_and_intervention(things)
         client = client_for(actor, things[0])
-        assert client.get(f"{URL}/object/INV-12-3").status_code == expected
-        listed = client.get(f"{URL}?type={INT}&q=intervention")
+        assert client.get(f"{URL}/{obj.local_id}").status_code == expected
+        listed = client.get(f"{URL}?type={INT}&q={intervention.local_id}")
         assert listed.status_code == expected
         default = client.get(f"{URL}/schema?kind=structure")
         schema = client.get(f"{URL}/schema", {"kind": "structure", "class": INT})
         assert schema.status_code == default.status_code == expected
-        assert client.get(f"{URL}/object/INV-12-3/export").status_code == expected
+        assert client.get(f"{URL}/{obj.local_id}/export").status_code == expected
         assert client.get(f"{URL}/{intervention.local_id}/shacl").status_code == expected
         if expected == 200:
             assert [item["id"] for item in listed.json()["items"]] == [intervention.local_id]
             assert BACK_KEY in schema.json()["properties"] and LIST_KEY not in default.json()["properties"]
             assert schema["ETag"] != default["ETag"]
             assert client.get(f"{URL}/schema", {"class": INT}, HTTP_IF_NONE_MATCH=schema["ETag"]).status_code == 304
-            disposition = client.get(f"{URL}/object/INV-12-3/export")["Content-Disposition"]
-            assert disposition == 'attachment; filename="things-object-INV-12-3.ttl"'
+            disposition = client.get(f"{URL}/{obj.local_id}/export")["Content-Disposition"]
+            assert disposition == f'attachment; filename="things-{obj.local_id}.ttl"'
 
     @pytest.mark.parametrize("actor,expected", WRITERS)
     def test_writes(self, things, actor, expected):
@@ -274,11 +210,11 @@ class TestApi:
         assert call(client, "put", url, {"data": {"name": "y"}, "updated_at": loaded}).status_code == (expected or 200)
         assert client.delete(url).status_code == (expected or 204)
 
-    def test_unknown_class_bad_addresses_and_other_projects(self, things, setup):
+    def test_unknown_class_bad_notations_and_other_projects(self, things, setup):
         client = client_for("owner", things[0])
         assert call(client, "post", URL, {"data": {}, "class": EX + "Nothing"}).json()["code"] == "record.class_unknown"
         assert client.get(f"{URL}/schema", {"class": EX + "Nothing"}).status_code == 422
-        for bad in ("a/b/c", "object/..", "Object/x", "object/a%20b", "INV-12-3"):  # Q117: never without a word
+        for bad in ("a/b/c", "object/K7P2QX", "..", "k7p2qx", "K7P2Q%20"):  # a notation only (ADR-0031 § 1)
             assert client.get(f"{URL}/{bad}").status_code in (404, 422)
         users, doc = setup  # `doc`, pinned to another profile: its records are not reachable through `things`
         other = RecordService(doc, users["owner"]).create({})

@@ -10,6 +10,9 @@ from pydantic import Field
 
 class RecordIn(Schema):
     data: dict
+    notation: str | None = Field(
+        None, max_length=100, description="The record's notation (ADR-0031 § 1); empty: a generated one"
+    )
     class_: str | None = Field(
         None, alias="class", max_length=2000, description="Class IRI of the class form (default: the default class)"
     )
@@ -30,23 +33,25 @@ class Issue(Schema):
 
 
 class LinkedRecord(Schema):
-    id: str = Field(description="Address `<word>/<id>`")
+    id: str = Field(description="Notation of the linked record")
     type: str = Field(description="Class IRI of the linked record")
     label: str | None
 
 
 class RecordOut(Schema):
-    id: str = Field(description="Address `<word>/<id>` (WP-148)")
+    id: str = Field(description="Notation of the record, fixed when first saved (ADR-0031)")
     type: str
     data: dict
     issues: list[Issue]
     label: str | None = Field(
-        description="Name of the record: its name field, else class label and up to two key values (WP-139); "
+        description="Name of the record: its name field, else class label, notation and up to two key values (WP-139); "
         "null only for a record without a class form"
     )
-    status: Literal["active", "deprecated"] = Field(description="`deprecated`: replaced by another record (WP-141)")
+    status: Literal["active", "deprecated"] = Field(
+        description="`deprecated`: no longer in use, maybe replaced (ADR-0031 § 4)"
+    )
     replaced_by: dict | None = Field(
-        None, description="The record that replaces this one: `{ref}` (address in this project) or `{uri}`"
+        None, description="The record that replaces this one: `{ref}` (notation in this project) or `{uri}`"
     )
     created_by: str | None = Field(description="Display name of the creator")
     created_at: datetime

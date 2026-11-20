@@ -64,7 +64,6 @@ import {
   removeImport,
   removeMember,
   removeReusedElement,
-  replaceRecord,
   resourceConnections,
   resourceTree,
   searchConcepts,
@@ -181,8 +180,6 @@ import type {
   RemoveMemberResponse,
   RemoveReusedElementData,
   RemoveReusedElementResponse,
-  ReplaceRecordData,
-  ReplaceRecordResponse,
   ResourceConnectionsData,
   ResourceConnectionsResponse,
   ResourceTreeData,
@@ -1475,7 +1472,7 @@ export const recordConnectionsQueryKey = (options: Options<RecordConnectionsData
 /**
  * Record Connections
  *
- * Entries of other readable projects that link to this record, by relation (WP-140); before `records/{path}`.
+ * Entries of other readable projects that link to this record, by relation (WP-140).
  */
 export const recordConnectionsOptions = (options: Options<RecordConnectionsData>) =>
   queryOptions<
@@ -1495,27 +1492,6 @@ export const recordConnectionsOptions = (options: Options<RecordConnectionsData>
     },
     queryKey: recordConnectionsQueryKey(options),
   })
-
-/**
- * Replace Record
- *
- * A released record with a wrong address: the new record from `data`; the old one is deprecated and replaced by it (WP-141); before `records/{path}`.
- */
-export const replaceRecordMutation = (
-  options?: Partial<Options<ReplaceRecordData>>
-): UseMutationOptions<ReplaceRecordResponse, DefaultError, Options<ReplaceRecordData>> => {
-  const mutationOptions: UseMutationOptions<ReplaceRecordResponse, DefaultError, Options<ReplaceRecordData>> = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await replaceRecord({
-        ...options,
-        ...fnOptions,
-        throwOnError: true,
-      })
-      return data
-    },
-  }
-  return mutationOptions
-}
 
 /**
  * Delete Record

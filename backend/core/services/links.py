@@ -48,7 +48,8 @@ class LinkBuilder:
 
     def _defining(self, uri: str) -> Resource | None:
         """A conserFAIRy URI resolves to the project that defines it (ADR-0025 B1), if the writer can read it; never to a project
-        that reuses it. Another project's URI resolves only within its latest release (ADR-0025 B4, Q82)."""
+        that reuses it. Another project's URI resolves only within its latest release (ADR-0025 B4, Q82), except a record of a
+        documentation project: a picked record is a link to a thing, released or not (WP-186 D1)."""
         parsed = self.uris.parse(uri)
         if parsed is None:
             return None
@@ -62,13 +63,11 @@ class LinkBuilder:
         )
         if defining is None:
             return None
-        # Q82: other projects link only to released content; an unreleased one stays an unresolved URI, like an unknown one.
-        return (
-            Resource.objects.filter(project=defining, local_id=local_id)
-            .filter(local_id__in=ReleaseService.latest_local_ids(defining))
-            .select_related("project")
-            .first()
-        )
+        found = Resource.objects.filter(project=defining, local_id=local_id)
+        if defining.kind != Project.Kind.DOCUMENTATION:
+            # Q82: other projects link only to released content; an unreleased one stays an unresolved URI, like an unknown one.
+            found = found.filter(local_id__in=ReleaseService.latest_local_ids(defining))
+        return found.select_related("project").first()
 
     @staticmethod
     def _values(source: Resource, data: dict):

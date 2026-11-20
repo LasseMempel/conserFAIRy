@@ -22,13 +22,12 @@ class FormView:
 
     class_uri: str
     word: str
-    identifier_field: str | None
     fields: list[dict]
     groups: list[dict] = field(default_factory=list)
 
     @classmethod
     def of(cls, form: dict) -> "FormView":
-        return cls(form["class"], form["word"], form.get("identifier_field"), effective_fields(form), form["groups"])
+        return cls(form["class"], form["word"], effective_fields(form), form["groups"])
 
     @cached_property
     def tree(self) -> ProfileTree:

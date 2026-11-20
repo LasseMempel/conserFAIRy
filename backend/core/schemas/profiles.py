@@ -10,7 +10,7 @@ from core.schemas.fields import HttpUri, LangMap, LongLangMap, SafeText
 from core.schemas.owl import OntologyHeader
 from core.schemas.registry import expand, registry
 from core.schemas.words import Word
-from core.services.profile_tree import ProfileTree, has_back_reference
+from core.services.profile_tree import has_back_reference
 
 Obligation = Literal["mandatory", "conditional", "recommended", "optional"]
 ValueKind = Literal["text", "number", "date", "uri", "text_or_uri", "concept", "entity"]
@@ -173,13 +173,12 @@ class VocabularyDefault(BaseModel):
 
 class ClassForm(BaseModel):
     """The fields of one class (ADR-0028 § 3): one SHACL node shape with `sh:targetClass`; paths start at `class`. One field per
-    path, groups must exist; `identifier_field` is the record key path (`/`-joined keys, `ProfileTree.field_keys`) of a field."""
+    path, groups must exist."""
 
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     class_: HttpUri = Field(alias="class")
     word: Word = Field("", validate_default=True, description="Naming area of record addresses (D6, Q117)")
-    identifier_field: str | None = Field(None, max_length=2000)
     fields: list[ProfileField] = Field(default_factory=list, max_length=MAX_FIELDS)
     groups: list[ProfileGroup] = Field(default_factory=list, max_length=200)
     vocabulary_defaults: list[VocabularyDefault] = Field(default_factory=list, max_length=200)
@@ -198,12 +197,6 @@ class ClassForm(BaseModel):
         terms = [d.term_class for d in self.vocabulary_defaults]
         if len(set(terms)) != len(terms):
             raise CodedValueError("profile.vocabulary_default_twice", "one vocabulary default per term class")
-        if self.identifier_field is not None:
-            fields = [f.model_dump(mode="json", by_alias=True) for f in self.fields]
-            if self.identifier_field not in ProfileTree(fields).field_keys():
-                raise CodedValueError(
-                    "profile.identifier_field_unknown", "the identifier field is no field of this class form"
-                )
         return self
 
 
@@ -254,7 +247,6 @@ class ProfileContent(BaseModel):
         data = self.model_dump(mode="json", by_alias=True, exclude_none=True)
         for form in data["class_forms"]:
             form["fields"].sort(key=lambda f: (f["order"], len(f["path"]), json.dumps(f["path"], sort_keys=True)))
-            form.setdefault("identifier_field", None)
         return data
 
 

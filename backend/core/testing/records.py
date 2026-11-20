@@ -220,7 +220,6 @@ LIST_KEY, BACK_KEY = "^P31_has_modified", "P31_has_modified"
 OBJECT = {
     "class": OBJ,
     "word": "object",
-    "identifier_field": "identifier",
     "fields": [
         field([step(EX + "name")], "text", "text", "Name", 10),  # the label field (first text field)
         field([step(EX + "identifier")], "text", "text", "Identifier", 20),
