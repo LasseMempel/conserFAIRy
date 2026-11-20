@@ -19,7 +19,9 @@ Do not read the whole codebase; open a file only to check a specific finding or 
    no string-built Turtle/SPARQL/JSON; CSV cells escaped.
 6. **Parsers/uploads:** size limit, no network access (`owl:imports`, JSON-LD contexts, XML entities), errors do not leak stack traces.
 7. **Settings/security:** production security block unchanged; no secrets, hosts or tokens in code, tests or fixtures.
-8. **Code rules:** no duplicates/`_v2`, services in classes, size limits, no dead code, i18n for UI strings.
+8. **Code rules:** no duplicates/`_v2`, services in classes, size limits, no dead code, i18n for UI strings. Tests: every deleted or
+   rewritten test is named in the summary with a reason that holds (replaced behaviour, not "it failed"); no production code that
+   only tests use; no test bent to pass (assertion loosened, case dropped) without that reason.
 9. **UI text (ADR-0023):** new strings follow `docs/design/ui-glossary.md` (de + en); tier-1 screens show no web addresses,
    CURIEs or CRM codes in the default view and have the no-technical-text test; at most one primary button per page.
 10. **Docs:** `docs/STATUS.md` updated (the changed area's line replaced, not appended to), `CHANGELOG.md` entry, open questions added where the agent guessed.

@@ -44,7 +44,8 @@ Work runs in batches the human starts. One batch = a handful of packages that fi
    A finding the reviewer leaves open becomes a row in `docs/open-questions.md` or the roadmap backlog; a note that lives only in the
    package file is lost. When every package of the batch is `done` (after the review, or after the batch-end `make test` if no
    package has `review` in its tier), the batch's line leaves the queue in `docs/roadmap.md` (`make next` fails until it does).
-   Before a deployment, and after every third batch, the human starts a seam audit (pattern: `docs/audit/`).
+   Before a deployment, and after every third batch, the human starts a seam audit (pattern: `docs/audit/`); it includes a test pass
+   on the areas of those batches (method: WP-190).
 If nothing is delegable, **stop** and say which packages need to be written or approved (that is step 1).
 
 ## Commands
@@ -69,6 +70,10 @@ If nothing is delegable, **stop** and say which packages need to be written or a
 - **Stay in scope.** Clean up only code you are changing anyway (types, duplicates in the same function). Anything else → note it in the summary.
 - **Tests are part of the change.** Backend: `pytest` + `pytest-django`. Frontend: `vitest` + React Testing Library.
   Every new endpoint gets a permission test (allowed and denied).
+- **A failing test is a question, not an order.** Before fixing a test your change broke, check what it asserts against the ADRs and
+  the domain model: if it tests replaced behaviour, delete or rewrite it instead of bending code to keep it green; never add or keep
+  production code that only tests use. Name every deleted or rewritten test with its reason in the summary. A test outside the
+  package's seams that looks obsolete, duplicated or tied to implementation details → a row in `docs/open-questions.md`, not a fix.
 - **No new dependency** without naming it and the reason in the summary.
 - **User input** follows ADR-0018: validate on input, encode on output, no raw HTML, no string-built SQL/RDF/SPARQL.
 - Specs, code, commits and comments are English. UI strings go through i18n (de + en), never hardcoded.
