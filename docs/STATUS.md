@@ -14,7 +14,8 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   datatype ↔ object property while in no release. Properties: `domain`/`range` lists, `inverseOf` stored once, a pair follows on
   edit (`PropertyRules`).
 - Platform URIs (ADR-0025 B1): frozen/continued imports refuse kept platform URIs; refusals name no project.
-  `LinkBuilder.resolve_uri`: same project → connected readable projects → single public match. Only own referrers block a delete.
+  `LinkBuilder.resolve_uri`: same project → connected readable projects → single public match; another project's URI resolves
+  only within its latest release, except records of a readable documentation project (WP-186 D1). Only own referrers block a delete.
 - Releases: immutable; freeze slug and published resources. `ReleaseChain` walks the snapshots' `imports` (cycles end;
   unreadable releases skipped); `ReleaseChain.live` starts from the current project.
 - Imports: never the network; strict per Q27 with the ADR-0029 § 1 fallbacks. New editions of frozen projects: diff by local id,
@@ -24,14 +25,14 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   A term field without own bindings uses its class form's `vocabulary_defaults` (`effective_fields`; not in SHACL, Q120). A
   `sh:node` to a root shape is a relation (`cfy:nesting`), never walked into. Bump `SCHEMA_VERSION` when generated schemas change.
 - Records: one `Resource` per thing of any class form of the **pinned release**; structure errors block, the rest warns
-  (ADR-0017); address `<word>/<id>`: follows the identifier while in no release (own referrers rewritten, foreign links
-  detached; the word stays the record's), afterwards 409 `record.address_released` and `replace` (old one deprecated, `replaced_by`,
-  own referrers moved; hidden from lists, search and linked lists), all in `RecordMoves`; writes and re-pin lock the `Project` row (ADR-0024). Every write rewrites
+  (ADR-0017); `local_id` is a notation (`NotationGenerator.claim`, shared with `ResourceService`; typed `notation` on create),
+  never changed afterwards (ADR-0031); class forms have no identifier field. Deprecated records are read-only and hidden from
+  lists, search and linked lists; writes and re-pin lock the `Project` row (ADR-0024). Every write rewrites
   its `ResourceLink` rows and its parents' linked-list issues (`RecordLinks`). Names only via `RecordNames` (computed, never
   stored). `/api/records/search` starts every group from `visible_projects`; picks from
   other projects are stored `{uri, label}`, the label never refreshed. `sameAs`/`seeAlso` are top-level record keys outside the
   fields (`LINK_KEYS`). Connections (`GraphService.incoming`): rows of other `visible_projects` to the entry or, unresolved, to
-  its URI (other projects' record URIs never resolve yet, Q127).
+  its URI.
 - Vocabulary sources: other projects see only released concepts.
 - Settings: `URL_PREFIX` → script name, static URL, cookie paths; placeholder `SECRET_KEY` refused when `DEBUG` is off.
   Project-wide report and export are cached only after the permission check.
@@ -48,16 +49,12 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   `hasValueButton`); class views and property table share one no-longer-in-use switch (`useOntologyFilters`).
 - Resource editor: context comes from `EditorProvider` (`useEditor()` throws outside; tests use `renderInEditor`); a per-entry
   override is a nested `FieldScope`, never a prop.
-- Record pages: `records/new[/<word>]` pass `isNew` to `RecordPage` (under the router's catch-all, `*` would read as an
-  address). "+ add" = `records/new/<word>?link=<back>&to=<address>`, applied only where `back` is a reference of that class form
-  (`linkPreset`). *Pick existing*: an own hit is stored `{ref}` (`addressUnder`), others `{uri, label}` (UI language, Q125), a
+- Record pages: `records/new[/<word>]` pass `isNew` to `RecordPage`, `records/:recordId` takes the notation. "+ add" = `records/new/<word>?link=<back>&to=<address>`, applied only where `back` is a reference of that class form
+  (`linkPreset`). *Pick existing*: an own hit is stored `{ref}` (`notationUnder`), others `{uri, label}` (UI language, Q125), a
   hand-typed address `{uri}` only after `safeHttpUrl`. `sameAs`/`seeAlso` are rendered by `RecordForm` (`SameAsSection`), never as
-  class form fields; every record save refetches all connections. A save follows the returned address (`useRecordAddress`);
-  "Keep the old address" finds the identifier by `normaliseId` (`lib/record-address.ts`, mirrors `RecordAddress.normalise`:
-  change both together, until WP-169); replaced records are read-only.
+  class form fields; every record save refetches all connections. A new record opens at its notation once saved; deprecated records are read-only.
 - Form designer: all class forms go through `FormsDraft`, saved in one `PUT`; *linked list* (top-level relations only)
   adds/removes the child's back reference.
-  `lib/record-keys.ts` mirrors `ProfileTree` keys: change both together.
 - Tests: the generated SDK is automocked (`vi.mock("@/api/app/sdk.gen")`, no factory); `src/test/fixtures/record-schemas.json` is
   generator output (`core/tests_record_fixture.py`). Backend test modules never import from each other.
 

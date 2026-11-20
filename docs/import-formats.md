@@ -55,8 +55,8 @@ Prefixes: `skos:`, `dcterms:`, `rdfs:`, `owl:`, `sh:` (standard), `dash: <http:/
     cfy:defaultShape kurshape:DokumentationShape .
 ```
 **Class forms** (ADR-0028 § 3, WP-134): each `cfy:rootShape` is the node shape of one class form; the export writes one per class form
-(default class form first). On the root shape, `cfy:word "…"` is the naming word of record addresses (absent on import: derived from the
-class label; `""` = none) and `cfy:identifierField "…"` the record key path (`/`-joined) of the identifier field. `cfy:defaultShape` names
+(default class form first). On the root shape, `cfy:word "…"` is the naming word of the class form (absent on import: derived from the
+class label; `""` = none); records get notations (ADR-0031), an older file's `cfy:identifierField` is ignored. `cfy:defaultShape` names
 the root shape of the default class form (required with several root shapes, `shacl.default_missing`; absent with one: that one). Two
 root shapes with the same `sh:targetClass` are refused (`shacl.class_twice`).
 **Relations** (WP-142, ADR-0028 § 3): a property shape whose `sh:node` is a root shape links two class forms; `cfy:nesting` on the

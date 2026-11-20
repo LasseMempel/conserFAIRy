@@ -43,7 +43,7 @@ views (technical terms, each with a one-line explanation where first shown). "Pa
 | record | record / Datensatz | = |
 | field (profile field) | field / Feld | path (CRM properties) / Pfad |
 | class form (WP-156, WP-158) | page / Seite (each record of it has its own page); list: Pages of the form / Seiten des Formulars · Add a page / Seite hinzufügen | class form (node shape) / Klassenformular |
-| class form settings (WP-158) | Settings of this page / Einstellungen dieser Seite — naming word / Namenswort ("addresses of new records start with it") · identifier of new records / Kennung neuer Datensätze (none: a generated number / keine: eine erzeugte Nummer) · default vocabularies / Standardvokabulare (per kind of term) | `word`, `identifier_field`, `vocabulary_defaults` |
+| class form settings (WP-158) | Settings of this page / Einstellungen dieser Seite — naming word / Namenswort ("a short name for this page") · default vocabularies / Standardvokabulare (per kind of term) | `word`, `vocabulary_defaults` |
 | group (`sh:PropertyGroup`) | chapter / Kapitel; Chapters of the form / Kapitel des Formulars | group |
 | inline section (entity field, `inline`) | part / Teil; "As a part with its own fields" / „Als Teil mit eigenen Feldern" | section (`sh:node`) |
 | relation mode `inline` / `list` / `reference` (ADR-0028 § 3, WP-156) | "How is … entered?" / „Wie wird … erfasst?" — Part of this record / Teil dieses Datensatzes · Linked list / Verknüpfte Liste · Pick existing / Vorhandenes auswählen | `nesting` |
@@ -81,7 +81,7 @@ views (technical terms, each with a one-line explanation where first shown). "Pa
 | concept scheme | about this vocabulary / Über dieses Vokabular | concept scheme / Konzeptschema |
 | top concept | top term / Oberster Begriff | = |
 | deprecated | no longer in use / nicht mehr verwendet | deprecated / veraltet |
-| deprecated record with `replaced_by` (WP-163 D1) | replaced / ersetzt — Replaced by … / Ersetzt durch … · Show replaced records / Ersetzte Datensätze anzeigen · Create a corrected record / Korrigierten Datensatz anlegen | = |
+| deprecated record with `replaced_by` (WP-163 D1) | replaced / ersetzt — Replaced by … / Ersetzt durch … · Show replaced records / Ersetzte Datensätze anzeigen | = |
 | ontology header (`owl:Ontology`) | – | about this data model / Über dieses Datenmodell (WP-040) |
 | class | – | class / Klasse — "a kind of thing the data model describes, e.g. an object or an intervention" |
 | property | – | property / Eigenschaft — "a relation or value the data model allows between things" |

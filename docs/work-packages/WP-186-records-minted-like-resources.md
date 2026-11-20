@@ -1,6 +1,6 @@
 # WP-186: Records are minted like every other resource
 
-Status: ready   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
+Status: review   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
 
 Tier: strong+review   ·   Depends on: WP-141, WP-163   ·   Size: M (one commit series)
 
@@ -69,5 +69,11 @@ removed flow is left half (codes, i18n keys, routes).
 `make db-reset && make demo` after the batch.
 
 ## Result
+Done as specified. Choices made within the package:
+- Fallback name = class label · notation · up to two key values (the key values of WP-139 stay after the notation).
+- The create form of the UI has no notation input yet; the API takes `notation` (as for resources). The KuR mapping keeps its
+  `kennung` column (not read) for Q139.
+- Also removed as dead once the identifier field went: `ProfileTree.field_keys`, `lib/record-keys.ts`, `useIdentifyingProperties`,
+  `FormsDraft.identifierOptions`. The designer's naming-word hint no longer says addresses start with it.
 
 ## Review

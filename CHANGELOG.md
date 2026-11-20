@@ -5,6 +5,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-186: Records are minted like every other resource (2026-11-20)
+- A new record gets a 6-character notation like a concept (`NotationGenerator.claim`, shared with `ResourceService`), or the
+  `notation` sent with `POST …/records` (taken: 409 `resource.exists`, invalid: `resource.notation_invalid`); it never changes.
+  Record URIs are `namespace + notation`; record routes and API paths take the notation (`/p/<slug>/records/<notation>`).
+- Removed: the class form's identifier field (schema, SHACL `cfy:identifierField`, designer setting), address following,
+  `POST …/records/{id}/replace`, the address dialog and the codes `record.address_taken|address_released|address_unchanged|not_released`.
+- A record without a name is shown as class label · notation · up to two key values; search matches name or notation.
+- Another project's record resolves as a link target when the writer can read its project, released or not (D1); concepts and
+  data model content keep Q82.
+- Seeds: the KuR form no longer writes `cfy:identifierField`; the example links its records by `key`.
+
 ### WP-128: Ontology graph content (2026-11-17)
 - "+ Value" on an own class in the graph (editors) opens the new-property form with "applies to" set to the class and text as
   value type; it waits while the class's edit form has unsaved changes.
