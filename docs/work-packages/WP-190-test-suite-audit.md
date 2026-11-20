@@ -42,10 +42,9 @@ Deleting or rewriting tests and code (follow-up rows, tier `+review` where they 
 Not a review tier.
 
 ## Decisions
-- D1 New dev dependencies `pytest-cov`, `vulture` (backend, uv dev group) and `knip`, `@vitest/coverage-v8` (frontend dev); only
-  used by `make test-audit`. Recommendation: yes; alternative: one-off runs without adding them (the method is then not repeatable).
-- D2 Place in the batch order. Recommendation: its own line right after line 6 (after the demo on 2026-11-27, before the
-  documentation CSV, which adds many tests to the record area this audit looks at most).
+- D1 New dev dependencies `pytest-cov`, `vulture` (backend, uv dev group) and `knip`, `@vitest/coverage-v8` (frontend dev), used only
+  by `make test-audit` (human, 2026-11-20: yes).
+- D2 Own batch line after the demo lines, before the documentation CSV (human, 2026-11-20: yes; roadmap order line 7).
 
 ## Human steps
 None.

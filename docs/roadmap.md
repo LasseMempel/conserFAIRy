@@ -13,7 +13,7 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 **Tier** = model class. `cheap` = clear spec, local change. `strong` = multi-file design or tricky logic.
 `review` = after implementation, a stronger model or a human runs `docs/review-checklist.md` before `done`.
 
-## Order of the next batches (human, 2026-11-12; 2026-11-17; 2026-11-18)
+## Order of the next batches (human, 2026-11-12; 2026-11-17; 2026-11-18; 2026-11-20)
 The only place the order is written. Every Prepare starts here with the first line; when every package of a batch is done, its line goes
 (at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Lines 1–6 are the demo target for the meeting
 on 2026-11-27 (dev server, so 109 and 167 are not needed for it; human 2026-11-18). A seam audit (`docs/audit/`) follows line 2; the
@@ -24,10 +24,11 @@ on 2026-11-27 (dev server, so 109 and 167 are not needed for it; human 2026-11-1
 4. RDF everywhere: 036, 179, 076, 047, 038.
 5. Comments: 050, 052.
 6. FrankenVoc on conserFAIRy vocabularies: 065 (if there is time before the meeting).
-7. Documentation CSV (ADR-0030): 041, 138, 164, 165.
-8. Form designer after the two structure spikes (Q135): 181, 172, 177, 170, 171 (170 and 171 may be replaced by the structure view).
-9. Then the special-case audit 187, 183, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
-10. Usability: 174, 175, 173, then 176.
+7. Test suite audit: 190 (human 2026-11-20, before the documentation CSV adds tests to the record area).
+8. Documentation CSV (ADR-0030): 041, 138, 164, 165.
+9. Form designer after the two structure spikes (Q135): 181, 172, 177, 170, 171 (170 and 171 may be replaced by the structure view).
+10. Then the special-case audit 187, 183, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
+11. Usability: 174, 175, 173, then 176.
 
 ## Editing (human, 2026-11-12)
 Vocabularies, ontologies and forms become editable. Paths: vocabularies in the detail view, tree (hierarchy) and table;
