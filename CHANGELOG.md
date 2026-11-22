@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-185: Projects in organisations (UI) and the demo organisation (2026-11-22)
+- New projects and imports ask "Belongs to" (personal or one of your organisations) when you belong to an organisation; everyone
+  else sees the dialog unchanged.
+- Project lists and the project header name the organisation, linked to its page.
+- Taking elements from a data model you build on uses the server's addresses, also for an organisation's data model.
+- `make demo` creates the invented organisation "Conservation workshop Exampletown (invented)" (`werkstatt`, no admin); the example
+  project belongs to it, so its records live at `…/werkstatt/kur-example/<notation>`. The demo script adds yourself as its admin.
+
 ### WP-184: Organisation page and members (2026-11-22)
 - `/o/<segment>` shows anyone an organisation's name, its entries in other registers (as links) and its public projects;
   technical addresses sit in "Technical details".

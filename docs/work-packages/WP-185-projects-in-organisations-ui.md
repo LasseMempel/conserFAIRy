@@ -1,6 +1,6 @@
 # WP-185: Projects in organisations (UI) and the demo organisation
 
-Status: ready   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
+Status: done   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
 
 Tier: strong   ·   Depends on: WP-102, WP-119, WP-184, WP-188   ·   Size: M (one commit series)
 
@@ -52,3 +52,21 @@ Organisation page (WP-184).
 After `make demo`, add yourself as organisation admin (demo preparation, task 4).
 
 ## Result
+- Split first (own commit): the create dialog's state is `hooks/use-create-project-form.ts`, its checks `withTitle`/`hasTitle`/
+  `isReady` in `lib/new-project.ts`, the button `SubmitButton`; the import flow got `VisibilityField` and `CheckResult`.
+- `BelongsToField` (`components/projects/belongs-to-field.tsx`): a select "Belongs to" (personal, or the caller's organisations
+  from `GET /api/organisations` with a `role`, `useMyOrganisations`); renders nothing without one. Draft field `organisation`
+  ("" = personal) → `organisation` in the create body; `ImportRequest.organisation` → the three import bodies.
+- `ProjectMeta` (project lists and header) ends with the organisation's name, a link to `/o/<segment>`.
+- `use-reuse.ts`: no code change was needed after WP-102: the snapshot's namespace, else the server's `effective_namespace`
+  (organisation-aware, equal to `ReleaseService.namespace` since slug, organisation and namespace are fixed once released); the
+  comment says so and a test takes elements from an organisation's data model. A backend URI list per release would have been an
+  API change (tier `+review`), so it was not added.
+- Seeds (Q109): `seed_demo` creates `werkstatt` (D1, through `OrganisationService`, no admin) before `seed_example`;
+  `fixtures/examples/kur-example.json` got `"organisation": "werkstatt"`; `seed_example` creates the project personal and sets
+  `organisation` in the same transaction before any record (Q154 c; no permission or API change), and does nothing when the
+  organisation is missing. `docs/demo.md` (preparation `create_organisation --segment werkstatt --admin`, step 9 "Belongs to"),
+  `docs/install.md` and `fixtures/examples/README.md` follow.
+- Tests: `create-project-dialog.test.tsx` (hidden without an organisation role; choice sent, no technical text),
+  `import-flow.test.tsx` (organisation sent), `project-header.test.tsx` (linked name), `builds-on.test.tsx` (organisation data
+  model), `core/tests_demo.py` (organisation, addresses `BASE_URI/werkstatt/kur-example/<notation>`, seed without organisation).
