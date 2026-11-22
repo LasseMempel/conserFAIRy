@@ -1,7 +1,8 @@
 import type { ReleaseRef } from "@/api/app/types.gen"
 import type { FormBase } from "@/hooks/use-profile"
 import type { FormVersion, Kind } from "@/hooks/use-projects"
-import { COMMON_LICENSES } from "@/lib/licenses"
+import { COMMON_LICENSES, isLicense } from "@/lib/licenses"
+import { isValidSlug, slugFromTitle } from "@/lib/slug"
 
 export type Lang = "de" | "en"
 /** The "new project" form before it is sent (ADR-0020 mode `new`). */
@@ -54,4 +55,27 @@ export function projectBody(draft: ProjectDraft) {
     license: profile ? draft.license : undefined,
     builds_on: building ? [building] : undefined,
   }
+}
+
+/** The draft with one title language changed; the short name follows the title (UI language first) until it is edited. */
+export function withTitle(draft: ProjectDraft, which: Lang, text: string, lang: Lang): ProjectDraft {
+  const title = { ...draft.title, [which]: text }
+  return { ...draft, title, slug: draft.slugEdited ? draft.slug : slugFromTitle(title[lang] || title.de || title.en) }
+}
+
+export function hasTitle(draft: ProjectDraft): boolean {
+  return Boolean(draft.title.de.trim() || draft.title.en.trim())
+}
+
+/** Whether the draft can be sent: a valid short name and a title; a form needs its data model and license, building on a data
+ * model needs the version to build on. */
+export function isReady(draft: ProjectDraft): boolean {
+  const profile = draft.kind === "profile"
+  const building = draft.kind === "ontology" && draft.start === "build"
+  return (
+    isValidSlug(draft.slug) &&
+    hasTitle(draft) &&
+    (!profile || (Boolean(draft.base) && isLicense(draft.license))) &&
+    (!building || Boolean(draft.buildsOn))
+  )
 }

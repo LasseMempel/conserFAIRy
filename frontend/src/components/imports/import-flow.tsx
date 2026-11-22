@@ -73,6 +73,34 @@ function SlugField({ value, error, onChange }: { value: string; error?: string; 
   )
 }
 
+function VisibilityField({ value, onChange }: { value: Visibility; onChange: (value: Visibility) => void }) {
+  const { t } = useTranslation()
+  return (
+    <ChoiceGroup
+      legend={t("create.visibility")}
+      value={value}
+      onChange={onChange}
+      choices={[
+        { value: "private", label: t("projects.private") },
+        { value: "public", label: t("projects.public") },
+      ]}
+    />
+  )
+}
+
+/** The plain summary of a check; the full report is in the technical details. */
+function CheckResult({ checked }: { checked: ImportOut }) {
+  const { t } = useTranslation()
+  return (
+    <section className="grid gap-2" aria-label={t("imports.reportTitle")}>
+      <ImportSummary report={checked.report} />
+      <TechnicalDetails label={t("imports.fullReport")}>
+        <ImportReport report={checked.report} />
+      </TechnicalDetails>
+    </section>
+  )
+}
+
 /**
  * One import of a vocabulary, ontology or profile file: choose the file and answer "change it here?" (ADR-0020, recommended answer
  * preselected); short name, visibility and namespace under "Advanced". Check the file (dry run, nothing is stored), read the plain
@@ -155,31 +183,19 @@ export function ImportFlow({ kind, onImported }: { kind: ImportKind; onImported:
                 changed()
               }}
             />
-            <ChoiceGroup
-              legend={t("create.visibility")}
+            <VisibilityField
               value={visibility}
               onChange={(next) => {
                 setVisibility(next)
                 changed()
               }}
-              choices={[
-                { value: "private", label: t("projects.private") },
-                { value: "public", label: t("projects.public") },
-              ]}
             />
             {questions}
           </Advanced>
         )}
       />
       {problem && needsAlert(problem) && <ProblemAlert problem={problem} />}
-      {checked && (
-        <section className="grid gap-2" aria-label={t("imports.reportTitle")}>
-          <ImportSummary report={checked.report} />
-          <TechnicalDetails label={t("imports.fullReport")}>
-            <ImportReport report={checked.report} />
-          </TechnicalDetails>
-        </section>
-      )}
+      {checked && <CheckResult checked={checked} />}
       <div className="flex justify-end gap-2">
         {mutation.isPending && <Spinner />}
         {checked ? (

@@ -1,21 +1,31 @@
-import { useState, type FormEvent } from "react"
 import { useTranslation } from "react-i18next"
-import { useNavigate } from "react-router-dom"
-import type { ProjectWriteOut } from "@/api/app/types.gen"
 import { ChoiceGroup } from "@/components/choice-group"
 import { ProblemAlert } from "@/components/problem-alert"
 import { AddressFields, KindFields, TitleFields } from "@/components/projects/create-project-fields"
 import { UriOverlapNotice } from "@/components/projects/uri-overlap-notice"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { KINDS, useCreateProject } from "@/hooks/use-projects"
-import { needsAlert, toProblem, withoutFields } from "@/lib/api-errors"
-import { isLicense } from "@/lib/licenses"
-import { EMPTY_DRAFT, projectBody, type Lang, type ProjectDraft } from "@/lib/new-project"
-import { isValidSlug, slugFromTitle } from "@/lib/slug"
-import { overlapsOf } from "@/lib/uri-overlaps"
+import { useCreateProjectForm } from "@/hooks/use-create-project-form"
+import { KINDS } from "@/hooks/use-projects"
+import { needsAlert } from "@/lib/api-errors"
+import { isReady, type ProjectDraft } from "@/lib/new-project"
 
-const FIELDS_AT_INPUTS = ["slug", "title", "namespace", "license"]
+/** The dialog's one button: create (named by what comes next), or open the project once it exists. */
+function SubmitButton({ draft, created, pending }: { draft: ProjectDraft; created: boolean; pending: boolean }) {
+  const { t } = useTranslation()
+  if (created) return <Button type="submit">{t("uriOverlap.open")}</Button>
+  const label =
+    draft.kind === "documentation"
+      ? t("create.submitDocumentation")
+      : draft.kind === "profile"
+        ? t("create.submitProfile")
+        : t("projects.createSubmit")
+  return (
+    <Button type="submit" disabled={!isReady(draft) || pending}>
+      {label}
+    </Button>
+  )
+}
 
 /**
  * Start a project (mode `new`, ADR-0020). Plain choices first (ADR-0023); a documentation project chooses its form version here, so
@@ -23,64 +33,16 @@ const FIELDS_AT_INPUTS = ["slug", "title", "namespace", "license"]
  * designer (WP-112). Short name and web address prefix are under "Advanced"; the short name follows the title.
  */
 export function CreateProjectDialog() {
-  const { t, i18n } = useTranslation()
-  const navigate = useNavigate()
-  const lang: Lang = i18n.language.startsWith("de") ? "de" : "en"
-  const [open, setOpen] = useState(false)
-  const [draft, setDraft] = useState<ProjectDraft>(EMPTY_DRAFT)
-  const [advanced, setAdvanced] = useState(false)
-  const [created, setCreated] = useState<Pick<ProjectWriteOut, "slug" | "warnings"> | null>(null)
-  const mutation = useCreateProject()
-  const problem = mutation.error ? withoutFields(toProblem(mutation.error), FIELDS_AT_INPUTS) : null
-  const set = (patch: Partial<ProjectDraft>) => setDraft((current) => ({ ...current, ...patch }))
-  const onTitle = (which: Lang, text: string) =>
-    setDraft((current) => {
-      const title = { ...current.title, [which]: text }
-      return {
-        ...current,
-        title,
-        slug: current.slugEdited ? current.slug : slugFromTitle(title[lang] || title.de || title.en),
-      }
-    })
-  const slugError =
-    problem?.fields.slug ?? (draft.slug && !isValidSlug(draft.slug) ? t("projects.slugInvalid") : undefined)
-  const hasTitle = Boolean(draft.title.de.trim() || draft.title.en.trim())
-  const profile = draft.kind === "profile"
-  const building = draft.kind === "ontology" && draft.start === "build"
-  const ready =
-    isValidSlug(draft.slug) &&
-    hasTitle &&
-    (!profile || (Boolean(draft.base) && isLicense(draft.license))) &&
-    (!building || Boolean(draft.buildsOn))
-  // Opens by itself when the short name needs attention (no usable title-based name, or an error).
-  const openProject = (slug: string) => {
-    setOpen(false)
-    setDraft(EMPTY_DRAFT)
-    setCreated(null)
-    navigate(profile ? `/p/${slug}/form` : `/p/${slug}`)
-  }
-  // Another project already uses the web address prefix (WP-072): the project exists; say so before opening it.
-  const submit = (event: FormEvent) => {
-    event.preventDefault()
-    if (created) return openProject(created.slug)
-    mutation.mutate(projectBody(draft), {
-      onSuccess: (project) => (overlapsOf(project.warnings).length ? setCreated(project) : openProject(project.slug)),
-    })
-  }
+  const { t } = useTranslation()
+  const form = useCreateProjectForm()
+  const { draft, set, problem } = form
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!next && created) return openProject(created.slug)
-        setOpen(next)
-        mutation.reset()
-      }}
-    >
+    <Dialog open={form.open} onOpenChange={form.onOpenChange}>
       <DialogTrigger asChild>
         <Button>{t("projects.create")}</Button>
       </DialogTrigger>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-        <form onSubmit={submit} className="grid gap-4">
+        <form onSubmit={form.submit} className="grid gap-4">
           <DialogHeader>
             <DialogTitle>{t("projects.createTitle")}</DialogTitle>
           </DialogHeader>
@@ -94,7 +56,7 @@ export function CreateProjectDialog() {
               description: t(`create.kindHints.${kind}`),
             }))}
           />
-          <TitleFields draft={draft} lang={lang} error={problem?.fields.title} onTitle={onTitle} />
+          <TitleFields draft={draft} lang={form.lang} error={problem?.fields.title} onTitle={form.onTitle} />
           <KindFields draft={draft} licenseError={problem?.fields.license} onChange={set} />
           <ChoiceGroup
             legend={t("create.visibility")}
@@ -107,25 +69,15 @@ export function CreateProjectDialog() {
           />
           <AddressFields
             draft={draft}
-            open={advanced || Boolean(slugError) || (hasTitle && !draft.slug)}
-            onOpenChange={setAdvanced}
-            errors={{ slug: slugError, namespace: problem?.fields.namespace }}
+            open={form.advancedOpen}
+            onOpenChange={form.setAdvanced}
+            errors={{ slug: form.slugError, namespace: problem?.fields.namespace }}
             onChange={set}
           />
           {problem && needsAlert(problem) && <ProblemAlert problem={problem} />}
-          {created && <UriOverlapNotice warnings={created.warnings} />}
+          {form.created && <UriOverlapNotice warnings={form.created.warnings} />}
           <DialogFooter>
-            {created ? (
-              <Button type="submit">{t("uriOverlap.open")}</Button>
-            ) : (
-              <Button type="submit" disabled={!ready || mutation.isPending}>
-                {draft.kind === "documentation"
-                  ? t("create.submitDocumentation")
-                  : profile
-                    ? t("create.submitProfile")
-                    : t("projects.createSubmit")}
-              </Button>
-            )}
+            <SubmitButton draft={draft} created={Boolean(form.created)} pending={form.mutation.isPending} />
           </DialogFooter>
         </form>
       </DialogContent>
