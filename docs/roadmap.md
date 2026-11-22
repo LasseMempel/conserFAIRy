@@ -114,6 +114,21 @@ reproducing test is fixed when its `AUDIT-n` marker (`core/tests_audit.py`, `src
 | 092 | Accessibility pass: skip link, distinct names for "Add" buttons, translated dialog close label, two contrast tokens with the contrast test extended, axe check in the e2e run (audit 03 § Accessibility) | cheap | 020 |
 | 093 | Audit leftovers: dependency vulnerability scan (`npm audit`, `pip-audit`) as a CI job, English pass of the three walkthrough journeys, hostile-input tests for the OWL importer, two-connection concurrency tests beyond WP-075 (audit README § Not covered) | cheap | – |
 
+## Test audit 2026-11 follow-ups (WP-190)
+Every finding of `docs/audit/2026-11-tests/README.md` is one of these rows or an open question (§ Where each finding went). A package
+cites its finding ids (B, F, I, S, P); it deletes, merges or rewrites tests and drops the production code only tests reach, it adds no
+behaviour. Before deleting a test it checks once more that the behaviour is asserted elsewhere (AGENTS.md "A failing test is a question").
+
+| WP | Title | Tier | Depends |
+|---|---|---|---|
+| 195 | Backend record, form and export tests: drop the ADR-0031 leftovers and duplicates, merge service/API pairs and the record WRITERS matrices, assert codes and exported graphs instead of English text and private names (B1–B17) | strong | – |
+| 196 | Backend project, import, ontology, release, permission and user tests: drop sweep-only permission tests and duplicates, fold the English strictness cases into the code tests, one CSRF test over all unsafe operations, codes instead of `detail` (B18–B35; Q159, Q160) | strong+review | – |
+| 197 | Backend test infrastructure: `no_network` autouse in `core/conftest.py`, shared record and project helpers in `core/testing/`, module-scoped seeds for `seed_demo`, CIDOC and thesaurus tests (I1, I2, S1–S5) | cheap | – |
+| 198 | Backend production code only tests reach: `HeaderService.in_scheme`/`top_concepts`, the `ResourceUpdate.local_id` rename branch, test-only parameters (`reserved`, `external`, `max_bytes`, `groups`/`per_group`, `base_uri`, `class_uri`, `**extra`) and their tests; endpoints per Q157 (P1–P10) | strong+review | – |
+| 199 | Frontend record, form, designer, project and import tests: drop ADR-0031 leftovers and duplicates, notations instead of `<word>/<id>` fixtures, one RecordForm harness and `record()` factory in `src/test/`, one wiring test per form for server errors, roles instead of DOM structure (F1–F18) | strong | – |
+| 200 | Frontend ontology, vocabulary, resource and lib tests: keep lib rules in lib tests and only the UI part in component tests (graph cap, move, relations, table view, value types), paging as a hook test, visible state instead of CSS classes and call counts (F19–F29) | cheap | – |
+| 201 | Frontend production code only tests reach: `parentsOf`, `codedItems`, optional `structure` of `mergeRecords`, the `current` theme prop, `mayEdit?`, `data-placeholder`/`data-testid`, superfluous exports (P11–P18) | cheap | – |
+
 ## Production deployment (Q3, 2026-11-12)
 The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images from ghcr.io. 081, 105–108 are done; the privacy page carries a draft note until the LEIZA data protection officer approves.
 

@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-190: Test suite audit (2026-11-22)
+- `make test-audit` (opt-in, not part of `make test`) collects coverage per test, code only tests reach (vulture, knip) and the
+  slowest tests into `docs/audit/<yyyy-mm>-tests/raw/`; new dev dependencies `pytest-cov`, `vulture`, `knip`, `@vitest/coverage-v8`.
+- Report `docs/audit/2026-11-tests/README.md`: about 160 tests or code paths that no longer earn their place; follow-up rows
+  WP-195–201, questions Q157–Q160. The test pass is part of every seam audit (`docs/audit/README.md`).
+
 ### WP-185: Projects in organisations (UI) and the demo organisation (2026-11-22)
 - New projects and imports ask "Belongs to" (personal or one of your organisations) when you belong to an organisation; everyone
   else sees the dialog unchanged.

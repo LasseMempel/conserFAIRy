@@ -1,6 +1,6 @@
 # WP-190: Test suite audit
 
-Status: ready   <!-- ready set by the human 2026-11-22 ("190 ready") -->
+Status: done   <!-- ready set by the human 2026-11-22 ("190 ready") -->
 
 Tier: strong   ·   Depends on: -   ·   Size: M (one commit series: report and tooling only)
 
@@ -50,5 +50,14 @@ Not a review tier.
 None.
 
 ## Result
+- Tooling: `make test-audit` → `scripts/audit-tests.sh` (pytest with `--cov-context=test` and `--durations=30`, vitest JSON and one
+  coverage run per test file, vulture and knip with and without tests) and `scripts/audit_tests.py` (candidates into `summary.md`);
+  raw output in `docs/audit/<yyyy-mm>-tests/raw/` (`.gitignore`), `frontend/knip.json`. About 7 minutes; `make test` unchanged.
+- Dependencies (D1): `pytest-cov`, `vulture` (backend dev group), `knip`, `@vitest/coverage-v8` (frontend dev).
+- Report `docs/audit/2026-11-tests/README.md`: 1,938 backend and 655 frontend tests; about 160 findings (35 delete, 58 merge,
+  44 rewrite, 21 production code only tests reach, 5 slow seed groups). The four areas were read by four read-only sub-agents;
+  their line numbers were re-derived from the test names, and the production-code findings were checked by grep.
+- Rows WP-195–201 (roadmap § Test audit 2026-11 follow-ups, not yet in the queue), Q157–Q160.
+- `docs/audit/README.md` (new): the audit pattern and the repeatable § Test pass.
 
 ## Review
