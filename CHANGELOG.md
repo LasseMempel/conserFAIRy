@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-101: Organisations, verified by a site admin, with members (2026-11-22)
+- `manage.py create_organisation --segment --name-de --name-en [--identifier IRI …] [--admin ORCID] [--verified-by username]`
+  creates a verified organisation; run again with `--admin` on an existing segment, it adds that admin and changes nothing else.
+- `GET /api/organisations`, `GET /api/organisations/{segment}` (public); `GET/POST /api/organisations/{segment}/members`,
+  `PATCH/DELETE …/members/{orcid}` (organisation admins; the list also for members). Memberships carry `source` (`manual`).
+- An organisation keeps at least one admin (`organisation.last_admin`); a project cannot take an organisation's segment as its
+  slug (`project.slug_reserved`) and the command refuses a project slug.
+
 ### WP-189: Deprecate with a replacement, the same for every kind; slugs fixed at creation (2026-11-22)
 - Deprecating with an internal `replaced_by` rewrites every `{ref}` to the old resource in the project's other active resources
   to the replacement (data and link rows, one transaction, `LinkInheritance`): narrower terms move under the replacement term,

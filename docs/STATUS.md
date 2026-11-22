@@ -35,6 +35,9 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   fields (`LINK_KEYS`). Connections (`GraphService.incoming`): rows of other `visible_projects` to the entry or, unresolved, to
   its URI.
 - Vocabulary sources: other projects see only released concepts.
+- Organisations (ADR-0026): created only by `manage.py create_organisation` (re-run with `--admin` adds an admin), never through
+  the API; list and detail public, members list for members; admins manage members, the last admin stays (`organisation.last_admin`).
+  Segments and project slugs are reserved against each other (both checks in the services). Permissions never read `source`.
 - Settings: `URL_PREFIX` → script name, static URL, cookie paths; placeholder `SECRET_KEY` refused when `DEBUG` is off.
   Project-wide report and export are cached only after the permission check.
 

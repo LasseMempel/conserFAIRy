@@ -1,6 +1,6 @@
 # WP-101: Organisations, verified by a site admin, with members (API)
 
-Status: ready   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
+Status: review   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
 
 Tier: strong+review   ·   Depends on: WP-010, WP-045   ·   Size: M (one commit series)
 
@@ -62,5 +62,22 @@ and encoded on output (ADR-0018); the reserved-names check holds both ways.
 Name the first real organisations and their admins (not needed for the demo).
 
 ## Result
+- Models `Organisation`, `OrganisationMembership` (migration 0011); not registered in `/admin/` (only the command creates them).
+- `manage.py create_organisation --segment --name-de --name-en [--identifier IRI …] [--admin ORCID] [--verified-by username]`:
+  input validated by `OrganisationIn` (segment = `Slug`, so `RESERVED_SLUGS` hold too; identifiers http(s), not under `BASE_URI`
+  (`organisation.platform_identifier`), deduplicated); refuses project slugs and taken segments (`organisation.segment_taken`),
+  taken identifiers (`organisation.identifier_taken`), unknown ORCID iDs, `--verified-by` that is no superuser. Re-run on an
+  existing segment with `--admin` adds (or promotes) that admin; a different name or identifier list is refused, the same is accepted.
+- `OrganisationService` / `OrganisationMembershipService` (`core/services/organisations.py`), `OrganisationPermissions`
+  (members list: members and site admins; manage: admins and site admins). Membership writes lock the organisation row; last admin:
+  `organisation.last_admin` on demote and remove. New codes in the area `organisation` (de + en texts).
+- API `core/api/organisations.py`: public `GET /api/organisations[/{segment}]` (segment, name, identifiers, `uri` =
+  `UriBuilder.organisation_uri`, caller's `role`); `GET/POST …/members`, `PATCH/DELETE …/members/{orcid}` with session auth
+  (anonymous 401, stranger and member 403 on writes, stranger 403 on the list). `source` is output only, always `manual`.
+- `ProjectService.create` refuses an organisation segment as slug (422 `project.slug_reserved`).
+- Tests: `core/tests_organisations.py` (new); `tests_permissions_sweep.py` got a `segment` placeholder (the sweep fills every path
+  parameter); `tests_error_codes.py` got the area `organisation`.
+- Not done here: a race between the command and a concurrent project create with the same name is not locked (only the command,
+  run by hand, creates organisations).
 
 ## Review
