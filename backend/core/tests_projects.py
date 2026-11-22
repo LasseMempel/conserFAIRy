@@ -1,10 +1,9 @@
 """WP-010: permission matrix, last-owner invariant, slug rules, CSRF for project and membership endpoints."""
 
 import threading
-from unittest import mock
 
 import pytest
-from django.db import IntegrityError, connection, transaction
+from django.db import connection, transaction
 from django.test import Client
 
 from core.models import Membership, Project
@@ -165,23 +164,6 @@ class TestSlugs:
             "code": "project.slug_taken",
             "params": {"slug": "public-vocab"},
         }
-
-    def test_slug_is_immutable_after_release(self, world):
-        users, projects = world
-        Project.objects.filter(pk=projects["private"].pk).update(status="released")
-        response = call(client_for("owner", users), "patch", "/api/projects/private-vocab", {"slug": "renamed-vocab"})
-        assert response.status_code == 409 and response.json()["field"] == "slug"
-
-    def test_slug_taken_concurrently_returns_409(self, world):
-        users, _ = world
-        with (
-            mock.patch("django.db.models.query.QuerySet.exists", return_value=False),
-            mock.patch.object(Project, "save", side_effect=IntegrityError("duplicate key")),
-        ):
-            response = call(
-                client_for("owner", users), "patch", "/api/projects/private-vocab", {"slug": "public-vocab"}
-            )
-        assert response.status_code == 409 and response.json()["field"] == "slug"
 
     @pytest.mark.parametrize("languages", [["de\n"], ["en", "german"]])
     def test_invalid_language_tag_is_rejected(self, world, languages):

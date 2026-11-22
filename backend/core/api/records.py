@@ -15,6 +15,7 @@ from ninja.security import SessionAuth
 
 from core.api.throttles import ANONYMOUS_SEARCH
 from core.schemas.connections import ConnectionsOut
+from core.schemas.resources import DeprecateIn
 from core.schemas.records import RecordIn, RecordOut, RecordSearchGroup, RecordUpdate
 from core.services.profile_schema import SCHEMA_VERSION, ProfileSchemaBuilder
 from core.services.entry_connections import ConnectionsService
@@ -127,6 +128,15 @@ def create_record(request: HttpRequest, slug: str, payload: RecordIn):
 def record_connections(request: HttpRequest, slug: str, record_id: str = NOTATION):
     """Entries of other readable projects that link to this record, by relation (WP-140)."""
     return ConnectionsService(request.user).of(_service(request, slug).get(record_id))
+
+
+@router.post("/{slug}/records/{record_id}/deprecate", response=RecordOut, auth=session)
+def deprecate_record(request: HttpRequest, slug: str, payload: DeprecateIn, record_id: str = NOTATION):
+    """No longer in use, optionally replaced (ADR-0031 § 4–5); the same rules as `deprecate_resource`, editors and owners."""
+    service = _service(request, slug, write=True)
+    replaced_by = payload.replaced_by.model_dump(exclude_none=True) if payload.replaced_by else None
+    record = service.deprecate(record_id, replaced_by, payload.updated_at)
+    return service.describe(record, service.names(), linked=True)
 
 
 @router.get("/{slug}/records/{record_id}", response=RecordOut, auth=None)

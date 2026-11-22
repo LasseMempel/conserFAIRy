@@ -2880,6 +2880,66 @@
         ]
       }
     },
+    "/api/projects/{slug}/records/{record_id}/deprecate": {
+      "post": {
+        "operationId": "deprecate_record",
+        "summary": "Deprecate Record",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "record_id",
+            "schema": {
+              "description": "Notation of the record",
+              "pattern": "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$",
+              "title": "Record Id",
+              "type": "string"
+            },
+            "required": true,
+            "description": "Notation of the record"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "No longer in use, optionally replaced (ADR-0031 § 4–5); the same rules as `deprecate_resource`, editors and owners.",
+        "tags": [
+          "records"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeprecateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
     "/api/projects/{slug}/records/{record_id}": {
       "get": {
         "operationId": "get_record",
@@ -4407,17 +4467,6 @@
       },
       "ProjectUpdate": {
         "properties": {
-          "slug": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Slug"
-          },
           "title": {
             "anyOf": [
               {

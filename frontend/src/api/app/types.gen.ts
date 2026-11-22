@@ -618,10 +618,6 @@ export type ProjectDetailOut = {
  */
 export type ProjectUpdate = {
   /**
-   * Slug
-   */
-  slug?: string | null
-  /**
    * Title
    */
   title?: {
@@ -3547,6 +3543,33 @@ export type RecordConnectionsResponses = {
 }
 
 export type RecordConnectionsResponse = RecordConnectionsResponses[keyof RecordConnectionsResponses]
+
+export type DeprecateRecordData = {
+  body: DeprecateIn
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+    /**
+     * Record Id
+     *
+     * Notation of the record
+     */
+    record_id: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/records/{record_id}/deprecate"
+}
+
+export type DeprecateRecordResponses = {
+  /**
+   * OK
+   */
+  200: RecordOut
+}
+
+export type DeprecateRecordResponse = DeprecateRecordResponses[keyof DeprecateRecordResponses]
 
 export type DeleteRecordData = {
   body?: never

@@ -148,6 +148,7 @@
       "type_fixed": "Only a property can change between a value and a relation.",
       "type_released": "This property is part of a published version, so its kind can no longer change; replace it by a new property instead.",
       "replacement": "This replacement cannot be used.",
+      "replacement_unknown": "The replacement must be an entry of this project that is still in use.",
       "released": "This entry is part of a published version; mark it as no longer in use instead.",
       "referenced": "Other entries still refer to this one; mark it as no longer in use instead.",
       "stale": "Someone else changed this entry in the meantime.",
@@ -170,7 +171,7 @@
       "forbidden": "You are not allowed to do this in this project.",
       "uri_fixed": "The web address and its prefix cannot change after the first published version.",
       "namespace_fixed": "The web address prefix cannot change once entries have web addresses under it.",
-      "slug_fixed": "The short name cannot change after the first published version.",
+      "slug_fixed": "The short name is fixed when the project is created.",
       "slug_invalid": "Use 3–40 lowercase letters, digits and single hyphens.",
       "slug_reserved": "The short name “{{slug}}” is reserved; please choose another one.",
       "platform_uri": "Web addresses of conserFAIRy are made from the short name; leave this field empty.",
@@ -255,7 +256,7 @@
       "references": "The record links to records that do not exist:",
       "reference_unknown": "No record with the address {{address}} exists in this project.",
       "same_as_self": "A record cannot be the same as itself; remove the link to this record.",
-      "deprecated": "This record was replaced by another one and cannot be changed."
+      "deprecated": "This record is no longer in use and cannot be changed."
     },
     "source": {
       "not_found": "This vocabulary was not found, or you cannot see it.",
@@ -839,7 +840,7 @@
     "replaced": {
       "by": "Replaced by",
       "next": "the new record",
-      "other": "This record was replaced by another one.",
+      "other": "This record is no longer in use.",
       "badge": "Replaced"
     }
   },

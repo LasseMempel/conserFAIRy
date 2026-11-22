@@ -16,6 +16,7 @@ from core.services.errors import Conflict, ErrorItem, Invalid, NotFound
 from core.services.graph import GraphService
 from core.services.hierarchy_cycles import HierarchyCycles
 from core.services.identifiers import NotationGenerator, is_absolute_uri
+from core.services.link_inheritance import LinkInheritance
 from core.services.links import LinkBuilder
 from core.services.profile_tree import local_name
 from core.services.properties import PropertyRules
@@ -145,7 +146,8 @@ class ResourceService(ResourceGuards):
 
     @transaction.atomic
     def deprecate(self, local_id: str, replaced_by: dict | None = None, *, base: datetime | None = None) -> Resource:
-        """replaced_by: `{"ref": local_id}` (this project) or `{"uri": …}`; mirrored as dcterms:isReplacedBy (ADR-0020)."""
+        """replaced_by: `{"ref": local_id}` (this project) or `{"uri": …}`; mirrored as dcterms:isReplacedBy (ADR-0020). An
+        internal replacement inherits the project's links to this resource (ADR-0031 § 5, `LinkInheritance`)."""
         self._require_writable()
         if self._foreign(local_id):
             raise Conflict(
@@ -154,24 +156,22 @@ class ResourceService(ResourceGuards):
             )
         self._lock_project()
         resource = self._locked(local_id, base)
-        if replaced_by and replaced_by.get("ref") == local_id:
-            raise Invalid(
-                "Invalid replacement.",
-                [
-                    ErrorItem(
-                        "replaced_by: a resource cannot replace itself",
-                        "import.replaces_itself",
-                        {"label": _label(resource.data, local_id)},
-                    )
-                ],
-                code="resource.replacement",
-            )
+        inheritance = LinkInheritance(self.project)
+        replacement = inheritance.replacement(resource, replaced_by, _label(resource.data, local_id))
         resource.status = Resource.Status.DEPRECATED
         resource.replaced_by = replaced_by or None
         self._write_links(resource, resource.data)
         resource.save(update_fields=["status", "replaced_by", "updated_at"])
+        if replacement is not None:
+            inheritance.inherit(resource, replacement, self._rewrite)
         self._bump_revision()
         return resource
+
+    def _rewrite(self, resource: Resource, data: dict) -> None:
+        """A referrer's data with the replacement (`LinkInheritance`): its link rows (hierarchy cycles refused) and data."""
+        self._write_links(resource, data)
+        resource.data = data
+        resource.save(update_fields=["data", "updated_at"])
 
     @transaction.atomic
     def delete(self, local_id: str) -> None:

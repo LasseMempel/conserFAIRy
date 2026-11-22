@@ -5,6 +5,7 @@ from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import AfterValidator, Field
+from pydantic.json_schema import SkipJsonSchema
 from ninja import Schema
 
 from core.schemas.errors import CodedValueError
@@ -102,7 +103,8 @@ class ProjectCreate(Schema):
 
 
 class ProjectUpdate(Schema):
-    slug: Slug | None = None
+    # Not part of the API (the slug is fixed at creation, ADR-0031 § 2): read only so the service can refuse it (400).
+    slug: SkipJsonSchema[str | None] = None
     title: LangMap | None = None
     description: LongLangMap | None = None
     visibility: Visibility | None = None

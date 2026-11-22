@@ -84,11 +84,7 @@ def released(owner, slug="public-vocab") -> Project:
             ),
             "project.slug_taken",
         ),
-        (lambda u: ProjectService(u["owner"]).update("private-vocab", {"slug": "public-vocab"}), "project.slug_taken"),
-        (
-            lambda u: released(u["owner"]) and ProjectService(u["owner"]).update("public-vocab", {"slug": "renamed"}),
-            "project.slug_fixed",
-        ),
+        (lambda u: ProjectService(u["owner"]).update("private-vocab", {"slug": "renamed"}), "project.slug_fixed"),
         (
             lambda u: (
                 released(u["owner"])

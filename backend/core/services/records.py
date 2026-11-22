@@ -17,6 +17,7 @@ from core.models import Project, Resource
 from core.services.errors import Conflict, ErrorItem, NotFound
 from core.services.graph import GraphService
 from core.services.identifiers import NotationGenerator
+from core.services.link_inheritance import LinkInheritance
 from core.services.profile_tree import TreeNode
 from core.services.record_links import RecordLinks
 from core.services.record_forms import FormView, PinnedProfile, check_text
@@ -137,7 +138,7 @@ class RecordService:
 
     def _locked(self, record_id: str, loaded_at: datetime) -> Resource:
         """The record row, locked after the project; changed since `loaded_at` → 409 with the current version (D7); a replaced
-        record is read-only (WP-141)."""
+        record is read-only (ADR-0031 § 4)."""
         record = Resource.objects.select_for_update().filter(project=self.project, local_id=record_id).first()
         if record is None:
             raise NotFound("Record not found.", code="record.not_found")
@@ -145,7 +146,7 @@ class RecordService:
             current = {"data": record.data, "updated_at": record.updated_at}
             raise Conflict("This record was changed by someone else.", extra={"current": current}, code="record.stale")
         if record.status == Resource.Status.DEPRECATED:
-            raise Conflict("This record was replaced and cannot be changed.", code="record.deprecated")
+            raise Conflict("This record is no longer in use and cannot be changed.", code="record.deprecated")
         return record
 
     @transaction.atomic
@@ -173,6 +174,37 @@ class RecordService:
         links.refresh_parents(parents | links.parent_ids(record), profile)
         self._bump_revision()
         return record
+
+    @transaction.atomic
+    def deprecate(self, record_id: str, replaced_by: dict | None, loaded_at: datetime) -> Resource:
+        """No longer in use, optionally `replaced_by` (ADR-0031 § 4): the same rules as every resource's (`LinkInheritance`);
+        the linked lists of the record, its replacement and its parents are refreshed. Lock order as `update`."""
+        self._lock()
+        profile = self.profile()
+        record = self._locked(record_id, loaded_at)
+        inheritance, links = LinkInheritance(self.project), RecordLinks(self.project, self.user)
+        replacement = inheritance.replacement(record, replaced_by, self.names().name(record) or record_id)
+        record.status, record.replaced_by = Resource.Status.DEPRECATED, replaced_by or None
+        record.save(update_fields=["status", "replaced_by", "updated_at"])
+        parents = links.parent_ids(record) | {record.pk}
+        if replacement is not None:
+            inheritance.inherit(record, replacement, self._rewriter(profile, links))
+            parents.add(replacement.pk)
+        links.refresh_parents(parents, profile)
+        self._bump_revision()
+        return record
+
+    @staticmethod
+    def _rewriter(profile: PinnedProfile, links: RecordLinks):
+        """A referrer's data with the replacement: its link rows from its class form, its data (issues stay: the same fields)."""
+
+        def write(record: Resource, data: dict) -> None:
+            edges = links.collect(profile.form(record.type), data, address=record.local_id)
+            record.data = data
+            record.save(update_fields=["data", "updated_at"])
+            links.write(record, edges)
+
+        return write
 
     @transaction.atomic
     def delete(self, record_id: str) -> None:

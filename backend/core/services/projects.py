@@ -98,21 +98,13 @@ class ProjectService:
         self.require(perms.can_manage())
         changes = self._clear_empty_uris(changes)
         self._check_uri_change(project, changes)
-        new_slug = changes.get("slug")
-        if new_slug and new_slug != project.slug:
-            if project.status == Project.Status.RELEASED:
-                raise Conflict(
-                    "The slug cannot change after the first release.", field="slug", code="project.slug_fixed"
-                )
-            if Project.objects.filter(slug=new_slug).exists():
-                raise self._slug_taken(new_slug)
+        if "slug" in changes:
+            raise Invalid(
+                "The short name is fixed when the project is created.", field="slug", code="project.slug_fixed"
+            )
         for field, value in changes.items():
             setattr(project, field, value)
-        try:
-            with transaction.atomic():
-                project.save()
-        except IntegrityError as exc:
-            raise self._slug_taken(project.slug) from exc
+        project.save()
         return project
 
     @transaction.atomic

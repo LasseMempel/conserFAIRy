@@ -161,7 +161,9 @@ class TestApi:
         users, projects = seeded
         ReleaseService().create(projects["private"], "1")
         owner = client_for("owner", users)
-        assert call(owner, "patch", "/api/projects/private-vocab", {"slug": "renamed"}).status_code == 409
+        assert (
+            call(owner, "patch", "/api/projects/private-vocab", {"slug": "renamed"}).status_code == 422
+        )  # fixed at creation (WP-189)
         assert call(owner, "delete", "/api/projects/private-vocab").status_code == 409
 
     def test_no_update_or_delete_endpoint(self, seeded):

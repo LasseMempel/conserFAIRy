@@ -148,6 +148,7 @@
       "type_fixed": "Nur eine Eigenschaft kann zwischen Wert und Beziehung wechseln.",
       "type_released": "Diese Eigenschaft ist Teil einer veröffentlichten Version; ihre Art kann sich nicht mehr ändern. Ersetzen Sie sie stattdessen durch eine neue Eigenschaft.",
       "replacement": "Dieser Ersatz ist nicht verwendbar.",
+      "replacement_unknown": "Der Ersatz muss ein Eintrag dieses Projekts sein, der noch verwendet wird.",
       "released": "Dieser Eintrag ist Teil einer veröffentlichten Version; markieren Sie ihn stattdessen als nicht mehr verwendet.",
       "referenced": "Andere Einträge verweisen noch auf diesen; markieren Sie ihn stattdessen als nicht mehr verwendet.",
       "stale": "Jemand anderes hat diesen Eintrag inzwischen geändert.",
@@ -170,7 +171,7 @@
       "forbidden": "Sie dürfen das in diesem Projekt nicht tun.",
       "uri_fixed": "Die Webadresse und ihr Präfix können nach der ersten veröffentlichten Version nicht mehr geändert werden.",
       "namespace_fixed": "Das Adress-Präfix kann nicht mehr geändert werden, sobald Einträge Webadressen darunter haben.",
-      "slug_fixed": "Der Kurzname kann nach der ersten veröffentlichten Version nicht mehr geändert werden.",
+      "slug_fixed": "Der Kurzname wird beim Anlegen des Projekts festgelegt.",
       "slug_invalid": "Verwenden Sie 3–40 Kleinbuchstaben, Ziffern und einzelne Bindestriche.",
       "slug_reserved": "Der Kurzname „{{slug}}“ ist reserviert; bitte wählen Sie einen anderen.",
       "platform_uri": "Webadressen von conserFAIRy werden aus dem Kurznamen gebildet; lassen Sie dieses Feld leer.",
@@ -255,7 +256,7 @@
       "references": "Der Datensatz verweist auf Datensätze, die es nicht gibt:",
       "reference_unknown": "In diesem Projekt gibt es keinen Datensatz mit der Adresse {{address}}.",
       "same_as_self": "Ein Datensatz kann nicht derselbe sein wie er selbst; entfernen Sie den Verweis auf diesen Datensatz.",
-      "deprecated": "Dieser Datensatz wurde durch einen anderen ersetzt und kann nicht geändert werden."
+      "deprecated": "Dieser Datensatz wird nicht mehr verwendet und kann nicht geändert werden."
     },
     "source": {
       "not_found": "Dieses Vokabular wurde nicht gefunden, oder Sie können es nicht sehen.",
@@ -839,7 +840,7 @@
     "replaced": {
       "by": "Ersetzt durch",
       "next": "den neuen Datensatz",
-      "other": "Dieser Datensatz wurde durch einen anderen ersetzt.",
+      "other": "Dieser Datensatz wird nicht mehr verwendet.",
       "badge": "Ersetzt"
     }
   },

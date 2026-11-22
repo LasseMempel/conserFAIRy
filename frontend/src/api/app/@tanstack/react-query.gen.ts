@@ -23,6 +23,7 @@ import {
   deleteProject,
   deleteRecord,
   deleteResource,
+  deprecateRecord,
   deprecateResource,
   deriveProfile,
   exportRecord,
@@ -104,6 +105,8 @@ import type {
   DeleteRecordResponse,
   DeleteResourceData,
   DeleteResourceResponse,
+  DeprecateRecordData,
+  DeprecateRecordResponse,
   DeprecateResourceData,
   DeprecateResourceResponse,
   DeriveProfileData,
@@ -1492,6 +1495,27 @@ export const recordConnectionsOptions = (options: Options<RecordConnectionsData>
     },
     queryKey: recordConnectionsQueryKey(options),
   })
+
+/**
+ * Deprecate Record
+ *
+ * No longer in use, optionally replaced (ADR-0031 § 4–5); the same rules as `deprecate_resource`, editors and owners.
+ */
+export const deprecateRecordMutation = (
+  options?: Partial<Options<DeprecateRecordData>>
+): UseMutationOptions<DeprecateRecordResponse, DefaultError, Options<DeprecateRecordData>> => {
+  const mutationOptions: UseMutationOptions<DeprecateRecordResponse, DefaultError, Options<DeprecateRecordData>> = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await deprecateRecord({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
 
 /**
  * Delete Record

@@ -28,8 +28,7 @@ def records(things, actor="editor") -> RecordService:
 
 
 def deprecate(record: Resource, replaced_by: dict | None = None) -> None:
-    """Deprecation itself comes with WP-189; these tests only need the state."""
-    Resource.objects.filter(pk=record.pk).update(status="deprecated", replaced_by=replaced_by)
+    RecordService(record.project).deprecate(record.local_id, replaced_by, record.updated_at)
     record.refresh_from_db()
 
 

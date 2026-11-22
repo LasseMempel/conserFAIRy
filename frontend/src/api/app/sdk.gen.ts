@@ -36,6 +36,8 @@ import type {
   DeleteRecordResponses,
   DeleteResourceData,
   DeleteResourceResponses,
+  DeprecateRecordData,
+  DeprecateRecordResponses,
   DeprecateResourceData,
   DeprecateResourceResponses,
   DeriveProfileData,
@@ -1083,6 +1085,30 @@ export const recordConnections = <ThrowOnError extends boolean = false>(
   (options.client ?? client).get<RecordConnectionsResponses, unknown, ThrowOnError>({
     url: "/api/projects/{slug}/records/{record_id}/connections",
     ...options,
+  })
+
+/**
+ * Deprecate Record
+ *
+ * No longer in use, optionally replaced (ADR-0031 § 4–5); the same rules as `deprecate_resource`, editors and owners.
+ */
+export const deprecateRecord = <ThrowOnError extends boolean = false>(
+  options: Options<DeprecateRecordData, ThrowOnError>
+): RequestResult<DeprecateRecordResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).post<DeprecateRecordResponses, unknown, ThrowOnError>({
+    security: [
+      {
+        in: "cookie",
+        name: "conserfairy_sessionid",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/projects/{slug}/records/{record_id}/deprecate",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
   })
 
 /**
