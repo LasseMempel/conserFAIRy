@@ -38,6 +38,9 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
 - Organisations (ADR-0026): created only by `manage.py create_organisation` (re-run with `--admin` adds an admin), never through
   the API; list and detail public, members list for members; admins manage members, the last admin stays (`organisation.last_admin`).
   Segments and project slugs are reserved against each other (both checks in the services). Permissions never read `source`.
+  Organisation projects (`Project.organisation`, fixed at creation by a member) live at `BASE_URI/segment/slug/`; every platform
+  URI lookup goes by (segment, slug) (`PlatformUri.projects()`). Organisation roles grant nothing in projects; only losing the last
+  member owner (leaving, removal from the organisation) makes the admins owners (`FallbackOwners`); lock project → organisation.
 - Settings: `URL_PREFIX` → script name, static URL, cookie paths; placeholder `SECRET_KEY` refused when `DEBUG` is off.
   Project-wide report and export are cached only after the permission check.
 

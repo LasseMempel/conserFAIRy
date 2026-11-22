@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-102: Projects in an organisation's namespace (2026-11-22)
+- Members create projects (and imports) in their organisation (`organisation`: segment); such projects live at
+  `BASE_URI/<segment>/<slug>/`, also their version IRIs. Others get 403 `organisation.not_member`.
+- Platform URIs with a segment parse to (segment, slug, local id); links and reuse resolve them only to that organisation's project.
+- When an organisation project loses its last owner who is a member, the organisation admins become its owners.
+- Projects name their organisation; an organisation's page lists its public projects; the record search has the group
+  "In your organisations".
+
 ### WP-101: Organisations, verified by a site admin, with members (2026-11-22)
 - `manage.py create_organisation --segment --name-de --name-en [--identifier IRI …] [--admin ORCID] [--verified-by username]`
   creates a verified organisation; run again with `--admin` on an existing segment, it adds that admin and changes nothing else.

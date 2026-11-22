@@ -1,6 +1,6 @@
 # WP-102: Projects in an organisation's namespace (API)
 
-Status: ready   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
+Status: review   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
 
 Tier: strong+review   ·   Depends on: WP-096, WP-101, WP-186   ·   Size: M (one commit series)
 
@@ -63,5 +63,29 @@ None (C5 decided).
 None.
 
 ## Result
+- `Project.organisation` (FK, nullable, `PROTECT`, migration 0012); set only by `ProjectService.create`, never by `update`.
+- `UriBuilder`: `conserfairy_namespace` = `BASE_URI + segment/ + slug/` for organisation projects (version IRIs and
+  `ReleaseService.namespace` follow; the latter now reads the project, slug and organisation being fixed). `parse` returns
+  `PlatformUri(segment, slug, local_id)`; three path segments only when the first is an organisation segment (one lookup per
+  segment, cached per builder), else two; `PlatformUri.projects()` is the (slug **and** organisation) filter, `is_of(project)` the
+  same check for one project.
+- Readers of `parse`: `LinkBuilder._defining` and the reused-ontology import look up the defining project by (segment, slug), so
+  `…/leiza/x/ID` never resolves to a personal `x`, nor `…/x/ID` to `x` in an organisation.
+- Create: `ProjectCreate.organisation` and `organisation` on the vocabulary, ontology and profile imports (segment);
+  `OrganisationPermissions.can_create_projects` (members and admins, not site admins); 404 `organisation.not_found`,
+  403 `organisation.not_member` (new code, de + en).
+- Fallback owners (`core/services/fallback_owners.py`, `FallbackOwners`): when an owner leaves an organisation project
+  (`MembershipService.remove`) or an owner is removed from the organisation (`OrganisationMembershipService.remove`, which now locks
+  the user's owned organisation projects before the organisation row) and no owner who is a member stays, the admins (not the one
+  leaving) become owners; with no owner at all left, `member.last_owner`. Demoting the last member owner is refused (Q154 a).
+  Lock order project → organisation in `remove` and `change_role`.
+- `ProjectOut.organisation` (`{segment, name}` or null); `GET /api/organisations/{segment}` has `projects` (public only).
+- Record search: group `organisation` (readable projects of the caller's organisations, not in `readable`) before `public`; UI
+  label "In your organisations" added to the picker texts so the existing picker shows the group.
+- Tests: `core/tests_organisation_projects.py` (new: URIs and parse, export and version IRI, create/import permissions, links,
+  fallback owners incl. lock order); `tests_record_search.py` (organisation group; the five full-dict assertions of the group list
+  got `"organisation": []`, the group list changed); `tests_platform_uris.py::test_parse_slug_and_local_id` now expects
+  `(None, slug, id)` and uses the database (parse looks up segments).
+- Open: Q154 (choices to confirm at review).
 
 ## Review
