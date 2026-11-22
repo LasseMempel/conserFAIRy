@@ -17,7 +17,7 @@ code the contract.
 | | Backend | Frontend |
 |---|---|---|
 | Tests | 1,938 (1,927 passed, 11 strict xfail) in 57 modules, 782 test functions | 655 in 83 files |
-| Run time (`make test`, this machine, 14 cores) | 4 min 15 s with coverage contexts; RUNTIME_BACKEND without | 37 s with coverage; RUNTIME_FRONTEND without (vitest only) |
+| Run time (14 cores; `make test` 3 min 53 s in all) | pytest 2 min 54 s; 4 min 30 s with coverage contexts | vitest 27 s; 37 s with coverage |
 | Slowest | `seed_demo` and CIDOC seed tests, 5–9 s each (8 `seed_demo` runs, a full `seed_cidoc` per test in `tests_seed_cidoc.py`) | `class-graph.test.tsx` 500 classes (2.3 s), `create-project-dialog.test.tsx` (11.7 s per file) |
 | Tool signal | 656 of 782 functions cover no production line of their own; 203 are a line subset of another test of their module | 15 files cover no statement of their own; 12 are a statement subset of another file |
 | Code only tests reach (tools) | vulture: 22 names, 3 real (the rest Pydantic fields, settings, `getattr`) | knip: 13 exports only tests import, 1 real (`parentsOf`) |

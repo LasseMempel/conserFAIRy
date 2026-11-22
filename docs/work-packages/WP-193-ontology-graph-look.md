@@ -44,7 +44,7 @@ A force layout (D1). Selection and focus (WP-178). List/tree panels (WP-129).
   sizes and spacing before considering a force layout (Q124 recommendation).
 - D2 **Kinds by colour + icon or border.** **Recommendation:** own classes: card colour (today); term classes: a tag icon; classes of
   built-on data models: muted with a book icon; outside the chain: dashed (today). All in the legend.
-- D3 **Place in the order.** **Recommendation: batch line 3 (Graph overhaul) after 129**, since the demo shows the graph; if time is short, after the
+- D3 **Place in the order.** **Recommendation: batch line 2 (Graph overhaul) after 129**, since the demo shows the graph; if time is short, after the
   meeting.
 
 ## Human steps
