@@ -1,6 +1,6 @@
 # WP-184: Organisation page and members (UI)
 
-Status: ready   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
+Status: done
 
 Tier: strong   ·   Depends on: WP-101   ·   Size: M (one commit series)
 
@@ -47,3 +47,17 @@ A list of all organisations in the navigation (D2); creating organisations in th
 None.
 
 ## Result
+- Task 1: `RemoveMemberButton` split into its own file first (no behaviour change; both parts were under 120 lines).
+- `components/members/` is generic over the role (`member-types.ts`: `MemberRow`, `MemberMutations`, `MemberScope` = roles,
+  default role, text set `members.scopes.project|organisation`; `RoleName` = keys of `roles.*`). `MemberSection` (list, add,
+  change, remove) is fed by `ProjectMembers` (`PROJECT_SCOPE`, leaving a private project goes to `/`) and `OrganisationMembers`
+  (`ORGANISATION_SCOPE`: `admin`/`member`, new members `member`). Hooks: `hooks/use-organisations.ts` (detail with 404 → null,
+  members fetched only for admins, mutations refetch members and the organisation).
+- `/o/:segment` → `OrganisationPage` → `OrganisationView`: `PageHeader` (name, meta "Organisation"), "Listed elsewhere"
+  (identifiers as `ExternalLink`, i.e. only through `safeHttpUrl`; link text = host without `www.`, `lib/organisations.ts`),
+  "Public projects" (title link, kind; empty text), members for admins only; platform address and full identifiers in
+  `TechnicalDetails`. Unknown segment → not-found page.
+- i18n (de, en): `organisations.*`, `roles.admin` / `roles.member`; the project-only remove texts moved to `members.scopes.project`.
+- Tests: `components/organisations/organisation-view.test.tsx` (anonymous view without technical text, `javascript:` identifier as
+  text, empty projects, 404, members hidden from plain members, admin adds and removes); `members.test.tsx` unchanged and green.
+- Not done here: the user-menu entry "My organisations" named in D2 is in no task of this package or WP-185 (Q155).

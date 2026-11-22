@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-184: Organisation page and members (2026-11-22)
+- `/o/<segment>` shows anyone an organisation's name, its entries in other registers (as links) and its public projects;
+  technical addresses sit in "Technical details".
+- Organisation admins add members by ORCID iD, change roles (Administrator, Member) and remove members on that page, with the
+  same member list as projects; project members work unchanged.
+
 ### WP-102: Projects in an organisation's namespace (2026-11-22)
 - Members create projects (and imports) in their organisation (`organisation`: segment); such projects live at
   `BASE_URI/<segment>/<slug>/`, also their version IRIs. Others get 403 `organisation.not_member`.

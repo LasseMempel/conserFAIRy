@@ -63,6 +63,9 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   hand-typed address `{uri}` only after `safeHttpUrl`. `sameAs`/`seeAlso` are rendered by `RecordForm` (`SameAsSection`), never as
   class form fields; every record save refetches all connections. A new record opens at its notation once saved; deprecated records are read-only. Records and resources share
   `DeprecateResourceDialog` (the picker is a child; a `RecordPicker` outside a form takes `slug`).
+- Organisation page `/o/:segment` (public): identifiers only as `ExternalLink` (text = host), addresses in `TechnicalDetails`;
+  members for admins only. `components/members/` serves projects and organisations: data, mutations and roles come from the
+  wrapper (`MemberScope`), never a copy.
 - Form designer: all class forms go through `FormsDraft`, saved in one `PUT`; *linked list* (top-level relations only)
   adds/removes the child's back reference.
 - Tests: the generated SDK is automocked (`vi.mock("@/api/app/sdk.gen")`, no factory); `src/test/fixtures/record-schemas.json` is
