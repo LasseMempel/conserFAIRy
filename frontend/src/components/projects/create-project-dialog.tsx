@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 import { ChoiceGroup } from "@/components/choice-group"
 import { ProblemAlert } from "@/components/problem-alert"
+import { BelongsToField } from "@/components/projects/belongs-to-field"
 import { AddressFields, KindFields, TitleFields } from "@/components/projects/create-project-fields"
 import { UriOverlapNotice } from "@/components/projects/uri-overlap-notice"
 import { Button } from "@/components/ui/button"
@@ -66,6 +67,11 @@ export function CreateProjectDialog() {
               { value: "private", label: t("projects.private") },
               { value: "public", label: t("projects.public") },
             ]}
+          />
+          <BelongsToField
+            id="create-organisation"
+            value={draft.organisation}
+            onChange={(organisation) => set({ organisation })}
           />
           <AddressFields
             draft={draft}

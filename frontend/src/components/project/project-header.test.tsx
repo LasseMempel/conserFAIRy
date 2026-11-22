@@ -22,6 +22,15 @@ describe("ProjectHeader", () => {
     expect(screen.getByText("Documentation · only members · not published yet")).toBeInTheDocument()
   })
 
+  it("names the organisation of an organisation project, linked to its page (WP-185)", () => {
+    const organisation = { segment: "werkstatt", name: { en: "Conservation workshop", de: "Werkstatt" } }
+    const { container } = renderWithProviders(<ProjectHeader project={projectFixture({ organisation })} />)
+    const link = screen.getByRole("link", { name: "Conservation workshop" })
+    expect(link).toHaveAttribute("href", "/o/werkstatt")
+    expect(container).toHaveTextContent("Data model · fixed · only members · published · Conservation workshop")
+    expect(container).not.toHaveTextContent(/https?:|werkstatt/)
+  })
+
   it("offers copy and delete to owners in the menu", async () => {
     renderWithProviders(<ProjectHeader project={projectFixture({ role: "owner" })} />)
     await userEvent.click(screen.getByRole("button", { name: "More actions" }))

@@ -1,6 +1,14 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { createProject, listProjects, listReleases, pinProfile, releaseClasses, startProfile } from "@/api/app/sdk.gen"
+import {
+  createProject,
+  listOrganisations,
+  listProjects,
+  listReleases,
+  pinProfile,
+  releaseClasses,
+  startProfile,
+} from "@/api/app/sdk.gen"
 import { CreateProjectDialog } from "@/components/projects/create-project-dialog"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
@@ -44,6 +52,7 @@ beforeEach(() => {
   vi.mocked(startProfile).mockResolvedValue({ data: {} } as never)
   vi.mocked(listReleases).mockResolvedValue({ data: RELEASES } as never)
   vi.mocked(pinProfile).mockResolvedValue({ data: {} } as never)
+  vi.mocked(listOrganisations).mockResolvedValue({ data: [] } as never)
 })
 
 function open() {
@@ -286,6 +295,46 @@ describe("CreateProjectDialog", () => {
         slug: "my-conservation-ontology",
         title: { en: "My conservation ontology" },
         builds_on: [{ project: "kur", version: "0.3" }],
+      })
+    })
+  })
+
+  describe("belongs to (WP-185)", () => {
+    const organisation = (segment: string, name: string, role: "admin" | "member" | null) => ({
+      segment,
+      name: { en: name },
+      identifiers: [],
+      uri: `https://w3id.org/cfy/${segment}/`,
+      role,
+    })
+
+    it("is not asked of people without an organisation; other organisations do not count", async () => {
+      vi.mocked(listOrganisations).mockResolvedValue({ data: [organisation("leiza", "LEIZA", null)] } as never)
+      open()
+      await waitFor(() => expect(listOrganisations).toHaveBeenCalled())
+      expect(screen.queryByText("Belongs to")).toBeNull()
+    })
+
+    it("offers personal or one's organisations and sends the chosen one, in plain words", async () => {
+      vi.mocked(listOrganisations).mockResolvedValue({
+        data: [organisation("werkstatt", "Conservation workshop", "member"), organisation("leiza", "LEIZA", null)],
+      } as never)
+      vi.mocked(createProject).mockResolvedValue({
+        data: projectFixture({ slug: "pin", kind: "documentation" }),
+      } as never)
+      open()
+      const choice = await screen.findByRole("combobox", { name: "Belongs to" })
+      expect(choice).toHaveTextContent("Me (personal project)")
+      fireEvent.pointerDown(choice, { button: 0, ctrlKey: false, pointerType: "mouse" })
+      expect(screen.queryByRole("option", { name: "LEIZA" })).toBeNull()
+      fireEvent.click(await screen.findByRole("option", { name: "Conservation workshop" }))
+      expect(screen.getByRole("dialog")).not.toHaveTextContent(/werkstatt|https?:/)
+      fill("P", "bronze-pin")
+      fireEvent.click(screen.getByRole("button", { name: "Create and start documenting" }))
+      await waitFor(() => expect(createProject).toHaveBeenCalled())
+      expect(vi.mocked(createProject).mock.calls[0][0].body).toMatchObject({
+        slug: "bronze-pin",
+        organisation: "werkstatt",
       })
     })
   })

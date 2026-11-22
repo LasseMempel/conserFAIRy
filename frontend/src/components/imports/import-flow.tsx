@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
 import { ImportReport, ImportSummary } from "@/components/imports/import-report"
+import { BelongsToField } from "@/components/projects/belongs-to-field"
 import { INITIAL_ANSWERS, modeOf, namespaceOf, type ModeAnswers } from "@/components/imports/import-mode"
 import { ModeQuestions } from "@/components/imports/mode-questions"
 import { useImport, type ImportKind } from "@/hooks/use-import"
@@ -111,6 +112,7 @@ export function ImportFlow({ kind, onImported }: { kind: ImportKind; onImported:
   const [file, setFile] = useState<File | null>(null)
   const [slug, setSlug] = useState("")
   const [visibility, setVisibility] = useState<Visibility>("private")
+  const [organisation, setOrganisation] = useState("")
   const [answers, setAnswers] = useState<ModeAnswers>(INITIAL_ANSWERS)
   const [checked, setChecked] = useState<ImportOut | null>(null)
   const [advanced, setAdvanced] = useState(false)
@@ -124,6 +126,7 @@ export function ImportFlow({ kind, onImported }: { kind: ImportKind; onImported:
     kind,
     file: file!,
     slug,
+    organisation,
     visibility,
     mode: modeOf(kind, answers),
     namespace: namespaceOf(kind, answers),
@@ -154,6 +157,14 @@ export function ImportFlow({ kind, onImported }: { kind: ImportKind; onImported:
         onFile={(next) => {
           setFile(next)
           if (next && !slug) setSlug(slugFromFileName(next.name))
+          changed()
+        }}
+      />
+      <BelongsToField
+        id={`import-organisation-${kind}`}
+        value={organisation}
+        onChange={(next) => {
+          setOrganisation(next)
           changed()
         }}
       />

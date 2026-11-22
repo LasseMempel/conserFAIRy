@@ -12,6 +12,8 @@ export type ProjectDraft = {
   slug: string
   slugEdited: boolean
   visibility: "private" | "public"
+  /** Segment of one of the caller's organisations; "" = personal (WP-185). */
+  organisation: string
   namespace: string
   form: FormVersion | null
   base: FormBase | null
@@ -26,6 +28,7 @@ export const EMPTY_DRAFT: ProjectDraft = {
   slug: "",
   slugEdited: false,
   visibility: "private",
+  organisation: "",
   namespace: "",
   form: null,
   base: null,
@@ -49,6 +52,7 @@ export function projectBody(draft: ProjectDraft) {
     slug: draft.slug,
     title,
     visibility: draft.visibility,
+    organisation: draft.organisation || undefined,
     namespace: draft.namespace.trim() || undefined,
     form,
     base: profile && draft.base ? draft.base : undefined,

@@ -12,13 +12,21 @@ export type ImportRequest = {
   file: File
   slug: string
   visibility: "private" | "public"
+  /** Segment of one of the caller's organisations; empty = personal. */
+  organisation?: string
   mode: ImportMode
   namespace?: string
   dryRun: boolean
 }
 
 async function send(request: ImportRequest): Promise<ImportOut> {
-  const common = { file: request.file, slug: request.slug, visibility: request.visibility, dry_run: request.dryRun }
+  const common = {
+    file: request.file,
+    slug: request.slug,
+    organisation: request.organisation || undefined,
+    visibility: request.visibility,
+    dry_run: request.dryRun,
+  }
   const namespace = request.namespace?.trim() || undefined
   if (request.kind === "ontology") {
     return (await importOntology({ body: { ...common, mode: request.mode, namespace }, throwOnError: true })).data

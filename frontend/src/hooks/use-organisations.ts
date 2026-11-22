@@ -8,6 +8,7 @@ import {
 import {
   getOrganisationQueryKey,
   listOrganisationMembersOptions,
+  listOrganisationsOptions,
   listOrganisationMembersQueryKey,
 } from "@/api/app/@tanstack/react-query.gen"
 import type { OrganisationMemberIn } from "@/api/app/types.gen"
@@ -20,6 +21,11 @@ export const ORGANISATION_SCOPE: MemberScope<OrganisationRole> = {
   roles: ["admin", "member"],
   defaultRole: "member",
   texts: "organisation",
+}
+
+/** The organisations the caller belongs to (any role), for "Belongs to" when starting a project (ADR-0026 C6). */
+export function useMyOrganisations() {
+  return useQuery({ ...listOrganisationsOptions(), select: (organisations) => organisations.filter((o) => o.role) })
 }
 
 /** One organisation (public); `null` when the segment is unknown. */

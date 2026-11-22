@@ -1443,6 +1443,9 @@
     "projectsEmpty": "No public projects yet.",
     "members": "Members",
     "technicalUri": "Web address",
-    "technicalIdentifiers": "Identifiers"
+    "technicalIdentifiers": "Identifiers",
+    "belongsTo": "Belongs to",
+    "personal": "Me (personal project)",
+    "belongsToHint": "An organisation's project shows its name and stays with the organisation."
   }
 }

@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { importOntology, importProfile, importVocabulary } from "@/api/app/sdk.gen"
+import { importOntology, importProfile, importVocabulary, listOrganisations } from "@/api/app/sdk.gen"
 import { ImportFlow } from "@/components/imports/import-flow"
 import i18n from "@/i18n"
 import type { ImportKind } from "@/hooks/use-import"
@@ -25,6 +25,7 @@ const NAMESPACE = "Web address prefix for new entries"
 
 beforeEach(() => {
   vi.mocked(importOntology).mockReset()
+  vi.mocked(listOrganisations).mockResolvedValue({ data: [] } as never)
 })
 
 describe("ImportFlow", () => {
@@ -243,5 +244,22 @@ describe("ImportFlow", () => {
     fireEvent.click(screen.getByRole("button", { name: "Check file" }))
     expect(await screen.findByText("Slug 'voc' is already taken.")).toBeInTheDocument()
     expect(screen.queryByRole("alert")).toBeNull()
+  })
+
+  it("imports into one of the caller's organisations when chosen (WP-185)", async () => {
+    vi.mocked(listOrganisations).mockResolvedValue({
+      data: [{ segment: "werkstatt", name: { en: "Conservation workshop" }, identifiers: [], uri: "", role: "admin" }],
+    } as never)
+    vi.mocked(importVocabulary).mockResolvedValue({ data: { project: null, report: {} } } as never)
+    setup("vocabulary")
+    const choice = await screen.findByRole("combobox", { name: "Belongs to" })
+    fireEvent.pointerDown(choice, { button: 0, ctrlKey: false, pointerType: "mouse" })
+    fireEvent.click(await screen.findByRole("option", { name: "Conservation workshop" }))
+    fireEvent.click(screen.getByRole("button", { name: "Check file" }))
+    await waitFor(() => expect(importVocabulary).toHaveBeenCalled())
+    expect(vi.mocked(importVocabulary).mock.calls[0][0].body).toMatchObject({
+      organisation: "werkstatt",
+      dry_run: true,
+    })
   })
 })

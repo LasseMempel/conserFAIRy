@@ -1443,6 +1443,9 @@
     "projectsEmpty": "Noch keine öffentlichen Projekte.",
     "members": "Mitglieder",
     "technicalUri": "Webadresse",
-    "technicalIdentifiers": "Kennungen"
+    "technicalIdentifiers": "Kennungen",
+    "belongsTo": "Gehört zu",
+    "personal": "Mir (persönliches Projekt)",
+    "belongsToHint": "Ein Projekt einer Organisation zeigt ihren Namen und bleibt bei der Organisation."
   }
 }
