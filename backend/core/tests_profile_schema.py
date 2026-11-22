@@ -327,13 +327,12 @@ def test_round_trip_keeps_the_term_class_of_term_fields(ontology):  # WP-158 D1
     assert stored["target_class"] == EX + "Material" and "class" not in stored["path"][0]
 
 
-def test_round_trip_keeps_the_word(ontology):  # WP-134; no identifier field since WP-186
+def test_round_trip_writes_no_word(ontology):  # WP-134; no identifier field since WP-186, no word since WP-188
     project, _ = import_profile(None, GOOD, mode="continued")
     profile = Profile.objects.get(project=project)
-    form = {**profile.default_form, "word": "doc-a"}
-    profile = ProfileService().update(project, [form], profile.default_class)
     assert reimport(profile) == content(profile)
-    assert "identifierField" not in ShaclProfileWriter(profile).write()
+    written = ShaclProfileWriter(profile).write()
+    assert "identifierField" not in written and "cfy:word" not in written
 
 
 def test_exported_shapes_are_valid_shacl(kur):

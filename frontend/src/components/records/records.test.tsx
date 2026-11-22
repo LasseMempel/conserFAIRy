@@ -32,7 +32,7 @@ const PINNED = {
   project: "kur-standard",
   version: "0.2",
   title: { en: "KuR profile" },
-  class_forms: [{ uri: DOC, word: "doc", label: { en: "Document" } }],
+  class_forms: [{ uri: DOC, label: { en: "Document" } }],
 }
 const doc = (patch = {}) =>
   projectFixture({ slug: "doc", kind: "documentation", role: "editor", pinned_profile: PINNED, ...patch })

@@ -7,11 +7,6 @@ import { Button } from "@/components/ui/button"
 import { FormsDraft, MODES, type Mode } from "@/lib/forms-draft"
 import { type FieldPick, fieldKey, type ProfileField } from "@/lib/profile-draft"
 
-/** The English (else any) label of a class, for the word of a class form added on the way (Q117). */
-function wordLabel(label: Record<string, string>): string {
-  return label.en ?? Object.values(label)[0] ?? ""
-}
-
 /**
  * How a relation is filled (WP-156, ADR-0028 § 3), in plain words: part of this record, a linked list, or pick existing. A linked
  * list adds the form part of its target if missing and a field there pointing back (D3); "pick existing" offers to add that form
@@ -28,17 +23,10 @@ export function RelationMode({ field }: { field: ProfileField }) {
   const [picking, setPicking] = useState(false)
   const set = (next: Mode) => {
     if (next === "list" && !forms.form(target)) setPicking(true)
-    changeForms(
-      forms.setMode(formClass, fieldKey(field), next, {
-        child: wordLabel(classLabel(target)),
-        back: classLabel(formClass),
-      })
-    )
+    changeForms(forms.setMode(formClass, fieldKey(field), next, classLabel(formClass)))
   }
   const addPicked = (picks: FieldPick[]) =>
-    changeForms(
-      forms.form(target) ? forms.addFields(target, picks) : forms.addForm(target, wordLabel(classLabel(target)), picks)
-    )
+    changeForms(forms.form(target) ? forms.addFields(target, picks) : forms.addForm(target, picks))
   const name = className(target)
   return (
     <div className="grid gap-2">

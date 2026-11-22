@@ -132,6 +132,6 @@ class TestApi:
         response = client_for("editor", things[0]).post(f"{URL}/{record.local_id}/replace", body, "application/json")
         assert response.status_code in (404, 405)
 
-    def test_an_address_with_a_word_is_no_record_path(self, things):
+    def test_an_address_with_a_path_part_is_no_record_path(self, things):
         response = client_for("viewer", things[0]).get(f"{URL}/object/A1")
         assert response.status_code == 404

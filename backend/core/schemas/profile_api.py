@@ -20,7 +20,9 @@ class ProfileOut(Schema):
     revision: int = Field(description="Project revision; send it back with PUT (optimistic lock, WP-022)")
     widgets: dict[str, list[str]] = Field(description="Widgets per value kind that the editor may offer")
     ontology: ReleaseRef
-    class_forms: list[dict] = Field(description="One form per class (ADR-0028 § 3): class, word, fields, groups")
+    class_forms: list[dict] = Field(
+        description="One form per class (ADR-0028 § 3): class, fields, groups, vocabulary_defaults"
+    )
     default_class: str | None = Field(description='The class whose form "New record" starts with')
     derived_from: ReleaseRef | None = None
 

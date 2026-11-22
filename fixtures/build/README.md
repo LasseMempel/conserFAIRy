@@ -12,7 +12,7 @@ python3 build.py kur-mapping.csv ../seeds/kur-ontologie.ttl ../seeds/kur-shapes.
 - `kur-mapping.csv`: one row per group, node or field of the KuR metadata scheme, with CIDOC CRM paths (syntax in the docstring of `build.py`).
 - Pages (class forms, ADR-0028 § 3, WP-161): `mode` on node rows is `part` (a section inside its parent), `list` (own records,
   listed under the parent page; the child's back reference is generated) or `pick` (own records, picked); the node without parent and
-  mode is the default page. Each page is a `cfy:rootShape` with `cfy:word` (`wort`); records get notations (ADR-0031), the
+  mode is the default page. Each page is a `cfy:rootShape` named by its class (ADR-0031 § 3); records get notations (ADR-0031), the
   `kennung` column is not read (kept for the CSV identity question, Q139). A `Verweis` field to a page's class becomes a relation (*pick existing*).
 - Two runs give byte-identical files (blank nodes are named in creation order, Q114): after a regeneration `git diff` shows only
   what the mapping changed.

@@ -8,6 +8,7 @@ import { RecordForm } from "@/components/record-form/record-form"
 import { LinkedLists } from "@/components/records/linked-lists"
 import { MergeDialog } from "@/components/records/merge-dialog"
 import { CompletenessCheck } from "@/components/records/completeness-check"
+import { RecordCodeInput } from "@/components/records/record-code-input"
 import { RecordMenu } from "@/components/records/record-menu"
 import { IssueBadges } from "@/components/records/issue-badges"
 import { ReadOnlyNote } from "@/components/records/replaced-notice"
@@ -20,7 +21,7 @@ import { useRecord, useRecordSchemas, type RecordSchemas } from "@/hooks/use-rec
 import type { RecordDraft } from "@/lib/record-drafts"
 import { toProblem } from "@/lib/api-errors"
 import { linkPreset } from "@/lib/linked-lists"
-import { classLabel, formByWord, formOfType } from "@/lib/record-classes"
+import { classLabel, formByClass, formOfType } from "@/lib/record-classes"
 import { recordTitle } from "@/lib/records"
 
 /** "Draft found": restore or discard; an old draft without base says when the record was saved after it (WP-074 D2). */
@@ -88,6 +89,7 @@ function EditorBody({
     resolve,
     error,
     pending,
+    codeInput,
   } = useRecordEditor(project, schemas, record, form, initial)
   const newTitle = t("records.newOf", { name: form ? classLabel(form, i18n.language) : t("records.label") })
   const blocked = findings.errors.size > 0
@@ -152,6 +154,7 @@ function EditorBody({
         issues={dirty ? [] : base.issues}
         readOnly={!editable || Boolean(draft.offer)}
       />
+      {!record && editable && <RecordCodeInput {...codeInput} disabled={Boolean(draft.offer)} />}
       {record && (
         <LinkedLists project={project} record={record} lists={schemas.ui["ui:lists"] ?? []} editable={editable} />
       )}
@@ -166,21 +169,21 @@ function EditorBody({
 }
 
 /**
- * A new (no `recordId`; `word`: its class form, none = the default) or existing record of a documentation project, with the
+ * A new (no `recordId`; `cls`: the class IRI of its class form, none = the default) or existing record of a documentation project, with the
  * class form of its class in the pinned profile (WP-135). Remount it per record or class form (the page keys it).
  */
 export function RecordEditor({
   project,
   recordId,
-  word,
+  cls: newClass = null,
 }: {
   project: ProjectDetailOut
   recordId?: string
-  word?: string
+  cls?: string | null
 }) {
   const { t } = useTranslation()
   const record = useRecord(project.slug, recordId)
-  const form = recordId ? formOfType(project, record.data?.type) : formByWord(project, word)
+  const form = recordId ? formOfType(project, record.data?.type) : formByClass(project, newClass)
   const cls = recordId ? record.data?.type : form?.uri
   const schemas = useRecordSchemas(project.slug, cls ? project.pinned_profile?.version : undefined, cls)
   const back = (

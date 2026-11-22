@@ -16,7 +16,7 @@ from django.db.models.lookups import IContains
 
 from core.models import Resource
 from core.services.naming_properties import NamingProperties
-from core.services.profile_tree import TreeNode
+from core.services.profile_tree import TreeNode, local_name
 from core.services.property_candidates import PropertyCandidates
 from core.services.record_forms import FormView, PinnedProfile, first_keys, is_text
 
@@ -57,7 +57,6 @@ def _is_parent(node: TreeNode) -> bool:
 
 @dataclass
 class ClassNaming:
-    word: str
     label: dict[str, str]
     name: list[str] | None
     parts: list[tuple[str, list[str]]] = field(default_factory=list)  # ("date" | "term" | "parent", keys)
@@ -91,6 +90,11 @@ class RecordNames:
         first = node.field["path"][0]
         return is_text(node) and not first.get("inverse") and self._role(first) == NamingProperties.NAME
 
+    def _class_label(self, class_uri: str) -> dict[str, str]:
+        """The class label in the data model, else the class IRI's local name (ADR-0031 § 3)."""
+        label = self.profile.class_labels.get(class_uri)
+        return label if pick(label) else {"en": local_name(class_uri)}
+
     def _naming(self, form: FormView) -> ClassNaming:
         tree = form.tree
         parts = [
@@ -99,8 +103,7 @@ class RecordNames:
             if (keys := first_keys(tree, accept, repeats=True))
         ]
         return ClassNaming(
-            word=form.word,
-            label=self.profile.class_labels.get(form.class_uri) or {},
+            label=self._class_label(form.class_uri),
             name=first_keys(tree, self._names) or first_keys(tree, is_text),
             parts=parts,
         )
@@ -125,7 +128,7 @@ class RecordNames:
                 found.append(text)
             if len(found) == FALLBACK_PARTS:
                 break
-        return SEPARATOR.join([pick(naming.label) or naming.word, record.local_id, *found])[:NAME_MAX]
+        return SEPARATOR.join([pick(naming.label), record.local_id, *found])[:NAME_MAX]
 
     def _part(self, record: Resource, kind: str, value) -> str | None:
         if kind == "date":
@@ -141,7 +144,7 @@ class RecordNames:
 
     def class_label(self, class_uri: str) -> dict[str, str]:
         naming = self.classes.get(class_uri)
-        return (naming.label or {"en": naming.word}) if naming else {}
+        return naming.label if naming else {}
 
     # --- search ------------------------------------------------------------
     def matching(self, q: str) -> Q:

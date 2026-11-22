@@ -235,10 +235,6 @@
       "paths_twice": "Zwei Felder beschreiben denselben Wert.",
       "unknown_groups": "Einige Felder gehören zu Kapiteln, die es nicht gibt: {{groups}}.",
       "class_twice": "Zwei Seiten des Formulars beschreiben dieselbe Art von Ding.",
-      "word_invalid": "Ein Namenswort darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten.",
-      "word_twice": "Zwei Seiten des Formulars verwenden dasselbe Namenswort.",
-      "word_missing": "Jede Seite des Formulars braucht ein Namenswort.",
-      "word_reserved": "Das Namenswort „{{word}}“ ist reserviert; bitte wählen Sie ein anderes.",
       "vocabulary_default_twice": "Für eine Art von Begriff ist mehr als ein Standardvokabular angegeben.",
       "list_target_missing": "Eine Liste verknüpfter Datensätze braucht eine Seite für die verknüpften Datensätze.",
       "list_back_reference_missing": "Eine Liste verknüpfter Datensätze braucht auf der Seite der verknüpften Datensätze ein Feld, das zurückverweist."
@@ -780,6 +776,9 @@
     "reference_identifier": "Nur über eine eigene Kennung verknüpft (noch keine Webadresse oder kein Datensatz)."
   },
   "records": {
+    "code": "Code",
+    "codeHint": "Leer lassen für einen erzeugten Code. Nach dem Speichern lässt er sich nicht mehr ändern.",
+    "codeTaken": "Dieser Code wird in diesem Projekt schon verwendet; wählen Sie einen anderen oder lassen Sie das Feld leer.",
     "tab": "Datensätze",
     "label": "Datensatz",
     "issues": "Hinweise",
@@ -1037,8 +1036,6 @@
     "addFields_other": "{{count}} Felder hinzufügen",
     "next": "Weiter",
     "pageSettings": "Einstellungen dieser Seite",
-    "word": "Namenswort",
-    "wordHint": "Ein Kurzname für diese Seite. Kleinbuchstaben, Ziffern und Bindestriche.",
     "vocabularyDefaults": "Standardvokabulare",
     "vocabularyDefaultsHint": "Felder für diese Arten von Begriffen verwenden dieses Vokabular, wenn sie kein eigenes haben."
   },

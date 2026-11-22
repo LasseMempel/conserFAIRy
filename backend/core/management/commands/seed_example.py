@@ -15,7 +15,8 @@ from core.services.records import RecordService
 
 
 class ExampleRecords:
-    """Creates the example's records in file order, each on its page (`page` = the class form's word, absent: the default).
+    """Creates the example's records in file order, each on its page (`class` = the class IRI of
+    its class form, absent: the default).
     A record with a `key` can be referenced before its notation is known (generated, ADR-0031): `{"ref": "#key"}` becomes it."""
 
     def __init__(self, records: RecordService):
@@ -23,12 +24,12 @@ class ExampleRecords:
         self.addresses: dict[str, str] = {}
 
     def create(self, entries: list[dict]) -> list:
-        classes = {form.word: form.class_uri for form in self.records.profile().forms.values()}
+        classes = self.records.profile().forms
         created = []
         for entry in entries:
-            if entry.get("page") and entry["page"] not in classes:
-                raise CommandError(f"The form has no page {entry['page']!r}.")
-            record = self.records.create(self.resolve(entry["data"]), classes.get(entry.get("page")))
+            if entry.get("class") and entry["class"] not in classes:
+                raise CommandError(f"The form has no page for {entry['class']!r}.")
+            record = self.records.create(self.resolve(entry["data"]), entry.get("class"))
             if entry.get("key"):
                 self.addresses[entry["key"]] = record.local_id
             created.append(record)

@@ -4172,16 +4172,11 @@
         "type": "object"
       },
       "PinnedClassForm": {
-        "description": "A class form a record can start with (WP-135 D14); `label` is the class label of the data model (plain, no code).",
+        "description": "A class form a record can start with (WP-135 D14); `label` is the class label of the data model (plain, no code),\nelse the class IRI's local name; a class form is named by its class (ADR-0031 § 3).",
         "properties": {
           "uri": {
             "description": "Class IRI; send it as `class` when creating a record",
             "title": "Uri",
-            "type": "string"
-          },
-          "word": {
-            "description": "First part of the record addresses of this class (never empty, Q117)",
-            "title": "Word",
             "type": "string"
           },
           "label": {
@@ -4194,7 +4189,6 @@
         },
         "required": [
           "uri",
-          "word",
           "label"
         ],
         "title": "PinnedClassForm",
@@ -5758,7 +5752,7 @@
             "$ref": "#/components/schemas/ReleaseRef"
           },
           "class_forms": {
-            "description": "One form per class (ADR-0028 § 3): class, word, fields, groups",
+            "description": "One form per class (ADR-0028 § 3): class, fields, groups, vocabulary_defaults",
             "items": {
               "additionalProperties": true,
               "type": "object"

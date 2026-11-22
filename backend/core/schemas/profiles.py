@@ -9,7 +9,6 @@ from core.schemas.errors import CodedValueError
 from core.schemas.fields import HttpUri, LangMap, LongLangMap, SafeText
 from core.schemas.owl import OntologyHeader
 from core.schemas.registry import expand, registry
-from core.schemas.words import Word
 from core.services.profile_tree import has_back_reference
 
 Obligation = Literal["mandatory", "conditional", "recommended", "optional"]
@@ -178,7 +177,6 @@ class ClassForm(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     class_: HttpUri = Field(alias="class")
-    word: Word = Field("", validate_default=True, description="Naming area of record addresses (D6, Q117)")
     fields: list[ProfileField] = Field(default_factory=list, max_length=MAX_FIELDS)
     groups: list[ProfileGroup] = Field(default_factory=list, max_length=200)
     vocabulary_defaults: list[VocabularyDefault] = Field(default_factory=list, max_length=200)
@@ -201,8 +199,8 @@ class ClassForm(BaseModel):
 
 
 class ProfileContent(BaseModel):
-    """class_forms + default_class as stored on `Profile` (ADR-0028 § 3): one class form per class, words unique (D6),
-    `default_class` one of the classes."""
+    """class_forms + default_class as stored on `Profile` (ADR-0028 § 3): one class form per class (named by
+    it, ADR-0031 § 3), `default_class` one of the classes."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -214,9 +212,6 @@ class ProfileContent(BaseModel):
         classes = [form.class_ for form in self.class_forms]
         if len(set(classes)) != len(classes):
             raise CodedValueError("profile.class_twice", "one class form per class")
-        words = [form.word for form in self.class_forms]
-        if len(set(words)) != len(words):
-            raise CodedValueError("profile.word_twice", "each class form needs its own word")
         if self.default_class not in classes:
             raise CodedValueError("profile.default_class_unknown", "the default class must have a class form")
         self._linked_lists()

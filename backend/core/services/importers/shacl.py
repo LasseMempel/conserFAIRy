@@ -102,7 +102,7 @@ class ShaclProfileMapper(RdfMapper):
         """One class form: the walk of its root shape. `MAX_VISITS` is the budget of the whole file, not of each root shape."""
         self.fields = []
         self._walk(root, [], [], 0, {root})
-        return {"class": str(cls), "fields": self.fields, **self._naming(root)}
+        return {"class": str(cls), "fields": self.fields}
 
     def _check_lists(self, forms: list[dict]) -> None:
         """A linked list needs its child's back reference (WP-148 D3), else the file is refused (`shacl.list_without_back`)."""
@@ -126,11 +126,6 @@ class ShaclProfileMapper(RdfMapper):
             form["groups"] = [
                 g for g in groups if g["id"] in used[form["class"]] or (i == 0 and g["id"] not in anywhere)
             ]
-
-    def _naming(self, root) -> dict:
-        """`cfy:word` of the root shape (absent: the service derives it from the class label)."""
-        value = self.graph.value(root, CFY.word)
-        return {"word": str(value)} if isinstance(value, Literal) else {}
 
     def _groups(self) -> list[dict]:
         groups = []

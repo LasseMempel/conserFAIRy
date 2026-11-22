@@ -22,7 +22,7 @@ import type { FieldPick } from "@/lib/profile-draft"
  */
 export function AddClassFormDialog() {
   const { t } = useTranslation()
-  const { ontology, forms, changeForms, show, classLabel } = useDesigner()
+  const { ontology, forms, changeForms, show } = useDesigner()
   const [open, setOpen] = useState(false)
   const [chosen, setChosen] = useState<string | null>(null)
   const [picking, setPicking] = useState(false)
@@ -32,8 +32,7 @@ export function AddClassFormDialog() {
     setPicking(false)
   }
   const finish = (cls: string, picks: FieldPick[] = []) => {
-    const label = classLabel(cls)
-    changeForms(forms.addForm(cls, label.en ?? Object.values(label)[0] ?? "", picks))
+    changeForms(forms.addForm(cls, picks))
     show(cls)
     close(false)
   }

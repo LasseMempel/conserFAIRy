@@ -219,7 +219,6 @@ P31 = CRM + "P31_has_modified"
 LIST_KEY, BACK_KEY = "^P31_has_modified", "P31_has_modified"
 OBJECT = {
     "class": OBJ,
-    "word": "object",
     "fields": [
         field([step(EX + "name")], "text", "text", "Name", 10),  # the label field (first text field)
         field([step(EX + "identifier")], "text", "text", "Identifier", 20),
@@ -239,7 +238,6 @@ OBJECT = {
 }
 INTERVENTION = {
     "class": INT,
-    "word": "intervention",
     "fields": [
         field([step(EX + "name")], "text", "text", "Name", 10, "mandatory"),
         field([step(P31)], "entity", "details", "Object", 20, nesting="reference", target_class=OBJ),

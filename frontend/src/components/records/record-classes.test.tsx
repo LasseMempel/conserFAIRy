@@ -33,8 +33,8 @@ const PINNED = {
   version: "1",
   title: { en: "Forms" },
   class_forms: [
-    { uri: OBJ, word: "object", label: { en: "Object", de: "Objekt" } },
-    { uri: INT, word: "intervention", label: { en: "Intervention", de: "Maßnahme" } },
+    { uri: OBJ, label: { en: "Object", de: "Objekt" } },
+    { uri: INT, label: { en: "Intervention", de: "Maßnahme" } },
   ],
 }
 const project = projectFixture({
@@ -44,6 +44,7 @@ const project = projectFixture({
   role: "editor",
   pinned_profile: PINNED,
 })
+const NEW_INT = `/p/x/records/new?class=${encodeURIComponent(INT)}`
 const TECHNICAL = /https?:|SHACL|Turtle|JSON-LD|\bURI\b|\b[a-z]+:[A-Z]\w+|\b[EP]\d+\b/
 
 function record(patch: Partial<RecordOut> = {}): RecordOut {
@@ -84,13 +85,11 @@ describe("record pages", () => {
 
   it("starts a new record with the chosen class form and keeps its draft apart", async () => {
     vi.mocked(createRecord).mockResolvedValue({ data: record({ id: "JK2345", type: INT }) } as never)
-    renderWithProviders(<App />, { route: "/p/x/records/new/intervention" })
+    renderWithProviders(<App />, { route: NEW_INT })
     expect(await screen.findByRole("heading", { name: "New Intervention" })).toBeInTheDocument()
     expect(schemaClasses()).toEqual(new Set([INT]))
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Cleaning" } })
-    await waitFor(() =>
-      expect(window.localStorage.getItem("conserfairy.record-draft.x.new:intervention")).not.toBeNull()
-    )
+    await waitFor(() => expect(window.localStorage.getItem(`conserfairy.record-draft.x.new:${INT}`)).not.toBeNull())
     fireEvent.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() => expect(createRecord).toHaveBeenCalled())
     expect(vi.mocked(createRecord).mock.calls[0][0]).toMatchObject({ body: { data: { name: "Cleaning" }, class: INT } })
@@ -103,10 +102,18 @@ describe("record pages", () => {
     expect(schemaClasses()).toEqual(new Set([OBJ]))
   })
 
-  it("names a word the form does not have instead of opening an empty form", async () => {
-    renderWithProviders(<App />, { route: "/p/x/records/new/nothing" })
+  it("names a class the form does not have instead of opening an empty form; the class is never shown", async () => {
+    const other = "https://example.org/onto/Nothing"
+    const { container } = renderWithProviders(<App />, { route: `/p/x/records/new?class=${encodeURIComponent(other)}` })
     expect(await screen.findByText(/The form has no page for this kind of record/)).toBeInTheDocument()
     expect(recordSchema).not.toHaveBeenCalled()
+    expect(container).not.toHaveTextContent("Nothing")
+  })
+
+  it("an old address with a word is no page (ADR-0031 § 3)", async () => {
+    renderWithProviders(<App />, { route: "/p/x/records/new/intervention" })
+    expect(await screen.findByRole("heading", { name: "Not found" })).toBeInTheDocument()
+    expect(getRecord).not.toHaveBeenCalled()
   })
 })
 
@@ -120,20 +127,20 @@ describe("records page", () => {
     expect(within(row).getByText("Intervention")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "New Object" })).toHaveAttribute("href", "/p/x/records/new")
     await userEvent.click(screen.getByRole("button", { name: "Other kinds" }))
-    expect(screen.getByRole("menuitem", { name: "New Intervention" })).toHaveAttribute(
-      "href",
-      "/p/x/records/new/intervention"
-    )
+    expect(screen.getByRole("menuitem", { name: "New Intervention" })).toHaveAttribute("href", NEW_INT)
     expect(container).not.toHaveTextContent(TECHNICAL)
   })
 
-  it("lists every class form except the default one in the menu (Q117)", async () => {
-    const forms = [...PINNED.class_forms, { uri: OBJ + "Part", word: "part", label: { en: "Part" } }]
+  it("lists every class form except the default one in the menu, a class without label by its local name", async () => {
+    const forms = [...PINNED.class_forms, { uri: OBJ + "Part", label: {} }]
     const many = { ...project, pinned_profile: { ...PINNED, class_forms: forms } }
     renderWithProviders(<RecordList project={many} />)
     await userEvent.click(await screen.findByRole("button", { name: "Other kinds" }))
-    const items = screen.getAllByRole("menuitem").map((item) => item.getAttribute("href"))
-    expect(items).toEqual(["/p/x/records/new/intervention", "/p/x/records/new/part"])
+    const items = screen.getAllByRole("menuitem").map((item) => [item.textContent, item.getAttribute("href")])
+    expect(items).toEqual([
+      ["New Intervention", NEW_INT],
+      ["New ObjPart", `/p/x/records/new?class=${encodeURIComponent(OBJ + "Part")}`],
+    ])
   })
 })
 

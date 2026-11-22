@@ -27,7 +27,7 @@ const PINNED = {
   project: "kur-standard",
   version: "0.2",
   title: { en: "KuR profile" },
-  class_forms: [{ uri: DOC, word: "doc", label: { en: "Document" } }],
+  class_forms: [{ uri: DOC, label: { en: "Document" } }],
 }
 const doc = () => projectFixture({ slug: "doc", kind: "documentation", role: "editor", pinned_profile: PINNED })
 const T1 = "2026-11-10T10:00:00.000Z"
@@ -119,6 +119,79 @@ describe("record notations (WP-186)", () => {
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull()
     expect(screen.getByLabelText("Name")).toHaveAttribute("readonly")
     expect(container).not.toHaveTextContent(/https?:|\bURI\b|deprecated/)
+  })
+})
+
+describe("the code of a new record (WP-188, ADR-0031 § 1)", () => {
+  const code = () => screen.getByRole("textbox", { name: "Code" })
+  const openDetails = async () => fireEvent.click(await screen.findByRole("button", { name: "Technical details" }))
+
+  it("is under the closed technical details; the default view has no technical text", async () => {
+    const { container } = open("/p/doc/records/new")
+    await screen.findByLabelText("Name")
+    expect(screen.queryByRole("textbox", { name: "Code" })).toBeNull()
+    expect(container).not.toHaveTextContent(/https?:|\bURI\b|notation|SHACL/)
+  })
+
+  it("a typed code is sent and the record opens at it", async () => {
+    vi.mocked(createRecord).mockResolvedValue({ data: record({ id: NEXT }) } as never)
+    const { router } = open("/p/doc/records/new")
+    await openDetails()
+    fireEvent.change(code(), { target: { value: ` ${NEXT} ` } })
+    await rename("B")
+    await waitFor(() => expect(createRecord).toHaveBeenCalled())
+    expect(vi.mocked(createRecord).mock.calls[0][0].body).toMatchObject({ notation: NEXT })
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/p/doc/records/${NEXT}`))
+  })
+
+  it("an empty code asks for a generated one", async () => {
+    vi.mocked(createRecord).mockResolvedValue({ data: record({ id: NEXT }) } as never)
+    open("/p/doc/records/new")
+    await rename("B")
+    await waitFor(() => expect(createRecord).toHaveBeenCalled())
+    expect(vi.mocked(createRecord).mock.calls[0][0].body).toMatchObject({ notation: null })
+  })
+
+  it("a taken code is refused next to the input, with the details open and the form kept", async () => {
+    vi.mocked(createRecord).mockRejectedValue({
+      detail: "A resource 'M3R8TW' already exists in this project.",
+      code: "resource.exists",
+      params: { id: NEXT },
+    })
+    const { router } = open("/p/doc/records/new")
+    await openDetails()
+    fireEvent.change(code(), { target: { value: NEXT } })
+    await rename("B")
+    await waitFor(() => expect(code()).toHaveAccessibleDescription(/already used in this project/))
+    expect(code()).toHaveAttribute("aria-invalid", "true")
+    expect(code()).toHaveValue(NEXT)
+    expect(screen.queryByRole("alert")).toBeNull()
+    expect(router.state.location.pathname).toBe("/p/doc/records/new")
+  })
+
+  it("an invalid code names the rule next to the input", async () => {
+    vi.mocked(createRecord).mockRejectedValue({
+      detail: "Invalid notation.",
+      code: "resource.notation_invalid",
+      items: [
+        {
+          text: "notation: 'x' must be 6 characters",
+          code: "resource.notation_rule",
+          params: { notation: "x", length: 6, alphabet: "ABC" },
+        },
+      ],
+    })
+    open("/p/doc/records/new")
+    await openDetails()
+    fireEvent.change(code(), { target: { value: "x" } })
+    await rename("B")
+    await waitFor(() => expect(code()).toHaveAccessibleDescription(/must have 6 characters/))
+  })
+
+  it("an existing record has no code input: its code is fixed", async () => {
+    open(`/p/doc/records/${ID}`)
+    await screen.findByLabelText("Name")
+    expect(screen.queryByRole("textbox", { name: "Code" })).toBeNull()
   })
 })
 

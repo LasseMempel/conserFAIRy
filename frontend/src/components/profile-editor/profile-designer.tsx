@@ -105,8 +105,7 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
     },
     labelOf: (field) => pickLang(field.label, i18n.language)?.text ?? t("designer.unnamed"),
     classLabel: names.labelOf,
-    className: (cls) => names.nameOf(cls, forms.form(cls)?.word),
-    saveError: save.error,
+    className: names.nameOf,
   }
   const submit = () =>
     save.mutate({ revision: copy.revision, ...forms.body() }, { onSuccess: (result) => stored(forms, result.revision) })

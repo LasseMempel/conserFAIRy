@@ -2,8 +2,8 @@ import { refKind, type JsonObject, type Schema, type Ui } from "@/components/rec
 import { newRecordPath } from "@/lib/record-classes"
 
 /** The route of "+ add" in a linked list (WP-156): the child's class form with its back reference (`back`) preset to `to`. */
-export function addToListPath(slug: string, word: string, back: string, to: string): string {
-  return `${newRecordPath(slug, word)}?${new URLSearchParams({ link: back, to })}`
+export function addToListPath(slug: string, cls: string, back: string, to: string): string {
+  return newRecordPath(slug, cls, { link: back, to })
 }
 
 /**

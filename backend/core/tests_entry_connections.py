@@ -36,7 +36,6 @@ ext:Bowl a owl:Class ; rdfs:label "Bowl"@en ; rdfs:subClassOf <https://example.o
 """
 OBJECT_FORM = {
     "class": OBJ,
-    "word": "object",
     "fields": [
         field([step(RDFS_LABEL)], "text", "text", "Name", 10),
         field([step(EX + "identifier")], "text", "text", "Identifier", 20),

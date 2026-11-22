@@ -18,7 +18,7 @@ const PREFIX = "conserfairy.record-draft."
 export class RecordDraftStore {
   private readonly key: string
 
-  /** `key`: the record's address, or `new:<word>` for a new record of that class form (WP-135). */
+  /** `key`: the record's address, or `new:<class IRI>` for a new record of that class form (WP-135). */
   constructor(slug: string, key: string) {
     this.key = `${PREFIX}${slug}.${key}`
   }

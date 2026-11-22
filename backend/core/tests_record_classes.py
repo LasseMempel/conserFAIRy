@@ -3,13 +3,11 @@
 import pytest
 from rdflib import RDF, URIRef
 
-from core.models import Project, Release
+from core.models import Project
 from core.schemas.fields import without_code
-from core.schemas.profiles import one_form
 from core.services.errors import Conflict, Invalid
 from core.services.identifiers import STRICT, UriBuilder
 from core.services.profiles import ProfileService
-from core.services.projects import ProjectService
 from core.services.record_export import RecordExportService
 from core.services.records import RecordService
 from core.services.releases import ReleaseService
@@ -77,15 +75,6 @@ class TestService:
         issues = records(things).create({"identifier": "A"}).issues
         assert [(i["path"], i["code"]) for i in issues] == [(f"/{LIST_KEY}", "field.missing")]
 
-    @pytest.mark.parametrize("word,code", [("", "profile.word_missing"), ("new", "profile.word_reserved")])
-    def test_every_class_form_has_a_word(self, world, ontology, word, code):  # Q117
-        owner = world[0]["owner"]
-        prof = ProjectService(owner).create({"slug": "plain", "kind": "profile", "title": {"en": "plain"}})
-        release = Release.objects.filter(project=ontology).last()
-        with pytest.raises(Invalid) as exc:
-            ProfileService(owner).create(prof, release, **one_form(EX + "Doc", [], word=word))
-        assert code in [item.code for item in exc.value.items]
-
     def test_search_by_notation_or_name_and_type(self, things):
         obj, intervention = object_and_intervention(things)
         service = records(things)
@@ -123,8 +112,8 @@ class TestRePin:
             ProfileService(users["owner"]).pin(doc, "forms", "2")
         assert exc.value.code == "record.not_fitting"
         assert [item.params["label"] for item in exc.value.items] == [
-            f"intervention · {intervention.local_id} · Vase"
-        ]  # its fallback name (WP-139, ADR-0031 § 3)
+            f"Intervention · {intervention.local_id} · Vase"
+        ]  # its fallback name: the class local name (WP-139, ADR-0031 § 3)
 
     def test_each_record_against_its_class_form(self, things):
         users, doc = things
@@ -223,11 +212,11 @@ class TestApi:
 
 
 def test_project_detail_lists_the_class_forms_default_first(things):
-    """WP-135 D14: what "New …" offers; a class without a label in the data model is named by its word."""
+    """WP-135 D14: what "New …" offers; a class without a label in the data model is named by its local name (ADR-0031 § 3)."""
     body = client_for("viewer", things[0]).get("/api/projects/things").json()
     assert body["pinned_profile"]["class_forms"] == [
-        {"uri": OBJ, "word": "object", "label": {"en": "object"}},
-        {"uri": INT, "word": "intervention", "label": {"en": "intervention"}},
+        {"uri": OBJ, "label": {"en": OBJ.rsplit("/", 1)[-1]}},
+        {"uri": INT, "label": {"en": INT.rsplit("/", 1)[-1]}},
     ]
 
 

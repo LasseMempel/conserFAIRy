@@ -27,7 +27,6 @@ BINDING = [{"scheme": "https://example.org/voc/scheme", "roots": [], "select": "
 DATE = [step(CRM + "P4_has_time-span", CRM + "E52_Time-Span"), step(CRM + "P82_at_some_time_within")]
 OBJECT_FORM = {
     "class": OBJ,
-    "word": "object",
     "fields": [
         field([step(EX + "note")], "text", "text", "Note", 10),  # the first text field, but not a name property
         field([step(RDFS_LABEL)], "text", "text", "Name", 20),
@@ -39,13 +38,11 @@ OBJECT_FORM = {
 }
 VASE_FORM = {
     "class": VASE,
-    "word": "vase",
     "fields": [field([step(RDFS_LABEL)], "text", "text", "Name", 10)],
     "groups": [],
 }
 EVENT_FORM = {
     "class": EVENT,
-    "word": "event",
     "fields": [
         field([step(EX + "note")], "text", "text", "Note", 10),
         field(

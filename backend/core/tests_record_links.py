@@ -60,7 +60,6 @@ class TestCollector:
         form = FormView.of(
             {
                 "class": EX + "Doc",
-                "word": "doc",
                 "fields": [
                     field(
                         [part], "entity", "details", "Part", 10, repeat_at=0, nesting="inline", target_class=EX + "Part"

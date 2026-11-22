@@ -461,7 +461,8 @@ export type ImportedRelease = {
 /**
  * PinnedClassForm
  *
- * A class form a record can start with (WP-135 D14); `label` is the class label of the data model (plain, no code).
+ * A class form a record can start with (WP-135 D14); `label` is the class label of the data model (plain, no code),
+ * else the class IRI's local name; a class form is named by its class (ADR-0031 § 3).
  */
 export type PinnedClassForm = {
   /**
@@ -470,12 +471,6 @@ export type PinnedClassForm = {
    * Class IRI; send it as `class` when creating a record
    */
   uri: string
-  /**
-   * Word
-   *
-   * First part of the record addresses of this class (never empty, Q117)
-   */
-  word: string
   /**
    * Label
    */
@@ -1269,7 +1264,7 @@ export type ProfileOut = {
   /**
    * Class Forms
    *
-   * One form per class (ADR-0028 § 3): class, word, fields, groups
+   * One form per class (ADR-0028 § 3): class, fields, groups, vocabulary_defaults
    */
   class_forms: Array<{
     [key: string]: unknown

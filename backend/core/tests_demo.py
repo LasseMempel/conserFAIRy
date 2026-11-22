@@ -6,6 +6,7 @@ import pytest
 from django.core.management import call_command
 
 from core.models import Project, Resource
+from core.services.profile_tree import local_name
 from core.services.record_export import RecordExportService
 
 pytestmark = pytest.mark.django_db
@@ -48,23 +49,22 @@ def test_the_kur_form_has_pages_and_the_example_records_on_each():
     """WP-161: the KuR form is a set of class forms with relation modes; the example has records on every page."""
     call_command("seed_demo")
     profile = Project.objects.get(slug="kur-form").profile
-    forms = {form["word"]: form for form in profile.class_forms}
-    assert profile.default_class.endswith("/Dokumentation") and forms["documentation"]["class"] == profile.default_class
+    forms = {local_name(form["class"]): form for form in profile.class_forms}
+    assert forms["Dokumentation"]["class"] == profile.default_class
     modes = {
         (f["target_class"].rsplit("/", 1)[-1], f["nesting"])
-        for f in forms["documentation"]["fields"]
+        for f in forms["Dokumentation"]["fields"]
         if f.get("nesting")
     }
     assert {("Objekt", "reference"), ("Erhaltungsmassnahme", "list"), ("Zustandserfassung", "list")} <= modes
     assert ("Eingriff", "list") in {
         (f["target_class"].rsplit("/", 1)[-1], f["nesting"])
-        for f in forms["intervention"]["fields"]
+        for f in forms["Erhaltungsmassnahme"]["fields"]
         if f.get("nesting")
     }
-    words = {form["class"]: word for word, form in forms.items()}
-    pages = Counter(words[r.type] for r in example_records())
+    pages = Counter(local_name(r.type) for r in example_records())
     assert set(pages) == set(forms)  # a record on each page
-    assert (pages["documentation"], pages["object"], pages["intervention"], pages["treatment"]) == (2, 2, 1, 3)
+    assert (pages["Dokumentation"], pages["Objekt"], pages["Erhaltungsmassnahme"], pages["Eingriff"]) == (2, 2, 1, 3)
 
 
 def test_seed_demo_reads_the_fixtures_dir(settings, tmp_path):

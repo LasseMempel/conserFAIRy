@@ -7,41 +7,13 @@ import { fieldKey, type FieldPick, ProfileDraft, type ProfileField, type Profile
 export type Mode = NonNullable<ProfileField["nesting"]>
 export const MODES: Mode[] = ["inline", "list", "reference"]
 
-const WORD_MAX = 40
-const RESERVED = new Set(["new"])
-
 /** A class label without a leading code such as `E22 ` (backend `without_code`, ADR-0023). */
 export function withoutCode(label: string): string {
   return label.trim().replace(/^[A-Za-z]{1,3}\d+[a-z]?[\s_.]+/, "")
 }
 
-function slug(text: string): string {
-  return withoutCode(text)
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, WORD_MAX)
-    .replace(/-+$/, "")
-}
-
-/** The default word of a new class form (backend `word_for` + `free_word`, Q117): from the label, `-2`, `-3` … while taken. */
-export function freeWord(label: string, classUri: string, taken: Set<string>): string {
-  const local =
-    classUri
-      .replace(/[/#]+$/, "")
-      .split(/[/#]/)
-      .pop() ?? ""
-  const word = slug(label) || slug(local) || "class"
-  let candidate = word
-  for (let n = 2; taken.has(candidate) || RESERVED.has(candidate); n++) {
-    const suffix = `-${n}`
-    candidate = word.slice(0, WORD_MAX - suffix.length).replace(/-+$/, "") + suffix
-  }
-  return candidate
-}
-
-/** What the settings panel of a class form changes (WP-158): its word and default vocabularies. */
-export type FormSettings = Partial<Pick<ClassForm, "word" | "vocabulary_defaults">>
+/** What the settings panel of a class form changes (WP-158): its default vocabularies. */
+export type FormSettings = Partial<Pick<ClassForm, "vocabulary_defaults">>
 
 /** The path of a linked list's back reference in the child: the list's steps reversed, each the other way round (D3). */
 function backPath(path: ProfileStep[]): ProfileStep[] {
@@ -98,11 +70,10 @@ export class FormsDraft {
     return [...new Set(fields.flatMap((f) => (f.value_kind === "concept" && f.target_class ? [f.target_class] : [])))]
   }
 
-  /** Adds a class form for `cls` (nothing if it has one), its word from the class label, with the picked fields (WP-136). */
-  addForm(cls: string, label: string, picks: FieldPick[] = []): FormsDraft {
+  /** Adds a class form for `cls` (nothing if it has one; named by its class, ADR-0031 § 3), with the picked fields (WP-136). */
+  addForm(cls: string, picks: FieldPick[] = []): FormsDraft {
     if (this.form(cls)) return this
-    const word = freeWord(label, cls, new Set(this.forms.map((form) => form.word)))
-    const next = new FormsDraft([...this.forms, { class: cls, word, fields: [], groups: [] }], this.defaultClass)
+    const next = new FormsDraft([...this.forms, { class: cls, fields: [], groups: [] }], this.defaultClass)
     return next.addFields(cls, picks)
   }
 
@@ -118,10 +89,10 @@ export class FormsDraft {
   }
 
   /**
-   * Sets the mode of relation `key` of class form `cls`. A linked list adds the class form of its target if missing (`childLabel`)
-   * and the back reference to `cls` there (`backLabel`); leaving a linked list removes that back reference again.
+   * Sets the mode of relation `key` of class form `cls`. A linked list adds the class form of its target if missing and the back
+   * reference to `cls` there (`backLabel`); leaving a linked list removes that back reference again.
    */
-  setMode(cls: string, key: string, mode: Mode, labels: { child: string; back: LangMap }): FormsDraft {
+  setMode(cls: string, key: string, mode: Mode, backLabel: LangMap): FormsDraft {
     const field = this.draftOf(cls).find(key)
     if (!field || field.value_kind !== "entity" || field.nesting === mode) return this
     if (mode === "list" && !FormsDraft.canList(field)) return this
@@ -129,8 +100,7 @@ export class FormsDraft {
     if (mode === "list" && field.repeat_at == null) patch.repeat_at = field.path.length - 1
     let next = this.withDraft(cls, this.draftOf(cls).update(key, patch))
     if (field.nesting === "list") next = next.withoutBackReference(cls, field)
-    if (mode === "list")
-      next = next.addForm(field.target_class!, labels.child).withBackReference(cls, field, labels.back)
+    if (mode === "list") next = next.addForm(field.target_class!).withBackReference(cls, field, backLabel)
     return next
   }
 

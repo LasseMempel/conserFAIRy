@@ -254,7 +254,7 @@ def test_fully_filled_kur_record_conforms_and_empty_one_lists_mandatory_fields(w
     for form in forms:
         writer = RecordExportService(doc).record(full[form["class"]].local_id)
         report = RecordExportService.shacl(writer)
-        assert report.conforms, (form["word"], report.results[:5])
+        assert report.conforms, (form["class"], report.results[:5])
         exported += list(writer.graph.objects(None, pests))
     assert exported == [Literal(False)]  # "Nein" is exported, not left out (WP-069)
     tree = ProfileTree(forms[0]["fields"])

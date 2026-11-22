@@ -12,7 +12,7 @@ import { renderWithProviders } from "@/test/render"
 vi.mock("@/api/app/sdk.gen")
 vi.mock("@/hooks/use-session", () => ({ useSession: vi.fn() }))
 
-/** WP-158: the settings of a page (class form): naming word, identifier of new records, default vocabularies; plain words. */
+/** WP-158: the settings of a page (class form): default vocabularies (no naming word, no identifier since ADR-0031); plain words. */
 const EX = "https://example.org/onto/"
 const DCT = "http://purl.org/dc/terms/"
 const CRM = "http://www.cidoc-crm.org/cidoc-crm/"
@@ -31,7 +31,6 @@ const text = (property: string, label: string, order: number, extra: Partial<Pro
 })
 const FORM: ClassForm = {
   class: OBJ,
-  word: "object",
   groups: [],
   vocabulary_defaults: [],
   fields: [
@@ -105,33 +104,11 @@ const save = async () => {
 }
 
 describe("page settings in the designer", () => {
-  it("has no identifier choice: records get notations (ADR-0031 § 3)", async () => {
+  it("has no identifier choice and no naming word: a page is named by its class (ADR-0031 § 3)", async () => {
     const panel = await settings()
     expect(within(panel).queryByRole("combobox", { name: /identifier/i })).toBeNull()
-    fireEvent.change(within(panel).getByRole("textbox", { name: "Naming word" }), { target: { value: "thing" } })
+    expect(within(panel).queryByRole("textbox")).toBeNull()
     expect(panel).not.toHaveTextContent(TECHNICAL)
-    expect(Object.keys(await save()).sort()).toEqual(["class", "fields", "groups", "vocabulary_defaults", "word"])
-  })
-
-  it("shows the server's message about the naming word next to the input and stays in the designer", async () => {
-    vi.mocked(updateProfile).mockRejectedValue({
-      detail: "Invalid profile.",
-      code: "profile.invalid",
-      items: [
-        {
-          text: "class_forms.0.word: reserved",
-          code: "profile.word_reserved",
-          params: { field: "class_forms.0.word", word: "new" },
-        },
-      ],
-    })
-    const panel = await settings()
-    const word = within(panel).getByRole("textbox", { name: "Naming word" })
-    fireEvent.change(word, { target: { value: "new" } })
-    await save()
-    await waitFor(() => expect(word).toHaveAccessibleDescription(/The naming word “new” is reserved/))
-    expect(word).toHaveAttribute("aria-invalid", "true")
-    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument()
   })
 
   it("edits the default vocabulary of each kind of term its fields use", async () => {

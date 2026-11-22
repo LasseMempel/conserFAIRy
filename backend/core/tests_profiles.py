@@ -10,6 +10,7 @@ from core.models import Membership, Profile, Project
 from core.services.errors import Conflict, Invalid, NotFound
 from core.services.importers.profile import ProfileImportService
 from core.services.importers.shacl import ShaclProfileMapper
+from core.services.profile_tree import local_name
 from core.services.profiles import ProfileService
 from core.testing import call, client_for
 from core.schemas.profiles import class_form, one_form
@@ -142,9 +143,9 @@ s:DocShape sh:property [ sh:path ex:stage ; sh:name "Stage"@en ; sh:datatype xsd
             "widget": "select",
             "options": ["http://qudt.org/vocab/unit/M"],
         }
-        assert class_form(ProfileService.validate(**one_form(EX + "Doc", [field], word="doc")))["fields"][0][
-            "options"
-        ] == [{"value": "http://qudt.org/vocab/unit/M", "label": {}}]
+        assert class_form(ProfileService.validate(**one_form(EX + "Doc", [field])))["fields"][0]["options"] == [
+            {"value": "http://qudt.org/vocab/unit/M", "label": {}}
+        ]
 
     def test_iri_options_must_be_iris(self):
         field = {
@@ -464,14 +465,9 @@ class TestApi:
     @pytest.mark.parametrize(
         "change,code",
         [
-            (lambda forms, cls: (forms + [{**forms[0], "word": "other"}], cls), "profile.class_twice"),
+            (lambda forms, cls: (forms + [forms[0]], cls), "profile.class_twice"),
             (lambda forms, cls: (forms, EX + "Unknown"), "profile.default_class_unknown"),
-            (lambda forms, cls: ([{**forms[0], "word": "Not Safe"}], cls), "profile.word_invalid"),
-            (lambda forms, cls: ([{**forms[0], "word": "x" * 41}], cls), "validation.string_too_long"),
-            (
-                lambda forms, cls: (forms + [{"class": EX + "Part", "word": forms[0]["word"]}], cls),
-                "profile.word_twice",
-            ),
+            (lambda forms, cls: ([{**forms[0], "word": "doc"}], cls), "validation.extra_forbidden"),
         ],
     )
     def test_class_form_rules(self, profiles, change, code):  # WP-134 task 1
@@ -556,7 +552,7 @@ def test_seed_profile_installs_the_kur_standard_profile(db):
         kinds[field["value_kind"]] = kinds.get(field["value_kind"], 0) + 1
     summary = {
         "fields": len(fields),
-        "forms": {form["word"]: len(form["fields"]) for form in profile.class_forms},
+        "forms": {local_name(form["class"]): len(form["fields"]) for form in profile.class_forms},
         "groups": [g["label"]["de"] for g in profile.default_form["groups"]],
         "kinds": kinds,
         "sections": sum(1 for f in fields if f.get("nesting") == "inline"),
@@ -578,8 +574,8 @@ def test_seed_profile_installs_the_kur_standard_profile(db):
 
 # Summary of the KuR profile (2026-11-16, class forms from WP-161; obligation levels WP-046, input types WP-069); check its plausibility when the seeds change.
 SNAPSHOT = """{"fields": 160,
- "forms": {"documentation": 45, "treatment": 8, "organisation": 1, "intervention": 12, "monitoring": 10, "object": 18, "person": 1,
-  "sample": 2, "sampling": 9, "examination": 14, "instrument": 3, "condition": 37},
+ "forms": {"Dokumentation": 45, "Eingriff": 8, "Einrichtung": 1, "Erhaltungsmassnahme": 12, "Monitoring": 10, "Objekt": 18,
+  "Person": 1, "Probe": 2, "Probennahme": 9, "Untersuchung": 14, "Untersuchungsgeraet": 3, "Zustandserfassung": 37},
  "groups": ["Administrative Metadaten", "Präventive Konservierung"],
  "kinds": {"entity": 63, "text": 50, "date": 11, "text_or_uri": 17, "concept": 4, "number": 6, "uri": 9}, "sections": 20,
  "relations": {"list": 6, "reference": 37},

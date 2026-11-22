@@ -235,10 +235,6 @@
       "paths_twice": "Two fields describe the same value.",
       "unknown_groups": "Some fields belong to chapters that do not exist: {{groups}}.",
       "class_twice": "Two pages of the form describe the same kind of thing.",
-      "word_invalid": "A naming word may only contain lowercase letters, digits and hyphens.",
-      "word_twice": "Two pages of the form use the same naming word.",
-      "word_missing": "Every page of the form needs a naming word.",
-      "word_reserved": "The naming word “{{word}}” is reserved; choose another one.",
       "vocabulary_default_twice": "A kind of term has more than one default vocabulary.",
       "list_target_missing": "A list of linked records needs a page for the linked records.",
       "list_back_reference_missing": "A list of linked records needs a field on the linked records' page that points back."
@@ -780,6 +776,9 @@
     "reference_identifier": "Linked only by an own ID (no web address or record yet)."
   },
   "records": {
+    "code": "Code",
+    "codeHint": "Leave empty for a generated code. It cannot be changed once the record is saved.",
+    "codeTaken": "This code is already used in this project; choose another one or leave the field empty.",
     "tab": "Records",
     "label": "Record",
     "issues": "Hints",
@@ -1037,8 +1036,6 @@
     "addFields_other": "Add {{count}} fields",
     "next": "Next",
     "pageSettings": "Settings of this page",
-    "word": "Naming word",
-    "wordHint": "A short name for this page. Lowercase letters, digits and hyphens.",
     "vocabularyDefaults": "Default vocabularies",
     "vocabularyDefaultsHint": "Fields for these kinds of terms use this vocabulary unless they have their own."
   },

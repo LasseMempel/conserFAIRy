@@ -130,8 +130,14 @@ export function useRecordMutations(slug: string) {
     return refresh()
   }
   const create = useMutation({
-    mutationFn: async ({ data, cls }: { data: Record<string, unknown>; cls?: string }) =>
-      (await createRecord({ path: { slug }, body: { data, class: cls }, throwOnError: true })).data,
+    mutationFn: async ({ data, cls, notation }: { data: Record<string, unknown>; cls?: string; notation?: string }) =>
+      (
+        await createRecord({
+          path: { slug },
+          body: { data, class: cls, notation: notation || null },
+          throwOnError: true,
+        })
+      ).data,
     onSuccess: refresh,
   })
   const update = useMutation({

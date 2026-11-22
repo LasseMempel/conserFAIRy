@@ -29,8 +29,8 @@ const project = (role: "editor" | "viewer" = "editor") =>
       version: "1",
       title: { en: "Forms" },
       class_forms: [
-        { uri: OBJ, word: "object", label: { en: "Object" } },
-        { uri: INT, word: "intervention", label: { en: "Intervention" } },
+        { uri: OBJ, label: { en: "Object" } },
+        { uri: INT, label: { en: "Intervention" } },
       ],
     },
   })
@@ -64,8 +64,8 @@ beforeEach(() => {
   vi.mocked(useSession).mockReturnValue(sessionFixture(true) as never)
   vi.mocked(getProject).mockResolvedValue({ data: project(), response: { status: 200 } } as never)
   vi.mocked(recordSchema).mockImplementation(async ({ query }) => {
-    const word = query!.class === INT ? "intervention" : "object"
-    return { data: fixture.things[word][query!.kind!] } as never
+    const name = query!.class === INT ? "intervention" : "object"
+    return { data: fixture.things[name][query!.kind!] } as never
   })
   vi.mocked(listSources).mockResolvedValue({ data: [] } as never)
   vi.mocked(listRecords).mockResolvedValue({ data: { count: 0, items: [] } } as never)
@@ -80,7 +80,9 @@ describe("linked lists on the record page", () => {
     const list = await screen.findByRole("region", { name: "Interventions" })
     expect(within(list).getByRole("link", { name: "Cleaning" })).toHaveAttribute("href", "/p/x/records/CD2345")
     const add = within(list).getByRole("link", { name: "Add to “Interventions”" })
-    expect(new URL(add.getAttribute("href")!, "http://h").search).toBe("?link=P31_has_modified&to=AB2345")
+    const href = new URL(add.getAttribute("href")!, "http://h")
+    expect(href.pathname).toBe("/p/x/records/new")
+    expect(Object.fromEntries(href.searchParams)).toEqual({ class: INT, link: "P31_has_modified", to: "AB2345" })
     expect(container).not.toHaveTextContent(TECHNICAL)
   })
 
@@ -104,6 +106,7 @@ describe("linked lists on the record page", () => {
     expect(vi.mocked(createRecord).mock.calls[0][0].body).toEqual({
       data: { name: "Gluing", P31_has_modified: { ref: "AB2345" } },
       class: INT,
+      notation: null,
     })
     await waitFor(() => expect(router.state.location.pathname).toBe("/p/x/records/EF2345"))
     const linked = record().linked!["^P31_has_modified"]
@@ -119,7 +122,7 @@ describe("linked lists on the record page", () => {
 
   it("ignores a preset that names no back reference of the form", async () => {
     vi.mocked(createRecord).mockResolvedValue({ data: intervention } as never)
-    renderWithProviders(<App />, { route: "/p/x/records/new/intervention?link=name&to=AB2345" })
+    renderWithProviders(<App />, { route: `/p/x/records/new?class=${encodeURIComponent(INT)}&link=name&to=AB2345` })
     fireEvent.change(await screen.findByLabelText("Name"), { target: { value: "Gluing" } })
     fireEvent.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() => expect(createRecord).toHaveBeenCalled())

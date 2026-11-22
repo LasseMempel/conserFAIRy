@@ -10,22 +10,25 @@ export type TechnicalRow = { label: string; value: ReactNode; copy?: string; mon
 
 /**
  * The closed "Technical details" panel (ADR-0023): semantic and technical values on demand, never in the default view.
- * Rows without a value are left out; `children` add free content (e.g. a full import report) below the rows.
+ * Rows without a value are left out; `children` add free content (e.g. a full import report) below the rows. `defaultOpen`: open
+ * on mount (e.g. to show an error inside).
  */
 export function TechnicalDetails({
   rows = [],
   label,
   children,
+  defaultOpen = false,
 }: {
   rows?: TechnicalRow[]
   label?: string
   children?: ReactNode
+  defaultOpen?: boolean
 }) {
   const { t } = useTranslation()
   const shown = rows.filter((row) => row.value !== undefined && row.value !== null && row.value !== "")
   if (shown.length === 0 && !children) return null
   return (
-    <Collapsible className="group/technical rounded-md border bg-card">
+    <Collapsible defaultOpen={defaultOpen} className="group/technical rounded-md border bg-card">
       <CollapsibleTrigger asChild>
         <Button type="button" variant="ghost" size="sm" className="w-full justify-start text-muted-foreground">
           <ChevronRightIcon className="transition-transform group-data-[state=open]/technical:rotate-90" />

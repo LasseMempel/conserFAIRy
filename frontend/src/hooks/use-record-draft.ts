@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import { RecordDraftStore, type DraftBase, type RecordDraft } from "@/lib/record-drafts"
 
 /**
- * The browser draft of a record form (`key`: the address, or `new:<word>` for a new record): offered on open when it differs from the loaded data, then kept in step with the form
+ * The browser draft of a record form (`key`: the address, or `new:<class IRI>` for a new record): offered on open when it differs from the loaded data, then kept in step with the form
  * (debounced) while it is dirty, together with the saved version the form state is based on (`base`, ADR-0024 A3), and cleared
  * when the form is clean, saved or deleted.
  */

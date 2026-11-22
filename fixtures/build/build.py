@@ -16,7 +16,7 @@ und erzeugt beide Dateien neu.
 Seiten (Klassenformulare, ADR-0028 § 3, docs/import-formats.md § SHACL profile): Spalte `mode` der Knotenzeilen:
   part = Teil des Elternknotens (Abschnitt, inline) | list = verknuepfte Liste (eigene Datensaetze, Rueckverweis wird erzeugt)
   | pick = vorhandenen Datensatz auswaehlen | leer ohne Elternklasse = Standardseite (Dokumentation).
-  Jede Seite wird ein cfy:rootShape mit cfy:word (Spalte `wort`). Die Spalte `kennung` wird nicht gelesen (ADR-0031 § 3, Q139).
+  Jede Seite wird ein cfy:rootShape, benannt nach ihrer Klasse. Die Spalte `kennung` wird nicht gelesen (ADR-0031 § 3, Q139).
   Ein Verweis-Feld auf die Klasse einer Seite wird eine Beziehung (sh:node auf deren Shape, cfy:nesting cfy:reference).
 
 Pfad-Syntax in den Spalten pfad_zum_knoten / pfad_im_knoten:
@@ -662,8 +662,6 @@ for name, r in node_rows.items():
     for f in fields[name]:
         add_field(trie, f)
     emit(sh_, trie)
-    if name in ROOTS:
-        s.add((sh_, CFY.word, Literal(r["wort"])))
 
 s.serialize(OUT_SH, format="turtle")
 print(

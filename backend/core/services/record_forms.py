@@ -11,7 +11,7 @@ from functools import cached_property
 from core.models import Release
 from core.schemas.fields import clean_text, without_code
 from core.services.errors import Conflict, ErrorItem, Invalid
-from core.services.profile_tree import ProfileTree, TreeNode
+from core.services.profile_tree import ProfileTree, TreeNode, local_name
 from core.services.record_validation import RecordValidator
 from core.services.releases import ReleaseService
 
@@ -21,13 +21,12 @@ class FormView:
     """One class form of a release snapshot."""
 
     class_uri: str
-    word: str
     fields: list[dict]
     groups: list[dict] = field(default_factory=list)
 
     @classmethod
     def of(cls, form: dict) -> "FormView":
-        return cls(form["class"], form["word"], effective_fields(form), form["groups"])
+        return cls(form["class"], effective_fields(form), form["groups"])
 
     @cached_property
     def tree(self) -> ProfileTree:
@@ -70,11 +69,11 @@ class PinnedProfile:
 
     def choices(self) -> list[dict]:
         """The class forms a record can start with (WP-135 D14), default first; `label` is the class label in the data model
-        release the profile builds on, without a code (ADR-0023), else the word."""
+        release the profile builds on, without a code (ADR-0023), else the class IRI's local name (ADR-0031 § 3)."""
         labels = self.class_labels
         ordered = sorted(self.forms.values(), key=lambda form: form.class_uri != self.default_class)
         return [
-            {"uri": form.class_uri, "word": form.word, "label": labels.get(form.class_uri) or {"en": form.word}}
+            {"uri": form.class_uri, "label": labels.get(form.class_uri) or {"en": local_name(form.class_uri)}}
             for form in ordered
         ]
 

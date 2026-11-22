@@ -7,7 +7,6 @@ from pydantic import ValidationError
 from core.models import Profile, Project, Release
 from core.permissions import ProjectPermissions
 from core.schemas.profiles import WIDGETS_BY_KIND, ProfileContent, one_form
-from core.schemas.words import free_word, word_for
 from core.services.errors import Conflict, ErrorItem, Invalid, NotFound
 from core.services.projects import ProjectService
 from core.services.property_candidates import PropertyCandidates
@@ -101,21 +100,6 @@ class ProfileService:
         if release.project.kind != Project.Kind.ONTOLOGY:
             raise Invalid("A profile references a release of an ontology project.", code="profile.ontology_kind")
 
-    @staticmethod
-    def _default_words(release: Release, class_forms: list) -> list:
-        """Class forms without a `word` get one from the class label (D6, Q117), suffixed `-2`, `-3` … while it is taken."""
-        rows = ReleaseService.resources_by_uri(release)
-        taken = {f.get("word") for f in class_forms if isinstance(f, dict)}
-        forms = []
-        for form in class_forms:
-            if isinstance(form, dict) and "word" not in form:
-                label = ((rows.get(form.get("class")) or {}).get("data") or {}).get("label") or {}
-                word = word_for(label.get("en") or next(iter(label.values()), ""), str(form.get("class")))
-                form = {**form, "word": free_word(word, taken)}
-                taken.add(form["word"])
-            forms.append(form)
-        return forms
-
     @transaction.atomic
     def create(
         self,
@@ -128,7 +112,7 @@ class ProfileService:
         if project.kind != Project.Kind.PROFILE:
             raise Invalid("Only profile projects have a profile.", code="profile.not_profile")
         self._require_ontology(ontology_release)
-        content = self.validate(self._default_words(ontology_release, class_forms), default_class)
+        content = self.validate(class_forms, default_class)
         return Profile.objects.create(
             project=project, ontology_release=ontology_release, derived_from=derived_from, **content
         )

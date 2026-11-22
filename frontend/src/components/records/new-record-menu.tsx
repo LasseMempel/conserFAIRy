@@ -8,7 +8,7 @@ import { classForms, classLabel, newRecordPath } from "@/lib/record-classes"
 
 /**
  * The page's main action "New <default class>" and, as a secondary menu, the other class forms of the pinned form (WP-135,
- * ADR-0028 § 4). Every class form has a word (Q117), so each one starts at `records/new/<word>`.
+ * ADR-0028 § 4). Each one starts at `records/new?class=<IRI>` (ADR-0031 § 3).
  */
 export function NewRecordMenu({ project }: { project: ProjectDetailOut }) {
   const { t, i18n } = useTranslation()
@@ -27,7 +27,7 @@ export function NewRecordMenu({ project }: { project: ProjectDetailOut }) {
           <DropdownMenuContent align="end">
             {others.map((form) => (
               <DropdownMenuItem key={form.uri} asChild>
-                <Link to={newRecordPath(project.slug, form.word)}>
+                <Link to={newRecordPath(project.slug, form.uri)}>
                   {t("records.newOf", { name: classLabel(form, i18n.language) })}
                 </Link>
               </DropdownMenuItem>

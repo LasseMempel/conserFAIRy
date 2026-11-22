@@ -47,7 +47,7 @@ function LinkedList({
       {editable && form && (
         <Button asChild variant="outline" size="sm" className="justify-self-start">
           <Link
-            to={addToListPath(project.slug, form.word, list.back, record.id)}
+            to={addToListPath(project.slug, form.uri, list.back, record.id)}
             aria-label={t("records.linked.addTo", { name: title })}
           >
             <Plus aria-hidden />

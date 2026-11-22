@@ -5,8 +5,17 @@ import type { ProfileField, ProfileGroup } from "@/lib/profile-draft"
  * `FormsDraft` (WP-156). */
 export type ClassForm = {
   class: string
-  word: string
   fields: ProfileField[]
   groups: ProfileGroup[]
   vocabulary_defaults?: { term_class: string; bindings: Binding[] }[]
+}
+
+/** The last segment of a class IRI (backend `local_name`): a class form's name when the data model has no label (ADR-0031 § 3). */
+export function localName(iri: string): string {
+  return (
+    iri
+      .replace(/[/#]+$/, "")
+      .split(/[/#]/)
+      .pop() ?? iri
+  )
 }

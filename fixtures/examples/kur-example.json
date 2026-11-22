@@ -1,5 +1,5 @@
 {
- "_comment": "Invented example data for the demo (WP-026). Every name, number and site is fictional. Loaded by `manage.py seed_example`: one entry per record, `page` = the word of its page (absent: the default page), `{\"ref\": \"#key\"}` = the notation of the earlier entry with that `key`.",
+ "_comment": "Invented example data for the demo (WP-026). Every name, number and site is fictional. Loaded by `manage.py seed_example`: one entry per record, `class` = the class IRI of its page (absent: the default page), `{\"ref\": \"#key\"}` = the notation of the earlier entry with that `key`.",
  "project": {
   "slug": "kur-example",
   "title": {
@@ -17,7 +17,7 @@
  },
  "records": [
   {
-   "page": "person",
+   "class": "https://www.w3id.org/conservation/terms/ontology/Person",
    "key": "erika",
    "data": {
     "P1_is_identified_by": {
@@ -26,7 +26,7 @@
    }
   },
   {
-   "page": "organisation",
+   "class": "https://www.w3id.org/conservation/terms/ontology/Einrichtung",
    "key": "institute",
    "data": {
     "P1_is_identified_by": {
@@ -35,7 +35,7 @@
    }
   },
   {
-   "page": "organisation",
+   "class": "https://www.w3id.org/conservation/terms/ontology/Einrichtung",
    "key": "lab",
    "data": {
     "P1_is_identified_by": {
@@ -44,7 +44,7 @@
    }
   },
   {
-   "page": "instrument",
+   "class": "https://www.w3id.org/conservation/terms/ontology/Untersuchungsgeraet",
    "key": "xray",
    "data": {
     "P1_is_identified_by": {
@@ -55,7 +55,7 @@
    }
   },
   {
-   "page": "instrument",
+   "class": "https://www.w3id.org/conservation/terms/ontology/Untersuchungsgeraet",
    "key": "xrf",
    "data": {
     "P1_is_identified_by": {
@@ -66,7 +66,7 @@
    }
   },
   {
-   "page": "object",
+   "class": "https://www.w3id.org/conservation/terms/ontology/Objekt",
    "key": "brooch",
    "data": {
     "P102_has_title": [
@@ -128,7 +128,7 @@
    }
   },
   {
-   "page": "object",
+   "class": "https://www.w3id.org/conservation/terms/ontology/Objekt",
    "key": "necklace",
    "data": {
     "P102_has_title": [
@@ -153,7 +153,7 @@
    }
   },
   {
-   "page": "sample",
+   "class": "https://www.w3id.org/conservation/terms/ontology/Probe",
    "key": "fibre-sample",
    "data": {
     "P1_is_identified_by": {
@@ -310,7 +310,7 @@
    }
   },
   {
-   "page": "condition",
+   "class": "https://www.w3id.org/conservation/terms/ontology/Zustandserfassung",
    "data": {
     "^P70_documents": {
      "ref": "#brooch-documentation"
@@ -409,7 +409,7 @@
    }
   },
   {
-   "page": "condition",
+   "class": "https://www.w3id.org/conservation/terms/ontology/Zustandserfassung",
    "data": {
     "^P70_documents": {
      "ref": "#brooch-documentation"
@@ -464,7 +464,7 @@
    }
   },
   {
-   "page": "examination",
+   "class": "https://www.w3id.org/conservation/terms/ontology/Untersuchung",
    "data": {
     "^P70_documents": {
      "ref": "#brooch-documentation"
@@ -499,7 +499,7 @@
    }
   },
   {
-   "page": "examination",
+   "class": "https://www.w3id.org/conservation/terms/ontology/Untersuchung",
    "data": {
     "^P70_documents": {
      "ref": "#brooch-documentation"
@@ -534,7 +534,7 @@
    }
   },
   {
-   "page": "sampling",
+   "class": "https://www.w3id.org/conservation/terms/ontology/Probennahme",
    "data": {
     "^P70_documents": {
      "ref": "#brooch-documentation"
@@ -562,7 +562,7 @@
    }
   },
   {
-   "page": "intervention",
+   "class": "https://www.w3id.org/conservation/terms/ontology/Erhaltungsmassnahme",
    "key": "brooch-intervention",
    "data": {
     "^P70_documents": {
@@ -591,7 +591,7 @@
    }
   },
   {
-   "page": "treatment",
+   "class": "https://www.w3id.org/conservation/terms/ontology/Eingriff",
    "data": {
     "^P9_consists_of": {
      "ref": "#brooch-intervention"
@@ -626,7 +626,7 @@
    }
   },
   {
-   "page": "treatment",
+   "class": "https://www.w3id.org/conservation/terms/ontology/Eingriff",
    "data": {
     "^P9_consists_of": {
      "ref": "#brooch-intervention"
@@ -661,7 +661,7 @@
    }
   },
   {
-   "page": "treatment",
+   "class": "https://www.w3id.org/conservation/terms/ontology/Eingriff",
    "data": {
     "^P9_consists_of": {
      "ref": "#brooch-intervention"
@@ -713,7 +713,7 @@
    }
   },
   {
-   "page": "monitoring",
+   "class": "https://www.w3id.org/conservation/terms/ontology/Monitoring",
    "data": {
     "^P70_documents": {
      "ref": "#brooch-documentation"
@@ -741,7 +741,7 @@
    }
   },
   {
-   "page": "condition",
+   "class": "https://www.w3id.org/conservation/terms/ontology/Zustandserfassung",
    "data": {
     "^P70_documents": {
      "ref": "#necklace-documentation"

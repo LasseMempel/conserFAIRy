@@ -21,7 +21,6 @@ const P31 = CRM + "P31_has_modified"
 const TECHNICAL = /https?:|crm:|\bP31\b|\bE\d+\b|SHACL/
 const OBJECT: ClassForm = {
   class: OBJ,
-  word: "object",
   groups: [],
   vocabulary_defaults: [],
   fields: [
@@ -142,10 +141,8 @@ describe("class forms in the designer", () => {
     expect(await screen.findByRole("button", { name: "Edit field: Date" })).toBeInTheDocument()
     expect(container).not.toHaveTextContent(TECHNICAL)
     const forms = formsOf(await savedBody())
-    expect(forms.map((f) => [f.class, f.word])).toEqual([
-      [OBJ, "object"],
-      [INT, "modification"],
-    ])
+    expect(forms.map((f) => f.class)).toEqual([OBJ, INT])
+    expect(forms[1]).not.toHaveProperty("word")
     expect(forms[1].fields).toEqual([
       expect.objectContaining({ path: [{ property: EX + "date" }], value_kind: "date", datatype: XSD + "date" }),
       expect.objectContaining({
@@ -185,7 +182,7 @@ describe("class forms in the designer", () => {
     fireEvent.keyDown(panel, { key: "Escape" })
     const [object, child] = formsOf(await savedBody())
     expect(object.fields[1]).toMatchObject({ nesting: "list", repeat_at: 0 })
-    expect(child).toMatchObject({ class: INT, word: "modification" })
+    expect(child).toMatchObject({ class: INT })
     expect(child.fields).toEqual([
       expect.objectContaining({
         path: [{ property: P31 }],
@@ -227,7 +224,7 @@ describe("class forms in the designer", () => {
   it("a refetch while editing keeps the open class form", async () => {
     const both = {
       ...structuredClone(PROFILE),
-      class_forms: [OBJECT, { ...OBJECT, class: INT, word: "modification", fields: [] }],
+      class_forms: [OBJECT, { ...OBJECT, class: INT, fields: [] }],
     }
     vi.mocked(getProfile).mockResolvedValue({ data: both } as never)
     renderWithProviders(<ProfileDesigner project={project} />)

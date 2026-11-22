@@ -21,7 +21,7 @@ from core.services.importers.profile import ProfileImportService
 
 PERSON_CLASS = EX + "Person"
 OWNER = field([step(CRM + "P51_has_former_or_current_owner")], "entity", "details", "Owner", 40, nesting="reference")
-PERSON = {"class": PERSON_CLASS, "word": "person", "fields": [field([step(EX + "name")], "text", "text", "Name")]}
+PERSON = {"class": PERSON_CLASS, "fields": [field([step(EX + "name")], "text", "text", "Name")]}
 
 
 def typed(form: dict, *more: dict) -> dict:

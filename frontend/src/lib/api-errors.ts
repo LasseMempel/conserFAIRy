@@ -126,7 +126,7 @@ export function errorCode(error: unknown): string | null {
   return typeof code === "string" && CODE.test(code) ? code : null
 }
 
-/** The coded `items` of an API error body with their input (`params.field`, e.g. `class_forms.0.word`) and sentence (ADR-0027). */
+/** The coded `items` of an API error body with their input (`params.field`, e.g. `class_forms.0.fields`) and sentence (ADR-0027). */
 export function codedItems(error: unknown): { code: string; field: string | null; text: string }[] {
   const items = isRecord(error) && Array.isArray(error.items) ? (error.items as ListedItem[]) : []
   return items.flatMap((item) => {

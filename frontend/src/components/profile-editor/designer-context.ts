@@ -30,8 +30,6 @@ export type DesignerState = {
   /** Plain class label per language (no codes) and its name in the UI language. */
   classLabel: (cls: string) => LangMap
   className: (cls: string) => string
-  /** The error of the last save, shown next to the inputs it is about (WP-158). */
-  saveError: unknown
 }
 
 export const DesignerContext = createContext<DesignerState | null>(null)

@@ -908,8 +908,7 @@ kurshape:EingriffShape a sh:NodeShape ;
             sh:path [ sh:inversePath crm:P9_consists_of ] ;
             cfy:nesting cfy:reference ;
             cfy:obligation cfy:optional ] ;
-    sh:targetClass kur:Eingriff ;
-    cfy:word "treatment" .
+    sh:targetClass kur:Eingriff .
 
 kurshape:MonitoringShape a sh:NodeShape ;
     sh:name "Monitoring"@de,
@@ -1037,8 +1036,7 @@ Die Erfassung könnte hier hin Form von "Ja/Nein" Abfragen oder Checkboxen erfol
             sh:path kur:ueberpruefteBedingung ;
             sh:severity sh:Warning ;
             cfy:obligation cfy:recommended ] ;
-    sh:targetClass kur:Monitoring ;
-    cfy:word "monitoring" .
+    sh:targetClass kur:Monitoring .
 
 kurshape:ProbennahmeShape a sh:NodeShape ;
     sh:name "Probennahme"@de,
@@ -1142,8 +1140,7 @@ Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfas
             sh:severity sh:Violation ;
             cfy:nesting cfy:reference ;
             cfy:obligation cfy:mandatory ] ;
-    sh:targetClass kur:Probennahme ;
-    cfy:word "sampling" .
+    sh:targetClass kur:Probennahme .
 
 kurshape:UntersuchungShape a sh:NodeShape ;
     sh:name "Untersuchung"@de,
@@ -1297,8 +1294,7 @@ Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfas
             sh:order 120 ;
             sh:path kur:untersuchungsstelle ;
             cfy:obligation cfy:conditional ] ;
-    sh:targetClass kur:Untersuchung ;
-    cfy:word "examination" .
+    sh:targetClass kur:Untersuchung .
 
 kurshape:UntersuchungsgeraetShape a sh:NodeShape ;
     sh:name "Untersuchungsgerät"@de,
@@ -1335,8 +1331,7 @@ kurshape:UntersuchungsgeraetShape a sh:NodeShape ;
             sh:path kur:geraeteeinstellungen ;
             sh:severity sh:Warning ;
             cfy:obligation cfy:recommended ] ;
-    sh:targetClass kur:Untersuchungsgeraet ;
-    cfy:word "instrument" .
+    sh:targetClass kur:Untersuchungsgeraet .
 
 kurshape:ErhaltungsmassnahmeShape a sh:NodeShape ;
     sh:name "Erhaltungsmaßnahme"@de,
@@ -1460,8 +1455,7 @@ In Angabe des Zeitaufwandes soll nach Möglichkeit in Stunden erfolgen"""@de ;
             sh:order 580 ;
             sh:path kur:hatArbeitsaufwand ;
             cfy:obligation cfy:optional ] ;
-    sh:targetClass kur:Erhaltungsmassnahme ;
-    cfy:word "intervention" .
+    sh:targetClass kur:Erhaltungsmassnahme .
 
 kurshape:ProbeShape a sh:NodeShape ;
     sh:name "Probe"@de,
@@ -1492,8 +1486,7 @@ Der genaue Aufbau der Kennung kann individuell gestaltet werden. Im Idealfall wi
             sh:path kur:probenbeschreibung ;
             sh:severity sh:Warning ;
             cfy:obligation cfy:recommended ] ;
-    sh:targetClass kur:Probe ;
-    cfy:word "sample" .
+    sh:targetClass kur:Probe .
 
 kurshape:ZustandserfassungShape a sh:NodeShape ;
     sh:name "Zustandserfassung"@de,
@@ -1634,8 +1627,7 @@ Der Verweis kann je nach Medium unterschiedlich ausfallen. Als URI/URL zu einem 
             sh:path kur:konservatorischeVorgeschichte ;
             sh:severity sh:Warning ;
             cfy:obligation cfy:recommended ] ;
-    sh:targetClass kur:Zustandserfassung ;
-    cfy:word "condition" .
+    sh:targetClass kur:Zustandserfassung .
 
 unit:CentiM rdfs:label "Zentimeter (cm)"@de,
         "centimetre (cm)"@en .
@@ -1668,8 +1660,7 @@ kurshape:EinrichtungShape a sh:NodeShape ;
                             sh:severity sh:Violation ;
                             cfy:obligation cfy:mandatory ] ] ;
             sh:path crm:P1_is_identified_by ] ;
-    sh:targetClass kur:Einrichtung ;
-    cfy:word "organisation" .
+    sh:targetClass kur:Einrichtung .
 
 kurshape:DokumentationShape a sh:NodeShape ;
     sh:name "Dokumentation"@de,
@@ -1875,8 +1866,7 @@ Gängige wissenschaftliche Zitationsweisen sind einzuhalten. Im Idealfall enthä
             sh:path [ sh:inversePath crm:P94_has_created ] ;
             sh:severity sh:Violation ;
             cfy:obligation cfy:mandatory ] ;
-    sh:targetClass kur:Dokumentation ;
-    cfy:word "documentation" .
+    sh:targetClass kur:Dokumentation .
 
 kurshape:GroupDBC278 a sh:PropertyGroup ;
     rdfs:label "aktuelle Maße"@de,
@@ -1905,8 +1895,7 @@ kurshape:PersonShape a sh:NodeShape ;
                             sh:severity sh:Violation ;
                             cfy:obligation cfy:mandatory ] ] ;
             sh:path crm:P1_is_identified_by ] ;
-    sh:targetClass kur:Person ;
-    cfy:word "person" .
+    sh:targetClass kur:Person .
 
 kurshape:ObjektShape a sh:NodeShape ;
     sh:name "Objektkennzeichnung"@de,
@@ -2074,8 +2063,7 @@ An dieser Stelle sollten auch ergänzende Informationen zu anderen Metadaten ein
             sh:order 900 ;
             sh:path kur:weitereObjekteigenschaften ;
             cfy:obligation cfy:optional ] ;
-    sh:targetClass kur:Objekt ;
-    cfy:word "object" .
+    sh:targetClass kur:Objekt .
 
 kurshape:GroupC93638 a sh:PropertyGroup ;
     rdfs:label "Präventive Konservierung"@de,
