@@ -1946,6 +1946,88 @@ export type RecordSearchGroup = {
 }
 
 /**
+ * OrganisationOut
+ */
+export type OrganisationOut = {
+  /**
+   * Segment
+   */
+  segment: string
+  /**
+   * Name
+   */
+  name: {
+    [key: string]: string
+  }
+  /**
+   * Identifiers
+   *
+   * External identifier IRIs (ROR, Wikidata, …), exported as owl:sameAs
+   */
+  identifiers: Array<string>
+  /**
+   * Uri
+   *
+   * The organisation's platform URI (`BASE_URI + segment + /`)
+   */
+  uri: string
+  /**
+   * Role
+   *
+   * The caller's role in the organisation; null for others
+   */
+  role?: "admin" | "member" | null
+}
+
+/**
+ * OrganisationMemberOut
+ */
+export type OrganisationMemberOut = {
+  /**
+   * Orcid
+   */
+  orcid: string | null
+  /**
+   * Display Name
+   */
+  display_name: string
+  /**
+   * Role
+   */
+  role: "admin" | "member"
+  /**
+   * Source
+   *
+   * Where the membership comes from; set by the server
+   */
+  source: "manual" | "federation"
+}
+
+/**
+ * OrganisationMemberIn
+ */
+export type OrganisationMemberIn = {
+  /**
+   * Orcid
+   */
+  orcid: string
+  /**
+   * Role
+   */
+  role: "admin" | "member"
+}
+
+/**
+ * OrganisationRoleIn
+ */
+export type OrganisationRoleIn = {
+  /**
+   * Role
+   */
+  role: "admin" | "member"
+}
+
+/**
  * PropertyOut
  */
 export type PropertyOut = {
@@ -3688,6 +3770,141 @@ export type SearchRecordsResponses = {
 }
 
 export type SearchRecordsResponse = SearchRecordsResponses[keyof SearchRecordsResponses]
+
+export type ListOrganisationsData = {
+  body?: never
+  path?: never
+  query?: never
+  url: "/api/organisations"
+}
+
+export type ListOrganisationsResponses = {
+  /**
+   * Response
+   *
+   * OK
+   */
+  200: Array<OrganisationOut>
+}
+
+export type ListOrganisationsResponse = ListOrganisationsResponses[keyof ListOrganisationsResponses]
+
+export type GetOrganisationData = {
+  body?: never
+  path: {
+    /**
+     * Segment
+     */
+    segment: string
+  }
+  query?: never
+  url: "/api/organisations/{segment}"
+}
+
+export type GetOrganisationResponses = {
+  /**
+   * OK
+   */
+  200: OrganisationOut
+}
+
+export type GetOrganisationResponse = GetOrganisationResponses[keyof GetOrganisationResponses]
+
+export type ListOrganisationMembersData = {
+  body?: never
+  path: {
+    /**
+     * Segment
+     */
+    segment: string
+  }
+  query?: never
+  url: "/api/organisations/{segment}/members"
+}
+
+export type ListOrganisationMembersResponses = {
+  /**
+   * Response
+   *
+   * OK
+   */
+  200: Array<OrganisationMemberOut>
+}
+
+export type ListOrganisationMembersResponse = ListOrganisationMembersResponses[keyof ListOrganisationMembersResponses]
+
+export type AddOrganisationMemberData = {
+  body: OrganisationMemberIn
+  path: {
+    /**
+     * Segment
+     */
+    segment: string
+  }
+  query?: never
+  url: "/api/organisations/{segment}/members"
+}
+
+export type AddOrganisationMemberResponses = {
+  /**
+   * Created
+   */
+  201: OrganisationMemberOut
+}
+
+export type AddOrganisationMemberResponse = AddOrganisationMemberResponses[keyof AddOrganisationMemberResponses]
+
+export type RemoveOrganisationMemberData = {
+  body?: never
+  path: {
+    /**
+     * Segment
+     */
+    segment: string
+    /**
+     * Orcid
+     */
+    orcid: string
+  }
+  query?: never
+  url: "/api/organisations/{segment}/members/{orcid}"
+}
+
+export type RemoveOrganisationMemberResponses = {
+  /**
+   * No Content
+   */
+  204: void
+}
+
+export type RemoveOrganisationMemberResponse =
+  RemoveOrganisationMemberResponses[keyof RemoveOrganisationMemberResponses]
+
+export type ChangeOrganisationMemberRoleData = {
+  body: OrganisationRoleIn
+  path: {
+    /**
+     * Segment
+     */
+    segment: string
+    /**
+     * Orcid
+     */
+    orcid: string
+  }
+  query?: never
+  url: "/api/organisations/{segment}/members/{orcid}"
+}
+
+export type ChangeOrganisationMemberRoleResponses = {
+  /**
+   * OK
+   */
+  200: OrganisationMemberOut
+}
+
+export type ChangeOrganisationMemberRoleResponse =
+  ChangeOrganisationMemberRoleResponses[keyof ChangeOrganisationMemberRoleResponses]
 
 export type RegistryPropertiesData = {
   body?: never

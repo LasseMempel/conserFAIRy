@@ -131,6 +131,10 @@ class UriBuilder:
         segments = path.split("/")
         return (segments[0], segments[1]) if len(segments) == 2 and all(segments) else None
 
+    def organisation_uri(self, segment: str) -> str:
+        """Every organisation has a platform URI, also without external identifiers (ADR-0026 C1)."""
+        return f"{self.base_uri}{segment}/"
+
     def conserfairy_namespace(self, project: Project) -> str:
         return f"{self.base_uri}{project.slug}/"
 

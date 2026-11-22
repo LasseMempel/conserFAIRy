@@ -202,6 +202,16 @@
       "exists": "This person is already a member.",
       "unknown_orcid": "Nobody with this ORCID iD has used conserFAIRy yet. The person must log in once."
     },
+    "organisation": {
+      "not_found": "This organisation was not found.",
+      "forbidden": "Only the organisation's admins can do this.",
+      "last_admin": "An organisation needs at least one admin. Make someone else an admin first.",
+      "member_exists": "This person is already a member of the organisation.",
+      "member_not_found": "This person is not a member of the organisation.",
+      "segment_taken": "The short name “{{segment}}” is already taken.",
+      "identifier_taken": "“{{value}}” already belongs to another organisation.",
+      "platform_identifier": "“{{value}}” is a conserFAIRy address; enter the organisation's address elsewhere (for example ROR or Wikidata)."
+    },
     "release": {
       "not_found": "This version was not found.",
       "version_invalid": "“{{version}}” cannot be used as a version: use letters, digits, dots or hyphens, no spaces (for example 1.0).",

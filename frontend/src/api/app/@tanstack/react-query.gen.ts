@@ -12,8 +12,10 @@ import { client } from "../client.gen"
 import {
   addImport,
   addMember,
+  addOrganisationMember,
   addReusedElements,
   changeMemberRole,
+  changeOrganisationMemberRole,
   conceptAncestors,
   conceptChildren,
   createProject,
@@ -31,6 +33,7 @@ import {
   exportRelease,
   getConcept,
   getOntologyHeader,
+  getOrganisation,
   getProfile,
   getProject,
   getRecord,
@@ -43,6 +46,8 @@ import {
   importProfile,
   importVocabulary,
   listMembers,
+  listOrganisationMembers,
+  listOrganisations,
   listProjects,
   listRecords,
   listReleases,
@@ -64,6 +69,7 @@ import {
   releaseClasses,
   removeImport,
   removeMember,
+  removeOrganisationMember,
   removeReusedElement,
   resourceConnections,
   resourceTree,
@@ -83,10 +89,14 @@ import type {
   AddImportResponse,
   AddMemberData,
   AddMemberResponse,
+  AddOrganisationMemberData,
+  AddOrganisationMemberResponse,
   AddReusedElementsData,
   AddReusedElementsResponse,
   ChangeMemberRoleData,
   ChangeMemberRoleResponse,
+  ChangeOrganisationMemberRoleData,
+  ChangeOrganisationMemberRoleResponse,
   ConceptAncestorsData,
   ConceptAncestorsResponse,
   ConceptChildrenData,
@@ -118,6 +128,8 @@ import type {
   GetConceptResponse,
   GetOntologyHeaderData,
   GetOntologyHeaderResponse,
+  GetOrganisationData,
+  GetOrganisationResponse,
   GetProfileData,
   GetProfileResponse,
   GetProjectData,
@@ -142,6 +154,10 @@ import type {
   ImportVocabularyResponse,
   ListMembersData,
   ListMembersResponse,
+  ListOrganisationMembersData,
+  ListOrganisationMembersResponse,
+  ListOrganisationsData,
+  ListOrganisationsResponse,
   ListProjectsData,
   ListProjectsResponse,
   ListRecordsData,
@@ -181,6 +197,8 @@ import type {
   RemoveImportResponse,
   RemoveMemberData,
   RemoveMemberResponse,
+  RemoveOrganisationMemberData,
+  RemoveOrganisationMemberResponse,
   RemoveReusedElementData,
   RemoveReusedElementResponse,
   ResourceConnectionsData,
@@ -1595,6 +1613,154 @@ export const searchRecordsOptions = (options: Options<SearchRecordsData>) =>
     },
     queryKey: searchRecordsQueryKey(options),
   })
+
+export const listOrganisationsQueryKey = (options?: Options<ListOrganisationsData>) =>
+  createQueryKey("listOrganisations", options)
+
+/**
+ * List Organisations
+ */
+export const listOrganisationsOptions = (options?: Options<ListOrganisationsData>) =>
+  queryOptions<
+    ListOrganisationsResponse,
+    DefaultError,
+    ListOrganisationsResponse,
+    ReturnType<typeof listOrganisationsQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await listOrganisations({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: listOrganisationsQueryKey(options),
+  })
+
+export const getOrganisationQueryKey = (options: Options<GetOrganisationData>) =>
+  createQueryKey("getOrganisation", options)
+
+/**
+ * Get Organisation
+ */
+export const getOrganisationOptions = (options: Options<GetOrganisationData>) =>
+  queryOptions<
+    GetOrganisationResponse,
+    DefaultError,
+    GetOrganisationResponse,
+    ReturnType<typeof getOrganisationQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await getOrganisation({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: getOrganisationQueryKey(options),
+  })
+
+export const listOrganisationMembersQueryKey = (options: Options<ListOrganisationMembersData>) =>
+  createQueryKey("listOrganisationMembers", options)
+
+/**
+ * List Organisation Members
+ */
+export const listOrganisationMembersOptions = (options: Options<ListOrganisationMembersData>) =>
+  queryOptions<
+    ListOrganisationMembersResponse,
+    DefaultError,
+    ListOrganisationMembersResponse,
+    ReturnType<typeof listOrganisationMembersQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await listOrganisationMembers({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: listOrganisationMembersQueryKey(options),
+  })
+
+/**
+ * Add Organisation Member
+ */
+export const addOrganisationMemberMutation = (
+  options?: Partial<Options<AddOrganisationMemberData>>
+): UseMutationOptions<AddOrganisationMemberResponse, DefaultError, Options<AddOrganisationMemberData>> => {
+  const mutationOptions: UseMutationOptions<
+    AddOrganisationMemberResponse,
+    DefaultError,
+    Options<AddOrganisationMemberData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await addOrganisationMember({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
+
+/**
+ * Remove Organisation Member
+ */
+export const removeOrganisationMemberMutation = (
+  options?: Partial<Options<RemoveOrganisationMemberData>>
+): UseMutationOptions<RemoveOrganisationMemberResponse, DefaultError, Options<RemoveOrganisationMemberData>> => {
+  const mutationOptions: UseMutationOptions<
+    RemoveOrganisationMemberResponse,
+    DefaultError,
+    Options<RemoveOrganisationMemberData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await removeOrganisationMember({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
+
+/**
+ * Change Organisation Member Role
+ */
+export const changeOrganisationMemberRoleMutation = (
+  options?: Partial<Options<ChangeOrganisationMemberRoleData>>
+): UseMutationOptions<
+  ChangeOrganisationMemberRoleResponse,
+  DefaultError,
+  Options<ChangeOrganisationMemberRoleData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    ChangeOrganisationMemberRoleResponse,
+    DefaultError,
+    Options<ChangeOrganisationMemberRoleData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await changeOrganisationMemberRole({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      })
+      return data
+    },
+  }
+  return mutationOptions
+}
 
 export const registryPropertiesQueryKey = (options: Options<RegistryPropertiesData>) =>
   createQueryKey("registryProperties", options)

@@ -7,6 +7,7 @@ from core.models import Membership, Project, Resource
 from core.permissions import ProjectPermissions
 from core.services.errors import Conflict, Forbidden, Invalid, NotFound
 from core.services.graph import GraphService
+from core.services.organisations import OrganisationService
 from core.services.sources.service import VocabularySourceService
 from core.services.users import UserDirectory
 
@@ -77,6 +78,13 @@ class ProjectService:
             )
         if builds_on:
             data["origin"] = Project.Origin.REUSED
+        if OrganisationService.segment_taken(data["slug"]):  # reserved against each other (ADR-0026 C8)
+            raise Invalid(
+                f"Slug {data['slug']!r} is reserved.",
+                field="slug",
+                code="project.slug_reserved",
+                params={"slug": data["slug"]},
+            )
         try:
             with transaction.atomic():
                 project = Project.objects.create(**data)

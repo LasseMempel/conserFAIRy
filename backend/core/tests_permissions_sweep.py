@@ -18,6 +18,7 @@ PARAMS = {
     "version": "1.0",
     "project": "missing-project",
     "orcid": ORCID["target"],
+    "segment": "missing-organisation",
 }
 # Strings are absolute URIs unless their name asks for something else.
 STRINGS = {"slug": "sweep-project", "project": "missing-project", "orcid": ORCID["target"], "version": "1.0"}

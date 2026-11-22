@@ -4,7 +4,7 @@ from django.contrib.auth.models import AnonymousUser
 
 from django.db.models import Q
 
-from core.models import Membership, Project, VocabularySource
+from core.models import Membership, OrganisationMembership, Project, VocabularySource
 
 Role = Membership.Role
 RANK = {Role.VIEWER: 1, Role.CONTRIBUTOR: 2, Role.EDITOR: 3, Role.OWNER: 4}
@@ -80,3 +80,28 @@ class SourcePermissions:
         internal = Q(kind=VocabularySource.Kind.INTERNAL, project__in=ProjectPermissions.visible_projects(user))
         remote = ~Q(kind=VocabularySource.Kind.INTERNAL) if user.is_authenticated else Q(pk__in=[])
         return sources.filter(internal | remote).select_related("project")
+
+
+class OrganisationPermissions:
+    """Role of one user in one organisation (ADR-0026). Reads memberships only, never their `source` or the login method (C3).
+    A site admin acts as fallback organisation admin. Organisation roles grant nothing in projects (C5)."""
+
+    def __init__(self, user, organisation):
+        self.user = user or AnonymousUser()
+        self.organisation = organisation
+        self.role = (
+            OrganisationMembership.objects.filter(organisation=organisation, user=self.user)
+            .values_list("role", flat=True)
+            .first()
+            if self.user.is_authenticated
+            else None
+        )
+
+    def _site_admin(self) -> bool:
+        return self.user.is_authenticated and self.user.is_superuser
+
+    def can_view_members(self) -> bool:
+        return self.role is not None or self._site_admin()
+
+    def can_manage(self) -> bool:
+        return self.role == OrganisationMembership.Role.ADMIN or self._site_admin()

@@ -14,10 +14,14 @@ import type {
   AddImportResponses,
   AddMemberData,
   AddMemberResponses,
+  AddOrganisationMemberData,
+  AddOrganisationMemberResponses,
   AddReusedElementsData,
   AddReusedElementsResponses,
   ChangeMemberRoleData,
   ChangeMemberRoleResponses,
+  ChangeOrganisationMemberRoleData,
+  ChangeOrganisationMemberRoleResponses,
   ConceptAncestorsData,
   ConceptAncestorsResponses,
   ConceptChildrenData,
@@ -52,6 +56,8 @@ import type {
   GetConceptResponses,
   GetOntologyHeaderData,
   GetOntologyHeaderResponses,
+  GetOrganisationData,
+  GetOrganisationResponses,
   GetProfileData,
   GetProfileResponses,
   GetProjectData,
@@ -76,6 +82,10 @@ import type {
   ImportVocabularyResponses,
   ListMembersData,
   ListMembersResponses,
+  ListOrganisationMembersData,
+  ListOrganisationMembersResponses,
+  ListOrganisationsData,
+  ListOrganisationsResponses,
   ListProjectsData,
   ListProjectsResponses,
   ListRecordsData,
@@ -116,6 +126,8 @@ import type {
   RemoveImportResponses,
   RemoveMemberData,
   RemoveMemberResponses,
+  RemoveOrganisationMemberData,
+  RemoveOrganisationMemberResponses,
   RemoveReusedElementData,
   RemoveReusedElementResponses,
   ResourceConnectionsData,
@@ -1174,6 +1186,108 @@ export const searchRecords = <ThrowOnError extends boolean = false>(
   (options.client ?? client).get<SearchRecordsResponses, unknown, ThrowOnError>({
     url: "/api/records/search",
     ...options,
+  })
+
+/**
+ * List Organisations
+ */
+export const listOrganisations = <ThrowOnError extends boolean = false>(
+  options?: Options<ListOrganisationsData, ThrowOnError>
+): RequestResult<ListOrganisationsResponses, unknown, ThrowOnError> =>
+  (options?.client ?? client).get<ListOrganisationsResponses, unknown, ThrowOnError>({
+    url: "/api/organisations",
+    ...options,
+  })
+
+/**
+ * Get Organisation
+ */
+export const getOrganisation = <ThrowOnError extends boolean = false>(
+  options: Options<GetOrganisationData, ThrowOnError>
+): RequestResult<GetOrganisationResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<GetOrganisationResponses, unknown, ThrowOnError>({
+    url: "/api/organisations/{segment}",
+    ...options,
+  })
+
+/**
+ * List Organisation Members
+ */
+export const listOrganisationMembers = <ThrowOnError extends boolean = false>(
+  options: Options<ListOrganisationMembersData, ThrowOnError>
+): RequestResult<ListOrganisationMembersResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<ListOrganisationMembersResponses, unknown, ThrowOnError>({
+    security: [
+      {
+        in: "cookie",
+        name: "conserfairy_sessionid",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/organisations/{segment}/members",
+    ...options,
+  })
+
+/**
+ * Add Organisation Member
+ */
+export const addOrganisationMember = <ThrowOnError extends boolean = false>(
+  options: Options<AddOrganisationMemberData, ThrowOnError>
+): RequestResult<AddOrganisationMemberResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).post<AddOrganisationMemberResponses, unknown, ThrowOnError>({
+    security: [
+      {
+        in: "cookie",
+        name: "conserfairy_sessionid",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/organisations/{segment}/members",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  })
+
+/**
+ * Remove Organisation Member
+ */
+export const removeOrganisationMember = <ThrowOnError extends boolean = false>(
+  options: Options<RemoveOrganisationMemberData, ThrowOnError>
+): RequestResult<RemoveOrganisationMemberResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).delete<RemoveOrganisationMemberResponses, unknown, ThrowOnError>({
+    security: [
+      {
+        in: "cookie",
+        name: "conserfairy_sessionid",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/organisations/{segment}/members/{orcid}",
+    ...options,
+  })
+
+/**
+ * Change Organisation Member Role
+ */
+export const changeOrganisationMemberRole = <ThrowOnError extends boolean = false>(
+  options: Options<ChangeOrganisationMemberRoleData, ThrowOnError>
+): RequestResult<ChangeOrganisationMemberRoleResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).patch<ChangeOrganisationMemberRoleResponses, unknown, ThrowOnError>({
+    security: [
+      {
+        in: "cookie",
+        name: "conserfairy_sessionid",
+        type: "apiKey",
+      },
+    ],
+    url: "/api/organisations/{segment}/members/{orcid}",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
   })
 
 /**

@@ -44,6 +44,7 @@ AREAS = (
     "record",
     "source",
     "reuse",
+    "organisation",
 )
 CODE = re.compile(rf'"((?:{"|".join(AREAS)})(?:\.[a-z_]+)+)"')
 

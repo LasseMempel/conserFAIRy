@@ -3153,6 +3153,245 @@
         ]
       }
     },
+    "/api/organisations": {
+      "get": {
+        "operationId": "list_organisations",
+        "summary": "List Organisations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OrganisationOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "organisations"
+        ]
+      }
+    },
+    "/api/organisations/{segment}": {
+      "get": {
+        "operationId": "get_organisation",
+        "summary": "Get Organisation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "segment",
+            "schema": {
+              "title": "Segment",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganisationOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "organisations"
+        ]
+      }
+    },
+    "/api/organisations/{segment}/members": {
+      "get": {
+        "operationId": "list_organisation_members",
+        "summary": "List Organisation Members",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "segment",
+            "schema": {
+              "title": "Segment",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OrganisationMemberOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "organisations"
+        ],
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "add_organisation_member",
+        "summary": "Add Organisation Member",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "segment",
+            "schema": {
+              "title": "Segment",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganisationMemberOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "organisations"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganisationMemberIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
+    "/api/organisations/{segment}/members/{orcid}": {
+      "patch": {
+        "operationId": "change_organisation_member_role",
+        "summary": "Change Organisation Member Role",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "segment",
+            "schema": {
+              "title": "Segment",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "orcid",
+            "schema": {
+              "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$",
+              "title": "Orcid",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganisationMemberOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "organisations"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrganisationRoleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "remove_organisation_member",
+        "summary": "Remove Organisation Member",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "segment",
+            "schema": {
+              "title": "Segment",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "orcid",
+            "schema": {
+              "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$",
+              "title": "Orcid",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "organisations"
+        ],
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
+    },
     "/api/registry/{type}": {
       "get": {
         "operationId": "registry_properties",
@@ -6844,6 +7083,142 @@
           "hits"
         ],
         "title": "RecordSearchGroup",
+        "type": "object"
+      },
+      "OrganisationOut": {
+        "properties": {
+          "segment": {
+            "title": "Segment",
+            "type": "string"
+          },
+          "name": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Name",
+            "type": "object"
+          },
+          "identifiers": {
+            "description": "External identifier IRIs (ROR, Wikidata, …), exported as owl:sameAs",
+            "items": {
+              "type": "string"
+            },
+            "title": "Identifiers",
+            "type": "array"
+          },
+          "uri": {
+            "description": "The organisation's platform URI (`BASE_URI + segment + /`)",
+            "title": "Uri",
+            "type": "string"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "admin",
+                  "member"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The caller's role in the organisation; null for others",
+            "title": "Role"
+          }
+        },
+        "required": [
+          "segment",
+          "name",
+          "identifiers",
+          "uri"
+        ],
+        "title": "OrganisationOut",
+        "type": "object"
+      },
+      "OrganisationMemberOut": {
+        "properties": {
+          "orcid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orcid"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "admin",
+              "member"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "source": {
+            "description": "Where the membership comes from; set by the server",
+            "enum": [
+              "manual",
+              "federation"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "orcid",
+          "display_name",
+          "role",
+          "source"
+        ],
+        "title": "OrganisationMemberOut",
+        "type": "object"
+      },
+      "OrganisationMemberIn": {
+        "properties": {
+          "orcid": {
+            "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$",
+            "title": "Orcid",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "admin",
+              "member"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "orcid",
+          "role"
+        ],
+        "title": "OrganisationMemberIn",
+        "type": "object"
+      },
+      "OrganisationRoleIn": {
+        "properties": {
+          "role": {
+            "enum": [
+              "admin",
+              "member"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role"
+        ],
+        "title": "OrganisationRoleIn",
         "type": "object"
       },
       "PropertyOut": {
