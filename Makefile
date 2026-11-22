@@ -13,9 +13,10 @@
 #   make api       # export the OpenAPI spec and regenerate the TypeScript client
 #   make e2e       # browser end-to-end tests (Playwright) on their own database and servers (8001/5174)
 #   make demo      # load the seeds and the example project (dev database; STACK=1 for the Docker stack)
+#   make test-audit # opt-in test suite audit data (WP-190): coverage per test, code only tests reach, slowest tests
 # ---------------------------------------------------------------------------
 
-.PHONY: setup test tested format dev backend frontend clean hooks ensure-db db up down logs backup restore db-reset api api-check e2e demo
+.PHONY: setup test test-audit tested format dev backend frontend clean hooks ensure-db db up down logs backup restore db-reset api api-check e2e demo
 
 COMPOSE_DEV = docker compose -f docker-compose.yml -f docker-compose.dev.yml
 
@@ -42,6 +43,11 @@ test: ensure-db
 	@echo "==> All tests passed."
 	@# Remember the tested commit when the tree is clean, so the pre-push hook does not run the same suite again.
 	@if [ -z "$$(git status --porcelain)" ]; then git rev-parse HEAD > "$$(git rev-parse --git-path conserfairy-tested)"; fi
+
+# WP-190: raw data for the test pass of a seam audit (docs/audit/README.md § Test pass), into docs/audit/<yyyy-mm>-tests/raw/
+# (ignored by git; TEST_AUDIT_OUT overrides). Slow and opt-in: never part of `make test`, the pre-push hook or CI.
+test-audit: ensure-db
+	@scripts/audit-tests.sh
 
 # WP-149: 120 characters on both sides; `make test` fails on unformatted code. Migrations are excluded (pyproject.toml).
 format:

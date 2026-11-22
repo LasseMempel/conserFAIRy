@@ -34,3 +34,5 @@ backups/
 # Brand material (style guides, fonts, logos): licensed per instance, not part of the open-source repo
 docs/design/source/
 
+# Raw output of `make test-audit` (WP-190): regenerated, never committed
+docs/audit/*/raw/
