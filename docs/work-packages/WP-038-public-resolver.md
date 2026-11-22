@@ -1,0 +1,78 @@
+# WP-038: Public resolver for conserFAIRy URIs
+
+Status: draft
+
+Tier: strong+review   ·   Depends on: WP-012, WP-036, WP-047 (per-resource RDF), WP-179   ·   Size: M (one commit series)
+<!-- +review: new public route outside /api/, `frontend/nginx.conf` location, settings (redirect host). -->
+
+## Goal
+Every URI in the conserFAIRy namespace dereferences: `BASE_URI/<slug>/<local id>` (term, class, property, record),
+`BASE_URI/<slug>/` (project) and `BASE_URI/<slug>/version/<v>` (release, ADR-0025 B2) answer by content negotiation: `text/html`
+→ 303 to the app page, Turtle and JSON-LD → 303 to the RDF of WP-047 (or served directly, D1). Private projects and unknown URIs
+answer 404 alike; deprecated resources still resolve and say so (`owl:deprecated`, `dct:isReplacedBy`); deleted ones answer 404 (D3).
+w3id `conserfairy/*` redirects to `<app>/id/*` (Q3; human step).
+
+## Read first
+`docs/adr/0002-uri-policy.md` § Decision (resolver paragraph); `docs/adr/0025-platform-uris-versions-and-upgrades.md` § B2, Details;
+`docs/adr/0026-organisations-and-institutional-namespaces.md` § Consequences (organisation segment);
+`backend/core/services/identifiers.py` (`UriBuilder.platform_path`, `parse`); `backend/djangoproject/urls.py`;
+`frontend/nginx.conf.template` (backend locations); `docs/work-packages/WP-047-rdf-downloads-for-every-kind.md` § Tasks 1, 3;
+`frontend/src/App.tsx` (routes, `?item=`).
+
+## Seams
+- `UriBuilder.parse` is the only URI reader (also used by `LinkBuilder`); organisation segments (WP-102) parse there too, so the
+  resolver gets them for free; `tests_identifiers*.py`.
+- Visibility: `ProjectService.get` for the reader (anonymous on the public resolver): private → 404, never 403 (STATUS rule:
+  refusals name no project).
+- State served (D2): what a URI means for other projects is its latest release (ADR-0025 B4, `LinkBuilder.resolve_uri`); the
+  resolver follows the same rule.
+- nginx: new location `${URL_PREFIX}/id/` to the backend (CSP and headers as the API); the SPA fallback must not swallow it.
+- Throttle: anonymous resolver hits share `ANONYMOUS_EXPORTS` (bot policy WP-167 later).
+- Dev: `BASE_URI` default `http://127.0.0.1:8000/id/` already points at the backend.
+
+## Tasks
+1. `core/services/resolver.py` (`Resolver`): URI path → (project, kind, local id | version | none) via `UriBuilder`; visibility; the
+   target (app path or RDF URL) per accepted type; `Accept` parsing with quality values (`text/turtle`, `application/ld+json`,
+   `application/rdf+xml` for ontologies, `text/html` default).
+2. Django view at `id/<path:rest>` (outside ninja: it answers redirects, not JSON), 303 with `Vary: Accept`; 404 page plain text.
+3. App paths: term/class/property → `/p/<slug>/<concepts|classes|properties>?item=<id>`; record → `/p/<slug>/records/<id>`;
+   project → `/p/<slug>`; version → `/p/<slug>/releases` (D4).
+4. `frontend/nginx.conf.template`: `location ~ ^${URL_PREFIX}/id/` → backend; `docs/install.md` (w3id rule text for the human).
+5. `docs/STATUS.md` (new line: resolver), `CHANGELOG.md`; Q3/Q41 notes: Q41's resolver part answered.
+
+## Acceptance criteria
+- `curl -H 'Accept: text/turtle' <BASE_URI>/conservation-thesaurus/<notation>` → 303 to that term's RDF; with `text/html` → 303
+  to the term in the app.
+- A private project's resource URI → 404 for anonymous, the same body as an unknown URI.
+- A version IRI resolves to the release's RDF (Turtle) and to the releases page (HTML).
+
+## Tests required
+Resolver service: every URI shape (resource, project, version, organisation segment once WP-102 is in, unknown, look-alike host,
+query/fragment refused); `Accept` negotiation incl. q-values and `*/*`; visibility (public, private as member and as stranger,
+deprecated, deleted); view: 303 + `Vary`, 404; nginx config test if one exists for locations (`core/tests_limits.py` pattern).
+
+## Out of scope
+PID guarantees and entity records for legacy IDs (WP-048). Serving HTML pages from the backend. The w3id pull request (human).
+
+## Review focus
+No open redirect: targets are built only from parsed slug, id and version (validated patterns), never from the request's path text;
+private projects indistinguishable from unknown ones (status, body, timing within reason); `Accept` parsing cannot raise.
+
+## Decisions
+- D1 **Redirect or serve RDF directly?** **Recommendation: 303 to the RDF URL of WP-047** (one RDF path, its caching and
+  permission code; Linked Data practice for non-information resources).
+- D2 **Live state or latest release?** (a) latest release only (ADR-0025 B4: what other projects see); (b) live state for members.
+  **Recommendation: (a) for RDF** (a PID should answer published content; unreleased resources 404 for RDF), **HTML always to the
+  app page** (the app shows the live state to those who may see it). Cross-package: Q153.
+- D3 **Deleted resources: 404 or 410?** ADR-0002 says 410 for comments. **Recommendation: 404 for resources** (deletion is only
+  possible before release, ADR-0031, so a released URI is never deleted) — no tombstones needed.
+- D4 **Version IRI HTML target:** releases page. **Recommendation: yes** (no single-release page exists).
+- D5 **Own and organisation namespaces** (`Project.namespace` not under `BASE_URI`): not resolvable here. **Recommendation:**
+  out of scope; their owners redirect themselves.
+
+## Human steps
+After deployment: the w3id pull request for `conserfairy/*` → `<app>/id/*` (Q3; ADR-0002: do not automate w3id changes).
+
+## Result
+
+## Review

@@ -1,0 +1,67 @@
+# WP-179: OWL export of an ontology project and release
+
+Status: draft
+
+Tier: strong+review   ·   Depends on: WP-025, WP-036   ·   Size: M (one commit series)
+<!-- +review: new endpoints (AGENTS.md § Security-sensitive areas). Depends on 036 for the shared `ResourceRdfWriter` (036 D1). -->
+
+## Goal
+An ontology project, live and per release, downloads as OWL in Turtle, JSON-LD and RDF/XML: ontology header (title, version,
+`owl:versionIRI`, licence, `owl:imports` of the built-on releases), classes, properties with domain and range (one class or
+`owl:unionOf`, ADR-0029 § 5), inverses (stored once, written once, ADR-0029 § 6), sub-class/-property links, equivalences,
+deprecation and replacements; copies taken from built-on releases with `rdfs:isDefinedBy <version IRI>` (ADR-0025 B3). The round
+trip through the OWL importer is the test.
+
+## Read first
+`docs/import-formats.md` § OWL ontology; `backend/core/services/importers/owl.py` (module docstring, `HANDLED_*`);
+`backend/core/services/importers/owl_lists.py`; `backend/core/schemas/owl.py`; `docs/adr/0025-platform-uris-versions-and-upgrades.md`
+§ B2, B3; `docs/work-packages/WP-036-vocabulary-export.md` § Tasks 1, 3; `backend/core/services/identifiers.py` (`UriBuilder`, version IRI).
+
+## Seams
+- Shared writer of WP-036 (`ResourceRdfWriter`): OWL specifics (union lists, inverse once, header, `isDefinedBy`) are added by kind;
+  `tests_vocabulary_export` stays green.
+- Importer as oracle: export → `OwlMapper` → same classes, properties, lists, inverses, deprecations; ignored-axiom count 0 for an
+  exported file (the export writes nothing the importer ignores, except what D2 allows).
+- Version IRIs: platform projects computed (`BASE_URI + slug + /version/ + v`), foreign ones stored (ADR-0025 B2): both from
+  `UriBuilder`, never rebuilt.
+- Frozen (imported) ontologies export their stored state, CRM included; their size (CRM ~ 400 elements) goes through the same
+  cache-after-permission path as the record export.
+- WP-183 later adds `owl:allValuesFrom` restrictions to this writer (Q138); nothing of it here.
+- Profile SHACL export (`/profile/shapes.ttl`) is separate and unchanged.
+
+## Tasks
+1. `core/services/exporters/ontology.py`: header + elements via `ResourceRdfWriter`; `owl:unionOf` lists for several domain/range
+   classes; `owl:inverseOf` once per pair; `rdfs:isDefinedBy` for taken copies; formats `ttl`, `jsonld`, `xml` (`FORMATS` grows).
+2. API: the `/rdf` and `/releases/{version}/rdf` routes of WP-036 (Q151) answer ontologies with OWL (`format=ttl|jsonld|xml`).
+3. Frontend: download menu on the ontology's classes page and on each release; `lib/export-urls.ts`.
+4. `docs/import-formats.md` § OWL ontology: one paragraph "Export" (what is written); `docs/STATUS.md` (exports line), `CHANGELOG.md`.
+
+## Acceptance criteria
+- The KuR data model exports as Turtle; importing that file as a new frozen ontology gives the same classes, properties, union lists
+  and inverses (round-trip test on the seed).
+- CIDOC CRM (seeded, frozen) exports as RDF/XML and parses with rdflib.
+- A release export equals the snapshot; a private ontology's export is 404 for strangers.
+
+## Tests required
+Round trip on a small ontology with every construct (union, inverse pair, deprecated + replaced, taken copy, equivalence) and on
+the KuR seed; formats parse; endpoints: permission tests (viewer allowed, stranger 404, anonymous public allowed), wrong kind 422.
+
+## Out of scope
+Restrictions (WP-183). Inferred statements (WP-143). Package export (WP-194). Resolver (WP-038).
+
+## Review focus
+Permission before cache; RDF/XML output of user-supplied labels (rdflib escapes; no string-built XML, ADR-0018); file names from
+validated slugs/versions only.
+
+## Decisions
+- D1 **RDF/XML too?** Row says yes. **Recommendation: yes** (Protégé and older tools expect it; rdflib writes it at no cost).
+- D2 **What of the stored data the importer ignores is written?** (e.g. SKOS annotations kept on imported elements.)
+  **Recommendation: write every stored registry field**; a round trip may report them as known data, not as ignored axioms.
+- D3 **`owl:imports` target:** version IRI of each built-on release (ADR-0025 B2/B3). **Recommendation: yes**, the ontology IRI only
+  where a foreign release has no version IRI.
+
+## Human steps
+
+## Result
+
+## Review
