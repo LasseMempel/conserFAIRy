@@ -38,7 +38,7 @@ Drag-and-drop moves in the graph (tree moves stay in the tree view). Sunburst (W
 ## Decisions
 - D1 **Which edges?** **Recommendation: broader only** (the stored hierarchy, ADR-0012); `related` later if wanted.
 - D2 **Start state for large vocabularies:** **Recommendation:** focus on the selection, else the top terms at depth 1.
-- D3 **Place in the order.** **Recommendation: batch line 10 next to WP-042** (records graph); not needed for the demo.
+- D3 **Place in the order.** **Recommendation: batch line 9 next to WP-042** (records graph); not needed for the demo.
 
 ## Human steps
 

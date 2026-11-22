@@ -61,7 +61,7 @@ validated slugs and versions.
 - D1 **One URL scheme** (Q151, decided with WP-036 D2). **Recommendation:** records and SHACL move onto `/rdf`; old routes go;
   does anything outside the app link `profile/shapes.ttl`? (Not known; if so, keep it as an alias.)
 - D2 **File names.** **Recommendation:** `<slug>[-<version>].<kind>.<ext>`, kind ∈ `skos`, `owl`, `shacl`, `records`.
-- D3 **Split 047 / 194** as above. **Recommendation: yes**; 194 stays in line 5 only if Q42 is decided at approval, else after the
+- D3 **Split 047 / 194** as above. **Recommendation: yes**; 194 stays in line 4 (RDF everywhere) only if Q42 is decided at approval, else after the
   meeting.
 
 ## Human steps

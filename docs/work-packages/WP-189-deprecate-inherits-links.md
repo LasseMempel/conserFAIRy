@@ -1,6 +1,6 @@
 # WP-189: Deprecate with a replacement, the same for every kind; slugs fixed at creation
 
-Status: review   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
+Status: done   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
 
 Tier: strong+review   ·   Depends on: WP-186   ·   Size: M (one commit series)
 
@@ -86,3 +86,18 @@ None.
 - Open: Q140 (status 422, active referrers only, replacement must be active).
 
 ## Review
+2026-11-22, batch reviewer (Claude Opus 5.5), diff `reviewed..e1cb49e` (`docs/review-checklist.md`).
+- Checks 1–13 pass. Review focus: `LinkInheritance.inherit` reads referrers through `GraphService.referrers` filtered to
+  `project=self.project` and `status=active`, rewrites only values equal to `{"ref": old}`; lock order project → old resource →
+  referrers in pk order (both writers lock the project first, so a concurrent referrer save waits; test
+  `test_a_referrer_saved_with_the_version_before_the_move_is_stale`). Deprecated records are read-only through `RecordService._locked`
+  on update and deprecate; inheritance skips deprecated referrers.
+- Record deprecate route: owner/editor allowed, contributor/viewer/stranger/anonymous denied (`test_permissions`, `WRITERS`); the
+  resources route stays closed for records.
+- Seams looked at: `resources.py::deprecate` / `_rewrite`, `records.py::deprecate` / `_rewriter`, `record_links.py::refresh_parents`,
+  `projects.py::update`, `deprecate-resource-dialog.tsx`, `replaced-notice.tsx`, `use-records.ts::useRecordDeprecation` (sends
+  `updated_at`; a stale 409 refetches).
+- Finding (fixed, 66630d9): the `ProjectUpdate.slug` comment named status 400; the service answers 422 (Q140 a). Comment only, no test.
+- Open: Q140 (a)–(c), recommendation confirm (row updated).
+
+Verdict: **pass**.

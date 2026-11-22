@@ -1,6 +1,6 @@
 # WP-101: Organisations, verified by a site admin, with members (API)
 
-Status: review   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
+Status: done   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
 
 Tier: strong+review   ·   Depends on: WP-010, WP-045   ·   Size: M (one commit series)
 
@@ -81,3 +81,15 @@ Name the first real organisations and their admins (not needed for the demo).
   run by hand, creates organisations).
 
 ## Review
+2026-11-22, batch reviewer (Claude Opus 5.5), diff `reviewed..e1cb49e` (`docs/review-checklist.md`).
+- Checks 1–13 pass. Review focus: no API route creates, renames or verifies an organisation (`test_the_api_offers_no_create_rename_or_verify`);
+  `source` is output only (`OrganisationMemberIn` has no `source`; test); identifiers are `HttpUri` and not platform URIs, rendered
+  only through `ExternalLink` (`safeHttpUrl`); the reserved names hold both ways (`ProjectService.create` checks segments, the
+  command checks project slugs; tests on both sides). Every endpoint has allowed and denied tests (`tests_organisations.py`,
+  permissions sweep); all checks go through `OrganisationPermissions` in `core/permissions.py`; membership writes lock the
+  organisation row and re-check the actor after the lock.
+- Seams looked at: `UserDirectory` (shared with project members), `schemas/projects.py::Slug`, `api/__init__.py` router order.
+- Open: Q156 (a) the command/project-create race on one name is not locked (accepted note from the Result), (b) N+1 role query
+  in `GET /api/organisations`.
+
+Verdict: **pass**.

@@ -62,7 +62,7 @@ Layout and colours (WP-193, Q124). List/tree beside the graph (WP-129).
   is not found until its switch is on); no server search.
 - D3 **Start state and persistence.** **Recommendation:** selected class → focus on it; none → "show all"; focus and breadcrumb are
   not stored (a reload starts again from the selection).
-- D4 **Split** into 178 / 191 / 192 as above, and the batch line 4 becomes 178, 191, 129, (193), 159; 192 goes to line 10 next to
+- D4 **Split** into 178 / 191 / 192 as above, and the batch line 3 (Graph overhaul) becomes 178, 191, 129, (193), 159; 192 goes to line 9 next to
   042 (not needed for the demo). **Recommendation: yes.**
 
 ## Human steps

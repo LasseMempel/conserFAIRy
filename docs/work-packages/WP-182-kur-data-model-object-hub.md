@@ -2,7 +2,7 @@
 
 Status: draft
 
-Tier: strong   ·   Depends on: WP-186, WP-188, WP-189 (line 1 changes the same seeds)   ·   Size: M (one commit series; data rewrite of the example counted apart, see Seams)
+Tier: strong   ·   Depends on: WP-186, WP-188, WP-189 (batch Addresses and organisations changed the same seeds)   ·   Size: M (one commit series; data rewrite of the example counted apart, see Seams)
 
 ## Goal
 The regenerated KuR data model is connected in the ontology view: every relation the KuR form uses is an own KuR property with KuR

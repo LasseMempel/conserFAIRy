@@ -1,6 +1,6 @@
 # WP-102: Projects in an organisation's namespace (API)
 
-Status: review   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
+Status: done   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
 
 Tier: strong+review   ·   Depends on: WP-096, WP-101, WP-186   ·   Size: M (one commit series)
 
@@ -89,3 +89,20 @@ None.
 - Open: Q154 (choices to confirm at review).
 
 ## Review
+2026-11-22, batch reviewer (Claude Opus 5.5), diff `reviewed..e1cb49e` (`docs/review-checklist.md`).
+- Checks 1–13 pass. Review focus: `parse` reads three segments only after an organisation segment; every reader
+  (`LinkBuilder._defining`, the reused-ontology import) looks up by (segment, slug) via `PlatformUri.projects()`; `is_of` for the own
+  project. Fallback ownership only in `MembershipService.remove` and `OrganisationMembershipService.remove`, only to admins of the
+  project's own organisation (never members, never `leaving`); lock order project(s) → organisation in `remove`, `change_role`
+  (`_ensure_other_owner`) and the organisation removal (tests with `second_waits`). Create/import permission tests for member,
+  admin, stranger, anonymous.
+- Seams looked at (`rg "parse\(|conserfairy_namespace|BASE_URI"`): `links.py`, `importers/ontology.py`, `releases.py::namespace`,
+  `identifiers.py::version_uri`, `record_search.py`, frontend `use-reuse.ts`, `record-picker.tsx`, `use-records.ts` (all read the
+  server's `effective_namespace`), **`uri_overlaps.py`**.
+- Finding (fixed, 97fa247): `UriOverlapService._derived_slug` still derived namespaces as `BASE_URI + slug + "/"`: a file in an
+  organisation project's namespace (`…/leiza/x/`) got no overlap warning, and `…/x/` was reported as the namespace of the
+  organisation project `x`. Now `_derived` reads the segment like `parse` and matches (segment, slug); test
+  `test_overlap_warnings_read_the_segment` fails on the old code.
+- Open: Q154 (a)–(d), recommendation confirm (row updated).
+
+Verdict: **pass**.

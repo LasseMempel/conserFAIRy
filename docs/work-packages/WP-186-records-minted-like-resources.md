@@ -1,6 +1,6 @@
 # WP-186: Records are minted like every other resource
 
-Status: review   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
+Status: done   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
 
 Tier: strong+review   ·   Depends on: WP-141, WP-163   ·   Size: M (one commit series)
 
@@ -77,3 +77,18 @@ Done as specified. Choices made within the package:
   `FormsDraft.identifierOptions`. The designer's naming-word hint no longer says addresses start with it.
 
 ## Review
+2026-11-22, batch reviewer (Claude Opus 5.5), diff `reviewed..e1cb49e` (`docs/review-checklist.md`).
+- Checks 1–13 pass. `make tested` confirmed the batch-end run covers HEAD.
+- Review focus: `local_id` is set only in `RecordService._insert` (`NotationGenerator.claim`, the same path as `ResourceService._local_id`);
+  `update` saves `data`/`issues` only; no route takes `<word>/<id>` any more (record routes and exports use `NOTATION_PATTERN`).
+  A private project's record is no link target for a stranger (`LinkBuilder._defining` starts from `visible_projects`; test
+  `test_another_projects_record_resolves_only_for_readers`). `rg` for the removed codes, keys and helpers finds nothing (i18n included).
+- Seams looked at: `record_names.py` (`matching`, fallback), `record_links.py` (`collect`, `_same`), `links.py::_defining`,
+  `exporters/shacl.py`, `importers/shacl.py`, `api/exports.py`, `lib/records.ts` (`notationUnder`, readers `record-picker.tsx`,
+  `use-records.ts::useRecordAt`), `App.tsx` / `RecordPage.tsx`.
+- Note (resolved here): the Result does not name the deleted tests `core/tests_record_addresses.py`,
+  `components/records/record-address.test.tsx`, `lib/record-keys.test.ts` and the identifier cases of `lib/forms-draft.test.ts`; the
+  reason holds (they tested the removed address following, identifier field and replace action, replaced behaviour, ADR-0031).
+- D1 is a named special case next to Q82 (two kinds only: documentation vs. content projects), no general rule needed (check 13).
+
+Verdict: **pass**.
