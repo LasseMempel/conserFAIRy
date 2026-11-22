@@ -224,6 +224,30 @@ export function useDeprecateResource(slug: string) {
   })
 }
 
+/** What the shared deprecate dialog sends: the replacement (or none) and the version it was decided on (ADR-0024). */
+export type Deprecation = { replacedBy: Ref | null; updatedAt: string }
+
+/** A deprecation of one resource or record for the shared dialog; `newer`: the `updated_at` a stale answer (409) carries. */
+export type Deprecate = {
+  send: (deprecation: Deprecation, onSuccess: () => void) => void
+  pending: boolean
+  error: unknown
+  newer: string | null
+  reset: () => void
+}
+
+/** `useDeprecateResource` bound to one entry. */
+export function useResourceDeprecation(slug: string, localId: string): Deprecate {
+  const mutation = useDeprecateResource(slug)
+  return {
+    send: (deprecation, onSuccess) => mutation.mutate({ localId, ...deprecation }, { onSuccess }),
+    pending: mutation.isPending,
+    error: mutation.error,
+    newer: staleResource(mutation.error)?.updated_at ?? null,
+    reset: mutation.reset,
+  }
+}
+
 /** Deletes an unpublished entry; everything but its own detail is refetched. */
 export function useDeleteResource(slug: string) {
   const queryClient = useQueryClient()

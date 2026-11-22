@@ -21,26 +21,30 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import type { RecordOut } from "@/api/app/types.gen"
+import { DeprecateRecordDialog } from "@/components/records/deprecate-record-dialog"
 import { useRecordMutations } from "@/hooks/use-records"
 import { toProblem } from "@/lib/api-errors"
 import { linkedDataDownloads, recordExportUrl } from "@/lib/export-urls"
 
-/** The record's secondary actions (ADR-0023): linked-data downloads and, for editors, delete after confirmation. */
+/** The record's secondary actions (ADR-0023): linked-data downloads and, for editors, "no longer in use" (ADR-0031 § 4) and
+ * delete after confirmation. */
 export function RecordMenu({
   slug,
-  id,
+  record,
   editable,
   onDeleted,
 }: {
   slug: string
-  id: string
+  record: RecordOut
   editable: boolean
   onDeleted: () => void
 }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { remove } = useRecordMutations(slug)
-  const [deleting, setDeleting] = useState(false)
+  const [open, setOpen] = useState<"deprecate" | "delete" | null>(null)
+  const id = record.id
   return (
     <>
       <DropdownMenu>
@@ -60,18 +64,20 @@ export function RecordMenu({
           {editable && (
             <>
               <DropdownMenuSeparator />
-              <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
+              <DropdownMenuItem onSelect={() => setOpen("deprecate")}>{t("resources.deprecate.menu")}</DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onSelect={() => setOpen("delete")}>
                 {t("records.delete")}
               </DropdownMenuItem>
             </>
           )}
         </DropdownMenuContent>
       </DropdownMenu>
+      {open === "deprecate" && <DeprecateRecordDialog slug={slug} record={record} onClose={() => setOpen(null)} />}
       <AlertDialog
-        open={deleting}
+        open={open === "delete"}
         onOpenChange={(next) => {
           remove.reset()
-          setDeleting(next)
+          setOpen(next ? "delete" : null)
         }}
       >
         <AlertDialogContent>

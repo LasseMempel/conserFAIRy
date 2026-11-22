@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import type { RecordHit } from "@/api/app/types.gen"
 import { AddressInput } from "@/components/record-form/address-input"
 import { CreateRecordDialog } from "@/components/record-form/create-record-dialog"
-import { useFormState } from "@/components/record-form/form-context"
+import { usePickerScope } from "@/components/record-form/form-context"
 import { PickedThing, type PickedValue } from "@/components/record-form/picked-thing"
 import { ThingResults, type Group } from "@/components/record-form/thing-results"
 import { Button } from "@/components/ui/button"
@@ -19,6 +19,8 @@ type PickerProps = {
   targetClass?: string
   onChange: (value: PickedValue | undefined) => void
   describedBy?: string
+  /** The project, for a picker outside a record form (the deprecate dialog of a record). */
+  slug?: string
 }
 
 /** The language a picked name is stored under: the UI language (the hit's name carries none, WP-160 Result). */
@@ -29,9 +31,9 @@ const nameLang = (language: string) => /^[a-z]{2,3}/.exec(language)?.[0] ?? "en"
  * projects and public ones; pick one (own: `{ref}`, elsewhere: `{uri, label}`), enter a web address by hand (`{uri}`), or create
  * one with the target class form in a dialog (own project only, when the pinned form has that class form).
  */
-export function RecordPicker({ id, value, targetClass, onChange, describedBy }: PickerProps) {
+export function RecordPicker({ id, value, targetClass, onChange, describedBy, slug: outside }: PickerProps) {
   const { t, i18n } = useTranslation()
-  const { slug, readOnly } = useFormState()
+  const { slug, readOnly } = usePickerScope(outside)
   const [text, setText] = useState("")
   const [byHand, setByHand] = useState(false)
   const search = useThingSearch(slug, targetClass, text, !value && !readOnly && !byHand)
@@ -42,7 +44,8 @@ export function RecordPicker({ id, value, targetClass, onChange, describedBy }: 
     const own = group === "project" && project.data ? notationUnder(project.data.effective_namespace, hit.uri) : null
     onChange(own ? { ref: own } : { uri: hit.uri, label: { [nameLang(i18n.language)]: hit.label } })
   }
-  if (value) return <PickedThing value={value} onClear={readOnly ? undefined : () => onChange(undefined)} />
+  if (value)
+    return <PickedThing value={value} slug={outside} onClear={readOnly ? undefined : () => onChange(undefined)} />
   if (readOnly) return <p className="text-xs text-muted-foreground">{t("common.none")}</p>
   if (byHand) {
     const done = (uri: string) => {

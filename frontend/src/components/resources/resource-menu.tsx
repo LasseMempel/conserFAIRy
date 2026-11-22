@@ -1,14 +1,17 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { EllipsisIcon } from "lucide-react"
-import type { ResourceOut } from "@/api/app/types.gen"
+import type { Ref, ResourceOut } from "@/api/app/types.gen"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { DeleteResourceDialog } from "@/components/resources/delete-resource-dialog"
 import { DeprecateResourceDialog } from "@/components/resources/deprecate-resource-dialog"
+import { RefInput } from "@/components/resources/edit/ref-input"
 import { MoveResourceDialog } from "@/components/resources/move-resource-dialog"
 import type { RefHandler } from "@/components/resources/property-value"
+import { useResourceDeprecation } from "@/hooks/use-resources"
 import { MOVABLE } from "@/lib/move"
+import type { Ref as FormRef } from "@/lib/resource-form"
 import type { Tree } from "@/lib/tree"
 
 type Props = {
@@ -28,6 +31,7 @@ export function ResourceMenu({ slug, resource, tree, refs, onDeleted, onMoved, r
   const { t } = useTranslation()
   const [open, setOpen] = useState<"move" | "deprecate" | "delete" | null>(null)
   const close = () => setOpen(null)
+  const deprecate = useResourceDeprecation(slug, resource.local_id ?? "")
   return (
     <>
       <DropdownMenu>
@@ -52,7 +56,23 @@ export function ResourceMenu({ slug, resource, tree, refs, onDeleted, onMoved, r
         <MoveResourceDialog slug={slug} resource={resource} tree={tree} onClose={close} onMoved={onMoved} />
       )}
       {open === "deprecate" && (
-        <DeprecateResourceDialog slug={slug} resource={resource} tree={tree} refs={refs} onClose={close} />
+        <DeprecateResourceDialog
+          initial={{ replacedBy: (resource.replaced_by as Ref | null) ?? null, updatedAt: resource.updated_at }}
+          deprecate={deprecate}
+          onClose={close}
+        >
+          {(value, onChange) => (
+            <RefInput
+              label={t("resources.deprecate.replacement")}
+              value={value as FormRef | null}
+              multi={false}
+              onChange={(next) => onChange(next as Ref | null)}
+              tree={tree}
+              refs={refs}
+              self={resource.local_id ?? ""}
+            />
+          )}
+        </DeprecateResourceDialog>
       )}
       {open === "delete" && (
         <DeleteResourceDialog

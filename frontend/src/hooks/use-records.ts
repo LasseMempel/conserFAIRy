@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { useMutation, useQueries, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
-import { createRecord, deleteRecord, pinProfile, updateRecord } from "@/api/app/sdk.gen"
+import { createRecord, deleteRecord, deprecateRecord, pinProfile, updateRecord } from "@/api/app/sdk.gen"
 import {
   getProjectQueryKey,
   getRecordOptions,
@@ -15,6 +15,7 @@ import type { RootUi, Schema } from "@/components/record-form/schema"
 import { invalidateConnections } from "@/hooks/use-connections"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { useProjects } from "@/hooks/use-projects"
+import type { Deprecate, Deprecation } from "@/hooks/use-resources"
 import { notationUnder } from "@/lib/records"
 
 export type IssueFilter = NonNullable<NonNullable<ListRecordsData["query"]>["issues"]>
@@ -153,6 +154,31 @@ export function useRecordMutations(slug: string) {
     onSuccess: refresh,
   })
   return { create, update, remove }
+}
+
+/** No longer in use, optionally replaced (ADR-0031 § 4), for the shared deprecate dialog; the replacement's linked lists change
+ * too, so every record of the project is refetched. */
+export function useRecordDeprecation(slug: string, id: string): Deprecate {
+  const queryClient = useQueryClient()
+  const mutation = useMutation({
+    mutationFn: async ({ replacedBy, updatedAt }: Deprecation) =>
+      (
+        await deprecateRecord({
+          path: { slug, record_id: id },
+          body: { replaced_by: replacedBy, updated_at: updatedAt },
+          throwOnError: true,
+        })
+      ).data,
+    onSuccess: () => invalidateRecords(queryClient, slug),
+    onError: (error) => (staleCurrent(error) ? invalidateRecords(queryClient, slug) : undefined),
+  })
+  return {
+    send: (deprecation, onSuccess) => mutation.mutate(deprecation, { onSuccess }),
+    pending: mutation.isPending,
+    error: mutation.error,
+    newer: staleCurrent(mutation.error)?.updated_at ?? null,
+    reset: mutation.reset,
+  }
 }
 
 /** The current record from a stale-write 409 (`{detail, current: {data, updated_at}}`), if the error is one. */

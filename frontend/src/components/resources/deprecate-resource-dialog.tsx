@@ -1,6 +1,6 @@
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import type { ResourceOut } from "@/api/app/types.gen"
+import type { Ref } from "@/api/app/types.gen"
 import { ConflictDialog } from "@/components/conflict-dialog"
 import { ProblemAlert } from "@/components/problem-alert"
 import { Button } from "@/components/ui/button"
@@ -12,27 +12,27 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { RefInput } from "@/components/resources/edit/ref-input"
-import type { RefHandler } from "@/components/resources/property-value"
-import { staleResource, useDeprecateResource } from "@/hooks/use-resources"
+import type { Deprecate, Deprecation } from "@/hooks/use-resources"
 import { toProblem } from "@/lib/api-errors"
-import type { Ref } from "@/lib/resource-form"
-import type { Tree } from "@/lib/tree"
 
-type Props = { slug: string; resource: ResourceOut; tree?: Tree; refs: RefHandler; onClose: () => void }
+type Props = {
+  initial: Deprecation
+  deprecate: Deprecate
+  /** The replacement field: the entry picker (terms, classes, properties) or the record picker (records). */
+  children: (value: Ref | null, onChange: (next: Ref | null) => void) => ReactNode
+  onClose: () => void
+}
 
 /**
- * Marks an entry as no longer in use, optionally naming its replacement: an entry of this project or a web address (ADR-0004).
- * The dialog keeps the version it was opened at (ADR-0024); a newer one meets the conflict dialog, "Reload" takes the newer base.
+ * Marks an entry or a record as no longer in use, optionally naming its replacement: one of this project, which then takes over
+ * the project's links to it, or a web address (ADR-0031 § 4–5). The same dialog for every kind. It keeps the version it was
+ * opened at (ADR-0024); a newer one meets the conflict dialog, "Reload" takes the newer base.
  */
-export function DeprecateResourceDialog({ slug, resource, tree, refs, onClose }: Props) {
+export function DeprecateResourceDialog({ initial, deprecate, children, onClose }: Props) {
   const { t } = useTranslation()
-  const localId = resource.local_id ?? ""
-  const [replacement, setReplacement] = useState<Ref | null>((resource.replaced_by as Ref | null) ?? null)
-  const [base, setBase] = useState(resource.updated_at)
-  const mutation = useDeprecateResource(slug)
-  const conflict = staleResource(mutation.error)
-  const submit = () => mutation.mutate({ localId, replacedBy: replacement, updatedAt: base }, { onSuccess: onClose })
+  const [replacement, setReplacement] = useState<Ref | null>(initial.replacedBy)
+  const [base, setBase] = useState(initial.updatedAt)
+  const submit = () => deprecate.send({ replacedBy: replacement, updatedAt: base }, onClose)
   return (
     <Dialog
       open
@@ -47,33 +47,25 @@ export function DeprecateResourceDialog({ slug, resource, tree, refs, onClose }:
         </DialogHeader>
         <fieldset className="grid gap-2">
           <legend className="mb-2 text-sm font-medium">{t("resources.deprecate.replacement")}</legend>
-          <RefInput
-            label={t("resources.deprecate.replacement")}
-            value={replacement}
-            multi={false}
-            onChange={(next) => setReplacement(next as Ref | null)}
-            tree={tree}
-            refs={refs}
-            self={localId}
-          />
+          {children(replacement, setReplacement)}
         </fieldset>
-        {mutation.error && !conflict && <ProblemAlert problem={toProblem(mutation.error)} />}
+        {Boolean(deprecate.error) && !deprecate.newer && <ProblemAlert problem={toProblem(deprecate.error)} />}
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
-          <Button variant="destructive" disabled={mutation.isPending} onClick={submit}>
+          <Button variant="destructive" disabled={deprecate.pending} onClick={submit}>
             {t("resources.deprecate.confirm")}
           </Button>
         </DialogFooter>
-        {conflict && (
+        {deprecate.newer && (
           <ConflictDialog
             title={t("resources.form.conflictTitle")}
             description={t("resources.deprecate.conflictDescription")}
-            onKeepEditing={() => mutation.reset()}
+            onKeepEditing={deprecate.reset}
             onReload={() => {
-              setBase(conflict.updated_at)
-              mutation.reset()
+              setBase(deprecate.newer ?? base)
+              deprecate.reset()
             }}
           />
         )}

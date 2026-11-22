@@ -102,7 +102,7 @@ describe("marking an entry as no longer in use", () => {
     fireEvent.click(screen.getByRole("button", { name: "Mark as no longer in use" }))
     expect(await screen.findByRole("alertdialog", { name: "Someone else changed this entry" })).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Reload" }))
-    fireEvent.click(screen.getByRole("button", { name: "Mark as no longer in use" }))
+    fireEvent.click(await screen.findByRole("button", { name: "Mark as no longer in use" }))
     await waitFor(() => expect(deprecateResource).toHaveBeenCalledTimes(2))
     expect(vi.mocked(deprecateResource).mock.calls[1][0].body).toEqual({ replaced_by: null, updated_at: "t3" })
   })

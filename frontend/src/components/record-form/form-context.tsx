@@ -28,3 +28,11 @@ export function useFormState(): FormState {
   if (!state) throw new Error("record form fields must be rendered inside RecordForm")
   return state
 }
+
+/** The project and read-only state a record picker works in: the record form's, else `slug` (a picker in a dialog, editable). */
+export function usePickerScope(slug?: string): { slug: string; readOnly: boolean } {
+  const state = useContext(FormContext)
+  if (state) return state
+  if (slug === undefined) throw new Error("a record picker outside RecordForm needs the project's slug")
+  return { slug, readOnly: false }
+}

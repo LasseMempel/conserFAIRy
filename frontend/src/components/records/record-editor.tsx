@@ -102,7 +102,7 @@ function EditorBody({
           {record && (
             <RecordMenu
               slug={project.slug}
-              id={record.id}
+              record={record}
               editable={editable}
               onDeleted={() => {
                 draft.clear()
