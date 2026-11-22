@@ -113,7 +113,7 @@ class ProjectCreate(Schema):
 
 
 class ProjectUpdate(Schema):
-    # Not part of the API (the slug is fixed at creation, ADR-0031 § 2): read only so the service can refuse it (400).
+    # Not part of the API (the slug is fixed at creation, ADR-0031 § 2): read only so the service can refuse it (422, Q140 a).
     slug: SkipJsonSchema[str | None] = None
     title: LangMap | None = None
     description: LongLangMap | None = None
