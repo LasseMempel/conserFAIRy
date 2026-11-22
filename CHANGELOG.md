@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-189: Deprecate with a replacement, the same for every kind; slugs fixed at creation (2026-11-22)
+- Deprecating with an internal `replaced_by` rewrites every `{ref}` to the old resource in the project's other active resources
+  to the replacement (data and link rows, one transaction, `LinkInheritance`): narrower terms move under the replacement term,
+  subclasses and domain/range lists follow a class, interventions follow an object (linked lists refreshed). `{uri}` links and
+  other projects are untouched; a replacement must be an active resource of the project (`resource.replacement_unknown`).
+- Records: `POST /api/projects/{slug}/records/{id}/deprecate` (editors and owners, body as the resources deprecate); "No longer in
+  use…" in the record menu opens the shared deprecate dialog with the record picker; the notice names a replacement elsewhere.
+- Project slugs are fixed at creation: `PATCH /projects/{slug}` with `slug` answers 422 `project.slug_fixed`; `ProjectUpdate`
+  no longer documents `slug`.
+
 ### WP-188: Class forms are named by their class (2026-11-22)
 - Removed: the class form `word` (schema, `PinnedClassForm`, SHACL `cfy:word`, designer field, `core/schemas/words.py`) and the codes
   `profile.word_missing|word_invalid|word_reserved|word_twice`; an older file's `cfy:word` is ignored on import.

@@ -8,11 +8,12 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
 - Django 6, django-ninja at `/api/` (operation ids = view names), allauth headless, ORCID the only login (iD + name only).
   PostgreSQL 17 only. Every `ServiceError` has a code (ADR-0027). Private projects answer 404 to non-members; writes
   need session + CSRF.
-- Projects: modes `new`/`frozen`/`continued`/`reused` (ADR-0020); namespace/URI editable until the first release; a last owner
-  cannot leave. Headers live on `Project` (writes send `revision`).
+- Projects: modes `new`/`frozen`/`continued`/`reused` (ADR-0020); slug fixed at creation (`project.slug_fixed`, ADR-0031);
+  namespace/URI editable until the first release; a last owner cannot leave. Headers live on `Project` (writes send `revision`).
 - Resources: all traversal in `GraphService`; hierarchies acyclic; edits send `updated_at` (409); the type is fixed except
   datatype ↔ object property while in no release. Properties: `domain`/`range` lists, `inverseOf` stored once, a pair follows on
-  edit (`PropertyRules`).
+  edit (`PropertyRules`). Deprecating with an internal `replaced_by` moves the project's own `{ref}` links of active resources
+  to the replacement (`LinkInheritance`, records included; other projects untouched).
 - Platform URIs (ADR-0025 B1): frozen/continued imports refuse kept platform URIs; refusals name no project.
   `LinkBuilder.resolve_uri`: same project → connected readable projects → single public match; another project's URI resolves
   only within its latest release, except records of a readable documentation project (WP-186 D1). Only own referrers block a delete.
@@ -26,8 +27,8 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   `sh:node` to a root shape is a relation (`cfy:nesting`), never walked into. Bump `SCHEMA_VERSION` when generated schemas change.
 - Records: one `Resource` per thing of any class form of the **pinned release**; structure errors block, the rest warns
   (ADR-0017); `local_id` is a notation (`NotationGenerator.claim`, shared with `ResourceService`; typed `notation` on create),
-  never changed afterwards (ADR-0031); class forms have no identifier field. Deprecated records are read-only and hidden from
-  lists, search and linked lists; writes and re-pin lock the `Project` row (ADR-0024). Every write rewrites
+  never changed afterwards (ADR-0031); class forms have no identifier field. Deprecated records (`…/records/{id}/deprecate`,
+  same service rules as resources) are read-only and hidden from lists, search and linked lists; writes and re-pin lock the `Project` row (ADR-0024). Every write rewrites
   its `ResourceLink` rows and its parents' linked-list issues (`RecordLinks`). Names only via `RecordNames` (computed, never
   stored). `/api/records/search` starts every group from `visible_projects`; picks from
   other projects are stored `{uri, label}`, the label never refreshed. `sameAs`/`seeAlso` are top-level record keys outside the
@@ -54,7 +55,8 @@ for a new area. Over 950 words `make next` warns; the batch end compacts the fil
   "+ add" = `records/new?class=<IRI>&link=<back>&to=<address>`, applied only where `back` is a reference of that class form
   (`linkPreset`). *Pick existing*: an own hit is stored `{ref}` (`notationUnder`), others `{uri, label}` (UI language, Q125), a
   hand-typed address `{uri}` only after `safeHttpUrl`. `sameAs`/`seeAlso` are rendered by `RecordForm` (`SameAsSection`), never as
-  class form fields; every record save refetches all connections. A new record opens at its notation once saved; deprecated records are read-only.
+  class form fields; every record save refetches all connections. A new record opens at its notation once saved; deprecated records are read-only. Records and resources share
+  `DeprecateResourceDialog` (the picker is a child; a `RecordPicker` outside a form takes `slug`).
 - Form designer: all class forms go through `FormsDraft`, saved in one `PUT`; *linked list* (top-level relations only)
   adds/removes the child's back reference.
 - Tests: the generated SDK is automocked (`vi.mock("@/api/app/sdk.gen")`, no factory); `src/test/fixtures/record-schemas.json` is

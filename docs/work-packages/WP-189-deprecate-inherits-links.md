@@ -1,6 +1,6 @@
 # WP-189: Deprecate with a replacement, the same for every kind; slugs fixed at creation
 
-Status: ready   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
+Status: review   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
 
 Tier: strong+review   ·   Depends on: WP-186   ·   Size: M (one commit series)
 
@@ -63,5 +63,26 @@ records are read-only on every write path.
 None.
 
 ## Result
+- `core/services/link_inheritance.py` (`LinkInheritance`): checks the replacement (not itself, an active resource of the project) and
+  rewrites `{ref}` values of the project's active referrers (found through `GraphService.referrers`, locked in pk order after
+  project and old resource); the caller's writer stores data and link rows (`ResourceService._rewrite`: `LinkBuilder`, cycles
+  refused; `RecordService._rewriter`: `RecordLinks`). The replacement's own link to the old resource is kept (it would point to
+  itself); a list naming both keeps the replacement once.
+- `RecordService.deprecate` + `POST …/records/{record_id}/deprecate` (`DeprecateIn`); parents, old record and replacement get
+  their linked-list issues refreshed. Record `_locked` already refuses writes to deprecated records (every write path).
+- `ProjectService.update` refuses `slug` with 422 `project.slug_fixed` (not 400: `Invalid` is the status of refused input, Q140 a);
+  `ProjectUpdate.slug` is `SkipJsonSchema` (gone from the API and client, still read so it is refused, not ignored). The
+  `IntegrityError` → `slug_taken` branch of `update` was dead and is removed.
+- Frontend: `DeprecateResourceDialog` takes `initial`, a `Deprecate` (`useResourceDeprecation`, `useRecordDeprecation`) and the
+  picker as a child; `DeprecateRecordDialog` uses `RecordPicker` (any class) outside a form (`usePickerScope`). `ReplacedNotice`
+  shows a `{uri}` replacement through `PickedThing`; without one "This record is no longer in use."
+- Tests: `core/tests_link_inheritance.py` (concepts, classes, records incl. another project's `{uri}` link, stale referrer, record
+  route permissions, slugs, delete of an unreleased project); `records/deprecate-record.test.tsx`.
+- Deleted/rewritten tests: `tests_projects.py` `test_slug_is_immutable_after_release` (replaced by the slug test for every
+  project) and `test_slug_taken_concurrently_returns_409` (a slug no longer changes on update); `tests_error_codes_services.py`
+  slug cases now expect `project.slug_fixed`; `tests_releases.py` slug assertion 409 → 422; `tests_record_notations.py`
+  helper `deprecate` uses the service; `resource-menu.test.tsx` waits for the dialog's button after "Reload" (the conflict
+  dialog now closes one tick later).
+- Open: Q140 (status 422, active referrers only, replacement must be active).
 
 ## Review
