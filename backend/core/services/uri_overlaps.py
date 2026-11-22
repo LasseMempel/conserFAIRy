@@ -6,7 +6,7 @@ from django.db.models import Count, Q
 
 from core.models import Project, Resource
 from core.permissions import ProjectPermissions
-from core.services.identifiers import is_absolute_uri
+from core.services.identifiers import PlatformUri, UriBuilder, is_absolute_uri
 
 
 class UriOverlapService:
@@ -22,12 +22,13 @@ class UriOverlapService:
         if exclude is not None:
             readable = readable.exclude(pk=exclude.pk)
         found: dict[int, dict] = {}
-        condition = self._project_condition(uri, namespace)
+        derived = self._derived(namespace) if namespace else None
+        condition = self._project_condition(uri, namespace, derived)
         if condition is not None:
-            for row in readable.filter(condition).values("pk", "slug", "uri", "namespace"):
+            for row in readable.filter(condition).values("pk", "slug", "uri", "namespace", "organisation__segment"):
                 entry = found.setdefault(row["pk"], self._entry(row["slug"]))
                 entry["uri"] = bool(uri) and row["uri"] == uri
-                entry["namespace"] = bool(namespace) and self._same_namespace(row, namespace)
+                entry["namespace"] = bool(namespace) and self._same_namespace(row, namespace, derived)
         elements = sorted({e for e in element_uris if is_absolute_uri(e)})
         if elements:
             counts = (
@@ -58,27 +59,35 @@ class UriOverlapService:
         return {"project": slug, "uri": False, "namespace": False, "elements": 0}
 
     @staticmethod
-    def _derived_slug(namespace: str) -> str | None:
-        """The slug whose conserFAIRy namespace (`BASE_URI + slug + "/"`, never stored) equals `namespace`, if any."""
+    def _derived(namespace: str) -> PlatformUri | None:
+        """The project whose conserFAIRy namespace (`BASE_URI + [segment + "/"] + slug + "/"`, never stored) equals `namespace`,
+        as (segment, slug); the first path segment decides, as in `UriBuilder.parse` (ADR-0026 C8)."""
         base = settings.BASE_URI
-        if namespace.startswith(base) and namespace.endswith("/") and "/" not in namespace[len(base) : -1]:
-            return namespace[len(base) : -1] or None
-        return None
+        if not (namespace.startswith(base) and namespace.endswith("/")):
+            return None
+        parts = namespace[len(base) : -1].split("/")
+        segment = parts[0] if len(parts) == 2 and UriBuilder().is_organisation_segment(parts[0]) else None
+        if not all(parts) or len(parts) != (2 if segment else 1):
+            return None
+        return PlatformUri(segment, parts[-1], "")
 
-    def _same_namespace(self, row: dict, namespace: str) -> bool:
+    @staticmethod
+    def _same_namespace(row: dict, namespace: str, derived: PlatformUri | None) -> bool:
         return row["namespace"] == namespace or (
-            row["namespace"] is None and row["slug"] == self._derived_slug(namespace)
+            row["namespace"] is None
+            and derived is not None
+            and (row["organisation__segment"], row["slug"]) == (derived.segment, derived.slug)
         )
 
-    def _project_condition(self, uri: str | None, namespace: str | None) -> Q | None:
+    @staticmethod
+    def _project_condition(uri: str | None, namespace: str | None, derived: PlatformUri | None) -> Q | None:
         conditions = []
         if uri:
             conditions.append(Q(uri=uri))
         if namespace:
             conditions.append(Q(namespace=namespace))
-            slug = self._derived_slug(namespace)
-            if slug:
-                conditions.append(Q(namespace__isnull=True, slug=slug))
+            if derived:
+                conditions.append(Q(namespace__isnull=True) & derived.projects())
         if not conditions:
             return None
         condition = conditions[0]

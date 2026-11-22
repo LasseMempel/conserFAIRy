@@ -21,6 +21,7 @@ from core.services.record_export import RecordExportService
 from core.services.records import RecordService
 from core.services.releases import ReleaseService
 from core.services.resources import ResourceService
+from core.services.uri_overlaps import UriOverlapService
 from core.testing import ORCID, call, client_for
 from core.testing.locks import second_waits
 from core.testing.records import NAME
@@ -113,6 +114,15 @@ class TestUris:
         assert UriBuilder().version_uri(release) == f"{base()}leiza/onto2/version/1"
         assert ReleaseService.namespace(release) == f"{base()}leiza/onto2/"
         assert UriBuilder().project_uri(project) == f"{base()}leiza/onto2"
+
+    def test_overlap_warnings_read_the_segment(self, org):
+        """Review of WP-102: a file in the organisation project's derived namespace overlaps it; `BASE_URI/<slug>/` does not."""
+        users = org
+        create(users["editor"])
+        service = UriOverlapService(users["editor"])
+        found = service.overlaps(namespace=f"{base()}leiza/conservationthesaurus/")
+        assert [(e["project"], e["namespace"]) for e in found] == [("conservationthesaurus", True)]
+        assert service.overlaps(namespace=f"{base()}conservationthesaurus/") == []
 
 
 class TestCreate:
