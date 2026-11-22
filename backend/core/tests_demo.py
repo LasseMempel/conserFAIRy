@@ -5,7 +5,8 @@ from collections import Counter
 import pytest
 from django.core.management import call_command
 
-from core.models import Project, Resource
+from core.models import Organisation, Project, Resource
+from core.services.identifiers import UriBuilder
 from core.services.profile_tree import local_name
 from core.services.record_export import RecordExportService
 
@@ -43,6 +44,35 @@ def test_seed_demo_is_idempotent_and_the_example_is_valid():
     service = RecordExportService(example)
     assert RecordExportService.shacl(service.record(records[BROOCH].local_id)).conforms
     assert not RecordExportService.shacl(service.record(records[NECKLACE].local_id)).conforms
+
+
+def test_the_example_lives_in_the_invented_demo_organisation(settings):
+    """WP-185 D1, D2: `seed_demo` creates the invented organisation without an admin; the example project belongs to it, so its
+    records have `BASE_URI/werkstatt/kur-example/<notation>` addresses; the standard seeds stay personal projects."""
+    call_command("seed_demo")
+    call_command("seed_demo")
+    organisation = Organisation.objects.get(segment="werkstatt")
+    assert organisation.name["en"].endswith("(invented)") and organisation.identifiers == []
+    assert organisation.memberships.count() == 0
+    example = Project.objects.get(slug="kur-example")
+    assert example.organisation == organisation
+    assert set(
+        Project.objects.filter(slug__in=["conservation-thesaurus", "kur-data-model", "kur-form"]).values_list(
+            "organisation", flat=True
+        )
+    ) == {None}
+    record = records_by_label()[BROOCH]
+    assert UriBuilder().resource_uri(record) == f"{settings.BASE_URI}werkstatt/kur-example/{record.local_id}"
+
+
+def test_seed_example_without_its_organisation_does_nothing(settings):
+    call_command("seed_cidoc")
+    seeds = settings.FIXTURES_DIR / "seeds"
+    call_command("seed_vocabulary", str(seeds / "conservationthesaurus.ttl"), slug="conservation-thesaurus")
+    call_command("seed_ontology", str(seeds / "kur-ontologie.ttl"), slug="kur-data-model")
+    call_command("seed_profile", str(seeds / "kur-shapes.ttl"), slug="kur-form")
+    call_command("seed_example")
+    assert not Project.objects.filter(slug="kur-example").exists()
 
 
 def test_the_kur_form_has_pages_and_the_example_records_on_each():

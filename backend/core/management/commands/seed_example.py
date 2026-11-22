@@ -7,7 +7,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from core.models import Project
+from core.models import Organisation, Project
 from core.services.errors import ServiceError
 from core.services.profiles import ProfileService
 from core.services.projects import ProjectService
@@ -51,7 +51,8 @@ class ExampleRecords:
 class Command(BaseCommand):
     help = (
         "Create the public example documentation project with its records (no owner, Q4); the records are validated like in the app. "
-        "Idempotent: an existing project is left alone. Needs the form named in the file (seed_profile)."
+        "Idempotent: an existing project is left alone. Needs the form named in the file (seed_profile) and, if the file names "
+        "one, the organisation (seed_demo)."
     )
 
     def add_arguments(self, parser):
@@ -69,6 +70,12 @@ class Command(BaseCommand):
         ).exists():  # the seed was loaded under another short name
             self.stdout.write(f"Form {meta['form']['project']!r} is not loaded under this name; nothing to do.")
             return
+        organisation = (
+            Organisation.objects.filter(segment=meta["organisation"]).first() if meta.get("organisation") else None
+        )
+        if meta.get("organisation") and organisation is None:
+            self.stdout.write(f"Organisation {meta['organisation']!r} does not exist; nothing to do.")
+            return
         try:
             with transaction.atomic():
                 project = ProjectService(None).create(
@@ -80,6 +87,11 @@ class Command(BaseCommand):
                         "visibility": Project.Visibility.PUBLIC,
                     }
                 )
+                if organisation is not None:
+                    # ProjectService.create takes an organisation only from a logged-in member (C6); seeds have no user (Q4,
+                    # Q154 c), so the seed sets it in the same transaction, before any record has an address (ADR-0026 C4).
+                    project.organisation = organisation
+                    project.save(update_fields=["organisation"])
                 ProfileService().pin(project, meta["form"]["project"], meta["form"]["version"])
                 created = ExampleRecords(RecordService(project)).create(example["records"])
         except ServiceError as exc:

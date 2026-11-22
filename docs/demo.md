@@ -1,10 +1,13 @@
 # Demo script
 
 About 25 minutes: the finished example first, then documenting live, then a short look behind the scenes for experts.
-Preparation: install and run `make demo` (see `docs/install.md`), sign in once with your ORCID sandbox account. UI labels are given in
-English with the German label in brackets; switch the language in the user menu at the bottom of the sidebar (*Language / Sprache*).
+Preparation: install and run `make demo` (see `docs/install.md`), sign in once with your ORCID sandbox account, then make yourself
+an admin of the demo organisation: `docker compose exec backend python manage.py create_organisation --segment werkstatt --admin <your
+ORCID iD>` (without Docker: `uv run python manage.py …` in `backend/`). UI labels are given in English with the German label in
+brackets; switch the language in the user menu at the bottom of the sidebar (*Language / Sprache*).
 
-The example data is invented: every person, number and site in `kur-example` is fictional.
+The example data is invented: every person, number and site in `kur-example` is fictional, and so is the organisation it belongs to,
+*Conservation workshop Exampletown (invented)* (*Restaurierungswerkstatt Beispielstadt (erfunden)*).
 
 ## Part 1 — A finished documentation (8 min)
 | # | Do | Expected result | Say |
@@ -21,7 +24,7 @@ The example data is invented: every person, number and site in `kur-example` is 
 | # | Do | Expected result | Say |
 |---|---|---|---|
 | 8 | *All projects* → **New project** (*Neues Projekt*) | "What do you want to do?" with *Document* selected | |
-| 9 | Title "Demo: bronze pin"; keep the form **KuR standard profile (recommended)**, version 0.3 → **Create and start documenting** (*Anlegen und dokumentieren*) | The empty records list with **New record** | One step: the project is ready to document. |
+| 9 | Title "Demo: bronze pin"; keep the form **KuR standard profile (recommended)**, version 0.3; *Belongs to* (*Gehört zu*) → **Conservation workshop Exampletown (invented)** → **Create and start documenting** (*Anlegen und dokumentieren*) | The empty records list with **New record**; the header names the workshop | One step: the project is ready to document, and it belongs to the workshop, not to one person. |
 | 10 | **New record** (*Neuer Datensatz*) on the page *object identification*: *object title* "Bronze pin", *identification number* "DEMO-0001"; then a new documentation record: *record identifier* "DEMO-1", pick the object | Fields show "Required" until filled | Things with a name or number are records of their own and are picked, not typed again. |
 | 11 | In DEMO-1: *condition assessment* → *+ add* (opens the condition assessment page, linked to DEMO-1) → *damage* → *Add* → *Choose a term…* (*Begriff wählen…*) → search "bronze" → **bronze disease** | The term with its path in the thesaurus | Search, browse the tree, or type your own wording if no term fits. |
 | 12 | **Save** (*Speichern*) | The record heading "DEMO-1" with hints ("… need attention", "… notes") | Saving always works; hints say what is still missing. |

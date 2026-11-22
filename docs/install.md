@@ -67,7 +67,7 @@ also on its own; the KuR data model builds on them), then the KuR seeds and the 
 | LEIZA conservation thesaurus (vocabulary, fixed) | `conservation-thesaurus` | `fixtures/seeds/conservationthesaurus.ttl` |
 | KuR data model (fixed) | `kur-data-model` | `fixtures/seeds/kur-ontologie.ttl` |
 | KuR standard form, version 0.3 (fixed) | `kur-form` | `fixtures/seeds/kur-shapes.ttl` |
-| Example: disc brooch and necklace from grave 112 (**invented data**) | `kur-example` | `fixtures/examples/kur-example.json` |
+| Example: disc brooch and necklace from grave 112 (**invented data**), in the invented organisation `werkstatt` (no admin; add yourself with `create_organisation --segment werkstatt --admin <ORCID iD>`) | `kur-example` | `fixtures/examples/kur-example.json` |
 
 All are public and have no owner; site admins manage them. Running `make demo` again changes nothing. To start from an empty
 database: `make db-reset` (all local data is lost), then `make demo`.

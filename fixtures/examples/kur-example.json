@@ -2,6 +2,7 @@
  "_comment": "Invented example data for the demo (WP-026). Every name, number and site is fictional. Loaded by `manage.py seed_example`: one entry per record, `class` = the class IRI of its page (absent: the default page), `{\"ref\": \"#key\"}` = the notation of the earlier entry with that `key`.",
  "project": {
   "slug": "kur-example",
+  "organisation": "werkstatt",
   "title": {
    "en": "Example: disc brooch and necklace from grave 112 (invented data)",
    "de": "Beispiel: Scheibenfibel und Kette aus Grab 112 (erfundene Daten)"
