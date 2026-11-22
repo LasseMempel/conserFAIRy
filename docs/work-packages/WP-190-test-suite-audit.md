@@ -1,6 +1,6 @@
 # WP-190: Test suite audit
 
-Status: draft   <!-- draft | ready | review | done. ready only on the human's instruction (AGENTS.md § Batch cycle). Agent sets review (review tier) or done. -->
+Status: ready   <!-- ready set by the human 2026-11-22 ("190 ready") -->
 
 Tier: strong   ·   Depends on: -   ·   Size: M (one commit series: report and tooling only)
 
@@ -44,7 +44,7 @@ Not a review tier.
 ## Decisions
 - D1 New dev dependencies `pytest-cov`, `vulture` (backend, uv dev group) and `knip`, `@vitest/coverage-v8` (frontend dev), used only
   by `make test-audit` (human, 2026-11-20: yes).
-- D2 Own batch line after the demo lines, before the documentation CSV (human, 2026-11-20: yes; roadmap order line 7).
+- D2 Own batch line after the demo lines, before the documentation CSV (human, 2026-11-20: yes; roadmap order line 7). Moved to line 2, right after the addresses batch (human, 2026-11-22).
 
 ## Human steps
 None.
