@@ -67,6 +67,18 @@
                     "title": "Slug",
                     "type": "string"
                   },
+                  "organisation": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Segment of an organisation the caller is a member of: the project lives at `BASE_URI/<segment>/<slug>/`, fixed",
+                    "title": "Organisation"
+                  },
                   "visibility": {
                     "default": "private",
                     "enum": [
@@ -168,6 +180,18 @@
                   "slug": {
                     "title": "Slug",
                     "type": "string"
+                  },
+                  "organisation": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Segment of an organisation the caller is a member of: the project lives at `BASE_URI/<segment>/<slug>/`, fixed",
+                    "title": "Organisation"
                   },
                   "visibility": {
                     "default": "private",
@@ -271,6 +295,18 @@
                   "slug": {
                     "title": "Slug",
                     "type": "string"
+                  },
+                  "organisation": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Segment of an organisation the caller is a member of: the project lives at `BASE_URI/<segment>/<slug>/`, fixed",
+                    "title": "Organisation"
                   },
                   "visibility": {
                     "default": "private",
@@ -3200,7 +3236,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OrganisationOut"
+                  "$ref": "#/components/schemas/OrganisationDetailOut"
                 }
               }
             }
@@ -3793,6 +3829,27 @@
         "title": "ImportOut",
         "type": "object"
       },
+      "ProjectOrganisation": {
+        "properties": {
+          "segment": {
+            "title": "Segment",
+            "type": "string"
+          },
+          "name": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Name",
+            "type": "object"
+          }
+        },
+        "required": [
+          "segment",
+          "name"
+        ],
+        "title": "ProjectOrganisation",
+        "type": "object"
+      },
       "ProjectOut": {
         "properties": {
           "slug": {
@@ -3872,6 +3929,17 @@
             "title": "Effective Uri",
             "type": "string"
           },
+          "organisation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProjectOrganisation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The organisation it belongs to; null: personal"
+          },
           "role": {
             "anyOf": [
               {
@@ -3932,6 +4000,18 @@
             "title": "Slug",
             "type": "string"
           },
+          "organisation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Segment of an organisation the caller is a member of: the project lives at `BASE_URI/<segment>/<slug>/`, fixed",
+            "title": "Organisation"
+          },
           "visibility": {
             "default": "private",
             "enum": [
@@ -3982,6 +4062,18 @@
           "slug": {
             "title": "Slug",
             "type": "string"
+          },
+          "organisation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Segment of an organisation the caller is a member of: the project lives at `BASE_URI/<segment>/<slug>/`, fixed",
+            "title": "Organisation"
           },
           "visibility": {
             "default": "private",
@@ -4034,6 +4126,18 @@
           "slug": {
             "title": "Slug",
             "type": "string"
+          },
+          "organisation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Segment of an organisation the caller is a member of: the project lives at `BASE_URI/<segment>/<slug>/`, fixed",
+            "title": "Organisation"
           },
           "visibility": {
             "default": "private",
@@ -4186,6 +4290,17 @@
             "title": "Effective Uri",
             "type": "string"
           },
+          "organisation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProjectOrganisation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The organisation it belongs to; null: personal"
+          },
           "role": {
             "anyOf": [
               {
@@ -4310,6 +4425,18 @@
             ],
             "title": "Kind",
             "type": "string"
+          },
+          "organisation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Segment of an organisation the caller is a member of: the project lives at `BASE_URI/<segment>/<slug>/`, fixed",
+            "title": "Organisation"
           },
           "title": {
             "additionalProperties": {
@@ -4605,6 +4732,17 @@
           "effective_uri": {
             "title": "Effective Uri",
             "type": "string"
+          },
+          "organisation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProjectOrganisation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The organisation it belongs to; null: personal"
           },
           "role": {
             "anyOf": [
@@ -7060,10 +7198,11 @@
       "RecordSearchGroup": {
         "properties": {
           "group": {
-            "description": "`project`: the given project; `readable`: documentation projects the user is a member of; `public`: public documentation projects",
+            "description": "`project`: the given project; `readable`: documentation projects the user is a member of; `organisation`: readable projects of the user's organisations; `public`: other public documentation projects",
             "enum": [
               "project",
               "readable",
+              "organisation",
               "public"
             ],
             "title": "Group",
@@ -7135,6 +7274,92 @@
           "uri"
         ],
         "title": "OrganisationOut",
+        "type": "object"
+      },
+      "OrganisationDetailOut": {
+        "properties": {
+          "segment": {
+            "title": "Segment",
+            "type": "string"
+          },
+          "name": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Name",
+            "type": "object"
+          },
+          "identifiers": {
+            "description": "External identifier IRIs (ROR, Wikidata, …), exported as owl:sameAs",
+            "items": {
+              "type": "string"
+            },
+            "title": "Identifiers",
+            "type": "array"
+          },
+          "uri": {
+            "description": "The organisation's platform URI (`BASE_URI + segment + /`)",
+            "title": "Uri",
+            "type": "string"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "admin",
+                  "member"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The caller's role in the organisation; null for others",
+            "title": "Role"
+          },
+          "projects": {
+            "description": "Its public projects; membership does not show private ones (ADR-0026 C9)",
+            "items": {
+              "$ref": "#/components/schemas/OrganisationProjectOut"
+            },
+            "title": "Projects",
+            "type": "array"
+          }
+        },
+        "required": [
+          "segment",
+          "name",
+          "identifiers",
+          "uri"
+        ],
+        "title": "OrganisationDetailOut",
+        "type": "object"
+      },
+      "OrganisationProjectOut": {
+        "properties": {
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "title": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Title",
+            "type": "object"
+          }
+        },
+        "required": [
+          "slug",
+          "kind",
+          "title"
+        ],
+        "title": "OrganisationProjectOut",
         "type": "object"
       },
       "OrganisationMemberOut": {

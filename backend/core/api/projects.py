@@ -37,6 +37,7 @@ COMPUTED = {
     "warnings",
     "version_iri",
     "imports",
+    "organisation",
 }
 
 
@@ -51,6 +52,8 @@ def project_out(
         "member": member,
         "effective_namespace": uris.project_namespace(project),
         "effective_uri": uris.project_uri(project),
+        "organisation": project.organisation
+        and {"segment": project.organisation.segment, "name": project.organisation.name},
     }
 
 

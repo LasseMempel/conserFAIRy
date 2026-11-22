@@ -52,8 +52,8 @@ class TestParse:
     def test_inside(self, suffix):
         assert UriBuilder().is_platform_uri(base() + suffix)
 
-    def test_parse_slug_and_local_id(self):
-        assert UriBuilder().parse(base() + "kur/ABC234") == ("kur", "ABC234")
+    def test_parse_slug_and_local_id(self, db):  # parse looks up organisation segments (WP-102)
+        assert UriBuilder().parse(base() + "kur/ABC234") == (None, "kur", "ABC234")
         for other in (
             "kur",
             "kur/",

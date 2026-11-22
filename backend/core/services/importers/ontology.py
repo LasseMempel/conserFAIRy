@@ -92,7 +92,7 @@ class OntologyImportService(ProjectImportService):
         the release `owl:imports` chose for that project, else its latest. Anything else is refused with the same message
         whether a private project holds the element or nobody does (no existence leak)."""
         uris = UriBuilder()
-        wanted: dict[str, dict[str, str]] = {}  # slug → local id → element URI
+        wanted: dict[tuple[str | None, str], dict[str, str]] = {}  # (segment, slug) → local id → element URI
         refused = []
         for _, uri, _ in result.items:
             if not uris.is_platform_uri(uri):
@@ -101,10 +101,13 @@ class OntologyImportService(ProjectImportService):
             if parsed is None:
                 refused.append(uri)
             else:
-                wanted.setdefault(parsed[0], {})[parsed[1]] = uri
-        defining = {p.slug: p for p in visible.filter(slug__in=wanted, namespace__isnull=True) if uris.is_platform(p)}
-        for slug, elements in wanted.items():
-            project = defining.get(slug)
+                wanted.setdefault((parsed.segment, parsed.slug), {})[parsed.local_id] = uri
+        candidates = visible.filter(slug__in={slug for _, slug in wanted}, namespace__isnull=True)
+        defining = {
+            (uris.segment_of(p), p.slug): p for p in candidates.select_related("organisation") if uris.is_platform(p)
+        }
+        for key, elements in wanted.items():
+            project = defining.get(key)
             release = project and (chosen.get(project.pk) or ReleaseService.latest(project))
             released = (
                 set(ReleaseService.local_ids(Release.objects.filter(pk=release.pk)).values_list("local_id", flat=True))

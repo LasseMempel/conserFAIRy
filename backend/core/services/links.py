@@ -53,17 +53,17 @@ class LinkBuilder:
         parsed = self.uris.parse(uri)
         if parsed is None:
             return None
-        slug, local_id = parsed
-        if slug == self.project.slug and self.project.namespace is None:
-            return self.resolve_local(local_id)
+        if parsed.is_of(self.project) and self.project.namespace is None:
+            return self.resolve_local(parsed.local_id)
+        # Slug and organisation segment together (ADR-0026 C4): `…/leiza/x/ID` never resolves to a personal project `x`.
         defining = (
             ProjectPermissions.visible_projects(self.user)
-            .filter(slug=slug, namespace__isnull=True, uri__isnull=True)
+            .filter(parsed.projects(), namespace__isnull=True, uri__isnull=True)
             .first()
         )
         if defining is None:
             return None
-        found = Resource.objects.filter(project=defining, local_id=local_id)
+        found = Resource.objects.filter(project=defining, local_id=parsed.local_id)
         if defining.kind != Project.Kind.DOCUMENTATION:
             # Q82: other projects link only to released content; an unreleased one stays an unresolved URI, like an unknown one.
             found = found.filter(local_id__in=ReleaseService.latest_local_ids(defining))

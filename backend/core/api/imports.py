@@ -42,6 +42,7 @@ def _run(service: ProjectImportService, payload, file: UploadedFile):
         getattr(payload, "namespace", None),
         payload.visibility,
         payload.dry_run,
+        organisation=payload.organisation,
     )
     if project is None:
         return Status(200, {"project": None, "report": report})

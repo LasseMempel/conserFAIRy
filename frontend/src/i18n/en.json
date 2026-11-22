@@ -208,6 +208,7 @@
       "last_admin": "An organisation needs at least one admin. Make someone else an admin first.",
       "member_exists": "This person is already a member of the organisation.",
       "member_not_found": "This person is not a member of the organisation.",
+      "not_member": "Only members of the organisation can create projects in it.",
       "segment_taken": "The short name “{{segment}}” is already taken.",
       "identifier_taken": "“{{value}}” already belongs to another organisation.",
       "platform_identifier": "“{{value}}” is a conserFAIRy address; enter the organisation's address elsewhere (for example ROR or Wikidata)."
@@ -773,6 +774,7 @@
     "found": {
       "project": "In this project",
       "readable": "In your other projects",
+      "organisation": "In your organisations",
       "public": "Public"
     }
   },

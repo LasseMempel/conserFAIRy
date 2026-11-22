@@ -3,11 +3,13 @@
 import posixpath
 import random
 import re
+from typing import NamedTuple
 from urllib.parse import unquote, urlsplit
 
 from django.conf import settings
+from django.db.models import Q
 
-from core.models import Project, Release, Resource
+from core.models import Organisation, Project, Release, Resource
 from core.services.errors import Conflict, ErrorItem, Invalid
 
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -99,11 +101,40 @@ def _authority(uri: str) -> tuple[str, str, int | None] | None:
     return scheme, parts.hostname.rstrip("."), None if port == DEFAULT_PORTS[scheme] else port
 
 
+class PlatformUri(NamedTuple):
+    """A resource URI in the conserFAIRy namespace: `segment` is the organisation's, None for personal projects (ADR-0026 C4)."""
+
+    segment: str | None
+    slug: str
+    local_id: str
+
+    def projects(self) -> Q:
+        """The condition for the one project whose namespace this is: slug **and** organisation (none for personal ones)."""
+        if self.segment is None:
+            return Q(slug=self.slug, organisation__isnull=True)
+        return Q(slug=self.slug, organisation__segment=self.segment)
+
+    def is_of(self, project: Project) -> bool:
+        return self.slug == project.slug and self.segment == UriBuilder.segment_of(project)
+
+
 class UriBuilder:
     """URIs per resource, never per project mode (ADR-0020)."""
 
     def __init__(self, base_uri: str | None = None):
         self.base_uri = base_uri or settings.BASE_URI
+        self._segments: dict[
+            str, bool
+        ] = {}  # path segment → is an organisation segment (fixed, so cached per instance)
+
+    @staticmethod
+    def segment_of(project: Project) -> str | None:
+        return project.organisation.segment if project.organisation_id else None
+
+    def is_organisation_segment(self, segment: str) -> bool:
+        if segment not in self._segments:
+            self._segments[segment] = Organisation.objects.filter(segment=segment).exists()
+        return self._segments[segment]
 
     def platform_path(self, uri: str) -> str | None:
         """The path below `BASE_URI` if `uri` is in the conserFAIRy namespace, else None. Look-alikes count as inside (ADR-0025
@@ -121,22 +152,29 @@ class UriBuilder:
     def is_platform_uri(self, uri: str) -> bool:
         return self.platform_path(uri) is not None
 
-    def parse(self, uri: str) -> tuple[str, str] | None:
-        """`BASE_URI + slug + "/" + local id` → (slug, local id); None for every other URI, also for platform URIs of any other
-        shape (project URIs, version IRIs, queries, fragments). Organisation segments follow in WP-102."""
+    def parse(self, uri: str) -> PlatformUri | None:
+        """`BASE_URI + [segment + "/"] + slug + "/" + local id` → (segment, slug, local id); None for every other URI, also for
+        platform URIs of any other shape (project URIs, version IRIs, queries, fragments). Segments and slugs are reserved
+        against each other (ADR-0026 C8), so the first path segment alone decides which shape applies."""
         path = self.platform_path(uri)
         parts = urlsplit(uri)
         if not path or parts.query or parts.fragment:
             return None
         segments = path.split("/")
-        return (segments[0], segments[1]) if len(segments) == 2 and all(segments) else None
+        if not all(segments):
+            return None
+        if self.is_organisation_segment(segments[0]):
+            return PlatformUri(*segments) if len(segments) == 3 else None
+        return PlatformUri(None, *segments) if len(segments) == 2 else None
 
     def organisation_uri(self, segment: str) -> str:
         """Every organisation has a platform URI, also without external identifiers (ADR-0026 C1)."""
         return f"{self.base_uri}{segment}/"
 
     def conserfairy_namespace(self, project: Project) -> str:
-        return f"{self.base_uri}{project.slug}/"
+        """`BASE_URI + slug + "/"`, in an organisation `BASE_URI + segment + "/" + slug + "/"` (ADR-0026 C4); never stored."""
+        segment = self.segment_of(project)
+        return f"{self.organisation_uri(segment) if segment else self.base_uri}{project.slug}/"
 
     def project_namespace(self, project: Project) -> str:
         """The stored own/original namespace, else the conserFAIRy namespace."""
@@ -154,7 +192,7 @@ class UriBuilder:
         return self.is_platform_uri(self.project_uri(project))
 
     def version_uri(self, release: Release) -> str | None:
-        """Platform projects: `…/<slug>/version/<version>` (computed, ADR-0025 B2); foreign ones: the file's stored
+        """Platform projects: `…/[<segment>/]<slug>/version/<version>` (computed, ADR-0025 B2); foreign ones: the file's stored
         owl:versionIRI, else None. Slug and version are fixed once released and URL-safe (Q25)."""
         if self.is_platform(release.project):
             return f"{self.conserfairy_namespace(release.project)}version/{release.version}"

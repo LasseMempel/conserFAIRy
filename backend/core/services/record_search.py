@@ -2,10 +2,10 @@
 every class form when no class is given (the same-as pickers of a record, WP-162 D2: the same thing may have another class).
 
 Groups, in this order: `project` (the project the user documents in), `readable` (documentation projects the user is a member of),
-`public` (public documentation projects). Every group starts from `ProjectPermissions.visible_projects`, so a private project of
+`organisation` (other projects of the user's organisations, D3), `public` (other public documentation projects). Every group starts from `ProjectPermissions.visible_projects`, so a private project of
 others is never searched: it shows up neither in hits nor in counts or timing. Each group searches at most `PROJECTS_MAX`
 projects, newest first, and returns at most `HITS_MAX` hits (D1); a project is searched with the names of its own pinned release.
-Organisation projects come with WP-102 (D3), between `readable` and `public`.
+An organisation membership makes no private project visible (ADR-0026 C9): the `organisation` group holds what the user can read.
 """
 
 from django.db.models import QuerySet
@@ -18,7 +18,7 @@ from core.services.record_names import RecordNames
 
 HITS_MAX = 20
 PROJECTS_MAX = 50
-GROUPS = ("project", "readable", "public")
+GROUPS = ("project", "readable", "organisation", "public")
 
 
 class RecordSearch:
@@ -37,12 +37,20 @@ class RecordSearch:
         readable = (
             documentation.filter(memberships__user=self.user).exclude(slug=slug) if self.user else documentation.none()
         )
+        organisation = (
+            documentation.filter(organisation__memberships__user=self.user)
+            .exclude(slug=slug)
+            .exclude(pk__in=readable.values("pk"))
+            if self.user
+            else documentation.none()
+        )
         public = (
             documentation.filter(visibility=Project.Visibility.PUBLIC)
             .exclude(slug=slug)
             .exclude(pk__in=readable.values("pk"))
+            .exclude(pk__in=organisation.values("pk"))
         )
-        return {"project": own, "readable": readable, "public": public}
+        return {"project": own, "readable": readable, "organisation": organisation, "public": public}
 
     def _names_of(self, project: Project) -> RecordNames:
         release = project.pinned_profile_release

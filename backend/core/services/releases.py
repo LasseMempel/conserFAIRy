@@ -151,9 +151,10 @@ class ReleaseService:
 
     @staticmethod
     def namespace(release: Release) -> str:
-        """The namespace the release was made with."""
-        project = release.snapshot.get("project", {})
-        return project.get("namespace") or f"{UriBuilder().base_uri}{project.get('slug') or release.project.slug}/"
+        """The namespace the release was made with; slug and organisation are fixed at creation (ADR-0031 § 2, ADR-0026 C4)."""
+        return release.snapshot.get("project", {}).get("namespace") or UriBuilder().conserfairy_namespace(
+            release.project
+        )
 
     @staticmethod
     def uri_in(namespace: str, local_id: str) -> str:

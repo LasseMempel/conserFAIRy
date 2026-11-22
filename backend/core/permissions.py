@@ -105,3 +105,7 @@ class OrganisationPermissions:
 
     def can_manage(self) -> bool:
         return self.role == OrganisationMembership.Role.ADMIN or self._site_admin()
+
+    def can_create_projects(self) -> bool:
+        """Any member, admins included (C6); a site admin who is no member neither (its projects would have no member owner)."""
+        return self.role is not None

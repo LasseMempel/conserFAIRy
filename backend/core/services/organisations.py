@@ -6,6 +6,7 @@ from django.utils import timezone
 from core.models import Organisation, OrganisationMembership, Project
 from core.permissions import OrganisationPermissions
 from core.services.errors import Conflict, Forbidden, NotFound
+from core.services.fallback_owners import FallbackOwners
 from core.services.users import UserDirectory
 
 Role = OrganisationMembership.Role
@@ -32,6 +33,11 @@ class OrganisationService:
         if organisation is None:
             raise NotFound("Organisation not found.", code="organisation.not_found")
         return organisation
+
+    @staticmethod
+    def public_projects(organisation: Organisation):
+        """Public only, for everyone: membership does not make private projects visible (C9)."""
+        return organisation.projects.filter(visibility=Project.Visibility.PUBLIC).order_by("slug")
 
     def permissions(self, organisation: Organisation) -> OrganisationPermissions:
         return OrganisationPermissions(self.user, organisation)
@@ -159,7 +165,13 @@ class OrganisationMembershipService:
 
     @transaction.atomic
     def remove(self, segment: str, orcid: str) -> None:
+        """Project roles stay (C10); a project that loses its last member owner this way gets the admins as owners (C5)."""
+        unlocked = self.organisations.get(segment)
+        self.require(self.organisations.permissions(unlocked).can_manage())  # before taking any lock
+        owned = FallbackOwners.lock_projects_owned_by(unlocked, self.directory.by_orcid(orcid))  # projects first
         organisation = self._managed(segment)
         membership = self._membership(organisation, orcid)
         self._ensure_other_admin(organisation, membership)
         membership.delete()
+        for project in owned:
+            FallbackOwners(project, organisation).ensure()

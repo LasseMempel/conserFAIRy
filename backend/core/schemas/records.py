@@ -71,9 +71,9 @@ class RecordHit(Schema):
 
 
 class RecordSearchGroup(Schema):
-    group: Literal["project", "readable", "public"] = Field(
+    group: Literal["project", "readable", "organisation", "public"] = Field(
         description="`project`: the given project; `readable`: documentation projects the user is a member of; "
-        "`public`: public documentation projects"
+        "`organisation`: readable projects of the user's organisations; `public`: other public documentation projects"
     )
     hits: list[RecordHit] = Field(description="At most 20, newest projects first (WP-139 D1)")
 

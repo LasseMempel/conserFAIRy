@@ -1,8 +1,9 @@
 """WP-139: record names (name properties, fallback), `{uri, label}` references, the search across projects and its visibility."""
 
 import pytest
+from django.utils import timezone
 
-from core.models import Membership, Project, Release, Resource
+from core.models import Membership, Organisation, OrganisationMembership, Project, Release, Resource
 from core.services import record_search
 from core.services.errors import Invalid
 from core.services.importers.ontology import OntologyImportService
@@ -187,23 +188,53 @@ class TestReferences:
 class TestSearch:
     def test_groups_in_order_with_subclasses_and_no_private_project_of_others(self, projects):
         users, _ = projects
-        assert search(users["editor"]) == {"project": ["A"], "readable": ["B"], "public": ["C"]}
+        assert search(users["editor"]) == {"project": ["A"], "readable": ["B"], "organisation": [], "public": ["C"]}
 
     def test_visibility_per_caller(self, projects):
         users, _ = projects
-        assert search(None) == {"project": [], "readable": [], "public": ["C"]}  # anonymous: A is private
-        assert search(users["viewer"]) == {"project": [], "readable": [], "public": ["C"]}  # no member of anything
-        assert search(users["other"]) == {"project": [], "readable": ["D"], "public": ["C"]}  # own D, never A or B
+        assert search(None) == {
+            "project": [],
+            "readable": [],
+            "organisation": [],
+            "public": ["C"],
+        }  # anonymous: A is private
+        assert search(users["viewer"]) == {
+            "project": [],
+            "readable": [],
+            "organisation": [],
+            "public": ["C"],
+        }  # no member of anything
+        assert search(users["other"]) == {
+            "project": [],
+            "readable": ["D"],
+            "organisation": [],
+            "public": ["C"],
+        }  # own D, never A or B
 
     def test_class_filter(self, projects):
         users, _ = projects
         assert search(users["editor"], cls=VASE)["project"] == ["A"]
-        assert search(users["editor"], cls=EVENT) == {"project": ["A"], "readable": ["B"], "public": ["C"]}
-        assert search(users["editor"], cls=EX + "Unknown") == {"project": [], "readable": [], "public": []}
+        assert search(users["editor"], cls=EVENT) == {
+            "project": ["A"],
+            "readable": ["B"],
+            "organisation": [],
+            "public": ["C"],
+        }
+        assert search(users["editor"], cls=EX + "Unknown") == {
+            "project": [],
+            "readable": [],
+            "organisation": [],
+            "public": [],
+        }
 
     def test_no_class_searches_every_class_form(self, projects):
         users, _ = projects  # WP-162 D2: the same-as pickers search things of any class
-        assert search(users["editor"], cls="") == {"project": ["A", "A"], "readable": ["B", "B"], "public": ["C", "C"]}
+        assert search(users["editor"], cls="") == {
+            "project": ["A", "A"],
+            "readable": ["B", "B"],
+            "organisation": [],
+            "public": ["C", "C"],
+        }
 
     def test_caps(self, projects, monkeypatch):
         users, found = projects
@@ -213,7 +244,25 @@ class TestSearch:
             records(found["a"], users["owner"]).create({NAME: "Vase"}, VASE)
         monkeypatch.setattr(record_search, "HITS_MAX", 2)
         monkeypatch.setattr(record_search, "PROJECTS_MAX", 1)
-        assert search(users["editor"]) == {"project": ["A", "A"], "readable": ["B"], "public": ["C2"]}
+        assert search(users["editor"]) == {
+            "project": ["A", "A"],
+            "readable": ["B"],
+            "organisation": [],
+            "public": ["C2"],
+        }
+
+    def test_organisation_group_between_readable_and_public(self, projects):
+        users, found = (
+            projects  # WP-102: projects of the caller's organisations; private ones stay hidden (ADR-0026 C9)
+        )
+        leiza = Organisation.objects.create(segment="leiza", name={"en": "L"}, verified_at=timezone.now())
+        OrganisationMembership.objects.create(organisation=leiza, user=users["viewer"], role="member")
+        OrganisationMembership.objects.create(organisation=leiza, user=users["editor"], role="member")
+        Project.objects.filter(slug__in=["b", "c"]).update(organisation=leiza)  # B private, C public
+        assert search(users["viewer"]) == {"project": [], "readable": [], "organisation": ["C"], "public": []}
+        assert search(users["editor"]) == {"project": ["A"], "readable": ["B"], "organisation": ["C"], "public": []}
+        assert search(users["other"]) == {"project": [], "readable": ["D"], "organisation": [], "public": ["C"]}
+        assert record_search.GROUPS == ("project", "readable", "organisation", "public")
 
 
 class TestApi:

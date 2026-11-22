@@ -60,6 +60,10 @@ class Project(models.Model):
     pinned_profile_release = models.ForeignKey(
         "core.Release", null=True, blank=True, on_delete=models.PROTECT, related_name="pinned_by"
     )
+    # Set at creation, never changed: its URIs live under the organisation's segment (ADR-0026 C4).
+    organisation = models.ForeignKey(
+        "core.Organisation", null=True, blank=True, on_delete=models.PROTECT, related_name="projects"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

@@ -83,9 +83,19 @@ class ReleaseRef(Schema):
     version: Version
 
 
+def organisation_field():
+    return Field(
+        None,
+        description=(
+            "Segment of an organisation the caller is a member of: the project lives at `BASE_URI/<segment>/<slug>/`, fixed"
+        ),
+    )
+
+
 class ProjectCreate(Schema):
     slug: Slug
     kind: Kind
+    organisation: Slug | None = organisation_field()
     title: LangMap = Field(min_length=1)
     description: LongLangMap = {}
     visibility: Visibility = "private"
@@ -114,6 +124,11 @@ class ProjectUpdate(Schema):
     uri: ProjectUri | Literal[""] | None = Field(None, description="Owner only, until the first release")
 
 
+class ProjectOrganisation(Schema):
+    segment: str
+    name: dict[str, str]
+
+
 class ProjectOut(Schema):
     slug: str
     kind: str
@@ -128,6 +143,7 @@ class ProjectOut(Schema):
     uri: str | None = Field(description="Stored project URI; null = derived")
     effective_namespace: str
     effective_uri: str
+    organisation: ProjectOrganisation | None = Field(None, description="The organisation it belongs to; null: personal")
     role: Role | None = None
     member: bool = Field(
         False, description="The caller is a member (own projects); site-admin rights and public access do not count"

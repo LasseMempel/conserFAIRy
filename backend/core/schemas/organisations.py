@@ -43,6 +43,18 @@ class OrganisationOut(Schema):
     role: OrganisationRole | None = Field(None, description="The caller's role in the organisation; null for others")
 
 
+class OrganisationProjectOut(Schema):
+    slug: str
+    kind: str
+    title: dict[str, str]
+
+
+class OrganisationDetailOut(OrganisationOut):
+    projects: list[OrganisationProjectOut] = Field(
+        default_factory=list, description="Its public projects; membership does not show private ones (ADR-0026 C9)"
+    )
+
+
 class OrganisationMemberIn(Schema):
     orcid: Orcid
     role: OrganisationRole

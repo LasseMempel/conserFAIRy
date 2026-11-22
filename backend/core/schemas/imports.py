@@ -5,11 +5,12 @@ from typing import Literal
 from ninja import Schema
 from pydantic import Field
 
-from core.schemas.projects import Namespace, ProjectOut, Slug, Visibility
+from core.schemas.projects import Namespace, ProjectOut, Slug, Visibility, organisation_field
 
 
 class _ImportIn(Schema):
     slug: Slug
+    organisation: Slug | None = organisation_field()
     visibility: Visibility = "private"
     dry_run: bool = Field(False, description="Only return the import report; nothing is stored")
 

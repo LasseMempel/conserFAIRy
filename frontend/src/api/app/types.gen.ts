@@ -31,6 +31,22 @@ export type ImportOut = {
 }
 
 /**
+ * ProjectOrganisation
+ */
+export type ProjectOrganisation = {
+  /**
+   * Segment
+   */
+  segment: string
+  /**
+   * Name
+   */
+  name: {
+    [key: string]: string
+  }
+}
+
+/**
  * ProjectOut
  */
 export type ProjectOut = {
@@ -95,6 +111,10 @@ export type ProjectOut = {
    */
   effective_uri: string
   /**
+   * The organisation it belongs to; null: personal
+   */
+  organisation?: ProjectOrganisation | null
+  /**
    * Role
    */
   role?: "owner" | "editor" | "contributor" | "viewer" | null
@@ -122,6 +142,12 @@ export type VocabularyImportIn = {
    * Slug
    */
   slug: string
+  /**
+   * Organisation
+   *
+   * Segment of an organisation the caller is a member of: the project lives at `BASE_URI/<segment>/<slug>/`, fixed
+   */
+  organisation?: string | null
   /**
    * Visibility
    */
@@ -155,6 +181,12 @@ export type OntologyImportIn = {
    */
   slug: string
   /**
+   * Organisation
+   *
+   * Segment of an organisation the caller is a member of: the project lives at `BASE_URI/<segment>/<slug>/`, fixed
+   */
+  organisation?: string | null
+  /**
    * Visibility
    */
   visibility?: "private" | "public"
@@ -186,6 +218,12 @@ export type ProfileImportIn = {
    * Slug
    */
   slug: string
+  /**
+   * Organisation
+   *
+   * Segment of an organisation the caller is a member of: the project lives at `BASE_URI/<segment>/<slug>/`, fixed
+   */
+  organisation?: string | null
   /**
    * Visibility
    */
@@ -301,6 +339,10 @@ export type ProjectWriteOut = {
    */
   effective_uri: string
   /**
+   * The organisation it belongs to; null: personal
+   */
+  organisation?: ProjectOrganisation | null
+  /**
    * Role
    */
   role?: "owner" | "editor" | "contributor" | "viewer" | null
@@ -380,6 +422,12 @@ export type ProjectCreate = {
    * Kind
    */
   kind: "vocabulary" | "ontology" | "profile" | "documentation"
+  /**
+   * Organisation
+   *
+   * Segment of an organisation the caller is a member of: the project lives at `BASE_URI/<segment>/<slug>/`, fixed
+   */
+  organisation?: string | null
   /**
    * Title
    */
@@ -569,6 +617,10 @@ export type ProjectDetailOut = {
    * Effective Uri
    */
   effective_uri: string
+  /**
+   * The organisation it belongs to; null: personal
+   */
+  organisation?: ProjectOrganisation | null
   /**
    * Role
    */
@@ -1934,9 +1986,9 @@ export type RecordSearchGroup = {
   /**
    * Group
    *
-   * `project`: the given project; `readable`: documentation projects the user is a member of; `public`: public documentation projects
+   * `project`: the given project; `readable`: documentation projects the user is a member of; `organisation`: readable projects of the user's organisations; `public`: other public documentation projects
    */
-  group: "project" | "readable" | "public"
+  group: "project" | "readable" | "organisation" | "public"
   /**
    * Hits
    *
@@ -1977,6 +2029,66 @@ export type OrganisationOut = {
    * The caller's role in the organisation; null for others
    */
   role?: "admin" | "member" | null
+}
+
+/**
+ * OrganisationDetailOut
+ */
+export type OrganisationDetailOut = {
+  /**
+   * Segment
+   */
+  segment: string
+  /**
+   * Name
+   */
+  name: {
+    [key: string]: string
+  }
+  /**
+   * Identifiers
+   *
+   * External identifier IRIs (ROR, Wikidata, …), exported as owl:sameAs
+   */
+  identifiers: Array<string>
+  /**
+   * Uri
+   *
+   * The organisation's platform URI (`BASE_URI + segment + /`)
+   */
+  uri: string
+  /**
+   * Role
+   *
+   * The caller's role in the organisation; null for others
+   */
+  role?: "admin" | "member" | null
+  /**
+   * Projects
+   *
+   * Its public projects; membership does not show private ones (ADR-0026 C9)
+   */
+  projects?: Array<OrganisationProjectOut>
+}
+
+/**
+ * OrganisationProjectOut
+ */
+export type OrganisationProjectOut = {
+  /**
+   * Slug
+   */
+  slug: string
+  /**
+   * Kind
+   */
+  kind: string
+  /**
+   * Title
+   */
+  title: {
+    [key: string]: string
+  }
 }
 
 /**
@@ -2171,6 +2283,12 @@ export type ImportVocabularyData = {
      */
     slug: string
     /**
+     * Organisation
+     *
+     * Segment of an organisation the caller is a member of: the project lives at `BASE_URI/<segment>/<slug>/`, fixed
+     */
+    organisation?: string | null
+    /**
      * Visibility
      */
     visibility?: "private" | "public"
@@ -2225,6 +2343,12 @@ export type ImportOntologyData = {
      */
     slug: string
     /**
+     * Organisation
+     *
+     * Segment of an organisation the caller is a member of: the project lives at `BASE_URI/<segment>/<slug>/`, fixed
+     */
+    organisation?: string | null
+    /**
      * Visibility
      */
     visibility?: "private" | "public"
@@ -2278,6 +2402,12 @@ export type ImportProfileData = {
      * Slug
      */
     slug: string
+    /**
+     * Organisation
+     *
+     * Segment of an organisation the caller is a member of: the project lives at `BASE_URI/<segment>/<slug>/`, fixed
+     */
+    organisation?: string | null
     /**
      * Visibility
      */
@@ -3805,7 +3935,7 @@ export type GetOrganisationResponses = {
   /**
    * OK
    */
-  200: OrganisationOut
+  200: OrganisationDetailOut
 }
 
 export type GetOrganisationResponse = GetOrganisationResponses[keyof GetOrganisationResponses]

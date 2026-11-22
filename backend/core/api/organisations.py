@@ -8,6 +8,7 @@ from ninja.security import SessionAuth
 from core.models import Organisation
 from core.schemas.fields import Orcid
 from core.schemas.organisations import (
+    OrganisationDetailOut,
     OrganisationMemberIn,
     OrganisationMemberOut,
     OrganisationOut,
@@ -41,10 +42,12 @@ def list_organisations(request: HttpRequest):
     return [organisation_out(service, o) for o in service.all()]
 
 
-@router.get("/{segment}", response=OrganisationOut, auth=None)
+@router.get("/{segment}", response=OrganisationDetailOut, auth=None)
 def get_organisation(request: HttpRequest, segment: str):
     service = OrganisationService(request.user)
-    return organisation_out(service, service.get(segment))
+    organisation = service.get(segment)
+    projects = [{"slug": p.slug, "kind": p.kind, "title": p.title} for p in service.public_projects(organisation)]
+    return {**organisation_out(service, organisation), "projects": projects}
 
 
 @router.get("/{segment}/members", response=list[OrganisationMemberOut], auth=session)

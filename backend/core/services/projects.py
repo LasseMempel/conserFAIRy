@@ -3,9 +3,10 @@
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 
-from core.models import Membership, Project, Resource
+from core.models import Membership, Organisation, Project, Resource
 from core.permissions import ProjectPermissions
 from core.services.errors import Conflict, Forbidden, Invalid, NotFound
+from core.services.fallback_owners import FallbackOwners
 from core.services.graph import GraphService
 from core.services.organisations import OrganisationService
 from core.services.sources.service import VocabularySourceService
@@ -26,7 +27,7 @@ class ProjectService:
 
     def get(self, slug: str) -> tuple[Project, ProjectPermissions]:
         """A project the user may view; private projects of others are reported as missing (no existence leak)."""
-        project = Project.objects.filter(slug=slug).first()
+        project = Project.objects.filter(slug=slug).select_related("organisation").first()
         perms = self.permissions(project) if project else None
         if perms is None or not perms.can_view():
             raise NotFound("Project not found.", code="project.not_found")
@@ -37,7 +38,7 @@ class ProjectService:
             raise Forbidden("You do not have permission for this action.", code="project.forbidden")
 
     def list(self, kind: str | None = None):
-        projects = ProjectPermissions.visible_projects(self.user)
+        projects = ProjectPermissions.visible_projects(self.user).select_related("organisation")
         return projects.filter(kind=kind) if kind else projects
 
     @staticmethod
@@ -67,10 +68,27 @@ class ProjectService:
             f"Slug {slug!r} is already taken.", field="slug", code="project.slug_taken", params={"slug": slug}
         )
 
+    def _organisation(self, segment: str | None) -> Organisation | None:
+        """The organisation a new project belongs to (ADR-0026 C4); only its members create projects in it (C6)."""
+        if not segment:
+            return None
+        organisations = OrganisationService(self.user)
+        organisation = organisations.get(segment)
+        if not organisations.permissions(organisation).can_create_projects():
+            raise Forbidden(
+                "Only members of the organisation can create projects in it.",
+                field="organisation",
+                code="organisation.not_member",
+                params={"segment": segment},
+            )
+        return organisation
+
     @transaction.atomic
     def create(self, data: dict) -> Project:
-        """`builds_on` ([{project, version}], ontologies only, WP-053 D1): created with `origin=reused` and those imports."""
+        """`builds_on` ([{project, version}], ontologies only, WP-053 D1): created with `origin=reused` and those imports.
+        `organisation`: the segment of the organisation the project belongs to, fixed from now on."""
         data = self._clear_empty_uris(data)
+        data["organisation"] = self._organisation(data.pop("organisation", None))
         builds_on = data.pop("builds_on", None) or []
         if builds_on and data.get("kind") != Project.Kind.ONTOLOGY:
             raise Invalid(
@@ -157,9 +175,15 @@ class MembershipService:
         return membership
 
     def _ensure_other_owner(self, project: Project, membership: Membership) -> None:
-        """Callers hold the project lock from _managed_project, so the count cannot change underneath."""
-        owners = Membership.objects.filter(project=project, role=Role.OWNER)
-        if membership.role == Role.OWNER and not owners.exclude(pk=membership.pk).exists():
+        """Callers hold the project lock from _managed_project, so the count cannot change underneath. In an organisation
+        project, a member owner is demoted only while another member owner stays (fallback owners come only from leaving)."""
+        owners = Membership.objects.filter(project=project, role=Role.OWNER).exclude(pk=membership.pk)
+        organisation = FallbackOwners.lock_organisation(project)
+        if organisation is not None:
+            fallback = FallbackOwners(project, organisation)
+            if fallback.is_member(membership.user):
+                owners = fallback.member_owners().exclude(pk=membership.pk)
+        if membership.role == Role.OWNER and not owners.exists():
             raise Conflict("A project must keep at least one owner.", code="member.last_owner")
 
     @transaction.atomic
@@ -183,7 +207,15 @@ class MembershipService:
 
     @transaction.atomic
     def remove(self, slug: str, orcid: str) -> None:
+        """The last owner of a personal project stays; an organisation project that loses its last member owner gets the
+        organisation admins as owners instead (ADR-0026 C5)."""
         project = self._managed_project(slug)
         membership = self._membership(project, orcid)
-        self._ensure_other_owner(project, membership)
+        organisation = FallbackOwners.lock_organisation(project)
+        if organisation is None:
+            self._ensure_other_owner(project, membership)
+            membership.delete()
+            return
         membership.delete()
+        if membership.role == Role.OWNER:
+            FallbackOwners(project, organisation).ensure(leaving=membership.user)

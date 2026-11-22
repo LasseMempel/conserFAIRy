@@ -65,8 +65,10 @@ class ProjectImportService:
         visibility: str = "private",
         dry_run: bool = False,
         license: str | None = None,
+        organisation: str | None = None,
     ) -> tuple[Project | None, dict]:
-        """license: used when the file states none (seeds whose licence is known from elsewhere, WP-120)."""
+        """license: used when the file states none (seeds whose licence is known from elsewhere, WP-120); organisation: the
+        segment the new project belongs to (members only, `ProjectService.create`)."""
         result = self.map(RdfReader().read(content, filename), mode)
         result.report["mode"] = mode
         if license and "license" not in result.header:
@@ -82,7 +84,7 @@ class ProjectImportService:
         warnings = self._overlaps(result, mode, data["namespace"])
         try:
             with transaction.atomic():
-                project = ProjectService(self.user).create(data)
+                project = ProjectService(self.user).create({**data, "organisation": organisation})
                 ResourceService(project, self.user).bulk_create(result.items, result.deprecations)
                 self.after_create(project, result)
                 if mode != Project.Origin.REUSED:  # reused work is a draft of a new work (ADR-0020)

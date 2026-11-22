@@ -208,6 +208,7 @@
       "last_admin": "Eine Organisation braucht mindestens eine Administratorin oder einen Administrator. Machen Sie zuerst jemand anderen dazu.",
       "member_exists": "Diese Person ist bereits Mitglied der Organisation.",
       "member_not_found": "Diese Person ist kein Mitglied der Organisation.",
+      "not_member": "Nur Mitglieder der Organisation können darin Projekte anlegen.",
       "segment_taken": "Der Kurzname „{{segment}}“ ist bereits vergeben.",
       "identifier_taken": "„{{value}}“ gehört bereits zu einer anderen Organisation.",
       "platform_identifier": "„{{value}}“ ist eine conserFAIRy-Adresse; geben Sie die Adresse der Organisation an anderer Stelle an (zum Beispiel ROR oder Wikidata)."
@@ -773,6 +774,7 @@
     "found": {
       "project": "In diesem Projekt",
       "readable": "In Ihren anderen Projekten",
+      "organisation": "In Ihren Organisationen",
       "public": "Öffentlich"
     }
   },
