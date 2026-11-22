@@ -338,7 +338,9 @@
     "owner": "Owner",
     "editor": "Editor",
     "contributor": "Contributor",
-    "viewer": "Viewer"
+    "viewer": "Viewer",
+    "admin": "Administrator",
+    "member": "Member"
   },
   "imports": {
     "description": "Check the file first: you see what would be imported. Nothing is stored until you import.",
@@ -720,11 +722,20 @@
     "addSubmit": "Add",
     "orcidInvalid": "Format: 0000-0000-0000-0000 (last character may be X).",
     "remove": "Remove",
-    "removeTitle": "Remove {{name}} from the project?",
     "removeDescription": "They lose the access this membership gave them.",
-    "removeSelfTitle": "Leave this project?",
-    "removeSelfDescription": "You lose your role in this project. A private project is no longer visible to you.",
-    "removeConfirm": "Remove"
+    "removeConfirm": "Remove",
+    "scopes": {
+      "project": {
+        "removeTitle": "Remove {{name}} from the project?",
+        "removeSelfTitle": "Leave this project?",
+        "removeSelfDescription": "You lose your role in this project. A private project is no longer visible to you."
+      },
+      "organisation": {
+        "removeTitle": "Remove {{name}} from the organisation?",
+        "removeSelfTitle": "Leave this organisation?",
+        "removeSelfDescription": "You are no longer a member of this organisation and can no longer change its members."
+      }
+    }
   },
   "recordForm": {
     "missingMandatory": "Required: please fill in.",
@@ -1423,5 +1434,15 @@
       "property_other": "Used in {{count}} properties"
     },
     "as": "as “{{name}}”"
+  },
+  "organisations": {
+    "label": "Organisation",
+    "identifiers": "Listed elsewhere",
+    "identifiersHint": "The same organisation in other registers.",
+    "projects": "Public projects",
+    "projectsEmpty": "No public projects yet.",
+    "members": "Members",
+    "technicalUri": "Web address",
+    "technicalIdentifiers": "Identifiers"
   }
 }

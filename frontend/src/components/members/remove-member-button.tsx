@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next"
-import { useNavigate } from "react-router-dom"
-import type { MemberOut, ProjectOut } from "@/api/app/types.gen"
+import type { MemberMutations, MemberRow, MemberScope, RoleName } from "@/components/members/member-types"
 import { ProblemAlert } from "@/components/problem-alert"
 import {
   AlertDialog,
@@ -14,22 +13,24 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
-import { useMemberMutations } from "@/hooks/use-members"
 import { toProblem } from "@/lib/api-errors"
 
-/** Remove a member after confirmation; removing yourself from a private project leads back to the project list. */
-export function RemoveMemberButton({
-  project,
+/** Remove a member after confirmation; `onRemovedSelf` runs when the caller removed themselves. */
+export function RemoveMemberButton<R extends RoleName>({
+  remove,
+  scope,
   member,
   self,
+  onRemovedSelf,
 }: {
-  project: ProjectOut
-  member: MemberOut & { orcid: string }
+  remove: MemberMutations<R>["remove"]
+  scope: MemberScope<R>
+  member: MemberRow<R> & { orcid: string }
   self: boolean
+  onRemovedSelf?: () => void
 }) {
   const { t } = useTranslation()
-  const navigate = useNavigate()
-  const { remove } = useMemberMutations(project.slug)
+  const texts = `members.scopes.${scope.texts}` as const
   return (
     <AlertDialog onOpenChange={() => remove.reset()}>
       <AlertDialogTrigger asChild>
@@ -40,13 +41,13 @@ export function RemoveMemberButton({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {self ? t("members.removeSelfTitle") : t("members.removeTitle", { name: member.display_name })}
+            {self ? t(`${texts}.removeSelfTitle`) : t(`${texts}.removeTitle`, { name: member.display_name })}
           </AlertDialogTitle>
           <AlertDialogDescription>
-            {self ? t("members.removeSelfDescription") : t("members.removeDescription")}
+            {self ? t(`${texts}.removeSelfDescription`) : t("members.removeDescription")}
           </AlertDialogDescription>
         </AlertDialogHeader>
-        {remove.error && <ProblemAlert problem={toProblem(remove.error)} />}
+        {remove.error ? <ProblemAlert problem={toProblem(remove.error)} /> : null}
         <AlertDialogFooter>
           <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
           <AlertDialogAction
@@ -54,11 +55,7 @@ export function RemoveMemberButton({
             disabled={remove.isPending}
             onClick={(event) => {
               event.preventDefault()
-              remove.mutate(member.orcid, {
-                onSuccess: () => {
-                  if (self && project.visibility === "private") navigate("/")
-                },
-              })
+              remove.mutate(member.orcid, { onSuccess: () => self && onRemovedSelf?.() })
             }}
           >
             {t("members.removeConfirm")}

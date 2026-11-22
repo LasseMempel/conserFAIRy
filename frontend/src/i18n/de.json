@@ -338,7 +338,9 @@
     "owner": "Eigentümer:in",
     "editor": "Bearbeiter:in",
     "contributor": "Mitwirkende:r",
-    "viewer": "Lesende:r"
+    "viewer": "Lesende:r",
+    "admin": "Administrator:in",
+    "member": "Mitglied"
   },
   "imports": {
     "description": "Prüfen Sie die Datei zuerst: Sie sehen, was importiert würde. Gespeichert wird erst beim Import.",
@@ -720,11 +722,20 @@
     "addSubmit": "Hinzufügen",
     "orcidInvalid": "Format: 0000-0000-0000-0000 (das letzte Zeichen darf X sein).",
     "remove": "Entfernen",
-    "removeTitle": "{{name}} aus dem Projekt entfernen?",
     "removeDescription": "Die Person verliert den Zugriff, den diese Mitgliedschaft gab.",
-    "removeSelfTitle": "Projekt verlassen?",
-    "removeSelfDescription": "Sie verlieren Ihre Rolle in diesem Projekt. Ein privates Projekt ist für Sie dann nicht mehr sichtbar.",
-    "removeConfirm": "Entfernen"
+    "removeConfirm": "Entfernen",
+    "scopes": {
+      "project": {
+        "removeTitle": "{{name}} aus dem Projekt entfernen?",
+        "removeSelfTitle": "Projekt verlassen?",
+        "removeSelfDescription": "Sie verlieren Ihre Rolle in diesem Projekt. Ein privates Projekt ist für Sie dann nicht mehr sichtbar."
+      },
+      "organisation": {
+        "removeTitle": "{{name}} aus der Organisation entfernen?",
+        "removeSelfTitle": "Organisation verlassen?",
+        "removeSelfDescription": "Sie sind dann kein Mitglied dieser Organisation mehr und können ihre Mitglieder nicht mehr ändern."
+      }
+    }
   },
   "recordForm": {
     "missingMandatory": "Pflicht: bitte ausfüllen.",
@@ -1423,5 +1434,15 @@
       "property_other": "Verwendet in {{count}} Eigenschaften"
     },
     "as": "als „{{name}}“"
+  },
+  "organisations": {
+    "label": "Organisation",
+    "identifiers": "Auch verzeichnet bei",
+    "identifiersHint": "Dieselbe Organisation in anderen Verzeichnissen.",
+    "projects": "Öffentliche Projekte",
+    "projectsEmpty": "Noch keine öffentlichen Projekte.",
+    "members": "Mitglieder",
+    "technicalUri": "Webadresse",
+    "technicalIdentifiers": "Kennungen"
   }
 }
