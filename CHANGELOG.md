@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-188: Class forms are named by their class (2026-11-22)
+- Removed: the class form `word` (schema, `PinnedClassForm`, SHACL `cfy:word`, designer field, `core/schemas/words.py`) and the codes
+  `profile.word_missing|word_invalid|word_reserved|word_twice`; an older file's `cfy:word` is ignored on import.
+- "New record" of a class form is `records/new?class=<class IRI>` (no parameter: the default class form); "+ add" in linked lists
+  adds `link` and `to`. A class without a label in the data model is named by its IRI's local name.
+- New records have an optional "Code" input under the technical details, sent as `notation` (empty: generated); a taken or
+  invalid code is refused next to the input.
+- Seeds: the KuR generator no longer writes `cfy:word` (the `wort` column is gone); the example names each entry's page by `class`.
+
 ### WP-186: Records are minted like every other resource (2026-11-20)
 - A new record gets a 6-character notation like a concept (`NotationGenerator.claim`, shared with `ResourceService`), or the
   `notation` sent with `POST …/records` (taken: 409 `resource.exists`, invalid: `resource.notation_invalid`); it never changes.

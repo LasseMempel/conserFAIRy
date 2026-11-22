@@ -1,6 +1,6 @@
 # WP-188: Class forms are named by their class (no word)
 
-Status: ready   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
+Status: review   <!-- ready set by the human 2026-11-20 ("yes" to the batch list, Prepare "Addresses and organisations") -->
 
 Tier: strong+review   ·   Depends on: WP-186   ·   Size: M (one commit series)
 
@@ -57,5 +57,16 @@ The class IRI in the route is only matched against the pinned class forms, never
 None.
 
 ## Result
+- Backend: `word` gone from `ClassForm`, `ProfileContent`, `PinnedClassForm`, `FormView`, `RecordNames` (fallback: class label,
+  else `local_name`), SHACL writer/reader; `ProfileService.create` no longer defaults words.
+- Frontend: `formByClass` + `newRecordPath(slug, cls, params)` (`?class=`); the route `records/new/:word` is gone; the designer
+  lost the word field and its save-error plumbing (`saveError` in the designer context, now unused); the page settings panel is
+  hidden for a page without term fields; `RecordCodeInput` (new) in `TechnicalDetails` (new prop `defaultOpen`, opened on a refusal).
+- Seeds: `build.py` stops writing `cfy:word`, `wort` dropped from `kur-mapping.csv`, `kur-shapes.ttl` regenerated (only the
+  `cfy:word` lines change); `kur-example.json` uses `"class"`.
+- Deleted/rewritten tests: `tests_class_form_words.py` (tested the word rules, replaced behaviour); the word cases of
+  `tests_profiles.py::test_class_form_rules` and `tests_error_codes_services.py` (an extra `word` key is now `validation.extra_forbidden`);
+  `test_every_class_form_has_a_word`; `test_round_trip_keeps_the_word` → `test_round_trip_writes_no_word`; the designer test
+  "server's message about the naming word"; KuR snapshot keyed by class local name.
 
 ## Review
