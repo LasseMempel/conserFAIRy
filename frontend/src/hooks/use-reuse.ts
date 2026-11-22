@@ -32,7 +32,10 @@ export function elementKind(type: string): ElementKind | null {
 }
 
 /** The classes and properties of one release by full URI: kept URIs as they are, minted ids under the release's namespace,
- * as the server compares them (`ReleaseService.resources_by_uri`). Releases never change, so they are read once. */
+ * as the server compares them (`ReleaseService.resources_by_uri`). That namespace is the snapshot's stored one, else the
+ * project's `effective_namespace` from the server, which includes an organisation's segment (`BASE_URI/segment/slug/`,
+ * ADR-0026 C4) and equals the release's, since slug, organisation and namespace are fixed once released. Never built here.
+ * Releases never change, so they are read once. */
 async function releaseElements(from: ImportedRelease, signal: AbortSignal): Promise<BuiltOnElement[]> {
   const { project, version } = from
   const snapshot = (await getRelease({ path: { slug: project, version }, signal, throwOnError: true })).data as Snapshot

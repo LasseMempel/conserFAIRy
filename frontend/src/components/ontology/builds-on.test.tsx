@@ -281,3 +281,28 @@ describe("find before create (D2)", () => {
     expect(within(top).getByRole("button", { name: "Restoration object" })).toBeInTheDocument()
   })
 })
+
+describe("an organisation's data model as the one built on (WP-185)", () => {
+  it("takes elements under the organisation's addresses the server names, not under a slug-only address", async () => {
+    const BASE = "https://w3id.org/cfy/werkstatt/base/"
+    const organisation = { segment: "werkstatt", name: { en: "Conservation workshop" } }
+    vi.mocked(getRelease).mockResolvedValue({
+      data: { ...SNAPSHOT, project: { slug: "base", namespace: null } },
+    } as never)
+    vi.mocked(getProject).mockResolvedValue({
+      data: projectFixture({ slug: "base", organisation, effective_namespace: BASE }),
+    } as never)
+    vi.mocked(addReusedElements).mockResolvedValue({ data: [] } as never)
+    render(project({ imports: [{ project: "base", version: "1.0", title: { en: "Base model" } }] }))
+    fireEvent.click(screen.getByRole("button", { name: "Take from Base model…" }))
+    const dialog = await screen.findByRole("dialog", { name: "Take from Base model 1.0" })
+    fireEvent.click(await within(dialog).findByRole("checkbox", { name: /E5 Event/ }))
+    fireEvent.click(within(dialog).getByRole("button", { name: "Take 1" }))
+    await waitFor(() =>
+      expect(addReusedElements).toHaveBeenCalledWith(
+        expect.objectContaining({ path: { slug: "mine", project: "base" }, body: { uris: [`${BASE}E5_Event`] } })
+      )
+    )
+    expect(getProject).toHaveBeenCalledWith(expect.objectContaining({ path: { slug: "base" } }))
+  })
+})
