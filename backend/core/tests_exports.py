@@ -232,7 +232,7 @@ def test_fully_filled_kur_record_conforms_and_empty_one_lists_mandatory_fields(w
     call_command("seed_profile", "../fixtures/seeds/kur-shapes.ttl", slug="kur-standard")
     doc = Project.objects.create(slug="kur-doc", kind="documentation", title={"en": "d"})
     Membership.objects.create(project=doc, user=users["owner"], role="owner")
-    ProfileService(users["owner"]).pin(doc, "kur-standard", "0.3")
+    ProfileService(users["owner"]).pin(doc, "kur-standard", "0.4")
     doc.refresh_from_db()
     records = RecordService(doc, users["owner"])
     forms = doc.pinned_profile_release.snapshot["profile"]["class_forms"]

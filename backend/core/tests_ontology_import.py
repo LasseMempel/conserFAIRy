@@ -498,12 +498,12 @@ def test_seed_command_imports_the_kur_ontology(db):
     call_command("seed_ontology", "../fixtures/seeds/kur-ontologie.ttl", slug="kur")
     call_command("seed_ontology", "../fixtures/seeds/kur-ontologie.ttl", slug="kur")  # idempotent
     project = Project.objects.get(slug="kur")
-    assert (project.origin, project.visibility, project.releases.get().version) == ("frozen", "public", "0.1-entwurf")
+    assert (project.origin, project.visibility, project.releases.get().version) == ("frozen", "public", "0.2-entwurf")
     report = project.import_report
     assert (report["classes"], report["object_properties"] + report["datatype_properties"]) == (
-        32,
-        41,
-    )  # kur:Person, kur:Einrichtung since WP-161
+        34,
+        90,
+    )  # kur:Person, kur:Einrichtung since WP-161; kur:Herstellung, kur:Eingang and the relation properties since WP-182
     assert {i["status"] for i in report["imports"]} == {"unresolved"} and len(report["imports"]) == 2
     breite = project.resources.get(local_id="https://www.w3id.org/conservation/terms/ontology/Breite")
     assert GraphService(SUB_CLASS_OF).ancestors(breite, external=True) == [CRM + "E54_Dimension"]

@@ -66,7 +66,7 @@ also on its own; the KuR data model builds on them), then the KuR seeds and the 
 | CPM (fixed; the file states no licence or version) | `cpm` | `fixtures/seeds/cidoc/CPM.rdf` |
 | LEIZA conservation thesaurus (vocabulary, fixed) | `conservation-thesaurus` | `fixtures/seeds/conservationthesaurus.ttl` |
 | KuR data model (fixed) | `kur-data-model` | `fixtures/seeds/kur-ontologie.ttl` |
-| KuR standard form, version 0.3 (fixed) | `kur-form` | `fixtures/seeds/kur-shapes.ttl` |
+| KuR standard form, version 0.4 (fixed) | `kur-form` | `fixtures/seeds/kur-shapes.ttl` |
 | Example: disc brooch and necklace from grave 112 (**invented data**), in the invented organisation `werkstatt` (no admin; add yourself with `create_organisation --segment werkstatt --admin <ORCID iD>`) | `kur-example` | `fixtures/examples/kur-example.json` |
 
 All are public and have no owner; site admins manage them. Running `make demo` again changes nothing. To start from an empty

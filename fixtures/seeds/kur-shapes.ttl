@@ -1,6 +1,5 @@
 @prefix cfy: <https://www.w3id.org/conserfairy/ns/profile#> .
 @prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> .
-@prefix crmsci: <http://www.cidoc-crm.org/extensions/crmsci/> .
 @prefix dash: <http://datashapes.org/dash#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix kur: <https://www.w3id.org/conservation/terms/ontology/> .
@@ -16,13 +15,15 @@
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     dcterms:title "KuR-Standardprofil"@de,
         "KuR standard profile"@en ;
-    owl:versionInfo "0.3" ;
-    cfy:defaultShape kurshape:DokumentationShape ;
+    owl:versionInfo "0.4" ;
+    cfy:defaultShape kurshape:ObjektShape ;
     cfy:ontology <https://www.w3id.org/conservation/terms/ontology> ;
     cfy:rootShape kurshape:DokumentationShape,
         kurshape:EingriffShape,
         kurshape:EinrichtungShape,
+        kurshape:ErhaltungskonzeptShape,
         kurshape:ErhaltungsmassnahmeShape,
+        kurshape:GefaehrdungsbewertungShape,
         kurshape:MonitoringShape,
         kurshape:ObjektShape,
         kurshape:PersonShape,
@@ -69,7 +70,7 @@ In Angabe des Zeitaufwandes soll nach Möglichkeit in Stunden erfolgen"""@de ;
             sh:maxCount 1 ;
             sh:name "Zeitaufwand"@de,
                 "time required"@en ;
-            sh:order 580 ;
+            sh:order 600 ;
             sh:path crm:P90_has_value ;
             cfy:obligation cfy:optional ],
         [ dash:editor dash:EnumSelectEditor ;
@@ -79,7 +80,7 @@ In Angabe des Zeitaufwandes soll nach Möglichkeit in Stunden erfolgen"""@de ;
             sh:name "Einheit (Zeitaufwand)"@de,
                 "unit (arbeitsaufwand)"@en ;
             sh:nodeKind sh:IRI ;
-            sh:order 1420 ;
+            sh:order 1330 ;
             sh:path crm:P91_has_unit ;
             sh:severity sh:Violation ;
             cfy:obligation cfy:mandatory ] ;
@@ -96,7 +97,7 @@ Die Angaben sollten sowohl den numerischen Wert als auch die Maßeinheit nach me
             sh:maxCount 1 ;
             sh:name "Breite"@de,
                 "width"@en ;
-            sh:order 1080 ;
+            sh:order 1100 ;
             sh:path crm:P90_has_value ;
             cfy:obligation cfy:conditional ],
         [ dash:editor dash:EnumSelectEditor ;
@@ -106,7 +107,7 @@ Die Angaben sollten sowohl den numerischen Wert als auch die Maßeinheit nach me
             sh:name "Einheit (Breite)"@de,
                 "unit (breite)"@en ;
             sh:nodeKind sh:IRI ;
-            sh:order 1380 ;
+            sh:order 1290 ;
             sh:path crm:P91_has_unit ;
             sh:severity sh:Violation ;
             cfy:obligation cfy:mandatory ] ;
@@ -129,21 +130,6 @@ kurshape:DatensatzaenderungShape a sh:NodeShape ;
                             sh:severity sh:Warning ;
                             cfy:obligation cfy:recommended ] ] ;
             sh:path crm:P1_is_identified_by ],
-        [ sh:class kur:Person ;
-            sh:description """Angaben zur Person, die eine Änderung am Datensatz durchgeführt hat.
-
-Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit einem maschinenlesbaren Identifier (z.B. ORCID) erfasst werden."""@de ;
-            sh:group kurshape:GroupAC16G1 ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Bearbeiter:in der Änderung"@de,
-                "editor"@en ;
-            sh:node kurshape:PersonShape ;
-            sh:order 30 ;
-            sh:path crm:P14_carried_out_by ;
-            sh:severity sh:Warning ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:recommended ],
         [ sh:class crm:E52_Time-Span ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
@@ -161,28 +147,28 @@ Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfas
                             sh:path crm:P82_at_some_time_within ;
                             sh:severity sh:Warning ;
                             cfy:obligation cfy:recommended ] ] ;
-            sh:path crm:P4_has_time-span ] ;
+            sh:path crm:P4_has_time-span ],
+        [ sh:class kur:Person ;
+            sh:description """Angaben zur Person, die eine Änderung am Datensatz durchgeführt hat.
+
+Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit einem maschinenlesbaren Identifier (z.B. ORCID) erfasst werden."""@de ;
+            sh:group kurshape:GroupAC16G1 ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Bearbeiter:in der Änderung"@de,
+                "editor"@en ;
+            sh:node kurshape:PersonShape ;
+            sh:order 30 ;
+            sh:path kur:zustaendigePerson ;
+            sh:severity sh:Warning ;
+            cfy:nesting cfy:reference ;
+            cfy:obligation cfy:recommended ] ;
     sh:targetClass kur:Datensatzaenderung .
 
 kurshape:DatensatzerstellungShape a sh:NodeShape ;
     sh:name "Datensatzerstellung"@de,
         "record creation"@en ;
-    sh:property [ sh:class kur:Person ;
-            sh:description """Angaben zur Person (Name, ggfs. Funktion), die den betreffenden Datensatz erstellt hat.
-
-Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit einem maschinenlesbaren Identifier (z.B. ORCID) erfasst werden.  Für die interne Zuweisung der Verantwortlichkeit/Zuständigkeit ist es empfohlen, diese Daten regelhaft zu erfassen. Bei der potenziellen Veröffentlichung bzw. dem Austausch des Datensatzes außerhalb der eigenen Einrichtung ist an dieser Stelle zu entscheiden, in wie fern die Person namentlich genannt werden möchte/kann!"""@de ;
-            sh:group kurshape:GroupAC16G1 ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Bearbeiter:in (Datensatz)"@de,
-                "creator (data set)"@en ;
-            sh:node kurshape:PersonShape ;
-            sh:order 60 ;
-            sh:path crm:P14_carried_out_by ;
-            sh:severity sh:Violation ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:mandatory ],
-        [ sh:class crm:E52_Time-Span ;
+    sh:property [ sh:class crm:E52_Time-Span ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
             sh:node [ sh:property [ dash:editor dash:DatePickerEditor ;
@@ -199,7 +185,22 @@ Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfas
                             sh:path crm:P82_at_some_time_within ;
                             sh:severity sh:Violation ;
                             cfy:obligation cfy:mandatory ] ] ;
-            sh:path crm:P4_has_time-span ] ;
+            sh:path crm:P4_has_time-span ],
+        [ sh:class kur:Person ;
+            sh:description """Angaben zur Person (Name, ggfs. Funktion), die den betreffenden Datensatz erstellt hat.
+
+Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit einem maschinenlesbaren Identifier (z.B. ORCID) erfasst werden.  Für die interne Zuweisung der Verantwortlichkeit/Zuständigkeit ist es empfohlen, diese Daten regelhaft zu erfassen. Bei der potenziellen Veröffentlichung bzw. dem Austausch des Datensatzes außerhalb der eigenen Einrichtung ist an dieser Stelle zu entscheiden, in wie fern die Person namentlich genannt werden möchte/kann!"""@de ;
+            sh:group kurshape:GroupAC16G1 ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Bearbeiter:in (Datensatz)"@de,
+                "creator (data set)"@en ;
+            sh:node kurshape:PersonShape ;
+            sh:order 60 ;
+            sh:path kur:zustaendigePerson ;
+            sh:severity sh:Violation ;
+            cfy:nesting cfy:reference ;
+            cfy:obligation cfy:mandatory ] ;
     sh:targetClass kur:Datensatzerstellung .
 
 kurshape:DurchmesserShape a sh:NodeShape ;
@@ -213,7 +214,7 @@ Die Angaben sollten sowohl den numerischen Wert als auch die Maßeinheit nach me
             sh:maxCount 1 ;
             sh:name "Durchmesser"@de,
                 "diameter"@en ;
-            sh:order 1050 ;
+            sh:order 1070 ;
             sh:path crm:P90_has_value ;
             cfy:obligation cfy:optional ],
         [ dash:editor dash:EnumSelectEditor ;
@@ -223,117 +224,80 @@ Die Angaben sollten sowohl den numerischen Wert als auch die Maßeinheit nach me
             sh:name "Einheit (Durchmesser)"@de,
                 "unit (durchmesser)"@en ;
             sh:nodeKind sh:IRI ;
-            sh:order 1400 ;
+            sh:order 1310 ;
             sh:path crm:P91_has_unit ;
             sh:severity sh:Violation ;
             cfy:obligation cfy:mandatory ] ;
     sh:targetClass kur:Durchmesser .
 
-kurshape:ErhaltungskonzeptShape a sh:NodeShape ;
-    sh:name "Erhaltungskonzept"@de,
-        "conservation concept"@en ;
-    sh:property [ sh:class kur:Objekt ;
+kurshape:EingangShape a sh:NodeShape ;
+    sh:name "Eingang"@de,
+        "receipt"@en ;
+    sh:property [ sh:class crm:E52_Time-Span ;
             sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Objektbezug"@de,
-                "object reference"@en ;
-            sh:node kurshape:ObjektShape ;
-            sh:order 1290 ;
-            sh:path crm:P129_is_about ;
-            sh:severity sh:Violation ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:mandatory ],
-        [ sh:description "Hintergrundinformationen, aus welchem Grund das Objekt konservatorisch-restauratorisch behandelt werden soll. I.d.R. beziehen sich diese Angaben darauf, was im Anschluss mit dem Objekt geschehen soll oder zuvor bereits geschehen ist. Beispiel: Ausstellungsvorbereitung, Rückkehr aus Leihverkehr"@de ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Anlass der Erhaltungsmaßnahme"@de,
-                "reason for conservation intervention"@en ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 460 ;
-            sh:path kur:anlass ;
-            sh:severity sh:Warning ;
-            cfy:obligation cfy:recommended ],
-        [ sh:datatype xsd:string ;
-            sh:description "Beschreibung der angestrebten Ergebnisse, die mit der durchgeführten Maßnahme erreicht werden sollen. Beispiel: Sicherung der Malschichten, Volle Rekonstruktion der ursprünglichen Form"@de ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "konservatorische Zielsetzung"@de,
-                "conservation objective"@en ;
-            sh:order 600 ;
-            sh:path kur:zielsetzung ;
-            sh:severity sh:Violation ;
-            cfy:obligation cfy:mandatory ] ;
-    sh:targetClass kur:Erhaltungskonzept .
-
-kurshape:GefaehrdungsbewertungShape a sh:NodeShape ;
-    sh:name "Gefährdungsbewertung"@de,
-        "risk assessment"@en ;
-    sh:property [ sh:class kur:Person ;
-            sh:description """Benennung der Person, die die Gefährdungsbewertung durchgeführt hat bzw. für diese verantwortlich ist.
-
-Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit einem maschinenlesbaren Identifier (z.B. ORCID) erfasst werden.  Für die interne Zuweisung der Verantwortlichkeit/Zuständigkeit ist es empfohlen, diese Daten regelhaft zu erfassen. Bei der potenziellen Veröffentlichung bzw. dem Austausch des Datensatzes außerhalb der eigenen Einrichtung ist an dieser Stelle zu entscheiden, in wie fern die Person namentlich genannt werden möchte/kann!"""@de ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Zuständige Person (Gefährdungsbewertung)"@de,
-                "responsible person (risk assessment)"@en ;
-            sh:node kurshape:PersonShape ;
-            sh:order 430 ;
-            sh:path crm:P14_carried_out_by ;
-            sh:severity sh:Violation ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:mandatory ],
-        [ sh:class kur:Objekt ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Objektbezug"@de,
-                "object reference"@en ;
-            sh:node kurshape:ObjektShape ;
-            sh:order 1230 ;
-            sh:path crm:P140_assigned_attribute_to ;
-            sh:severity sh:Violation ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:mandatory ],
-        [ sh:description "Kategorisierung der konkreten Gefährdungsart, z. B. chemisch, physikalisch oder biologisch"@de ;
-            sh:name "Art der Gefährdung"@de,
-                "type of hazard"@en ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 420 ;
-            sh:path crm:P141_assigned ;
-            cfy:obligation cfy:conditional ],
-        [ sh:class crm:E52_Time-Span ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
             sh:node [ sh:property [ dash:editor dash:DatePickerEditor ;
                             sh:datatype xsd:date ;
-                            sh:description """Erfassung des Datums, an dem die Gefährdungsbewertung durchgeführt wurde.
+                            sh:description """Datum, an dem das Objekt in die aktuell zuständige Sammlung aufgenommen wurde. An dieser Stelle ist (noch) nicht das Datum, an dem das Objekt in die Restaurierungseinrichtung eingeliefert wurde gemeint.
 
 Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfasst werden."""@de ;
                             sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:name "Datum der Gefährdungsbewertung"@de,
-                                "date of risk assessment"@en ;
-                            sh:order 400 ;
+                            sh:name "Eingangsdatum"@de,
+                                "date of receipt"@en ;
+                            sh:order 310 ;
                             sh:path crm:P82_at_some_time_within ;
-                            sh:severity sh:Violation ;
-                            cfy:obligation cfy:mandatory ] ] ;
-            sh:path crm:P4_has_time-span ],
-        [ sh:datatype xsd:string ;
-            sh:description "Hinweise auf potenzielle Gefahrenquellen und Risiken im Zusammenhang mit dem Objekt oder den bei der konservatorisch-restauratorischen Maßnahme (oder früheren Maßnahmen) verwendeten Materialien. Bewertung des aktuellen Gefährdungsstatus und der verbleibenden Risiken. Beispiel: Schimmelbefall, Schadstoffkontaminiert"@de ;
+                            cfy:obligation cfy:conditional ] ] ;
+            sh:path crm:P4_has_time-span ] ;
+    sh:targetClass kur:Eingang .
+
+kurshape:HerstellungShape a sh:NodeShape ;
+    sh:name "Herstellung"@de,
+        "production"@en ;
+    sh:property [ sh:class crm:E52_Time-Span ;
+            sh:maxCount 1 ;
             sh:minCount 1 ;
-            sh:name "Gefährdungshinweise"@de,
-                "hazard warnings"@en ;
-            sh:order 440 ;
-            sh:path kur:gefaehrdungshinweis ;
-            sh:severity sh:Violation ;
-            cfy:obligation cfy:mandatory ],
-        [ sh:datatype xsd:string ;
-            sh:description "Dokumentation der bereits umgesetzten und/oder während der Objektbehandlung einzuhaltenden Schutzmaßnahmen zur Minimierung der Gefährdung. Einschließlich persönlicher Schutzausrüstung (PSA), technischer und organisatorischer Maßnahmen. Beispiele: Tragen von Schutzhandschuhen, Arbeiten unter Abzug/ im Quarantänebereich, Objekt eingeschweißt"@de ;
-            sh:name "Getroffene Schutzmaßnahmen"@de,
-                "proctective measures taken"@en ;
-            sh:order 410 ;
-            sh:path kur:schutzmassnahme ;
-            cfy:obligation cfy:conditional ] ;
-    sh:targetClass kur:Gefaehrdungsbewertung .
+            sh:node [ sh:property [ sh:class crm:E41_Appellation ;
+                            sh:minCount 1 ;
+                            sh:node [ sh:property [ sh:datatype xsd:string ;
+                                            sh:description "zeitliche Einordnung des Objektes. Beispiel: \"Urnenfelderzeit\" , \"15. Jh.\""@de ;
+                                            sh:maxCount 1 ;
+                                            sh:minCount 1 ;
+                                            sh:name "Datierung"@de,
+                                                "dating"@en ;
+                                            sh:order 350 ;
+                                            sh:path crm:P190_has_symbolic_content ;
+                                            sh:severity sh:Warning ;
+                                            cfy:obligation cfy:recommended ] ] ;
+                            sh:path crm:P1_is_identified_by ] ] ;
+            sh:path crm:P4_has_time-span ],
+        [ sh:description "Sammelbegriff für Angaben zur räumlichen oder kulturellen Verortung eines Objektes, die dessen Entstehungs- oder Auffindungskontext beschreiben. Soll als Einordnung von Objekten in ihren historischen, geografischen und kulturellen Zusammhang dienen. Die Angaben können dabei exakte Ortsangaben als auch größere geografische oder kulturelle Räume sein, je nach Überliefungslage bzw. Erkenntnisstand. Beispiel: \"Fundort: Italien - Numana - Grab 34\", \"kultureller Kontext: Renaissance\""@de ;
+            sh:minCount 1 ;
+            sh:name "Herkunft"@de,
+                "provenance"@en ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 300 ;
+            sh:path kur:herkunftsort ;
+            sh:severity sh:Warning ;
+            cfy:obligation cfy:recommended ],
+        [ sh:description "Angaben zur Person, die das Objekt hergestellt hat - sofern bekannt. Beispiel: \"Leonardo da Vinci\""@de ;
+            sh:name "Schöpfer:in"@de,
+                "creator (object)"@en ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 370 ;
+            sh:path kur:schoepfer ;
+            cfy:obligation cfy:optional ],
+        [ sh:description """Angaben zur Technik bzw. zu Techniken, die zur Herstellung des Objektes verwendet wurden. Beispiel: "Geschmiedet (Hammerspuren)"
+
+Idealerweise sollte auch die Belastbarkeit dieser Angaben mit erfasst werden. Da es sich häufig um interpretative Zuschreibungen handelt, sollte der Grad der Sicherheit bzw. die zugrundeliegende Beobachtung oder Untersuchung angegeben werden."""@de ;
+            sh:group kurshape:GroupDA2D73 ;
+            sh:minCount 1 ;
+            sh:name "Herstellungstechnik"@de,
+                "manufacturing technology"@en ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 930 ;
+            sh:path kur:technik ;
+            sh:severity sh:Warning ;
+            cfy:obligation cfy:recommended ] ;
+    sh:targetClass kur:Herstellung .
 
 kurshape:HoeheShape a sh:NodeShape ;
     sh:name "Höhe"@de,
@@ -346,7 +310,7 @@ Die Angaben sollten sowohl den numerischen Wert als auch die Maßeinheit nach me
             sh:maxCount 1 ;
             sh:name "Höhe"@de,
                 "hight"@en ;
-            sh:order 1060 ;
+            sh:order 1080 ;
             sh:path crm:P90_has_value ;
             cfy:obligation cfy:conditional ],
         [ dash:editor dash:EnumSelectEditor ;
@@ -356,7 +320,7 @@ Die Angaben sollten sowohl den numerischen Wert als auch die Maßeinheit nach me
             sh:name "Einheit (Höhe)"@de,
                 "unit (hoehe)"@en ;
             sh:nodeKind sh:IRI ;
-            sh:order 1370 ;
+            sh:order 1280 ;
             sh:path crm:P91_has_unit ;
             sh:severity sh:Violation ;
             cfy:obligation cfy:mandatory ] ;
@@ -371,7 +335,7 @@ kurshape:KennzeichnungsnummerShape a sh:NodeShape ;
             sh:minCount 1 ;
             sh:name "Kennzeichnungsnummer"@de,
                 "identification number"@en ;
-            sh:order 310 ;
+            sh:order 330 ;
             sh:path crm:P190_has_symbolic_content ;
             sh:severity sh:Violation ;
             cfy:obligation cfy:mandatory ],
@@ -381,8 +345,8 @@ kurshape:KennzeichnungsnummerShape a sh:NodeShape ;
             sh:name "Art der Kennzeichnungsnummer"@de,
                 "type of identification number"@en ;
             sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 320 ;
-            sh:path crm:P2_has_type ;
+            sh:order 340 ;
+            sh:path kur:nummernart ;
             sh:severity sh:Violation ;
             cfy:obligation cfy:mandatory ] ;
     sh:targetClass kur:Kennzeichnungsnummer .
@@ -390,18 +354,7 @@ kurshape:KennzeichnungsnummerShape a sh:NodeShape ;
 kurshape:KonservatorischeBedingungenShape a sh:NodeShape ;
     sh:name "Konservatorische Bedingungen"@de,
         "conservation conditions"@en ;
-    sh:property [ sh:class kur:Objekt ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Objektbezug"@de,
-                "object reference"@en ;
-            sh:node kurshape:ObjektShape ;
-            sh:order 1300 ;
-            sh:path crm:P129_is_about ;
-            sh:severity sh:Violation ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:mandatory ],
-        [ sh:datatype xsd:string ;
+    sh:property [ sh:datatype xsd:string ;
             sh:description """Angabe der maximal zulässigen Beleuchtungsstärke in LUX bzw. Expositionszeit für die schonende Präsenation zur Minimierung photochemischer und photophysikalischer Schädigungsprozesse bei gleichzeitig Gewährleistung ausreichender Sichtbarkeit für Betrachtung.
 
 Die einzuhaltende Beleuchtungsstärke soll in LUX erfasst werden, die maximal zulässige Expositionszeit in Stunden"""@de ;
@@ -409,7 +362,7 @@ Die einzuhaltende Beleuchtungsstärke soll in LUX erfasst werden, die maximal zu
             sh:maxCount 1 ;
             sh:name "Beleuchtungsstärke (konservatorische Bedingungen)"@de,
                 "illuminance (conservation conditions)"@en ;
-            sh:order 740 ;
+            sh:order 760 ;
             sh:path kur:beleuchtungsstaerke ;
             cfy:obligation cfy:optional ],
         [ sh:datatype xsd:string ;
@@ -421,7 +374,7 @@ Die einzuhaltende relative Luftfeuchtigkeit soll in Prozent erfasst werden."""@d
             sh:minCount 1 ;
             sh:name "Luftfeuchtigkeit (konservatorische Bedingung)"@de,
                 "humidity (conservation conditions)"@en ;
-            sh:order 730 ;
+            sh:order 750 ;
             sh:path kur:luftfeuchtigkeit ;
             sh:severity sh:Warning ;
             cfy:obligation cfy:recommended ],
@@ -434,7 +387,7 @@ Die einzuhaltenden Temperaturwerte ebenso wie die Abweichung sollen in Grad Cels
             sh:minCount 1 ;
             sh:name "Temperatur (konservatorische Bedingungen)"@de,
                 "temperature (conservation conditions)"@en ;
-            sh:order 720 ;
+            sh:order 740 ;
             sh:path kur:temperatur ;
             sh:severity sh:Warning ;
             cfy:obligation cfy:recommended ],
@@ -446,7 +399,7 @@ Die einzuhaltenden Anforderungen sollen nach Möglichkeit in Mikrowatt pro Lumen
             sh:maxCount 1 ;
             sh:name "UV-Schutz (konservatorische Bedingungen)"@de,
                 "UV protection (conservation conditions)"@en ;
-            sh:order 750 ;
+            sh:order 770 ;
             sh:path kur:uvSchutz ;
             cfy:obligation cfy:optional ] ;
     sh:targetClass kur:KonservatorischeBedingungen .
@@ -454,23 +407,25 @@ Die einzuhaltenden Anforderungen sollen nach Möglichkeit in Mikrowatt pro Lumen
 kurshape:LagerungsphaseShape a sh:NodeShape ;
     sh:name "bisherige Umgebungsbedingungen"@de,
         "previous environmental conditions"@en ;
-    sh:property [ sh:class kur:Objekt ;
+    sh:property [ sh:class crm:E52_Time-Span ;
             sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Objektbezug"@de,
-                "object reference"@en ;
-            sh:node kurshape:ObjektShape ;
-            sh:order 1340 ;
-            sh:path crm:P12_occurred_in_the_presence_of ;
-            sh:severity sh:Violation ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:mandatory ],
+            sh:node [ sh:property [ sh:class crm:E41_Appellation ;
+                            sh:maxCount 1 ;
+                            sh:node [ sh:property [ sh:datatype xsd:string ;
+                                            sh:maxCount 1 ;
+                                            sh:name "Zeitraum (Freitext, optional)"@de,
+                                                "period (free text, optional)"@en ;
+                                            sh:order 1260 ;
+                                            sh:path crm:P190_has_symbolic_content ;
+                                            cfy:obligation cfy:optional ] ] ;
+                            sh:path crm:P1_is_identified_by ] ] ;
+            sh:path crm:P4_has_time-span ],
         [ sh:class kur:Zustandserfassung ;
             sh:name "Endet vor Zustandserfassung"@de,
                 "ends before condition assessment"@en ;
             sh:node kurshape:ZustandserfassungShape ;
-            sh:order 1360 ;
-            sh:path crm:P183_ends_before_the_start_of ;
+            sh:order 1270 ;
+            sh:path kur:endetVorZustandserfassung ;
             cfy:nesting cfy:reference ;
             cfy:obligation cfy:optional ],
         [ dash:editor dash:AutoCompleteEditor ;
@@ -479,27 +434,14 @@ kurshape:LagerungsphaseShape a sh:NodeShape ;
             sh:name "bisherige Umgebungsbedingungen"@de,
                 "previous environmental conditions"@en ;
             sh:nodeKind sh:IRI ;
-            sh:order 1100 ;
-            sh:path crm:P2_has_type ;
+            sh:order 1120 ;
+            sh:path kur:lagerungsart ;
             sh:severity sh:Warning ;
             cfy:binding [ cfy:allowManual true ;
                     cfy:root <https://www.w3id.org/archlink/terms/conservationthesaurus/DBC278> ;
                     cfy:scheme <https://www.w3id.org/archlink/terms/conservationthesaurus> ;
                     cfy:select cfy:any ] ;
-            cfy:obligation cfy:recommended ],
-        [ sh:class crm:E52_Time-Span ;
-            sh:maxCount 1 ;
-            sh:node [ sh:property [ sh:class crm:E41_Appellation ;
-                            sh:maxCount 1 ;
-                            sh:node [ sh:property [ sh:datatype xsd:string ;
-                                            sh:maxCount 1 ;
-                                            sh:name "Zeitraum (Freitext, optional)"@de,
-                                                "period (free text, optional)"@en ;
-                                            sh:order 1350 ;
-                                            sh:path crm:P190_has_symbolic_content ;
-                                            cfy:obligation cfy:optional ] ] ;
-                            sh:path crm:P1_is_identified_by ] ] ;
-            sh:path crm:P4_has_time-span ] ;
+            cfy:obligation cfy:recommended ] ;
     sh:targetClass kur:Lagerungsphase .
 
 kurshape:MasseShape a sh:NodeShape ;
@@ -512,7 +454,7 @@ Die Angaben sollten sowohl den numerischen Wert als auch die Maßeinheit nach me
             sh:maxCount 1 ;
             sh:name "aktuelles Gewicht"@de,
                 "current mass"@en ;
-            sh:order 1020 ;
+            sh:order 1040 ;
             sh:path crm:P90_has_value ;
             cfy:obligation cfy:optional ],
         [ dash:editor dash:EnumSelectEditor ;
@@ -522,7 +464,7 @@ Die Angaben sollten sowohl den numerischen Wert als auch die Maßeinheit nach me
             sh:name "Einheit (Masse)"@de,
                 "unit (masse)"@en ;
             sh:nodeKind sh:IRI ;
-            sh:order 1410 ;
+            sh:order 1320 ;
             sh:path crm:P91_has_unit ;
             sh:severity sh:Violation ;
             cfy:obligation cfy:mandatory ] ;
@@ -531,21 +473,7 @@ Die Angaben sollten sowohl den numerischen Wert als auch die Maßeinheit nach me
 kurshape:MaterialeinsatzShape a sh:NodeShape ;
     sh:name "Verwendetes Material (Eingriff)"@de,
         "used material (conservation intervention)"@en ;
-    sh:property [ dash:editor dash:AutoCompleteEditor ;
-            sh:description "Benennung des bzw. der Materialien, die für die jeweilige konservatorische und/oder restauratorische Maßnahme verwendet wurden."@de ;
-            sh:minCount 1 ;
-            sh:name "Verwendetes Material (Eingriff)"@de,
-                "used material (conservation intervention)"@en ;
-            sh:nodeKind sh:IRI ;
-            sh:order 490 ;
-            sh:path crm:P45_consists_of ;
-            sh:severity sh:Violation ;
-            cfy:binding [ cfy:allowManual true ;
-                    cfy:root <https://www.w3id.org/archlink/terms/conservationthesaurus/C364G1> ;
-                    cfy:scheme <https://www.w3id.org/archlink/terms/conservationthesaurus> ;
-                    cfy:select cfy:any ] ;
-            cfy:obligation cfy:mandatory ],
-        [ sh:class crm:E63_Beginning_of_Existence ;
+    sh:property [ sh:class crm:E63_Beginning_of_Existence ;
             sh:maxCount 1 ;
             sh:node [ sh:property [ sh:class crm:E52_Time-Span ;
                             sh:maxCount 1 ;
@@ -557,7 +485,7 @@ Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfas
                                             sh:maxCount 1 ;
                                             sh:name "Herstellungsdatum"@de,
                                                 "date of manufacture"@en ;
-                                            sh:order 510 ;
+                                            sh:order 530 ;
                                             sh:path crm:P82_at_some_time_within ;
                                             cfy:obligation cfy:optional ] ] ;
                             sh:path crm:P4_has_time-span ] ] ;
@@ -567,7 +495,7 @@ Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfas
             sh:maxCount 1 ;
             sh:name "Bezugsquelle"@de,
                 "source"@en ;
-            sh:order 520 ;
+            sh:order 540 ;
             sh:path kur:bezugsquelle ;
             cfy:obligation cfy:optional ],
         [ sh:datatype xsd:string ;
@@ -575,33 +503,36 @@ Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfas
             sh:maxCount 1 ;
             sh:name "Konzentration"@de,
                 "concentration"@en ;
-            sh:order 500 ;
+            sh:order 520 ;
             sh:path kur:konzentration ;
-            cfy:obligation cfy:optional ] ;
+            cfy:obligation cfy:optional ],
+        [ dash:editor dash:AutoCompleteEditor ;
+            sh:description "Benennung des bzw. der Materialien, die für die jeweilige konservatorische und/oder restauratorische Maßnahme verwendet wurden."@de ;
+            sh:minCount 1 ;
+            sh:name "Verwendetes Material (Eingriff)"@de,
+                "used material (conservation intervention)"@en ;
+            sh:nodeKind sh:IRI ;
+            sh:order 510 ;
+            sh:path kur:material ;
+            sh:severity sh:Violation ;
+            cfy:binding [ cfy:allowManual true ;
+                    cfy:root <https://www.w3id.org/archlink/terms/conservationthesaurus/C364G1> ;
+                    cfy:scheme <https://www.w3id.org/archlink/terms/conservationthesaurus> ;
+                    cfy:select cfy:any ] ;
+            cfy:obligation cfy:mandatory ] ;
     sh:targetClass kur:Materialeinsatz .
 
 kurshape:MessungShape a sh:NodeShape ;
     sh:name "Messung"@de,
         "measurement"@en ;
-    sh:property [ sh:class kur:Objekt ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Objektbezug"@de,
-                "object reference"@en ;
-            sh:node kurshape:ObjektShape ;
-            sh:order 1320 ;
-            sh:path crm:P39_measured ;
-            sh:severity sh:Violation ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:mandatory ],
-        [ sh:description """Angabe der horizontalen Ausdehnung eines Objektes von seiner linken zur rechten Seite in Frontalansicht (X-Achse).
+    sh:property [ sh:description """Angabe der horizontalen Ausdehnung eines Objektes von seiner linken zur rechten Seite in Frontalansicht (X-Achse).
 
 Die Angaben sollten sowohl den numerischen Wert als auch die Maßeinheit nach metrischem System im jeweils fachspezifischen Standard (mm, cm, m) enthalten"""@de ;
             sh:group kurshape:GroupDBC278 ;
             sh:name "Breite"@de,
                 "width"@en ;
-            sh:order 1080 ;
-            sh:path crm:P40_observed_dimension ;
+            sh:order 1100 ;
+            sh:path kur:gemessenesMass ;
             sh:qualifiedMaxCount 1 ;
             sh:qualifiedValueShape [ sh:class kur:Breite ;
                     sh:node kurshape:BreiteShape ] ;
@@ -612,8 +543,8 @@ Die Angaben sollten sowohl den numerischen Wert als auch die Maßeinheit nach me
             sh:group kurshape:GroupDBC278 ;
             sh:name "Durchmesser"@de,
                 "diameter"@en ;
-            sh:order 1050 ;
-            sh:path crm:P40_observed_dimension ;
+            sh:order 1070 ;
+            sh:path kur:gemessenesMass ;
             sh:qualifiedMaxCount 1 ;
             sh:qualifiedValueShape [ sh:class kur:Durchmesser ;
                     sh:node kurshape:DurchmesserShape ] ;
@@ -624,8 +555,8 @@ Die Angaben sollten sowohl den numerischen Wert als auch die Maßeinheit nach me
             sh:group kurshape:GroupDBC278 ;
             sh:name "Höhe"@de,
                 "hight"@en ;
-            sh:order 1060 ;
-            sh:path crm:P40_observed_dimension ;
+            sh:order 1080 ;
+            sh:path kur:gemessenesMass ;
             sh:qualifiedMaxCount 1 ;
             sh:qualifiedValueShape [ sh:class kur:Hoehe ;
                     sh:node kurshape:HoeheShape ] ;
@@ -635,8 +566,8 @@ Die Angaben sollten sowohl den numerischen Wert als auch die Maßeinheit nach me
 Die Angaben sollten sowohl den numerischen Wert als auch die Maßeinheit nach metrischem System im jeweils fachspezifischen Standard (g oder kg) enthalten"""@de ;
             sh:name "aktuelles Gewicht"@de,
                 "current mass"@en ;
-            sh:order 1020 ;
-            sh:path crm:P40_observed_dimension ;
+            sh:order 1040 ;
+            sh:path kur:gemessenesMass ;
             sh:qualifiedMaxCount 1 ;
             sh:qualifiedValueShape [ sh:class kur:Masse ;
                     sh:node kurshape:MasseShape ] ;
@@ -647,8 +578,8 @@ Die Angaben sollten sowohl den numerischen Wert als auch die Maßeinheit nach me
             sh:group kurshape:GroupDBC278 ;
             sh:name "Tiefe"@de,
                 "depth"@en ;
-            sh:order 1070 ;
-            sh:path crm:P40_observed_dimension ;
+            sh:order 1090 ;
+            sh:path kur:gemessenesMass ;
             sh:qualifiedMaxCount 1 ;
             sh:qualifiedValueShape [ sh:class kur:Tiefe ;
                     sh:node kurshape:TiefeShape ] ;
@@ -663,7 +594,7 @@ kurshape:PhysischerZustandShape a sh:NodeShape ;
             sh:minCount 1 ;
             sh:name "Physischer Objektzustand"@de,
                 "physical condition"@en ;
-            sh:order 1010 ;
+            sh:order 1030 ;
             sh:path kur:physischerObjektzustand ;
             sh:severity sh:Violation ;
             cfy:obligation cfy:mandatory ],
@@ -672,7 +603,7 @@ kurshape:PhysischerZustandShape a sh:NodeShape ;
             sh:name "Stabilität"@de,
                 "stability"@en ;
             sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 1090 ;
+            sh:order 1110 ;
             sh:path kur:stabilitaet ;
             sh:severity sh:Warning ;
             cfy:obligation cfy:recommended ],
@@ -682,7 +613,7 @@ kurshape:PhysischerZustandShape a sh:NodeShape ;
             sh:name "Vollständigkeit"@de,
                 "completeness"@en ;
             sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 1030 ;
+            sh:order 1050 ;
             sh:path kur:vollstaendigkeit ;
             sh:severity sh:Warning ;
             cfy:obligation cfy:recommended ] ;
@@ -691,23 +622,7 @@ kurshape:PhysischerZustandShape a sh:NodeShape ;
 kurshape:SchadenShape a sh:NodeShape ;
     sh:name "Schadensphänomen"@de,
         "damage"@en ;
-    sh:property [ dash:editor dash:AutoCompleteEditor ;
-            sh:description """Beschreibung der beobachteten negativen Veränderungen am Objekt im Vergleich zu seinem als ursprünglich angenommenen Zustandes. Auch die Angabe, dass keine Beschädigung erkennbar ist, sollte hier erfasst werden!
-
-Idealerweise sollte auch die Belastbarkeit dieser Angaben mit erfasst werden, indem z.B. die Art der Untersuchung/Feststellung dieser Veränderung dokumentiert wird."""@de ;
-            sh:minCount 1 ;
-            sh:name "Schadensphänomen"@de,
-                "damage"@en ;
-            sh:nodeKind sh:IRI ;
-            sh:order 980 ;
-            sh:path crm:P2_has_type ;
-            sh:severity sh:Violation ;
-            cfy:binding [ cfy:allowManual true ;
-                    cfy:root <https://www.w3id.org/archlink/terms/conservationthesaurus/DAC996> ;
-                    cfy:scheme <https://www.w3id.org/archlink/terms/conservationthesaurus> ;
-                    cfy:select cfy:any ] ;
-            cfy:obligation cfy:mandatory ],
-        [ sh:datatype xsd:string ;
+    sh:property [ sh:datatype xsd:string ;
             sh:description """Beschreibung der ermittelten oder vermuteten Ursachen für die Beschädigung des Objektes.
 
 Idealerweise sollte auch die Belastbarkeit dieser Angabe erfasst werden, d.h. ob die Ursache des Schadens gesichert bekannt ist (z.B. dokumentierter Wasserschaden) oder lediglich vermutet wird."""@de ;
@@ -715,7 +630,7 @@ Idealerweise sollte auch die Belastbarkeit dieser Angabe erfasst werden, d.h. ob
             sh:minCount 1 ;
             sh:name "Schadensfaktor"@de,
                 "cause of damage"@en ;
-            sh:order 1000 ;
+            sh:order 1020 ;
             sh:path kur:schadensfaktor ;
             sh:severity sh:Warning ;
             cfy:obligation cfy:recommended ],
@@ -727,10 +642,26 @@ Die Definition des Schadensgrad ist häufig sehr subjektiv bzw. objektspezifisch
             sh:minCount 1 ;
             sh:name "Schadensgrad"@de,
                 "extent of damage"@en ;
-            sh:order 990 ;
+            sh:order 1010 ;
             sh:path kur:schadensgrad ;
             sh:severity sh:Warning ;
-            cfy:obligation cfy:recommended ] ;
+            cfy:obligation cfy:recommended ],
+        [ dash:editor dash:AutoCompleteEditor ;
+            sh:description """Beschreibung der beobachteten negativen Veränderungen am Objekt im Vergleich zu seinem als ursprünglich angenommenen Zustandes. Auch die Angabe, dass keine Beschädigung erkennbar ist, sollte hier erfasst werden!
+
+Idealerweise sollte auch die Belastbarkeit dieser Angaben mit erfasst werden, indem z.B. die Art der Untersuchung/Feststellung dieser Veränderung dokumentiert wird."""@de ;
+            sh:minCount 1 ;
+            sh:name "Schadensphänomen"@de,
+                "damage"@en ;
+            sh:nodeKind sh:IRI ;
+            sh:order 1000 ;
+            sh:path kur:schadensphaenomen ;
+            sh:severity sh:Violation ;
+            cfy:binding [ cfy:allowManual true ;
+                    cfy:root <https://www.w3id.org/archlink/terms/conservationthesaurus/DAC996> ;
+                    cfy:scheme <https://www.w3id.org/archlink/terms/conservationthesaurus> ;
+                    cfy:select cfy:any ] ;
+            cfy:obligation cfy:mandatory ] ;
     sh:targetClass kur:Schaden .
 
 kurshape:TiefeShape a sh:NodeShape ;
@@ -744,7 +675,7 @@ Die Angaben sollten sowohl den numerischen Wert als auch die Maßeinheit nach me
             sh:maxCount 1 ;
             sh:name "Tiefe"@de,
                 "depth"@en ;
-            sh:order 1070 ;
+            sh:order 1090 ;
             sh:path crm:P90_has_value ;
             cfy:obligation cfy:optional ],
         [ dash:editor dash:EnumSelectEditor ;
@@ -754,7 +685,7 @@ Die Angaben sollten sowohl den numerischen Wert als auch die Maßeinheit nach me
             sh:name "Einheit (Tiefe)"@de,
                 "unit (tiefe)"@en ;
             sh:nodeKind sh:IRI ;
-            sh:order 1390 ;
+            sh:order 1300 ;
             sh:path crm:P91_has_unit ;
             sh:severity sh:Violation ;
             cfy:obligation cfy:mandatory ] ;
@@ -763,24 +694,13 @@ Die Angaben sollten sowohl den numerischen Wert als auch die Maßeinheit nach me
 kurshape:UmgangsempfehlungenShape a sh:NodeShape ;
     sh:name "Allgemeine Umgangsempfehlungen"@de,
         "general handling recommendations"@en ;
-    sh:property [ sh:class kur:Objekt ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Objektbezug"@de,
-                "object reference"@en ;
-            sh:node kurshape:ObjektShape ;
-            sh:order 1310 ;
-            sh:path crm:P129_is_about ;
-            sh:severity sh:Violation ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:mandatory ],
-        [ sh:datatype xsd:string ;
+    sh:property [ sh:datatype xsd:string ;
             sh:description "Angaben zu Besonderheiten, die im Zuge der Handhabung des Objektes berücksichtigt werden müssen. Beispiel: \"Nicht an den Henkeln anfassen\""@de ;
             sh:group kurshape:GroupC93638 ;
             sh:minCount 1 ;
             sh:name "Empfehlungen zur Handhabung"@de,
                 "handling recommendations"@en ;
-            sh:order 770 ;
+            sh:order 790 ;
             sh:path kur:handhabungsempfehlung ;
             sh:severity sh:Warning ;
             cfy:obligation cfy:recommended ],
@@ -790,7 +710,7 @@ kurshape:UmgangsempfehlungenShape a sh:NodeShape ;
             sh:minCount 1 ;
             sh:name "Präsentationsvorgaben"@de,
                 "presentation guidelines"@en ;
-            sh:order 780 ;
+            sh:order 800 ;
             sh:path kur:praesentationsvorgabe ;
             sh:severity sh:Warning ;
             cfy:obligation cfy:recommended ],
@@ -800,7 +720,7 @@ kurshape:UmgangsempfehlungenShape a sh:NodeShape ;
             sh:minCount 1 ;
             sh:name "Verpackungs- und Transportempfehlungen"@de,
                 "Packaging and transport recommendations"@en ;
-            sh:order 790 ;
+            sh:order 810 ;
             sh:path kur:verpackungsTransportempfehlung ;
             sh:severity sh:Warning ;
             cfy:obligation cfy:recommended ] ;
@@ -813,7 +733,7 @@ kurshape:WeitereObjektnummerShape a sh:NodeShape ;
             sh:description "Weitere Nummer, die in der Vergangenheit dem Objekt zugeordnet wurde und erfasst werden solle."@de ;
             sh:name "Weitere Objektnummer"@de,
                 "alternative object number"@en ;
-            sh:order 370 ;
+            sh:order 390 ;
             sh:path crm:P190_has_symbolic_content ;
             cfy:obligation cfy:optional ],
         [ sh:datatype xsd:string ;
@@ -821,7 +741,7 @@ kurshape:WeitereObjektnummerShape a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:name "Art der weiteren Objektnummer"@de,
                 "type of alternative object number"@en ;
-            sh:order 380 ;
+            sh:order 400 ;
             sh:path kur:artDerObjektnummer ;
             cfy:obligation cfy:conditional ] ;
     sh:targetClass kur:WeitereObjektnummer .
@@ -829,60 +749,147 @@ kurshape:WeitereObjektnummerShape a sh:NodeShape ;
 kurshape:ZustandShape a sh:NodeShape ;
     sh:name "Zustandsbeschreibung"@de,
         "condition description"@en ;
-    sh:property [ sh:class kur:Objekt ;
-            sh:maxCount 1 ;
-            sh:name "Objektbezug (Zustand)"@de,
-                "object reference (condition)"@en ;
-            sh:node kurshape:ObjektShape ;
-            sh:order 1330 ;
-            sh:path [ sh:inversePath crm:P44_has_condition ] ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:optional ],
-        [ sh:description "Beschreibung der physischen Merkmale und Eigenschaften des Objektes wie Vollständigkeit, Stabilität, Festigkeit, Maße, Feuchtigkeitsgehalt, etc."@de ;
+    sh:property [ sh:class kur:PhysischerZustand ;
+            sh:description "Beschreibung der physischen Merkmale und Eigenschaften des Objektes wie Vollständigkeit, Stabilität, Festigkeit, Maße, Feuchtigkeitsgehalt, etc."@de ;
+            sh:minCount 1 ;
             sh:name "Physischer Objektzustand"@de,
                 "physical condition"@en ;
-            sh:order 1010 ;
-            sh:path crm:P5_consists_of ;
-            sh:qualifiedMinCount 1 ;
-            sh:qualifiedValueShape [ sh:class kur:PhysischerZustand ;
-                    sh:node kurshape:PhysischerZustandShape ] ;
+            sh:node kurshape:PhysischerZustandShape ;
+            sh:order 1030 ;
+            sh:path kur:hatPhysischenZustand ;
             sh:severity sh:Violation ;
             cfy:obligation cfy:mandatory ],
-        [ sh:description """Beschreibung der beobachteten negativen Veränderungen am Objekt im Vergleich zu seinem als ursprünglich angenommenen Zustandes. Auch die Angabe, dass keine Beschädigung erkennbar ist, sollte hier erfasst werden!
+        [ sh:class kur:Schaden ;
+            sh:description """Beschreibung der beobachteten negativen Veränderungen am Objekt im Vergleich zu seinem als ursprünglich angenommenen Zustandes. Auch die Angabe, dass keine Beschädigung erkennbar ist, sollte hier erfasst werden!
 
 Idealerweise sollte auch die Belastbarkeit dieser Angaben mit erfasst werden, indem z.B. die Art der Untersuchung/Feststellung dieser Veränderung dokumentiert wird."""@de ;
+            sh:minCount 1 ;
             sh:name "Schadensphänomen"@de,
                 "damage"@en ;
-            sh:order 980 ;
-            sh:path crm:P5_consists_of ;
-            sh:qualifiedMinCount 1 ;
-            sh:qualifiedValueShape [ sh:class kur:Schaden ;
-                    sh:node kurshape:SchadenShape ] ;
+            sh:node kurshape:SchadenShape ;
+            sh:order 1000 ;
+            sh:path kur:hatSchaden ;
             sh:severity sh:Violation ;
             cfy:obligation cfy:mandatory ] ;
     sh:targetClass kur:Zustand .
 
+kurshape:DokumentationShape a sh:NodeShape ;
+    sh:name "Dokumentation"@de,
+        "documentation record"@en ;
+    sh:property [ sh:class crm:E42_Identifier ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:node [ sh:property [ sh:datatype xsd:string ;
+                            sh:description """Eindeutige Kennung, die den Bericht referenzierbar macht.
+
+Bei der Herausgabe der Daten bietet es sich an, die lokale Datensatzkennung mit dem Identifier der Institution (z.B. ROR, ISIL) zu kombinieren, um eine Eindeutigkeit der Kennung über die eigene Einrichtung hinaus sicherzustellen.  Im Idealfall werden für die Datensatzkennung direkt persistente Identifikatoren (PIDs) wie DOIs oder URNs verwendet, die maschinenlesbar und standardisiert sind und auf eine öffentlich zugängliche Ressource (z.B. einem Repositorium oder Sammlungsportal) auflösen."""@de ;
+                            sh:group kurshape:GroupAC16G1 ;
+                            sh:maxCount 1 ;
+                            sh:minCount 1 ;
+                            sh:name "Datensatzkennung"@de,
+                                "record identifier"@en ;
+                            sh:order 90 ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Violation ;
+                            cfy:obligation cfy:mandatory ] ] ;
+            sh:path crm:P1_is_identified_by ],
+        [ sh:class kur:Einrichtung ;
+            sh:description """Angabe zur Institution, die den betreffenden Datensatz vorhält.
+
+Dieses Element ist vor allem bei der Publikation bzw. dem externen Austausch des Datensatzes relevant. Erfasst werden sollten dabei der Name der Einrichtung, sowie ein maschinenlesbarer Identifier (z.B. ROR, ISIL)."""@de ;
+            sh:group kurshape:GroupAC16G1 ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Datenhaltende Einrichtung"@de,
+                "Data holding institution"@en ;
+            sh:node kurshape:EinrichtungShape ;
+            sh:order 100 ;
+            sh:path kur:datenhaltendeEinrichtung ;
+            sh:severity sh:Violation ;
+            cfy:nesting cfy:reference ;
+            cfy:obligation cfy:mandatory ],
+        [ sh:class kur:Objekt ;
+            sh:maxCount 1 ;
+            sh:name "Objektkennzeichnung"@de,
+                "object identification"@en ;
+            sh:node kurshape:ObjektShape ;
+            sh:order 1200 ;
+            sh:path kur:dokumentiertesObjekt ;
+            cfy:nesting cfy:reference ;
+            cfy:obligation cfy:optional ],
+        [ sh:class kur:Datensatzerstellung ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Datensatzerstellung"@de,
+                "record creation"@en ;
+            sh:node kurshape:DatensatzerstellungShape ;
+            sh:order 1220 ;
+            sh:path [ sh:inversePath kur:erstellterDatensatz ] ;
+            sh:severity sh:Violation ;
+            cfy:obligation cfy:mandatory ],
+        [ sh:class kur:Datensatzaenderung ;
+            sh:description "Angaben zur Versionierung bzw. Überarbeitung des Berichtes."@de ;
+            sh:group kurshape:GroupAC16G1 ;
+            sh:minCount 1 ;
+            sh:name "Version"@de,
+                "version"@en ;
+            sh:node kurshape:DatensatzaenderungShape ;
+            sh:order 20 ;
+            sh:path [ sh:inversePath kur:geaenderterDatensatz ] ;
+            sh:severity sh:Warning ;
+            cfy:obligation cfy:recommended ],
+        [ sh:description """Angaben zu Literatur, die für die Erstellung des Berichtes verwendet wurde.
+
+Gängige wissenschaftliche Zitationsweisen sind einzuhalten. Im Idealfall enthält die Angabe eine direkte Verknüpfung zur referenzierten Ressource (z.B. über die Angabe einer DOI)."""@de ;
+            sh:name "Verwendete Literatur"@de,
+                "literature used"@en ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 960 ;
+            sh:path kur:literatur ;
+            cfy:obligation cfy:optional ],
+        [ sh:description "Angaben zur Sprache, in der der Bericht vorliegt."@de ;
+            sh:group kurshape:GroupAC16G1 ;
+            sh:minCount 1 ;
+            sh:name "Sprache"@de,
+                "language"@en ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 70 ;
+            sh:path kur:sprache ;
+            sh:severity sh:Warning ;
+            cfy:obligation cfy:recommended ],
+        [ sh:description "Angaben zum Urheberrecht bzw. der Nutzungsrechte des Berichtes. Im Idealfall sollte dabei auch eine konkrete Lizenz angegeben werden, wie die Daten verwendet werden dürfen."@de ;
+            sh:group kurshape:GroupAC16G1 ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Zugangsrecht"@de,
+                "access rights"@en ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 80 ;
+            sh:path kur:zugangsrecht ;
+            sh:severity sh:Warning ;
+            cfy:obligation cfy:recommended ] ;
+    sh:targetClass kur:Dokumentation .
+
 kurshape:EingriffShape a sh:NodeShape ;
     sh:name "Eingriff"@de,
         "treatment"@en ;
-    sh:property [ sh:description "Benennung des bzw. der Werkzeuge und Geräte, die für die jeweilige konservatorische und/oder restauratorische Maßnahme verwendet wurden. Diese Angabe empfiehlt sich besonders dann, wenn durch die verwendeten Werkzeuge Spuren auf dem Objekt hinterlassen wurden."@de ;
-            sh:name "Werkzeug"@de,
-                "tool"@en ;
-            sh:order 530 ;
-            sh:path crm:P16_used_specific_object ;
-            sh:qualifiedMinCount 1 ;
-            sh:qualifiedValueShape [ sh:class crm:E22_Human-Made_Object ;
-                    sh:nodeKind sh:BlankNodeOrIRI ] ;
-            sh:severity sh:Warning ;
-            cfy:obligation cfy:recommended ],
-        [ sh:description "Benennung des bzw. der Materialien, die für die jeweilige konservatorische und/oder restauratorische Maßnahme verwendet wurden."@de ;
+    sh:property [ sh:class kur:Erhaltungsmassnahme ;
+            sh:maxCount 1 ;
+            sh:name "Erhaltungsmaßnahme"@de,
+                "intervention"@en ;
+            sh:node kurshape:ErhaltungsmassnahmeShape ;
+            sh:order 500 ;
+            sh:path [ sh:inversePath kur:hatEingriff ] ;
+            cfy:nesting cfy:reference ;
+            cfy:obligation cfy:optional ],
+        [ sh:class kur:Materialeinsatz ;
+            sh:description "Benennung des bzw. der Materialien, die für die jeweilige konservatorische und/oder restauratorische Maßnahme verwendet wurden."@de ;
+            sh:minCount 1 ;
             sh:name "Verwendetes Material (Eingriff)"@de,
                 "used material (conservation intervention)"@en ;
-            sh:order 490 ;
-            sh:path crm:P16_used_specific_object ;
-            sh:qualifiedMinCount 1 ;
-            sh:qualifiedValueShape [ sh:class kur:Materialeinsatz ;
-                    sh:node kurshape:MaterialeinsatzShape ] ;
+            sh:node kurshape:MaterialeinsatzShape ;
+            sh:order 510 ;
+            sh:path kur:materialeinsatz ;
             sh:severity sh:Violation ;
             cfy:obligation cfy:mandatory ],
         [ dash:editor dash:AutoCompleteEditor ;
@@ -891,53 +898,97 @@ kurshape:EingriffShape a sh:NodeShape ;
             sh:name "Eingriff"@de,
                 "treatment"@en ;
             sh:nodeKind sh:IRI ;
-            sh:order 480 ;
-            sh:path crm:P32_used_general_technique ;
+            sh:order 500 ;
+            sh:path kur:technik ;
             sh:severity sh:Violation ;
             cfy:binding [ cfy:allowManual true ;
                     cfy:root <https://www.w3id.org/archlink/terms/conservationthesaurus/F37GBB> ;
                     cfy:scheme <https://www.w3id.org/archlink/terms/conservationthesaurus> ;
                     cfy:select cfy:any ] ;
             cfy:obligation cfy:mandatory ],
-        [ sh:class kur:Erhaltungsmassnahme ;
-            sh:maxCount 1 ;
-            sh:name "Erhaltungsmaßnahme"@de,
-                "intervention"@en ;
-            sh:node kurshape:ErhaltungsmassnahmeShape ;
-            sh:order 480 ;
-            sh:path [ sh:inversePath crm:P9_consists_of ] ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:optional ] ;
+        [ sh:description "Benennung des bzw. der Werkzeuge und Geräte, die für die jeweilige konservatorische und/oder restauratorische Maßnahme verwendet wurden. Diese Angabe empfiehlt sich besonders dann, wenn durch die verwendeten Werkzeuge Spuren auf dem Objekt hinterlassen wurden."@de ;
+            sh:minCount 1 ;
+            sh:name "Werkzeug"@de,
+                "tool"@en ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 550 ;
+            sh:path kur:werkzeug ;
+            sh:severity sh:Warning ;
+            cfy:obligation cfy:recommended ] ;
     sh:targetClass kur:Eingriff .
+
+kurshape:GefaehrdungsbewertungShape a sh:NodeShape ;
+    sh:name "Gefährdungsbewertung"@de,
+        "risk assessment"@en ;
+    sh:property [ sh:class crm:E52_Time-Span ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:node [ sh:property [ dash:editor dash:DatePickerEditor ;
+                            sh:datatype xsd:date ;
+                            sh:description """Erfassung des Datums, an dem die Gefährdungsbewertung durchgeführt wurde.
+
+Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfasst werden."""@de ;
+                            sh:maxCount 1 ;
+                            sh:minCount 1 ;
+                            sh:name "Datum der Gefährdungsbewertung"@de,
+                                "date of risk assessment"@en ;
+                            sh:order 420 ;
+                            sh:path crm:P82_at_some_time_within ;
+                            sh:severity sh:Violation ;
+                            cfy:obligation cfy:mandatory ] ] ;
+            sh:path crm:P4_has_time-span ],
+        [ sh:class kur:Objekt ;
+            sh:maxCount 1 ;
+            sh:name "Objektkennzeichnung"@de,
+                "object identification"@en ;
+            sh:node kurshape:ObjektShape ;
+            sh:order 410 ;
+            sh:path kur:bewertetesObjekt ;
+            cfy:nesting cfy:reference ;
+            cfy:obligation cfy:optional ],
+        [ sh:description "Kategorisierung der konkreten Gefährdungsart, z. B. chemisch, physikalisch oder biologisch"@de ;
+            sh:name "Art der Gefährdung"@de,
+                "type of hazard"@en ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 440 ;
+            sh:path kur:gefaehrdungsart ;
+            cfy:obligation cfy:conditional ],
+        [ sh:datatype xsd:string ;
+            sh:description "Hinweise auf potenzielle Gefahrenquellen und Risiken im Zusammenhang mit dem Objekt oder den bei der konservatorisch-restauratorischen Maßnahme (oder früheren Maßnahmen) verwendeten Materialien. Bewertung des aktuellen Gefährdungsstatus und der verbleibenden Risiken. Beispiel: Schimmelbefall, Schadstoffkontaminiert"@de ;
+            sh:minCount 1 ;
+            sh:name "Gefährdungshinweise"@de,
+                "hazard warnings"@en ;
+            sh:order 460 ;
+            sh:path kur:gefaehrdungshinweis ;
+            sh:severity sh:Violation ;
+            cfy:obligation cfy:mandatory ],
+        [ sh:datatype xsd:string ;
+            sh:description "Dokumentation der bereits umgesetzten und/oder während der Objektbehandlung einzuhaltenden Schutzmaßnahmen zur Minimierung der Gefährdung. Einschließlich persönlicher Schutzausrüstung (PSA), technischer und organisatorischer Maßnahmen. Beispiele: Tragen von Schutzhandschuhen, Arbeiten unter Abzug/ im Quarantänebereich, Objekt eingeschweißt"@de ;
+            sh:name "Getroffene Schutzmaßnahmen"@de,
+                "proctective measures taken"@en ;
+            sh:order 430 ;
+            sh:path kur:schutzmassnahme ;
+            cfy:obligation cfy:conditional ],
+        [ sh:class kur:Person ;
+            sh:description """Benennung der Person, die die Gefährdungsbewertung durchgeführt hat bzw. für diese verantwortlich ist.
+
+Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit einem maschinenlesbaren Identifier (z.B. ORCID) erfasst werden.  Für die interne Zuweisung der Verantwortlichkeit/Zuständigkeit ist es empfohlen, diese Daten regelhaft zu erfassen. Bei der potenziellen Veröffentlichung bzw. dem Austausch des Datensatzes außerhalb der eigenen Einrichtung ist an dieser Stelle zu entscheiden, in wie fern die Person namentlich genannt werden möchte/kann!"""@de ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Zuständige Person (Gefährdungsbewertung)"@de,
+                "responsible person (risk assessment)"@en ;
+            sh:node kurshape:PersonShape ;
+            sh:order 450 ;
+            sh:path kur:zustaendigePerson ;
+            sh:severity sh:Violation ;
+            cfy:nesting cfy:reference ;
+            cfy:obligation cfy:mandatory ] ;
+    sh:targetClass kur:Gefaehrdungsbewertung .
 
 kurshape:MonitoringShape a sh:NodeShape ;
     sh:name "Monitoring"@de,
         "monitoring"@en ;
-    sh:property [ sh:class kur:Objekt ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Objektbezug"@de,
-                "object reference"@en ;
-            sh:node kurshape:ObjektShape ;
-            sh:order 1250 ;
-            sh:path crm:P12_occurred_in_the_presence_of ;
-            sh:severity sh:Violation ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:mandatory ],
-        [ sh:class kur:Person ;
-            sh:description """Angaben zur Person (Name, ggfs. Funktion), die das Monitoring durchgeführt hat.
-
-Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit einem maschinenlesbaren Identifier (z.B. ORCID) erfasst werden.  Für die interne Zuweisung der Verantwortlichkeit/Zuständigkeit ist es empfohlen, diese Daten regelhaft zu erfassen. Bei der potenziellen Veröffentlichung bzw. dem Austausch des Datensatzes außerhalb der eigenen Einrichtung ist an dieser Stelle zu entscheiden, in wie fern die Person namentlich genannt werden möchte/kann!"""@de ;
-            sh:group kurshape:GroupC93638 ;
-            sh:maxCount 1 ;
-            sh:name "Zuständige Person (Monitoring)"@de,
-                "responsible person (monitoring)"@en ;
-            sh:node kurshape:PersonShape ;
-            sh:order 630 ;
-            sh:path crm:P14_carried_out_by ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:conditional ],
-        [ sh:class crm:E52_Time-Span ;
+    sh:property [ sh:class crm:E52_Time-Span ;
             sh:maxCount 1 ;
             sh:node [ sh:property [ dash:editor dash:DatePickerEditor ;
                             sh:datatype xsd:date ;
@@ -948,20 +999,10 @@ Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfas
                             sh:maxCount 1 ;
                             sh:name "Datum des Monitoring"@de,
                                 "date of monitoring"@en ;
-                            sh:order 650 ;
+                            sh:order 670 ;
                             sh:path crm:P82_at_some_time_within ;
                             cfy:obligation cfy:conditional ] ] ;
             sh:path crm:P4_has_time-span ],
-        [ sh:class kur:Dokumentation ;
-            sh:group kurshape:GroupC93638 ;
-            sh:maxCount 1 ;
-            sh:name "Dokumentation"@de,
-                "documentation record"@en ;
-            sh:node kurshape:DokumentationShape ;
-            sh:order 620 ;
-            sh:path [ sh:inversePath crm:P70_documents ] ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:optional ],
         [ dash:editor dash:BooleanSelectEditor ;
             sh:datatype xsd:boolean ;
             sh:description """Angabe ob Kontrolle auf Schädlingsbefall, Schimmelbildung oder andere biologische Aktivität am Objekt oder in dessen unmittelbarer Umgebung durchgeführt wurde.
@@ -972,7 +1013,7 @@ Die Erfassung könnte hier hin Form von "Ja/Nein" Abfragen oder Checkboxen erfol
             sh:minCount 1 ;
             sh:name "biologischer Befall"@de,
                 "biological infestation"@en ;
-            sh:order 690 ;
+            sh:order 710 ;
             sh:path kur:biologischerBefall ;
             sh:severity sh:Warning ;
             cfy:obligation cfy:recommended ],
@@ -986,7 +1027,7 @@ Die Erfassung könnte hier hin Form von "Ja/Nein" Abfragen oder Checkboxen erfol
             sh:minCount 1 ;
             sh:name "Klimawerte"@de,
                 "climate values"@en ;
-            sh:order 670 ;
+            sh:order 690 ;
             sh:path kur:klimawerte ;
             sh:severity sh:Warning ;
             cfy:obligation cfy:recommended ],
@@ -1000,7 +1041,7 @@ Die Erfassung könnte hier hin Form von "Ja/Nein" Abfragen oder Checkboxen erfol
             sh:minCount 1 ;
             sh:name "Lichtexposition"@de,
                 "light exposure"@en ;
-            sh:order 700 ;
+            sh:order 720 ;
             sh:path kur:lichtexposition ;
             sh:severity sh:Warning ;
             cfy:obligation cfy:recommended ],
@@ -1009,7 +1050,7 @@ Die Erfassung könnte hier hin Form von "Ja/Nein" Abfragen oder Checkboxen erfol
             sh:group kurshape:GroupC93638 ;
             sh:name "Ergebnis des Monitorings"@de,
                 "result of monitoring"@en ;
-            sh:order 640 ;
+            sh:order 660 ;
             sh:path kur:monitoringergebnis ;
             cfy:obligation cfy:conditional ],
         [ dash:editor dash:BooleanSelectEditor ;
@@ -1022,7 +1063,7 @@ Die Erfassung könnte hier hin Form von "Ja/Nein" Abfragen oder Checkboxen erfol
             sh:minCount 1 ;
             sh:name "Schadstoffe"@de,
                 "pollutants"@en ;
-            sh:order 680 ;
+            sh:order 700 ;
             sh:path kur:schadstoffe ;
             sh:severity sh:Warning ;
             cfy:obligation cfy:recommended ],
@@ -1032,50 +1073,273 @@ Die Erfassung könnte hier hin Form von "Ja/Nein" Abfragen oder Checkboxen erfol
             sh:minCount 1 ;
             sh:name "Überprüfte Bedingungen"@de,
                 "Verified conditions"@en ;
-            sh:order 660 ;
+            sh:order 680 ;
             sh:path kur:ueberpruefteBedingung ;
             sh:severity sh:Warning ;
-            cfy:obligation cfy:recommended ] ;
+            cfy:obligation cfy:recommended ],
+        [ sh:class kur:Objekt ;
+            sh:group kurshape:GroupC93638 ;
+            sh:maxCount 1 ;
+            sh:name "Objektkennzeichnung"@de,
+                "object identification"@en ;
+            sh:node kurshape:ObjektShape ;
+            sh:order 640 ;
+            sh:path kur:ueberwachtesObjekt ;
+            cfy:nesting cfy:reference ;
+            cfy:obligation cfy:optional ],
+        [ sh:class kur:Person ;
+            sh:description """Angaben zur Person (Name, ggfs. Funktion), die das Monitoring durchgeführt hat.
+
+Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit einem maschinenlesbaren Identifier (z.B. ORCID) erfasst werden.  Für die interne Zuweisung der Verantwortlichkeit/Zuständigkeit ist es empfohlen, diese Daten regelhaft zu erfassen. Bei der potenziellen Veröffentlichung bzw. dem Austausch des Datensatzes außerhalb der eigenen Einrichtung ist an dieser Stelle zu entscheiden, in wie fern die Person namentlich genannt werden möchte/kann!"""@de ;
+            sh:group kurshape:GroupC93638 ;
+            sh:maxCount 1 ;
+            sh:name "Zuständige Person (Monitoring)"@de,
+                "responsible person (monitoring)"@en ;
+            sh:node kurshape:PersonShape ;
+            sh:order 650 ;
+            sh:path kur:zustaendigePerson ;
+            cfy:nesting cfy:reference ;
+            cfy:obligation cfy:conditional ] ;
     sh:targetClass kur:Monitoring .
+
+kurshape:UntersuchungsgeraetShape a sh:NodeShape ;
+    sh:name "Untersuchungsgerät"@de,
+        "examination instrument"@en ;
+    sh:property [ sh:class crm:E41_Appellation ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:node [ sh:property [ sh:datatype xsd:string ;
+                            sh:description "Name oder Modellbezeichnung des Gerätes, unter dem es ausgewählt wird."@de ;
+                            sh:maxCount 1 ;
+                            sh:minCount 1 ;
+                            sh:name "Gerätebezeichnung"@de,
+                                "instrument name"@en ;
+                            sh:order 190 ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Violation ;
+                            cfy:obligation cfy:mandatory ] ] ;
+            sh:path crm:P1_is_identified_by ],
+        [ sh:datatype xsd:string ;
+            sh:description "Angaben zu den Einstellungen bzw. Metadaten des Gerätes, welches für die Untersuchung verwendet wurde."@de ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Geräteeinstellungen (Untersuchungsgerät)"@de,
+                "instrument settings (examination instrument)"@en ;
+            sh:order 210 ;
+            sh:path kur:geraeteeinstellungen ;
+            sh:severity sh:Warning ;
+            cfy:obligation cfy:recommended ],
+        [ sh:description "Art des Gerätes, möglichst als Verweis auf einen standardisierten Gerätetyp."@de ;
+            sh:maxCount 1 ;
+            sh:name "Gerätetyp"@de,
+                "instrument type"@en ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 200 ;
+            sh:path kur:geraetetyp ;
+            cfy:obligation cfy:optional ] ;
+    sh:targetClass kur:Untersuchungsgeraet .
+
+kurshape:ErhaltungskonzeptShape a sh:NodeShape ;
+    sh:name "Erhaltungskonzept"@de,
+        "conservation concept"@en ;
+    sh:property [ sh:description "Hintergrundinformationen, aus welchem Grund das Objekt konservatorisch-restauratorisch behandelt werden soll. I.d.R. beziehen sich diese Angaben darauf, was im Anschluss mit dem Objekt geschehen soll oder zuvor bereits geschehen ist. Beispiel: Ausstellungsvorbereitung, Rückkehr aus Leihverkehr"@de ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Anlass der Erhaltungsmaßnahme"@de,
+                "reason for conservation intervention"@en ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 480 ;
+            sh:path kur:anlass ;
+            sh:severity sh:Warning ;
+            cfy:obligation cfy:recommended ],
+        [ sh:class kur:Objekt ;
+            sh:maxCount 1 ;
+            sh:name "Objektkennzeichnung"@de,
+                "object identification"@en ;
+            sh:node kurshape:ObjektShape ;
+            sh:order 470 ;
+            sh:path kur:geplantesObjekt ;
+            cfy:nesting cfy:reference ;
+            cfy:obligation cfy:optional ],
+        [ sh:datatype xsd:string ;
+            sh:description "Beschreibung der angestrebten Ergebnisse, die mit der durchgeführten Maßnahme erreicht werden sollen. Beispiel: Sicherung der Malschichten, Volle Rekonstruktion der ursprünglichen Form"@de ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "konservatorische Zielsetzung"@de,
+                "conservation objective"@en ;
+            sh:order 620 ;
+            sh:path kur:zielsetzung ;
+            sh:severity sh:Violation ;
+            cfy:obligation cfy:mandatory ] ;
+    sh:targetClass kur:Erhaltungskonzept .
+
+kurshape:ErhaltungsmassnahmeShape a sh:NodeShape ;
+    sh:name "Erhaltungsmaßnahme"@de,
+        "intervention"@en ;
+    sh:property [ sh:class crm:E42_Identifier ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:node [ sh:property [ sh:datatype xsd:string ;
+                            sh:description """Nummer, die die jeweilige Maßnahme eindeutig identifiziert. Beipspiel: Labornummer, Dokumentationsnummern, Werkblattnummer, etc.
+
+Der genaue Aufbau der Kennung und deren Bezeichnung kann individuell gestaltet werden. Im Idealfall wird ein persistenter Idenfikator (PID) verwendet. Wichtig ist, dass eindeutig zugeordnet werden kann, auf welche konkrete Maßnahme sich die Angaben beziehen."""@de ;
+                            sh:maxCount 1 ;
+                            sh:minCount 1 ;
+                            sh:name "Maßnahmenkennnung"@de,
+                                "intervention identifier"@en ;
+                            sh:order 560 ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Violation ;
+                            cfy:obligation cfy:mandatory ] ] ;
+            sh:path crm:P1_is_identified_by ],
+        [ sh:class crm:E52_Time-Span ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:node [ sh:property [ dash:editor dash:DatePickerEditor ;
+                            sh:datatype xsd:date ;
+                            sh:description """kalendermäßige Erfassung des Zeitpunktes, an dem die jeweilige Maßnahme begonnen wurde.
+
+Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfasst werden."""@de ;
+                            sh:maxCount 1 ;
+                            sh:minCount 1 ;
+                            sh:name "Beginn der Maßnahme"@de,
+                                "start of intervention"@en ;
+                            sh:order 580 ;
+                            sh:path crm:P82a_begin_of_the_begin ;
+                            sh:severity sh:Violation ;
+                            cfy:obligation cfy:mandatory ],
+                        [ dash:editor dash:DatePickerEditor ;
+                            sh:datatype xsd:date ;
+                            sh:description """kalendermäßige Erfassung des Zeitpunktes, an dem die jeweilige Maßnahme beendet wurde.
+
+Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfasst werden."""@de ;
+                            sh:maxCount 1 ;
+                            sh:minCount 1 ;
+                            sh:name "Ende der Maßnahme"@de,
+                                "end of intervention"@en ;
+                            sh:order 590 ;
+                            sh:path crm:P82b_end_of_the_end ;
+                            sh:severity sh:Violation ;
+                            cfy:obligation cfy:mandatory ] ] ;
+            sh:path crm:P4_has_time-span ],
+        [ sh:class kur:Objekt ;
+            sh:maxCount 1 ;
+            sh:name "Objektkennzeichnung"@de,
+                "object identification"@en ;
+            sh:node kurshape:ObjektShape ;
+            sh:order 490 ;
+            sh:path kur:behandeltesObjekt ;
+            cfy:nesting cfy:reference ;
+            cfy:obligation cfy:optional ],
+        [ sh:class kur:Einrichtung ;
+            sh:description """Benennung der Einrichtung, in der die jeweilige Maßnahme durchgeführt wurde. Der Begriff "Einrichtung" wurde dabei als generischer Überbegriff verwendet, um individuelle Bezeichnungen wie "Werkstatt", "Atelier", "Labor", etc. unter einem Begriff zu vereinen. Institutionen können den jeweils in ihrem Arbeitsalltag verwendeten Begriff auf diesen Überbegriff mappen, ohne ihre eigene hausinterne Terminologie verändern zu müssen.
+
+Idealerweise sollte der Institutsname, die spezifische Abteilung sowie ein persistenter Identifikator (z. B. ROR, ISNI) angegeben werden.   In Fällen, in denen bei der Veröffentlichung des Datensatzes die zuständige Person nicht genannt werden kann/darf, sollte stattdessen zumindest die zuständige Einrichtung im Datensatz enthalten sein."""@de ;
+            sh:maxCount 1 ;
+            sh:name "Durchführende Restaurierungseinrichtung"@de,
+                "responsible conservation facility"@en ;
+            sh:node kurshape:EinrichtungShape ;
+            sh:order 610 ;
+            sh:path kur:durchfuehrendeEinrichtung ;
+            cfy:nesting cfy:reference ;
+            cfy:obligation cfy:conditional ],
+        [ sh:class kur:Arbeitsaufwand ;
+            sh:description """Summe der tatsächlich am Objekt geleisteten Arbeitsstunden währen der Maßnahme, ohne passive Zeiten wie Trocknungsphasen oder parallele Wartezeiten.
+
+In Angabe des Zeitaufwandes soll nach Möglichkeit in Stunden erfolgen"""@de ;
+            sh:maxCount 1 ;
+            sh:name "Zeitaufwand"@de,
+                "time required"@en ;
+            sh:node kurshape:ArbeitsaufwandShape ;
+            sh:order 600 ;
+            sh:path kur:hatArbeitsaufwand ;
+            cfy:obligation cfy:optional ],
+        [ sh:class kur:Eingriff ;
+            sh:description "Beschreibung der konkreten Vorgehensweise und Techniken mit denen das Objekt zur Erreichung der festgelegten konservatorischen Zielsetzung behandelt wurde."@de ;
+            sh:minCount 1 ;
+            sh:name "Eingriff"@de,
+                "treatment"@en ;
+            sh:node kurshape:EingriffShape ;
+            sh:order 500 ;
+            sh:path kur:hatEingriff ;
+            sh:severity sh:Violation ;
+            cfy:nesting cfy:list ;
+            cfy:obligation cfy:mandatory ],
+        [ sh:class kur:Erhaltungskonzept ;
+            sh:maxCount 1 ;
+            sh:name "Bezug zum Erhaltungskonzept"@de,
+                "reference to conservation concept"@en ;
+            sh:node kurshape:ErhaltungskonzeptShape ;
+            sh:order 1250 ;
+            sh:path kur:umgesetztesKonzept ;
+            cfy:nesting cfy:reference ;
+            cfy:obligation cfy:optional ],
+        [ sh:class kur:Person ;
+            sh:description """Benennung der Person, die die jeweilige Maßnahme durchgeführt hat bzw. für diese verantwortlich ist.
+
+Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit einem maschinenlesbaren Identifier (z.B. ORCID) erfasst werden.  Für die interne Zuweisung der Verantwortlichkeit/Zuständigkeit ist es empfohlen, diese Daten regelhaft zu erfassen. Bei der potenziellen Veröffentlichung bzw. dem Austausch des Datensatzes außerhalb der eigenen Einrichtung ist an dieser Stelle zu entscheiden, in wie fern die Person namentlich genannt werden möchte/kann!"""@de ;
+            sh:maxCount 1 ;
+            sh:name "Zuständige Person (Erhaltungsmaßnahme)"@de,
+                "responsible person (conservation intervention)"@en ;
+            sh:node kurshape:PersonShape ;
+            sh:order 570 ;
+            sh:path kur:zustaendigePerson ;
+            cfy:nesting cfy:reference ;
+            cfy:obligation cfy:conditional ] ;
+    sh:targetClass kur:Erhaltungsmassnahme .
+
+kurshape:ProbeShape a sh:NodeShape ;
+    sh:name "Probe"@de,
+        "sample"@en ;
+    sh:property [ sh:class crm:E42_Identifier ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:node [ sh:property [ sh:datatype xsd:string ;
+                            sh:description """Bezeichnung oder Nummer, mit der die jeweilige Probe eindeutig identifiziert werden kann. Beispiel: Metall-Probe_24601
+
+Der genaue Aufbau der Kennung kann individuell gestaltet werden. Im Idealfall wird ein persistenter Idenfikator (PID) verwendet. Wichtig ist, dass eindeutig zugeordnet werden kann, auf welche konkrete Probe sich die Angaben beziehen."""@de ;
+                            sh:maxCount 1 ;
+                            sh:minCount 1 ;
+                            sh:name "Probenkennung"@de,
+                                "sample identifier"@en ;
+                            sh:order 850 ;
+                            sh:path crm:P190_has_symbolic_content ;
+                            sh:severity sh:Violation ;
+                            cfy:obligation cfy:mandatory ] ] ;
+            sh:path crm:P1_is_identified_by ],
+        [ sh:class kur:Probennahme ;
+            sh:maxCount 1 ;
+            sh:name "Probennahme"@de,
+                "sampling"@en ;
+            sh:node kurshape:ProbennahmeShape ;
+            sh:order 1230 ;
+            sh:path [ sh:inversePath kur:entnommeneProbe ] ;
+            cfy:nesting cfy:reference ;
+            cfy:obligation cfy:optional ],
+        [ sh:datatype xsd:string ;
+            sh:description "Kurze Definition der wichtigsten Eigenschaften und Beschaffenheit der Probe. Möglichkeit, weitere Hintergrundinformationen zur Probe bzw. dem Befund, aus dem die Probe entstammt, zu erfassen. Beispiel: \"Erdreste mit roten Verfärbungen\" , \"Textilfasern von rechter Skelettrippe\""@de ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Probenbeschreibung"@de,
+                "sample description"@en ;
+            sh:order 900 ;
+            sh:path kur:probenbeschreibung ;
+            sh:severity sh:Warning ;
+            cfy:obligation cfy:recommended ],
+        [ sh:class kur:Untersuchung ;
+            sh:name "Untersuchung"@de,
+                "examination"@en ;
+            sh:node kurshape:UntersuchungShape ;
+            sh:order 1240 ;
+            sh:path [ sh:inversePath kur:untersuchteProbe ] ;
+            cfy:nesting cfy:list ;
+            cfy:obligation cfy:optional ] ;
+    sh:targetClass kur:Probe .
 
 kurshape:ProbennahmeShape a sh:NodeShape ;
     sh:name "Probennahme"@de,
         "sampling"@en ;
-    sh:property [ sh:description """Benennung der Einrichtung, die die Probenentnahme durchgeführt hat.
-
-Idealerweise sollte, vor allem bei extern beauftragten Einrichtungen, der Institutsname, die spezifische Abteilung sowie ein persistenter Identifikator (z. B. ROR, ISNI) angegeben werden.   In Fällen, in denen bei der Veröffentlichung des Datensatzes die zuständige Person nicht genannt werden kann/darf, sollte stattdessen zumindest die zuständige Einrichtung im Datensatz enthalten sein."""@de ;
-            sh:name "Durchführende Einrichtung (Probennahme)"@de,
-                "Sampling institution"@en ;
-            sh:order 870 ;
-            sh:path crm:P14_carried_out_by ;
-            sh:qualifiedMaxCount 1 ;
-            sh:qualifiedValueShape [ sh:class kur:Einrichtung ;
-                    sh:node kurshape:EinrichtungShape ] ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:conditional ],
-        [ sh:description """Benennung der Person, die die Entnahme der Probe durchgeführt hat bzw. für diese verantwortlich ist.
-
-Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit einem maschinenlesbaren Identifier (z.B. ORCID) erfasst werden.  Für die interne Zuweisung der Verantwortlichkeit/Zuständigkeit ist es empfohlen, diese Daten regelhaft zu erfassen. Bei der potenziellen Veröffentlichung bzw. dem Austausch des Datensatzes außerhalb der eigenen Einrichtung ist an dieser Stelle zu entscheiden, in wie fern die Person namentlich genannt werden möchte/kann!"""@de ;
-            sh:name "Zuständige Person (Probennahme)"@de,
-                "Sampling person"@en ;
-            sh:order 820 ;
-            sh:path crm:P14_carried_out_by ;
-            sh:qualifiedMaxCount 1 ;
-            sh:qualifiedValueShape [ sh:class kur:Person ;
-                    sh:node kurshape:PersonShape ] ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:conditional ],
-        [ sh:description "Beschreibung, mit welcher Methode die Probe entnommen wurde. Angaben zur Vorgehensweise und zum eingesetzten Werkzeug. Beispiel: Skalpellentnahme, Bohrkernentnahme, Abstrich mit Wattestäbchen"@de ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Entnahmemethode"@de,
-                "sampling method"@en ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 850 ;
-            sh:path crm:P33_used_specific_technique ;
-            sh:severity sh:Violation ;
-            cfy:obligation cfy:mandatory ],
-        [ sh:class crm:E52_Time-Span ;
+    sh:property [ sh:class crm:E52_Time-Span ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
             sh:node [ sh:property [ dash:editor dash:DatePickerEditor ;
@@ -1087,26 +1351,59 @@ Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfas
                             sh:minCount 1 ;
                             sh:name "Datum der Probennahme"@de,
                                 "date of sampling"@en ;
-                            sh:order 840 ;
+                            sh:order 860 ;
                             sh:path crm:P82_at_some_time_within ;
                             sh:severity sh:Violation ;
                             cfy:obligation cfy:mandatory ] ] ;
             sh:path crm:P4_has_time-span ],
-        [ sh:class kur:Dokumentation ;
+        [ sh:description "Beschreibung, mit welcher Methode die Probe entnommen wurde. Angaben zur Vorgehensweise und zum eingesetzten Werkzeug. Beispiel: Skalpellentnahme, Bohrkernentnahme, Abstrich mit Wattestäbchen"@de ;
             sh:maxCount 1 ;
-            sh:name "Dokumentation"@de,
-                "documentation record"@en ;
-            sh:node kurshape:DokumentationShape ;
-            sh:order 800 ;
-            sh:path [ sh:inversePath crm:P70_documents ] ;
+            sh:minCount 1 ;
+            sh:name "Entnahmemethode"@de,
+                "sampling method"@en ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 870 ;
+            sh:path kur:angewandtesVerfahren ;
+            sh:severity sh:Violation ;
+            cfy:obligation cfy:mandatory ],
+        [ sh:class kur:Objekt ;
+            sh:maxCount 1 ;
+            sh:name "Objektkennzeichnung"@de,
+                "object identification"@en ;
+            sh:node kurshape:ObjektShape ;
+            sh:order 820 ;
+            sh:path kur:beprobtesObjekt ;
             cfy:nesting cfy:reference ;
             cfy:obligation cfy:optional ],
+        [ sh:class kur:Einrichtung ;
+            sh:description """Benennung der Einrichtung, die die Probenentnahme durchgeführt hat.
+
+Idealerweise sollte, vor allem bei extern beauftragten Einrichtungen, der Institutsname, die spezifische Abteilung sowie ein persistenter Identifikator (z. B. ROR, ISNI) angegeben werden.   In Fällen, in denen bei der Veröffentlichung des Datensatzes die zuständige Person nicht genannt werden kann/darf, sollte stattdessen zumindest die zuständige Einrichtung im Datensatz enthalten sein."""@de ;
+            sh:maxCount 1 ;
+            sh:name "Durchführende Einrichtung (Probennahme)"@de,
+                "Sampling institution"@en ;
+            sh:node kurshape:EinrichtungShape ;
+            sh:order 890 ;
+            sh:path kur:durchfuehrendeEinrichtung ;
+            cfy:nesting cfy:reference ;
+            cfy:obligation cfy:conditional ],
+        [ sh:class kur:Probe ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Probe"@de,
+                "sample"@en ;
+            sh:node kurshape:ProbeShape ;
+            sh:order 1230 ;
+            sh:path kur:entnommeneProbe ;
+            sh:severity sh:Violation ;
+            cfy:nesting cfy:list ;
+            cfy:obligation cfy:mandatory ],
         [ sh:datatype xsd:string ;
             sh:description "Hintergrundinformationen, warum die Probe entnommen wurde. Angabe zur Fragestellung, die mit der Probennahme bearbeitet werden soll, oder der geplanten Untersuchungsart. Beispiel: Materialbestimmung, Altersdatierung"@de ;
             sh:maxCount 1 ;
             sh:name "Anlass der Probennahme"@de,
                 "reason for sampling"@en ;
-            sh:order 810 ;
+            sh:order 830 ;
             sh:path kur:probennahmeanlass ;
             cfy:obligation cfy:conditional ],
         [ sh:datatype xsd:string ;
@@ -1114,32 +1411,22 @@ Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfas
             sh:minCount 1 ;
             sh:name "Stelle der Probennahme"@de,
                 "sampling location"@en ;
-            sh:order 860 ;
+            sh:order 880 ;
             sh:path kur:probennahmestelle ;
             sh:severity sh:Violation ;
             cfy:obligation cfy:mandatory ],
-        [ sh:class kur:Objekt ;
+        [ sh:class kur:Person ;
+            sh:description """Benennung der Person, die die Entnahme der Probe durchgeführt hat bzw. für diese verantwortlich ist.
+
+Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit einem maschinenlesbaren Identifier (z.B. ORCID) erfasst werden.  Für die interne Zuweisung der Verantwortlichkeit/Zuständigkeit ist es empfohlen, diese Daten regelhaft zu erfassen. Bei der potenziellen Veröffentlichung bzw. dem Austausch des Datensatzes außerhalb der eigenen Einrichtung ist an dieser Stelle zu entscheiden, in wie fern die Person namentlich genannt werden möchte/kann!"""@de ;
             sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Objektbezug"@de,
-                "object reference"@en ;
-            sh:node kurshape:ObjektShape ;
-            sh:order 1260 ;
-            sh:path crmsci:O3_sampled_from ;
-            sh:severity sh:Violation ;
+            sh:name "Zuständige Person (Probennahme)"@de,
+                "Sampling person"@en ;
+            sh:node kurshape:PersonShape ;
+            sh:order 840 ;
+            sh:path kur:zustaendigePerson ;
             cfy:nesting cfy:reference ;
-            cfy:obligation cfy:mandatory ],
-        [ sh:class kur:Probe ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Probe"@de,
-                "sample"@en ;
-            sh:node kurshape:ProbeShape ;
-            sh:order 1210 ;
-            sh:path crmsci:O5_removed ;
-            sh:severity sh:Violation ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:mandatory ] ;
+            cfy:obligation cfy:conditional ] ;
     sh:targetClass kur:Probennahme .
 
 kurshape:UntersuchungShape a sh:NodeShape ;
@@ -1161,78 +1448,6 @@ Der genaue Aufbau der Kennung kann individuell gestaltet werden. Im Idealfall wi
                             sh:severity sh:Violation ;
                             cfy:obligation cfy:mandatory ] ] ;
             sh:path crm:P1_is_identified_by ],
-        [ sh:name "Untersuchtes Objekt oder Probe (Objekt)"@de,
-                "examined object or sample (Objekt)"@en ;
-            sh:order 1240 ;
-            sh:path crm:P12_occurred_in_the_presence_of ;
-            sh:qualifiedMaxCount 1 ;
-            sh:qualifiedValueShape [ sh:class kur:Objekt ;
-                    sh:node kurshape:ObjektShape ] ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:conditional ],
-        [ sh:name "Untersuchtes Objekt oder Probe (Probe)"@de,
-                "examined object or sample (Probe)"@en ;
-            sh:order 1240 ;
-            sh:path crm:P12_occurred_in_the_presence_of ;
-            sh:qualifiedMaxCount 1 ;
-            sh:qualifiedValueShape [ sh:class kur:Probe ;
-                    sh:node kurshape:ProbeShape ] ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:conditional ],
-        [ sh:description "Angaben zum Material, welches für die Untersuchung des Objektes verwendet wurde. Diese Angabe ist besonders dann wichtig, wenn die Materialien Spuren bzw. Rückstände auf dem Objekt hinterlassen haben könnten."@de ;
-            sh:minCount 1 ;
-            sh:name "verwendetes Material (Untersuchung)"@de,
-                "Material(s) used (examination)"@en ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 170 ;
-            sh:path crm:P125_used_object_of_type ;
-            sh:severity sh:Warning ;
-            cfy:obligation cfy:recommended ],
-        [ sh:description """Benennung der Einrichtung, die die Untersuchung durchgeführt hat.
-
-Idealerweise sollte, vor allem bei extern beauftragten Einrichtungen, der Institutsname, die spezifische Abteilung sowie ein persistenter Identifikator (z. B. ROR, ISNI) angegeben werden.   In Fällen, in denen bei der Veröffentlichung des Datensatzes die zuständige Person nicht genannt werden kann/darf, sollte stattdessen zumindest die zuständige Einrichtung im Datensatz enthalten sein."""@de ;
-            sh:name "Durchführende Einrichtung (Untersuchung)"@de,
-                "Examining institution"@en ;
-            sh:order 240 ;
-            sh:path crm:P14_carried_out_by ;
-            sh:qualifiedMaxCount 1 ;
-            sh:qualifiedValueShape [ sh:class kur:Einrichtung ;
-                    sh:node kurshape:EinrichtungShape ] ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:conditional ],
-        [ sh:description """Benennung der Person, die die Untersuchung durchgeführt hat bzw. für diese verantwortlich ist.
-
-Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit einem maschinenlesbaren Identifier (z.B. ORCID) erfasst werden.  Für die interne Zuweisung der Verantwortlichkeit/Zuständigkeit ist es empfohlen, diese Daten regelhaft zu erfassen. Bei der potenziellen Veröffentlichung bzw. dem Austausch des Datensatzes außerhalb der eigenen Einrichtung ist an dieser Stelle zu entscheiden, in wie fern die Person namentlich genannt werden möchte/kann!"""@de ;
-            sh:name "Zuständige Person (Untersuchung)"@de,
-                "Examining person"@en ;
-            sh:order 250 ;
-            sh:path crm:P14_carried_out_by ;
-            sh:qualifiedMaxCount 1 ;
-            sh:qualifiedValueShape [ sh:class kur:Person ;
-                    sh:node kurshape:PersonShape ] ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:conditional ],
-        [ sh:class kur:Untersuchungsgeraet ;
-            sh:description "Angaben, welches Gerät für die Untersuchung verwendet wurde."@de ;
-            sh:minCount 1 ;
-            sh:name "Untersuchungsgerät"@de,
-                "examination instrument"@en ;
-            sh:node kurshape:UntersuchungsgeraetShape ;
-            sh:order 180 ;
-            sh:path crm:P16_used_specific_object ;
-            sh:severity sh:Warning ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:recommended ],
-        [ sh:description "Angabe, auf welche Art und Weise die Untersuchung durchgeführt wurde."@de ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Untersuchungsverfahren"@de,
-                "examination procedure"@en ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 160 ;
-            sh:path crm:P33_used_specific_technique ;
-            sh:severity sh:Violation ;
-            cfy:obligation cfy:mandatory ],
         [ sh:class crm:E52_Time-Span ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
@@ -1250,13 +1465,44 @@ Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfas
                             sh:severity sh:Violation ;
                             cfy:obligation cfy:mandatory ] ] ;
             sh:path crm:P4_has_time-span ],
-        [ sh:class kur:Dokumentation ;
+        [ sh:description "Angabe, auf welche Art und Weise die Untersuchung durchgeführt wurde."@de ;
             sh:maxCount 1 ;
-            sh:name "Dokumentation"@de,
-                "documentation record"@en ;
-            sh:node kurshape:DokumentationShape ;
+            sh:minCount 1 ;
+            sh:name "Untersuchungsverfahren"@de,
+                "examination procedure"@en ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 160 ;
+            sh:path kur:angewandtesVerfahren ;
+            sh:severity sh:Violation ;
+            cfy:obligation cfy:mandatory ],
+        [ sh:class kur:Einrichtung ;
+            sh:description """Benennung der Einrichtung, die die Untersuchung durchgeführt hat.
+
+Idealerweise sollte, vor allem bei extern beauftragten Einrichtungen, der Institutsname, die spezifische Abteilung sowie ein persistenter Identifikator (z. B. ROR, ISNI) angegeben werden.   In Fällen, in denen bei der Veröffentlichung des Datensatzes die zuständige Person nicht genannt werden kann/darf, sollte stattdessen zumindest die zuständige Einrichtung im Datensatz enthalten sein."""@de ;
+            sh:maxCount 1 ;
+            sh:name "Durchführende Einrichtung (Untersuchung)"@de,
+                "Examining institution"@en ;
+            sh:node kurshape:EinrichtungShape ;
+            sh:order 240 ;
+            sh:path kur:durchfuehrendeEinrichtung ;
+            cfy:nesting cfy:reference ;
+            cfy:obligation cfy:conditional ],
+        [ sh:class kur:Probe ;
+            sh:maxCount 1 ;
+            sh:name "Probe"@de,
+                "sample"@en ;
+            sh:node kurshape:ProbeShape ;
+            sh:order 1240 ;
+            sh:path kur:untersuchteProbe ;
+            cfy:nesting cfy:reference ;
+            cfy:obligation cfy:optional ],
+        [ sh:class kur:Objekt ;
+            sh:maxCount 1 ;
+            sh:name "Objektkennzeichnung"@de,
+                "object identification"@en ;
+            sh:node kurshape:ObjektShape ;
             sh:order 110 ;
-            sh:path [ sh:inversePath crm:P70_documents ] ;
+            sh:path kur:untersuchtesObjekt ;
             cfy:nesting cfy:reference ;
             cfy:obligation cfy:optional ],
         [ sh:datatype xsd:string ;
@@ -1293,200 +1539,40 @@ Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfas
                 "place of examination"@en ;
             sh:order 120 ;
             sh:path kur:untersuchungsstelle ;
-            cfy:obligation cfy:conditional ] ;
-    sh:targetClass kur:Untersuchung .
-
-kurshape:UntersuchungsgeraetShape a sh:NodeShape ;
-    sh:name "Untersuchungsgerät"@de,
-        "examination instrument"@en ;
-    sh:property [ sh:class crm:E41_Appellation ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:node [ sh:property [ sh:datatype xsd:string ;
-                            sh:description "Name oder Modellbezeichnung des Gerätes, unter dem es ausgewählt wird."@de ;
-                            sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:name "Gerätebezeichnung"@de,
-                                "instrument name"@en ;
-                            sh:order 190 ;
-                            sh:path crm:P190_has_symbolic_content ;
-                            sh:severity sh:Violation ;
-                            cfy:obligation cfy:mandatory ] ] ;
-            sh:path crm:P1_is_identified_by ],
-        [ sh:description "Art des Gerätes, möglichst als Verweis auf einen standardisierten Gerätetyp."@de ;
-            sh:maxCount 1 ;
-            sh:name "Gerätetyp"@de,
-                "instrument type"@en ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 200 ;
-            sh:path crm:P2_has_type ;
-            cfy:obligation cfy:optional ],
-        [ sh:datatype xsd:string ;
-            sh:description "Angaben zu den Einstellungen bzw. Metadaten des Gerätes, welches für die Untersuchung verwendet wurde."@de ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Geräteeinstellungen (Untersuchungsgerät)"@de,
-                "instrument settings (examination instrument)"@en ;
-            sh:order 210 ;
-            sh:path kur:geraeteeinstellungen ;
-            sh:severity sh:Warning ;
-            cfy:obligation cfy:recommended ] ;
-    sh:targetClass kur:Untersuchungsgeraet .
-
-kurshape:ErhaltungsmassnahmeShape a sh:NodeShape ;
-    sh:name "Erhaltungsmaßnahme"@de,
-        "intervention"@en ;
-    sh:property [ sh:class crm:E42_Identifier ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:node [ sh:property [ sh:datatype xsd:string ;
-                            sh:description """Nummer, die die jeweilige Maßnahme eindeutig identifiziert. Beipspiel: Labornummer, Dokumentationsnummern, Werkblattnummer, etc.
-
-Der genaue Aufbau der Kennung und deren Bezeichnung kann individuell gestaltet werden. Im Idealfall wird ein persistenter Idenfikator (PID) verwendet. Wichtig ist, dass eindeutig zugeordnet werden kann, auf welche konkrete Maßnahme sich die Angaben beziehen."""@de ;
-                            sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:name "Maßnahmenkennnung"@de,
-                                "intervention identifier"@en ;
-                            sh:order 540 ;
-                            sh:path crm:P190_has_symbolic_content ;
-                            sh:severity sh:Violation ;
-                            cfy:obligation cfy:mandatory ] ] ;
-            sh:path crm:P1_is_identified_by ],
-        [ sh:description """Benennung der Einrichtung, in der die jeweilige Maßnahme durchgeführt wurde. Der Begriff "Einrichtung" wurde dabei als generischer Überbegriff verwendet, um individuelle Bezeichnungen wie "Werkstatt", "Atelier", "Labor", etc. unter einem Begriff zu vereinen. Institutionen können den jeweils in ihrem Arbeitsalltag verwendeten Begriff auf diesen Überbegriff mappen, ohne ihre eigene hausinterne Terminologie verändern zu müssen.
-
-Idealerweise sollte der Institutsname, die spezifische Abteilung sowie ein persistenter Identifikator (z. B. ROR, ISNI) angegeben werden.   In Fällen, in denen bei der Veröffentlichung des Datensatzes die zuständige Person nicht genannt werden kann/darf, sollte stattdessen zumindest die zuständige Einrichtung im Datensatz enthalten sein."""@de ;
-            sh:name "Durchführende Restaurierungseinrichtung"@de,
-                "responsible conservation facility"@en ;
-            sh:order 590 ;
-            sh:path crm:P14_carried_out_by ;
-            sh:qualifiedMaxCount 1 ;
-            sh:qualifiedValueShape [ sh:class kur:Einrichtung ;
-                    sh:node kurshape:EinrichtungShape ] ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:conditional ],
-        [ sh:description """Benennung der Person, die die jeweilige Maßnahme durchgeführt hat bzw. für diese verantwortlich ist.
+        [ sh:class kur:Untersuchungsgeraet ;
+            sh:description "Angaben, welches Gerät für die Untersuchung verwendet wurde."@de ;
+            sh:minCount 1 ;
+            sh:name "Untersuchungsgerät"@de,
+                "examination instrument"@en ;
+            sh:node kurshape:UntersuchungsgeraetShape ;
+            sh:order 180 ;
+            sh:path kur:verwendetesGeraet ;
+            sh:severity sh:Warning ;
+            cfy:nesting cfy:reference ;
+            cfy:obligation cfy:recommended ],
+        [ sh:description "Angaben zum Material, welches für die Untersuchung des Objektes verwendet wurde. Diese Angabe ist besonders dann wichtig, wenn die Materialien Spuren bzw. Rückstände auf dem Objekt hinterlassen haben könnten."@de ;
+            sh:minCount 1 ;
+            sh:name "verwendetes Material (Untersuchung)"@de,
+                "Material(s) used (examination)"@en ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 170 ;
+            sh:path kur:verwendetesMaterial ;
+            sh:severity sh:Warning ;
+            cfy:obligation cfy:recommended ],
+        [ sh:class kur:Person ;
+            sh:description """Benennung der Person, die die Untersuchung durchgeführt hat bzw. für diese verantwortlich ist.
 
 Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit einem maschinenlesbaren Identifier (z.B. ORCID) erfasst werden.  Für die interne Zuweisung der Verantwortlichkeit/Zuständigkeit ist es empfohlen, diese Daten regelhaft zu erfassen. Bei der potenziellen Veröffentlichung bzw. dem Austausch des Datensatzes außerhalb der eigenen Einrichtung ist an dieser Stelle zu entscheiden, in wie fern die Person namentlich genannt werden möchte/kann!"""@de ;
-            sh:name "Zuständige Person (Erhaltungsmaßnahme)"@de,
-                "responsible person (conservation intervention)"@en ;
-            sh:order 550 ;
-            sh:path crm:P14_carried_out_by ;
-            sh:qualifiedMaxCount 1 ;
-            sh:qualifiedValueShape [ sh:class kur:Person ;
-                    sh:node kurshape:PersonShape ] ;
+            sh:maxCount 1 ;
+            sh:name "Zuständige Person (Untersuchung)"@de,
+                "Examining person"@en ;
+            sh:node kurshape:PersonShape ;
+            sh:order 250 ;
+            sh:path kur:zustaendigePerson ;
             cfy:nesting cfy:reference ;
-            cfy:obligation cfy:conditional ],
-        [ sh:class kur:Objekt ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Objektbezug"@de,
-                "object reference"@en ;
-            sh:node kurshape:ObjektShape ;
-            sh:order 1270 ;
-            sh:path crm:P31_has_modified ;
-            sh:severity sh:Violation ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:mandatory ],
-        [ sh:class kur:Erhaltungskonzept ;
-            sh:maxCount 1 ;
-            sh:name "Bezug zum Erhaltungskonzept"@de,
-                "reference to conservation concept"@en ;
-            sh:order 1280 ;
-            sh:path crm:P33_used_specific_technique ;
-            cfy:obligation cfy:optional ],
-        [ sh:class crm:E52_Time-Span ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:node [ sh:property [ dash:editor dash:DatePickerEditor ;
-                            sh:datatype xsd:date ;
-                            sh:description """kalendermäßige Erfassung des Zeitpunktes, an dem die jeweilige Maßnahme begonnen wurde.
-
-Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfasst werden."""@de ;
-                            sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:name "Beginn der Maßnahme"@de,
-                                "start of intervention"@en ;
-                            sh:order 560 ;
-                            sh:path crm:P82a_begin_of_the_begin ;
-                            sh:severity sh:Violation ;
-                            cfy:obligation cfy:mandatory ],
-                        [ dash:editor dash:DatePickerEditor ;
-                            sh:datatype xsd:date ;
-                            sh:description """kalendermäßige Erfassung des Zeitpunktes, an dem die jeweilige Maßnahme beendet wurde.
-
-Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfasst werden."""@de ;
-                            sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:name "Ende der Maßnahme"@de,
-                                "end of intervention"@en ;
-                            sh:order 570 ;
-                            sh:path crm:P82b_end_of_the_end ;
-                            sh:severity sh:Violation ;
-                            cfy:obligation cfy:mandatory ] ] ;
-            sh:path crm:P4_has_time-span ],
-        [ sh:class kur:Dokumentation ;
-            sh:maxCount 1 ;
-            sh:name "Dokumentation"@de,
-                "documentation record"@en ;
-            sh:node kurshape:DokumentationShape ;
-            sh:order 470 ;
-            sh:path [ sh:inversePath crm:P70_documents ] ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:optional ],
-        [ sh:class kur:Eingriff ;
-            sh:description "Beschreibung der konkreten Vorgehensweise und Techniken mit denen das Objekt zur Erreichung der festgelegten konservatorischen Zielsetzung behandelt wurde."@de ;
-            sh:minCount 1 ;
-            sh:name "Eingriff"@de,
-                "treatment"@en ;
-            sh:node kurshape:EingriffShape ;
-            sh:order 480 ;
-            sh:path crm:P9_consists_of ;
-            sh:severity sh:Violation ;
-            cfy:nesting cfy:list ;
-            cfy:obligation cfy:mandatory ],
-        [ sh:class kur:Arbeitsaufwand ;
-            sh:description """Summe der tatsächlich am Objekt geleisteten Arbeitsstunden währen der Maßnahme, ohne passive Zeiten wie Trocknungsphasen oder parallele Wartezeiten.
-
-In Angabe des Zeitaufwandes soll nach Möglichkeit in Stunden erfolgen"""@de ;
-            sh:maxCount 1 ;
-            sh:name "Zeitaufwand"@de,
-                "time required"@en ;
-            sh:node kurshape:ArbeitsaufwandShape ;
-            sh:order 580 ;
-            sh:path kur:hatArbeitsaufwand ;
-            cfy:obligation cfy:optional ] ;
-    sh:targetClass kur:Erhaltungsmassnahme .
-
-kurshape:ProbeShape a sh:NodeShape ;
-    sh:name "Probe"@de,
-        "sample"@en ;
-    sh:property [ sh:class crm:E42_Identifier ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:node [ sh:property [ sh:datatype xsd:string ;
-                            sh:description """Bezeichnung oder Nummer, mit der die jeweilige Probe eindeutig identifiziert werden kann. Beispiel: Metall-Probe_24601
-
-Der genaue Aufbau der Kennung kann individuell gestaltet werden. Im Idealfall wird ein persistenter Idenfikator (PID) verwendet. Wichtig ist, dass eindeutig zugeordnet werden kann, auf welche konkrete Probe sich die Angaben beziehen."""@de ;
-                            sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:name "Probenkennung"@de,
-                                "sample identifier"@en ;
-                            sh:order 830 ;
-                            sh:path crm:P190_has_symbolic_content ;
-                            sh:severity sh:Violation ;
-                            cfy:obligation cfy:mandatory ] ] ;
-            sh:path crm:P1_is_identified_by ],
-        [ sh:datatype xsd:string ;
-            sh:description "Kurze Definition der wichtigsten Eigenschaften und Beschaffenheit der Probe. Möglichkeit, weitere Hintergrundinformationen zur Probe bzw. dem Befund, aus dem die Probe entstammt, zu erfassen. Beispiel: \"Erdreste mit roten Verfärbungen\" , \"Textilfasern von rechter Skelettrippe\""@de ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Probenbeschreibung"@de,
-                "sample description"@en ;
-            sh:order 880 ;
-            sh:path kur:probenbeschreibung ;
-            sh:severity sh:Warning ;
-            cfy:obligation cfy:recommended ] ;
-    sh:targetClass kur:Probe .
+            cfy:obligation cfy:conditional ] ;
+    sh:targetClass kur:Untersuchung .
 
 kurshape:ZustandserfassungShape a sh:NodeShape ;
     sh:name "Zustandserfassung"@de,
@@ -1502,59 +1588,11 @@ Der genaue Aufbau der Kennung kann individuell gestaltet werden. Wichtig ist, da
                             sh:minCount 1 ;
                             sh:name "Kennung der Zustandserfassung"@de,
                                 "Condition Assessment Identifier"@en ;
-                            sh:order 1170 ;
+                            sh:order 1190 ;
                             sh:path crm:P190_has_symbolic_content ;
                             sh:severity sh:Violation ;
                             cfy:obligation cfy:mandatory ] ] ;
             sh:path crm:P1_is_identified_by ],
-        [ sh:class kur:Person ;
-            sh:description """Benennung der Person, die die Zustandserfassung durchgeführt hat bzw. für diese verantwortlich ist.
-
-Im Regelfall sollten Vor- und Nachname sowie ein maschinenlesbarer Identifier (z.B. ORCID, ROR, ISNI) erfasst werden. Für die interne Zuweisung der Verantwortlichkeit/Zuständigkeit ist es empfohlen, diese Daten regelhaft zu erfassen. Bei der potenziellen Veröffentlichung bzw. dem Austausch des Datensatzes außerhalb der eigenen Einrichtung ist an dieser Stelle zu entscheiden, in wie fern die Person namentlich genannt werden möchte/kann!"""@de ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Zuständige Person (Zustandserfassung)"@de,
-                "responsible person (condition assessment)"@en ;
-            sh:node kurshape:PersonShape ;
-            sh:order 1160 ;
-            sh:path crm:P14_carried_out_by ;
-            sh:severity sh:Violation ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:mandatory ],
-        [ dash:editor dash:EnumSelectEditor ;
-            sh:description """Ergänzende Angaben, im Falle einer Zustandserfassung aufgrund konservatorisch-restauratorischer Maßnahme, ob es sich bei dem erfassten Zustand um den Zeitpunkt vor (Vorzustand), nach (Endzustand) oder zwischen der Maßnahme handelt. Der Zustand vor und nach einer Maßnahme sollte dabei verpflichtend erfasst werden. Weitere Zustandserfassungen zwischen verschiedenen Maßnahmen sind bei Bedarf möglich.
-
-Auswahl zwischen: vor Eingriff, nach Eingriff, zwischen Eingriff, Monitoring"""@de ;
-            sh:in ( kurshape:A8ABBA-vor-eingriff kurshape:A8ABBA-nach-eingriff kurshape:A8ABBA-zwischen-eingriff kurshape:A8ABBA-monitoring ) ;
-            sh:maxCount 1 ;
-            sh:name "Erfassungszeitpunkt (Zustandserfassung)"@de,
-                "Assessment Timing (condition assessment)"@en ;
-            sh:nodeKind sh:IRI ;
-            sh:order 1150 ;
-            sh:path crm:P2_has_type ;
-            cfy:obligation cfy:conditional ],
-        [ sh:class kur:Objekt ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Objektbezug"@de,
-                "object reference"@en ;
-            sh:node kurshape:ObjektShape ;
-            sh:order 1220 ;
-            sh:path crm:P34_concerned ;
-            sh:severity sh:Violation ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:mandatory ],
-        [ sh:class kur:Zustand ;
-            sh:description "Containerelement für beobachtete, gemessene, geprüfte oder bewertete Informationen, die den Zustand des Objektes zum Zeitpunkt der Erfassung näher beschreiben. Insbesondere Veränderungen des Objektes, die im Vergleich zu einem früheren oder ursprünglichen Zustand bzw. vom zuletzt berichteten Zustand festgestellt werden, müssen dokumentiert werden."@de ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Zustandsbeschreibung"@de,
-                "condition description"@en ;
-            sh:node kurshape:ZustandShape ;
-            sh:order 970 ;
-            sh:path crm:P35_has_identified ;
-            sh:severity sh:Violation ;
-            cfy:obligation cfy:mandatory ],
         [ sh:class crm:E52_Time-Span ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
@@ -1567,35 +1605,18 @@ Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfas
                             sh:minCount 1 ;
                             sh:name "Erfassungsdatum (Zustandserfassung)"@de,
                                 "Assessment Date (condition assessment)"@en ;
-                            sh:order 1110 ;
+                            sh:order 1130 ;
                             sh:path crm:P82_at_some_time_within ;
                             sh:severity sh:Violation ;
                             cfy:obligation cfy:mandatory ] ] ;
             sh:path crm:P4_has_time-span ],
-        [ sh:class kur:Dokumentation ;
-            sh:maxCount 1 ;
-            sh:name "Dokumentation"@de,
-                "documentation record"@en ;
-            sh:node kurshape:DokumentationShape ;
-            sh:order 950 ;
-            sh:path [ sh:inversePath crm:P70_documents ] ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:optional ],
-        [ sh:class kur:Messung ;
-            sh:maxCount 1 ;
-            sh:name "Messung"@de,
-                "measurement"@en ;
-            sh:node kurshape:MessungShape ;
-            sh:order 1190 ;
-            sh:path crm:P9_consists_of ;
-            cfy:obligation cfy:optional ],
         [ sh:datatype xsd:string ;
             sh:description """Angaben, in welcher Form der Zustand erfasst wurde bzw. in welcher/welchen Datenformen/Medien die Dokumentation des Zustandes vorliegt. Beispiel: "Zustandsbericht + Fotos"
 
 Diese Information kann entweder als Freitext eingegeben oder aus einer zuvor individuell definierten internen Liste gängiger Dokumentationsformen ausgewählt werden (z. B. aus einem Drop-down-Menü oder Checkboxen)"""@de ;
             sh:name "Dokumentationsform"@de,
                 "documentation type"@en ;
-            sh:order 1120 ;
+            sh:order 1140 ;
             sh:path kur:dokumentationsform ;
             cfy:obligation cfy:conditional ],
         [ sh:datatype xsd:string ;
@@ -1605,28 +1626,82 @@ Der Verweis kann je nach Medium unterschiedlich ausfallen. Als URI/URL zu einem 
             sh:maxCount 1 ;
             sh:name "Verweis"@de,
                 "reference"@en ;
-            sh:order 1130 ;
+            sh:order 1150 ;
             sh:path kur:dokumentationsverweis ;
             cfy:obligation cfy:conditional ],
+        [ sh:class kur:Objekt ;
+            sh:maxCount 1 ;
+            sh:name "Objektkennzeichnung"@de,
+                "object identification"@en ;
+            sh:node kurshape:ObjektShape ;
+            sh:order 970 ;
+            sh:path kur:erfasstesObjekt ;
+            cfy:nesting cfy:reference ;
+            cfy:obligation cfy:optional ],
         [ sh:datatype xsd:string ;
             sh:description "Angaben, vor welchem Hintergrund die Zustandserfassung durchgeführt wurde. Zum Beispiel im Zuge der Neu-Aufnahme eines Objektes in die Sammlung, in Vor- oder Nachbereitung einer konservatorisch-restauratorischen Maßnahme, vor oder nach einer Leihnahme, etc."@de ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
             sh:name "Anlass der Zustandserfassung"@de,
                 "reason for the condition assessment"@en ;
-            sh:order 1140 ;
+            sh:order 1160 ;
             sh:path kur:erfassungsanlass ;
             sh:severity sh:Violation ;
             cfy:obligation cfy:mandatory ],
+        [ dash:editor dash:EnumSelectEditor ;
+            sh:description """Ergänzende Angaben, im Falle einer Zustandserfassung aufgrund konservatorisch-restauratorischer Maßnahme, ob es sich bei dem erfassten Zustand um den Zeitpunkt vor (Vorzustand), nach (Endzustand) oder zwischen der Maßnahme handelt. Der Zustand vor und nach einer Maßnahme sollte dabei verpflichtend erfasst werden. Weitere Zustandserfassungen zwischen verschiedenen Maßnahmen sind bei Bedarf möglich.
+
+Auswahl zwischen: vor Eingriff, nach Eingriff, zwischen Eingriff, Monitoring"""@de ;
+            sh:in ( kurshape:A8ABBA-vor-eingriff kurshape:A8ABBA-nach-eingriff kurshape:A8ABBA-zwischen-eingriff kurshape:A8ABBA-monitoring ) ;
+            sh:maxCount 1 ;
+            sh:name "Erfassungszeitpunkt (Zustandserfassung)"@de,
+                "Assessment Timing (condition assessment)"@en ;
+            sh:nodeKind sh:IRI ;
+            sh:order 1170 ;
+            sh:path kur:erfassungszeitpunkt ;
+            cfy:obligation cfy:conditional ],
+        [ sh:class kur:Zustand ;
+            sh:description "Containerelement für beobachtete, gemessene, geprüfte oder bewertete Informationen, die den Zustand des Objektes zum Zeitpunkt der Erfassung näher beschreiben. Insbesondere Veränderungen des Objektes, die im Vergleich zu einem früheren oder ursprünglichen Zustand bzw. vom zuletzt berichteten Zustand festgestellt werden, müssen dokumentiert werden."@de ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Zustandsbeschreibung"@de,
+                "condition description"@en ;
+            sh:node kurshape:ZustandShape ;
+            sh:order 990 ;
+            sh:path kur:festgestellterZustand ;
+            sh:severity sh:Violation ;
+            cfy:obligation cfy:mandatory ],
+        [ sh:class kur:Messung ;
+            sh:maxCount 1 ;
+            sh:name "Messung"@de,
+                "measurement"@en ;
+            sh:node kurshape:MessungShape ;
+            sh:order 1210 ;
+            sh:path kur:hatMessung ;
+            cfy:obligation cfy:optional ],
         [ sh:datatype xsd:string ;
             sh:description "Beschreibung von Spuren früherer, nicht dokumentierter konservatorisch-restauratorischer Eingriffe am Objekt sowie der vermuteten Behandlungsmaßnahmen, die diese Spuren verursacht haben könnten."@de ;
             sh:minCount 1 ;
             sh:name "konservatorische Vorgeschichte"@de,
                 "conservation history"@en ;
-            sh:order 960 ;
+            sh:order 980 ;
             sh:path kur:konservatorischeVorgeschichte ;
             sh:severity sh:Warning ;
-            cfy:obligation cfy:recommended ] ;
+            cfy:obligation cfy:recommended ],
+        [ sh:class kur:Person ;
+            sh:description """Benennung der Person, die die Zustandserfassung durchgeführt hat bzw. für diese verantwortlich ist.
+
+Im Regelfall sollten Vor- und Nachname sowie ein maschinenlesbarer Identifier (z.B. ORCID, ROR, ISNI) erfasst werden. Für die interne Zuweisung der Verantwortlichkeit/Zuständigkeit ist es empfohlen, diese Daten regelhaft zu erfassen. Bei der potenziellen Veröffentlichung bzw. dem Austausch des Datensatzes außerhalb der eigenen Einrichtung ist an dieser Stelle zu entscheiden, in wie fern die Person namentlich genannt werden möchte/kann!"""@de ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Zuständige Person (Zustandserfassung)"@de,
+                "responsible person (condition assessment)"@en ;
+            sh:node kurshape:PersonShape ;
+            sh:order 1180 ;
+            sh:path kur:zustaendigePerson ;
+            sh:severity sh:Violation ;
+            cfy:nesting cfy:reference ;
+            cfy:obligation cfy:mandatory ] ;
     sh:targetClass kur:Zustandserfassung .
 
 unit:CentiM rdfs:label "Zentimeter (cm)"@de,
@@ -1641,7 +1716,7 @@ unit:MilliM rdfs:label "Millimeter (mm)"@de,
 kurshape:GroupDA2D73 a sh:PropertyGroup ;
     rdfs:label "Objektbeschreibung"@de,
         "object description"@en ;
-    sh:order 890 .
+    sh:order 910 .
 
 kurshape:EinrichtungShape a sh:NodeShape ;
     sh:name "Einrichtung"@de,
@@ -1655,228 +1730,251 @@ kurshape:EinrichtungShape a sh:NodeShape ;
                             sh:minCount 1 ;
                             sh:name "Name"@de,
                                 "name"@en ;
-                            sh:order 1460 ;
+                            sh:order 1370 ;
                             sh:path crm:P190_has_symbolic_content ;
                             sh:severity sh:Violation ;
                             cfy:obligation cfy:mandatory ] ] ;
             sh:path crm:P1_is_identified_by ] ;
     sh:targetClass kur:Einrichtung .
 
-kurshape:DokumentationShape a sh:NodeShape ;
-    sh:name "Dokumentation"@de,
-        "documentation record"@en ;
-    sh:property [ sh:class crm:E42_Identifier ;
-            sh:maxCount 1 ;
+kurshape:GroupDBC278 a sh:PropertyGroup ;
+    rdfs:label "aktuelle Maße"@de,
+        "current dimensions"@en ;
+    sh:order 1060 .
+
+kurshape:GroupAC16G1 a sh:PropertyGroup ;
+    rdfs:label "Administrative Metadaten"@de,
+        "administrative metadata"@en ;
+    sh:order 10 .
+
+kurshape:ObjektShape a sh:NodeShape ;
+    sh:name "Objektkennzeichnung"@de,
+        "object identification"@en ;
+    sh:property [ sh:class crm:E35_Title ;
             sh:minCount 1 ;
             sh:node [ sh:property [ sh:datatype xsd:string ;
-                            sh:description """Eindeutige Kennung, die den Bericht referenzierbar macht.
-
-Bei der Herausgabe der Daten bietet es sich an, die lokale Datensatzkennung mit dem Identifier der Institution (z.B. ROR, ISIL) zu kombinieren, um eine Eindeutigkeit der Kennung über die eigene Einrichtung hinaus sicherzustellen.  Im Idealfall werden für die Datensatzkennung direkt persistente Identifikatoren (PIDs) wie DOIs oder URNs verwendet, die maschinenlesbar und standardisiert sind und auf eine öffentlich zugängliche Ressource (z.B. einem Repositorium oder Sammlungsportal) auflösen."""@de ;
-                            sh:group kurshape:GroupAC16G1 ;
+                            sh:description "Benennung des konkreten Objektes. Kann sich aus einem offiziellen Titel oder aus Objekttyp und beschreibenden Attributen zusammensetzen. Beispiel: \"Mona-Lisa\", \"rotfiguriger Krater\""@de ;
                             sh:maxCount 1 ;
                             sh:minCount 1 ;
-                            sh:name "Datensatzkennung"@de,
-                                "record identifier"@en ;
-                            sh:order 90 ;
+                            sh:name "Objektbenennung"@de,
+                                "object title"@en ;
+                            sh:order 290 ;
                             sh:path crm:P190_has_symbolic_content ;
                             sh:severity sh:Violation ;
                             cfy:obligation cfy:mandatory ] ] ;
-            sh:path crm:P1_is_identified_by ],
-        [ sh:description "Angaben zum Urheberrecht bzw. der Nutzungsrechte des Berichtes. Im Idealfall sollte dabei auch eine konkrete Lizenz angegeben werden, wie die Daten verwendet werden dürfen."@de ;
-            sh:group kurshape:GroupAC16G1 ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Zugangsrecht"@de,
-                "access rights"@en ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 80 ;
-            sh:path crm:P104_is_subject_to ;
-            sh:severity sh:Warning ;
-            cfy:obligation cfy:recommended ],
-        [ sh:class kur:Einrichtung ;
-            sh:description """Angabe zur Institution, die den betreffenden Datensatz vorhält.
+            sh:path crm:P102_has_title ],
+        [ sh:class kur:Person ;
+            sh:description """Benannte Person, die für Rückfragen in Bezug auf das Objekt und den Umgang mit diesem kontaktiert werden kann. Dies kann bei Privatbesitz der/die Eigentümer:in sein oder bei Objekten aus öffentlichen Einrichtungen z.B. der/die zuständige Kurator:in.
 
-Dieses Element ist vor allem bei der Publikation bzw. dem externen Austausch des Datensatzes relevant. Erfasst werden sollten dabei der Name der Einrichtung, sowie ein maschinenlesbarer Identifier (z.B. ROR, ISIL)."""@de ;
-            sh:group kurshape:GroupAC16G1 ;
+Im Regelfall sollten Vor- und Nachname sowie ein maschinenlesbarer Identifier (z.B. ORCID) erfasst werden. Für die interne Zuweisung der Verantwortlichkeit/Zuständigkeit ist es empfohlen, diese Daten regelhaft zu erfassen. Bei der potenziellen Veröffentlichung bzw. dem Austausch des Datensatzes außerhalb der eigenen Einrichtung ist an dieser Stelle zu entscheiden, in wie fern die Person namentlich genannt werden möchte/kann! Sollen keine Personennamen veröffentlicht werden, ist an dieser Stelle das zuständige Institution/Körperschaft zu nennen."""@de ;
             sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Datenhaltende Einrichtung"@de,
-                "Data holding institution"@en ;
-            sh:node kurshape:EinrichtungShape ;
-            sh:order 100 ;
-            sh:path crm:P105_right_held_by ;
-            sh:severity sh:Violation ;
+            sh:name "Ansprechpartner:in"@de,
+                "contact person"@en ;
+            sh:node kurshape:PersonShape ;
+            sh:order 320 ;
+            sh:path kur:ansprechperson ;
             cfy:nesting cfy:reference ;
-            cfy:obligation cfy:mandatory ],
-        [ sh:class kur:Datensatzaenderung ;
-            sh:description "Angaben zur Versionierung bzw. Überarbeitung des Berichtes."@de ;
-            sh:group kurshape:GroupAC16G1 ;
-            sh:minCount 1 ;
-            sh:name "Version"@de,
-                "version"@en ;
-            sh:node kurshape:DatensatzaenderungShape ;
-            sh:order 20 ;
-            sh:path [ sh:inversePath crm:P16_used_specific_object ] ;
-            sh:severity sh:Warning ;
-            cfy:obligation cfy:recommended ],
-        [ sh:description """Angaben zu Literatur, die für die Erstellung des Berichtes verwendet wurde.
-
-Gängige wissenschaftliche Zitationsweisen sind einzuhalten. Im Idealfall enthält die Angabe eine direkte Verknüpfung zur referenzierten Ressource (z.B. über die Angabe einer DOI)."""@de ;
-            sh:name "Verwendete Literatur"@de,
-                "literature used"@en ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 940 ;
-            sh:path crm:P67_refers_to ;
             cfy:obligation cfy:optional ],
-        [ sh:description "Containerbegriff für sämtliche Informationen, die im Zuge der Planung, Vorbereitung und Durchführung einer Erhaltungsmaßnahme erfasst werden."@de ;
-            sh:name "Erhaltungskonzept"@de,
-                "conservation concept"@en ;
-            sh:order 450 ;
-            sh:path crm:P70_documents ;
-            sh:qualifiedMinCount 1 ;
-            sh:qualifiedValueShape [ sh:class kur:Erhaltungskonzept ;
-                    sh:node kurshape:ErhaltungskonzeptShape ] ;
-            sh:severity sh:Violation ;
-            cfy:obligation cfy:mandatory ],
-        [ sh:description "Oberbegriff für die Angaben, die zur Durchführung einer konkreten Maßnahme erfasst werden."@de ;
+        [ sh:class kur:Erhaltungsmassnahme ;
+            sh:description "Oberbegriff für die Angaben, die zur Durchführung einer konkreten Maßnahme erfasst werden."@de ;
             sh:name "Erhaltungsmaßnahme"@de,
                 "intervention"@en ;
-            sh:order 470 ;
-            sh:path crm:P70_documents ;
-            sh:qualifiedMinCount 0 ;
-            sh:qualifiedValueShape [ sh:class kur:Erhaltungsmassnahme ;
-                    sh:node kurshape:ErhaltungsmassnahmeShape ] ;
+            sh:node kurshape:ErhaltungsmassnahmeShape ;
+            sh:order 490 ;
+            sh:path [ sh:inversePath kur:behandeltesObjekt ] ;
             cfy:nesting cfy:list ;
             cfy:obligation cfy:conditional ],
-        [ sh:description "Containerbegriff zur Strukturierung aller Angaben, zu potentiellen Gefahren, die von einem individuellen (behandelten) Objekt ausgehen und Maßnahmen, die zum Schutz der Gesundheit bei Umgang mit den jeweiligen Objekten eingehalten werden sollten. Nicht gemeint sind dabei die allgemeinen Arbeitssicherheitsmaßnahmen, die im Rahmen der gesetzlichen Vorgaben für Restaurator*innen gelten."@de ;
-            sh:name "Gefährdungsbewertung"@de,
-                "risk assessment"@en ;
-            sh:order 390 ;
-            sh:path crm:P70_documents ;
-            sh:qualifiedMaxCount 1 ;
-            sh:qualifiedValueShape [ sh:class kur:Gefaehrdungsbewertung ;
-                    sh:node kurshape:GefaehrdungsbewertungShape ] ;
+        [ sh:class kur:Probennahme ;
+            sh:description "Containerbegriff für Informationen, die die systematische Entnahme von Materialproben aus einem Objekt für Analyse- und Untersuchungszwecke dokumentieren."@de ;
+            sh:name "Probennahme"@de,
+                "sampling"@en ;
+            sh:node kurshape:ProbennahmeShape ;
+            sh:order 820 ;
+            sh:path [ sh:inversePath kur:beprobtesObjekt ] ;
+            cfy:nesting cfy:list ;
             cfy:obligation cfy:conditional ],
         [ sh:description "Sammeloberbegriff für Angaben bezüglich erforderlicher Umgebungsparameter und physikalischer Rahmenbedingungen, die für die optimale Erhaltung des Objektes notwendig sind."@de ;
             sh:group kurshape:GroupC93638 ;
             sh:name "Konservatorische Bedingungen"@de,
                 "conservation conditions"@en ;
-            sh:order 710 ;
-            sh:path crm:P70_documents ;
+            sh:order 730 ;
+            sh:path [ sh:inversePath kur:betrifftObjekt ] ;
             sh:qualifiedMaxCount 1 ;
             sh:qualifiedMinCount 1 ;
             sh:qualifiedValueShape [ sh:class kur:KonservatorischeBedingungen ;
                     sh:node kurshape:KonservatorischeBedingungenShape ] ;
             sh:severity sh:Warning ;
             cfy:obligation cfy:recommended ],
-        [ sh:description "Aufzeichnung der Bedingungen, unter denen das Objekt bis zum Zeitpunkt der Zustandserfassung gehalten wurde. Insbesondere sofern Auswirkungen der Umgebung auf das Objekt erkannt werden, sollten diese in der Zustandsbeschreibung gemeinsam mit der vermuteten Ursache festgehalten werden."@de ;
-            sh:name "bisherige Umgebungsbedingungen"@de,
-                "previous environmental conditions"@en ;
-            sh:order 1100 ;
-            sh:path crm:P70_documents ;
-            sh:qualifiedMinCount 1 ;
-            sh:qualifiedValueShape [ sh:class kur:Lagerungsphase ;
-                    sh:node kurshape:LagerungsphaseShape ] ;
-            sh:severity sh:Warning ;
-            cfy:obligation cfy:recommended ],
-        [ sh:description "Sammeloberbegriff zur Dokumentation regelmäßiger Kontrollmaßnahmen des Objektzustandes und der Umgebungsbedingungen zur frühzeitigen Erkennung von Veränderungen und Einleitung entsprechender (Gegen-)Maßnahmen"@de ;
-            sh:group kurshape:GroupC93638 ;
-            sh:name "Monitoring"@de,
-                "monitoring"@en ;
-            sh:order 620 ;
-            sh:path crm:P70_documents ;
-            sh:qualifiedMinCount 1 ;
-            sh:qualifiedValueShape [ sh:class kur:Monitoring ;
-                    sh:node kurshape:MonitoringShape ] ;
-            sh:severity sh:Warning ;
-            cfy:nesting cfy:list ;
-            cfy:obligation cfy:recommended ],
-        [ sh:description "Containerbegriff zur eindeutigen Kennzeichnung des zu behandelnden Objektes sowie Erfassung weiterer indentifizierender Merkmale, die eine zweifelsfreie Zuordnung des Objektes während des gesamten Behandlungsprozesses gewährleistet."@de ;
-            sh:name "Objektkennzeichnung"@de,
-                "object identification"@en ;
-            sh:order 260 ;
-            sh:path crm:P70_documents ;
-            sh:qualifiedMaxCount 1 ;
-            sh:qualifiedMinCount 1 ;
-            sh:qualifiedValueShape [ sh:class kur:Objekt ;
-                    sh:node kurshape:ObjektShape ] ;
-            sh:severity sh:Violation ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:mandatory ],
-        [ sh:description "Containerbegriff für Informationen, die die systematische Entnahme von Materialproben aus einem Objekt für Analyse- und Untersuchungszwecke dokumentieren."@de ;
-            sh:name "Probennahme"@de,
-                "sampling"@en ;
-            sh:order 800 ;
-            sh:path crm:P70_documents ;
-            sh:qualifiedMinCount 0 ;
-            sh:qualifiedValueShape [ sh:class kur:Probennahme ;
-                    sh:node kurshape:ProbennahmeShape ] ;
-            cfy:nesting cfy:list ;
-            cfy:obligation cfy:conditional ],
         [ sh:description "Sammelbegriff zur Strukturierung von Richtlinien und Handlungsanweisungen für den sachgerechten Umgang mit dem behandelten Objekt, die zur langfristigen Erhaltung und Vermeidung von Folgeschäden generell und/oder nach abgeschlossener Konservierungs-Restaurierungsbehandlung zu beachten sind."@de ;
             sh:group kurshape:GroupC93638 ;
             sh:name "Allgemeine Umgangsempfehlungen"@de,
                 "general handling recommendations"@en ;
-            sh:order 760 ;
-            sh:path crm:P70_documents ;
+            sh:order 780 ;
+            sh:path [ sh:inversePath kur:betrifftObjekt ] ;
             sh:qualifiedMaxCount 1 ;
             sh:qualifiedMinCount 1 ;
             sh:qualifiedValueShape [ sh:class kur:Umgangsempfehlungen ;
                     sh:node kurshape:UmgangsempfehlungenShape ] ;
             sh:severity sh:Warning ;
             cfy:obligation cfy:recommended ],
-        [ sh:description "Containerbegriff für Informationen im Kontext der systematischen Begutachtung und Analyse eines Objekte zur Ermittlung von Materialzusammensetzungen, Objektaufbau, Herstellungstechnik, Erhaltungszuständen und/oder weitere Fragestellungen"@de ;
-            sh:name "Untersuchung"@de,
-                "examination"@en ;
-            sh:order 110 ;
-            sh:path crm:P70_documents ;
-            sh:qualifiedMinCount 0 ;
-            sh:qualifiedValueShape [ sh:class kur:Untersuchung ;
-                    sh:node kurshape:UntersuchungShape ] ;
+        [ sh:class kur:Gefaehrdungsbewertung ;
+            sh:description "Containerbegriff zur Strukturierung aller Angaben, zu potentiellen Gefahren, die von einem individuellen (behandelten) Objekt ausgehen und Maßnahmen, die zum Schutz der Gesundheit bei Umgang mit den jeweiligen Objekten eingehalten werden sollten. Nicht gemeint sind dabei die allgemeinen Arbeitssicherheitsmaßnahmen, die im Rahmen der gesetzlichen Vorgaben für Restaurator*innen gelten."@de ;
+            sh:name "Gefährdungsbewertung"@de,
+                "risk assessment"@en ;
+            sh:node kurshape:GefaehrdungsbewertungShape ;
+            sh:order 410 ;
+            sh:path [ sh:inversePath kur:bewertetesObjekt ] ;
             cfy:nesting cfy:list ;
             cfy:obligation cfy:conditional ],
-        [ sh:description "Containerbegriff für Informationen, die die systematische Erfassung des Zustands eines Objektes zu einem definierten Zeitpunkt dokumentieren."@de ;
+        [ sh:class kur:Dokumentation ;
+            sh:name "Dokumentation"@de,
+                "documentation record"@en ;
+            sh:node kurshape:DokumentationShape ;
+            sh:order 1200 ;
+            sh:path [ sh:inversePath kur:dokumentiertesObjekt ] ;
+            cfy:nesting cfy:list ;
+            cfy:obligation cfy:optional ],
+        [ sh:class kur:Zustandserfassung ;
+            sh:description "Containerbegriff für Informationen, die die systematische Erfassung des Zustands eines Objektes zu einem definierten Zeitpunkt dokumentieren."@de ;
+            sh:minCount 1 ;
             sh:name "Zustandserfassung"@de,
                 "condition assessment"@en ;
-            sh:order 950 ;
-            sh:path crm:P70_documents ;
-            sh:qualifiedMinCount 1 ;
-            sh:qualifiedValueShape [ sh:class kur:Zustandserfassung ;
-                    sh:node kurshape:ZustandserfassungShape ] ;
+            sh:node kurshape:ZustandserfassungShape ;
+            sh:order 970 ;
+            sh:path [ sh:inversePath kur:erfasstesObjekt ] ;
             sh:severity sh:Violation ;
             cfy:nesting cfy:list ;
             cfy:obligation cfy:mandatory ],
-        [ sh:description "Angaben zur Sprache, in der der Bericht vorliegt."@de ;
-            sh:group kurshape:GroupAC16G1 ;
+        [ sh:class kur:Eingang ;
+            sh:maxCount 1 ;
+            sh:name "Eingang"@de,
+                "receipt"@en ;
+            sh:node kurshape:EingangShape ;
+            sh:order 280 ;
+            sh:path [ sh:inversePath kur:erworbenesObjekt ] ;
+            cfy:obligation cfy:optional ],
+        [ sh:class kur:Lagerungsphase ;
+            sh:description "Aufzeichnung der Bedingungen, unter denen das Objekt bis zum Zeitpunkt der Zustandserfassung gehalten wurde. Insbesondere sofern Auswirkungen der Umgebung auf das Objekt erkannt werden, sollten diese in der Zustandsbeschreibung gemeinsam mit der vermuteten Ursache festgehalten werden."@de ;
             sh:minCount 1 ;
-            sh:name "Sprache"@de,
-                "language"@en ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 70 ;
-            sh:path crm:P72_has_language ;
+            sh:name "bisherige Umgebungsbedingungen"@de,
+                "previous environmental conditions"@en ;
+            sh:node kurshape:LagerungsphaseShape ;
+            sh:order 1120 ;
+            sh:path [ sh:inversePath kur:gelagertesObjekt ] ;
             sh:severity sh:Warning ;
             cfy:obligation cfy:recommended ],
-        [ sh:class kur:Datensatzerstellung ;
+        [ sh:class kur:Erhaltungskonzept ;
+            sh:description "Containerbegriff für sämtliche Informationen, die im Zuge der Planung, Vorbereitung und Durchführung einer Erhaltungsmaßnahme erfasst werden."@de ;
+            sh:minCount 1 ;
+            sh:name "Erhaltungskonzept"@de,
+                "conservation concept"@en ;
+            sh:node kurshape:ErhaltungskonzeptShape ;
+            sh:order 470 ;
+            sh:path [ sh:inversePath kur:geplantesObjekt ] ;
+            sh:severity sh:Violation ;
+            cfy:nesting cfy:list ;
+            cfy:obligation cfy:mandatory ],
+        [ sh:class kur:Kennzeichnungsnummer ;
+            sh:description "Nummer, die das Objekt eindeutig identifiziert. Dies sollte im Idealfall eine Inventarnummer sein. Da in der Realität nicht alle Objekte eine Inventarnummer haben, sind auch andere Arten von Nummern möglich, die das Objekt eindeutig referenzierbar machen. Beispiel: \"O.3649\", \"2025-05-21\""@de ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
-            sh:name "Datensatzerstellung"@de,
-                "record creation"@en ;
-            sh:node kurshape:DatensatzerstellungShape ;
-            sh:order 1200 ;
-            sh:path [ sh:inversePath crm:P94_has_created ] ;
+            sh:name "Kennzeichnungsnummer"@de,
+                "identification number"@en ;
+            sh:node kurshape:KennzeichnungsnummerShape ;
+            sh:order 330 ;
+            sh:path kur:hatKennzeichnungsnummer ;
             sh:severity sh:Violation ;
-            cfy:obligation cfy:mandatory ] ;
-    sh:targetClass kur:Dokumentation .
+            cfy:obligation cfy:mandatory ],
+        [ sh:class kur:WeitereObjektnummer ;
+            sh:description "Weitere Nummer, die in der Vergangenheit dem Objekt zugeordnet wurde und erfasst werden solle."@de ;
+            sh:name "Weitere Objektnummer"@de,
+                "alternative object number"@en ;
+            sh:node kurshape:WeitereObjektnummerShape ;
+            sh:order 390 ;
+            sh:path kur:hatWeitereObjektnummer ;
+            cfy:obligation cfy:optional ],
+        [ sh:class kur:Herstellung ;
+            sh:maxCount 1 ;
+            sh:name "Herstellung"@de,
+                "production"@en ;
+            sh:node kurshape:HerstellungShape ;
+            sh:order 270 ;
+            sh:path [ sh:inversePath kur:hergestelltesObjekt ] ;
+            cfy:obligation cfy:optional ],
+        [ sh:description """Angaben zum Material bzw. den Materialien aus dem/aus denen das Objekt besteht. Beispiel: "Bronze (Ergebnis RFA)", "Buntmetall (Ergebnis visuelle Begutachtung) "
 
-kurshape:GroupDBC278 a sh:PropertyGroup ;
-    rdfs:label "aktuelle Maße"@de,
-        "current dimensions"@en ;
-    sh:order 1040 .
+Idealerweise sollte auch die Belastbarkeit dieser Angaben mit erfasst werden, zum Beispiel ob zur Materialbestimmung eine naturwissenschaftliche Analyse verwendet wurde oder ob sie lediglich auf einer visuellen Begutachtung des Objektes beruht."""@de ;
+            sh:group kurshape:GroupDA2D73 ;
+            sh:minCount 1 ;
+            sh:name "Objektmaterial"@de,
+                "object material"@en ;
+            sh:nodeKind sh:IRI ;
+            sh:order 940 ;
+            sh:path kur:material ;
+            sh:severity sh:Violation ;
+            cfy:obligation cfy:mandatory ],
+        [ sh:datatype xsd:string ;
+            sh:description "Angaben zur Zugehörigkeit eines Objektes zu einem Ensemble, einer definierten Sammlung oder anderweitig besondere Beziehungen zu anderen Objekten. Beispiel: \"Teil der Sammlung Becker\""@de ;
+            sh:name "Objektbeziehung"@de,
+                "object relationship"@en ;
+            sh:order 380 ;
+            sh:path kur:objektbeziehung ;
+            cfy:obligation cfy:conditional ],
+        [ sh:description "grundlegende formale Kategorie, in die das Objekt eingeordnet wird. Beispiel: \"Gemälde\" , \"Skulptur\", \"Münze\""@de ;
+            sh:group kurshape:GroupDA2D73 ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Objekttyp"@de,
+                "object type"@en ;
+            sh:nodeKind sh:IRI ;
+            sh:order 950 ;
+            sh:path kur:objekttyp ;
+            sh:severity sh:Violation ;
+            cfy:obligation cfy:mandatory ],
+        [ sh:description """Angabe des regelhaften Aufbewahrungsort des Objekts, außerhalb der Restaurierungseinrichtung.
 
-kurshape:GroupAC16G1 a sh:PropertyGroup ;
-    rdfs:label "Administrative Metadaten"@de,
-        "administrative metadata"@en ;
-    sh:order 10 .
+Bei diesem Feld muss zwischen der internen Erfassung des genauen Standorts und der allgemeinen Standortangabe für die Veröffentlichung des Datensatzes unterschieden werden. Der genaue Standort dient der internen Dokumentation und kann bei Bedarf vertraulich behandelt werden. Für veröffentlichte Datensätze sollte nur der übergeordnete Standort (z. B. Einrichtung,  Ausstellung, Depot) angegeben werden."""@de ;
+            sh:minCount 1 ;
+            sh:name "Standort"@de,
+                "current location"@en ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:order 360 ;
+            sh:path kur:standort ;
+            sh:severity sh:Violation ;
+            cfy:obligation cfy:mandatory ],
+        [ sh:class kur:Monitoring ;
+            sh:description "Sammeloberbegriff zur Dokumentation regelmäßiger Kontrollmaßnahmen des Objektzustandes und der Umgebungsbedingungen zur frühzeitigen Erkennung von Veränderungen und Einleitung entsprechender (Gegen-)Maßnahmen"@de ;
+            sh:group kurshape:GroupC93638 ;
+            sh:minCount 1 ;
+            sh:name "Monitoring"@de,
+                "monitoring"@en ;
+            sh:node kurshape:MonitoringShape ;
+            sh:order 640 ;
+            sh:path [ sh:inversePath kur:ueberwachtesObjekt ] ;
+            sh:severity sh:Warning ;
+            cfy:nesting cfy:list ;
+            cfy:obligation cfy:recommended ],
+        [ sh:class kur:Untersuchung ;
+            sh:description "Containerbegriff für Informationen im Kontext der systematischen Begutachtung und Analyse eines Objekte zur Ermittlung von Materialzusammensetzungen, Objektaufbau, Herstellungstechnik, Erhaltungszuständen und/oder weitere Fragestellungen"@de ;
+            sh:name "Untersuchung"@de,
+                "examination"@en ;
+            sh:node kurshape:UntersuchungShape ;
+            sh:order 110 ;
+            sh:path [ sh:inversePath kur:untersuchtesObjekt ] ;
+            cfy:nesting cfy:list ;
+            cfy:obligation cfy:conditional ],
+        [ sh:datatype xsd:string ;
+            sh:description """Möglichkeit weitere charakteristische Eigenschaften des Objektes zu beschreiben, die sich nicht eindeutig zum Objekttyp oder einer der anderen definierten Beschreibungselemente zuordnen lassen. Beispiel: Farbe, Form, Besonderheit beim Aussehen
+
+An dieser Stelle sollten auch ergänzende Informationen zu anderen Metadaten eingetragen werden. Zum Beispiel, ob bei Gemälden der Rahmen als fester Bestandteil mit in die die Maße einbezogen wurde."""@de ;
+            sh:group kurshape:GroupDA2D73 ;
+            sh:maxCount 1 ;
+            sh:name "Weitere Objekteigenschaften"@de,
+                "further object properties"@en ;
+            sh:order 920 ;
+            sh:path kur:weitereObjekteigenschaften ;
+            cfy:obligation cfy:optional ] ;
+    sh:targetClass kur:Objekt .
 
 kurshape:PersonShape a sh:NodeShape ;
     sh:name "Person"@de,
@@ -1890,183 +1988,15 @@ kurshape:PersonShape a sh:NodeShape ;
                             sh:minCount 1 ;
                             sh:name "Name"@de,
                                 "name"@en ;
-                            sh:order 1440 ;
+                            sh:order 1350 ;
                             sh:path crm:P190_has_symbolic_content ;
                             sh:severity sh:Violation ;
                             cfy:obligation cfy:mandatory ] ] ;
             sh:path crm:P1_is_identified_by ] ;
     sh:targetClass kur:Person .
 
-kurshape:ObjektShape a sh:NodeShape ;
-    sh:name "Objektkennzeichnung"@de,
-        "object identification"@en ;
-    sh:property [ sh:description "Nummer, die das Objekt eindeutig identifiziert. Dies sollte im Idealfall eine Inventarnummer sein. Da in der Realität nicht alle Objekte eine Inventarnummer haben, sind auch andere Arten von Nummern möglich, die das Objekt eindeutig referenzierbar machen. Beispiel: \"O.3649\", \"2025-05-21\""@de ;
-            sh:name "Kennzeichnungsnummer"@de,
-                "identification number"@en ;
-            sh:order 310 ;
-            sh:path crm:P1_is_identified_by ;
-            sh:qualifiedMaxCount 1 ;
-            sh:qualifiedMinCount 1 ;
-            sh:qualifiedValueShape [ sh:class kur:Kennzeichnungsnummer ;
-                    sh:node kurshape:KennzeichnungsnummerShape ] ;
-            sh:severity sh:Violation ;
-            cfy:obligation cfy:mandatory ],
-        [ sh:description "Weitere Nummer, die in der Vergangenheit dem Objekt zugeordnet wurde und erfasst werden solle."@de ;
-            sh:name "Weitere Objektnummer"@de,
-                "alternative object number"@en ;
-            sh:order 370 ;
-            sh:path crm:P1_is_identified_by ;
-            sh:qualifiedMinCount 0 ;
-            sh:qualifiedValueShape [ sh:class kur:WeitereObjektnummer ;
-                    sh:node kurshape:WeitereObjektnummerShape ] ;
-            cfy:obligation cfy:optional ],
-        [ sh:class crm:E35_Title ;
-            sh:minCount 1 ;
-            sh:node [ sh:property [ sh:datatype xsd:string ;
-                            sh:description "Benennung des konkreten Objektes. Kann sich aus einem offiziellen Titel oder aus Objekttyp und beschreibenden Attributen zusammensetzen. Beispiel: \"Mona-Lisa\", \"rotfiguriger Krater\""@de ;
-                            sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:name "Objektbenennung"@de,
-                                "object title"@en ;
-                            sh:order 270 ;
-                            sh:path crm:P190_has_symbolic_content ;
-                            sh:severity sh:Violation ;
-                            cfy:obligation cfy:mandatory ] ] ;
-            sh:path crm:P102_has_title ],
-        [ sh:class crm:E12_Production ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:node [ sh:property [ sh:description "Angaben zur Person, die das Objekt hergestellt hat - sofern bekannt. Beispiel: \"Leonardo da Vinci\""@de ;
-                            sh:name "Schöpfer:in"@de,
-                                "creator (object)"@en ;
-                            sh:nodeKind sh:BlankNodeOrIRI ;
-                            sh:order 350 ;
-                            sh:path crm:P14_carried_out_by ;
-                            cfy:obligation cfy:optional ],
-                        [ sh:description """Angaben zur Technik bzw. zu Techniken, die zur Herstellung des Objektes verwendet wurden. Beispiel: "Geschmiedet (Hammerspuren)"
-
-Idealerweise sollte auch die Belastbarkeit dieser Angaben mit erfasst werden. Da es sich häufig um interpretative Zuschreibungen handelt, sollte der Grad der Sicherheit bzw. die zugrundeliegende Beobachtung oder Untersuchung angegeben werden."""@de ;
-                            sh:group kurshape:GroupDA2D73 ;
-                            sh:minCount 1 ;
-                            sh:name "Herstellungstechnik"@de,
-                                "manufacturing technology"@en ;
-                            sh:nodeKind sh:BlankNodeOrIRI ;
-                            sh:order 910 ;
-                            sh:path crm:P32_used_general_technique ;
-                            sh:severity sh:Warning ;
-                            cfy:obligation cfy:recommended ],
-                        [ sh:class crm:E52_Time-Span ;
-                            sh:maxCount 1 ;
-                            sh:minCount 1 ;
-                            sh:node [ sh:property [ sh:class crm:E41_Appellation ;
-                                            sh:minCount 1 ;
-                                            sh:node [ sh:property [ sh:datatype xsd:string ;
-                                                            sh:description "zeitliche Einordnung des Objektes. Beispiel: \"Urnenfelderzeit\" , \"15. Jh.\""@de ;
-                                                            sh:maxCount 1 ;
-                                                            sh:minCount 1 ;
-                                                            sh:name "Datierung"@de,
-                                                                "dating"@en ;
-                                                            sh:order 330 ;
-                                                            sh:path crm:P190_has_symbolic_content ;
-                                                            sh:severity sh:Warning ;
-                                                            cfy:obligation cfy:recommended ] ] ;
-                                            sh:path crm:P1_is_identified_by ] ] ;
-                            sh:path crm:P4_has_time-span ],
-                        [ sh:description "Sammelbegriff für Angaben zur räumlichen oder kulturellen Verortung eines Objektes, die dessen Entstehungs- oder Auffindungskontext beschreiben. Soll als Einordnung von Objekten in ihren historischen, geografischen und kulturellen Zusammhang dienen. Die Angaben können dabei exakte Ortsangaben als auch größere geografische oder kulturelle Räume sein, je nach Überliefungslage bzw. Erkenntnisstand. Beispiel: \"Fundort: Italien - Numana - Grab 34\", \"kultureller Kontext: Renaissance\""@de ;
-                            sh:minCount 1 ;
-                            sh:name "Herkunft"@de,
-                                "provenance"@en ;
-                            sh:nodeKind sh:BlankNodeOrIRI ;
-                            sh:order 280 ;
-                            sh:path crm:P7_took_place_at ;
-                            sh:severity sh:Warning ;
-                            cfy:obligation cfy:recommended ] ] ;
-            sh:path [ sh:inversePath crm:P108_has_produced ] ],
-        [ sh:description "grundlegende formale Kategorie, in die das Objekt eingeordnet wird. Beispiel: \"Gemälde\" , \"Skulptur\", \"Münze\""@de ;
-            sh:group kurshape:GroupDA2D73 ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Objekttyp"@de,
-                "object type"@en ;
-            sh:nodeKind sh:IRI ;
-            sh:order 930 ;
-            sh:path crm:P2_has_type ;
-            sh:severity sh:Violation ;
-            cfy:obligation cfy:mandatory ],
-        [ sh:class crm:E8_Acquisition ;
-            sh:maxCount 1 ;
-            sh:node [ sh:property [ sh:class crm:E52_Time-Span ;
-                            sh:maxCount 1 ;
-                            sh:node [ sh:property [ dash:editor dash:DatePickerEditor ;
-                                            sh:datatype xsd:date ;
-                                            sh:description """Datum, an dem das Objekt in die aktuell zuständige Sammlung aufgenommen wurde. An dieser Stelle ist (noch) nicht das Datum, an dem das Objekt in die Restaurierungseinrichtung eingeliefert wurde gemeint.
-
-Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfasst werden."""@de ;
-                                            sh:maxCount 1 ;
-                                            sh:name "Eingangsdatum"@de,
-                                                "date of receipt"@en ;
-                                            sh:order 290 ;
-                                            sh:path crm:P82_at_some_time_within ;
-                                            cfy:obligation cfy:conditional ] ] ;
-                            sh:path crm:P4_has_time-span ] ] ;
-            sh:path [ sh:inversePath crm:P24_transferred_title_of ] ],
-        [ sh:description """Angaben zum Material bzw. den Materialien aus dem/aus denen das Objekt besteht. Beispiel: "Bronze (Ergebnis RFA)", "Buntmetall (Ergebnis visuelle Begutachtung) "
-
-Idealerweise sollte auch die Belastbarkeit dieser Angaben mit erfasst werden, zum Beispiel ob zur Materialbestimmung eine naturwissenschaftliche Analyse verwendet wurde oder ob sie lediglich auf einer visuellen Begutachtung des Objektes beruht."""@de ;
-            sh:group kurshape:GroupDA2D73 ;
-            sh:minCount 1 ;
-            sh:name "Objektmaterial"@de,
-                "object material"@en ;
-            sh:nodeKind sh:IRI ;
-            sh:order 920 ;
-            sh:path crm:P45_consists_of ;
-            sh:severity sh:Violation ;
-            cfy:obligation cfy:mandatory ],
-        [ sh:description """Angabe des regelhaften Aufbewahrungsort des Objekts, außerhalb der Restaurierungseinrichtung.
-
-Bei diesem Feld muss zwischen der internen Erfassung des genauen Standorts und der allgemeinen Standortangabe für die Veröffentlichung des Datensatzes unterschieden werden. Der genaue Standort dient der internen Dokumentation und kann bei Bedarf vertraulich behandelt werden. Für veröffentlichte Datensätze sollte nur der übergeordnete Standort (z. B. Einrichtung,  Ausstellung, Depot) angegeben werden."""@de ;
-            sh:minCount 1 ;
-            sh:name "Standort"@de,
-                "current location"@en ;
-            sh:nodeKind sh:BlankNodeOrIRI ;
-            sh:order 340 ;
-            sh:path crm:P55_has_current_location ;
-            sh:severity sh:Violation ;
-            cfy:obligation cfy:mandatory ],
-        [ sh:class kur:Person ;
-            sh:description """Benannte Person, die für Rückfragen in Bezug auf das Objekt und den Umgang mit diesem kontaktiert werden kann. Dies kann bei Privatbesitz der/die Eigentümer:in sein oder bei Objekten aus öffentlichen Einrichtungen z.B. der/die zuständige Kurator:in.
-
-Im Regelfall sollten Vor- und Nachname sowie ein maschinenlesbarer Identifier (z.B. ORCID) erfasst werden. Für die interne Zuweisung der Verantwortlichkeit/Zuständigkeit ist es empfohlen, diese Daten regelhaft zu erfassen. Bei der potenziellen Veröffentlichung bzw. dem Austausch des Datensatzes außerhalb der eigenen Einrichtung ist an dieser Stelle zu entscheiden, in wie fern die Person namentlich genannt werden möchte/kann! Sollen keine Personennamen veröffentlicht werden, ist an dieser Stelle das zuständige Institution/Körperschaft zu nennen."""@de ;
-            sh:maxCount 1 ;
-            sh:name "Ansprechpartner:in"@de,
-                "contact person"@en ;
-            sh:node kurshape:PersonShape ;
-            sh:order 300 ;
-            sh:path kur:ansprechperson ;
-            cfy:nesting cfy:reference ;
-            cfy:obligation cfy:optional ],
-        [ sh:datatype xsd:string ;
-            sh:description "Angaben zur Zugehörigkeit eines Objektes zu einem Ensemble, einer definierten Sammlung oder anderweitig besondere Beziehungen zu anderen Objekten. Beispiel: \"Teil der Sammlung Becker\""@de ;
-            sh:name "Objektbeziehung"@de,
-                "object relationship"@en ;
-            sh:order 360 ;
-            sh:path kur:objektbeziehung ;
-            cfy:obligation cfy:conditional ],
-        [ sh:datatype xsd:string ;
-            sh:description """Möglichkeit weitere charakteristische Eigenschaften des Objektes zu beschreiben, die sich nicht eindeutig zum Objekttyp oder einer der anderen definierten Beschreibungselemente zuordnen lassen. Beispiel: Farbe, Form, Besonderheit beim Aussehen
-
-An dieser Stelle sollten auch ergänzende Informationen zu anderen Metadaten eingetragen werden. Zum Beispiel, ob bei Gemälden der Rahmen als fester Bestandteil mit in die die Maße einbezogen wurde."""@de ;
-            sh:group kurshape:GroupDA2D73 ;
-            sh:maxCount 1 ;
-            sh:name "Weitere Objekteigenschaften"@de,
-                "further object properties"@en ;
-            sh:order 900 ;
-            sh:path kur:weitereObjekteigenschaften ;
-            cfy:obligation cfy:optional ] ;
-    sh:targetClass kur:Objekt .
-
 kurshape:GroupC93638 a sh:PropertyGroup ;
     rdfs:label "Präventive Konservierung"@de,
         "preventive conservation"@en ;
-    sh:order 610 .
+    sh:order 630 .
 

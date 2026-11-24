@@ -156,13 +156,16 @@ class TestActive:
         assert codes(app, seeds["viewer"]) == {thing: NO_SUPERCLASS}  # a member of it reaches CRM
 
     def test_kur_leaves_crm_on_purpose_twice(self, world):
-        """Two KuR properties have no CRM superproperty by design (their comments say why; human, 2026-11-17)."""
+        """Two KuR properties have no CRM superproperty by design (their comments say why; human, 2026-11-17). The type of
+        hazard is a term assigned by the risk assessment (`P141_assigned`, value `E1`: the CRM pattern of an attribute
+        assignment, WP-182), so it is not under a property whose value is a term class."""
         call_command("seed_cidoc")
         call_command("seed_ontology", str(settings.FIXTURES_DIR / "seeds" / "kur-ontologie.ttl"), slug="kur")
         kur = "https://www.w3id.org/conservation/terms/ontology/"
         assert codes(Project.objects.get(slug="kur")) == {
             kur + "ansprechperson": NO_SUPERPROPERTY,
             kur + "hatArbeitsaufwand": NO_SUPERPROPERTY,
+            kur + "gefaehrdungsart": TERM_UNALIGNED,
         }
 
 

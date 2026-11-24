@@ -12,7 +12,8 @@ from core.services.record_export import RecordExportService
 
 pytestmark = pytest.mark.django_db
 
-BROOCH, NECKLACE = "EX-2026-0112-D1", "EX-2026-0113-D1"
+BROOCH, NECKLACE = "EX-2026-0112", "EX-2026-0113"
+KUR = "https://www.w3id.org/conservation/terms/ontology/"
 
 
 def example_records():
@@ -20,11 +21,16 @@ def example_records():
 
 
 def records_by_label() -> dict[str, Resource]:
-    """The documentation records (default page) by their identifier."""
+    """The object records (default page, WP-182) by their identification number."""
     default = Project.objects.get(slug="kur-form").profile.default_class
     return {
-        r.data["P1_is_identified_by"]["P190_has_symbolic_content"]: r for r in example_records().filter(type=default)
+        r.data["hatKennzeichnungsnummer"]["P190_has_symbolic_content"]: r
+        for r in example_records().filter(type=default)
     }
+
+
+def of_class(name: str) -> list[Resource]:
+    return list(example_records().filter(type=KUR + name))
 
 
 def test_seed_demo_is_idempotent_and_the_example_is_valid():
@@ -40,10 +46,11 @@ def test_seed_demo_is_idempotent_and_the_example_is_valid():
     # the full biography has no hints at all (things are linked as records, WP-161); the short record has notes only
     assert records[BROOCH].issues == []
     assert records[NECKLACE].issues and all(i["level"] == "info" for i in records[NECKLACE].issues)
-    # the brooch passes the completeness check; the short record does not (that is the point of the demo)
+    # the brooch passes the completeness check; the short record gets hints (that is the point of the demo)
     service = RecordExportService(example)
-    assert RecordExportService.shacl(service.record(records[BROOCH].local_id)).conforms
-    assert not RecordExportService.shacl(service.record(records[NECKLACE].local_id)).conforms
+    brooch = RecordExportService.shacl(service.record(records[BROOCH].local_id))
+    assert brooch.conforms and brooch.results == []
+    assert RecordExportService.shacl(service.record(records[NECKLACE].local_id)).results
 
 
 def test_the_example_lives_in_the_invented_demo_organisation(settings):
@@ -75,26 +82,68 @@ def test_seed_example_without_its_organisation_does_nothing(settings):
     assert not Project.objects.filter(slug="kur-example").exists()
 
 
-def test_the_kur_form_has_pages_and_the_example_records_on_each():
-    """WP-161: the KuR form is a set of class forms with relation modes; the example has records on every page."""
+def nestings(form: dict) -> set[tuple[str, str]]:
+    return {(local_name(f["target_class"]), f["nesting"]) for f in form["fields"] if f.get("nesting")}
+
+
+def test_the_kur_form_turns_around_the_object_and_the_example_has_records_on_each_page():
+    """WP-161, WP-182: the KuR form is a set of class forms with relation modes; the object is the default page and lists
+    the documentations and activities; the example has records on every page."""
     call_command("seed_demo")
     profile = Project.objects.get(slug="kur-form").profile
     forms = {local_name(form["class"]): form for form in profile.class_forms}
-    assert forms["Dokumentation"]["class"] == profile.default_class
-    modes = {
-        (f["target_class"].rsplit("/", 1)[-1], f["nesting"])
-        for f in forms["Dokumentation"]["fields"]
-        if f.get("nesting")
+    assert forms["Objekt"]["class"] == profile.default_class
+    lists = {
+        "Dokumentation",
+        "Zustandserfassung",
+        "Erhaltungsmassnahme",
+        "Untersuchung",
+        "Monitoring",
+        "Probennahme",
+        "Gefaehrdungsbewertung",
+        "Erhaltungskonzept",
     }
-    assert {("Objekt", "reference"), ("Erhaltungsmassnahme", "list"), ("Zustandserfassung", "list")} <= modes
-    assert ("Eingriff", "list") in {
-        (f["target_class"].rsplit("/", 1)[-1], f["nesting"])
-        for f in forms["Erhaltungsmassnahme"]["fields"]
-        if f.get("nesting")
-    }
+    assert {(name, "list") for name in lists} <= nestings(forms["Objekt"])
+    sections = {"KonservatorischeBedingungen", "Umgangsempfehlungen", "Lagerungsphase", "Herstellung", "Eingang"}
+    assert {(name, "inline") for name in sections} <= nestings(forms["Objekt"])
+    assert ("Eingriff", "list") in nestings(forms["Erhaltungsmassnahme"])
+    assert ("Erhaltungskonzept", "reference") in nestings(forms["Erhaltungsmassnahme"])
+    assert ("Probe", "list") in nestings(forms["Probennahme"])
+    assert ("Untersuchung", "list") in nestings(forms["Probe"])  # D9: a sample lists its examinations
+    # the documentation keeps the record metadata; of the pages it links only the object (besides persons, institutions)
+    relations = {t for t, mode in nestings(forms["Dokumentation"]) if mode in ("reference", "list")}
+    assert relations - {"Person", "Einrichtung"} == {"Objekt"}
     pages = Counter(local_name(r.type) for r in example_records())
     assert set(pages) == set(forms)  # a record on each page
-    assert (pages["Dokumentation"], pages["Objekt"], pages["Erhaltungsmassnahme"], pages["Eingriff"]) == (2, 2, 1, 3)
+    assert (pages["Objekt"], pages["Dokumentation"], pages["Erhaltungsmassnahme"], pages["Eingriff"]) == (2, 2, 1, 3)
+
+
+def test_the_example_links_its_records_through_the_object():
+    """WP-182 D4, D9: every linked-list child links its object; the intervention follows the concept; the brooch has a
+    production and a receipt, and its sampling has a sample with an examination of its own."""
+    call_command("seed_demo")
+    objects = {r.local_id: label for label, r in records_by_label().items()}
+    for name, key in (
+        ("Dokumentation", "dokumentiertesObjekt"),
+        ("Zustandserfassung", "erfasstesObjekt"),
+        ("Erhaltungsmassnahme", "behandeltesObjekt"),
+        ("Monitoring", "ueberwachtesObjekt"),
+        ("Probennahme", "beprobtesObjekt"),
+        ("Gefaehrdungsbewertung", "bewertetesObjekt"),
+        ("Erhaltungskonzept", "geplantesObjekt"),
+    ):
+        assert all(r.data[key]["ref"] in objects for r in of_class(name)), name
+    brooch = records_by_label()[BROOCH]
+    assert brooch.data["^hergestelltesObjekt"]["technik"] and brooch.data["^erworbenesObjekt"]["P4_has_time-span"]
+    (intervention,) = of_class("Erhaltungsmassnahme")
+    concepts = {r.local_id: r for r in of_class("Erhaltungskonzept")}
+    assert concepts[intervention.data["umgesetztesKonzept"]["ref"]].data["geplantesObjekt"]["ref"] == brooch.local_id
+    (sampling,) = of_class("Probennahme")
+    (sample,) = of_class("Probe")
+    assert sample.data["^entnommeneProbe"]["ref"] == sampling.local_id
+    examinations = of_class("Untersuchung")
+    assert [e for e in examinations if e.data.get("untersuchteProbe", {}).get("ref") == sample.local_id]
+    assert sum(1 for e in examinations if e.data.get("untersuchtesObjekt", {}).get("ref") == brooch.local_id) == 2
 
 
 def test_seed_demo_reads_the_fixtures_dir(settings, tmp_path):

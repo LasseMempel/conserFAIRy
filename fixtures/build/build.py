@@ -15,9 +15,16 @@ und erzeugt beide Dateien neu.
 
 Seiten (Klassenformulare, ADR-0028 § 3, docs/import-formats.md § SHACL profile): Spalte `mode` der Knotenzeilen:
   part = Teil des Elternknotens (Abschnitt, inline) | list = verknuepfte Liste (eigene Datensaetze, Rueckverweis wird erzeugt)
-  | pick = vorhandenen Datensatz auswaehlen | leer ohne Elternklasse = Standardseite (Dokumentation).
+  | pick = vorhandenen Datensatz auswaehlen | leer ohne Elternklasse = Standardseite (Objekt).
   Jede Seite wird ein cfy:rootShape, benannt nach ihrer Klasse. Die Spalte `kennung` wird nicht gelesen (ADR-0031 § 3, Q139).
   Ein Verweis-Feld auf die Klasse einer Seite wird eine Beziehung (sh:node auf deren Shape, cfy:nesting cfy:reference).
+  Eine Klasse darf unter mehreren Elternseiten eine verknuepfte Liste sein: eine Knotenzeile je Elternseite, jede mit eigenem
+  Property (eigener Rueckverweis); Definition und Labels der Klasse kommen aus ihrer ersten Knotenzeile.
+
+Beziehungen (WP-182): kur-relations.csv (gleiches Verzeichnis) definiert jedes kur:-Objektproperty der Pfade (Label de/en,
+CRM- oder CRMsci-Superproperty, Definition). Domain und Range werden aus den Pfaden gesammelt, die es benutzen (eine Klasse oder
+owl:unionOf, ADR-0029 § 5). Ein kur:-Property im Pfad ohne Zeile dort (und ohne Feldzeile mit kur_property) bricht ab, ebenso
+eine unbenutzte Zeile. kur_property in kur-mapping.csv bleibt fuer die Felder mit eigener Definition (meist Literale, crm:P3).
 
 Pfad-Syntax in den Spalten pfad_zum_knoten / pfad_im_knoten:
   Hop       :  [^]Property>Klasse[*]      Hops getrennt durch |
@@ -258,15 +265,15 @@ o.add(
         ),
     )
 )
-o.add((ONT, OWL.versionInfo, Literal("0.1-entwurf")))
+o.add((ONT, OWL.versionInfo, Literal("0.2-entwurf")))
 o.add((ONT, DCTERMS.license, URIRef("https://creativecommons.org/licenses/by/4.0/")))
 o.add((ONT, OWL.imports, URIRef("http://www.cidoc-crm.org/cidoc-crm/")))
 o.add((ONT, OWL.imports, URIRef("http://www.cidoc-crm.org/extensions/crmsci/")))
 
-cdef = {}  # kur-Klasse -> row
-for r in rows:
-    if r["zeilentyp"] in ("Knoten", "Knoten+Feld") and r["kur_klasse"]:
-        cdef[r["kur_klasse"][4:]] = r
+NODES = [r for r in rows if r["zeilentyp"] in ("Knoten", "Knoten+Feld") and r["kur_klasse"]]
+cdef = {}  # kur-Klasse -> erste Knotenzeile (Definition); weitere Zeilen derselben Klasse sind weitere Elternseiten
+for r in NODES:
+    cdef.setdefault(r["kur_klasse"][4:], r)
 for name, r in cdef.items():
     c = KUR[name]
     o.add((c, RDF.type, OWL.Class))
@@ -285,18 +292,73 @@ for name, r in cdef.items():
         o.add((c, RDFS.seeAlso, URIRef(r["schema_uri"])))
     if r["anmerkung"]:
         o.add((c, RDFS.comment, Literal(r["anmerkung"], lang="de")))
-# kur-Properties, die Knoten verbinden (z. B. kur:hatArbeitsaufwand)
-for name, r in cdef.items():
-    if r["pfad_zum_knoten"]:
-        h = parse_hops(r["pfad_zum_knoten"])[0]
-        if h["prop"].startswith("kur:"):
-            p = KUR[h["prop"][4:]]
-            o.add((p, RDF.type, OWL.ObjectProperty))
-            o.add((p, RDFS.domain, KUR[r["eltern_klasse"][4:]]))
-            o.add((p, RDFS.range, KUR[name]))
-            o.add((p, RDFS.label, Literal("hat " + r["label_de"], lang="de")))
-            if r["label_en"]:
-                o.add((p, RDFS.label, Literal("has " + r["label_en"], lang="en")))
+# kur-Beziehungen (kur-relations.csv): Domain und Range aus den Pfaden, die sie benutzen (ADR-0029 § 5)
+RELATIONS = {
+    r["kur_property"]: r
+    for r in csv.DictReader(
+        open(os.path.join(os.path.dirname(os.path.abspath(SRC)), "kur-relations.csv"), encoding="utf-8")
+    )
+}
+FIELD_PROPS = {r["kur_property"] for r in rows if r["kur_property"]}
+if RELATIONS.keys() & FIELD_PROPS:
+    sys.exit(f"in kur-relations.csv und als kur_property definiert: {sorted(RELATIONS.keys() & FIELD_PROPS)}")
+USES = defaultdict(lambda: (set(), set()))  # kur-Property -> (Domain-Klassen, Range-Klassen)
+
+
+def collect(start, spec, where):
+    for alt in spec.split("||"):
+        cls = start
+        for h in parse_hops(alt):
+            if h["prop"].startswith("kur:"):
+                if h["prop"] not in RELATIONS and h["prop"] not in FIELD_PROPS:
+                    sys.exit(f"{where}: {h['prop']} fehlt in kur-relations.csv")
+                for c in h["cls"].split("/"):
+                    if h["prop"] in RELATIONS and c == "L":
+                        sys.exit(f"{where}: {h['prop']} ist eine Beziehung, kein Literal-Feld")
+                    USES[h["prop"]][0].add(c if h["inv"] else cls)
+                    USES[h["prop"]][1].add(cls if h["inv"] else c)
+            cls = h["cls"]
+
+
+for r in NODES:
+    if r["eltern_klasse"]:
+        collect(r["eltern_klasse"], r["pfad_zum_knoten"], r["notation"])
+for r in rows:
+    if r["zeilentyp"] in ("Feld", "Knoten+Feld") and r["pfad_im_knoten"]:
+        collect(r["feld_klasse"], r["pfad_im_knoten"], r["notation"])
+if unused := sorted(set(RELATIONS) - set(USES)):
+    sys.exit(f"kur-relations.csv: unbenutzte Zeilen {unused}")
+_obnodes = iter(range(10**6))
+
+
+def classes(names):
+    """Eine Klasse oder owl:unionOf (sortiert, Blank Nodes in Erzeugungsreihenfolge benannt: byte-gleich, Q114)."""
+    iris = sorted({cls_iri(c) for c in names}, key=str)
+    if len(iris) == 1:
+        return iris[0]
+    u, lst = BNode(f"u{next(_obnodes):05d}"), BNode(f"u{next(_obnodes):05d}")
+    o.add((u, RDF.type, OWL.Class))
+    o.add((u, OWL.unionOf, lst))
+    Collection(o, lst, iris)
+    return u
+
+
+def super_iri(code):
+    ns, local = code.split(":")
+    return SCI[SCI_PROP[local]] if ns == "crmsci" else CRM[PROP_NAMES[local]]
+
+
+for name, r in RELATIONS.items():
+    p = KUR[name[4:]]
+    o.add((p, RDF.type, OWL.ObjectProperty))
+    if r["cidoc_property_super"]:
+        o.add((p, RDFS.subPropertyOf, super_iri(r["cidoc_property_super"])))
+    o.add((p, RDFS.domain, classes(USES[name][0])))
+    o.add((p, RDFS.range, classes(USES[name][1])))
+    o.add((p, RDFS.label, Literal(r["label_de"], lang="de")))
+    o.add((p, RDFS.label, Literal(r["label_en"], lang="en")))
+    if r["definition_de"]:
+        o.add((p, SKOS.definition, Literal(r["definition_de"], lang="de")))
 # kur-Properties (Felder mit eigenem Property)
 for r in rows:
     if r["kur_property"] and r["zeilentyp"] in ("Feld", "Knoten+Feld"):
@@ -306,7 +368,7 @@ for r in rows:
         literal = last["cls"] == "L"
         o.add((p, RDF.type, OWL.DatatypeProperty if literal else OWL.ObjectProperty))
         if r["cidoc_property_super"]:
-            o.add((p, RDFS.subPropertyOf, CRM[PROP_NAMES[r["cidoc_property_super"].split(":")[1]]]))
+            o.add((p, RDFS.subPropertyOf, super_iri(r["cidoc_property_super"])))
         o.add((p, RDFS.domain, KUR[r["feld_klasse"][4:]]))
         if not literal:
             o.add((p, RDFS.range, cls_iri(last["cls"])))
@@ -362,7 +424,7 @@ s.add((PROFILE, RDF.type, CFY.Profile))
 s.add((PROFILE, DCT.title, Literal("KuR-Standardprofil", lang="de")))
 s.add((PROFILE, DCT.title, Literal("KuR standard profile", lang="en")))
 s.add((PROFILE, DCT.license, URIRef("https://creativecommons.org/licenses/by/4.0/")))
-s.add((PROFILE, OWL.versionInfo, Literal("0.3")))
+s.add((PROFILE, OWL.versionInfo, Literal("0.4")))
 s.add((PROFILE, CFY.ontology, ONT))
 
 # Einheiten je Maß-Knoten (sh:in, Auswahlfeld)
@@ -425,14 +487,19 @@ def group_of(r):
 
 
 node_rows = {n: r for n, r in cdef.items()}
+for r in NODES:
+    if r["mode"] != node_rows[r["kur_klasse"][4:]]["mode"]:
+        sys.exit(f"{r['notation']}: alle Knotenzeilen einer Klasse brauchen denselben mode")
+    if r["mode"] not in ("part", "list", "pick", ""):
+        sys.exit(f"{r['notation']}: unbekannter mode {r['mode']!r}")
+    if r is not node_rows[r["kur_klasse"][4:]] and r["mode"] != "list":
+        sys.exit(f"{r['notation']}: nur eine verknuepfte Liste darf mehrere Elternseiten haben")
 # Seiten (Klassenformulare): list/pick und die Standardseite ohne Elternklasse
 ROOTS = [n for n, r in node_rows.items() if r["mode"] in ("list", "pick") or not r["eltern_klasse"]]
 DEFAULT = [n for n in ROOTS if not node_rows[n]["mode"]]
 if len(DEFAULT) != 1:
     sys.exit(f"genau eine Standardseite (Knoten ohne Elternklasse und ohne mode) erwartet, gefunden: {DEFAULT}")
-for n, r in node_rows.items():
-    if r["mode"] not in ("part", "list", "pick", ""):
-        sys.exit(f"{r['notation']}: unbekannter mode {r['mode']!r}")
+for r in NODES:
     if r["mode"] == "list" and r["eltern_klasse"][4:] not in ROOTS:
         sys.exit(f"{r['notation']}: eine verknuepfte Liste haengt nur an einer Seite")
 s.add((PROFILE, CFY.defaultShape, SHP[DEFAULT[0] + "Shape"]))
@@ -643,16 +710,17 @@ for name, r in node_rows.items():
         n.min = 1 if obligation(ch) in REQUIRING else 0
         n.max = None if yes(ch["wiederholbar"]) else 1
         trie[n.prop, n.cls, n.inv] = n
-    if r["mode"] == "list":  # Rueckverweis der verknuepften Liste: der umgekehrte Schritt zur Elternseite (WP-142)
-        h = parse_hops(r["pfad_zum_knoten"])[0]
-        back = Hop(h["prop"], r["eltern_klasse"], not h["inv"])
-        parent_row = node_rows[r["eltern_klasse"][4:]]
-        notation = "+rueckverweis-" + name
-        order[notation] = order[r["notation"]]
+    for lr in (n for n in NODES if n["kur_klasse"] == r["kur_klasse"] and n["mode"] == "list"):
+        # Rueckverweis je Elternseite der verknuepften Liste: der umgekehrte Schritt zur Elternseite (WP-142, WP-182 D9)
+        h = parse_hops(lr["pfad_zum_knoten"])[0]
+        back = Hop(h["prop"], lr["eltern_klasse"], not h["inv"])
+        parent_row = node_rows[lr["eltern_klasse"][4:]]
+        notation = "+rueckverweis-" + lr["notation"]
+        order[notation] = order[lr["notation"]]
         back.row = dict(
             parent_row,
             notation=notation,
-            eltern_notation=r["notation"],
+            eltern_notation=lr["notation"],
             stufe="optional",
             definition_de="",
             verwendungshinweis="",

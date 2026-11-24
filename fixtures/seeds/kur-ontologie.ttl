@@ -3,6 +3,7 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix kur: <https://www.w3id.org/conservation/terms/ontology/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 
@@ -13,113 +14,15 @@
     rdfs:comment "Dünne CIDOC-CRM-Anwendungsontologie: kur-Klassen sind Spezialisierungen von CRM/CRMsci-Klassen und dienen als Ziel für SHACL-Shapes und Formulare. Das Vokabular (Restaurierungsthesaurus, AAT usw.) ist bewusst nicht enthalten. Quelle des Mappings: Konservierungs-Metadatenschema (https://www.w3id.org/conservation/terms/metadata)."@de ;
     owl:imports crm:,
         crmsci: ;
-    owl:versionInfo "0.1-entwurf" .
+    owl:versionInfo "0.2-entwurf" .
 
-kur:Breite a owl:Class ;
-    rdfs:label "Breite"@de,
-        "width"@en ;
-    rdfs:comment "E54 Dimension (Zahl P90, Einheit P91)."@de ;
-    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/WF436G> ;
-    rdfs:subClassOf crm:E54_Dimension ;
-    skos:definition "Angabe der horizontalen Ausdehnung eines Objektes von seiner linken zur rechten Seite in Frontalansicht (X-Achse)."@de .
-
-kur:Datensatzaenderung a owl:Class ;
-    rdfs:label "Version"@de,
-        "version"@en ;
-    rdfs:comment "Version = Änderungsaktivität am Datensatz (E7, P16 used specific object). Wert = Versionsbezeichnung."@de ;
-    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/D1F5D3> ;
-    rdfs:subClassOf crm:E7_Activity ;
-    skos:definition "Angaben zur Versionierung bzw. Überarbeitung des Berichtes."@de .
-
-kur:Datensatzerstellung a owl:Class ;
-    rdfs:label "Datensatzerstellung"@de,
-        "record creation"@en ;
-    rdfs:comment "Implizit: Erstellungsdatum und Ersteller des Datensatzes hängen an E65 Creation."@de ;
-    rdfs:subClassOf crm:E65_Creation .
-
-kur:Dokumentation a owl:Class ;
-    rdfs:label "Dokumentation"@de,
-        "documentation record"@en ;
-    rdfs:comment "Wurzelknoten: ein Datensatz = eine kur:Dokumentation (E31 Document)."@de ;
-    rdfs:subClassOf crm:E31_Document,
-        crm:E33_Linguistic_Object .
-
-kur:Durchmesser a owl:Class ;
-    rdfs:label "Durchmesser"@de,
-        "diameter"@en ;
-    rdfs:comment "E54 Dimension (Zahl P90, Einheit P91)."@de ;
-    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/FRG491G> ;
-    rdfs:subClassOf crm:E54_Dimension ;
-    skos:definition "Angabe zur größten linearen Ausdehnung eines Objektes mit runder, ovaler oder ringförmiger Grundform, gemessen zwischen zwei gegenüberliegenden Punkten über dem geometrischen Mittelpunkt."@de .
-
-kur:Eingriff a owl:Class ;
-    rdfs:label "Eingriff"@de,
-        "treatment"@en ;
-    rdfs:comment "Eingriff = E11-Teilaktivität; Wert = angewandte Technik (P32). Material/Werkzeug hängen am Eingriff."@de ;
-    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/A13CD1> ;
-    rdfs:subClassOf crm:E11_Modification ;
-    skos:definition "Beschreibung der konkreten Vorgehensweise und Techniken mit denen das Objekt zur Erreichung der festgelegten konservatorischen Zielsetzung behandelt wurde."@de .
-
-kur:Einrichtung a owl:Class ;
-    rdfs:label "Einrichtung"@de,
-        "organisation"@en ;
-    rdfs:comment "Ergänzung (WP-161): eigene Klasse, damit Beteiligte als eigene Datensätze verknüpft und wiederverwendet werden (ADR-0028 § 10)."@de ;
-    rdfs:subClassOf crm:E74_Group ;
-    skos:definition "Eine Einrichtung (Institution, Werkstatt, Labor), die Daten hält oder Arbeiten durchführt."@de .
-
-kur:Hoehe a owl:Class ;
-    rdfs:label "Höhe"@de,
-        "hight"@en ;
-    rdfs:comment "E54 Dimension (Zahl P90, Einheit P91)."@de ;
-    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/GF856C> ;
-    rdfs:subClassOf crm:E54_Dimension ;
-    skos:definition "Angabe der vertikalen Ausdehnung eines Objektes von seiner untersten zur höchsten Stelle (Y-Achse)."@de .
-
-kur:Kennzeichnungsnummer a owl:Class ;
-    rdfs:label "Kennzeichnungsnummer"@de,
-        "identification number"@en ;
-    rdfs:comment "Knoten kur:Kennzeichnungsnummer (E42 Identifier) mit Wert P190 und Art P2."@de ;
-    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/F7D3DB> ;
-    rdfs:subClassOf crm:E42_Identifier ;
-    skos:definition "Nummer, die das Objekt eindeutig identifiziert. Dies sollte im Idealfall eine Inventarnummer sein. Da in der Realität nicht alle Objekte eine Inventarnummer haben, sind auch andere Arten von Nummern möglich, die das Objekt eindeutig referenzierbar machen. Beispiel: \"O.3649\", \"2025-05-21\""@de .
-
-kur:Lagerungsphase a owl:Class ;
-    rdfs:label "bisherige Umgebungsbedingungen"@de,
-        "previous environmental conditions"@en ;
-    rdfs:comment "Phase, in der das Objekt unter bestimmten Bedingungen lag/gelagert wurde (E5 Event), z. B. Bodenlagerung, feuchter Keller, Depot. Typ der Bedingung (P2) aus dem Vokabular (Restaurierungsthesaurus: Zweig \"Bisherige Lagerung\"). Zeitraum optional und unscharf (Freitext); Reihenfolge zur Zustandserfassung über P183. Definition nach DIN EN 16095."@de ;
-    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/G79CA9> ;
-    rdfs:subClassOf crm:E5_Event ;
-    skos:definition "Aufzeichnung der Bedingungen, unter denen das Objekt bis zum Zeitpunkt der Zustandserfassung gehalten wurde. Insbesondere sofern Auswirkungen der Umgebung auf das Objekt erkannt werden, sollten diese in der Zustandsbeschreibung gemeinsam mit der vermuteten Ursache festgehalten werden."@de .
-
-kur:Masse a owl:Class ;
-    rdfs:label "aktuelles Gewicht"@de,
-        "current mass"@en ;
-    rdfs:comment "Masse als E54 Dimension (Zahl P90, Einheit P91), erfasst durch kur:Messung (E16)."@de ;
-    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/C7C3B7> ;
-    rdfs:subClassOf crm:E54_Dimension ;
-    skos:definition "Angaben zur Masse des Objekts zum Zeitpunkt der Zustandserfassung."@de .
-
-kur:Messung a owl:Class ;
-    rdfs:label "Messung"@de,
-        "measurement"@en ;
-    rdfs:comment "Implizit: eine Messung (E16) der Zustandserfassung bündelt die Maße/das Gewicht; P39 measured verweist auf das Objekt."@de ;
-    rdfs:subClassOf crm:E16_Measurement .
-
-kur:Tiefe a owl:Class ;
-    rdfs:label "Tiefe"@de,
-        "depth"@en ;
-    rdfs:comment "E54 Dimension (Zahl P90, Einheit P91)."@de ;
-    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/QD45G7> ;
-    rdfs:subClassOf crm:E54_Dimension ;
-    skos:definition "Angabe zur räumlichen Ausdehnung eines Objektes von seiner Vorder- zur Rückseite (Z-Achse)."@de .
-
-kur:Zustand a owl:Class ;
-    rdfs:label "Zustandsbeschreibung"@de,
-        "condition description"@en ;
-    rdfs:comment "E3 Condition State, festgestellt über P35 has identified."@de ;
-    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/AC1786> ;
-    rdfs:subClassOf crm:E3_Condition_State ;
-    skos:definition "Containerelement für beobachtete, gemessene, geprüfte oder bewertete Informationen, die den Zustand des Objektes zum Zeitpunkt der Erfassung näher beschreiben. Insbesondere Veränderungen des Objektes, die im Vergleich zu einem früheren oder ursprünglichen Zustand bzw. vom zuletzt berichteten Zustand festgestellt werden, müssen dokumentiert werden."@de .
+kur:angewandtesVerfahren a owl:ObjectProperty ;
+    rdfs:label "angewandtes Verfahren"@de,
+        "procedure used"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( kur:Probennahme kur:Untersuchung ) ] ;
+    rdfs:range crm:E29_Design_or_Procedure ;
+    rdfs:subPropertyOf crm:P33_used_specific_technique .
 
 kur:anlass a owl:ObjectProperty ;
     rdfs:label "Anlass der Erhaltungsmaßnahme"@de,
@@ -150,6 +53,14 @@ kur:artDerObjektnummer a owl:DatatypeProperty ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angabe, um was für eine Art von weitere Objektnummer es sich handelt. z.B. frühere Inventarnummer, temporäre Nummer, etc."@de .
 
+kur:behandeltesObjekt a owl:ObjectProperty ;
+    rdfs:label "behandeltes Objekt"@de,
+        "treated object"@en ;
+    rdfs:domain kur:Erhaltungsmassnahme ;
+    rdfs:range kur:Objekt ;
+    rdfs:subPropertyOf crm:P31_has_modified ;
+    skos:definition "Das Objekt, das bei der Erhaltungsmaßnahme behandelt wurde."@de .
+
 kur:beleuchtungsstaerke a owl:DatatypeProperty ;
     rdfs:label "Beleuchtungsstärke (konservatorische Bedingungen)"@de,
         "illuminance (conservation conditions)"@en ;
@@ -158,6 +69,31 @@ kur:beleuchtungsstaerke a owl:DatatypeProperty ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/DF7759> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angabe der maximal zulässigen Beleuchtungsstärke in LUX bzw. Expositionszeit für die schonende Präsenation zur Minimierung photochemischer und photophysikalischer Schädigungsprozesse bei gleichzeitig Gewährleistung ausreichender Sichtbarkeit für Betrachtung."@de .
+
+kur:beprobtesObjekt a owl:ObjectProperty ;
+    rdfs:label "beprobtes Objekt"@de,
+        "sampled object"@en ;
+    rdfs:domain kur:Probennahme ;
+    rdfs:range kur:Objekt ;
+    rdfs:subPropertyOf crmsci:O3_sampled_from ;
+    skos:definition "Das Objekt, dem die Probe entnommen wurde."@de .
+
+kur:betrifftObjekt a owl:ObjectProperty ;
+    rdfs:label "betrifft Objekt"@de,
+        "is about object"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( kur:KonservatorischeBedingungen kur:Umgangsempfehlungen ) ] ;
+    rdfs:range kur:Objekt ;
+    rdfs:subPropertyOf crm:P129_is_about ;
+    skos:definition "Das Objekt, für das die Bedingungen oder Empfehlungen gelten."@de .
+
+kur:bewertetesObjekt a owl:ObjectProperty ;
+    rdfs:label "bewertetes Objekt"@de,
+        "object assessed for hazards"@en ;
+    rdfs:domain kur:Gefaehrdungsbewertung ;
+    rdfs:range kur:Objekt ;
+    rdfs:subPropertyOf crm:P140_assigned_attribute_to ;
+    skos:definition "Das Objekt, dessen Gefährdung bewertet wurde."@de .
 
 kur:bezugsquelle a owl:DatatypeProperty ;
     rdfs:label "Bezugsquelle"@de,
@@ -176,6 +112,13 @@ kur:biologischerBefall a owl:DatatypeProperty ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/BF6D19> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angabe ob Kontrolle auf Schädlingsbefall, Schimmelbildung oder andere biologische Aktivität am Objekt oder in dessen unmittelbarer Umgebung durchgeführt wurde."@de .
+
+kur:datenhaltendeEinrichtung a owl:ObjectProperty ;
+    rdfs:label "datenhaltende Einrichtung"@de,
+        "data-holding institution"@en ;
+    rdfs:domain kur:Dokumentation ;
+    rdfs:range kur:Einrichtung ;
+    rdfs:subPropertyOf crm:P105_right_held_by .
 
 kur:dokumentationsform a owl:DatatypeProperty ;
     rdfs:label "Dokumentationsform"@de,
@@ -196,6 +139,45 @@ kur:dokumentationsverweis a owl:DatatypeProperty ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Eindeutiger Hinweis, an welchem Ort die Dokumentation(en) zu finden ist/sind."@de .
 
+kur:dokumentiertesObjekt a owl:ObjectProperty ;
+    rdfs:label "dokumentiertes Objekt"@de,
+        "documented object"@en ;
+    rdfs:domain kur:Dokumentation ;
+    rdfs:range kur:Objekt ;
+    rdfs:subPropertyOf crm:P70_documents ;
+    skos:definition "Das Objekt, das die Dokumentation beschreibt."@de .
+
+kur:durchfuehrendeEinrichtung a owl:ObjectProperty ;
+    rdfs:label "durchführende Einrichtung"@de,
+        "performing institution"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( kur:Erhaltungsmassnahme kur:Probennahme kur:Untersuchung ) ] ;
+    rdfs:range kur:Einrichtung ;
+    rdfs:subPropertyOf crm:P14_carried_out_by .
+
+kur:endetVorZustandserfassung a owl:ObjectProperty ;
+    rdfs:label "endet vor Zustandserfassung"@de,
+        "ends before condition assessment"@en ;
+    rdfs:domain kur:Lagerungsphase ;
+    rdfs:range kur:Zustandserfassung ;
+    rdfs:subPropertyOf crm:P183_ends_before_the_start_of .
+
+kur:entnommeneProbe a owl:ObjectProperty ;
+    rdfs:label "entnommene Probe"@de,
+        "removed sample"@en ;
+    rdfs:domain kur:Probennahme ;
+    rdfs:range kur:Probe ;
+    rdfs:subPropertyOf crmsci:O5_removed ;
+    skos:definition "Die Probe, die bei der Probennahme entnommen wurde."@de .
+
+kur:erfasstesObjekt a owl:ObjectProperty ;
+    rdfs:label "erfasstes Objekt"@de,
+        "assessed object"@en ;
+    rdfs:domain kur:Zustandserfassung ;
+    rdfs:range kur:Objekt ;
+    rdfs:subPropertyOf crm:P34_concerned ;
+    skos:definition "Das Objekt, dessen Zustand erfasst wurde."@de .
+
 kur:erfassungsanlass a owl:DatatypeProperty ;
     rdfs:label "Anlass der Zustandserfassung"@de,
         "reason for the condition assessment"@en ;
@@ -204,6 +186,49 @@ kur:erfassungsanlass a owl:DatatypeProperty ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/G5TA85> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angaben, vor welchem Hintergrund die Zustandserfassung durchgeführt wurde. Zum Beispiel im Zuge der Neu-Aufnahme eines Objektes in die Sammlung, in Vor- oder Nachbereitung einer konservatorisch-restauratorischen Maßnahme, vor oder nach einer Leihnahme, etc."@de .
+
+kur:erfassungszeitpunkt a owl:ObjectProperty ;
+    rdfs:label "Erfassungszeitpunkt"@de,
+        "time of assessment"@en ;
+    rdfs:domain kur:Zustandserfassung ;
+    rdfs:range crm:E55_Type ;
+    rdfs:subPropertyOf crm:P2_has_type .
+
+kur:erstellterDatensatz a owl:ObjectProperty ;
+    rdfs:label "erstellter Datensatz"@de,
+        "created record"@en ;
+    rdfs:domain kur:Datensatzerstellung ;
+    rdfs:range kur:Dokumentation ;
+    rdfs:subPropertyOf crm:P94_has_created .
+
+kur:erworbenesObjekt a owl:ObjectProperty ;
+    rdfs:label "aufgenommenes Objekt"@de,
+        "received object"@en ;
+    rdfs:domain kur:Eingang ;
+    rdfs:range kur:Objekt ;
+    rdfs:subPropertyOf crm:P24_transferred_title_of ;
+    skos:definition "Das Objekt, das in die aktuell zuständige Sammlung aufgenommen wurde."@de .
+
+kur:festgestellterZustand a owl:ObjectProperty ;
+    rdfs:label "festgestellter Zustand"@de,
+        "identified condition"@en ;
+    rdfs:domain kur:Zustandserfassung ;
+    rdfs:range kur:Zustand ;
+    rdfs:subPropertyOf crm:P35_has_identified .
+
+kur:geaenderterDatensatz a owl:ObjectProperty ;
+    rdfs:label "geänderter Datensatz"@de,
+        "changed record"@en ;
+    rdfs:domain kur:Datensatzaenderung ;
+    rdfs:range kur:Dokumentation ;
+    rdfs:subPropertyOf crm:P16_used_specific_object .
+
+kur:gefaehrdungsart a owl:ObjectProperty ;
+    rdfs:label "Art der Gefährdung"@de,
+        "type of hazard"@en ;
+    rdfs:domain kur:Gefaehrdungsbewertung ;
+    rdfs:range crm:E55_Type ;
+    rdfs:subPropertyOf crm:P141_assigned .
 
 kur:gefaehrdungshinweis a owl:DatatypeProperty ;
     rdfs:label "Gefährdungshinweise"@de,
@@ -214,6 +239,30 @@ kur:gefaehrdungshinweis a owl:DatatypeProperty ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Hinweise auf potenzielle Gefahrenquellen und Risiken im Zusammenhang mit dem Objekt oder den bei der konservatorisch-restauratorischen Maßnahme (oder früheren Maßnahmen) verwendeten Materialien. Bewertung des aktuellen Gefährdungsstatus und der verbleibenden Risiken. Beispiel: Schimmelbefall, Schadstoffkontaminiert"@de .
 
+kur:gelagertesObjekt a owl:ObjectProperty ;
+    rdfs:label "gelagertes Objekt"@de,
+        "stored object"@en ;
+    rdfs:domain kur:Lagerungsphase ;
+    rdfs:range kur:Objekt ;
+    rdfs:subPropertyOf crm:P12_occurred_in_the_presence_of ;
+    skos:definition "Das Objekt, das in dieser Phase unter den beschriebenen Bedingungen lag."@de .
+
+kur:gemessenesMass a owl:ObjectProperty ;
+    rdfs:label "gemessenes Maß"@de,
+        "observed dimension"@en ;
+    rdfs:domain kur:Messung ;
+    rdfs:range [ a owl:Class ;
+            owl:unionOf ( kur:Breite kur:Durchmesser kur:Hoehe kur:Masse kur:Tiefe ) ] ;
+    rdfs:subPropertyOf crm:P40_observed_dimension .
+
+kur:geplantesObjekt a owl:ObjectProperty ;
+    rdfs:label "geplantes Objekt"@de,
+        "object of the concept"@en ;
+    rdfs:domain kur:Erhaltungskonzept ;
+    rdfs:range kur:Objekt ;
+    rdfs:subPropertyOf crm:P129_is_about ;
+    skos:definition "Das Objekt, dessen Erhaltung das Konzept plant."@de .
+
 kur:geraeteeinstellungen a owl:DatatypeProperty ;
     rdfs:label "Geräteeinstellungen (Untersuchungsgerät)"@de,
         "instrument settings (examination instrument)"@en ;
@@ -223,6 +272,13 @@ kur:geraeteeinstellungen a owl:DatatypeProperty ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/D6A11G> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angaben zu den Einstellungen bzw. Metadaten des Gerätes, welches für die Untersuchung verwendet wurde."@de .
+
+kur:geraetetyp a owl:ObjectProperty ;
+    rdfs:label "Gerätetyp"@de,
+        "instrument type"@en ;
+    rdfs:domain kur:Untersuchungsgeraet ;
+    rdfs:range crm:E55_Type ;
+    rdfs:subPropertyOf crm:P2_has_type .
 
 kur:handhabungsempfehlung a owl:DatatypeProperty ;
     rdfs:label "Empfehlungen zur Handhabung"@de,
@@ -237,7 +293,65 @@ kur:hatArbeitsaufwand a owl:ObjectProperty ;
     rdfs:label "hat Zeitaufwand"@de,
         "has time required"@en ;
     rdfs:domain kur:Erhaltungsmassnahme ;
-    rdfs:range kur:Arbeitsaufwand .
+    rdfs:range kur:Arbeitsaufwand ;
+    skos:definition "Reine Arbeitszeit der Maßnahme; ohne CRM-Superproperty, da E7 Activity in CRM kein P43 has dimension hat."@de .
+
+kur:hatEingriff a owl:ObjectProperty ;
+    rdfs:label "hat Eingriff"@de,
+        "has treatment"@en ;
+    rdfs:domain kur:Erhaltungsmassnahme ;
+    rdfs:range kur:Eingriff ;
+    rdfs:subPropertyOf crm:P9_consists_of .
+
+kur:hatKennzeichnungsnummer a owl:ObjectProperty ;
+    rdfs:label "hat Kennzeichnungsnummer"@de,
+        "has identification number"@en ;
+    rdfs:domain kur:Objekt ;
+    rdfs:range kur:Kennzeichnungsnummer ;
+    rdfs:subPropertyOf crm:P1_is_identified_by .
+
+kur:hatMessung a owl:ObjectProperty ;
+    rdfs:label "hat Messung"@de,
+        "has measurement"@en ;
+    rdfs:domain kur:Zustandserfassung ;
+    rdfs:range kur:Messung ;
+    rdfs:subPropertyOf crm:P9_consists_of .
+
+kur:hatPhysischenZustand a owl:ObjectProperty ;
+    rdfs:label "hat physischen Zustand"@de,
+        "has physical condition"@en ;
+    rdfs:domain kur:Zustand ;
+    rdfs:range kur:PhysischerZustand ;
+    rdfs:subPropertyOf crm:P5_consists_of .
+
+kur:hatSchaden a owl:ObjectProperty ;
+    rdfs:label "hat Schadensphänomen"@de,
+        "has damage phenomenon"@en ;
+    rdfs:domain kur:Zustand ;
+    rdfs:range kur:Schaden ;
+    rdfs:subPropertyOf crm:P5_consists_of .
+
+kur:hatWeitereObjektnummer a owl:ObjectProperty ;
+    rdfs:label "hat weitere Objektnummer"@de,
+        "has further object number"@en ;
+    rdfs:domain kur:Objekt ;
+    rdfs:range kur:WeitereObjektnummer ;
+    rdfs:subPropertyOf crm:P1_is_identified_by .
+
+kur:hergestelltesObjekt a owl:ObjectProperty ;
+    rdfs:label "hergestelltes Objekt"@de,
+        "produced object"@en ;
+    rdfs:domain kur:Herstellung ;
+    rdfs:range kur:Objekt ;
+    rdfs:subPropertyOf crm:P108_has_produced ;
+    skos:definition "Das Objekt, das bei der Herstellung entstanden ist."@de .
+
+kur:herkunftsort a owl:ObjectProperty ;
+    rdfs:label "Herkunft"@de,
+        "provenance"@en ;
+    rdfs:domain kur:Herstellung ;
+    rdfs:range crm:E53_Place ;
+    rdfs:subPropertyOf crm:P7_took_place_at .
 
 kur:klimawerte a owl:DatatypeProperty ;
     rdfs:label "Klimawerte"@de,
@@ -267,6 +381,13 @@ kur:konzentration a owl:DatatypeProperty ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Beschreibung der genauen Konzentration oder Zusammensetzung des Materials zur Sicherstellung der Reproduzierbarkeit und Beurteilung der Langzeitwirkung bzw.-stabilität."@de .
 
+kur:lagerungsart a owl:ObjectProperty ;
+    rdfs:label "Art der Umgebungsbedingung"@de,
+        "type of environmental condition"@en ;
+    rdfs:domain kur:Lagerungsphase ;
+    rdfs:range crm:E55_Type ;
+    rdfs:subPropertyOf crm:P2_has_type .
+
 kur:lichtexposition a owl:DatatypeProperty ;
     rdfs:label "Lichtexposition"@de,
         "light exposure"@en ;
@@ -275,6 +396,13 @@ kur:lichtexposition a owl:DatatypeProperty ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/C9C527> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angabe ob akkumulierte Lichtexposition in LUX-Stunden während des Monitorings gemessen wurden."@de .
+
+kur:literatur a owl:ObjectProperty ;
+    rdfs:label "verwendete Literatur"@de,
+        "literature used"@en ;
+    rdfs:domain kur:Dokumentation ;
+    rdfs:range crm:E31_Document ;
+    rdfs:subPropertyOf crm:P67_refers_to .
 
 kur:luftfeuchtigkeit a owl:DatatypeProperty ;
     rdfs:label "Luftfeuchtigkeit (konservatorische Bedingung)"@de,
@@ -285,6 +413,21 @@ kur:luftfeuchtigkeit a owl:DatatypeProperty ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angabe der einzuhaltenden relativen Luftfeuchtigkeit und zulässigen Schwankungsbereiche (maximal tolerierbare Abweichungen) für die sachgerechte Lagerung zur Vermeidung feuchtigkeitsbedingter Schäden."@de .
 
+kur:material a owl:ObjectProperty ;
+    rdfs:label "Material"@de,
+        "material"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( kur:Materialeinsatz kur:Objekt ) ] ;
+    rdfs:range crm:E57_Material ;
+    rdfs:subPropertyOf crm:P45_consists_of .
+
+kur:materialeinsatz a owl:ObjectProperty ;
+    rdfs:label "Materialeinsatz"@de,
+        "use of material"@en ;
+    rdfs:domain kur:Eingriff ;
+    rdfs:range kur:Materialeinsatz ;
+    rdfs:subPropertyOf crm:P16_used_specific_object .
+
 kur:monitoringergebnis a owl:DatatypeProperty ;
     rdfs:label "Ergebnis des Monitorings"@de,
         "result of monitoring"@en ;
@@ -293,6 +436,13 @@ kur:monitoringergebnis a owl:DatatypeProperty ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/F396G6> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Zusammenfassende Bewertung aller durchgeführten Kontrollmaßnahme mit Angabe festgestellter Beobachtungen, Auffälligkeiten oder Handlungsempfehlungen. Beispiel: \"Alle Parameter im Normbereich\", \"Luftfeuchtigkeit 5% über Sollwert, Nachregulierung erforderlich\", \"Verdacht auf Schimmelbildung, Objekt zur weiteren Untersuchung in Labor verbracht\""@de .
+
+kur:nummernart a owl:ObjectProperty ;
+    rdfs:label "Art der Nummer"@de,
+        "type of number"@en ;
+    rdfs:domain kur:Kennzeichnungsnummer ;
+    rdfs:range crm:E55_Type ;
+    rdfs:subPropertyOf crm:P2_has_type .
 
 kur:objektbeziehung a owl:DatatypeProperty ;
     rdfs:label "Objektbeziehung"@de,
@@ -303,6 +453,13 @@ kur:objektbeziehung a owl:DatatypeProperty ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/GB6DF3> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angaben zur Zugehörigkeit eines Objektes zu einem Ensemble, einer definierten Sammlung oder anderweitig besondere Beziehungen zu anderen Objekten. Beispiel: \"Teil der Sammlung Becker\""@de .
+
+kur:objekttyp a owl:ObjectProperty ;
+    rdfs:label "Objekttyp"@de,
+        "object type"@en ;
+    rdfs:domain kur:Objekt ;
+    rdfs:range crm:E55_Type ;
+    rdfs:subPropertyOf crm:P2_has_type .
 
 kur:physischerObjektzustand a owl:DatatypeProperty ;
     rdfs:label "Physischer Objektzustand"@de,
@@ -370,6 +527,13 @@ kur:schadensgrad a owl:DatatypeProperty ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Bewertung des Ausmaßes der Beschädigung eines Objektes. z.B. Abnutzung - leicht, Korrosion - stark"@de .
 
+kur:schadensphaenomen a owl:ObjectProperty ;
+    rdfs:label "Schadensphänomen"@de,
+        "damage phenomenon"@en ;
+    rdfs:domain kur:Schaden ;
+    rdfs:range crm:E55_Type ;
+    rdfs:subPropertyOf crm:P2_has_type .
+
 kur:schadstoffe a owl:DatatypeProperty ;
     rdfs:label "Schadstoffe"@de,
         "pollutants"@en ;
@@ -378,6 +542,13 @@ kur:schadstoffe a owl:DatatypeProperty ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/BF3639> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angabe ob Vorhandensein von luftgetragenen Verunreinigungen, Ausgasungen oder andere chemische Belastungen in der Objektumgebung kontrolliert wurden."@de .
+
+kur:schoepfer a owl:ObjectProperty ;
+    rdfs:label "Schöpfer:in"@de,
+        "creator"@en ;
+    rdfs:domain kur:Herstellung ;
+    rdfs:range crm:E39_Actor ;
+    rdfs:subPropertyOf crm:P14_carried_out_by .
 
 kur:schutzmassnahme a owl:DatatypeProperty ;
     rdfs:label "Getroffene Schutzmaßnahmen"@de,
@@ -388,6 +559,13 @@ kur:schutzmassnahme a owl:DatatypeProperty ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Dokumentation der bereits umgesetzten und/oder während der Objektbehandlung einzuhaltenden Schutzmaßnahmen zur Minimierung der Gefährdung. Einschließlich persönlicher Schutzausrüstung (PSA), technischer und organisatorischer Maßnahmen. Beispiele: Tragen von Schutzhandschuhen, Arbeiten unter Abzug/ im Quarantänebereich, Objekt eingeschweißt"@de .
 
+kur:sprache a owl:ObjectProperty ;
+    rdfs:label "Sprache"@de,
+        "language"@en ;
+    rdfs:domain kur:Dokumentation ;
+    rdfs:range crm:E56_Language ;
+    rdfs:subPropertyOf crm:P72_has_language .
+
 kur:stabilitaet a owl:ObjectProperty ;
     rdfs:label "Stabilität"@de,
         "stability"@en ;
@@ -397,6 +575,21 @@ kur:stabilitaet a owl:ObjectProperty ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/GVB7T9> ;
     rdfs:subPropertyOf crm:P2_has_type ;
     skos:definition "Angaben zur Fähigkeit des Objektes bei physischer Einwirkung seine Form oder Struktur bei zu behalten."@de .
+
+kur:standort a owl:ObjectProperty ;
+    rdfs:label "Standort"@de,
+        "location"@en ;
+    rdfs:domain kur:Objekt ;
+    rdfs:range crm:E53_Place ;
+    rdfs:subPropertyOf crm:P55_has_current_location .
+
+kur:technik a owl:ObjectProperty ;
+    rdfs:label "Technik"@de,
+        "technique"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( kur:Eingriff kur:Herstellung ) ] ;
+    rdfs:range crm:E55_Type ;
+    rdfs:subPropertyOf crm:P32_used_general_technique .
 
 kur:temperatur a owl:DatatypeProperty ;
     rdfs:label "Temperatur (konservatorische Bedingungen)"@de,
@@ -415,6 +608,37 @@ kur:ueberpruefteBedingung a owl:DatatypeProperty ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/FFFCB7> ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Oberbegriff der kontrollierten Parameter und Umgebungsfaktoren während des Monitorings."@de .
+
+kur:ueberwachtesObjekt a owl:ObjectProperty ;
+    rdfs:label "überwachtes Objekt"@de,
+        "monitored object"@en ;
+    rdfs:domain kur:Monitoring ;
+    rdfs:range kur:Objekt ;
+    rdfs:subPropertyOf crm:P12_occurred_in_the_presence_of ;
+    skos:definition "Das Objekt, dessen Bedingungen überprüft wurden."@de .
+
+kur:umgesetztesKonzept a owl:ObjectProperty ;
+    rdfs:label "umgesetztes Erhaltungskonzept"@de,
+        "implemented conservation concept"@en ;
+    rdfs:domain kur:Erhaltungsmassnahme ;
+    rdfs:range kur:Erhaltungskonzept ;
+    rdfs:subPropertyOf crm:P33_used_specific_technique .
+
+kur:untersuchteProbe a owl:ObjectProperty ;
+    rdfs:label "untersuchte Probe"@de,
+        "examined sample"@en ;
+    rdfs:domain kur:Untersuchung ;
+    rdfs:range kur:Probe ;
+    rdfs:subPropertyOf crm:P12_occurred_in_the_presence_of ;
+    skos:definition "Die Probe, die untersucht wurde."@de .
+
+kur:untersuchtesObjekt a owl:ObjectProperty ;
+    rdfs:label "untersuchtes Objekt"@de,
+        "examined object"@en ;
+    rdfs:domain kur:Untersuchung ;
+    rdfs:range kur:Objekt ;
+    rdfs:subPropertyOf crm:P12_occurred_in_the_presence_of ;
+    skos:definition "Das Objekt, das untersucht wurde."@de .
 
 kur:untersuchungsanlass a owl:DatatypeProperty ;
     rdfs:label "Untersuchungsanlass"@de,
@@ -473,6 +697,20 @@ kur:verpackungsTransportempfehlung a owl:DatatypeProperty ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Angaben zu Besonderheiten, die im Zuge der Objektverpackung oder des Transportes zu beachten sind. Beispiel: \"Objekt ausschließlich liegend transportieren\", \"Transport nur in klimatisiertem Fahrzeug\""@de .
 
+kur:verwendetesGeraet a owl:ObjectProperty ;
+    rdfs:label "verwendetes Gerät"@de,
+        "instrument used"@en ;
+    rdfs:domain kur:Untersuchung ;
+    rdfs:range kur:Untersuchungsgeraet ;
+    rdfs:subPropertyOf crm:P16_used_specific_object .
+
+kur:verwendetesMaterial a owl:ObjectProperty ;
+    rdfs:label "verwendetes Material"@de,
+        "material used"@en ;
+    rdfs:domain kur:Untersuchung ;
+    rdfs:range crm:E57_Material ;
+    rdfs:subPropertyOf crm:P125_used_object_of_type .
+
 kur:vollstaendigkeit a owl:ObjectProperty ;
     rdfs:label "Vollständigkeit"@de,
         "completeness"@en ;
@@ -492,6 +730,13 @@ kur:weitereObjekteigenschaften a owl:DatatypeProperty ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Möglichkeit weitere charakteristische Eigenschaften des Objektes zu beschreiben, die sich nicht eindeutig zum Objekttyp oder einer der anderen definierten Beschreibungselemente zuordnen lassen. Beispiel: Farbe, Form, Besonderheit beim Aussehen"@de .
 
+kur:werkzeug a owl:ObjectProperty ;
+    rdfs:label "Werkzeug"@de,
+        "tool"@en ;
+    rdfs:domain kur:Eingriff ;
+    rdfs:range crm:E22_Human-Made_Object ;
+    rdfs:subPropertyOf crm:P16_used_specific_object .
+
 kur:zielsetzung a owl:DatatypeProperty ;
     rdfs:label "konservatorische Zielsetzung"@de,
         "conservation objective"@en ;
@@ -502,6 +747,21 @@ kur:zielsetzung a owl:DatatypeProperty ;
     rdfs:subPropertyOf crm:P3_has_note ;
     skos:definition "Beschreibung der angestrebten Ergebnisse, die mit der durchgeführten Maßnahme erreicht werden sollen. Beispiel: Sicherung der Malschichten, Volle Rekonstruktion der ursprünglichen Form"@de .
 
+kur:zugangsrecht a owl:ObjectProperty ;
+    rdfs:label "Zugangsrecht"@de,
+        "access right"@en ;
+    rdfs:domain kur:Dokumentation ;
+    rdfs:range crm:E30_Right ;
+    rdfs:subPropertyOf crm:P104_is_subject_to .
+
+kur:zustaendigePerson a owl:ObjectProperty ;
+    rdfs:label "zuständige Person"@de,
+        "responsible person"@en ;
+    rdfs:domain [ a owl:Class ;
+            owl:unionOf ( kur:Datensatzaenderung kur:Datensatzerstellung kur:Erhaltungsmassnahme kur:Gefaehrdungsbewertung kur:Monitoring kur:Probennahme kur:Untersuchung kur:Zustandserfassung ) ] ;
+    rdfs:range kur:Person ;
+    rdfs:subPropertyOf crm:P14_carried_out_by .
+
 kur:Arbeitsaufwand a owl:Class ;
     rdfs:label "Zeitaufwand"@de,
         "time required"@en ;
@@ -510,13 +770,86 @@ kur:Arbeitsaufwand a owl:Class ;
     rdfs:subClassOf crm:E54_Dimension ;
     skos:definition "Summe der tatsächlich am Objekt geleisteten Arbeitsstunden währen der Maßnahme, ohne passive Zeiten wie Trocknungsphasen oder parallele Wartezeiten."@de .
 
-kur:Erhaltungsmassnahme a owl:Class ;
-    rdfs:label "Erhaltungsmaßnahme"@de,
-        "intervention"@en ;
-    rdfs:comment "E11 Modification. Verweist per P33 auf den Plan (Erhaltungskonzept), Bezug siehe Ergänzungszeile."@de ;
-    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/DA9CGG> ;
-    rdfs:subClassOf crm:E11_Modification ;
-    skos:definition "Oberbegriff für die Angaben, die zur Durchführung einer konkreten Maßnahme erfasst werden."@de .
+kur:Breite a owl:Class ;
+    rdfs:label "Breite"@de,
+        "width"@en ;
+    rdfs:comment "E54 Dimension (Zahl P90, Einheit P91)."@de ;
+    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/WF436G> ;
+    rdfs:subClassOf crm:E54_Dimension ;
+    skos:definition "Angabe der horizontalen Ausdehnung eines Objektes von seiner linken zur rechten Seite in Frontalansicht (X-Achse)."@de .
+
+kur:Durchmesser a owl:Class ;
+    rdfs:label "Durchmesser"@de,
+        "diameter"@en ;
+    rdfs:comment "E54 Dimension (Zahl P90, Einheit P91)."@de ;
+    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/FRG491G> ;
+    rdfs:subClassOf crm:E54_Dimension ;
+    skos:definition "Angabe zur größten linearen Ausdehnung eines Objektes mit runder, ovaler oder ringförmiger Grundform, gemessen zwischen zwei gegenüberliegenden Punkten über dem geometrischen Mittelpunkt."@de .
+
+kur:Eingang a owl:Class ;
+    rdfs:label "Eingang"@de,
+        "receipt"@en ;
+    rdfs:comment "Aufnahme in die aktuell zuständige Sammlung (E8 Acquisition, P24 transferred title of); trägt das Eingangsdatum."@de ;
+    rdfs:subClassOf crm:E8_Acquisition .
+
+kur:Hoehe a owl:Class ;
+    rdfs:label "Höhe"@de,
+        "hight"@en ;
+    rdfs:comment "E54 Dimension (Zahl P90, Einheit P91)."@de ;
+    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/GF856C> ;
+    rdfs:subClassOf crm:E54_Dimension ;
+    skos:definition "Angabe der vertikalen Ausdehnung eines Objektes von seiner untersten zur höchsten Stelle (Y-Achse)."@de .
+
+kur:Masse a owl:Class ;
+    rdfs:label "aktuelles Gewicht"@de,
+        "current mass"@en ;
+    rdfs:comment "Masse als E54 Dimension (Zahl P90, Einheit P91), erfasst durch kur:Messung (E16)."@de ;
+    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/C7C3B7> ;
+    rdfs:subClassOf crm:E54_Dimension ;
+    skos:definition "Angaben zur Masse des Objekts zum Zeitpunkt der Zustandserfassung."@de .
+
+kur:Tiefe a owl:Class ;
+    rdfs:label "Tiefe"@de,
+        "depth"@en ;
+    rdfs:comment "E54 Dimension (Zahl P90, Einheit P91)."@de ;
+    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/QD45G7> ;
+    rdfs:subClassOf crm:E54_Dimension ;
+    skos:definition "Angabe zur räumlichen Ausdehnung eines Objektes von seiner Vorder- zur Rückseite (Z-Achse)."@de .
+
+kur:Datensatzaenderung a owl:Class ;
+    rdfs:label "Version"@de,
+        "version"@en ;
+    rdfs:comment "Version = Änderungsaktivität am Datensatz (E7, P16 used specific object). Wert = Versionsbezeichnung."@de ;
+    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/D1F5D3> ;
+    rdfs:subClassOf crm:E7_Activity ;
+    skos:definition "Angaben zur Versionierung bzw. Überarbeitung des Berichtes."@de .
+
+kur:Datensatzerstellung a owl:Class ;
+    rdfs:label "Datensatzerstellung"@de,
+        "record creation"@en ;
+    rdfs:comment "Implizit: Erstellungsdatum und Ersteller des Datensatzes hängen an E65 Creation."@de ;
+    rdfs:subClassOf crm:E65_Creation .
+
+kur:Einrichtung a owl:Class ;
+    rdfs:label "Einrichtung"@de,
+        "organisation"@en ;
+    rdfs:comment "Ergänzung (WP-161): eigene Klasse, damit Beteiligte als eigene Datensätze verknüpft und wiederverwendet werden (ADR-0028 § 10)."@de ;
+    rdfs:subClassOf crm:E74_Group ;
+    skos:definition "Eine Einrichtung (Institution, Werkstatt, Labor), die Daten hält oder Arbeiten durchführt."@de .
+
+kur:Kennzeichnungsnummer a owl:Class ;
+    rdfs:label "Kennzeichnungsnummer"@de,
+        "identification number"@en ;
+    rdfs:comment "Knoten kur:Kennzeichnungsnummer (E42 Identifier) mit Wert P190 und Art P2."@de ;
+    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/F7D3DB> ;
+    rdfs:subClassOf crm:E42_Identifier ;
+    skos:definition "Nummer, die das Objekt eindeutig identifiziert. Dies sollte im Idealfall eine Inventarnummer sein. Da in der Realität nicht alle Objekte eine Inventarnummer haben, sind auch andere Arten von Nummern möglich, die das Objekt eindeutig referenzierbar machen. Beispiel: \"O.3649\", \"2025-05-21\""@de .
+
+kur:Messung a owl:Class ;
+    rdfs:label "Messung"@de,
+        "measurement"@en ;
+    rdfs:comment "Implizit: eine Messung (E16) der Zustandserfassung bündelt die Maße/das Gewicht; P39 measured verweist auf das Objekt."@de ;
+    rdfs:subClassOf crm:E16_Measurement .
 
 kur:Person a owl:Class ;
     rdfs:label "Person"@de,
@@ -524,6 +857,22 @@ kur:Person a owl:Class ;
     rdfs:comment "Ergänzung (WP-161): eigene Klasse, damit Beteiligte als eigene Datensätze verknüpft und wiederverwendet werden (ADR-0028 § 10)."@de ;
     rdfs:subClassOf crm:E21_Person ;
     skos:definition "Eine Person, die an Dokumentation, Untersuchung oder Maßnahme beteiligt ist."@de .
+
+kur:WeitereObjektnummer a owl:Class ;
+    rdfs:label "Weitere Objektnummer"@de,
+        "alternative object number"@en ;
+    rdfs:comment "Knoten kur:WeitereObjektnummer (E42)."@de ;
+    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/K343FVC> ;
+    rdfs:subClassOf crm:E42_Identifier ;
+    skos:definition "Weitere Nummer, die in der Vergangenheit dem Objekt zugeordnet wurde und erfasst werden solle."@de .
+
+kur:Lagerungsphase a owl:Class ;
+    rdfs:label "bisherige Umgebungsbedingungen"@de,
+        "previous environmental conditions"@en ;
+    rdfs:comment "Phase, in der das Objekt unter bestimmten Bedingungen lag/gelagert wurde (E5 Event), z. B. Bodenlagerung, feuchter Keller, Depot. Typ der Bedingung (P2) aus dem Vokabular (Restaurierungsthesaurus: Zweig \"Bisherige Lagerung\"). Zeitraum optional und unscharf (Freitext); Reihenfolge zur Zustandserfassung über P183. Definition nach DIN EN 16095."@de ;
+    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/G79CA9> ;
+    rdfs:subClassOf crm:E5_Event ;
+    skos:definition "Aufzeichnung der Bedingungen, unter denen das Objekt bis zum Zeitpunkt der Zustandserfassung gehalten wurde. Insbesondere sofern Auswirkungen der Umgebung auf das Objekt erkannt werden, sollten diese in der Zustandsbeschreibung gemeinsam mit der vermuteten Ursache festgehalten werden."@de .
 
 kur:Probe a owl:Class ;
     rdfs:label "Probe"@de,
@@ -539,13 +888,21 @@ kur:Untersuchungsgeraet a owl:Class ;
     rdfs:subClassOf crm:E22_Human-Made_Object ;
     skos:definition "Angaben, welches Gerät für die Untersuchung verwendet wurde."@de .
 
-kur:WeitereObjektnummer a owl:Class ;
-    rdfs:label "Weitere Objektnummer"@de,
-        "alternative object number"@en ;
-    rdfs:comment "Knoten kur:WeitereObjektnummer (E42)."@de ;
-    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/K343FVC> ;
-    rdfs:subClassOf crm:E42_Identifier ;
-    skos:definition "Weitere Nummer, die in der Vergangenheit dem Objekt zugeordnet wurde und erfasst werden solle."@de .
+kur:Zustand a owl:Class ;
+    rdfs:label "Zustandsbeschreibung"@de,
+        "condition description"@en ;
+    rdfs:comment "E3 Condition State, festgestellt über P35 has identified."@de ;
+    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/AC1786> ;
+    rdfs:subClassOf crm:E3_Condition_State ;
+    skos:definition "Containerelement für beobachtete, gemessene, geprüfte oder bewertete Informationen, die den Zustand des Objektes zum Zeitpunkt der Erfassung näher beschreiben. Insbesondere Veränderungen des Objektes, die im Vergleich zu einem früheren oder ursprünglichen Zustand bzw. vom zuletzt berichteten Zustand festgestellt werden, müssen dokumentiert werden."@de .
+
+kur:Eingriff a owl:Class ;
+    rdfs:label "Eingriff"@de,
+        "treatment"@en ;
+    rdfs:comment "Eingriff = E11-Teilaktivität; Wert = angewandte Technik (P32). Material/Werkzeug hängen am Eingriff."@de ;
+    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/A13CD1> ;
+    rdfs:subClassOf crm:E11_Modification ;
+    skos:definition "Beschreibung der konkreten Vorgehensweise und Techniken mit denen das Objekt zur Erreichung der festgelegten konservatorischen Zielsetzung behandelt wurde."@de .
 
 kur:Erhaltungskonzept a owl:Class ;
     rdfs:label "Erhaltungskonzept"@de,
@@ -555,13 +912,11 @@ kur:Erhaltungskonzept a owl:Class ;
     rdfs:subClassOf crm:E29_Design_or_Procedure ;
     skos:definition "Containerbegriff für sämtliche Informationen, die im Zuge der Planung, Vorbereitung und Durchführung einer Erhaltungsmaßnahme erfasst werden."@de .
 
-kur:Gefaehrdungsbewertung a owl:Class ;
-    rdfs:label "Gefährdungsbewertung"@de,
-        "risk assessment"@en ;
-    rdfs:comment "E13 Attribute Assignment (Gefährdung wird dem Objekt zugewiesen). Objektbezug P140 fehlt im Schema."@de ;
-    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/B7B8B6> ;
-    rdfs:subClassOf crm:E13_Attribute_Assignment ;
-    skos:definition "Containerbegriff zur Strukturierung aller Angaben, zu potentiellen Gefahren, die von einem individuellen (behandelten) Objekt ausgehen und Maßnahmen, die zum Schutz der Gesundheit bei Umgang mit den jeweiligen Objekten eingehalten werden sollten. Nicht gemeint sind dabei die allgemeinen Arbeitssicherheitsmaßnahmen, die im Rahmen der gesetzlichen Vorgaben für Restaurator*innen gelten."@de .
+kur:Herstellung a owl:Class ;
+    rdfs:label "Herstellung"@de,
+        "production"@en ;
+    rdfs:comment "Beginn der Objektgeschichte (E12 Production, P108 has produced); Datierung, Schöpfer:in, Herstellungstechnik und Herkunft hängen hier."@de ;
+    rdfs:subClassOf crm:E12_Production .
 
 kur:Materialeinsatz a owl:Class ;
     rdfs:label "Verwendetes Material (Eingriff)"@de,
@@ -571,13 +926,13 @@ kur:Materialeinsatz a owl:Class ;
     rdfs:subClassOf crmsci:S11_Amount_of_Matter ;
     skos:definition "Benennung des bzw. der Materialien, die für die jeweilige konservatorische und/oder restauratorische Maßnahme verwendet wurden."@de .
 
-kur:Probennahme a owl:Class ;
-    rdfs:label "Probennahme"@de,
-        "sampling"@en ;
-    rdfs:comment "crmsci:S2 Sample Taking. Bezug zum Objekt (O3 sampled from, verlangt S10 Material Substantial) fehlt im Schema."@de ;
-    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/CD5C3F> ;
-    rdfs:subClassOf crmsci:S2_Sample_Taking ;
-    skos:definition "Containerbegriff für Informationen, die die systematische Entnahme von Materialproben aus einem Objekt für Analyse- und Untersuchungszwecke dokumentieren."@de .
+kur:PhysischerZustand a owl:Class ;
+    rdfs:label "Physischer Objektzustand"@de,
+        "physical condition"@en ;
+    rdfs:comment "Teilzustand (E3) mit Freitextbeschreibung."@de ;
+    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/BC5B57> ;
+    rdfs:subClassOf crm:E3_Condition_State ;
+    skos:definition "Beschreibung der physischen Merkmale und Eigenschaften des Objektes wie Vollständigkeit, Stabilität, Festigkeit, Maße, Feuchtigkeitsgehalt, etc."@de .
 
 kur:Schaden a owl:Class ;
     rdfs:label "Schadensphänomen"@de,
@@ -587,23 +942,6 @@ kur:Schaden a owl:Class ;
     rdfs:subClassOf crm:E3_Condition_State ;
     skos:definition "Beschreibung der beobachteten negativen Veränderungen am Objekt im Vergleich zu seinem als ursprünglich angenommenen Zustandes. Auch die Angabe, dass keine Beschädigung erkennbar ist, sollte hier erfasst werden!"@de .
 
-kur:Objekt a owl:Class ;
-    rdfs:label "Objektkennzeichnung"@de,
-        "object identification"@en ;
-    rdfs:comment "Objektknoten (E22). Ein Dokumentationsdatensatz hat genau ein Objekt."@de ;
-    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/B51DAF> ;
-    rdfs:subClassOf crm:E22_Human-Made_Object,
-        crmsci:S10_Material_Substantial ;
-    skos:definition "Containerbegriff zur eindeutigen Kennzeichnung des zu behandelnden Objektes sowie Erfassung weiterer indentifizierender Merkmale, die eine zweifelsfreie Zuordnung des Objektes während des gesamten Behandlungsprozesses gewährleistet."@de .
-
-kur:PhysischerZustand a owl:Class ;
-    rdfs:label "Physischer Objektzustand"@de,
-        "physical condition"@en ;
-    rdfs:comment "Teilzustand (E3) mit Freitextbeschreibung."@de ;
-    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/BC5B57> ;
-    rdfs:subClassOf crm:E3_Condition_State ;
-    skos:definition "Beschreibung der physischen Merkmale und Eigenschaften des Objektes wie Vollständigkeit, Stabilität, Festigkeit, Maße, Feuchtigkeitsgehalt, etc."@de .
-
 kur:Umgangsempfehlungen a owl:Class ;
     rdfs:label "Allgemeine Umgangsempfehlungen"@de,
         "general handling recommendations"@en ;
@@ -612,6 +950,14 @@ kur:Umgangsempfehlungen a owl:Class ;
     rdfs:subClassOf crm:E73_Information_Object ;
     skos:definition "Sammelbegriff zur Strukturierung von Richtlinien und Handlungsanweisungen für den sachgerechten Umgang mit dem behandelten Objekt, die zur langfristigen Erhaltung und Vermeidung von Folgeschäden generell und/oder nach abgeschlossener Konservierungs-Restaurierungsbehandlung zu beachten sind."@de .
 
+kur:Gefaehrdungsbewertung a owl:Class ;
+    rdfs:label "Gefährdungsbewertung"@de,
+        "risk assessment"@en ;
+    rdfs:comment "E13 Attribute Assignment (Gefährdung wird dem Objekt zugewiesen). Objektbezug P140 fehlt im Schema."@de ;
+    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/B7B8B6> ;
+    rdfs:subClassOf crm:E13_Attribute_Assignment ;
+    skos:definition "Containerbegriff zur Strukturierung aller Angaben, zu potentiellen Gefahren, die von einem individuellen (behandelten) Objekt ausgehen und Maßnahmen, die zum Schutz der Gesundheit bei Umgang mit den jeweiligen Objekten eingehalten werden sollten. Nicht gemeint sind dabei die allgemeinen Arbeitssicherheitsmaßnahmen, die im Rahmen der gesetzlichen Vorgaben für Restaurator*innen gelten."@de .
+
 kur:KonservatorischeBedingungen a owl:Class ;
     rdfs:label "Konservatorische Bedingungen"@de,
         "conservation conditions"@en ;
@@ -619,6 +965,46 @@ kur:KonservatorischeBedingungen a owl:Class ;
     rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/C3A182> ;
     rdfs:subClassOf crm:E73_Information_Object ;
     skos:definition "Sammeloberbegriff für Angaben bezüglich erforderlicher Umgebungsparameter und physikalischer Rahmenbedingungen, die für die optimale Erhaltung des Objektes notwendig sind."@de .
+
+kur:Erhaltungsmassnahme a owl:Class ;
+    rdfs:label "Erhaltungsmaßnahme"@de,
+        "intervention"@en ;
+    rdfs:comment "E11 Modification. Verweist per P33 auf den Plan (Erhaltungskonzept), Bezug siehe Ergänzungszeile."@de ;
+    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/DA9CGG> ;
+    rdfs:subClassOf crm:E11_Modification ;
+    skos:definition "Oberbegriff für die Angaben, die zur Durchführung einer konkreten Maßnahme erfasst werden."@de .
+
+kur:Dokumentation a owl:Class ;
+    rdfs:label "Dokumentation"@de,
+        "documentation record"@en ;
+    rdfs:comment "Wurzelknoten: ein Datensatz = eine kur:Dokumentation (E31 Document)."@de ;
+    rdfs:subClassOf crm:E31_Document,
+        crm:E33_Linguistic_Object .
+
+kur:Probennahme a owl:Class ;
+    rdfs:label "Probennahme"@de,
+        "sampling"@en ;
+    rdfs:comment "crmsci:S2 Sample Taking. Bezug zum Objekt (O3 sampled from, verlangt S10 Material Substantial) fehlt im Schema."@de ;
+    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/CD5C3F> ;
+    rdfs:subClassOf crmsci:S2_Sample_Taking ;
+    skos:definition "Containerbegriff für Informationen, die die systematische Entnahme von Materialproben aus einem Objekt für Analyse- und Untersuchungszwecke dokumentieren."@de .
+
+kur:Monitoring a owl:Class ;
+    rdfs:label "Monitoring"@de,
+        "monitoring"@en ;
+    rdfs:comment "Monitoring als crmsci:S27 Observation."@de ;
+    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/C11192> ;
+    rdfs:subClassOf crm:E7_Activity,
+        crmsci:S27_Observation ;
+    skos:definition "Sammeloberbegriff zur Dokumentation regelmäßiger Kontrollmaßnahmen des Objektzustandes und der Umgebungsbedingungen zur frühzeitigen Erkennung von Veränderungen und Einleitung entsprechender (Gegen-)Maßnahmen"@de .
+
+kur:Zustandserfassung a owl:Class ;
+    rdfs:label "Zustandserfassung"@de,
+        "condition assessment"@en ;
+    rdfs:comment "E14 Condition Assessment. Objektbezug P34 concerned fehlt im Schema."@de ;
+    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/F52262> ;
+    rdfs:subClassOf crm:E14_Condition_Assessment ;
+    skos:definition "Containerbegriff für Informationen, die die systematische Erfassung des Zustands eines Objektes zu einem definierten Zeitpunkt dokumentieren."@de .
 
 kur:Untersuchung a owl:Class ;
     rdfs:label "Untersuchung"@de,
@@ -629,20 +1015,12 @@ kur:Untersuchung a owl:Class ;
         crmsci:S27_Observation ;
     skos:definition "Containerbegriff für Informationen im Kontext der systematischen Begutachtung und Analyse eines Objekte zur Ermittlung von Materialzusammensetzungen, Objektaufbau, Herstellungstechnik, Erhaltungszuständen und/oder weitere Fragestellungen"@de .
 
-kur:Zustandserfassung a owl:Class ;
-    rdfs:label "Zustandserfassung"@de,
-        "condition assessment"@en ;
-    rdfs:comment "E14 Condition Assessment. Objektbezug P34 concerned fehlt im Schema."@de ;
-    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/F52262> ;
-    rdfs:subClassOf crm:E14_Condition_Assessment ;
-    skos:definition "Containerbegriff für Informationen, die die systematische Erfassung des Zustands eines Objektes zu einem definierten Zeitpunkt dokumentieren."@de .
-
-kur:Monitoring a owl:Class ;
-    rdfs:label "Monitoring"@de,
-        "monitoring"@en ;
-    rdfs:comment "Monitoring als crmsci:S27 Observation."@de ;
-    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/C11192> ;
-    rdfs:subClassOf crm:E7_Activity,
-        crmsci:S27_Observation ;
-    skos:definition "Sammeloberbegriff zur Dokumentation regelmäßiger Kontrollmaßnahmen des Objektzustandes und der Umgebungsbedingungen zur frühzeitigen Erkennung von Veränderungen und Einleitung entsprechender (Gegen-)Maßnahmen"@de .
+kur:Objekt a owl:Class ;
+    rdfs:label "Objektkennzeichnung"@de,
+        "object identification"@en ;
+    rdfs:comment "Objektknoten (E22). Ein Dokumentationsdatensatz hat genau ein Objekt."@de ;
+    rdfs:seeAlso <https://www.w3id.org/conservation/terms/metadata/B51DAF> ;
+    rdfs:subClassOf crm:E22_Human-Made_Object,
+        crmsci:S10_Material_Substantial ;
+    skos:definition "Containerbegriff zur eindeutigen Kennzeichnung des zu behandelnden Objektes sowie Erfassung weiterer indentifizierender Merkmale, die eine zweifelsfreie Zuordnung des Objektes während des gesamten Behandlungsprozesses gewährleistet."@de .
 

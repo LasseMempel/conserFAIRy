@@ -1,0 +1,51 @@
+kur_property,label_de,label_en,cidoc_property_super,definition_de
+kur:dokumentiertesObjekt,dokumentiertes Objekt,documented object,crm:P70,"Das Objekt, das die Dokumentation beschreibt."
+kur:hergestelltesObjekt,hergestelltes Objekt,produced object,crm:P108,"Das Objekt, das bei der Herstellung entstanden ist."
+kur:erworbenesObjekt,aufgenommenes Objekt,received object,crm:P24,"Das Objekt, das in die aktuell zuständige Sammlung aufgenommen wurde."
+kur:gelagertesObjekt,gelagertes Objekt,stored object,crm:P12,"Das Objekt, das in dieser Phase unter den beschriebenen Bedingungen lag."
+kur:erfasstesObjekt,erfasstes Objekt,assessed object,crm:P34,"Das Objekt, dessen Zustand erfasst wurde."
+kur:behandeltesObjekt,behandeltes Objekt,treated object,crm:P31,"Das Objekt, das bei der Erhaltungsmaßnahme behandelt wurde."
+kur:untersuchtesObjekt,untersuchtes Objekt,examined object,crm:P12,"Das Objekt, das untersucht wurde."
+kur:untersuchteProbe,untersuchte Probe,examined sample,crm:P12,"Die Probe, die untersucht wurde."
+kur:ueberwachtesObjekt,überwachtes Objekt,monitored object,crm:P12,"Das Objekt, dessen Bedingungen überprüft wurden."
+kur:beprobtesObjekt,beprobtes Objekt,sampled object,crmsci:O3,"Das Objekt, dem die Probe entnommen wurde."
+kur:entnommeneProbe,entnommene Probe,removed sample,crmsci:O5,"Die Probe, die bei der Probennahme entnommen wurde."
+kur:bewertetesObjekt,bewertetes Objekt,object assessed for hazards,crm:P140,"Das Objekt, dessen Gefährdung bewertet wurde."
+kur:betrifftObjekt,betrifft Objekt,is about object,crm:P129,"Das Objekt, für das die Bedingungen oder Empfehlungen gelten."
+kur:geplantesObjekt,geplantes Objekt,object of the concept,crm:P129,"Das Objekt, dessen Erhaltung das Konzept plant."
+kur:hatKennzeichnungsnummer,hat Kennzeichnungsnummer,has identification number,crm:P1,
+kur:hatWeitereObjektnummer,hat weitere Objektnummer,has further object number,crm:P1,
+kur:geaenderterDatensatz,geänderter Datensatz,changed record,crm:P16,
+kur:erstellterDatensatz,erstellter Datensatz,created record,crm:P94,
+kur:festgestellterZustand,festgestellter Zustand,identified condition,crm:P35,
+kur:hatSchaden,hat Schadensphänomen,has damage phenomenon,crm:P5,
+kur:hatPhysischenZustand,hat physischen Zustand,has physical condition,crm:P5,
+kur:hatMessung,hat Messung,has measurement,crm:P9,
+kur:gemessenesMass,gemessenes Maß,observed dimension,crm:P40,
+kur:hatEingriff,hat Eingriff,has treatment,crm:P9,
+kur:materialeinsatz,Materialeinsatz,use of material,crm:P16,
+kur:hatArbeitsaufwand,hat Zeitaufwand,has time required,,"Reine Arbeitszeit der Maßnahme; ohne CRM-Superproperty, da E7 Activity in CRM kein P43 has dimension hat."
+kur:umgesetztesKonzept,umgesetztes Erhaltungskonzept,implemented conservation concept,crm:P33,
+kur:verwendetesGeraet,verwendetes Gerät,instrument used,crm:P16,
+kur:zustaendigePerson,zuständige Person,responsible person,crm:P14,
+kur:durchfuehrendeEinrichtung,durchführende Einrichtung,performing institution,crm:P14,
+kur:datenhaltendeEinrichtung,datenhaltende Einrichtung,data-holding institution,crm:P105,
+kur:endetVorZustandserfassung,endet vor Zustandserfassung,ends before condition assessment,crm:P183,
+kur:sprache,Sprache,language,crm:P72,
+kur:zugangsrecht,Zugangsrecht,access right,crm:P104,
+kur:literatur,verwendete Literatur,literature used,crm:P67,
+kur:angewandtesVerfahren,angewandtes Verfahren,procedure used,crm:P33,
+kur:verwendetesMaterial,verwendetes Material,material used,crm:P125,
+kur:geraetetyp,Gerätetyp,instrument type,crm:P2,
+kur:gefaehrdungsart,Art der Gefährdung,type of hazard,crm:P141,
+kur:standort,Standort,location,crm:P55,
+kur:objekttyp,Objekttyp,object type,crm:P2,
+kur:nummernart,Art der Nummer,type of number,crm:P2,
+kur:material,Material,material,crm:P45,
+kur:technik,Technik,technique,crm:P32,
+kur:werkzeug,Werkzeug,tool,crm:P16,
+kur:schadensphaenomen,Schadensphänomen,damage phenomenon,crm:P2,
+kur:erfassungszeitpunkt,Erfassungszeitpunkt,time of assessment,crm:P2,
+kur:lagerungsart,Art der Umgebungsbedingung,type of environmental condition,crm:P2,
+kur:herkunftsort,Herkunft,provenance,crm:P7,
+kur:schoepfer,Schöpfer:in,creator,crm:P14,

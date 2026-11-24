@@ -1,5 +1,5 @@
 {
- "_comment": "Invented example data for the demo (WP-026). Every name, number and site is fictional. Loaded by `manage.py seed_example`: one entry per record, `class` = the class IRI of its page (absent: the default page), `{\"ref\": \"#key\"}` = the notation of the earlier entry with that `key`.",
+ "_comment": "Invented example data for the demo (WP-026). Every name, number and site is fictional. Loaded by `manage.py seed_example`: one entry per record, `class` = the class IRI of its page (absent: the default page, the object), `{\"ref\": \"#key\"}` = the notation of the earlier entry with that `key`.",
  "project": {
   "slug": "kur-example",
   "organisation": "werkstatt",
@@ -13,7 +13,7 @@
   },
   "form": {
    "project": "kur-form",
-   "version": "0.3"
+   "version": "0.4"
   }
  },
  "records": [
@@ -51,7 +51,7 @@
     "P1_is_identified_by": {
      "P190_has_symbolic_content": "X-ray cabinet of the example lab (fictional)"
     },
-    "P2_has_type": "X-ray inspection system",
+    "geraetetyp": "X-ray inspection system",
     "geraeteeinstellungen": "120 kV, 3 mA, 60 s"
    }
   },
@@ -62,8 +62,19 @@
     "P1_is_identified_by": {
      "P190_has_symbolic_content": "Handheld XRF spectrometer of the example lab (fictional)"
     },
-    "P2_has_type": "X-ray fluorescence spectrometer",
+    "geraetetyp": "X-ray fluorescence spectrometer",
     "geraeteeinstellungen": "50 kV, 30 s, 1 mm spot"
+   }
+  },
+  {
+   "class": "https://www.w3id.org/conservation/terms/ontology/Untersuchungsgeraet",
+   "key": "microscope",
+   "data": {
+    "P1_is_identified_by": {
+     "P190_has_symbolic_content": "Transmitted-light microscope of the example lab (fictional)"
+    },
+    "geraetetyp": "polarising light microscope",
+    "geraeteeinstellungen": "200× and 400×, crossed polarisers"
    }
   },
   {
@@ -75,11 +86,11 @@
       "P190_has_symbolic_content": "Disc brooch with garnet inlays"
      }
     ],
-    "P1_is_identified_by@Kennzeichnungsnummer": {
+    "hatKennzeichnungsnummer": {
      "P190_has_symbolic_content": "EX-2026-0112",
-     "P2_has_type": "inventory number"
+     "nummernart": "inventory number"
     },
-    "P1_is_identified_by@WeitereObjektnummer": [
+    "hatWeitereObjektnummer": [
      {
       "P190_has_symbolic_content": [
        "Fd. 112-7"
@@ -87,8 +98,8 @@
       "artDerObjektnummer": "find number"
      }
     ],
-    "^P108_has_produced": {
-     "P7_took_place_at": [
+    "^hergestelltesObjekt": {
+     "herkunftsort": [
       "Example site 'Am Kirchberg', grave 112 (female burial) — invented"
      ],
      "P4_has_time-span": {
@@ -98,13 +109,13 @@
        }
       ]
      },
-     "P32_used_general_technique": [
+     "technik": [
       "cast copper alloy",
       "garnet cloisonné",
       "fire gilding"
      ]
     },
-    "^P24_transferred_title_of": {
+    "^erworbenesObjekt": {
      "P4_has_time-span": {
       "P82_at_some_time_within": "2026-02-03"
      }
@@ -112,99 +123,23 @@
     "ansprechperson": {
      "ref": "#erika"
     },
-    "P55_has_current_location": [
+    "standort": [
      "Conservation lab, climate cabinet 2"
     ],
     "objektbeziehung": [
      "Found together with a glass bead necklace in grave 112 (EX-2026-0113)"
     ],
     "weitereObjekteigenschaften": "Four triangular and one central round garnet plate in gold foil-backed cells; iron pin on the reverse.",
-    "P2_has_type": "http://vocab.getty.edu/aat/300045995",
-    "P45_consists_of": [
+    "objekttyp": "http://vocab.getty.edu/aat/300045995",
+    "material": [
      "https://www.w3id.org/archlink/terms/conservationthesaurus/FGB415",
      "https://www.w3id.org/archlink/terms/conservationthesaurus/FD5149",
      "https://www.w3id.org/archlink/terms/conservationthesaurus/D74F9D",
      "https://www.w3id.org/archlink/terms/conservationthesaurus/F71C6B"
-    ]
-   }
-  },
-  {
-   "class": "https://www.w3id.org/conservation/terms/ontology/Objekt",
-   "key": "necklace",
-   "data": {
-    "P102_has_title": [
+    ],
+    "^gelagertesObjekt": [
      {
-      "P190_has_symbolic_content": "Glass bead necklace"
-     }
-    ],
-    "P1_is_identified_by@Kennzeichnungsnummer": {
-     "P190_has_symbolic_content": "EX-2026-0113",
-     "P2_has_type": "inventory number"
-    },
-    "objektbeziehung": [
-     "Found together with the disc brooch in grave 112 (EX-2026-0112)"
-    ],
-    "P2_has_type": "http://vocab.getty.edu/aat/300046001",
-    "P45_consists_of": [
-     "https://www.w3id.org/archlink/terms/conservationthesaurus/DA2D73"
-    ],
-    "P55_has_current_location": [
-     "Conservation lab, storage drawer 4"
-    ]
-   }
-  },
-  {
-   "class": "https://www.w3id.org/conservation/terms/ontology/Probe",
-   "key": "fibre-sample",
-   "data": {
-    "P1_is_identified_by": {
-     "P190_has_symbolic_content": "EX-2026-0112-P1"
-    },
-    "probenbeschreibung": "Mineralised textile fibres from the reverse; result: flax, tabby weave"
-   }
-  },
-  {
-   "key": "brooch-documentation",
-   "data": {
-    "P1_is_identified_by": {
-     "P190_has_symbolic_content": "EX-2026-0112-D1"
-    },
-    "^P94_has_created": {
-     "P4_has_time-span": {
-      "P82_at_some_time_within": "2026-03-21"
-     },
-     "P14_carried_out_by": {
-      "ref": "#erika"
-     }
-    },
-    "^P16_used_specific_object": [
-     {
-      "P1_is_identified_by": [
-       {
-        "P190_has_symbolic_content": "1"
-       }
-      ],
-      "P14_carried_out_by": {
-       "ref": "#erika"
-      },
-      "P4_has_time-span": {
-       "P82_at_some_time_within": "2026-06-15"
-      }
-     }
-    ],
-    "P72_has_language": [
-     "English"
-    ],
-    "P104_is_subject_to": "Open access, CC BY 4.0",
-    "P105_right_held_by": {
-     "ref": "#institute"
-    },
-    "P67_refers_to": [
-     "Example literature: Smith, J. (2019). Garnet cloisonné brooches of the 6th century. Fictional Press."
-    ],
-    "P70_documents@Lagerungsphase": [
-     {
-      "P2_has_type": [
+      "lagerungsart": [
        {
         "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/C7C3B7",
         "label": {
@@ -217,51 +152,16 @@
        "P1_is_identified_by": {
         "P190_has_symbolic_content": "in wet soil until block lifting in 2025"
        }
-      },
-      "P12_occurred_in_the_presence_of": {
-       "ref": "#brooch"
       }
      }
     ],
-    "P70_documents@Erhaltungskonzept": [
-     {
-      "anlass": "new acquisition; preparation for study and a later exhibition",
-      "zielsetzung": "Stabilise the corrosion, expose the gilded front, keep the textile remains on the reverse.",
-      "P129_is_about": {
-       "ref": "#brooch"
-      }
-     }
-    ],
-    "P70_documents@Gefaehrdungsbewertung": {
-     "P4_has_time-span": {
-      "P82_at_some_time_within": "2026-03-21"
-     },
-     "P14_carried_out_by": {
-      "ref": "#erika"
-     },
-     "gefaehrdungshinweis": [
-      "treated with benzotriazole"
-     ],
-     "P141_assigned": [
-      "harmful substance"
-     ],
-     "schutzmassnahme": [
-      "wear nitrile gloves when handling"
-     ],
-     "P140_assigned_attribute_to": {
-      "ref": "#brooch"
-     }
-    },
-    "P70_documents@KonservatorischeBedingungen": {
+    "^betrifftObjekt@KonservatorischeBedingungen": {
      "temperatur": "18–20 °C",
      "luftfeuchtigkeit": "below 35 % relative humidity",
      "beleuchtungsstaerke": "max. 50 lx",
-     "uvSchutz": "UV filter, below 10 µW/lm",
-     "P129_is_about": {
-      "ref": "#brooch"
-     }
+     "uvSchutz": "UV filter, below 10 µW/lm"
     },
-    "P70_documents@Umgangsempfehlungen": {
+    "^betrifftObjekt@Umgangsempfehlungen": {
      "handhabungsempfehlung": [
       "Handle only with gloves; do not touch the garnet plates."
      ],
@@ -270,51 +170,118 @@
      ],
      "verpackungsTransportempfehlung": [
       "Transport lying down on the fitted support, in a closed box with silica gel."
-     ],
-     "P129_is_about": {
-      "ref": "#brooch"
-     }
-    },
-    "P70_documents@Objekt": {
-     "ref": "#brooch"
+     ]
     }
    }
   },
   {
-   "key": "necklace-documentation",
+   "class": "https://www.w3id.org/conservation/terms/ontology/Objekt",
+   "key": "necklace",
    "data": {
-    "P1_is_identified_by": {
-     "P190_has_symbolic_content": "EX-2026-0113-D1"
+    "P102_has_title": [
+     {
+      "P190_has_symbolic_content": "Glass bead necklace"
+     }
+    ],
+    "hatKennzeichnungsnummer": {
+     "P190_has_symbolic_content": "EX-2026-0113",
+     "nummernart": "inventory number"
     },
-    "^P94_has_created": {
+    "objektbeziehung": [
+     "Found together with the disc brooch in grave 112 (EX-2026-0112)"
+    ],
+    "objekttyp": "http://vocab.getty.edu/aat/300046001",
+    "material": [
+     "https://www.w3id.org/archlink/terms/conservationthesaurus/DA2D73"
+    ],
+    "standort": [
+     "Conservation lab, storage drawer 4"
+    ]
+   }
+  },
+  {
+   "class": "https://www.w3id.org/conservation/terms/ontology/Dokumentation",
+   "data": {
+    "dokumentiertesObjekt": {
+     "ref": "#brooch"
+    },
+    "P1_is_identified_by": {
+     "P190_has_symbolic_content": "EX-2026-0112-D1"
+    },
+    "^erstellterDatensatz": {
      "P4_has_time-span": {
-      "P82_at_some_time_within": "2026-02-05"
+      "P82_at_some_time_within": "2026-03-21"
      },
-     "P14_carried_out_by": {
+     "zustaendigePerson": {
       "ref": "#erika"
      }
     },
-    "P105_right_held_by": {
-     "ref": "#institute"
-    },
-    "P70_documents@Erhaltungskonzept": [
+    "^geaenderterDatensatz": [
      {
-      "zielsetzung": "Keep the beads in their original order; re-thread for storage.",
-      "P129_is_about": {
-       "ref": "#necklace"
+      "P1_is_identified_by": [
+       {
+        "P190_has_symbolic_content": "1"
+       }
+      ],
+      "zustaendigePerson": {
+       "ref": "#erika"
+      },
+      "P4_has_time-span": {
+       "P82_at_some_time_within": "2026-06-15"
       }
      }
     ],
-    "P70_documents@Objekt": {
-     "ref": "#necklace"
+    "sprache": [
+     "English"
+    ],
+    "zugangsrecht": "Open access, CC BY 4.0",
+    "literatur": [
+     "Example literature: Smith, J. (2019). Garnet cloisonné brooches of the 6th century. Fictional Press."
+    ],
+    "datenhaltendeEinrichtung": {
+     "ref": "#institute"
     }
+   }
+  },
+  {
+   "class": "https://www.w3id.org/conservation/terms/ontology/Erhaltungskonzept",
+   "key": "brooch-concept",
+   "data": {
+    "geplantesObjekt": {
+     "ref": "#brooch"
+    },
+    "anlass": "new acquisition; preparation for study and a later exhibition",
+    "zielsetzung": "Stabilise the corrosion, expose the gilded front, keep the textile remains on the reverse."
+   }
+  },
+  {
+   "class": "https://www.w3id.org/conservation/terms/ontology/Gefaehrdungsbewertung",
+   "data": {
+    "bewertetesObjekt": {
+     "ref": "#brooch"
+    },
+    "P4_has_time-span": {
+     "P82_at_some_time_within": "2026-03-21"
+    },
+    "zustaendigePerson": {
+     "ref": "#erika"
+    },
+    "gefaehrdungshinweis": [
+     "treated with benzotriazole"
+    ],
+    "gefaehrdungsart": [
+     "harmful substance"
+    ],
+    "schutzmassnahme": [
+     "wear nitrile gloves when handling"
+    ]
    }
   },
   {
    "class": "https://www.w3id.org/conservation/terms/ontology/Zustandserfassung",
    "data": {
-    "^P70_documents": {
-     "ref": "#brooch-documentation"
+    "erfasstesObjekt": {
+     "ref": "#brooch"
     },
     "P1_is_identified_by": {
      "P190_has_symbolic_content": "Z_2026-02-04"
@@ -322,9 +289,9 @@
     "P4_has_time-span": {
      "P82_at_some_time_within": "2026-02-04"
     },
-    "P2_has_type": "https://www.w3id.org/conservation/terms/shapes/A8ABBA-vor-eingriff",
+    "erfassungszeitpunkt": "https://www.w3id.org/conservation/terms/shapes/A8ABBA-vor-eingriff",
     "erfassungsanlass": "new acquisition (soil block from the excavation)",
-    "P14_carried_out_by": {
+    "zustaendigePerson": {
      "ref": "#erika"
     },
     "dokumentationsform": [
@@ -332,10 +299,10 @@
      "X-radiograph"
     ],
     "dokumentationsverweis": "Photo series EX-2026-0112_F01–F24",
-    "P35_has_identified": {
-     "P5_consists_of@Schaden": [
+    "festgestellterZustand": {
+     "hatSchaden": [
       {
-       "P2_has_type": [
+       "schadensphaenomen": [
         {
          "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/B9C457",
          "label": {
@@ -348,7 +315,7 @@
        "schadensfaktor": "chlorides from the burial soil"
       },
       {
-       "P2_has_type": [
+       "schadensphaenomen": [
         {
          "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/C3C616",
          "label": {
@@ -360,7 +327,7 @@
        "schadensfaktor": "burial in soil"
       },
       {
-       "P2_has_type": [
+       "schadensphaenomen": [
         {
          "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/F6CG68",
          "label": {
@@ -372,7 +339,7 @@
        "schadensfaktor": "soil pressure"
       }
      ],
-     "P5_consists_of@PhysischerZustand": [
+     "hatPhysischenZustand": [
       {
        "physischerObjektzustand": [
         "fragile; mineralised textile on the reverse"
@@ -384,36 +351,30 @@
       }
      ]
     },
-    "P9_consists_of": {
-     "P40_observed_dimension@Durchmesser": {
+    "hatMessung": {
+     "gemessenesMass@Durchmesser": {
       "P90_has_value": 34,
       "P91_has_unit": "http://qudt.org/vocab/unit/MilliM"
      },
-     "P40_observed_dimension@Hoehe": {
+     "gemessenesMass@Hoehe": {
       "P90_has_value": 9,
       "P91_has_unit": "http://qudt.org/vocab/unit/MilliM"
      },
-     "P40_observed_dimension@Masse": {
+     "gemessenesMass@Masse": {
       "P90_has_value": 12.4,
       "P91_has_unit": "http://qudt.org/vocab/unit/GM"
-     },
-     "P39_measured": {
-      "ref": "#brooch"
      }
     },
     "konservatorischeVorgeschichte": [
      "none known; lifted as a soil block on site"
-    ],
-    "P34_concerned": {
-     "ref": "#brooch"
-    }
+    ]
    }
   },
   {
    "class": "https://www.w3id.org/conservation/terms/ontology/Zustandserfassung",
    "data": {
-    "^P70_documents": {
-     "ref": "#brooch-documentation"
+    "erfasstesObjekt": {
+     "ref": "#brooch"
     },
     "P1_is_identified_by": {
      "P190_has_symbolic_content": "Z_2026-03-21"
@@ -421,29 +382,18 @@
     "P4_has_time-span": {
      "P82_at_some_time_within": "2026-03-21"
     },
-    "P2_has_type": "https://www.w3id.org/conservation/terms/shapes/A8ABBA-nach-eingriff",
+    "erfassungszeitpunkt": "https://www.w3id.org/conservation/terms/shapes/A8ABBA-nach-eingriff",
     "erfassungsanlass": "after the conservation intervention",
-    "P14_carried_out_by": {
+    "zustaendigePerson": {
      "ref": "#erika"
     },
     "dokumentationsform": [
      "condition report + photos"
     ],
-    "P35_has_identified": {
-     "P5_consists_of@PhysischerZustand": [
+    "festgestellterZustand": {
+     "hatSchaden": [
       {
-       "physischerObjektzustand": [
-        "stable; no active corrosion"
-       ],
-       "vollstaendigkeit": "about 95 %",
-       "stabilitaet": [
-        "stable"
-       ]
-      }
-     ],
-     "P5_consists_of@Schaden": [
-      {
-       "P2_has_type": [
+       "schadensphaenomen": [
         {
          "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/F6CG68",
          "label": {
@@ -454,10 +404,18 @@
        "schadensgrad": "pin bonded; tip of the pin still missing",
        "schadensfaktor": "soil pressure (before excavation)"
       }
+     ],
+     "hatPhysischenZustand": [
+      {
+       "physischerObjektzustand": [
+        "stable; no active corrosion"
+       ],
+       "vollstaendigkeit": "about 95 %",
+       "stabilitaet": [
+        "stable"
+       ]
+      }
      ]
-    },
-    "P34_concerned": {
-     "ref": "#brooch"
     },
     "konservatorischeVorgeschichte": [
      "conservation intervention LAB-2026-031 (March 2026)"
@@ -467,8 +425,8 @@
   {
    "class": "https://www.w3id.org/conservation/terms/ontology/Untersuchung",
    "data": {
-    "^P70_documents": {
-     "ref": "#brooch-documentation"
+    "untersuchtesObjekt": {
+     "ref": "#brooch"
     },
     "P1_is_identified_by": {
      "P190_has_symbolic_content": "2026-02-10_XR_1"
@@ -476,10 +434,10 @@
     "P4_has_time-span": {
      "P82_at_some_time_within": "2026-02-10"
     },
-    "P14_carried_out_by@Person": {
+    "zustaendigePerson": {
      "ref": "#erika"
     },
-    "P14_carried_out_by@Einrichtung": {
+    "durchfuehrendeEinrichtung": {
      "ref": "#lab"
     },
     "untersuchungsstelle": [
@@ -487,12 +445,12 @@
     ],
     "untersuchungsanlass": "structure under the corrosion before cleaning",
     "untersuchungsart": "non-destructive",
-    "P33_used_specific_technique": "X-radiography (Röntgenuntersuchung)",
+    "angewandtesVerfahren": "X-radiography (Röntgenuntersuchung)",
     "untersuchungsergebnis": "Cell walls under all garnet plates intact; the pin was repaired in antiquity with an iron rivet.",
-    "P125_used_object_of_type": [
+    "verwendetesMaterial": [
      "none (non-destructive)"
     ],
-    "P16_used_specific_object": [
+    "verwendetesGeraet": [
      {
       "ref": "#xray"
      }
@@ -502,8 +460,8 @@
   {
    "class": "https://www.w3id.org/conservation/terms/ontology/Untersuchung",
    "data": {
-    "^P70_documents": {
-     "ref": "#brooch-documentation"
+    "untersuchtesObjekt": {
+     "ref": "#brooch"
     },
     "P1_is_identified_by": {
      "P190_has_symbolic_content": "2026-02-18_RFA_1"
@@ -511,10 +469,10 @@
     "P4_has_time-span": {
      "P82_at_some_time_within": "2026-02-18"
     },
-    "P14_carried_out_by@Person": {
+    "zustaendigePerson": {
      "ref": "#erika"
     },
-    "P14_carried_out_by@Einrichtung": {
+    "durchfuehrendeEinrichtung": {
      "ref": "#lab"
     },
     "untersuchungsstelle": [
@@ -522,12 +480,12 @@
     ],
     "untersuchungsanlass": "material determination",
     "untersuchungsart": "non-destructive",
-    "P33_used_specific_technique": "X-ray fluorescence analysis (Röntgenfluoreszenzanalyse)",
+    "angewandtesVerfahren": "X-ray fluorescence analysis (Röntgenfluoreszenzanalyse)",
     "untersuchungsergebnis": "Copper-tin-zinc alloy; gold with mercury on the front: fire gilding.",
-    "P125_used_object_of_type": [
+    "verwendetesMaterial": [
      "none (non-destructive)"
     ],
-    "P16_used_specific_object": [
+    "verwendetesGeraet": [
      {
       "ref": "#xrf"
      }
@@ -536,46 +494,89 @@
   },
   {
    "class": "https://www.w3id.org/conservation/terms/ontology/Probennahme",
+   "key": "fibre-sampling",
    "data": {
-    "^P70_documents": {
-     "ref": "#brooch-documentation"
+    "beprobtesObjekt": {
+     "ref": "#brooch"
     },
     "probennahmeanlass": "fibre identification of the textile remains",
-    "P14_carried_out_by@Person": {
+    "zustaendigePerson": {
      "ref": "#erika"
     },
-    "P14_carried_out_by@Einrichtung": {
+    "durchfuehrendeEinrichtung": {
      "ref": "#lab"
     },
     "P4_has_time-span": {
      "P82_at_some_time_within": "2026-02-18"
     },
-    "P33_used_specific_technique": "scalpel removal under the stereo microscope",
+    "angewandtesVerfahren": "scalpel removal under the stereo microscope",
     "probennahmestelle": [
      "reverse, below the pin holder"
-    ],
-    "O3_sampled_from": {
-     "ref": "#brooch"
+    ]
+   }
+  },
+  {
+   "class": "https://www.w3id.org/conservation/terms/ontology/Probe",
+   "key": "fibre-sample",
+   "data": {
+    "^entnommeneProbe": {
+     "ref": "#fibre-sampling"
     },
-    "O5_removed": {
+    "P1_is_identified_by": {
+     "P190_has_symbolic_content": "EX-2026-0112-P1"
+    },
+    "probenbeschreibung": "Mineralised textile fibres from the reverse, below the pin holder"
+   }
+  },
+  {
+   "class": "https://www.w3id.org/conservation/terms/ontology/Untersuchung",
+   "data": {
+    "untersuchteProbe": {
      "ref": "#fibre-sample"
-    }
+    },
+    "P1_is_identified_by": {
+     "P190_has_symbolic_content": "2026-02-19_LM_1"
+    },
+    "P4_has_time-span": {
+     "P82_at_some_time_within": "2026-02-19"
+    },
+    "zustaendigePerson": {
+     "ref": "#erika"
+    },
+    "durchfuehrendeEinrichtung": {
+     "ref": "#lab"
+    },
+    "untersuchungsstelle": [
+     "fibre sample EX-2026-0112-P1"
+    ],
+    "untersuchungsanlass": "fibre identification of the textile remains",
+    "untersuchungsart": "destructive (sample)",
+    "angewandtesVerfahren": "Transmitted-light microscopy (Durchlichtmikroskopie)",
+    "untersuchungsergebnis": "Flax fibres, tabby weave; fully mineralised by copper corrosion.",
+    "verwendetesMaterial": [
+     "glycerol (mounting medium)"
+    ],
+    "verwendetesGeraet": [
+     {
+      "ref": "#microscope"
+     }
+    ]
    }
   },
   {
    "class": "https://www.w3id.org/conservation/terms/ontology/Erhaltungsmassnahme",
    "key": "brooch-intervention",
    "data": {
-    "^P70_documents": {
-     "ref": "#brooch-documentation"
+    "behandeltesObjekt": {
+     "ref": "#brooch"
     },
     "P1_is_identified_by": {
      "P190_has_symbolic_content": "LAB-2026-031"
     },
-    "P14_carried_out_by@Person": {
+    "zustaendigePerson": {
      "ref": "#erika"
     },
-    "P14_carried_out_by@Einrichtung": {
+    "durchfuehrendeEinrichtung": {
      "ref": "#lab"
     },
     "P4_has_time-span": {
@@ -586,18 +587,18 @@
      "P90_has_value": 38,
      "P91_has_unit": "http://qudt.org/vocab/unit/HR"
     },
-    "P31_has_modified": {
-     "ref": "#brooch"
+    "umgesetztesKonzept": {
+     "ref": "#brooch-concept"
     }
    }
   },
   {
    "class": "https://www.w3id.org/conservation/terms/ontology/Eingriff",
    "data": {
-    "^P9_consists_of": {
+    "^hatEingriff": {
      "ref": "#brooch-intervention"
     },
-    "P32_used_general_technique": [
+    "technik": [
      {
       "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/G814D2",
       "label": {
@@ -606,13 +607,13 @@
       }
      }
     ],
-    "P16_used_specific_object@E22_Human-Made_Object": [
+    "werkzeug": [
      "scalpel",
      "stereo microscope"
     ],
-    "P16_used_specific_object@Materialeinsatz": [
+    "materialeinsatz": [
      {
-      "P45_consists_of": [
+      "material": [
        {
         "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/D72F3A",
         "label": {
@@ -629,10 +630,10 @@
   {
    "class": "https://www.w3id.org/conservation/terms/ontology/Eingriff",
    "data": {
-    "^P9_consists_of": {
+    "^hatEingriff": {
      "ref": "#brooch-intervention"
     },
-    "P32_used_general_technique": [
+    "technik": [
      {
       "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/G98FD4",
       "label": {
@@ -641,9 +642,9 @@
       }
      }
     ],
-    "P16_used_specific_object@Materialeinsatz": [
+    "materialeinsatz": [
      {
-      "P45_consists_of": [
+      "material": [
        {
         "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/B6B615",
         "label": {
@@ -655,7 +656,7 @@
       "konzentration": "3 % in ethanol"
      }
     ],
-    "P16_used_specific_object@E22_Human-Made_Object": [
+    "werkzeug": [
      "brush",
      "desiccator"
     ]
@@ -664,10 +665,10 @@
   {
    "class": "https://www.w3id.org/conservation/terms/ontology/Eingriff",
    "data": {
-    "^P9_consists_of": {
+    "^hatEingriff": {
      "ref": "#brooch-intervention"
     },
-    "P32_used_general_technique": [
+    "technik": [
      {
       "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/DA9CGG",
       "label": {
@@ -683,9 +684,9 @@
       }
      }
     ],
-    "P16_used_specific_object@Materialeinsatz": [
+    "materialeinsatz": [
      {
-      "P45_consists_of": [
+      "material": [
        {
         "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/A14455",
         "label": {
@@ -697,7 +698,7 @@
       "bezugsquelle": "conservation supplier (example)"
      },
      {
-      "P45_consists_of": [
+      "material": [
        {
         "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/D72F3A",
         "label": {
@@ -708,7 +709,7 @@
       ]
      }
     ],
-    "P16_used_specific_object@E22_Human-Made_Object": [
+    "werkzeug": [
      "fine brush"
     ]
    }
@@ -716,10 +717,10 @@
   {
    "class": "https://www.w3id.org/conservation/terms/ontology/Monitoring",
    "data": {
-    "^P70_documents": {
-     "ref": "#brooch-documentation"
+    "ueberwachtesObjekt": {
+     "ref": "#brooch"
     },
-    "P14_carried_out_by": {
+    "zustaendigePerson": {
      "ref": "#erika"
     },
     "P4_has_time-span": {
@@ -732,9 +733,6 @@
     "monitoringergebnis": [
      "All values within the target range; no new corrosion."
     ],
-    "P12_occurred_in_the_presence_of": {
-     "ref": "#brooch"
-    },
     "ueberpruefteBedingung": [
      "climate cabinet 2",
      "data logger readings April–June"
@@ -742,28 +740,52 @@
    }
   },
   {
+   "class": "https://www.w3id.org/conservation/terms/ontology/Dokumentation",
+   "data": {
+    "dokumentiertesObjekt": {
+     "ref": "#necklace"
+    },
+    "P1_is_identified_by": {
+     "P190_has_symbolic_content": "EX-2026-0113-D1"
+    },
+    "^erstellterDatensatz": {
+     "P4_has_time-span": {
+      "P82_at_some_time_within": "2026-02-05"
+     },
+     "zustaendigePerson": {
+      "ref": "#erika"
+     }
+    },
+    "datenhaltendeEinrichtung": {
+     "ref": "#institute"
+    }
+   }
+  },
+  {
+   "class": "https://www.w3id.org/conservation/terms/ontology/Erhaltungskonzept",
+   "data": {
+    "geplantesObjekt": {
+     "ref": "#necklace"
+    },
+    "zielsetzung": "Keep the beads in their original order; re-thread for storage."
+   }
+  },
+  {
    "class": "https://www.w3id.org/conservation/terms/ontology/Zustandserfassung",
    "data": {
-    "^P70_documents": {
-     "ref": "#necklace-documentation"
+    "erfasstesObjekt": {
+     "ref": "#necklace"
     },
     "P4_has_time-span": {
      "P82_at_some_time_within": "2026-02-05"
     },
-    "P14_carried_out_by": {
+    "zustaendigePerson": {
      "ref": "#erika"
     },
-    "P35_has_identified": {
-     "P5_consists_of@PhysischerZustand": [
+    "festgestellterZustand": {
+     "hatSchaden": [
       {
-       "physischerObjektzustand": [
-        "38 beads, thread lost; beads stable"
-       ]
-      }
-     ],
-     "P5_consists_of@Schaden": [
-      {
-       "P2_has_type": [
+       "schadensphaenomen": [
         {
          "uri": "https://www.w3id.org/archlink/terms/conservationthesaurus/DGC3A9",
          "label": {
@@ -774,15 +796,19 @@
        ],
        "schadensgrad": "slight, on 3 of 38 beads"
       }
+     ],
+     "hatPhysischenZustand": [
+      {
+       "physischerObjektzustand": [
+        "38 beads, thread lost; beads stable"
+       ]
+      }
      ]
     },
     "P1_is_identified_by": {
      "P190_has_symbolic_content": "Z_2026-02-05"
     },
-    "erfassungsanlass": "new acquisition",
-    "P34_concerned": {
-     "ref": "#necklace"
-    }
+    "erfassungsanlass": "new acquisition"
    }
   }
  ]

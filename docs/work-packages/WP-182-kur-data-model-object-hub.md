@@ -1,6 +1,6 @@
 # WP-182: KuR data model with the object as hub (seed change)
 
-Status: ready   <!-- ready set by the human 2026-11-24 ("If everything is decided set them ready") -->
+Status: done   <!-- ready set by the human 2026-11-24 ("If everything is decided set them ready") -->
 
 Tier: strong   ·   Depends on: WP-186, WP-188, WP-189 (batch Addresses and organisations changed the same seeds)   ·   Size: M, upper end after D1/D4/D9 (one commit series; data rewrite of the example counted apart, see Seams)
 

@@ -543,8 +543,8 @@ def test_seed_profile_installs_the_kur_standard_profile(db):
     project = Project.objects.get(slug="kur-standard")
     profile = Profile.objects.get(project=project)
     report = project.import_report
-    assert (project.origin, project.visibility, project.releases.get().version) == ("frozen", "public", "0.3")
-    assert profile.default_class == "https://www.w3id.org/conservation/terms/ontology/Dokumentation"
+    assert (project.origin, project.visibility, project.releases.get().version) == ("frozen", "public", "0.4")
+    assert profile.default_class == "https://www.w3id.org/conservation/terms/ontology/Objekt"
     assert report["unsupported"] == [] and report["bindings_without_source"] == [] and report["notes"] == {}
     fields = [f for form in profile.class_forms for f in form["fields"]]
     kinds = {}
@@ -572,14 +572,15 @@ def test_seed_profile_installs_the_kur_standard_profile(db):
     assert summary == json.loads(SNAPSHOT), json.dumps(summary, ensure_ascii=False)
 
 
-# Summary of the KuR profile (2026-11-16, class forms from WP-161; obligation levels WP-046, input types WP-069); check its plausibility when the seeds change.
-SNAPSHOT = """{"fields": 160,
- "forms": {"Dokumentation": 45, "Eingriff": 8, "Einrichtung": 1, "Erhaltungsmassnahme": 12, "Monitoring": 10, "Objekt": 18,
-  "Person": 1, "Probe": 2, "Probennahme": 9, "Untersuchung": 14, "Untersuchungsgeraet": 3, "Zustandserfassung": 37},
- "groups": ["Administrative Metadaten", "Präventive Konservierung"],
- "kinds": {"entity": 63, "text": 50, "date": 11, "text_or_uri": 17, "concept": 4, "number": 6, "uri": 9}, "sections": 20,
- "relations": {"list": 6, "reference": 37},
- "obligations": {"mandatory": 64, "conditional": 29, "recommended": 35, "optional": 32},
+# Summary of the KuR profile (2026-11-24, object as hub WP-182; class forms from WP-161; obligation levels WP-046, input types WP-069); check its plausibility when the seeds change.
+SNAPSHOT = """{"fields": 155,
+ "forms": {"Objekt": 41, "Dokumentation": 13, "Eingriff": 8, "Einrichtung": 1, "Erhaltungskonzept": 3, "Erhaltungsmassnahme": 11,
+  "Gefaehrdungsbewertung": 6, "Monitoring": 9, "Person": 1, "Probe": 4, "Probennahme": 8, "Untersuchung": 13,
+  "Untersuchungsgeraet": 3, "Zustandserfassung": 34},
+ "groups": ["Präventive Konservierung", "Objektbeschreibung"],
+ "kinds": {"entity": 58, "text": 50, "text_or_uri": 17, "date": 11, "uri": 9, "concept": 4, "number": 6}, "sections": 20,
+ "relations": {"list": 11, "reference": 27},
+ "obligations": {"mandatory": 53, "conditional": 27, "recommended": 35, "optional": 40},
  "bound": ["Eingriff", "Schadensphänomen", "Verwendetes Material (Eingriff)", "bisherige Umgebungsbedingungen"],
  "yes_no": ["Klimawerte", "Lichtexposition", "Schadstoffe", "biologischer Befall"],
  "choices": {"Einheit (Zeitaufwand)": ["minutes", "hours", "days"],

@@ -5,6 +5,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-182: KuR data model with the object as hub (2026-11-24)
+- Seed change (Q109): KuR ontology `0.2-entwurf`, KuR form `0.4`. New `fixtures/build/kur-relations.csv`: 50 own KuR relation
+  properties, each with labels de/en and one CRM or CRMsci superproperty (`kur:ansprechperson`, `kur:hatArbeitsaufwand` without,
+  as decided); domain and range are collected from the paths (`owl:unionOf` for several classes). Every hop between KuR classes,
+  every reference to a page and every single-step CRM field uses one; names, identifiers, measurements and time spans stay CRM paths.
+- The object is the default page and lists documentation records, condition assessments, interventions, examinations, monitorings,
+  samplings, risk assessments and conservation concepts (event → object in the ontology, the lists walk the step back); production
+  (`kur:Herstellung` ⊑ E12) and receipt (`kur:Eingang` ⊑ E8) are new sections of the object with dating, creator, technique,
+  provenance and date of receipt; conservation conditions, handling recommendations and previous environmental conditions moved
+  to the object. A sampling lists its samples, a sample its examinations (`build.py` allows a list under several parents).
+  The `+objektbezug-*` fields are gone (generated back references); `fixtures/build/beispiel-datensatz.ttl` deleted.
+- Example project rewritten for the new form (26 records, adds a microscope and the examination of the fibre sample); `docs/demo.md`
+  starts from the object.
+
 ### WP-190: Test suite audit (2026-11-22)
 - `make test-audit` (opt-in, not part of `make test`) collects coverage per test, code only tests reach (vulture, knip) and the
   slowest tests into `docs/audit/<yyyy-mm>-tests/raw/`; new dev dependencies `pytest-cov`, `vulture`, `knip`, `@vitest/coverage-v8`.
