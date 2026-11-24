@@ -5,6 +5,7 @@ import { getResource, listResources, registryProperties, resourceTree } from "@/
 import type { ResourceOut } from "@/api/app/types.gen"
 import { ClassBrowser } from "@/components/ontology/class-browser"
 import { projectFixture } from "@/test/fixtures"
+import { findClassGraph } from "@/test/graph"
 import { renderWithProviders } from "@/test/render"
 
 vi.mock("@/api/app/sdk.gen")
@@ -70,7 +71,7 @@ afterEach(() => window.localStorage.clear())
 
 // An open detail panel is modal, so the graph behind it is hidden from the accessibility tree: queries pass `hidden`.
 const hidden = { hidden: true }
-const graph = () => screen.findByRole("region", { name: "Graph of classes", ...hidden })
+const graph = findClassGraph
 const node = async (name: string | RegExp) => within(await graph()).findByRole("button", { name, ...hidden })
 const noNode = async (name: string | RegExp) => within(await graph()).queryByRole("button", { name, ...hidden })
 

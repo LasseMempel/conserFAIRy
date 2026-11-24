@@ -12,6 +12,7 @@ import {
 import type { ProjectDetailOut, ResourceOut } from "@/api/app/types.gen"
 import { ClassBrowser } from "@/components/ontology/class-browser"
 import { projectFixture } from "@/test/fixtures"
+import { findClassGraph } from "@/test/graph"
 import { renderWithProviders } from "@/test/render"
 
 vi.mock("@/api/app/sdk.gen")
@@ -125,7 +126,7 @@ const hidden = { hidden: true }
 /** Without a selection the graph shows every class (WP-178 D3); a selected class is focused with what its relations reach. */
 const open = async (project: ProjectDetailOut = EDITOR, route = "/") => {
   const view = renderWithProviders(<ClassBrowser project={project} />, { route })
-  await screen.findByRole("region", { name: "Graph of classes", ...hidden })
+  await findClassGraph()
   await waitFor(() => expect(document.querySelector(".react-flow__edge")).not.toBeNull())
   return view
 }
