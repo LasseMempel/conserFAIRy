@@ -33,3 +33,10 @@ class ReleaseClassOut(Schema):
     uri: str
     label: LangMap
     definition: dict[str, str]
+    parents: list[str] = Field(
+        description="What it is based on (WP-159): superclasses, or superproperties of a property, inside the release or outside it"
+    )
+
+
+class ReleasePropertyOut(ReleaseClassOut):
+    """A property of a data model release with its superproperties as `parents` ("Based on", WP-159 D4)."""

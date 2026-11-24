@@ -1860,7 +1860,54 @@
             }
           }
         },
-        "description": "Readers of the project: the classes of one of its releases, by label (WP-112: what a new form can document).",
+        "description": "Readers of the project: the classes of one of its releases, by label (WP-112: what a new form can document; WP-159: what a\nclass can be based on).",
+        "tags": [
+          "releases"
+        ]
+      }
+    },
+    "/api/projects/{slug}/releases/{version}/properties": {
+      "get": {
+        "operationId": "release_properties",
+        "summary": "Release Properties",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,49}$",
+              "title": "Version",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReleasePropertyOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            }
+          }
+        },
+        "description": "Readers of the project: the properties of one of its releases, by label (WP-159: what a property can be based on).",
         "tags": [
           "releases"
         ]
@@ -6064,14 +6111,63 @@
             },
             "title": "Definition",
             "type": "object"
+          },
+          "parents": {
+            "description": "What it is based on (WP-159): superclasses, or superproperties of a property, inside the release or outside it",
+            "items": {
+              "type": "string"
+            },
+            "title": "Parents",
+            "type": "array"
           }
         },
         "required": [
           "uri",
           "label",
-          "definition"
+          "definition",
+          "parents"
         ],
         "title": "ReleaseClassOut",
+        "type": "object"
+      },
+      "ReleasePropertyOut": {
+        "description": "A property of a data model release with its superproperties as `parents` (\"Based on\", WP-159 D4).",
+        "properties": {
+          "uri": {
+            "title": "Uri",
+            "type": "string"
+          },
+          "label": {
+            "additionalProperties": {
+              "maxLength": 500,
+              "type": "string"
+            },
+            "title": "Label",
+            "type": "object"
+          },
+          "definition": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Definition",
+            "type": "object"
+          },
+          "parents": {
+            "description": "What it is based on (WP-159): superclasses, or superproperties of a property, inside the release or outside it",
+            "items": {
+              "type": "string"
+            },
+            "title": "Parents",
+            "type": "array"
+          }
+        },
+        "required": [
+          "uri",
+          "label",
+          "definition",
+          "parents"
+        ],
+        "title": "ReleasePropertyOut",
         "type": "object"
       },
       "ProfileOut": {

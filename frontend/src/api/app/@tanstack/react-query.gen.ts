@@ -66,6 +66,7 @@ import {
   recordsShacl,
   registryProperties,
   releaseClasses,
+  releaseProperties,
   removeImport,
   removeMember,
   removeOrganisationMember,
@@ -190,6 +191,8 @@ import type {
   RegistryPropertiesResponse,
   ReleaseClassesData,
   ReleaseClassesResponse,
+  ReleasePropertiesData,
+  ReleasePropertiesResponse,
   RemoveImportData,
   RemoveImportResponse,
   RemoveMemberData,
@@ -1013,7 +1016,8 @@ export const releaseClassesQueryKey = (options: Options<ReleaseClassesData>) =>
 /**
  * Release Classes
  *
- * Readers of the project: the classes of one of its releases, by label (WP-112: what a new form can document).
+ * Readers of the project: the classes of one of its releases, by label (WP-112: what a new form can document; WP-159: what a
+ * class can be based on).
  */
 export const releaseClassesOptions = (options: Options<ReleaseClassesData>) =>
   queryOptions<ReleaseClassesResponse, DefaultError, ReleaseClassesResponse, ReturnType<typeof releaseClassesQueryKey>>(
@@ -1030,6 +1034,33 @@ export const releaseClassesOptions = (options: Options<ReleaseClassesData>) =>
       queryKey: releaseClassesQueryKey(options),
     }
   )
+
+export const releasePropertiesQueryKey = (options: Options<ReleasePropertiesData>) =>
+  createQueryKey("releaseProperties", options)
+
+/**
+ * Release Properties
+ *
+ * Readers of the project: the properties of one of its releases, by label (WP-159: what a property can be based on).
+ */
+export const releasePropertiesOptions = (options: Options<ReleasePropertiesData>) =>
+  queryOptions<
+    ReleasePropertiesResponse,
+    DefaultError,
+    ReleasePropertiesResponse,
+    ReturnType<typeof releasePropertiesQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await releaseProperties({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: releasePropertiesQueryKey(options),
+  })
 
 export const getProfileQueryKey = (options: Options<GetProfileData>) => createQueryKey("getProfile", options)
 

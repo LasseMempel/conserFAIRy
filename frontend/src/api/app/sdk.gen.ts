@@ -120,6 +120,8 @@ import type {
   RegistryPropertiesResponses,
   ReleaseClassesData,
   ReleaseClassesResponses,
+  ReleasePropertiesData,
+  ReleasePropertiesResponses,
   RemoveImportData,
   RemoveImportResponses,
   RemoveMemberData,
@@ -767,13 +769,27 @@ export const getRelease = <ThrowOnError extends boolean = false>(
 /**
  * Release Classes
  *
- * Readers of the project: the classes of one of its releases, by label (WP-112: what a new form can document).
+ * Readers of the project: the classes of one of its releases, by label (WP-112: what a new form can document; WP-159: what a
+ * class can be based on).
  */
 export const releaseClasses = <ThrowOnError extends boolean = false>(
   options: Options<ReleaseClassesData, ThrowOnError>
 ): RequestResult<ReleaseClassesResponses, unknown, ThrowOnError> =>
   (options.client ?? client).get<ReleaseClassesResponses, unknown, ThrowOnError>({
     url: "/api/projects/{slug}/releases/{version}/classes",
+    ...options,
+  })
+
+/**
+ * Release Properties
+ *
+ * Readers of the project: the properties of one of its releases, by label (WP-159: what a property can be based on).
+ */
+export const releaseProperties = <ThrowOnError extends boolean = false>(
+  options: Options<ReleasePropertiesData, ThrowOnError>
+): RequestResult<ReleasePropertiesResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<ReleasePropertiesResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/releases/{version}/properties",
     ...options,
   })
 

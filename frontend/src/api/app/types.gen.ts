@@ -1256,6 +1256,42 @@ export type ReleaseClassOut = {
   definition: {
     [key: string]: string
   }
+  /**
+   * Parents
+   *
+   * What it is based on (WP-159): superclasses, or superproperties of a property, inside the release or outside it
+   */
+  parents: Array<string>
+}
+
+/**
+ * ReleasePropertyOut
+ *
+ * A property of a data model release with its superproperties as `parents` ("Based on", WP-159 D4).
+ */
+export type ReleasePropertyOut = {
+  /**
+   * Uri
+   */
+  uri: string
+  /**
+   * Label
+   */
+  label: {
+    [key: string]: string
+  }
+  /**
+   * Definition
+   */
+  definition: {
+    [key: string]: string
+  }
+  /**
+   * Parents
+   *
+   * What it is based on (WP-159): superclasses, or superproperties of a property, inside the release or outside it
+   */
+  parents: Array<string>
 }
 
 /**
@@ -3183,6 +3219,33 @@ export type ReleaseClassesResponses = {
 }
 
 export type ReleaseClassesResponse = ReleaseClassesResponses[keyof ReleaseClassesResponses]
+
+export type ReleasePropertiesData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+    /**
+     * Version
+     */
+    version: string
+  }
+  query?: never
+  url: "/api/projects/{slug}/releases/{version}/properties"
+}
+
+export type ReleasePropertiesResponses = {
+  /**
+   * Response
+   *
+   * OK
+   */
+  200: Array<ReleasePropertyOut>
+}
+
+export type ReleasePropertiesResponse = ReleasePropertiesResponses[keyof ReleasePropertiesResponses]
 
 export type GetProfileData = {
   body?: never

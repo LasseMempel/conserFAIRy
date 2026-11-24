@@ -52,17 +52,42 @@ class PropertyCandidates:
         return self._chain or ReleaseChain(self.release, self.user)
 
     def classes(self) -> list[dict]:
-        """The release's own classes (not deprecated), by label: what a new form can document (WP-112)."""
-        found = [(uri, row) for uri, row in self.own_rows.items() if self.is_class(uri)]
+        """The release's own classes (not deprecated), by label: what a new form can document (WP-112), each with its parents."""
+        return self._entries((OWL_CLASS,), "subClassOf")
+
+    def properties(self) -> list[dict]:
+        """The release's own properties (not deprecated), by label, each with its superproperties ("Based on", WP-159 D4)."""
+        return self._entries(PROPERTY_TYPES, "subPropertyOf")
+
+    def _entries(self, types: tuple[str, ...], parent_key: str) -> list[dict]:
+        """Own entries of `types`, by label; `parents`: what each lists under `parent_key` as full URIs, inside the release or
+        outside it (WP-159 D3). Read from this release's snapshot only, so nothing of other releases is revealed."""
+        found = [
+            (uri, row)
+            for uri, row in self.own_rows.items()
+            if row["type"] in types and row.get("status") != "deprecated"
+        ]
         found.sort(key=lambda item: self._sort_label(*item))
         return [
             {
                 "uri": uri,
                 "label": (row.get("data") or {}).get("label") or {},
                 "definition": self._definition(row.get("data") or {}),
+                "parents": self._own_refs(row, parent_key),
             }
             for uri, row in found[:MAX_CANDIDATES]
         ]
+
+    def _own_refs(self, row: dict, key: str) -> list[str]:
+        """A stored reference list of an own row as full URIs: `{"ref": …}` under the release's namespace, `{"uri": …}` as it is."""
+        values = (row.get("data") or {}).get(key)
+        values = values if isinstance(values, list) else [values]
+        namespace = ReleaseService.namespace(self.release)
+        found = []
+        for ref in values:
+            if isinstance(ref, dict) and (ref.get("uri") or ref.get("ref")):
+                found.append(ref.get("uri") or ReleaseService.uri_in(namespace, ref["ref"]))
+        return found
 
     def is_class(self, uri: str) -> bool:
         """Whether `uri` is an own class of the release (not deprecated)."""

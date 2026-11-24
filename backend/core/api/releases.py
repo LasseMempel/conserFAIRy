@@ -7,7 +7,7 @@ from ninja import Path, Router, Status
 from ninja.security import SessionAuth
 
 from core.models import Release
-from core.schemas.releases import VERSION_PATTERN, ReleaseClassOut, ReleaseIn, ReleaseOut
+from core.schemas.releases import VERSION_PATTERN, ReleaseClassOut, ReleaseIn, ReleaseOut, ReleasePropertyOut
 from core.services.identifiers import UriBuilder
 from core.services.projects import ProjectService
 from core.services.property_candidates import PropertyCandidates
@@ -55,6 +55,16 @@ def get_release(request: HttpRequest, slug: str, version: str = Path(..., patter
 
 @router.get("/{slug}/releases/{version}/classes", response=list[ReleaseClassOut], auth=None)
 def release_classes(request: HttpRequest, slug: str, version: str = Path(..., pattern=rf"^{VERSION_PATTERN.pattern}$")):
-    """Readers of the project: the classes of one of its releases, by label (WP-112: what a new form can document)."""
+    """Readers of the project: the classes of one of its releases, by label (WP-112: what a new form can document; WP-159: what a
+    class can be based on)."""
     project, _ = ProjectService(request.user).get(slug)
     return PropertyCandidates(ReleaseService.get(project, version)).classes()
+
+
+@router.get("/{slug}/releases/{version}/properties", response=list[ReleasePropertyOut], auth=None)
+def release_properties(
+    request: HttpRequest, slug: str, version: str = Path(..., pattern=rf"^{VERSION_PATTERN.pattern}$")
+):
+    """Readers of the project: the properties of one of its releases, by label (WP-159: what a property can be based on)."""
+    project, _ = ProjectService(request.user).get(slug)
+    return PropertyCandidates(ReleaseService.get(project, version)).properties()
