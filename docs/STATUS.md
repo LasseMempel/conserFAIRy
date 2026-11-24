@@ -1,7 +1,7 @@
 # STATUS (2026-11-24)
 
 Present tense, one page: **rules an agent would not find by searching**, not how things work. History goes to `CHANGELOG.md`.
-Per package: replace your area's line; add one only for a new area. Over 950 words the batch end compacts once (AGENTS.md).
+Per package: replace your area's line; add one only for a new area. Over 1000 words the batch end compacts once (AGENTS.md).
 
 ## Backend (`backend/`)
 - Django 6, django-ninja at `/api/` (operation ids = view names), allauth headless, ORCID the only login (iD + name only).

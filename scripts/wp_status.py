@@ -32,7 +32,7 @@ SENSITIVE = (
     "frontend/src/lib/api-client.ts",
     "frontend/nginx.conf",
 )
-STATUS_WORDS = 950  # one page: above it `make next` warns, the batch end compacts the file
+STATUS_WORDS = 1000  # one page: above it `make next` warns, the batch end compacts the file
 STATUS_HARD_WORDS = 1200  # a forgotten compaction: fails
 QUEUE = re.compile(r"^## Order of the next batches.*?\n(.*?)(?=^## )", re.M | re.S)
 QUESTION = re.compile(r"^\| (Q\d+) \|.*\| open \| ([^|]*) \|$", re.M)

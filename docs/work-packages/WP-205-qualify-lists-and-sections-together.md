@@ -46,8 +46,8 @@ A designer warning for such pairs (not needed once the export is right, D1). Rev
 writer/validator disagreements (WP-076).
 
 ## Decisions
-- D1 **Fix the export, or forbid the pair in the form designer?** **Recommendation: fix the export** (the pair is a legitimate
-  form; a refusal would be a special case in the designer).
+- D1 **Fix the export, or forbid the pair in the form designer?** **Decided (human 2026-11-24): fix the export** (option A): one big
+  form over the whole data model must stay possible next to forms for single classes, so the pair is legitimate.
 - D2 **KuR seed:** keep `kur:geplantesObjekt` for the conservation concept. **Recommendation: keep** (it is a meaningful own
   relation; no seed change).
 

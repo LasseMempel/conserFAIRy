@@ -20,6 +20,9 @@ Work runs in batches the human starts. One batch = a handful of packages that fi
 1. **Prepare** (human asks for the next batch): take the first line of `docs/roadmap.md` § Order of the next batches (the only place the
    order is written; propose changes to it, never skip it silently), write or update its package files (draft), and give the
    human **one list** of every decision and input they need, each with a recommendation. Do not implement yet.
+   The list must be decidable without opening a package: per package one sentence on what it builds; per decision what the person
+   will see or be able to do, the options with their consequence (what is lost, what grows, tier or size change), the recommendation
+   and why. Name things by what they are on screen, not by package jargon; explain earlier terms in a half sentence.
    A package is size S or M (about 800 changed hand-written lines incl. tests); split anything larger by seam (API, UI, follow-up)
    before asking for approval. Tier `+review` is not a judgment call: see § Security-sensitive areas.
 2. **Approve:** write the human's answers into the packages, `docs/open-questions.md` (and ADRs if a decision is architectural); move
