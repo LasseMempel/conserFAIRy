@@ -1,4 +1,4 @@
-# STATUS (2026-11-22)
+# STATUS (2026-11-24)
 
 Present tense, one page: **rules an agent would not find by searching**, not how things work. History goes to `CHANGELOG.md`.
 Per package: replace your area's line; add one only for a new area. Over 950 words the batch end compacts once (AGENTS.md).
@@ -16,7 +16,7 @@ Per package: replace your area's line; add one only for a new area. Over 950 wor
 - Platform URIs (ADR-0025 B1): frozen/continued imports refuse kept platform URIs.
   `LinkBuilder.resolve_uri`: same project → connected readable projects → single public match; another project's URI resolves
   only within its latest release, except records of a readable documentation project. Only own referrers block a delete.
-- Releases: immutable; freeze slug and published resources. `ReleaseChain` walks the snapshots' `imports` (cycles end;
+- Releases: immutable; freeze published resources. `ReleaseChain` walks the snapshots' `imports` (cycles end;
   unreadable releases skipped); `.live` starts from the current project.
 - Imports: never the network; strict per Q27 (ADR-0029 § 1 fallbacks). Frozen new editions: diff by local id, removed → deprecated.
 - Profiles: `class_forms` (one per class, named by it, ADR-0031 § 3) + `default_class`; `PUT` needs `revision`. Nesting `inline` |
@@ -25,12 +25,12 @@ Per package: replace your area's line; add one only for a new area. Over 950 wor
 - Records: one `Resource` per thing of any class form of the **pinned release**; structure errors block, the rest warns
   (ADR-0017); `local_id` is a notation (`NotationGenerator.claim`, shared with `ResourceService`), never changed (ADR-0031);
   class forms have no identifier field. Deprecated records are read-only and hidden from lists, search and linked lists; writes
-  and re-pin lock the `Project` row (ADR-0024). Every write rewrites its `ResourceLink` rows (`RecordLinks`). Names only via `RecordNames` (computed, never stored). `/api/records/search` starts every group from
-  `visible_projects`. `sameAs`/`seeAlso` are
-  top-level record keys outside the fields (`LINK_KEYS`). Connections (`GraphService.incoming`): rows of other
+  and re-pin lock the `Project` row (ADR-0024). Every write rewrites its `ResourceLink` rows (`RecordLinks`).
+  Names only via `RecordNames` (never stored). `/api/records/search` starts every group from `visible_projects`. `sameAs`/`seeAlso`
+  are top-level record keys outside the fields (`LINK_KEYS`). Connections (`GraphService.incoming`): rows of other
   `visible_projects` to the entry or, unresolved, to its URI.
 - Vocabulary sources: other projects see only released concepts.
-- Organisations (ADR-0026): created only by `manage.py create_organisation`, never through the API; the last admin stays.
+- Organisations (ADR-0026): created only by `manage.py create_organisation`; the last admin stays.
   Segments and project slugs are reserved against each other (both checks in the services). Permissions never read `source`.
   Organisation projects (`Project.organisation`, fixed at creation by a member) live at `BASE_URI/segment/slug/`; every platform
   URI lookup goes by (segment, slug) (`PlatformUri.projects()`). Organisation roles grant nothing in projects; only losing the last
@@ -38,10 +38,10 @@ Per package: replace your area's line; add one only for a new area. Over 950 wor
 - Settings: `URL_PREFIX` → script name, static URL, cookie paths. Report and export are cached only after the permission check.
 
 ## Frontend (`frontend/`)
-- Path prefix from `URL_PREFIX` at build time; absolute paths outside the router via `lib/paths.ts`. `fetch(` outside `src/api/`
-  fails tests; the committed `openapi/app.json` is checked by `make api-check`. ESLint rejects raw HTML and hardcoded UI text.
+- Path prefix (`URL_PREFIX`) and theme (`VITE_THEME`, one build per theme) at build time; absolute paths outside the router via
+  `lib/paths.ts`. `fetch(` outside `src/api/` fails tests; the committed `openapi/app.json` is checked by `make api-check`.
+  ESLint rejects raw HTML and hardcoded UI text.
 - UX (ADR-0023): glossary, `PageHeader` (one primary action), `TechnicalDetails`; tier-1 tests assert no IRIs/CURIEs/CRM codes.
-- Themes: one `VITE_THEME` build per theme.
 - Ontology editor: properties are written by value type (`lib/value-types.ts`), never by OWL type; term classes are recognised
   inside the project only. CRM hints (`OntologyChecks`) only when the chain holds the CRM release (by ontology IRI).
   `nodeHeight` (`lib/graph-layout.ts`) and `class-node.tsx` change together; class views and property table share one
@@ -50,11 +50,12 @@ Per package: replace your area's line; add one only for a new area. Over 950 wor
 - Record pages: `records/new[?class=<IRI>]` (IRI matched against pinned class forms), `records/:recordId` takes the
   notation; the optional typed code sits in `TechnicalDetails` of new records only. "+ add" =
   `records/new?class=<IRI>&link=<back>&to=<address>`, applied only where `back` is a reference of that class form. *Pick
-  existing*: own hit `{ref}`, others `{uri, label}` (label never refreshed, Q125), typed address `{uri}` after `safeHttpUrl`. `sameAs`/`seeAlso` are rendered by `RecordForm`, never as class form fields; every record save refetches all
-  connections. Records and resources share `DeprecateResourceDialog` (the picker is a child).
+  existing*: own hit `{ref}`, others `{uri, label}` (label never refreshed, Q125), typed address `{uri}` after `safeHttpUrl`.
+  `sameAs`/`seeAlso` are rendered by `RecordForm`, never as class form fields; every record save refetches all connections.
+  Records and resources share `DeprecateResourceDialog` (the picker is a child).
 - Organisation page `/o/:segment` (public): identifiers only as `ExternalLink` (text = host); members for admins only.
   `components/members/` serves projects and organisations via the wrapper (`MemberScope`), never a copy. "Belongs to" shows only
-  for callers with an organisation role; the sidebar's "My organisations" and the page's "New project" (members, preset) share its query. Built-on URIs: snapshot namespace, else the server's `effective_namespace`, never built
+  for callers with an organisation role. Built-on URIs: snapshot namespace, else the server's `effective_namespace`, never built
   from the slug.
 - Form designer: all class forms go through `FormsDraft`, saved in one `PUT`.
 - Tests: the generated SDK is automocked (`vi.mock("@/api/app/sdk.gen")`, no factory); `src/test/fixtures/record-schemas.json` is
@@ -64,11 +65,10 @@ Per package: replace your area's line; add one only for a new area. Over 950 wor
 - Hardening: the entrypoint runs `check --deploy`; CSP in `frontend/nginx.conf.template` (`'unsafe-eval'` until WP-109);
   `/admin/` only from the LEIZA VPN (Q3).
 - Rule checks: `scripts/check_rules.py` runs first in `make test`; exceptions in `scripts/check_rules_allow.json` only shrink.
-  `make format` before committing. `core/tests_permissions_sweep.py` sends a minimal valid request to every path operation.
+  `core/tests_permissions_sweep.py` sends a minimal valid request to every path operation.
 - Seeds: `make demo` seeds without an owner; `seed_example` puts `kur-example` into `werkstatt` by setting `organisation` right
   after create (Q154 c). Thesaurus and CRM never edited; KuR ontology and profile regenerated by `fixtures/build/build.py`
-  (byte-reproducible, Q109); `fixtures/examples/` follows the app (`{"ref": "#key"}` for generated addresses). KuR form `0.4`:
-  the object is the default page and lists documentations and activities; every relation is an own KuR property of
-  `fixtures/build/kur-relations.csv` (event → object, domain/range collected from the paths, WP-182).
-- Audits (`docs/audit/README.md`, test pass `make test-audit`): every finding becomes a row or open question; one
-  strict xfail / `it.fails` per open finding in `core/tests_audit.py`, `src/test/audit.test.tsx` (a fix removes it).
+  (byte-reproducible, Q109); `fixtures/examples/` follows the app (`{"ref": "#key"}` for generated addresses). KuR form `0.4`
+  (object as hub): every relation is an own KuR property of `fixtures/build/kur-relations.csv` (event → object, WP-182).
+- Audits (`docs/audit/README.md`, test pass `make test-audit`): one strict xfail / `it.fails` per open
+  finding in `core/tests_audit.py`, `src/test/audit.test.tsx` (a fix removes it).
