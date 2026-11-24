@@ -31,7 +31,9 @@ WP-119 D2); `frontend/src/hooks/use-reuse.ts` (`useBuiltOn`, `useAddImport`, `is
   build on others offer only their own classes and properties (D2).
 - `ref-input.tsx` keeps its search for other reference fields; "Based on" is chosen by the registry property (`subClassOf`,
   `subPropertyOf`), no special case in the generic input.
-- The tree reuses `ResourceTree` read-only (no drag); a class with several parents in its model appears under each (as today).
+- The tree is the existing one, never a copy (human 2026-11-24): the release's classes go through `buildTree` (`lib/tree.ts`) and
+  render in `ResourceTree` read-only (no `onMove`, so no drag); its search (`filterTree`/`searchTree`) and expand state are reused;
+  a class with several parents in its model appears under each (as today). `resource-tree.test.tsx` stays green.
 
 ## Tasks
 1. Backend: `PropertyCandidates.classes` and `ReleaseClassOut` carry `parents` (own-release parents and outside ones, as URIs);
