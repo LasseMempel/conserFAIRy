@@ -5,6 +5,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-129: Ontology views side by side (2026-11-24)
+- The classes and the properties page show a table with the class graph beside it (below it on narrow screens). Choosing a class in
+  the table selects it and focuses the graph on it; clicking a class in the graph marks its row.
+- The class table has search, sorting and an "is a kind of" column naming every parent, also those of CIDOC CRM and other data
+  models, in plain words. The property table gets a "based on" column the same way; a relation's line in the graph names what it is
+  based on and what is based on it when you point at it. On the properties page the chosen property's lines stand out.
+- The class tree, the list/graph switch and dragging classes onto new parents are gone; parents change in the edit form, with
+  "Move to…" or by connecting classes in the graph.
+- The detail panel stays open beside table and graph; for a class, "Add property" comes first, "New child here" and "Move to…" are
+  in the "⋯" menu.
+
 ### WP-208: Remove the CRM checks (2026-11-24)
 - The ontology editor no longer checks classes and properties against CIDOC CRM: no hint badges in the class list and the property
   table, no hint count, no hint in the detail panel. CRM is built on like any other data model.

@@ -1,6 +1,6 @@
 # WP-129: Ontology views side by side (table next to the graph)
 
-Status: ready   <!-- ready set by the human 2026-11-24 ("Yes, set ready") -->
+Status: done   <!-- ready set by the human 2026-11-24 ("Yes, set ready"); done 2026-11-24 (tier strong, no review) -->
 
 Tier: strong   ·   Depends on: WP-178, WP-191 (action list), WP-208   ·   Size: M (one commit series)
 
@@ -79,7 +79,30 @@ Colours, legend and overlap fixes (WP-193, Q124). Any ontology tree. Vocabulary 
   are edges; there is no separate property graph). **Decided (human 2026-11-24): as recommended.**
 - D4 **Moving properties in the tree** (change the superproperty by drag). **Recommendation: no** (edit form only); tree moves exist
   only for terms and classes.
+- D5 **Inherited properties (found while implementing).** The form designer's list cannot serve a data model's working copy (it reads
+  a form's release). **Decided (human 2026-11-24): split off** as WP-210 (endpoint, `+review`); WP-129 ships without the section.
+- D6 **`MOVABLE` keeps `owl:Class` (found while implementing).** The Seams said to drop it with the class tree, but drawing "is a kind
+  of" in the graph (WP-118) and "Move to…" (task 5) use it. **Decided (human 2026-11-24): keep it**; only the class tree and its
+  drag moves go.
 
 ## Human steps
 
 ## Result
+- Classes and properties pages: table left, class graph right (`OntologySplitView`, stacked below `lg`), one `?item=` selection
+  (`useOntologyView`): a row selects and focuses its class (`useGraphFocus` takes a focus request), a node click marks and scrolls to
+  its row (`SelectableRow`). No class tree, no `list`/`graph` switch (`classes` left `lib/view-preference.ts`), no class drag moves.
+- Class table (`class-table.tsx`): name, "is a kind of" (every parent, `lib/entry-names.ts`: own labels, built-on labels without
+  code, others with an "outside" badge, never an address), status; search, sort, "only empty". Property table: "based on" the same
+  way; the page part moved to `property-browser.tsx`. Search/sort run in the browser (`lib/entry-table.ts`, `useEntryTable`).
+- D2: `ColumnHeader` and `TableSearch` live in `components/resources/table/` and serve terms, classes and properties.
+- Edge tooltip (`useClassGraph` → `flowEdges`): "Based on …" and "More specific: …" as an SVG title; on the properties page the
+  selected property's edges are drawn thicker (D3).
+- Detail panel on ontology pages: not modal (`beside`) and keeps its actions (the WP-191 D3 rule "only Edit in the graph view" is
+  replaced, the table is always there); for classes "Add property" first, "New child here" and "Move to…" behind "⋯". "+ value" in
+  the graph and "Add property" are the same action (one entry, no duplicate in the panel).
+- Not done here: the "Inherited properties" section (D5 → WP-210).
+- Tests rewritten (replaced behaviour): `class-graph.test.tsx` view switch → table and graph together, deprecated switch on the
+  table; `class-graph-connect.test.tsx` menu order, panel actions, table instead of tree; `builds-on.test.tsx`,
+  `resource-edit.test.tsx` table instead of tree; `tree-move.test.tsx` class drag test deleted (no class drags), "Move to…" kept;
+  `property-table.test.tsx` → `property-browser.test.tsx`. New: `class-table.test.tsx`, `lib/entry-names.test.ts`,
+  `lib/entry-table.test.ts`, `lib/property-family.test.ts`, property "based on" and tooltip tests.

@@ -47,11 +47,12 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
   `nodeHeight` (`lib/graph-layout.ts`, also counts the kind icon) and `class-node.tsx` change together; dagre gets real node sizes
   and label room (no overlaps, KuR-sized test). Graph nodes have a `kind` (own / term / built-on / outside), drawn by token
   (`--graph-*`, contrast-tested) plus icon or dashed border and named in the legend; built-on classes that are only parents are what
-  the switch hides (WP-193 D4). Class views and property table share one
-  no-longer-in-use switch (`useOntologyFilters`). Graphs use `components/graph/` (`GraphView`, `GraphCanvas`), which imports no
+  the switch hides (WP-193 D4). Classes and properties are a table with the class graph
+  beside it (`OntologySplitView`, no ontology tree, no class drags; one selection, `useOntologyView`), parents named in plain words
+  (`lib/entry-names.ts`); both pages share one no-longer-in-use switch (`useOntologyFilters`). Graphs use `components/graph/` (`GraphView`, `GraphCanvas`), which imports no
   domain code: the builder makes the whole graph, `lib/graph-focus.ts` cuts the part around the focus (relations only, D1); focus is
   local state, the selection stays `?item=`. Entry actions come from one list (`useEntryActions`) for the graph's menus and the
-  detail panel; in the graph view the panel keeps only "Edit" and is not modal.
+  detail panel (not modal beside table and graph).
 - Resource editor: context from `EditorProvider` (tests: `renderInEditor`); a per-entry override is a nested `FieldScope`.
 - Record pages: `records/new[?class=<IRI>]` (IRI matched against pinned class forms), `records/:recordId` takes the
   notation; the optional typed code sits in `TechnicalDetails` of new records only. "+ add" =
