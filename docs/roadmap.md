@@ -19,7 +19,7 @@ The only place the order is written. Every Prepare starts here with the first li
 on 2026-11-27 (dev server, so 109 and 167 are not needed for it; human 2026-11-18). The next seam audit (`docs/audit/`) follows
 line 4 (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11 audit rows
 wait for it, except 076.
-1. KuR data model for the demo: 182 (seed change, Q109).
+1. KuR data model and organisations in the sidebar for the demo: 182 (seed change, Q109), 204 (human 2026-11-24).
 2. Graph overhaul: 178, 129, 159.
 3. RDF everywhere: 036, 179, 076, 047, 038.
 4. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
@@ -184,6 +184,7 @@ Batches E and F are done; G: 101–102 with 184–185 done (archive: `docs/archi
 | WP | Title | Tier | Depends |
 |---|---|---|---|
 | 110 | Reusing ontology on a newer base release (compatibility report, reused copies updated; split from 099) | strong | 099 |
+| 204 | "My organisations" in the sidebar below "My projects"; "New project" on the organisation page for its members, with "Belongs to" preset (Q155, human 2026-11-24) | cheap | 184, 185 |
 | 202 | Project lists filtered and sorted by organisation (public and own projects; Q154 d, human 2026-11-24) | strong+review | 185 |
 | 103 | BACKLOG: organisations as record values: source of registered organisations, ROR/Wikidata lookup (outbound) | strong+review | 101 |
 | 104 | BACKLOG: federated academic login (NFDI AAI / DFN-AAI) as a second login; `federation` memberships from claims | strong+review | 101 |
