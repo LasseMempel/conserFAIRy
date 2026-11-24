@@ -108,6 +108,10 @@ Planned seed change (Q109, announced here): `fixtures/build/kur-mapping.csv`, ne
   documents the old mapping and is not loaded; delete it in this package if the human prefers no stale example.
 - D9 **Examinations of a sample.** Untersuchung today points to "object or sample" (`P12` → Objekt ∪ Probe). **Recommendation: listed
   under the object only; the field keeps the union, so an examination of a sample is still recorded** (no second back reference).
+- D10 **Object references of sections inside a page** (added at Prepare 2026-11-24): `+objektbezug-Messung` (`P39_measured`) and
+  `+objektbezug-Zustand` (`^P44_has_condition`) point from sections of the condition assessment straight to the object.
+  **Recommendation: delete both rows**; the section reaches its object through its condition assessment (one way to the object, as
+  for the documentation), and the graph stays connected through the own hop properties of D1.
 
 ## Human steps
 Confirm the seed change (list above). Reset the dev database after this package (`make db-reset && make demo`).
