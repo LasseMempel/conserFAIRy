@@ -1,8 +1,8 @@
 # WP-182: KuR data model with the object as hub (seed change)
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-24 ("If everything is decided set them ready") -->
 
-Tier: strong   ·   Depends on: WP-186, WP-188, WP-189 (batch Addresses and organisations changed the same seeds)   ·   Size: M (one commit series; data rewrite of the example counted apart, see Seams)
+Tier: strong   ·   Depends on: WP-186, WP-188, WP-189 (batch Addresses and organisations changed the same seeds)   ·   Size: M, upper end after D1/D4/D9 (one commit series; data rewrite of the example counted apart, see Seams)
 
 ## Goal
 The regenerated KuR data model is connected in the ontology view: every relation the KuR form uses is an own KuR property with KuR
@@ -44,11 +44,16 @@ rows); `fixtures/examples/README.md`; `docs/adr/0028-records-are-things-forms-ar
      `+objektbezug-*` field (D4), whose row is deleted (the generated back reference replaces it);
    - KonservatorischeBedingungen, Umgangsempfehlungen, Lagerungsphase: `mode=part`, parent Objekt (D5);
    - Erhaltungsmassnahme → Erhaltungskonzept stays a *pick existing* reference (`+planbezug-Erhaltungsmassnahme`, P33 → own property);
-   - Dokumentation keeps rights, language, record creation and change; its only link to a thing is the object (`P70` → own property).
+   - Dokumentation keeps rights, language, record creation and change; its only link to a thing is the object (`P70` → own property);
+   - Herstellung and Eingang: new `Knoten` rows, `mode=part` under Objekt; dating, creator, technique, provenance and date of
+     receipt move into them (D1 c, D4); Probe: `mode=list` under Probennahme; Untersuchung: also a list under Probe (D9);
+   - single-step CRM fields use their D1 (a) property.
 3. `build.py`: reads `kur-relations.csv`; writes each own property as `owl:ObjectProperty` with label de/en, `rdfs:subPropertyOf`
    the CRM (or CRMsci) property, `rdfs:domain`/`rdfs:range` from the collected uses (one class or `owl:unionOf`); stops when a path
    uses a `kur:` property missing from the CSV or a CSV row is unused; the old "hat <label>" branch is replaced by it
-   (`kur:hatArbeitsaufwand` gets a row). Ontology `owl:versionInfo` and profile version bumped (D6).
+   (`kur:hatArbeitsaufwand` gets a row). Ontology `owl:versionInfo` and profile version bumped (D6). The CSV also holds the
+   value properties of D1 (a) and the hops of the event sections of D4; a class may be a linked list under several parents, one
+   node row per parent with its own back-reference property (D9). `beispiel-datensatz.ttl` is deleted (D8).
 4. Regenerate `fixtures/seeds/kur-ontologie.ttl` and `kur-shapes.ttl`; two runs byte-identical; `git diff` shows only the intended changes.
 5. `fixtures/examples/kur-example.json`: object records first (brooch, necklace) carrying the moved sections; documentation records
    link to their object; risk assessment and conservation concept become own records; the intervention links to the concept; every
@@ -64,6 +69,8 @@ rows); `fixtures/examples/README.md`; `docs/adr/0028-records-are-things-forms-ar
   no `ontology.no_crm_superproperty` for them.
 - `make demo`: the KuR form's default page is Objekt; Objekt lists documentations, condition assessments, interventions,
   examinations, monitorings, samplings, risk assessments and conservation concepts; the example has records on each page.
+- Every form field outside the ADR-0029 § 8 patterns uses an own KuR property with one CRM (or CRMsci) superproperty (D1).
+- The example object has a production, a receipt, and a sampling whose sample lists an examination (D4, D9).
 - Two runs of `build.py` give byte-identical files.
 
 ## Tests required
@@ -113,7 +120,23 @@ Planned seed change (Q109, announced here): `fixtures/build/kur-mapping.csv`, ne
   **Recommendation: delete both rows**; the section reaches its object through its condition assessment (one way to the object, as
   for the documentation), and the graph stays connected through the own hop properties of D1.
 
-## Human steps
-Confirm the seed change (list above). Reset the dev database after this package (`make db-reset && make demo`).
-
-## Result
+**Answers (human 2026-11-24):** D2, D5, D6, D7, D10 as recommended. D3 yes: reuse a fitting property, a new one only for a
+different relation. D8: delete `beispiel-datensatz.ttl`, no hand-made replacement (the example project's RDF download is the
+current one).
+- D1 decided: a complete KuR application ontology mapped to CIDOC CRM. (a) Fields that use one CRM property directly (`P2`, `P45`,
+  `P32`, `P72`, `P104`, `P33`, `P141`, `P16`, `P67`, `P55`, `P125`, `P105`; ~19 fields) get an own KuR property each, a
+  subproperty of that CRM property; fields of the same meaning share one (D3). (b) The CRM patterns of ADR-0029 § 8 (names,
+  identifiers, measurements, time spans: `P1 → E41/E42 → P190`, `P102 → E35`, `P40/P43 → E54 → P90/P91`, `P4 → E52 → P82`) stay
+  as they are. (c) The hidden events of the object (`^P108 → E12`: dating, creator, technique, provenance; `^P24 → E8`: date of
+  receipt) become the event classes of D4. `^P92` (date of manufacture of a used material) stays a path: it is not the object's
+  history.
+- D4 decided: the ontology is event-based (event → object, as CRM: production `E12`/`P108` is the object's start, then receipt
+  `E8`/`P24`, storage phases `E5`, assessments `E14`/`P34`, interventions `E11`/`P31`, samplings `O3` …), the form is object-centred
+  (linked lists walk the step backwards, ADR-0028 § 3). New classes `kur:Herstellung` ⊑ `E12` and `kur:Eingang` ⊑ `E8`,
+  sections (`mode=part`) of Objekt with own hop properties; the six object fields of (c) move into them.
+- D9 decided (b), CRM-exact: Objekt → Probennahme (list, `O3`) → Probe (list instead of pick, own property ⊑ `sci:O5`, the
+  sample stores the inverse step) → Untersuchung of the sample (list under Probe). Untersuchung is listed under two parents, each by
+  its own property: `kur:untersuchtesObjekt` and `kur:untersuchteProbe` (both ⊑ `P12`, today's step; both optional, a record names
+  one). No app code change: every record page already shows its own linked lists, so the nesting is page by page (object → sampling
+  → sample → its examinations). The generator learns that one class may be a list under several parents (task 3). Showing the
+  whole chain on the object page at once is WP-203 (code, later).

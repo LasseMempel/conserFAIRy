@@ -146,3 +146,21 @@ Finished rows of the MVP follow-ups, audit, production and URI sections (moved 2
 |---|---|---|---|
 | 166 | Record URIs of other projects resolve: `UriBuilder.parse` accepts `slug/word/id`, `version` refused as a class form word; `{uri}` picks and `sameAs` rows get their target, detached on delete and rename (Q127) | strong+review | 141 |
 | 169 | Pinned class forms name their identifier field (`PinnedClassForm.identifier_field`); "Keep the old address" restores exactly that field instead of guessing by `normaliseId`, and the frontend copy of `RecordAddress.normalise` goes (shortcut of WP-163) | cheap+review | 163 |
+
+## Addresses and organisations (batch Addresses and organisations, done 2026-11-22)
+
+| WP | Title | Tier | Depends |
+|---|---|---|---|
+| 186 | Records minted like every other resource (ADR-0031): notation addresses fixed when first saved; identifier field, address following, record `replace` and the address dialog removed; another project's records resolve as link targets (absorbs 166 and 169; seed change) | strong+review | 141, 163 |
+| 188 | Class forms named by their class (ADR-0031 § 3): `word` and its rules removed, "New record" and "+ add" by class; KuR form and example without words (seed change) | strong+review | 186 |
+| 189 | Deprecate with a replacement, the same for every kind (records included, published or not): the replacement inherits the project's own links; slugs fixed at creation (ADR-0031 § 2, 4–6) | strong+review | 186 |
+| 101 | Organisations created by site admins, members by ORCID iD, memberships with `source` (federation later; API, UI → 184) | strong+review | 010, 045 |
+| 102 | Projects in an organisation's namespace (`BASE_URI/segment/slug/`, API): `parse` reads the segment, organisation admins as fallback owners, organisation group in the record search | strong+review | 096, 101, 186 |
+| 184 | Organisation page and members (UI; split from 101) | strong | 101 |
+| 185 | Projects in organisations (UI): "Belongs to" in create and import, organisation in lists and header, built-on URIs follow the backend (WP-119); invented demo organisation holding the example project (seed change, Q109; split from 102) | strong | 102, 119, 184, 188 |
+
+## Test suite audit (batch Test suite audit, done 2026-11-22)
+
+| WP | Title | Tier | Depends |
+|---|---|---|---|
+| 190 | Test suite audit (human 2026-11-20): tests that no longer earn their place (replaced behaviour, duplicates, implementation details, bent to pass) and production code only tests use, found with per-test coverage, vulture/knip and a read against the ADRs; report in `docs/audit/`, every finding a row or an open question; the method becomes part of the seam audit | strong | - |

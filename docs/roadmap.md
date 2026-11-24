@@ -13,20 +13,22 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 **Tier** = model class. `cheap` = clear spec, local change. `strong` = multi-file design or tricky logic.
 `review` = after implementation, a stronger model or a human runs `docs/review-checklist.md` before `done`.
 
-## Order of the next batches (human, 2026-11-12; 2026-11-17; 2026-11-18; 2026-11-20; 2026-11-22)
+## Order of the next batches (human, 2026-11-12; 2026-11-17; 2026-11-18; 2026-11-20; 2026-11-22; 2026-11-24)
 The only place the order is written. Every Prepare starts here with the first line; when every package of a batch is done, its line goes
-(at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Lines 1–5 are the demo target for the meeting
-on 2026-11-27 (dev server, so 109 and 167 are not needed for it; human 2026-11-18). A seam audit (`docs/audit/`) follows line 1; the
-2026-11 audit rows wait for it, except 076.
+(at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Lines 1–3 are the demo target for the meeting
+on 2026-11-27 (dev server, so 109 and 167 are not needed for it; human 2026-11-18). The next seam audit (`docs/audit/`) follows
+line 4 (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11 audit rows
+wait for it, except 076.
 1. KuR data model for the demo: 182 (seed change, Q109).
 2. Graph overhaul: 178, 129, 159.
 3. RDF everywhere: 036, 179, 076, 047, 038.
-4. Comments: 050, 052.
-5. FrankenVoc on conserFAIRy vocabularies: 065 (if there is time before the meeting).
-6. Documentation CSV (ADR-0030): 041, 138, 164, 165.
-7. Form designer after the two structure spikes (Q135): 181, 172, 177, 170, 171 (170 and 171 may be replaced by the structure view).
-8. Then the special-case audit 187, 183, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
-9. Usability: 174, 175, 173, then 176.
+4. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
+5. Comments: 050, 052.
+6. FrankenVoc on conserFAIRy vocabularies: 065 (if there is time before the meeting).
+7. Documentation CSV (ADR-0030): 041, 138, 164, 165.
+8. Form designer after the two structure spikes (Q135): 181, 172, 177, 170, 171 (170 and 171 may be replaced by the structure view).
+9. Then the special-case audit 187, 183, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
+10. Usability: 174, 175, 173, then 176.
 
 ## Editing (human, 2026-11-12)
 Vocabularies, ontologies and forms become editable. Paths: vocabularies in the detail view, tree (hierarchy) and table;
@@ -76,9 +78,6 @@ are reseeded. Row sizes are estimates; Prepare splits by seam.
 | WP | Title | Tier | Depends |
 |---|---|---|---|
 | 159 | "Based on": an optional field (never a forced step) in the create and edit form of classes and properties, opening a browser of the shipped reference models (CRM and extensions) to pick a superclass or superproperty; nothing of it in the form designer, which lists inherited properties behind a closed "More properties"; CRM checks only in the report, not while editing (Q134, amends ADR-0029 § 3, § 7) | strong | 137, 136, 178, 129 |
-| 186 | Records minted like every other resource (ADR-0031): notation addresses fixed when first saved; identifier field, address following, record `replace` and the address dialog removed; another project's records resolve as link targets (absorbs 166 and 169; seed change) | strong+review | 141, 163 |
-| 188 | Class forms named by their class (ADR-0031 § 3): `word` and its rules removed, "New record" and "+ add" by class; KuR form and example without words (seed change) | strong+review | 186 |
-| 189 | Deprecate with a replacement, the same for every kind (records included, published or not): the replacement inherits the project's own links; slugs fixed at creation (ADR-0031 § 2, 4–6) | strong+review | 186 |
 | 168 | Search at scale: parents of a page prefetched for record names, stored name column with a trigram index for the cross-project search (Q128, Q126 alternative) | strong+review | 139 |
 | 041 | Documentation CSV template and export: "Download empty table" with the columns of the pinned form, record export in the same columns (ADR-0030 § 2, 5, 8) | cheap | 139, 142 |
 | 138 | Documentation CSV import (API): one table into records of every class form, identity by identifier, relations by mode, terms looked up, dry run report per row and column (ADR-0030 § 1–7; replaces the interactive bulk-entry table, human 2026-11-17) | strong+review | 041 |
@@ -87,6 +86,7 @@ are reseeded. Row sizes are estimates; Prepare splits by seam.
 | 143 | Export "with inferred statements": inverse statements, CRM superclasses and superproperties, merged same-as links, on request; computed on the RDF graph the writer produces (Oxigraph has no reasoner), so a later inferred named graph uses the same code (ADR-0029 § 6, ADR-0028 § 13) | strong | 133, 140 |
 | 183 | A property of a built-on model (CIDOC CRM) used directly between own classes: connecting them in the graph writes an `owl:allValuesFrom` restriction on the own class (union for several targets), drawn as an edge, plain words in the relation's detail, the restriction read-only under technical details; report check when the classes do not fit the property's domain or range; the form designer lists these relations as own properties; OWL importer reads and OWL export writes them (Q138; domain model change, amends ADR-0029 § 5) | strong | 178, 179 |
 | 180 | FrankenOnt: a reference model or another released ontology side by side with the own ontology; classes and properties dragged into it keep their canonical URIs (ADR-0020; builds on 053/054 and the browser of 159; TS4NFDI ontologies with 067) | strong | 159, 178 |
+| 203 | Linked lists over several steps: the object page shows the whole chain at once (object → samplings → samples → their examinations), not only its own lists (WP-182 D9; human 2026-11-24: other forms need nested linked lists too) | strong | 182 |
 | 181 | Linked lists: "+ link existing" next to "+ add" (same project only); the designer shows "belongs to one / several" on the relation (the back-reference field's `repeatable`); a record linked elsewhere moves only after a question when it may belong to one (Q136) | strong | 156 |
 | 182 | KuR data model regenerated (`fixtures/build/`, seed change, Q109; human 2026-11-18): own KuR relation properties for every relation the form uses, each a subproperty of the CRM property used today, with KuR "applies to" and "value" (Q135 a), so the ontology view is connected; the object is the hub and lists its condition assessments, interventions, examinations, monitorings, samplings, risk assessments, conservation concepts and documentations; conservation concept and risk assessment become pages (an intervention links to its concept); conservation conditions, handling recommendations and previous environmental conditions become sections of the object; Dokumentation keeps the record metadata and links only to the object; default page: the object until 172; example project follows | strong | 186, 188, 189 |
 | 145 | BACKLOG: documentation importer from RDF into class forms (CSV: ADR-0030, rows 041, 138, 164, 165) | strong+review | 142 |
@@ -98,7 +98,6 @@ reproducing test is fixed when its `AUDIT-n` marker (`core/tests_audit.py`, `src
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
-| 190 | Test suite audit (human 2026-11-20): tests that no longer earn their place (replaced behaviour, duplicates, implementation details, bent to pass) and production code only tests use, found with per-test coverage, vulture/knip and a read against the ADRs; report in `docs/audit/`, every finding a row or an open question; the method becomes part of the seam audit | strong | - |
 | 187 | Special-case audit (human 2026-11-20): screen the codebase for per-kind rules, flags and code paths that one general rule could replace (AGENTS.md § Engineering rules, pattern ADR-0031); every finding becomes a roadmap row or an open question; report in `docs/audit/` | strong | - |
 | 076 | RDF writer and SHACL report agree with the validator: literals typed by lexical form (integer, gYear, langString; decimal done in WP-161), values typed with their step class, empty values skipped, mandatory field with inner steps needs its own value, inverse step with a literal refused, numeric options normalised, severity of value problems in optional fields; one module of pure value helpers for validator and writer (audit 01 § AUDIT-2, 3, 4, 12, 13, 16, 25; 05 #1, #5; Q56, amends ADR-0010) | strong+review | 025 |
 | 079 | Project metadata: shapes ETag follows title and license; what owners may change on a frozen project (audit 01 § AUDIT-14, AUDIT-26; Q54) | strong+review | 016 |
@@ -180,15 +179,12 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 
 ## URIs, versions and organisations (ADR-0025, ADR-0026)
 One defining project per conserFAIRy URI, releases as versions with opt-in upgrades, organisations with their own namespace.
-Batches E and F are done; G = 101–102 and 110 are open.
+Batches E and F are done; G: 101–102 with 184–185 done (archive: `docs/archive/roadmap-2026-11.md` § Addresses and organisations), 110 open.
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
 | 110 | Reusing ontology on a newer base release (compatibility report, reused copies updated; split from 099) | strong | 099 |
-| 101 | Organisations created by site admins, members by ORCID iD, memberships with `source` (federation later; API, UI → 184) | strong+review | 010, 045 |
-| 102 | Projects in an organisation's namespace (`BASE_URI/segment/slug/`, API): `parse` reads the segment, organisation admins as fallback owners, organisation group in the record search | strong+review | 096, 101, 186 |
-| 184 | Organisation page and members (UI; split from 101) | strong | 101 |
-| 185 | Projects in organisations (UI): "Belongs to" in create and import, organisation in lists and header, built-on URIs follow the backend (WP-119); invented demo organisation holding the example project (seed change, Q109; split from 102) | strong | 102, 119, 184, 188 |
+| 202 | Project lists filtered and sorted by organisation (public and own projects; Q154 d, human 2026-11-24) | strong+review | 185 |
 | 103 | BACKLOG: organisations as record values: source of registered organisations, ROR/Wikidata lookup (outbound) | strong+review | 101 |
 | 104 | BACKLOG: federated academic login (NFDI AAI / DFN-AAI) as a second login; `federation` memberships from claims | strong+review | 101 |
 
