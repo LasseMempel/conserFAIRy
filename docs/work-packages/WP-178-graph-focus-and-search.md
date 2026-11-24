@@ -1,6 +1,6 @@
 # WP-178: One graph component with focus and search
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-24 ("Yes, set ready") -->
 
 Tier: strong   ·   Depends on: WP-128   ·   Size: M (one commit series)
 
@@ -57,11 +57,11 @@ Layout and colours (WP-193, Q124). List/tree beside the graph (WP-129).
 ## Decisions
 - D1 **What counts as "connected by properties"?** **Recommendation: relation edges only** (object properties, both directions);
   "is a kind of" parents are not pulled into the focus, but a kind-of edge between two shown nodes is drawn. Reason: the row says
-  "only nodes connected by properties", and in CRM-based models the kind-of ring is the whole CRM.
+  "only nodes connected by properties", and in CRM-based models the kind-of ring is the whole CRM. **Decided (human 2026-11-24): as recommended.**
 - D2 **Search scope.** **Recommendation: the classes of the shown graph with the WP-128 switches applied** (a hidden built-on class
-  is not found until its switch is on); no server search.
+  is not found until its switch is on); no server search. **Decided (human 2026-11-24: "I like the switches"): search respects the switches.**
 - D3 **Start state and persistence.** **Recommendation:** selected class → focus on it; none → "show all"; focus and breadcrumb are
-  not stored (a reload starts again from the selection).
+  not stored (a reload starts again from the selection). **Decided (human 2026-11-24): as recommended.**
 - D4 **Split** into 178 / 191 / 192 as above; the queue line "Graph overhaul" becomes 178, 191, 193, 129, 159 (dependency order);
   192 goes to the line "Then …" next to a new mention of 042 (not needed for the demo). **Recommendation: yes.** **Decided (human 2026-11-24): yes.**
 

@@ -1,6 +1,6 @@
 # WP-193: Ontology graph look (overlaps, kinds of classes, legend)
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-24 ("Yes, set ready") -->
 
 Tier: cheap   ·   Depends on: WP-178   ·   Size: S (one commit series; split from roadmap row 129, Q124)
 
@@ -26,7 +26,7 @@ alone), "is a kind of" and relations by edge shape; the legend explains all of t
 2. Node kinds: `GraphNode.kind` (`own` | `term` | `builtOn` | `foreign`) in `OntologyGraphBuilder`; `class-node.tsx` renders token +
    icon/border per kind; edge shapes: kind-of solid with a hollow triangle, relations dashed (today) with their label.
 3. Legend lists every kind shown; tokens in `src/themes/*.css`; contrast test extended.
-4. Q124 to `docs/archive/decided-questions.md`; `docs/STATUS.md` (Ontology editor line), `CHANGELOG.md`.
+4. `docs/STATUS.md` (Ontology editor line), `CHANGELOG.md`.
 
 ## Acceptance criteria
 - The KuR graph ("show all", built-on classes off) has no overlapping node boxes.
@@ -41,15 +41,15 @@ A force layout (D1). Selection and focus (WP-178). List/tree panels (WP-129).
 
 ## Decisions
 - D1 **Q124: layout.** **Recommendation: keep the layered layout** ("is a kind of" reads top-down) and fix overlaps with real node
-  sizes and spacing before considering a force layout (Q124 recommendation).
+  sizes and spacing before considering a force layout (Q124 recommendation). **Decided (human 2026-11-24): as recommended.** No stored node positions (human: "No").
 - D2 **Kinds by colour + icon or border.** **Recommendation:** own classes: card colour (today); term classes: a tag icon; classes of
-  built-on data models: muted with a book icon; outside the chain: dashed (today). All in the legend.
+  built-on data models: muted with a book icon; outside the chain: dashed (today). All in the legend. **Decided (human 2026-11-24): as recommended.**
 - D4 **Which foreign classes are drawn** (human 2026-11-24, ADR-0032; any data model, not CRM only): a foreign class the model
   uses (taken in, or the end of a relation) is drawn as part of the model with the read-only look; a foreign class that is only a
   parent ("is a kind of" target) is hidden by default and shown by the existing switch. **Decided.** How relations and their
   inheritance are drawn stays out (human: "not now").
 - D3 **Place in the order.** **Recommendation: in the "Graph overhaul" batch right after 191** (it needs only 178), since the demo
-  shows the graph; if time is short, after the meeting.
+  shows the graph; if time is short, after the meeting. **Decided: in the batch after 191.**
 
 ## Human steps
 

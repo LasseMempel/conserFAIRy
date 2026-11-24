@@ -1,6 +1,6 @@
 # WP-208: Remove the CRM checks
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-24 ("Yes, set ready") -->
 
 Tier: strong+review   ·   Depends on: -   ·   Size: S (one commit series; mostly deletions)
 <!-- +review: removes the endpoint `GET /api/projects/{slug}/ontology-checks` (`backend/core/api/`). -->

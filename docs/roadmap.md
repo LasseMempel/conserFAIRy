@@ -89,7 +89,6 @@ are reseeded. Row sizes are estimates; Prepare splits by seam.
 | 180 | FrankenOnt: a reference model or another released ontology side by side with the own ontology; classes and properties dragged into it keep their canonical URIs (ADR-0020; builds on 053/054 and the browser of 159; TS4NFDI ontologies with 067) | strong | 159, 178 |
 | 203 | Linked lists over several steps: the object page shows the whole chain at once (object → samplings → samples → their examinations), not only its own lists (WP-182 D9; human 2026-11-24: other forms need nested linked lists too) | strong | 182 |
 | 181 | Linked lists: "+ link existing" next to "+ add" (same project only); the designer shows "belongs to one / several" on the relation (the back-reference field's `repeatable`); a record linked elsewhere moves only after a question when it may belong to one (Q136) | strong | 156 |
-| 182 | KuR data model regenerated (`fixtures/build/`, seed change, Q109; human 2026-11-18): own KuR relation properties for every relation the form uses, each a subproperty of the CRM property used today, with KuR "applies to" and "value" (Q135 a), so the ontology view is connected; the object is the hub and lists its condition assessments, interventions, examinations, monitorings, samplings, risk assessments, conservation concepts and documentations; conservation concept and risk assessment become pages (an intervention links to its concept); conservation conditions, handling recommendations and previous environmental conditions become sections of the object; Dokumentation keeps the record metadata and links only to the object; default page: the object until 172; example project follows | strong | 186, 188, 189 |
 | 145 | BACKLOG: documentation importer from RDF into class forms (CSV: ADR-0030, rows 041, 138, 164, 165) | strong+review | 142 |
 
 ## Audit 2026-11 follow-ups
@@ -189,7 +188,6 @@ Batches E and F are done; G: 101–102 with 184–185 done (archive: `docs/archi
 | WP | Title | Tier | Depends |
 |---|---|---|---|
 | 110 | Reusing ontology on a newer base release (compatibility report, reused copies updated; split from 099) | strong | 099 |
-| 204 | "My organisations" in the sidebar below "My projects"; "New project" on the organisation page for its members, with "Belongs to" preset (Q155, human 2026-11-24) | cheap | 184, 185 |
 | 202 | Project lists filtered and sorted by organisation (public and own projects; Q154 d, human 2026-11-24) | strong+review | 185 |
 | 103 | BACKLOG: organisations as record values: source of registered organisations, ROR/Wikidata lookup (outbound) | strong+review | 101 |
 | 104 | BACKLOG: federated academic login (NFDI AAI / DFN-AAI) as a second login; `federation` memberships from claims | strong+review | 101 |

@@ -1,6 +1,6 @@
 # WP-159: "Based on" in the ontology builder
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-24 ("Yes, set ready") -->
 
 Tier: strong+review   ·   Depends on: WP-137, WP-136, WP-178, WP-129, WP-208   ·   Size: M (one commit series)
 <!-- +review: the release classes endpoint (`backend/core/api/releases.py`) gains the classes' parents. -->

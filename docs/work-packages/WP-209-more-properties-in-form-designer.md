@@ -1,6 +1,6 @@
 # WP-209: One closed "More properties" in the form designer
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-24 ("Yes, set ready") -->
 
 Tier: cheap   ·   Depends on: WP-159   ·   Size: S (one commit series; split from WP-159)
 
