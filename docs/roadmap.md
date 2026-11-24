@@ -15,20 +15,19 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 
 ## Order of the next batches (human, 2026-11-12; 2026-11-17; 2026-11-18; 2026-11-20; 2026-11-22; 2026-11-24)
 The only place the order is written. Every Prepare starts here with the first line; when every package of a batch is done, its line goes
-(at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Lines 1–3 are the demo target for the meeting
+(at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Lines 1–2 are the demo target for the meeting
 on 2026-11-27 (dev server, so 109 and 167 are not needed for it; human 2026-11-18). The next seam audit (`docs/audit/`) follows
-line 4 (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11 audit rows
+line 3 (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11 audit rows
 wait for it, except 076.
-1. KuR data model and organisations in the sidebar for the demo: 182 (seed change, Q109), 204 (human 2026-11-24).
-2. Graph overhaul: 178, 129, 159.
-3. RDF everywhere: 036, 179, 076, 047, 038.
-4. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
-5. Comments: 050, 052.
-6. FrankenVoc on conserFAIRy vocabularies: 065 (if there is time before the meeting).
-7. Documentation CSV (ADR-0030): 041, 138, 164, 165.
-8. Form designer after the two structure spikes (Q135): 181, 172, 177, 170, 171 (170 and 171 may be replaced by the structure view).
-9. Then the special-case audit 187, 183, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
-10. Usability: 174, 175, 173, then 176.
+1. Graph overhaul: 178, 129, 159.
+2. RDF everywhere: 036, 179, 076, 047, 038.
+3. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
+4. Comments: 050, 052.
+5. FrankenVoc on conserFAIRy vocabularies: 065 (if there is time before the meeting).
+6. Documentation CSV (ADR-0030): 041, 138, 164, 165.
+7. Form designer after the two structure spikes (Q135): 181, 172, 177, 170, 171 (170 and 171 may be replaced by the structure view).
+8. Then the special-case audit 187, 183, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
+9. Usability: 174, 175, 173, then 176.
 
 ## Editing (human, 2026-11-12)
 Vocabularies, ontologies and forms become editable. Paths: vocabularies in the detail view, tree (hierarchy) and table;
