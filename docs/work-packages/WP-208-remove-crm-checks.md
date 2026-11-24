@@ -1,6 +1,6 @@
 # WP-208: Remove the CRM checks
 
-Status: ready   <!-- ready set by the human 2026-11-24 ("Yes, set ready") -->
+Status: review   <!-- ready set by the human 2026-11-24 ("Yes, set ready") -->
 
 Tier: strong+review   ·   Depends on: -   ·   Size: S (one commit series; mostly deletions)
 <!-- +review: removes the endpoint `GET /api/projects/{slug}/ontology-checks` (`backend/core/api/`). -->
@@ -49,3 +49,10 @@ None open (removal decided by the human 2026-11-24; the ADR-0029 § 2 and § 7 t
 None.
 
 ## Result
+Done 2026-11-24. Deleted `OntologyChecks`, `GET /api/projects/{slug}/ontology-checks`, `OntologyChecksOut`/`OntologyCheckItem`,
+`use-ontology-checks.ts`, `check-hint.tsx` and the `ontology.checks.*` keys (de + en); the `ontologyChecks` cache key left
+`invalidateResources`. Also gone because only the checks used them: `ReleaseChain.live` and the `badge` slot of `ResourceTree`.
+Deleted tests (replaced behaviour, ADR-0029 § 7 amended): `core/tests_ontology_checks.py`, `check-hint.test.tsx`,
+`tests_release_chain.py::test_live_chain_reads_current_resources_and_imports` (tested the removed `live`). The readers' tests had no
+badge cases. Text references updated in ADR-0032 (Consequences) and WP-206 (Tasks, Read first); the roadmap row and
+`docs/audit/2026-11-tests/README.md` (history) still name the endpoint/test file.

@@ -12,7 +12,7 @@ add CIDOC CRM later and pick CRM classes in "Based on" (WP-159).
 
 ## Read first
 `docs/adr/0032-own-and-foreign-by-namespace.md`; `backend/core/services/resources.py` (`_foreign`); `backend/core/services/resource_guards.py`
-(`_foreign`); `backend/core/services/ontology_checks.py` (the `reused` line); `backend/core/services/ontology_reuse.py` (`_require_reusing`);
+(`_foreign`); `backend/core/services/ontology_reuse.py` (`_require_reusing`);
 `backend/core/services/identifiers.py` (`UriBuilder`); `frontend/src/lib/resources.ts` (`isForeign`, `mayEditResource`);
 `frontend/src/hooks/use-reuse.ts` (`isReusing`).
 
@@ -27,7 +27,7 @@ add CIDOC CRM later and pick CRM classes in "Based on" (WP-159).
 
 ## Tasks
 1. Backend: one own/foreign rule from the namespace (absolute `local_id` outside the effective namespace = foreign); `_foreign` in
-   both services and `OntologyChecks` use it; `_require_reusing` checks only `kind == ontology` and not frozen (error code
+   both services uses it (the CRM checks are gone, WP-208); `_require_reusing` checks only `kind == ontology` and not frozen (error code
    `reuse.read_only` for frozen, ADR-0027).
 2. `ProjectService.create` with `builds_on`: origin `new` (D2).
 3. Frontend (D1): `isForeign` and `isReusing` follow the same rule; "Builds on" is offered in every editable ontology.

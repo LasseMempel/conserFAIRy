@@ -5,6 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-208: Remove the CRM checks (2026-11-24)
+- The ontology editor no longer checks classes and properties against CIDOC CRM: no hint badges in the class list and the property
+  table, no hint count, no hint in the detail panel. CRM is built on like any other data model.
+- Removed the endpoint `GET /api/projects/{slug}/ontology-checks` and its schema.
+
 ### WP-193: Ontology graph look (2026-11-24)
 - The class graph lays classes out with their real sizes and keeps room for relation labels, so boxes no longer overlap.
 - Kinds of classes look different, not by colour alone: classes of this data model on a plain card, kinds of term tinted with a tag

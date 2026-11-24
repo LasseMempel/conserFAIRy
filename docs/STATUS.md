@@ -43,7 +43,7 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
   ESLint rejects raw HTML and hardcoded UI text.
 - UX (ADR-0023): glossary, `PageHeader` (one primary action), `TechnicalDetails`; tier-1 tests assert no IRIs/CURIEs/CRM codes.
 - Ontology editor: properties are written by value type (`lib/value-types.ts`), never by OWL type; term classes are recognised
-  inside the project only. CRM hints (`OntologyChecks`) only when the chain holds the CRM release (by ontology IRI).
+  inside the project only. No CRM checks (WP-208): CRM is built on like any data model.
   `nodeHeight` (`lib/graph-layout.ts`, also counts the kind icon) and `class-node.tsx` change together; dagre gets real node sizes
   and label room (no overlaps, KuR-sized test). Graph nodes have a `kind` (own / term / built-on / outside), drawn by token
   (`--graph-*`, contrast-tested) plus icon or dashed border and named in the legend; built-on classes that are only parents are what

@@ -40,7 +40,7 @@ the gate behind Q150. Linking ontology elements and re-minting copied concepts i
   treat it as own and editable under CRM's URI, which ADR-0025 B1 forbids.
 
 ## Consequences
-- Code: the foreign check (`ResourceService`, `ResourceGuards`, `OntologyChecks`, frontend `isForeign`) reads the namespace; the
+- Code: the foreign check (`ResourceService`, `ResourceGuards`, frontend `isForeign`; the CRM checks were removed by WP-208) reads the namespace; the
   `reuse.not_reusing` refusal goes (WP-206). Domain model: `Project.origin` described as provenance.
 - A `continued` file that contains entries outside its namespace (e.g. copies of `foaf:Person`) shows them as foreign and read-only.
 - The stale-match problem of copied terms (an `exactMatch` that stops being true after the meaning changes) is a hint in the
