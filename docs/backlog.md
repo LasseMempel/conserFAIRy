@@ -4,6 +4,11 @@ Ideas without a roadmap row (moved from `docs/roadmap.md` 2026-11-13). Not read 
 step that turns an idea into roadmap rows; then move the idea's text into the package and its questions back to `docs/open-questions.md`.
 
 ## Ideas
+**Generic record names and identifiers** (human 2026-11-24; ADR-0029 § 8 stays until then): today a record's name and identifier come
+from CRM's `P1_is_identified_by` → `E41`/`E42` pattern (`NamingProperties`). Generic options: a site list of naming properties
+(`rdfs:label`, `skos:prefLabel`, `schema:name`, `foaf:name`, `dcterms:title`) and identifier properties (`dcterms:identifier`,
+`schema:identifier`, `adms:identifier`, CRM's pattern kept as one entry), like the term-class setting of § 4; or marking one field per
+class form as "the name" / "the identifier" in the form designer.
 **Generic ontology checks** (human 2026-11-24, after WP-208 removed the CRM checks): hints that work for any built-on model, e.g. an own
 class or property without a parent in any model the ontology builds on; only in a report, never while editing (Q134).
 **Fitting "More properties" in the form designer** (human, 2026-11-24, from WP-159 D4): hide an inherited property when the data model

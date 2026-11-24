@@ -43,7 +43,7 @@ Generic checks that work for any built-on model (backlog). The naming patterns (
 No dangling route, client function or cache key; nothing else reads the removed schema.
 
 ## Decisions
-None open (removal decided by the human 2026-11-24).
+None open (removal decided by the human 2026-11-24; the ADR-0029 § 2 and § 7 text of Task 3 approved the same day).
 
 ## Human steps
 None.

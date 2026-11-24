@@ -49,7 +49,7 @@ writer/validator disagreements (WP-076).
 - D1 **Fix the export, or forbid the pair in the form designer?** **Decided (human 2026-11-24): fix the export** (option A): one big
   form over the whole data model must stay possible next to forms for single classes, so the pair is legitimate.
 - D2 **KuR seed:** keep `kur:geplantesObjekt` for the conservation concept. **Recommendation: keep** (it is a meaningful own
-  relation; no seed change).
+  relation; no seed change). **Decided (human 2026-11-24): keep.**
 
 ## Human steps
 None.

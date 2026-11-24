@@ -79,9 +79,10 @@ The new `parents` field leaks nothing of releases the caller cannot read; the di
   naming that parent and model (human: "extensions exist for a reason and treat a whole specific domain").
 - D4 **Superproperties in the dialog:** properties get the same dialog (tree of superproperties per model). **Recommendation:** yes,
   through a release properties list with `parents` next to the classes one (same endpoint module, same review).
+  **Decided (human 2026-11-24): same dialog.**
 - D5 **ADR-0029 amendment** (human approves; § 2 and § 7 are written by WP-208 with the text there, § 3 here): § 3 → "Inheritance is a suggestion, never a copy. The form designer lists a class's own properties first,
   inherited ones behind a closed 'More properties' (WP-209). The ontology builder has an optional 'Based on' field (superclass or
-  superproperty) that picks from any readable data model." **Recommendation: approve.**
+  superproperty) that picks from any readable data model." **Approved (human 2026-11-24).**
 
 ## Human steps
 None (ADR-0029 is amended by the agent once D5 is approved).
