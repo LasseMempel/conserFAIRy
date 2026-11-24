@@ -4,6 +4,8 @@ Ideas without a roadmap row (moved from `docs/roadmap.md` 2026-11-13). Not read 
 step that turns an idea into roadmap rows; then move the idea's text into the package and its questions back to `docs/open-questions.md`.
 
 ## Ideas
+**Generic ontology checks** (human 2026-11-24, after WP-208 removed the CRM checks): hints that work for any built-on model, e.g. an own
+class or property without a parent in any model the ontology builds on; only in a report, never while editing (Q134).
 **Fitting "More properties" in the form designer** (human, 2026-11-24, from WP-159 D4): hide an inherited property when the data model
 has its own sub-property of it for the class (e.g. `P129` behind `kur:betrifftObjekt`), and list first the inherited properties whose
 value class has a matching class in the data model (nothing hidden: `P3`, `P2` point to text and terms). Backend (`PropertyCandidates`).

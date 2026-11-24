@@ -2,7 +2,7 @@
 
 Status: draft
 
-Tier: strong   ·   Depends on: WP-178, WP-191 (action list)   ·   Size: M (one commit series)
+Tier: strong   ·   Depends on: WP-178, WP-191 (action list), WP-208   ·   Size: M (one commit series)
 
 **Split (Prepare 2026-11-22):** the graph look of Q124 (overlaps, colours per kind of class, legend) is not in 129; it is
 **WP-193**, so 129 stays M.
@@ -29,7 +29,7 @@ Sub-properties appear in the tree and in the tooltip of a relation edge, never a
 - Property tree: `rdfs:subPropertyOf` inside the project (`useMergedTree` already merges kinds); tree moves for properties are not
   added (D4).
 - Narrow screens: list and graph stack; the graph below (`lg:` breakpoint as in `class-graph.tsx`).
-- `CheckHint` badges in the table stay until WP-159 removes them (159 depends on this package for the order of edits).
+- No hint badges: WP-208 (before this package) removes the CRM checks; the table has no check column.
 
 ## Tasks
 1. Split `class-browser.tsx` first if adding the panel pushes it over the component limit (own commit).

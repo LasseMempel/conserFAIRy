@@ -2,7 +2,7 @@
 
 Status: draft
 
-Tier: strong   ·   Depends on: WP-137, WP-136, WP-178, WP-129   ·   Size: M (one commit series)
+Tier: strong   ·   Depends on: WP-137, WP-136, WP-178, WP-129, WP-208   ·   Size: M (one commit series)
 <!-- Tier: frontend only with the recommended D1–D3 (existing endpoints). It becomes strong+review if D2 (b) or D3 (b) is chosen
      (backend: imports for `new` ontologies or a reference-model setting). -->
 
@@ -41,8 +41,7 @@ report opened from the hint count. ADR-0029 § 3 and § 7 are amended (Human ste
    a pick from a model not built on yet asks "This data model will build on <model> <version>" and calls `useAddImport` first.
 2. Registry form: `subClassOf` and `subPropertyOf` render "Based on" (label in the glossary, de + en); own classes and properties
    of the project stay pickable as before.
-3. Ontology report: `components/ontology/ontology-report.tsx` (sheet or page section opened from `CheckCount`), one row per hint with
-   the entry's name (opens it) and the hint text; badges and `CheckHint` removed from tree, tables and the detail panel.
+3. (Dropped 2026-11-24: the CRM checks are removed by WP-208, so there is no ontology report and no badge to move.)
 4. Form designer: inherited groups merged into one closed "More properties" (each row names its source in technical details).
 5. i18n de + en; glossary row "Based on" in `docs/design/ui-glossary.md`; tier-1 no-technical-text test for the field and browser;
    `docs/STATUS.md` (Ontology editor line: hints only in the report), `CHANGELOG.md`.
@@ -65,7 +64,11 @@ properties in one step (the earlier draft; may return as an action in the report
 
 ## Decisions
 Q134 is decided (human 2026-11-18); open here:
-- D1 **Which models count as "shipped reference models"?** (a) every public **frozen** ontology project (the seeded CRM family
+- D1 **Decided (human 2026-11-24): we do not define reference models.** The dialog lists every data model with a release that the
+  person can read (seeded, imported as a file, released in the app; later brought in from terminology services by adapters as read-only
+  projects); those the ontology already builds on first; two copies of the same model both shown with owner and version. Nothing in
+  the dialog is specific to CIDOC CRM. Earlier options, kept for the record:
+- D1 (earlier) **Which models count as "shipped reference models"?** (a) every public **frozen** ontology project (the seeded CRM family
   are such; no new setting, domain-agnostic); (b) a site setting naming them (`REFERENCE_MODELS`, `settings.py` → +review).
   **Recommendation: (a)**, listed by title with the release the browser would use (latest).
 - D2 **Ontologies that cannot build on others** (`origin` not `reused`: `add_import` refuses with `reuse.not_reusing`). (a) "Based

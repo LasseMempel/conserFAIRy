@@ -1,0 +1,51 @@
+# WP-208: Remove the CRM checks
+
+Status: draft
+
+Tier: strong+review   ·   Depends on: -   ·   Size: S (one commit series; mostly deletions)
+<!-- +review: removes the endpoint `GET /api/projects/{slug}/ontology-checks` (`backend/core/api/`). -->
+
+## Goal
+The ontology editor no longer checks own classes and properties against CIDOC CRM (WP-144): no hint badges, no hint count, no endpoint.
+The app treats CRM like any other data model one builds on (human 2026-11-24: "lets drop these for now to follow the more generic
+approach"; ADR-0029 § 2 and § 7 amended, ADR-0032).
+
+## Read first
+`backend/core/services/ontology_checks.py` (module docstring); `backend/core/api/resources.py` (`ontology_checks`);
+`frontend/src/hooks/use-ontology-checks.ts`; `frontend/src/components/ontology/check-hint.tsx`; `docs/adr/0029-cidoc-crm-reference-model.md` § 2, § 7.
+
+## Seams
+- Readers of the checks query: `class-browser.tsx`, `property-table.tsx`, `resource-detail.tsx`; their tests lose the badge cases
+  (deleted with reason: replaced behaviour, ADR-0029 § 7 amended); `check-hint.test.tsx` and `core/tests_ontology_checks.py` go.
+- `useAddImport` and resource mutations that invalidate the checks query: the invalidation goes.
+- `core/tests_permissions_sweep.py` lists every path operation: the removed one leaves it; `openapi/app.json` regenerated, `make api-check`.
+- `NamingProperties` (`CRM` constant, ADR-0029 § 8) is not part of the checks and stays.
+- i18n keys of the hints (`ontology.no_crm_*`, `ontology.term_property_unaligned`, hint count) go in de + en.
+
+## Tasks
+1. Backend: delete `OntologyChecks`, the endpoint and its schema (`OntologyChecksOut`); regenerate the OpenAPI file and the client.
+2. Frontend: delete `use-ontology-checks.ts`, `check-hint.tsx` and their uses; remove the invalidations.
+3. ADR-0029: § 2 → "The app works without CRM; no feature depends on building on CRM except the naming patterns of § 8"; § 7 →
+   "Removed 2026-11-24 (WP-208): no CRM checks; generic checks may return later (backlog)." ADR index line updated.
+4. `docs/STATUS.md` (drop "CRM hints (`OntologyChecks`) …" from the Ontology editor line), `CHANGELOG.md`.
+
+## Acceptance criteria
+- `rg -n "OntologyChecks|ontology-checks|CheckHint|useOntologyChecks"` finds nothing outside `docs/archive/` and `CHANGELOG.md`.
+- The KuR classes page shows no hint badges; `make api-check` passes.
+
+## Tests required
+Targeted tests of the changed readers; permissions sweep green without the removed path.
+
+## Out of scope
+Generic checks that work for any built-on model (backlog). The naming patterns (ADR-0029 § 8). Term classes (§ 4).
+
+## Review focus
+No dangling route, client function or cache key; nothing else reads the removed schema.
+
+## Decisions
+None open (removal decided by the human 2026-11-24).
+
+## Human steps
+None.
+
+## Result
