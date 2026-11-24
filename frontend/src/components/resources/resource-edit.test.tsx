@@ -274,7 +274,7 @@ describe("creating entries", () => {
     })
     await userEvent.click(await screen.findByRole("button", { name: "More actions for this entry" }))
     await userEvent.click(await screen.findByRole("menuitem", { name: "New child here" }))
-    const subClassOf = await screen.findByRole("group", { name: "Subclass of" })
+    const subClassOf = await screen.findByRole("group", { name: "Based on" })
     expect(within(subClassOf).getByRole("button", { name: "Object" })).toBeInTheDocument()
     fireEvent.change(within(field("Name")).getByLabelText("English"), { target: { value: "Painting" } })
     fireEvent.click(screen.getByRole("button", { name: "Save" }))

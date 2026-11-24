@@ -218,7 +218,8 @@ export function ResourceDetail(props: Props) {
   const builtOn = useBuiltOn(project)
   const taken = (uri: string) => tree?.nodes.has(uri) ?? false
   const reuse = useReuseSearch(project.slug, builtOn, taken, i18n.language)
-  const context: FieldContext = { languages: project.languages, tree, refs, self: null, reuse }
+  const ontology = project.kind === "ontology" ? project : undefined
+  const context: FieldContext = { languages: project.languages, tree, refs, self: null, reuse, ontology }
   const terms = useTermClasses(project.slug, builtOn, project.kind === "ontology")
   return (
     <Sheet open={Boolean(localId || writing)} onOpenChange={(open) => !open && onSelect(null)} modal={!beside}>

@@ -362,7 +362,7 @@ describe("term classes (ADR-0029 § 4)", () => {
       })
     )
     expect(box).toBeChecked()
-    expect(within(group("Subclass of")).queryByText(/skos/)).toBeNull()
+    expect(within(group("Based on")).queryByText(/skos/)).toBeNull()
     fireEvent.click(box)
     fireEvent.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() => expect(sent()).toEqual({ label: { en: "Material" } }))

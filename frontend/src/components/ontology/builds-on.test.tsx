@@ -12,6 +12,7 @@ import {
   getResource,
   listResources,
   registryProperties,
+  releaseClasses,
   removeReusedElement,
   resourceTree,
 } from "@/api/app/sdk.gen"
@@ -253,19 +254,32 @@ describe("find before create (D2)", () => {
     )
   })
 
-  it("an own subclass of a CRM class not taken yet: the parent is taken in first, the class saved with it as its parent", async () => {
+  it("an own subclass of a CRM class not taken yet, picked under Based on (WP-159): the parent is taken in first", async () => {
+    vi.mocked(listProjects).mockResolvedValue({ data: [] } as never)
+    vi.mocked(releaseClasses).mockResolvedValue({
+      data: [
+        { uri: `${CRM}E1_CRM_Entity`, label: { en: "E1 CRM Entity" }, definition: {}, parents: [] },
+        { uri: E22, label: { en: "E22 Human-Made Object" }, definition: {}, parents: [`${CRM}E1_CRM_Entity`] },
+      ],
+    } as never)
     render()
     fireEvent.click(await screen.findByRole("button", { name: "New class" }))
     fireEvent.change(await screen.findByRole("searchbox", { name: /builds on/ }), { target: { value: "restoration" } })
     fireEvent.click(screen.getByRole("button", { name: "Create my own" }))
     const name = await screen.findByRole("group", { name: "Name" })
     fireEvent.change(within(name).getByLabelText("English"), { target: { value: "Restoration object" } })
-    const parent = screen.getByRole("group", { name: "Subclass of" })
-    fireEvent.change(within(parent).getByRole("searchbox"), { target: { value: "human" } })
-    fireEvent.click(within(parent).getByRole("button", { name: "E22 Human-Made Object from CIDOC CRM" }))
+    const parent = screen.getByRole("group", { name: "Based on" })
+    fireEvent.click(within(parent).getByRole("button", { name: "Based on …" }))
+    const dialog = await screen.findByRole("dialog", { name: "What is this class a kind of?" })
+    fireEvent.change(within(dialog).getByRole("searchbox", { name: /Search all data models/ }), {
+      target: { value: "human" },
+    })
+    fireEvent.click(await within(dialog).findByRole("button", { name: "E22 Human-Made Object in CIDOC CRM 7.1.3" }))
+    fireEvent.click(within(dialog).getByRole("button", { name: "Pick" }))
     await waitFor(() =>
       expect(addReusedElements).toHaveBeenCalledWith(expect.objectContaining({ body: { uris: [E22] } }))
     )
+    expect(addImport).not.toHaveBeenCalled()
     expect(await within(parent).findByRole("button", { name: "E22 Human-Made Object" })).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() =>

@@ -601,8 +601,8 @@
       "hasTopConcept": "Top terms",
       "label": "Name",
       "comment": "Comment",
-      "subClassOf": "Subclass of",
-      "subPropertyOf": "Subproperty of",
+      "subClassOf": "Based on",
+      "subPropertyOf": "Based on",
       "domain": "Applies to",
       "range": "Value",
       "title": "Title",
@@ -1464,5 +1464,34 @@
     "belongsTo": "Belongs to",
     "personal": "Me (personal project)",
     "belongsToHint": "An organisation's project shows its name and stays with the organisation."
+  },
+  "basedOn": {
+    "add": "Based on …",
+    "title": {
+      "class": "What is this class a kind of?",
+      "property": "What is this property a more specific kind of?"
+    },
+    "description": {
+      "class": "Choose a class of this or another data model. What applies to it then also applies here.",
+      "property": "Choose a property of this or another data model. This one then says the same, more precisely."
+    },
+    "model": "Data model",
+    "modelName": "{{title}} {{version}}",
+    "groups": {
+      "own": "This data model",
+      "builtOn": "Builds on",
+      "other": "Other data models"
+    },
+    "search": "Search all data models by name or description",
+    "hits": "Found in the data models",
+    "in": "in {{model}}",
+    "tree": {
+      "class": "Classes of {{model}}",
+      "property": "Properties of {{model}}"
+    },
+    "kindOf": "a kind of {{parent}} ({{model}})",
+    "pick": "Pick",
+    "confirm": "This data model will also build on {{model}}.",
+    "confirmSubmit": "Build on it and pick"
   }
 }

@@ -601,8 +601,8 @@
       "hasTopConcept": "Oberste Begriffe",
       "label": "Name",
       "comment": "Kommentar",
-      "subClassOf": "Unterklasse von",
-      "subPropertyOf": "Untereigenschaft von",
+      "subClassOf": "Basiert auf",
+      "subPropertyOf": "Basiert auf",
       "domain": "Gilt für",
       "range": "Wert",
       "title": "Titel",
@@ -1464,5 +1464,34 @@
     "belongsTo": "Gehört zu",
     "personal": "Mir (persönliches Projekt)",
     "belongsToHint": "Ein Projekt einer Organisation zeigt ihren Namen und bleibt bei der Organisation."
+  },
+  "basedOn": {
+    "add": "Basiert auf …",
+    "title": {
+      "class": "Wovon ist diese Klasse eine Art?",
+      "property": "Wovon ist diese Eigenschaft eine genauere Art?"
+    },
+    "description": {
+      "class": "Wählen Sie eine Klasse dieses oder eines anderen Datenmodells. Was für sie gilt, gilt dann auch hier.",
+      "property": "Wählen Sie eine Eigenschaft dieses oder eines anderen Datenmodells. Diese sagt dann dasselbe, nur genauer."
+    },
+    "model": "Datenmodell",
+    "modelName": "{{title}} {{version}}",
+    "groups": {
+      "own": "Dieses Datenmodell",
+      "builtOn": "Baut auf",
+      "other": "Andere Datenmodelle"
+    },
+    "search": "Alle Datenmodelle nach Name oder Beschreibung durchsuchen",
+    "hits": "Gefunden in den Datenmodellen",
+    "in": "in {{model}}",
+    "tree": {
+      "class": "Klassen von {{model}}",
+      "property": "Eigenschaften von {{model}}"
+    },
+    "kindOf": "eine Art von {{parent}} ({{model}})",
+    "pick": "Auswählen",
+    "confirm": "Dieses Datenmodell baut dann auch auf {{model}} auf.",
+    "confirmSubmit": "Darauf aufbauen und auswählen"
   }
 }

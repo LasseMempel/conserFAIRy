@@ -5,14 +5,17 @@ import { LangInputs } from "@/components/profile-editor/lang-inputs"
 import type { RefHandler } from "@/components/resources/property-value"
 import { useEditor } from "@/components/resources/edit/use-editor"
 import { AgentListInput, LangListInput, TextListInput } from "@/components/resources/edit/list-inputs"
+import { BasedOnField } from "@/components/ontology/based-on-field"
 import { RefInput } from "@/components/resources/edit/ref-input"
 import { ReverseNameInput, type ReverseContext } from "@/components/resources/edit/reverse-name-input"
-import type { ReuseSearch } from "@/hooks/use-reuse"
+import type { ReusingProject, ReuseSearch } from "@/hooks/use-reuse"
+import { BASED_ON_KINDS } from "@/lib/based-on"
 import type { LangMap } from "@/lib/lang"
 import { isMultiline, type Agent, type FormField, type Ref } from "@/lib/resource-form"
 import type { Tree } from "@/lib/tree"
 
-/** `reuse`: the built-on releases a reference may also come from (WP-119); `reverse`: the stored property being edited (WP-133). */
+/** `reuse`: the built-on releases a reference may also come from (WP-119); `reverse`: the stored property being edited (WP-133);
+ * `ontology`: the data model of an ontology editor, whose parents are chosen with "Based on" (WP-159). */
 export type FieldContext = {
   languages: string[]
   tree?: Tree
@@ -20,6 +23,7 @@ export type FieldContext = {
   self: string | null
   reuse?: ReuseSearch
   reverse?: ReverseContext
+  ontology?: ReusingProject
 }
 type Props = {
   field: FormField
@@ -162,6 +166,8 @@ export function FieldInput(props: Props) {
   const { field } = props
   const { context } = useEditor()
   if (field.lang) return <LangField {...props} />
+  const basedOn = BASED_ON_KINDS[field.name]
+  if (basedOn && context.ontology) return <BasedOnField {...props} kind={basedOn} project={context.ontology} />
   if (field.kind === "ref" || (field.name === "inverseOf" && context.reverse)) return <RefField {...props} />
   return <PlainField {...props} />
 }
