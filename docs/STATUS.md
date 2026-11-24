@@ -44,7 +44,10 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
 - UX (ADR-0023): glossary, `PageHeader` (one primary action), `TechnicalDetails`; tier-1 tests assert no IRIs/CURIEs/CRM codes.
 - Ontology editor: properties are written by value type (`lib/value-types.ts`), never by OWL type; term classes are recognised
   inside the project only. CRM hints (`OntologyChecks`) only when the chain holds the CRM release (by ontology IRI).
-  `nodeHeight` (`lib/graph-layout.ts`) and `class-node.tsx` change together; class views and property table share one
+  `nodeHeight` (`lib/graph-layout.ts`, also counts the kind icon) and `class-node.tsx` change together; dagre gets real node sizes
+  and label room (no overlaps, KuR-sized test). Graph nodes have a `kind` (own / term / built-on / outside), drawn by token
+  (`--graph-*`, contrast-tested) plus icon or dashed border and named in the legend; built-on classes that are only parents are what
+  the switch hides (WP-193 D4). Class views and property table share one
   no-longer-in-use switch (`useOntologyFilters`). Graphs use `components/graph/` (`GraphView`, `GraphCanvas`), which imports no
   domain code: the builder makes the whole graph, `lib/graph-focus.ts` cuts the part around the focus (relations only, D1); focus is
   local state, the selection stays `?item=`. Entry actions come from one list (`useEntryActions`) for the graph's menus and the

@@ -1,6 +1,6 @@
 # WP-193: Ontology graph look (overlaps, kinds of classes, legend)
 
-Status: ready   <!-- ready set by the human 2026-11-24 ("Yes, set ready") -->
+Status: done   <!-- ready set by the human 2026-11-24 ("Yes, set ready") -->
 
 Tier: cheap   ·   Depends on: WP-178   ·   Size: S (one commit series; split from roadmap row 129, Q124)
 
@@ -54,3 +54,15 @@ A force layout (D1). Selection and focus (WP-178). List/tree panels (WP-129).
 ## Human steps
 
 ## Result
+- Layout: dagre with real node sizes, `nodesep`/`ranksep`/`edgesep` from them and a label box per relation; a KuR-sized fixture
+  (30 own on 11 CRM classes, 41 properties; switch off and on, editable or not) has no overlapping boxes (`lib/graph-layout.test.ts`,
+  layout and node-size tests moved there from `ontology-graph.test.ts`).
+- `GraphNode.kind` (`own` | `term` | `builtOn` | `foreign`) replaces the `own`/`foreign` flags (`isOwn` for own + term). Term classes
+  come from the project's class list (`termClassesOf`, the cache `useTermClasses` uses); while it loads, terms show as own.
+- D4: `GraphFilter.hidden` = taken from a built-on model, has children, and no drawn property applies to or points to it; the old
+  "muted end of a relation" branch is gone (a used class is never hidden). Interpretation of "taken in": a built-on class without
+  children counts as taken in on its own and is drawn.
+- Look: `KIND_LOOK`/`KIND_ICON` (`class-kind.ts`), tokens `--graph-term(-foreground)` and `--graph-built-on(-foreground)` in both
+  themes × modes, checked by the contrast test; values on tinted kinds use the kind's text colour (muted text would be < 4.5:1).
+- Rewritten test: `class-graph.test.tsx` "hides the classes of built-on data models by default; one that ends a relation stays
+  muted" asserted the replaced behaviour (D4); it now checks the used class is drawn with the book icon and the parent-only one hidden.

@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-193: Ontology graph look (2026-11-24)
+- The class graph lays classes out with their real sizes and keeps room for relation labels, so boxes no longer overlap.
+- Kinds of classes look different, not by colour alone: classes of this data model on a plain card, kinds of term tinted with a tag
+  icon, classes of a data model this one builds on muted with a book icon, classes outside it dashed. The legend names every kind
+  the graph has.
+- With "Show classes of the data models this builds on" off, only built-on classes that are just parents are hidden; one the data
+  model relates to or took in on its own is drawn as part of it (read-only).
+
 ### WP-191: Graph context menu (2026-11-24)
 - A class in the graph has a menu: "⋯" on the selected class, right-click or a long press on any class of the project. It holds
   "Show details", "Focus here", "New child here", "Add property", "Move to…", "No longer in use…" and "Delete…" (a copy taken from a
