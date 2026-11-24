@@ -540,12 +540,9 @@
     "view": "Ansicht",
     "views": {
       "table": "Tabelle",
-      "tree": "Baum",
-      "list": "Liste",
-      "graph": "Graph"
+      "tree": "Baum"
     },
     "conceptTree": "Begriffshierarchie",
-    "classTree": "Klassenhierarchie",
     "topConcepts": "Oberste Begriffe",
     "label": "Bezeichnung",
     "detail": "Details des gewählten Eintrags",
@@ -1228,7 +1225,9 @@
         "removeDomain": "„{{source}}“ aus „Gilt für“ entfernen",
         "removeRange": "„{{target}}“ aus „Wert“ entfernen",
         "reverseFollows": "Der Umkehrname „{{reverse}}“ ändert sich mit.",
-        "menu": "Aktionen für diese Verbindung"
+        "menu": "Aktionen für diese Verbindung",
+        "basedOn": "Basiert auf: {{names}}",
+        "specific": "Spezieller: {{names}}"
       },
       "value": "Wert",
       "addValue": "„{{label}}“ einen Wert hinzufügen",
@@ -1239,6 +1238,14 @@
     "filters": {
       "deprecated": "Nicht mehr verwendete Einträge zeigen",
       "foreign": "Klassen der Datenmodelle zeigen, auf denen dies aufbaut"
+    },
+    "table": {
+      "classes": "Klassen",
+      "properties": "Eigenschaften",
+      "searchClasses": "Klassen suchen…",
+      "searchProperties": "Eigenschaften suchen…",
+      "basedOn": "basiert auf",
+      "outside": "außerhalb dieses Datenmodells"
     }
   },
   "graph": {

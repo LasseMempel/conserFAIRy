@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { ProjectOut } from "@/api/app/types.gen"
+import { useDirtyEntry } from "@/hooks/use-dirty-entry"
 import { useMoveResource } from "@/hooks/use-resources"
 import type { OnMove } from "@/lib/move"
 import { mayEditResource } from "@/lib/resources"
@@ -17,14 +18,14 @@ export function useMovedText(tree: Tree | undefined) {
 }
 
 /**
- * Drag and drop moves of one tree view (the class graph's connections wait for the same `dirty` entry, WP-118): offered to editors of a project that is not fixed, never for imported entries of a reused
- * project nor for the entry whose edit form has unsaved changes (`setDirty`). `notice` is announced after a move.
+ * Drag and drop moves of one tree view: offered to editors of a project that is not fixed, never for imported entries of a reused
+ * project nor for the entry whose edit form has unsaved changes (`setDirty`, `useDirtyEntry`). `notice` is announced after a move.
  */
 export function useTreeMove(project: ProjectOut, tree: Tree | undefined) {
   const mutation = useMoveResource(project.slug)
   const movedText = useMovedText(tree)
   const [notice, setNotice] = useState<string | null>(null)
-  const [dirty, setDirtyId] = useState<string | null>(null)
+  const { dirty, setDirty } = useDirtyEntry()
   const onMove: OnMove = (localId, from, to) => {
     setNotice(null)
     mutation.mutateAsync({ localId, from, to, replace: false }).then(
@@ -35,7 +36,5 @@ export function useTreeMove(project: ProjectOut, tree: Tree | undefined) {
   const treeProps = mayEditResource(project, null)
     ? { onMove, canMove: (id: string) => id !== dirty && mayEditResource(project, id) && !mutation.isPending }
     : {}
-  const setDirty = (localId: string, isDirty: boolean) =>
-    setDirtyId((current) => (isDirty ? localId : current === localId ? null : current))
   return { treeProps, notice, mutation, setDirty, dirty }
 }

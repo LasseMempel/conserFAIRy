@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { focusManager } from "@tanstack/react-query"
+import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
   createResource,
@@ -241,42 +242,38 @@ describe("creating entries", () => {
     )
   })
 
-  it("a new class created as child of the selected class appears under it in the class tree", async () => {
+  it("a new class created as child of the selected class shows it as its parent in the class table", async () => {
     const classes = [{ local_id: "C1", label: "Object", parent: null, status: "active" }]
+    const object: ResourceOut = {
+      local_id: "C1",
+      uri: "https://example.org/kur/C1",
+      type: "owl:Class",
+      status: "active",
+      replaced_by: null,
+      data: { label: { en: "Object" } },
+      created_at: "",
+      updated_at: "t1",
+    }
+    const listed = [object]
     vi.mocked(resourceTree).mockResolvedValue({ data: classes } as never)
-    vi.mocked(getResource).mockResolvedValue({
-      data: {
-        local_id: "C1",
-        uri: "https://example.org/kur/C1",
-        type: "owl:Class",
-        status: "active",
-        replaced_by: null,
-        data: { label: { en: "Object" } },
-        created_at: "",
-        updated_at: "t1",
-      },
-    } as never)
+    vi.mocked(listResources).mockImplementation(async ({ query }) => {
+      const items = query?.type === "owl:Class" ? listed : []
+      return { data: { count: items.length, items } } as never
+    })
+    vi.mocked(getResource).mockResolvedValue({ data: object } as never)
     vi.mocked(createResource).mockImplementation(async ({ body }) => {
       vi.mocked(resourceTree).mockResolvedValue({
         data: [...classes, { local_id: "C2", label: "Painting", parent: "C1", status: "active" }],
       } as never)
-      return {
-        data: {
-          local_id: "C2",
-          uri: null,
-          type: "owl:Class",
-          status: "active",
-          replaced_by: null,
-          data: body.data,
-          created_at: "",
-          updated_at: "t2",
-        },
-      } as never
+      const created = { ...object, local_id: "C2", uri: null, data: body.data, updated_at: "t2" }
+      listed.push(created)
+      return { data: created } as never
     })
     renderWithProviders(<ClassBrowser project={projectFixture({ origin: "new", role: "editor" })} />, {
       route: "/?item=C1",
     })
-    fireEvent.click(await screen.findByRole("button", { name: "New child here" }))
+    await userEvent.click(await screen.findByRole("button", { name: "More actions for this entry" }))
+    await userEvent.click(await screen.findByRole("menuitem", { name: "New child here" }))
     const subClassOf = await screen.findByRole("group", { name: "Subclass of" })
     expect(within(subClassOf).getByRole("button", { name: "Object" })).toBeInTheDocument()
     fireEvent.change(within(field("Name")).getByLabelText("English"), { target: { value: "Painting" } })
@@ -290,9 +287,8 @@ describe("creating entries", () => {
       expect(getResource).toHaveBeenLastCalledWith(expect.objectContaining({ query: { local_id: "C2" } }))
     )
     fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" })
-    const tree = await screen.findByRole("tree", { name: "Class hierarchy" })
-    const parent = await within(tree).findByRole("treeitem", { expanded: false })
-    fireEvent.click(within(parent).getByRole("button", { name: "Expand" }))
-    expect(within(parent).getByRole("button", { name: "Painting" })).toBeInTheDocument()
+    const table = screen.getByRole("table", { name: "Classes" })
+    const row = (await within(table).findByRole("button", { name: "Painting" })).closest("tr")!
+    expect(within(row).getByRole("button", { name: "Object" })).toBeInTheDocument()
   })
 })

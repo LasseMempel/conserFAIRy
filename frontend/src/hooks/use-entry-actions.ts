@@ -31,9 +31,9 @@ function takenFrom(project: ReusingProject, builtOn: BuiltOn | null | undefined,
 }
 
 /**
- * One action list per entry (WP-191 D1), read by the graph's menus and the detail panel: new entry below, add property (classes),
- * move, no longer in use, delete for the user's own entries; only "Remove from this data model" for a taken copy; nothing for
- * viewers and foreign entries (the API checks again). The dialogs the actions open are `EntryDialogs`.
+ * One action list per entry (WP-191 D1), read by the graph's menus and the detail panel: new entry below, move, no longer in use,
+ * delete for the user's own entries (for a class: add property first, new entry below and move as a second group, WP-129); only
+ * "Remove from this data model" for a taken copy; nothing for viewers and foreign entries (the API checks again). The dialogs the actions open are `EntryDialogs`.
  */
 export function useEntryActions({ project, builtOn, movable, onCreate, onNewProperty, busy }: Options) {
   const { t } = useTranslation()
@@ -47,14 +47,17 @@ export function useEntryActions({ project, builtOn, movable, onCreate, onNewProp
     if (!mayEditResource(project, localId)) return []
     const waiting = busy?.(localId) ?? false
     const open = (kind: EntryDialog["kind"]) => () => setDialog({ kind, localId })
+    // A class's main action is adding a property; a new class below and its parents come second (WP-129 task 5).
+    const structure = type === CLASS ? "structure" : null
+    const newChild = Boolean(onCreate && HIERARCHY[type]) && {
+      id: "newChild",
+      label: t("resources.newChild"),
+      run: () => onCreate!({ type, parent: localId }),
+      group: structure ?? "create",
+      disabled: waiting,
+    }
     const actions: (MenuAction | false)[] = [
-      Boolean(onCreate && HIERARCHY[type]) && {
-        id: "newChild",
-        label: t("resources.newChild"),
-        run: () => onCreate!({ type, parent: localId }),
-        group: "create",
-        disabled: waiting,
-      },
+      !structure && newChild,
       Boolean(onNewProperty && type === CLASS) && {
         id: "addProperty",
         label: t("valueTypes.addProperty"),
@@ -62,12 +65,13 @@ export function useEntryActions({ project, builtOn, movable, onCreate, onNewProp
         group: "create",
         disabled: waiting,
       },
+      Boolean(structure) && newChild,
       movable &&
         Boolean(MOVABLE[type]) && {
           id: "move",
           label: t("resources.move.menu"),
           run: open("move"),
-          group: "manage",
+          group: structure ?? "manage",
           disabled: waiting,
         },
       { id: "deprecate", label: t("resources.deprecate.menu"), run: open("deprecate"), group: "manage" },

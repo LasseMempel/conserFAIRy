@@ -1,4 +1,4 @@
-import { PropertyTable } from "@/components/ontology/property-table"
+import { PropertyBrowser } from "@/components/ontology/property-browser"
 import { TermHint } from "@/components/ontology/term-hint"
 import { useProjectContext } from "@/hooks/use-project-context"
 
@@ -6,7 +6,7 @@ export function ProjectPropertiesPage() {
   return (
     <div className="grid gap-3">
       <TermHint term="properties" />
-      <PropertyTable project={useProjectContext()} />
+      <PropertyBrowser project={useProjectContext()} />
     </div>
   )
 }

@@ -89,7 +89,10 @@ beforeEach(() => {
   store = new Map()
   vi.mocked(registryProperties).mockResolvedValue({ data: CLASS_PROPS } as never)
   vi.mocked(resourceTree).mockImplementation(async () => ({ data: rows() }) as never)
-  vi.mocked(listResources).mockResolvedValue({ data: { count: 0, items: [] } } as never)
+  vi.mocked(listResources).mockImplementation(async ({ query }) => {
+    const items = query?.type === "owl:Class" ? [...store.values()] : []
+    return { data: { count: items.length, items } } as never
+  })
   vi.mocked(getResource).mockImplementation(async ({ query }) => ({ data: store.get(query.local_id)! }) as never)
   vi.mocked(getRelease).mockResolvedValue({ data: SNAPSHOT } as never)
   vi.mocked(getProject).mockResolvedValue({ data: projectFixture({ slug: "crm", effective_namespace: CRM }) } as never)
@@ -134,9 +137,7 @@ describe("taking classes from a data model this one builds on", () => {
     )
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
     expect(
-      await within(screen.getByRole("tree", { name: "Class hierarchy" })).findByRole("button", {
-        name: "E22 Human-Made Object",
-      })
+      await within(screen.getByRole("table", { name: "Classes" })).findByRole("button", { name: "Human-Made Object" })
     ).toBeInTheDocument()
   })
 
@@ -252,7 +253,7 @@ describe("find before create (D2)", () => {
     )
   })
 
-  it("an own subclass of a CRM class not taken yet: the parent is taken in first, the class saved and shown under it", async () => {
+  it("an own subclass of a CRM class not taken yet: the parent is taken in first, the class saved with it as its parent", async () => {
     render()
     fireEvent.click(await screen.findByRole("button", { name: "New class" }))
     fireEvent.change(await screen.findByRole("searchbox", { name: /builds on/ }), { target: { value: "restoration" } })
@@ -275,10 +276,9 @@ describe("find before create (D2)", () => {
       )
     )
     fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" })
-    const tree = await screen.findByRole("tree", { name: "Class hierarchy" })
-    const top = await within(tree).findByRole("treeitem", { expanded: false })
-    fireEvent.click(within(top).getByRole("button", { name: "Expand" }))
-    expect(within(top).getByRole("button", { name: "Restoration object" })).toBeInTheDocument()
+    const table = screen.getByRole("table", { name: "Classes" })
+    const row = (await within(table).findByRole("button", { name: "Restoration object" })).closest("tr")!
+    expect(within(row).getByRole("button", { name: "Human-Made Object" })).toBeInTheDocument()
   })
 })
 

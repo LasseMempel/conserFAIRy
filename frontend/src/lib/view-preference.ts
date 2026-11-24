@@ -2,17 +2,15 @@
  * `deprecated`, `foreign`: whether the ontology views show entries no longer in use and classes of built-on data models (WP-128). */
 const VIEWS = {
   concepts: ["table", "tree"],
-  classes: ["list", "graph"],
   deprecated: ["hide", "show"],
   foreign: ["hide", "show"],
 } as const
 
 export type ViewKind = keyof typeof VIEWS
 /** The kinds that switch between views of a browser (`ViewSwitch`); the others are shown/hidden switches. */
-export type BrowserKind = "concepts" | "classes"
+export type BrowserKind = "concepts"
 export type ViewOf<K extends ViewKind> = (typeof VIEWS)[K][number]
 export type ConceptView = ViewOf<"concepts">
-export type ClassView = ViewOf<"classes">
 
 /** The concept view keeps its original key, so choices made before WP-054 stay remembered. */
 const key = (kind: ViewKind, slug: string) =>

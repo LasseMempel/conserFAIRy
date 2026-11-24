@@ -12,6 +12,8 @@ type Props<N extends FocusNode, E extends FocusEdge> = {
   cap: number
   /** The selected node: the first focus (WP-178 D3). */
   selected: string | null
+  /** Focuses its node once per new request (a choice outside the graph). */
+  request?: { id: string } | null
   onSelect: (id: string) => void
   /** The nodes the search finds and may select. */
   searchable: (node: N) => boolean
@@ -27,8 +29,8 @@ type Props<N extends FocusNode, E extends FocusEdge> = {
  * steps), a breadcrumb back through earlier focuses, "show all" to leave the focus; a search hit is focused and selected.
  */
 export function GraphView<N extends FocusNode, E extends FocusEdge>(props: Props<N, E>) {
-  const { graph, follows, cap, selected, onSelect, searchable, truncated, children } = props
-  const focus = useGraphFocus(graph, follows, cap, selected)
+  const { graph, follows, cap, selected, request = null, onSelect, searchable, truncated, children } = props
+  const focus = useGraphFocus(graph, follows, cap, selected, request)
   const jump = (id: string) => {
     focus.focus(id)
     onSelect(id)

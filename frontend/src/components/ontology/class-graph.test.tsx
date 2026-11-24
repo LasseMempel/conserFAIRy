@@ -35,6 +35,15 @@ const objects = [
   }),
 ]
 let datatypes: ResourceOut[]
+/** The classes as the class list (`listResources`) sends them, parents as `subClassOf`. */
+const classRows = () =>
+  classes.map((c) => ({
+    ...resource(c.local_id, "owl:Class", {
+      label: { en: c.label },
+      ...(c.parent ? { subClassOf: [{ ref: c.parent }] } : {}),
+    }),
+    status: c.status,
+  }))
 const project = projectFixture({ slug: "onto", origin: "new" })
 
 // jsdom does not lay out SVG; React Flow measures edge labels with getBBox (ResizeObserver is stubbed in `src/test/setup.ts`).
@@ -53,7 +62,7 @@ beforeEach(() => {
   ]
   vi.mocked(resourceTree).mockImplementation(async () => ({ data: classes }) as never)
   vi.mocked(listResources).mockImplementation(async ({ query }) => {
-    const items = query?.type === "owl:ObjectProperty" ? objects : datatypes
+    const items = query?.type === "owl:ObjectProperty" ? objects : query?.type === "owl:Class" ? classRows() : datatypes
     return { data: { count: items.length, items } } as never
   })
   vi.mocked(registryProperties).mockResolvedValue({ data: [] } as never)
@@ -76,23 +85,19 @@ const node = async (name: string | RegExp) => within(await graph()).findByRole("
 const noNode = async (name: string | RegExp) => within(await graph()).queryByRole("button", { name, ...hidden })
 
 describe("ClassBrowser graph view (WP-054)", () => {
-  it("switches to the graph, remembers it per project and shows the whole graph without a selection (WP-178 D3)", async () => {
-    const view = renderWithProviders(<ClassBrowser project={project} />)
-    await userEvent.click(await screen.findByRole("button", { name: "Graph" }))
-    expect(window.localStorage.getItem("conserfairy:view:classes:onto")).toBe("graph")
+  it("shows the table and the whole graph together without a selection; an old stored view is ignored (WP-129 D1)", async () => {
+    window.localStorage.setItem("conserfairy:view:classes:onto", "list")
+    renderWithProviders(<ClassBrowser project={project} />)
     expect(await node("Thing")).toBeInTheDocument()
     expect(await node("Event")).toBeInTheDocument()
     expect(await node("Person")).toBeInTheDocument()
-    view.unmount()
-
-    renderWithProviders(<ClassBrowser project={project} />)
-    expect(await graph()).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Graph" })).toHaveAttribute("aria-pressed", "true")
-    expect(screen.queryByRole("tree")).not.toBeInTheDocument()
+    const table = screen.getByRole("table", { name: "Classes", ...hidden })
+    expect(within(table).getByRole("button", { name: "Person", ...hidden })).toBeInTheDocument()
+    expect(screen.queryByRole("tree", hidden)).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Graph", ...hidden })).not.toBeInTheDocument()
   })
 
   it("focuses the selected class with the classes its relations reach, not its parents; a node click opens its details", async () => {
-    window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
     const { router } = renderWithProviders(<ClassBrowser project={project} />, { route: "/?item=person" })
     const region = await graph()
     expect(await node("Event")).toBeInTheDocument()
@@ -109,7 +114,6 @@ describe("ClassBrowser graph view (WP-054)", () => {
   })
 
   it("jumps to a searched class: focuses and selects it; foreign targets stay muted and are not found", async () => {
-    window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
     const { router } = renderWithProviders(<ClassBrowser project={project} />)
     const search = await screen.findByRole("combobox", { name: "Find in the graph" })
     await userEvent.type(search, "E53")
@@ -131,7 +135,6 @@ describe("ClassBrowser graph view (WP-054)", () => {
   })
 
   it("re-renders from the shared caches after a write, without new kinds of requests", async () => {
-    window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
     const { queryClient } = renderWithProviders(<ClassBrowser project={project} />)
     expect(await node("Person")).toBeInTheDocument()
     classes = [...classes, { local_id: "group", label: "Group", parent: "actor", status: "active" }]
@@ -142,7 +145,6 @@ describe("ClassBrowser graph view (WP-054)", () => {
   })
 
   it("renders at most 150 classes of an ontology with 500", async () => {
-    window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
     classes = [
       { local_id: "root", label: "Root", parent: null, status: "active" },
       ...Array.from({ length: 499 }, (_, i) => ({
@@ -153,13 +155,13 @@ describe("ClassBrowser graph view (WP-054)", () => {
       })),
     ]
     const { container } = renderWithProviders(<ClassBrowser project={project} />)
-    expect(await screen.findByText(/Only 150 classes are shown/)).toBeInTheDocument()
+    // The table lists all 500 as well, so the first render takes longer (as for the lazy graph, Q162).
+    expect(await screen.findByText(/Only 150 classes are shown/, {}, { timeout: 5000 })).toBeInTheDocument()
     expect(container.querySelectorAll(".react-flow__node")).toHaveLength(150)
   })
 
   it("wraps a long class name to two lines inside a rounded node (WP-127)", async () => {
     classes[0] = { ...classes[0], label: "Konservierungs- und Restaurierungsmaßnahme" }
-    window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
     renderWithProviders(<ClassBrowser project={project} />)
     const label = await node("Konservierungs- und Restaurierungsmaßnahme")
     expect(label).toHaveClass("line-clamp-2", "break-words")
@@ -175,21 +177,17 @@ describe("what the class views leave out (WP-128)", () => {
   const CRM = "http://www.cidoc-crm.org/cidoc-crm/"
   const toggle = (name: string) => screen.findByRole("checkbox", { name, ...hidden })
 
-  it("hides classes no longer in use in graph and list until the switch is on, remembered per project", async () => {
+  it("hides classes no longer in use in graph and table until the switch is on, remembered per project", async () => {
     classes.push({ local_id: "old", label: "Old event", parent: null, status: "deprecated" })
-    window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
     renderWithProviders(<ClassBrowser project={project} />)
     expect(await node("Event")).toBeInTheDocument()
+    const table = screen.getByRole("table", { name: "Classes", ...hidden })
     expect(await noNode("Old event")).not.toBeInTheDocument()
+    expect(within(table).queryByRole("button", { name: "Old event", ...hidden })).toBeNull()
     fireEvent.click(await toggle("Show entries no longer in use"))
     expect(await node("Old event")).toBeInTheDocument()
+    expect(within(table).getByRole("button", { name: "Old event", ...hidden })).toBeInTheDocument()
     expect(window.localStorage.getItem("conserfairy:view:deprecated:onto")).toBe("show")
-
-    fireEvent.click(screen.getByRole("button", { name: "List", ...hidden }))
-    const tree = await screen.findByRole("tree", hidden)
-    expect(within(tree).getByRole("button", { name: "Old event", ...hidden })).toBeInTheDocument()
-    fireEvent.click(await toggle("Show entries no longer in use"))
-    expect(within(tree).queryByRole("button", { name: "Old event", ...hidden })).toBeNull()
   })
 
   it("ends the selection of a class that the switch hides", async () => {
@@ -200,9 +198,8 @@ describe("what the class views leave out (WP-128)", () => {
     await waitFor(() => expect(router.state.location.search).toBe(""))
   })
 
-  it("lists properties without “applies to” beside the graph, each opening its detail", async () => {
+  it("lists properties without “applies to” below the graph, each opening its detail", async () => {
     datatypes.push(resource("note", "owl:DatatypeProperty", { label: { en: "note" } }))
-    window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
     const { router } = renderWithProviders(<ClassBrowser project={project} />)
     const list = await screen.findByRole("region", { name: "For every kind of thing", ...hidden })
     expect(within(await graph()).queryByText("note")).toBeNull()
@@ -222,7 +219,6 @@ describe("what the class views leave out (WP-128)", () => {
       { local_id: "event", label: "Event", parent: "thing", status: "active" },
     ]
     objects[1] = { ...objects[1], data: { ...objects[1].data, range: [{ uri: `${CRM}E53` }] } }
-    window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
     renderWithProviders(<ClassBrowser project={reusing} />)
     const region = await graph()
     expect(await node("Thing")).toBeInTheDocument()
@@ -240,7 +236,6 @@ describe("what the class views leave out (WP-128)", () => {
   })
 
   it("offers the switch for built-on data models only where the ontology builds on one", async () => {
-    window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
     renderWithProviders(<ClassBrowser project={project} />)
     expect(await toggle("Show entries no longer in use")).toBeInTheDocument()
     expect(

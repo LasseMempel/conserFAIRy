@@ -55,7 +55,10 @@ const rows = () =>
 beforeEach(() => {
   vi.mocked(registryProperties).mockImplementation(async ({ path }) => ({ data: PROPS[path.type] }) as never)
   vi.mocked(resourceTree).mockImplementation(async () => ({ data: rows() }) as never)
-  vi.mocked(listResources).mockResolvedValue({ data: { count: 0, items: [] } } as never)
+  vi.mocked(listResources).mockImplementation(async ({ query }) => {
+    const items = [...(store?.values() ?? [])].filter((r) => r.type === query?.type && r.type === "owl:Class")
+    return { data: { count: items.length, items } } as never
+  })
   vi.mocked(getResource).mockImplementation(async ({ query }) => ({ data: store.get(query.local_id)! }) as never)
   vi.mocked(updateResource).mockImplementation(async ({ query, body }) => {
     const next = { ...store.get(query.local_id)!, data: body.data, updated_at: "t2" }
@@ -204,26 +207,11 @@ const classes = (parents = ["A", "B"]) => {
 }
 const openClasses = async (project: ProjectDetailOut = ONTOLOGY, route = "/") => {
   renderWithProviders(<ClassBrowser project={project} />, { route })
-  await screen.findByRole("tree", { hidden: true })
+  await screen.findByRole("table", { name: "Classes", hidden: true })
 }
 
-describe("moving a class with several parents", () => {
-  it("a drag leaves only the parent it was dragged from; step by step it leaves them all", async () => {
-    classes()
-    await openClasses()
-    expand("Alpha")
-    expand("Beta")
-    fireEvent.dragStart(row("Xylem", "Alpha"))
-    fireEvent.drop(row("Gamma"))
-    await waitFor(() => expect(updateResource).toHaveBeenCalledTimes(1))
-    expect(lastBody().data).toEqual({ label: { en: "Xylem" }, subClassOf: [{ ref: "B" }, { ref: "C" }] })
-    await waitFor(() => expect(within(row("Alpha").closest("li")!).queryByText("Xylem")).toBeNull())
-    fireEvent.dragStart(row("Xylem", "Beta"))
-    fireEvent.drop(row("Gamma"))
-    await waitFor(() => expect(updateResource).toHaveBeenCalledTimes(2))
-    expect(lastBody().data).toEqual({ label: { en: "Xylem" }, subClassOf: [{ ref: "C" }] })
-  })
-
+// The ontology views have no class tree and no drag moves (WP-129 D1); a class moves by "Move to…" or in the graph.
+describe("moving a class by “Move to…”", () => {
   it('"Move to…" works by keyboard alone and puts the class under the chosen one only', async () => {
     classes()
     await openClasses(ONTOLOGY, "/?item=X")
@@ -231,7 +219,9 @@ describe("moving a class with several parents", () => {
     const menu = await screen.findByRole("button", { name: "More actions for this entry" })
     menu.focus()
     await user.keyboard("{Enter}")
-    const item = await screen.findByRole("menuitem", { name: "Move to…" })
+    await waitFor(() => expect(screen.getByRole("menuitem", { name: "New child here" })).toHaveFocus())
+    await user.keyboard("{ArrowDown}")
+    const item = screen.getByRole("menuitem", { name: "Move to…" })
     await waitFor(() => expect(item).toHaveFocus())
     await user.keyboard("{Enter}")
     const dialog = await screen.findByRole("dialog", { name: "Move to" })
@@ -269,7 +259,7 @@ describe("moving a class with several parents", () => {
     expect(within(dialog).getByRole("button", { name: "Move" })).toBeDisabled()
   })
 
-  it('imported classes of a reused project are not draggable and have no "Move to…"; own ones are', async () => {
+  it('imported classes of a reused project have no "Move to…"; own ones have it', async () => {
     store = new Map([
       ["http://example.org/I", entry("owl:Class", "http://example.org/I", "Imported")],
       ["C1", entry("owl:Class", "C1", "Own")],
@@ -279,8 +269,14 @@ describe("moving a class with several parents", () => {
       "/?item=http%3A%2F%2Fexample.org%2FI"
     )
     expect(await screen.findByRole("heading", { name: "Imported" })).toBeInTheDocument()
-    expect(row("Imported")).not.toHaveAttribute("draggable")
-    expect(row("Own")).toHaveAttribute("draggable", "true")
     expect(screen.queryByRole("button", { name: "More actions for this entry" })).toBeNull()
+    await userEvent.click(
+      within(screen.getByRole("table", { name: "Classes", hidden: true })).getByRole("button", {
+        name: "Own",
+        hidden: true,
+      })
+    )
+    await userEvent.click(await screen.findByRole("button", { name: "More actions for this entry" }))
+    expect(screen.getByRole("menuitem", { name: "Move to…" })).toBeInTheDocument()
   })
 })

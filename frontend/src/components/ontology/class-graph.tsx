@@ -16,6 +16,8 @@ import { Spinner } from "@/components/ui/spinner"
 import { useClassGraph } from "@/hooks/use-class-graph"
 import { useClassGraphMenus } from "@/hooks/use-class-graph-menus"
 import { refOf, useGraphEdit, type Connection } from "@/hooks/use-graph-edit"
+import type { FocusRequest } from "@/hooks/use-ontology-view"
+import { useBuiltOn } from "@/hooks/use-reuse"
 import type { NewItem } from "@/hooks/use-selected-item"
 import { toProblem } from "@/lib/api-errors"
 import { pickLang, type LangMap } from "@/lib/lang"
@@ -28,7 +30,7 @@ const followsRelation = (edge: GraphEdge) => edge.kind === "relation"
 /** The search finds the classes that can be opened (D2: those the switches leave in), not targets outside the project. */
 const openable = (node: GraphNode) => node.kind !== "foreign"
 
-type Props = {
+export type ClassGraphProps = {
   project: ProjectOut
   tree: Tree
   selected: string | null
@@ -41,20 +43,27 @@ type Props = {
   onRelation: (values: Record<string, unknown>) => void
   /** What is left out (WP-128): entries no longer in use, classes of built-on data models. */
   options: GraphOptions
+  /** A choice in the table beside the graph: focuses its class (WP-129). */
+  focus?: FocusRequest | null
+  /** The property whose edges stand out (the one selected on the properties page, D3). */
+  highlight?: string | null
 }
 
 /** The classes as a graph (WP-054) on the shared graph view (WP-178): focused on the selected class with what its relations reach,
  * else all (at most `NODE_CAP`); a breadcrumb, "show all" and a search move the focus. Same caches as the class tree and the property
  * table, so edits re-render it. Editors connect classes by dragging (WP-118, `useGraphEdit`); "+ value" on a class starts a new
  * property that applies to it (WP-128). A class's actions and an edge's ("Open relation", "Remove…") are in one menu at the pointer (WP-191,
- * `useClassGraphMenus`). Properties without "applies to" are listed beside the graph. */
-export function ClassGraph({ project, tree, selected, onSelect, onCreate, blocked, onRelation, options }: Props) {
+ * `useClassGraphMenus`). Properties without "applies to" are listed below the graph; a relation's edge names what it is based on
+ * (WP-129). */
+export function ClassGraph(props: ClassGraphProps) {
+  const { project, tree, selected, onSelect, onCreate, blocked, onRelation, options, focus, highlight } = props
   const { t, i18n } = useTranslation()
   const [connection, setConnection] = useState<Connection | null>(null)
   const lang = i18n.language.split("-")[0]
   const edit = useGraphEdit(project, tree, blocked)
   const menus = useClassGraphMenus({ project, tree, edit, blocked, onSelect, onCreate, onRelation })
-  const { graph, relations, general, error } = useClassGraph(project.slug, tree, lang, options)
+  const builtOn = useBuiltOn(project)
+  const { graph, relations, general, error, tooltip } = useClassGraph(project.slug, tree, lang, options, builtOn)
   const own = relations.flatMap((r) =>
     r.local_id && edit.canRelate(r.local_id)
       ? [{ id: r.local_id, label: pickLang(r.data.label as LangMap | undefined, lang)?.text ?? r.local_id }]
@@ -90,27 +99,29 @@ export function ClassGraph({ project, tree, selected, onSelect, onCreate, blocke
           <AlertDescription>{edit.refusal}</AlertDescription>
         </Alert>
       )}
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_16rem]">
+      <div className="grid gap-3">
         <GraphView
           graph={graph}
           follows={followsRelation}
           cap={NODE_CAP}
           selected={selected}
+          request={focus}
           onSelect={onSelect}
           searchable={openable}
           truncated={t("ontology.graph.truncated", { count: NODE_CAP })}
         >
-          {(shown, focus) => (
+          {(shown, focusOn) => (
             <ClassCanvas
               shown={shown}
               selected={selected}
-              callbacks={{ ...callbacks, actionsFor: (node) => menus.nodeActions(node, focus) }}
+              callbacks={{ ...callbacks, actionsFor: (node) => menus.nodeActions(node, focusOn) }}
+              extras={{ tooltip, highlight }}
               valid={valid}
               onConnect={onConnect}
               onEdge={onEdge}
               onNode={(id, at) => {
                 const node = nodeOf(id)
-                if (node) menus.openNode(node, at, focus)
+                if (node) menus.openNode(node, at, focusOn)
               }}
             />
           )}

@@ -116,7 +116,6 @@ beforeEach(() => {
     store.set("rel", created)
     return { data: created } as never
   })
-  window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
 })
 
 afterEach(() => window.localStorage.clear())
@@ -153,7 +152,7 @@ const removeEdge = async (id: string, title: string) => {
 const lastUpdate = () => vi.mocked(updateResource).mock.calls.at(-1)![0]
 
 describe("connecting classes in the graph (WP-118)", () => {
-  it("“is a kind of” adds the superclass with the version just read; graph and tree show it", async () => {
+  it("“is a kind of” adds the superclass with the version just read; graph and table show it", async () => {
     await open()
     connect("person", "event")
     await userEvent.click(within(await menu()).getByRole("button", { name: "“Person” is a kind of “Event”" }))
@@ -165,18 +164,12 @@ describe("connecting classes in the graph (WP-118)", () => {
     })
     expect(await screen.findByText("“Person” is now a kind of “Event”.")).toBeInTheDocument()
     await waitFor(() => expect(edgeEl("kindOf:person>event")).not.toBeNull())
-    fireEvent.click(screen.getByRole("button", { name: "List", ...hidden }))
-    const tree = await screen.findByRole("tree", hidden)
-    const expand = (label: string) =>
-      fireEvent.click(
-        within(within(tree).getByRole("button", { name: label, ...hidden }).parentElement!).getByRole("button", {
-          name: "Expand",
-          ...hidden,
-        })
-      )
-    expand("Thing")
-    expand("Event")
-    expect(within(tree).getAllByRole("button", { name: "Person", ...hidden })).toHaveLength(1)
+    const table = screen.getByRole("table", { name: "Classes", ...hidden })
+    const row = within(table)
+      .getByRole("button", { name: "Person", ...hidden })
+      .closest("tr")!
+    await waitFor(() => expect(within(row).getByRole("button", { name: "Event", ...hidden })).toBeInTheDocument())
+    expect(within(row).getByRole("button", { name: "Actor", ...hidden })).toBeInTheDocument()
   })
 
   it("adds a class outside the project by its web address", async () => {
@@ -418,8 +411,8 @@ describe("a class's menu (WP-191)", () => {
   const OWN = [
     "Show details",
     "Focus here",
-    "New child here",
     "Add property",
+    "New child here",
     "Move to…",
     "No longer in use…",
     "Delete…",
@@ -518,16 +511,18 @@ describe("a class's menu (WP-191)", () => {
     expect(items(await rightClick(E21))).toEqual(["Show details", "Focus here", "Remove from this data model…"])
   })
 
-  it("in the graph view the detail panel keeps only “Edit”; the list view keeps every action", async () => {
+  it("the detail panel beside table and graph offers “Add property” first; new entry below and moving behind “⋯” (WP-129)", async () => {
     await open(EDITOR, "/?item=person")
     const panel = await screen.findByRole("dialog", { name: "Person" })
-    expect(within(panel).getByRole("button", { name: "Edit" })).toBeInTheDocument()
-    for (const name of ["New child here", "Add property", "More actions for this entry"])
-      expect(within(panel).queryByRole("button", { name })).toBeNull()
-    fireEvent.click(screen.getByRole("button", { name: "List", ...hidden }))
-    const list = await screen.findByRole("dialog", { name: "Person" })
-    expect(await within(list).findByRole("button", { name: "New child here" })).toBeInTheDocument()
-    expect(within(list).getByRole("button", { name: "Add property" })).toBeInTheDocument()
-    expect(within(list).getByRole("button", { name: "More actions for this entry" })).toBeInTheDocument()
+    expect(await within(panel).findByRole("button", { name: "Edit" })).toBeInTheDocument()
+    expect(within(panel).getByRole("button", { name: "Add property" })).toBeInTheDocument()
+    expect(within(panel).queryByRole("button", { name: "New child here" })).toBeNull()
+    await userEvent.click(within(panel).getByRole("button", { name: "More actions for this entry" }))
+    expect(items(await screen.findByRole("menu"))).toEqual([
+      "New child here",
+      "Move to…",
+      "No longer in use…",
+      "Delete…",
+    ])
   })
 })

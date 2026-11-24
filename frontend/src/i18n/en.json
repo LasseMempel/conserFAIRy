@@ -540,12 +540,9 @@
     "view": "View",
     "views": {
       "table": "Table",
-      "tree": "Tree",
-      "list": "List",
-      "graph": "Graph"
+      "tree": "Tree"
     },
     "conceptTree": "Term hierarchy",
-    "classTree": "Class hierarchy",
     "topConcepts": "Top terms",
     "label": "Label",
     "detail": "Details of the selected entry",
@@ -1228,7 +1225,9 @@
         "removeDomain": "Remove “{{source}}” from “applies to”",
         "removeRange": "Remove “{{target}}” from “value”",
         "reverseFollows": "The reverse name “{{reverse}}” changes too.",
-        "menu": "Actions for this connection"
+        "menu": "Actions for this connection",
+        "basedOn": "Based on: {{names}}",
+        "specific": "More specific: {{names}}"
       },
       "value": "Value",
       "addValue": "Add a value to “{{label}}”",
@@ -1239,6 +1238,14 @@
     "filters": {
       "deprecated": "Show entries no longer in use",
       "foreign": "Show classes of the data models this builds on"
+    },
+    "table": {
+      "classes": "Classes",
+      "properties": "Properties",
+      "searchClasses": "Search classes…",
+      "searchProperties": "Search properties…",
+      "basedOn": "based on",
+      "outside": "outside this data model"
     }
   },
   "graph": {

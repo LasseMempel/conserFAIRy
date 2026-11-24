@@ -38,34 +38,24 @@ type Props = {
   onNewProperty?: (values: Record<string, unknown>) => void
   /** Reports whether the edit form of an entry has unsaved changes (a tree move of that entry waits, WP-033). */
   onDirtyChange?: (localId: string, dirty: boolean) => void
-  /** In the graph view the entry's actions are in the graph's menus (WP-191 D3): the panel keeps only "Edit", and it leaves the graph
-   * usable (not modal; closed by its button or Escape, not by a click in the graph). */
-  inGraph?: boolean
+  /** Beside a table and the graph (ontology pages, WP-129): the panel leaves both usable (not modal; closed by its button or Escape,
+   * not by a click outside), so a click on another row or class selects it. */
+  beside?: boolean
 }
 
-type ActionProps = Pick<Props, "project" | "tree" | "onSelect" | "onCreate" | "onNewProperty" | "inGraph"> & {
+type ActionProps = Pick<Props, "project" | "tree" | "onSelect" | "onCreate" | "onNewProperty"> & {
   resource: ResourceOut
   onEdit: () => void
   onMoved: (notice: string) => void
 }
 
 /** "Edit", the actions that add something (as buttons) and the others behind "⋯", all from `useEntryActions` (WP-191 D1). */
-function DetailActions({
-  project,
-  tree,
-  resource,
-  inGraph,
-  onEdit,
-  onSelect,
-  onCreate,
-  onNewProperty,
-  onMoved,
-}: ActionProps) {
+function DetailActions({ project, tree, resource, onEdit, onSelect, onCreate, onNewProperty, onMoved }: ActionProps) {
   const { t } = useTranslation()
   const { refs, builtOn } = useEditor()
   const entry = useEntryActions({ project, builtOn, movable: Boolean(tree), onCreate, onNewProperty })
   const localId = resource.local_id ?? ""
-  const actions = inGraph ? [] : entry.actionsFor({ localId, type: resource.type })
+  const actions = entry.actionsFor({ localId, type: resource.type })
   const mayEdit = mayEditResource(project, localId)
   if (!mayEdit && !actions.length) return null
   return (
@@ -109,7 +99,6 @@ function Existing({
   onCreate,
   onNewProperty,
   onDirtyChange,
-  inGraph,
 }: Props & { localId: string }) {
   const { t } = useTranslation()
   const resource = useResource(project.slug, localId)
@@ -128,7 +117,6 @@ function Existing({
             project={project}
             tree={tree}
             resource={loaded}
-            inGraph={inGraph}
             onEdit={() => setEditing(true)}
             onSelect={onSelect}
             onCreate={onCreate}
@@ -224,7 +212,7 @@ function NewEntry({
  */
 export function ResourceDetail(props: Props) {
   const { i18n } = useTranslation()
-  const { project, tree, localId, onSelect, creating = null, inGraph = false } = props
+  const { project, tree, localId, onSelect, creating = null, beside = false } = props
   const refs: RefHandler = { label: (id) => (tree?.nodes.has(id) ? labelOf(tree, id) : null), open: onSelect }
   const writing = creating && mayEditResource(project, null) ? creating : null
   const builtOn = useBuiltOn(project)
@@ -233,10 +221,10 @@ export function ResourceDetail(props: Props) {
   const context: FieldContext = { languages: project.languages, tree, refs, self: null, reuse }
   const terms = useTermClasses(project.slug, builtOn, project.kind === "ontology")
   return (
-    <Sheet open={Boolean(localId || writing)} onOpenChange={(open) => !open && onSelect(null)} modal={!inGraph}>
+    <Sheet open={Boolean(localId || writing)} onOpenChange={(open) => !open && onSelect(null)} modal={!beside}>
       <SheetContent
         className="w-full overflow-y-auto sm:max-w-xl"
-        onInteractOutside={inGraph ? (event) => event.preventDefault() : undefined}
+        onInteractOutside={beside ? (event) => event.preventDefault() : undefined}
       >
         <EditorProvider slug={project.slug} context={context} terms={terms} builtOn={builtOn}>
           {writing && <NewEntry key={writing.type} {...props} writing={writing} taken={taken} />}
