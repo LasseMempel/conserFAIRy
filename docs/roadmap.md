@@ -19,7 +19,7 @@ The only place the order is written. Every Prepare starts here with the first li
 on 2026-11-27 (dev server, so 109 and 167 are not needed for it; human 2026-11-18). The next seam audit (`docs/audit/`) follows
 line 4 (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11 audit rows
 wait for it, except 076.
-1. Graph overhaul: 178, 129, 159.
+1. Graph overhaul: 178, 191, 193, 129, 159 (human 2026-11-24).
 2. RDF everywhere: 205 (Q161), 036, 179, 076, 047, 038.
 3. Own and foreign by namespace (ADR-0032; before FrankenVoc and FrankenOnt): 206.
 4. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
@@ -27,7 +27,7 @@ wait for it, except 076.
 6. FrankenVoc on conserFAIRy vocabularies: 065, 207 (if there is time before the meeting).
 7. Documentation CSV (ADR-0030): 041, 138, 164, 165.
 8. Form designer after the two structure spikes (Q135): 181, 172, 177, 170, 171 (170 and 171 may be replaced by the structure view).
-9. Then the special-case audit 187, 183, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
+9. Then the special-case audit 187, 183, the record and vocabulary graphs 042 and 192, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
 10. Usability: 174, 175, 173, then 176.
 
 ## Editing (human, 2026-11-12)

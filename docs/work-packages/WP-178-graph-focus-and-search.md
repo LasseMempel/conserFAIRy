@@ -63,7 +63,7 @@ Layout and colours (WP-193, Q124). List/tree beside the graph (WP-129).
 - D3 **Start state and persistence.** **Recommendation:** selected class → focus on it; none → "show all"; focus and breadcrumb are
   not stored (a reload starts again from the selection).
 - D4 **Split** into 178 / 191 / 192 as above; the queue line "Graph overhaul" becomes 178, 191, 193, 129, 159 (dependency order);
-  192 goes to the line "Then …" next to a new mention of 042 (not needed for the demo). **Recommendation: yes.**
+  192 goes to the line "Then …" next to a new mention of 042 (not needed for the demo). **Recommendation: yes.** **Decided (human 2026-11-24): yes.**
 
 ## Human steps
 

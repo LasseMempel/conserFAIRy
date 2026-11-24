@@ -63,6 +63,11 @@ Colours, legend and overlap fixes (WP-193, Q124). Tree moves for properties. Voc
 - D1 **Q123 answer: which list views?** **Recommendation:** classes: table (default) and tree as the left panel's two views, the
   graph always beside them (stacked on narrow screens); properties: table (default) and sub-property tree, the same graph beside.
   A class appears at the top of the tree only when it has no parent inside the project (Q123 recommendation).
+  **Decided (human 2026-11-24): a table only**, for classes and properties, with the graph beside it; "is a kind of" (classes) and
+  "based on" (properties) columns name every parent, own and foreign, in plain words, sortable and filterable. No class or property
+  tree in the ontology views (the tree stays for vocabularies); dragging classes onto new parents goes, parents change in the edit
+  form. D4 is moot. Also decided: the class detail panel gets a read-only "Inherited properties" section, from the list the form
+  designer already loads (no backend change).
 - D2 **Reuse of vocabulary parts.** **Recommendation:** reuse column header, search and filter parts by extracting them from
   `components/vocabulary/` into `components/resources/table/` (extend, don't copy); do not reuse the registry-driven column set or
   inline cell editing (they fit terms, not classes).

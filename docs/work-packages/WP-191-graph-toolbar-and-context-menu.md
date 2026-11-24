@@ -54,6 +54,9 @@ Vocabulary and record graphs (WP-192, WP-042). Reordering the ontology actions f
 - D2 **Which actions on the toolbar, which only in the menu?** **Recommendation:** toolbar: open, "+ value", "new relation from
   here" (opens the relation form with this class as "applies to"); menu: all of them incl. "is a kind of …", "no longer in use",
   delete. One primary action at most (ADR-0023).
+  **Decided (human 2026-11-24): no toolbar.** A "⋯" button on the selected node, right-click and long press open one menu with all
+  actions (focus here, + value, new relation, is a kind of …, no longer in use, delete); `node-toolbar.tsx` is not built. A toolbar may
+  come back once a few actions are clearly used all the time.
 - D3 **List and tree views:** keep the actions in the detail panel there. **Recommendation: yes**; only the graph view moves them.
 
 ## Human steps
