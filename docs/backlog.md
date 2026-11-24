@@ -4,6 +4,9 @@ Ideas without a roadmap row (moved from `docs/roadmap.md` 2026-11-13). Not read 
 step that turns an idea into roadmap rows; then move the idea's text into the package and its questions back to `docs/open-questions.md`.
 
 ## Ideas
+**Fitting "More properties" in the form designer** (human, 2026-11-24, from WP-159 D4): hide an inherited property when the data model
+has its own sub-property of it for the class (e.g. `P129` behind `kur:betrifftObjekt`), and list first the inherited properties whose
+value class has a matching class in the data model (nothing hidden: `P3`, `P2` point to text and terms). Backend (`PropertyCandidates`).
 Polyhierarchy, SkoHub export, more tree visualizations, ORCID profile data,
 further adapters (Wikidata, GND), owner-registered sources, real-time co-editing (not planned),
 URI-pattern dialog for new elements (ADR-0020), writing back to DANTE through its ingestion API with a user's key (needs its own ADR; Q21),

@@ -75,6 +75,7 @@ Q134 is decided (human 2026-11-18); open here:
   enough; a tree needs the release's hierarchy endpoint that does not exist).
 - D4 **"More properties" grouping:** one closed group for all inherited sources. **Recommendation: yes**, rows sorted by label,
   the source named in technical details (domain-agnostic, Q134).
+  **Decided (human 2026-11-24): yes, named "More properties".** Filtering or ordering the group by fit is not part of 159 (backlog).
 - D5 **ADR amendment text** (human writes or approves): § 3 → "Inheritance is a suggestion, never a copy. The form designer lists a
   class's own properties first; inherited ones behind a closed 'More properties'. The ontology builder has an optional 'Based on'
   field (superclass or superproperty) with a browser of the shipped reference models." § 7 → "… warn, never block, and are shown only
