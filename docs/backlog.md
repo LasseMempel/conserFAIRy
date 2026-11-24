@@ -4,6 +4,10 @@ Ideas without a roadmap row (moved from `docs/roadmap.md` 2026-11-13). Not read 
 step that turns an idea into roadmap rows; then move the idea's text into the package and its questions back to `docs/open-questions.md`.
 
 ## Ideas
+**Adopt shadcn's `cn` package** (human 2026-11-25): the shadcn registry now ships components with `import { cn } from "cn"` and the
+npm package `cn` (shadcn-ui/cn, a compiled replacement for `clsx` + `tailwind-merge`), so every `npx shadcn add` installs it and the
+import has to be pointed back at `@/lib/utils` by hand (WP-191). Adopt it in one small package: `lib/utils.ts` re-exports `cn` from
+the package (or every import moves to it), `clsx` and `tailwind-merge` go if nothing else uses them; new components then fit unedited.
 **Generic record names and identifiers** (human 2026-11-24; ADR-0029 § 8 stays until then): today a record's name and identifier come
 from CRM's `P1_is_identified_by` → `E41`/`E42` pattern (`NamingProperties`). Generic options: a site list of naming properties
 (`rdfs:label`, `skos:prefLabel`, `schema:name`, `foaf:name`, `dcterms:title`) and identifier properties (`dcterms:identifier`,
