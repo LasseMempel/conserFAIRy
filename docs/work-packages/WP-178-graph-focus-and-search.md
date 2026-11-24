@@ -1,6 +1,6 @@
 # WP-178: One graph component with focus and search
 
-Status: ready   <!-- ready set by the human 2026-11-24 ("Yes, set ready") -->
+Status: done   <!-- ready set by the human 2026-11-24 ("Yes, set ready") -->
 
 Tier: strong   ·   Depends on: WP-128   ·   Size: M (one commit series)
 
@@ -68,3 +68,11 @@ Layout and colours (WP-193, Q124). List/tree beside the graph (WP-129).
 ## Human steps
 
 ## Result
+Done 2026-11-24. Generic parts: `lib/graph-focus.ts` (`focusOn`, `showAll`), `hooks/use-graph-focus.ts` (trail, depth, shown part),
+`components/graph/` (`GraphView` with `FocusBar` and `GraphSearch`, `GraphCanvas` = React Flow with zoom controls and dragged places);
+none imports ontology code. `ClassGraph` passes the builder's whole graph, `followsRelation` (D1) and `openable` (search finds own and
+built-on classes, not targets outside the project); the canvas part is `ontology/class-canvas.tsx` (dagre once per shown part). The
+canvas remounts on every focus or depth change, so it fits the new part and forgets dragged places. A focus hidden by a switch is
+skipped (falls back to the previous one or to all). Without the "show more" button the node frame is 18 px and a label line holds
+about 21 characters (was 22 / 18). The only way to focus another class in this package is the search (or the breadcrumb); a
+"focus here" action belongs to the toolbar of WP-191. Zoom texts moved from `ontology.graph.*` to the shared `graph.*`.

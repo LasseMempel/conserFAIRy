@@ -11,7 +11,7 @@ export const NODE_CAP = 150
 const OBJECT_PROPERTY = "owl:ObjectProperty"
 const DATATYPE_PROPERTY = "owl:DatatypeProperty"
 
-/** A class of the project, or a domain/range target outside it (`foreign`: muted, not selectable, not expandable; `uri`: its web
+/** A class of the project, or a domain/range target outside it (`foreign`: muted, not selectable; `uri`: its web
  * address, null when it is only named by an unknown code). `own`: a class of the project, not taken from a built-on data model. */
 export type GraphNode = {
   id: string
@@ -21,7 +21,6 @@ export type GraphNode = {
   deprecated: boolean
   own: boolean
   attributes: string[]
-  expandable: boolean
 }
 /** `kindOf`: "is a kind of" from child to parent; `relation`: an object property (`property`: its code) from a class of its domain to
  * one of its range, labelled with the property. `askEnd`: domain and range both list several classes, so removing the edge asks which
@@ -36,7 +35,7 @@ export type GraphEdge = {
   askEnd: boolean
   reverse: string | null
 }
-export type OntologyGraph = { nodes: GraphNode[]; edges: GraphEdge[]; truncated: boolean }
+export type OntologyGraph = { nodes: GraphNode[]; edges: GraphEdge[] }
 /** A property that applies to every kind of thing (no "applies to"), listed beside the graph instead of drawn (WP-128). */
 export type GeneralProperty = { id: string; label: string }
 
@@ -74,8 +73,8 @@ export function inversePairs(properties: ResourceOut[]): { reverse: Map<string, 
 }
 
 /**
- * Classes (the class tree) and properties as a graph around chosen classes: their parents, children and the relations where they are
- * domain or range, with the other ends. Pure: no React, no requests; the caller passes the cached tree and property lists.
+ * Classes (the class tree) and properties as one graph: "is a kind of" between classes, relations from a class of a property's domain
+ * to one of its range, datatype properties as values on their classes. Pure: no React, no requests; the caller passes the cached tree and property lists.
  * `options` (WP-128) leave out what is no longer in use and the classes of the data models the ontology builds on.
  */
 export class OntologyGraphBuilder {
@@ -109,40 +108,25 @@ export class OntologyGraphBuilder {
       .sort((a, b) => a.label.localeCompare(b.label))
   }
 
-  /** A class of the project or a known foreign node. */
-  has(id: string): boolean {
-    return this.tree.nodes.has(id) || this.foreignLabels.has(id)
+  /** Every class the options leave in (parents before their children, then the classes outside the project) with all edges; the
+   * caller cuts what is shown (`lib/graph-focus.ts`). */
+  build(): OntologyGraph {
+    const ids = [...this.ordered(), ...this.foreignLabels.keys()]
+    return { nodes: ids.map((id) => this.node(id)), edges: this.edges(new Set(ids)) }
   }
 
-  /** The classes next to `id`: parents, children and the other ends of its relations (foreign classes have none). */
-  neighbours(id: string): string[] {
-    if (!this.tree.nodes.has(id)) return []
-    const ends = (this.relations.get(id) ?? []).map((r) => (r.source === id ? r.target : r.source))
-    return [...new Set([...(this.tree.parents.get(id) ?? []), ...(this.tree.children.get(id) ?? []), ...ends])].filter(
-      (n) => n !== id
-    )
-  }
-
-  /** The focus classes (in order: the start, then each expanded one; none known: the roots) with their neighbourhoods, at most `cap`
-   * nodes. */
-  build(focus: string[], cap = NODE_CAP): OntologyGraph {
-    const shown = new Set<string>()
-    let truncated = false
-    const add = (id: string) => {
-      if (shown.has(id) || !this.has(id)) return
-      if (shown.size >= cap) truncated = true
-      else shown.add(id)
+  /** The classes of the hierarchy level by level from the roots, so a capped graph keeps the top of the tree. */
+  private ordered(): string[] {
+    const seen = new Set<string>()
+    let level = this.tree.roots
+    while (level.length) {
+      level.forEach((id) => seen.add(id))
+      level = [...new Set(level.flatMap((id) => this.tree.children.get(id) ?? []))].filter((id) => !seen.has(id))
     }
-    const known = focus.filter((id) => this.tree.nodes.has(id))
-    const start = known.length ? known : this.tree.roots
-    for (const id of start) add(id)
-    for (const id of start) this.neighbours(id).forEach(add)
-    const expanded = new Set(start)
-    const nodes = [...shown].map((id) => this.node(id, expanded, shown))
-    return { nodes, edges: this.edges(shown), truncated }
+    return [...seen, ...[...this.tree.nodes.keys()].filter((id) => !seen.has(id))]
   }
 
-  private node(id: string, expanded: Set<string>, shown: Set<string>): GraphNode {
+  private node(id: string): GraphNode {
     const foreign = !this.tree.nodes.has(id)
     return {
       id,
@@ -152,7 +136,6 @@ export class OntologyGraphBuilder {
       deprecated: isDeprecated(this.full.nodes.get(id)?.status),
       own: !foreign && !this.filter.imported(id),
       attributes: this.attributes.get(id) ?? [],
-      expandable: !foreign && !expanded.has(id) && this.neighbours(id).some((n) => !shown.has(n)),
     }
   }
 

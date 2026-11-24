@@ -45,7 +45,9 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
 - Ontology editor: properties are written by value type (`lib/value-types.ts`), never by OWL type; term classes are recognised
   inside the project only. CRM hints (`OntologyChecks`) only when the chain holds the CRM release (by ontology IRI).
   `nodeHeight` (`lib/graph-layout.ts`) and `class-node.tsx` change together; class views and property table share one
-  no-longer-in-use switch (`useOntologyFilters`).
+  no-longer-in-use switch (`useOntologyFilters`). Graphs use `components/graph/` (`GraphView`, `GraphCanvas`), which imports no
+  domain code: the builder makes the whole graph, `lib/graph-focus.ts` cuts the part around the focus (relations only, D1); focus is
+  local state, the selection stays `?item=`.
 - Resource editor: context from `EditorProvider` (tests: `renderInEditor`); a per-entry override is a nested `FieldScope`.
 - Record pages: `records/new[?class=<IRI>]` (IRI matched against pinned class forms), `records/:recordId` takes the
   notation; the optional typed code sits in `TechnicalDetails` of new records only. "+ add" =

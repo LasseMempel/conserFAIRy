@@ -1196,14 +1196,9 @@
       "legendKindOf": "is a kind of (subclass to superclass)",
       "legendRelation": "relation (object property, from domain to range)",
       "legendForeign": "class from another data model (not opened here)",
-      "showMore": "Show more around “{{label}}”",
       "moreValues": "+{{count}} more",
-      "truncated": "Only {{count}} classes are shown. Open a class or choose “Show more” on it to see what is around it.",
+      "truncated": "Only {{count}} classes are shown. Search for a class to see what is around it.",
       "empty": "No classes yet.",
-      "controls": "Zoom",
-      "zoomIn": "Zoom in",
-      "zoomOut": "Zoom out",
-      "fitView": "Show everything",
       "connectFrom": "Connect “{{label}}” with another class: drag from here, or click here and then on the other class",
       "connected": "“{{label}}” is now a kind of “{{parent}}”.",
       "removed": "The connection was removed.",
@@ -1247,6 +1242,20 @@
       "deprecated": "Show entries no longer in use",
       "foreign": "Show classes of the data models this builds on"
     }
+  },
+  "graph": {
+    "search": "Find in the graph",
+    "searchPlaceholder": "Find…",
+    "noHits": "Nothing found.",
+    "trail": "Earlier focuses",
+    "depth": "How far around the focus",
+    "steps_one": "{{count}} step",
+    "steps_other": "{{count}} steps",
+    "showAll": "Show the whole graph",
+    "controls": "Zoom",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fitView": "Show everything"
   },
   "colorMode": {
     "label": "Color mode",

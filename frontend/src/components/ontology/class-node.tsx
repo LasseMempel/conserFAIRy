@@ -18,7 +18,6 @@ export type ClassNodeData = {
   end: boolean
   value: boolean
   onOpen: (id: string) => void
-  onExpand: (id: string) => void
   onValue: (id: string) => void
 }
 export type ClassFlowNode = Node<ClassNodeData, "class">
@@ -27,11 +26,11 @@ export type ClassFlowNode = Node<ClassNodeData, "class">
 const COVER = { top: 0, left: 0, width: "100%", height: "100%", transform: "none", borderRadius: 0 }
 
 /** One class in the graph (WP-127 D1: a rounded rectangle): its label on up to two lines (opens the detail panel), its datatype
- * properties, "show more" while it has hidden neighbours. Classes outside the project are muted, dashed and only show their local
+ * properties. Classes outside the project are muted, dashed and only show their local
  * name; deprecated ones are struck through. Own classes have "+ value" for editors. The height comes from `nodeHeight`, which counts
  * the same two label lines and the "+ value" line. */
 export function ClassNode({ data }: NodeProps<ClassFlowNode>) {
-  const { node, selected, start, end, onOpen, onExpand } = data
+  const { node, selected, start, end, onOpen } = data
   const { t } = useTranslation()
   const connecting = useStore((state) => state.connection.inProgress || state.connectionClickStartHandle !== null)
   const shown = node.attributes.length > MAX_ATTRIBUTES ? node.attributes.slice(0, MAX_ATTRIBUTES - 1) : node.attributes
@@ -55,7 +54,7 @@ export function ClassNode({ data }: NodeProps<ClassFlowNode>) {
         className="opacity-0"
         style={connecting && end ? COVER : undefined}
       />
-      <div className="flex items-start gap-1">
+      <div className="flex items-start">
         {node.foreign ? (
           <span className={cn(LABEL, "italic")} title={node.label}>
             {node.label}
@@ -73,19 +72,6 @@ export function ClassNode({ data }: NodeProps<ClassFlowNode>) {
           >
             {node.label}
           </button>
-        )}
-        {node.expandable && (
-          <Button
-            type="button"
-            size="icon-xs"
-            variant="ghost"
-            className="nodrag"
-            aria-label={t("ontology.graph.showMore", { label: node.label })}
-            title={t("ontology.graph.showMore", { label: node.label })}
-            onClick={() => onExpand(node.id)}
-          >
-            <Plus />
-          </Button>
         )}
       </div>
       {shown.length > 0 && (

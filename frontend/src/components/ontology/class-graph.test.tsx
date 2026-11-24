@@ -75,13 +75,13 @@ const node = async (name: string | RegExp) => within(await graph()).findByRole("
 const noNode = async (name: string | RegExp) => within(await graph()).queryByRole("button", { name, ...hidden })
 
 describe("ClassBrowser graph view (WP-054)", () => {
-  it("switches to the graph, remembers it per project and starts at the roots", async () => {
+  it("switches to the graph, remembers it per project and shows the whole graph without a selection (WP-178 D3)", async () => {
     const view = renderWithProviders(<ClassBrowser project={project} />)
     await userEvent.click(await screen.findByRole("button", { name: "Graph" }))
     expect(window.localStorage.getItem("conserfairy:view:classes:onto")).toBe("graph")
     expect(await node("Thing")).toBeInTheDocument()
     expect(await node("Event")).toBeInTheDocument()
-    expect(await noNode("Person")).not.toBeInTheDocument()
+    expect(await node("Person")).toBeInTheDocument()
     view.unmount()
 
     renderWithProviders(<ClassBrowser project={project} />)
@@ -90,14 +90,14 @@ describe("ClassBrowser graph view (WP-054)", () => {
     expect(screen.queryByRole("tree")).not.toBeInTheDocument()
   })
 
-  it("starts at the selected class with its parents, children and relations; a node click opens its details", async () => {
+  it("focuses the selected class with the classes its relations reach, not its parents; a node click opens its details", async () => {
     window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
     const { router } = renderWithProviders(<ClassBrowser project={project} />, { route: "/?item=person" })
     const region = await graph()
-    expect(await node("Actor")).toBeInTheDocument()
     expect(await node("Event")).toBeInTheDocument()
     expect(within(region).getByText("carried out")).toBeInTheDocument()
     expect(within(region).getByText("has name")).toBeInTheDocument()
+    expect(await noNode("Actor")).not.toBeInTheDocument()
     expect(await noNode("Thing")).not.toBeInTheDocument()
 
     fireEvent.click(await node("Event"))
@@ -107,20 +107,31 @@ describe("ClassBrowser graph view (WP-054)", () => {
     )
   })
 
-  it("shows foreign targets muted and not selectable, and adds a node's neighbourhood on “show more”", async () => {
+  it("jumps to a searched class: focuses and selects it; foreign targets stay muted and are not found", async () => {
     window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
-    renderWithProviders(<ClassBrowser project={project} />, { route: "/?item=person" })
+    const { router } = renderWithProviders(<ClassBrowser project={project} />)
+    const search = await screen.findByRole("combobox", { name: "Find in the graph" })
+    await userEvent.type(search, "E53")
+    expect(screen.queryByRole("option", { name: "E53_Place" })).toBeNull()
+    await userEvent.clear(search)
+    await userEvent.type(search, "Eve")
+    await userEvent.click(screen.getByRole("option", { name: "Event" }))
+    expect(router.state.location.search).toBe("?item=event")
     const region = await graph()
-    fireEvent.click(await node("Show more around “Event”"))
-    expect(await node("Thing")).toBeInTheDocument()
+    expect(await node("Person")).toBeInTheDocument()
     expect(within(region).getByText("E53_Place")).toBeInTheDocument()
     expect(await noNode("E53_Place")).not.toBeInTheDocument()
-    expect(await noNode(/Show more around “E53_Place”/)).not.toBeInTheDocument()
+    expect(await noNode("Thing")).not.toBeInTheDocument()
+    const trail = screen.getByRole("navigation", { name: "Earlier focuses", ...hidden })
+    expect(within(trail).getByText("Event")).toHaveAttribute("aria-current", "page")
+    await waitFor(() =>
+      expect(getResource).toHaveBeenCalledWith(expect.objectContaining({ query: { local_id: "event" } }))
+    )
   })
 
   it("re-renders from the shared caches after a write, without new kinds of requests", async () => {
     window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
-    const { queryClient } = renderWithProviders(<ClassBrowser project={project} />, { route: "/?item=actor" })
+    const { queryClient } = renderWithProviders(<ClassBrowser project={project} />)
     expect(await node("Person")).toBeInTheDocument()
     classes = [...classes, { local_id: "group", label: "Group", parent: "actor", status: "active" }]
     await queryClient.invalidateQueries()
@@ -155,7 +166,7 @@ describe("ClassBrowser graph view (WP-054)", () => {
     const box = label.closest("[data-testid=class-node]")!
     expect(box).toHaveClass("overflow-hidden", "rounded-2xl")
     // The node is laid out for two label lines (`nodeHeight`), so the wrapped label stays inside it.
-    expect(parseFloat((box.closest(".react-flow__node") as HTMLElement).style.height)).toBeGreaterThanOrEqual(62)
+    expect(parseFloat((box.closest(".react-flow__node") as HTMLElement).style.height)).toBeGreaterThanOrEqual(58)
   })
 })
 
@@ -211,7 +222,7 @@ describe("what the class views leave out (WP-128)", () => {
     ]
     objects[1] = { ...objects[1], data: { ...objects[1].data, range: [{ uri: `${CRM}E53` }] } }
     window.localStorage.setItem("conserfairy:view:classes:onto", "graph")
-    renderWithProviders(<ClassBrowser project={reusing} />, { route: "/?item=event" })
+    renderWithProviders(<ClassBrowser project={reusing} />)
     const region = await graph()
     expect(await node("Thing")).toBeInTheDocument()
     expect(within(region).getByText("Place")).toBeInTheDocument()

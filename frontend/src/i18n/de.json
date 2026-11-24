@@ -1196,14 +1196,9 @@
       "legendKindOf": "ist eine Art von (Unterklasse zu Oberklasse)",
       "legendRelation": "Beziehung (Objekteigenschaft, von der Domäne zum Wertebereich)",
       "legendForeign": "Klasse aus einem anderen Datenmodell (wird hier nicht geöffnet)",
-      "showMore": "Mehr um „{{label}}“ zeigen",
       "moreValues": "+{{count}} weitere",
-      "truncated": "Es werden nur {{count}} Klassen gezeigt. Öffnen Sie eine Klasse oder wählen Sie „Mehr zeigen“, um ihre Umgebung zu sehen.",
+      "truncated": "Es werden nur {{count}} Klassen gezeigt. Suchen Sie eine Klasse, um ihre Umgebung zu sehen.",
       "empty": "Noch keine Klassen.",
-      "controls": "Zoom",
-      "zoomIn": "Vergrößern",
-      "zoomOut": "Verkleinern",
-      "fitView": "Alles zeigen",
       "connectFrom": "„{{label}}“ mit einer anderen Klasse verbinden: von hier ziehen, oder hier und dann auf die andere Klasse klicken",
       "connected": "„{{label}}“ ist jetzt eine Art von „{{parent}}“.",
       "removed": "Die Verbindung wurde entfernt.",
@@ -1247,6 +1242,20 @@
       "deprecated": "Nicht mehr verwendete Einträge zeigen",
       "foreign": "Klassen der Datenmodelle zeigen, auf denen dies aufbaut"
     }
+  },
+  "graph": {
+    "search": "Im Graphen suchen",
+    "searchPlaceholder": "Suchen…",
+    "noHits": "Nichts gefunden.",
+    "trail": "Frühere Fokusse",
+    "depth": "Wie weit um den Fokus",
+    "steps_one": "{{count}} Schritt",
+    "steps_other": "{{count}} Schritte",
+    "showAll": "Ganzen Graphen zeigen",
+    "controls": "Zoom",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "fitView": "Alles zeigen"
   },
   "colorMode": {
     "label": "Farbmodus",

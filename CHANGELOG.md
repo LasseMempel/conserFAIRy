@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-178: One graph component with focus and search (2026-11-24)
+- New shared graph component (`components/graph/`): the focused node with the nodes one relation away (a switch adds a second
+  step), a breadcrumb back through earlier focuses, "Show the whole graph", and a search over node labels that focuses and selects
+  the hit. The class graph runs on it.
+- The class graph starts focused on the selected class, else shows every class (at most 150). A focus follows relations only;
+  "is a kind of" is drawn between shown classes but pulls in no parents. "Show more" on a node is gone.
+- The search respects the switches (classes no longer in use, classes of built-on data models); targets outside the project are
+  not found.
+
 ### WP-204: My organisations in the sidebar, new project from the organisation page (2026-11-24)
 - The sidebar lists the caller's organisations under "My organisations" (below "My projects"), all of them, linked to their pages;
   it shares the "Belongs to" query, so no extra request.

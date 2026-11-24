@@ -5,10 +5,10 @@ export type LayoutBox = { x: number; y: number; width: number; height: number }
 
 const NODE_WIDTH = 220
 const LINE = 20
-/** Padding, border and the "show more" button around the label (`class-node.tsx`). */
-const FRAME = 22
-/** About as many characters as fit on one label line of a node (text-sm, minus padding and the "show more" button). */
-const CHARS_PER_LINE = 18
+/** Padding and border around the label (`class-node.tsx`). */
+const FRAME = 18
+/** About as many characters as fit on one label line of a node (text-sm, minus padding). */
+const CHARS_PER_LINE = 21
 /** The label wraps to at most this many lines, then it is cut (`line-clamp-2` in `class-node.tsx`). */
 export const LABEL_LINES = 2
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { ResourceOut, TreeNode } from "@/api/app/types.gen"
 import { labelLines, layoutGraph, nodeHeight } from "@/lib/graph-layout"
-import { NODE_CAP, OntologyGraphBuilder } from "@/lib/ontology-graph"
+import { OntologyGraphBuilder } from "@/lib/ontology-graph"
 import { buildTree } from "@/lib/tree"
 import { storedValue } from "@/lib/value-types"
 
@@ -51,14 +51,23 @@ const properties = [
 describe("OntologyGraphBuilder", () => {
   const builder = new OntologyGraphBuilder(tree, properties, "en")
 
-  it("shows a class with its parents, children and relations", () => {
-    const graph = builder.build(["actor"])
-    expect(graph.nodes.map((n) => n.id).sort()).toEqual(["actor", "person", "thing"])
-    expect(graph.edges.map((e) => e.id).sort()).toEqual(["kindOf:actor>thing", "kindOf:person>actor"])
-
-    const person = builder.build(["person"])
-    expect(person.nodes.map((n) => n.id).sort()).toEqual(["actor", "event", "person"])
-    expect(person.edges).toContainEqual({
+  it("builds the whole graph: every class level by level from the roots, then the targets outside the project", () => {
+    const graph = builder.build()
+    expect(graph.nodes.map((n) => n.id)).toEqual([
+      "thing",
+      "actor",
+      "event",
+      "person",
+      "foreign:http://www.cidoc-crm.org/cidoc-crm/E53_Place",
+    ])
+    expect(graph.edges.map((e) => e.id).sort()).toEqual([
+      "kindOf:actor>thing",
+      "kindOf:event>thing",
+      "kindOf:person>actor",
+      "relation:carried:person>event",
+      "relation:place:event>foreign:http://www.cidoc-crm.org/cidoc-crm/E53_Place",
+    ])
+    expect(graph.edges).toContainEqual({
       id: "relation:carried:person>event",
       source: "person",
       target: "event",
@@ -68,7 +77,7 @@ describe("OntologyGraphBuilder", () => {
       askEnd: false,
       reverse: null,
     })
-    expect(person.nodes.find((n) => n.id === "person")?.attributes).toEqual(["name"])
+    expect(graph.nodes.find((n) => n.id === "person")?.attributes).toEqual(["name"])
   })
 
   it("draws an edge per pair of a property with several classes (WP-132)", () => {
@@ -79,7 +88,7 @@ describe("OntologyGraphBuilder", () => {
       [{ ref: "actor" }, { ref: "person" }],
       [{ ref: "event" }]
     )
-    const graph = new OntologyGraphBuilder(tree, [union], "en").build(["actor"])
+    const graph = new OntologyGraphBuilder(tree, [union], "en").build()
     const met = graph.edges.filter((e) => e.property === "met")
     expect(met.map((e) => e.id).sort()).toEqual(["relation:met:actor>event", "relation:met:person>event"])
     expect(met.every((e) => !e.askEnd)).toBe(true)
@@ -90,73 +99,44 @@ describe("OntologyGraphBuilder", () => {
       [{ ref: "actor" }, { ref: "person" }],
       [{ ref: "event" }, { ref: "thing" }]
     )
-    expect(
-      new OntologyGraphBuilder(tree, [both], "en").build(["actor"]).edges.find((e) => e.property === "met")?.askEnd
-    ).toBe(true)
+    expect(new OntologyGraphBuilder(tree, [both], "en").build().edges.find((e) => e.property === "met")?.askEnd).toBe(
+      true
+    )
   })
 
   it('draws a relation made as "another thing" in the new-property form (WP-124)', () => {
     const made = storedValue("thing", [{ ref: "event" }])!
     const relation = property("made", made.type, "made by", [{ ref: "person" }], made.range)
-    const graph = new OntologyGraphBuilder(tree, [...properties, relation], "en").build(["person"])
+    const graph = new OntologyGraphBuilder(tree, [...properties, relation], "en").build()
     expect(graph.edges).toContainEqual(
       expect.objectContaining({ id: "relation:made:person>event", kind: "relation", label: "made by" })
     )
     const weight = storedValue("decimal", [])!
     const value = property("weight", weight.type, "weight", [{ ref: "person" }], weight.range)
-    const plain = new OntologyGraphBuilder(tree, [value], "en").build(["person"])
+    const plain = new OntologyGraphBuilder(tree, [value], "en").build()
     expect(plain.edges.some((e) => e.property === "weight")).toBe(false)
     expect(plain.nodes.find((n) => n.id === "person")?.attributes).toEqual(["weight"])
   })
 
   it("labels relations in the chosen language", () => {
-    const graph = new OntologyGraphBuilder(tree, properties, "de").build(["person"])
+    const graph = new OntologyGraphBuilder(tree, properties, "de").build()
     expect(graph.edges.find((e) => e.kind === "relation")?.label).toBe("carried out (de)")
   })
 
-  it("expands a node by adding its neighbourhood and marks what can still grow", () => {
-    const start = builder.build(["person"])
-    expect(start.nodes.find((n) => n.id === "person")?.expandable).toBe(false)
-    expect(start.nodes.find((n) => n.id === "event")?.expandable).toBe(true)
-    const expanded = builder.build(["person", "event"])
-    expect(expanded.nodes.map((n) => n.id)).toEqual(
-      expect.arrayContaining(["thing", "foreign:http://www.cidoc-crm.org/cidoc-crm/E53_Place"])
-    )
-    expect(expanded.edges.map((e) => e.id)).toContain("kindOf:event>thing")
-  })
-
-  it("shows targets outside the project as muted nodes with their local name, never expandable", () => {
-    const graph = builder.build(["event"])
+  it("shows targets outside the project as muted nodes with their local name", () => {
+    const graph = builder.build()
     const place = graph.nodes.find((n) => n.foreign)
     expect(place).toMatchObject({
       label: "E53_Place",
       foreign: true,
       uri: "http://www.cidoc-crm.org/cidoc-crm/E53_Place",
-      expandable: false,
     })
-    expect(builder.neighbours(place!.id)).toEqual([])
     expect(graph.edges.find((e) => e.target === place!.id)?.label).toBe("took place at")
   })
 
   it("lists properties without a domain apart instead of drawing them (WP-128)", () => {
-    expect(builder.build(["event"]).edges.map((e) => e.label)).not.toContain("without domain")
+    expect(builder.build().edges.map((e) => e.label)).not.toContain("without domain")
     expect(builder.general).toEqual([{ id: "loose", label: "without domain" }])
-  })
-
-  it("starts at the roots when no start class is known", () => {
-    expect(builder.build(["missing"]).nodes.map((n) => n.id)).toEqual(["thing", "actor", "event"])
-  })
-
-  it("never shows more than the cap, even for 500 classes", () => {
-    const rows = [row("root", null), ...Array.from({ length: 499 }, (_, i) => row(`c${i}`, "root"))]
-    const big = new OntologyGraphBuilder(buildTree(rows), [], "en")
-    const graph = big.build(["root"])
-    expect(graph.nodes).toHaveLength(NODE_CAP)
-    expect(graph.truncated).toBe(true)
-    expect(
-      graph.edges.every((e) => graph.nodes.some((n) => n.id === e.source) && graph.nodes.some((n) => n.id === e.target))
-    ).toBe(true)
-    expect(big.build(["c1"]).truncated).toBe(false)
   })
 })
 
@@ -179,18 +159,18 @@ describe("what the graph leaves out (WP-128)", () => {
   const ids = (graph: { nodes: { id: string }[] }) => graph.nodes.map((n) => n.id).sort()
 
   it("hides classes and properties no longer in use by default, with their edges and values", () => {
-    const graph = new OntologyGraphBuilder(taken, items, "en").build(["person"])
+    const graph = new OntologyGraphBuilder(taken, items, "en").build()
     expect(ids(graph)).not.toContain("old")
     expect(graph.edges.map((e) => e.property)).not.toContain("aged")
     expect(graph.nodes.find((n) => n.id === "person")!.attributes).toEqual([])
 
-    const all = new OntologyGraphBuilder(taken, items, "en", { deprecated: true }).build(["person"])
+    const all = new OntologyGraphBuilder(taken, items, "en", { deprecated: true }).build()
     expect(ids(all)).toContain("old")
     expect(all.nodes.find((n) => n.id === "person")!.attributes).toEqual(["gone"])
   })
 
   it("hides the classes of built-on data models except those that end a relation, which stay muted", () => {
-    const graph = new OntologyGraphBuilder(taken, items, "en", { foreign: false, imported }).build([])
+    const graph = new OntologyGraphBuilder(taken, items, "en", { foreign: false, imported }).build()
     expect(ids(graph)).toEqual([`${CRM}E22`, "person"])
     expect(graph.edges.map((e) => e.kind)).toEqual(["relation"])
     expect(graph.nodes.find((n) => n.id === `${CRM}E22`)).toMatchObject({
@@ -198,11 +178,10 @@ describe("what the graph leaves out (WP-128)", () => {
       foreign: true,
       own: false,
       uri: `${CRM}E22`,
-      expandable: false,
     })
 
-    const shown = new OntologyGraphBuilder(taken, items, "en", { foreign: true, imported }).build(["person"])
-    expect(ids(shown)).toEqual([`${CRM}E22`, `${CRM}E39`, "person"])
+    const shown = new OntologyGraphBuilder(taken, items, "en", { foreign: true, imported }).build()
+    expect(ids(shown)).toEqual([`${CRM}E1`, `${CRM}E22`, `${CRM}E39`, `${CRM}E77`, "person"])
     expect(shown.nodes.find((n) => n.id === `${CRM}E39`)).toMatchObject({ foreign: false, own: false })
   })
 })
@@ -218,7 +197,7 @@ describe("inverse pairs (WP-133 D2)", () => {
   ]
 
   it("draws a pair stated in both directions as one edge, from the code that sorts first", () => {
-    const graph = new OntologyGraphBuilder(tree, pair({ ref: "P1i" }, { ref: "P1" }), "en").build(["thing"])
+    const graph = new OntologyGraphBuilder(tree, pair({ ref: "P1i" }, { ref: "P1" }), "en").build()
     const relations = graph.edges.filter((e) => e.kind === "relation")
     expect(relations).toEqual([
       {
@@ -235,14 +214,14 @@ describe("inverse pairs (WP-133 D2)", () => {
   })
 
   it("draws the edge in the direction of the property that does not carry inverseOf", () => {
-    const graph = new OntologyGraphBuilder(tree, pair(undefined, { ref: "P1" }), "en").build(["thing"])
+    const graph = new OntologyGraphBuilder(tree, pair(undefined, { ref: "P1" }), "en").build()
     expect(graph.edges.filter((e) => e.kind === "relation").map((e) => [e.property, e.label])).toEqual([
       ["P1", "is identified by / identifies"],
     ])
   })
 
   it("keeps properties without an inverse as their own edges", () => {
-    const graph = new OntologyGraphBuilder(tree, pair(undefined, undefined), "en").build(["thing"])
+    const graph = new OntologyGraphBuilder(tree, pair(undefined, undefined), "en").build()
     expect(
       graph.edges
         .filter((e) => e.kind === "relation")
@@ -254,9 +233,9 @@ describe("inverse pairs (WP-133 D2)", () => {
 
 describe("layoutGraph", () => {
   it("places every node, parents above their children", () => {
-    const graph = new OntologyGraphBuilder(tree, properties, "en").build(["actor"])
+    const graph = new OntologyGraphBuilder(tree, properties, "en").build()
     const positions = layoutGraph(graph)
-    expect([...positions.keys()].sort()).toEqual(["actor", "person", "thing"])
+    expect([...positions.keys()]).toEqual(graph.nodes.map((n) => n.id))
     expect(positions.get("thing")!.y).toBeLessThan(positions.get("actor")!.y)
     expect(positions.get("actor")!.y).toBeLessThan(positions.get("person")!.y)
   })
@@ -266,7 +245,7 @@ describe("layoutGraph", () => {
       row(id, parent, `Konservierungs- und Restaurierungsmaßnahme ${id}`)
     const big = buildTree([long("a", null), long("b", "a"), long("c", "a"), long("d", "a"), long("e", "b")])
     const links = [property("r", "owl:ObjectProperty", "wurde durchgeführt an", [{ ref: "c" }], [{ ref: "d" }])]
-    const boxes = [...layoutGraph(new OntologyGraphBuilder(big, links, "en").build(["a", "b"])).values()]
+    const boxes = [...layoutGraph(new OntologyGraphBuilder(big, links, "en").build()).values()]
     expect(boxes).toHaveLength(5)
     for (const [i, one] of boxes.entries()) {
       for (const other of boxes.slice(i + 1)) {
@@ -298,7 +277,6 @@ describe("node size (WP-127)", () => {
       deprecated: false,
       own: true,
       attributes,
-      expandable: false,
     })
     const short = nodeHeight(node("Person"))
     expect(nodeHeight(node("Konservierungs- und Restaurierungsmaßnahme"))).toBe(short + 20)

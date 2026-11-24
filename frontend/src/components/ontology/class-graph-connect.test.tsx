@@ -122,7 +122,8 @@ afterEach(() => window.localStorage.clear())
 
 const EDITOR = projectFixture({ slug: "onto", origin: "new", role: "editor" })
 const hidden = { hidden: true }
-const open = async (project: ProjectDetailOut = EDITOR, route = "/?item=person") => {
+/** Without a selection the graph shows every class (WP-178 D3); a selected class is focused with what its relations reach. */
+const open = async (project: ProjectDetailOut = EDITOR, route = "/") => {
   const view = renderWithProviders(<ClassBrowser project={project} />, { route })
   await screen.findByRole("region", { name: "Graph of classes", ...hidden })
   await waitFor(() => expect(document.querySelector(".react-flow__edge")).not.toBeNull())
@@ -176,7 +177,7 @@ describe("connecting classes in the graph (WP-118)", () => {
   })
 
   it("refuses a cycle in plain words without a request", async () => {
-    await open(EDITOR, "/?item=actor")
+    await open()
     connect("actor", "person")
     await userEvent.click(within(await menu()).getByRole("button", { name: "“Actor” is a kind of “Person”" }))
     expect(await screen.findByText("“Actor” would end up below itself.")).toBeInTheDocument()
@@ -184,7 +185,7 @@ describe("connecting classes in the graph (WP-118)", () => {
   })
 
   it("“new relation” opens the property form with domain and range filled in; after saving the edge appears", async () => {
-    await open(EDITOR, "/?item=actor")
+    await open()
     connect("actor", "thing")
     await userEvent.click(within(await menu()).getByRole("button", { name: "New relation from “Actor” to “Thing”" }))
     const form = await screen.findByRole("form")
@@ -231,12 +232,12 @@ describe("connecting classes in the graph (WP-118)", () => {
   })
 
   it("no connection starts from the class whose edit form has unsaved changes", async () => {
-    await open()
+    await open(EDITOR, "/?item=person")
     expect(handle("person", "source")).toHaveClass("connectablestart")
     fireEvent.click(await screen.findByRole("button", { name: "Edit" }))
     fireEvent.change((await screen.findAllByLabelText("English"))[0], { target: { value: "Human" } })
     await waitFor(() => expect(handle("person", "source")).not.toHaveClass("connectablestart"))
-    expect(handle("actor", "source")).toHaveClass("connectablestart")
+    expect(handle("event", "source")).toHaveClass("connectablestart")
   })
 })
 
@@ -268,7 +269,7 @@ describe("“+ value” on a class (WP-128)", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Edit" }))
     fireEvent.change((await screen.findAllByLabelText("English"))[0], { target: { value: "Happening" } })
     await waitFor(() => expect(addValue("Event")).toBeDisabled())
-    expect(addValue("Thing")).toBeEnabled()
+    expect(addValue("Person")).toBeEnabled()
   })
 
   it("is not offered to viewers nor on classes taken from a built-on data model", async () => {
@@ -357,7 +358,7 @@ describe("removing edges in the graph (WP-118)", () => {
   })
 
   it("opens a relation, also one to a class outside the project; “is a kind of” has nothing to open", async () => {
-    const { router } = await open(EDITOR, "/?item=event")
+    const { router } = await open()
     fireEvent.click(edgeEl("kindOf:event>thing")!)
     const dialog = await screen.findByRole("dialog", { name: "“Event” is a kind of “Thing”" })
     expect(within(dialog).queryByRole("button", { name: "Open relation" })).toBeNull()

@@ -1,11 +1,9 @@
-import "@xyflow/react/dist/style.css"
-import "./class-graph.css"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Controls, ReactFlow, type Connection as FlowConnection, type NodeChange } from "@xyflow/react"
+import type { Connection as FlowConnection } from "@xyflow/react"
 import type { ProjectOut } from "@/api/app/types.gen"
-import { flowEdges, flowLabels, flowNodes, type Moved } from "@/components/ontology/class-graph-flow"
-import { ClassNode, type ClassFlowNode } from "@/components/ontology/class-node"
+import { GraphView } from "@/components/graph/graph-view"
+import { ClassCanvas } from "@/components/ontology/class-canvas"
 import { GeneralProperties } from "@/components/ontology/general-properties"
 import { GraphLegend } from "@/components/ontology/graph-legend"
 import { ConnectDialog, EdgeDialog } from "@/components/ontology/graph-dialogs"
@@ -17,11 +15,14 @@ import { useClassGraph } from "@/hooks/use-class-graph"
 import { refOf, useGraphEdit, type Connection } from "@/hooks/use-graph-edit"
 import { toProblem } from "@/lib/api-errors"
 import { pickLang, type LangMap } from "@/lib/lang"
-import { NODE_CAP, type GraphEdge } from "@/lib/ontology-graph"
+import { NODE_CAP, type GraphEdge, type GraphNode } from "@/lib/ontology-graph"
 import type { GraphOptions } from "@/lib/ontology-graph-filter"
 import type { Tree } from "@/lib/tree"
 
-const NODE_TYPES = { class: ClassNode }
+/** A focus follows relations only (WP-178 D1); "is a kind of" is drawn between shown classes but pulls in no parents. */
+const followsRelation = (edge: GraphEdge) => edge.kind === "relation"
+/** The search finds the classes that can be opened (D2: those the switches leave in), not targets outside the project. */
+const openable = (node: GraphNode) => !node.foreign
 
 type Props = {
   project: ProjectOut
@@ -36,20 +37,17 @@ type Props = {
   options: GraphOptions
 }
 
-/** The classes around a chosen class as a graph (WP-054): starts at `selected`, else at the roots; "show more" on a node adds its
- * neighbourhood; at most `NODE_CAP` nodes. Same caches as the class tree and the property table, so edits re-render it. Editors
- * connect classes by dragging and remove edges they own (WP-118, `useGraphEdit`); "+ value" on a class starts a new property that
- * applies to it (WP-128). Properties without "applies to" are listed beside the graph. */
+/** The classes as a graph (WP-054) on the shared graph view (WP-178): focused on the selected class with what its relations reach,
+ * else all (at most `NODE_CAP`); a breadcrumb, "show all" and a search move the focus. Same caches as the class tree and the property
+ * table, so edits re-render it. Editors connect classes by dragging and remove edges they own (WP-118, `useGraphEdit`); "+ value" on a
+ * class starts a new property that applies to it (WP-128). Properties without "applies to" are listed beside the graph. */
 export function ClassGraph({ project, tree, selected, onSelect, blocked, onRelation, options }: Props) {
   const { t, i18n } = useTranslation()
-  const [focus, setFocus] = useState<string[]>(() => (selected && tree.nodes.has(selected) ? [selected] : tree.roots))
-  const [moved, setMoved] = useState<Moved>({})
   const [connection, setConnection] = useState<Connection | null>(null)
   const [edge, setEdge] = useState<GraphEdge | null>(null)
   const lang = i18n.language.split("-")[0]
   const edit = useGraphEdit(project, tree, blocked)
-  const shown = useClassGraph(project.slug, tree, focus, lang, options, edit.editable)
-  const { graph, positions, relations, general, error } = shown
+  const { graph, relations, general, error } = useClassGraph(project.slug, tree, lang, options)
   const own = relations.flatMap((r) =>
     r.local_id && edit.canRelate(r.local_id)
       ? [{ id: r.local_id, label: pickLang(r.data.label as LangMap | undefined, lang)?.text ?? r.local_id }]
@@ -72,13 +70,9 @@ export function ClassGraph({ project, tree, selected, onSelect, blocked, onRelat
     const node = nodeOf(id)
     if (node && edit.canStart(node)) onRelation({ domain: [refOf(node)] })
   }
-  const onExpand = (id: string) => setFocus((current) => (current.includes(id) ? current : [...current, id]))
-  const onNodesChange = (changes: NodeChange<ClassFlowNode>[]) => {
-    const dragged = changes.flatMap((c) => (c.type === "position" && c.position ? [[c.id, c.position] as const] : []))
-    if (dragged.length) setMoved((current) => ({ ...current, ...Object.fromEntries(dragged) }))
-  }
+  const callbacks = { onOpen: onSelect, onValue, canStart: edit.canStart, canEnd: edit.canEnd, editable: edit.editable }
   if (error) return <ProblemAlert problem={toProblem(error)} />
-  if (!graph || !positions) return <Spinner aria-label={t("common.loading")} />
+  if (!graph) return <Spinner aria-label={t("common.loading")} />
   if (!graph.nodes.length) return <p className="text-sm text-muted-foreground">{t("ontology.graph.empty")}</p>
   return (
     <div className="grid gap-2">
@@ -89,48 +83,27 @@ export function ClassGraph({ project, tree, selected, onSelect, blocked, onRelat
           <AlertDescription>{edit.refusal}</AlertDescription>
         </Alert>
       )}
-      {graph.truncated && (
-        <p className="text-sm text-muted-foreground" role="status">
-          {t("ontology.graph.truncated", { count: NODE_CAP })}
-        </p>
-      )}
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_16rem]">
-        <div
-          className="h-[32rem] overflow-hidden rounded-md border"
-          role="region"
-          aria-label={t("ontology.graph.label")}
+        <GraphView
+          graph={graph}
+          follows={followsRelation}
+          cap={NODE_CAP}
+          selected={selected}
+          onSelect={onSelect}
+          searchable={openable}
+          truncated={t("ontology.graph.truncated", { count: NODE_CAP })}
         >
-          <ReactFlow
-            className="cfy-graph"
-            edges={flowEdges(graph, t("ontology.graph.kindOf"))}
-            nodeTypes={NODE_TYPES}
-            nodes={flowNodes(
-              graph,
-              positions,
-              moved,
-              {
-                onOpen: onSelect,
-                onExpand,
-                onValue,
-                canStart: edit.canStart,
-                canEnd: edit.canEnd,
-                editable: edit.editable,
-              },
-              selected
-            )}
-            onNodesChange={onNodesChange}
-            nodesConnectable={edit.editable}
-            isValidConnection={valid}
-            onConnect={onConnect}
-            onEdgeClick={(_, e) => onEdgeClick(e.id)}
-            elementsSelectable={false}
-            fitView
-            minZoom={0.1}
-            ariaLabelConfig={flowLabels(t)}
-          >
-            <Controls showInteractive={false} />
-          </ReactFlow>
-        </div>
+          {(shown) => (
+            <ClassCanvas
+              shown={shown}
+              selected={selected}
+              callbacks={callbacks}
+              valid={valid}
+              onConnect={onConnect}
+              onEdgeClick={onEdgeClick}
+            />
+          )}
+        </GraphView>
         <GeneralProperties items={general} onOpen={onSelect} />
       </div>
       {connection && (
