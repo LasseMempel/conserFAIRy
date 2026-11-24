@@ -19,7 +19,7 @@ The only place the order is written. Every Prepare starts here with the first li
 on 2026-11-27 (dev server, so 109 and 167 are not needed for it; human 2026-11-18). The next seam audit (`docs/audit/`) follows
 line 4 (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11 audit rows
 wait for it, except 076.
-1. Graph overhaul: 178, 191, 193, 208, 129, 159 (human 2026-11-24).
+1. Graph overhaul: 178, 191, 193, 208, 129, 159, 209 (human 2026-11-24).
 2. RDF everywhere: 205 (Q161), 036, 179, 076, 047, 038.
 3. Own and foreign by namespace (ADR-0032; before FrankenVoc and FrankenOnt): 206.
 4. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
@@ -77,7 +77,8 @@ are reseeded. Row sizes are estimates; Prepare splits by seam.
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
-| 159 | "Based on": an optional field (never a forced step) in the create and edit form of classes and properties, opening a browser of the shipped reference models (CRM and extensions) to pick a superclass or superproperty; nothing of it in the form designer, which lists inherited properties behind a closed "More properties"; CRM checks only in the report, not while editing (Q134, amends ADR-0029 § 3, § 7) | strong | 137, 136, 178, 129, 208 |
+| 159 | "Based on" in the class and property forms: a dialog to choose any readable data model, browse its classes as a tree (extensions stay together) or search all models, pick one or more parents; adds the model to what the ontology builds on after one confirmation (Q134, ADR-0032) | strong+review | 137, 136, 178, 129, 208 |
+| 209 | Form designer: inherited properties in one closed "More properties" instead of one group per model (Q134; split from 159) | cheap | 159 |
 | 168 | Search at scale: parents of a page prefetched for record names, stored name column with a trigram index for the cross-project search (Q128, Q126 alternative) | strong+review | 139 |
 | 041 | Documentation CSV template and export: "Download empty table" with the columns of the pinned form, record export in the same columns (ADR-0030 § 2, 5, 8) | cheap | 139, 142 |
 | 138 | Documentation CSV import (API): one table into records of every class form, identity by identifier, relations by mode, terms looked up, dry run report per row and column (ADR-0030 § 1–7; replaces the interactive bulk-entry table, human 2026-11-17) | strong+review | 041 |
