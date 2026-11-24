@@ -17,9 +17,9 @@ the designer. The ontology model had one class for "applies to" and one for "val
    Missing metadata is normal (human, 2026-11-15): a value the workflow does not need stays empty and is not shown; files are imported
    as they are (CPM without licence and version, its two placeholder elements included).
 2. **The app works without CRM;** no feature depends on building on CRM except the naming patterns of § 8.
-3. **Inheritance is a suggestion, never a copy.** Properties of superclasses are worked out when needed: the form designer lists a
-   class's own properties first; CRM properties come behind "More from CIDOC CRM"; "make our own based on this" creates an application
-   property as a subproperty in the ontology. Forms may use CRM properties directly or own subproperties; a hint prefers own ones.
+3. **Inheritance is a suggestion, never a copy.** The form designer lists a class's own properties first, inherited ones behind a
+   closed "More properties" (WP-209). The ontology builder has an optional "Based on" field (superclass or superproperty) that picks
+   from any readable data model (WP-159). *(Amended 2026-11-24, WP-159 D5.)*
 4. **Term classes:** a class whose entries are vocabulary terms is a subclass (transitively, across built-on ontologies) of
    `crm:E55_Type` or `skos:Concept` (site setting; default these two). The ontology editor sets it with one checkbox ("Its entries are
    terms from a vocabulary"): `E55_Type` when the ontology builds on CRM, else `skos:Concept`. A property whose value is a term class

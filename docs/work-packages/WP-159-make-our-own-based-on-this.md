@@ -1,6 +1,6 @@
 # WP-159: "Based on" in the ontology builder
 
-Status: ready   <!-- ready set by the human 2026-11-24 ("Yes, set ready") -->
+Status: review   <!-- ready set by the human 2026-11-24 ("Yes, set ready") -->
 
 Tier: strong+review   ·   Depends on: WP-137, WP-136, WP-178, WP-129, WP-208   ·   Size: M (one commit series)
 <!-- +review: the release classes endpoint (`backend/core/api/releases.py`) gains the classes' parents. -->
@@ -88,3 +88,16 @@ The new `parents` field leaks nothing of releases the caller cannot read; the di
 None (ADR-0029 is amended by the agent once D5 is approved).
 
 ## Result
+2026-11-24. Backend: `PropertyCandidates.classes()`/`properties()` (`_entries`) carry `parents`, read from the release's own snapshot
+only (own `{ref}` under its namespace, `{uri}` as stored), so nothing of other releases is revealed; new
+`GET …/releases/{version}/properties` (`ReleasePropertyOut`); `tests_release_entries.py` (parents in and outside the release,
+deprecated left out, reader allowed, stranger/anonymous 404 on a private model). Frontend: `BasedOnField` (chips + model name),
+`BasedOnDialog` + `based-on-parts.tsx`, `useBasedOnModels`/`useBasedOnPick` (`hooks/use-based-on.ts`), `useBasedOnDialog`,
+`lib/based-on.ts` (release tree via `buildTree`, cross-model search, outside-parent note); `ResourceTree` gained `note` and `reveal`
+(no copy, no `onMove`). A pick from another model takes the entry in (as the reference input does, WP-119) and stores `{ref}`;
+from a model not built on yet, after one confirmation, `POST /imports` first. Field labels `subClassOf`/`subPropertyOf` are now
+"Based on" in detail view and form. ADR-0029 § 3 amended (D5); glossary row added.
+Tests rewritten: `builds-on.test.tsx` "an own subclass of a CRM class not taken yet" now picks the parent through the dialog (the
+reference-input search it used is replaced for `subClassOf`); `resource-edit.test.tsx` and `value-type-choice.test.tsx` only renamed
+the group "Subclass of" → "Based on".
+Open: Q163 (no owner in `ProjectOut`, so copies are told apart by title, version and organisation only).

@@ -90,6 +90,7 @@ views (technical terms, each with a one-line explanation where first shown). "Pa
 | term class (subclass of `crm:E55_Type`/`skos:Concept`, ADR-0029 § 4) | – | kind of term / Art von Begriff · checkbox "Its entries are terms from a vocabulary" / „Ihre Einträge sind Begriffe aus einem Vokabular"; detail "Entries: terms from a vocabulary" / „Einträge: Begriffe aus einem Vokabular" |
 | replace a published property (deprecate + `replaced_by`, WP-124 D4) | – | Replace by a new property / Durch eine neue Eigenschaft ersetzen |
 | inverseOf (WP-133) | – | reverse name / Umkehrname — "the same relation read the other way round, e.g. *made by* ↔ *made*"; shown on both properties, stored once |
+| subClassOf / subPropertyOf (WP-159) | – | based on / basiert auf — "what this class or property is a kind of, in this or another data model"; button "Based on …" / „Basiert auf …"; dialog "What is this class a kind of?" / „Wovon ist diese Klasse eine Art?"; a top-level entry of a model notes "a kind of X (model)" / „eine Art von X (Modell)"; adding a model: "This data model will also build on …" / „Dieses Datenmodell baut dann auch auf … auf." |
 | equivalentClass / equivalentProperty (WP-133) | – | same as / Gleich wie — "the same class or property in another data model" |
 | element taken from a built-on ontology (WP-119) | – | Take from … / Aus … übernehmen · Remove from this data model / Aus diesem Datenmodell entfernen · "already in this data model" / „bereits in diesem Datenmodell" — "used here as it is in the data model this one builds on; read-only" |
 

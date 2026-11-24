@@ -5,6 +5,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-159: "Based on" in the ontology builder (2026-11-24)
+- A class's and a property's edit form has "Based on" instead of "Subclass of" / "Subproperty of": the chosen parents as chips with
+  the name of their data model, and "Based on …", which opens a dialog.
+- The dialog shows one data model at a time as a tree: this one, the ones it builds on (the first is preselected), then every other
+  data model with a published version you can read. Each tree holds only that model's own classes or properties; an entry based on
+  another model is a top-level entry noting "a kind of … (model)". A search finds entries of all models at once by name or
+  description and opens a hit in its model's tree.
+- Picking from a model this one does not build on yet asks once, then builds on it and takes the entry in. Data models not created
+  to build on others offer only their own classes and properties for now.
+- API: the classes of a release (`GET …/releases/{version}/classes`) carry their `parents`; new
+  `GET /api/projects/{slug}/releases/{version}/properties` lists a release's properties with their superproperties.
+
 ### WP-129: Ontology views side by side (2026-11-24)
 - The classes and the properties page show a table with the class graph beside it (below it on narrow screens). Choosing a class in
   the table selects it and focuses the graph on it; clicking a class in the graph marks its row.

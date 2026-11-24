@@ -52,7 +52,11 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
   (`lib/entry-names.ts`); both pages share one no-longer-in-use switch (`useOntologyFilters`). Graphs use `components/graph/` (`GraphView`, `GraphCanvas`), which imports no
   domain code: the builder makes the whole graph, `lib/graph-focus.ts` cuts the part around the focus (relations only, D1); focus is
   local state, the selection stays `?item=`. Entry actions come from one list (`useEntryActions`) for the graph's menus and the
-  detail panel (not modal beside table and graph).
+  detail panel (not modal beside table and graph). Parents (`subClassOf`/`subPropertyOf`) are set only through "Based on"
+  (`BasedOnField`, chosen in `FieldInput` when the context has `ontology`): this model, the built-on releases, then the newest
+  release of every other readable data model (only this model unless `isReusing`, WP-159 D2); a pick from another model adds it
+  (`POST /imports`, after a confirmation) and takes the entry in, so the value is always `{ref}`. Release trees: `lib/based-on.ts`
+  → `ResourceTree` read-only (`note`, `reveal`).
 - Resource editor: context from `EditorProvider` (tests: `renderInEditor`); a per-entry override is a nested `FieldScope`.
 - Record pages: `records/new[?class=<IRI>]` (IRI matched against pinned class forms), `records/:recordId` takes the
   notation; the optional typed code sits in `TechnicalDetails` of new records only. "+ add" =
