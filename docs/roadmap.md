@@ -20,7 +20,7 @@ on 2026-11-27 (dev server, so 109 and 167 are not needed for it; human 2026-11-1
 line 3 (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11 audit rows
 wait for it, except 076.
 1. Graph overhaul: 178, 129, 159.
-2. RDF everywhere: 036, 179, 076, 047, 038.
+2. RDF everywhere: 205 (Q161), 036, 179, 076, 047, 038.
 3. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
 4. Comments: 050, 052.
 5. FrankenVoc on conserFAIRy vocabularies: 065 (if there is time before the meeting).
@@ -99,6 +99,7 @@ reproducing test is fixed when its `AUDIT-n` marker (`core/tests_audit.py`, `src
 |---|---|---|---|
 | 187 | Special-case audit (human 2026-11-20): screen the codebase for per-kind rules, flags and code paths that one general rule could replace (AGENTS.md § Engineering rules, pattern ADR-0031); every finding becomes a roadmap row or an open question; report in `docs/audit/` | strong | - |
 | 076 | RDF writer and SHACL report agree with the validator: literals typed by lexical form (integer, gYear, langString; decimal done in WP-161), values typed with their step class, empty values skipped, mandatory field with inner steps needs its own value, inverse step with a literal refused, numeric options normalised, severity of value problems in optional fields; one module of pure value helpers for validator and writer (audit 01 § AUDIT-2, 3, 4, 12, 13, 16, 25; 05 #1, #5; Q56, amends ADR-0010) | strong+review | 025 |
+| 205 | A linked list and a section or reference on the same property are qualified together in SHACL, so complete records conform (Q161, found in WP-182) | strong | - |
 | 079 | Project metadata: shapes ETag follows title and license; what owners may change on a frozen project (audit 01 § AUDIT-14, AUDIT-26; Q54) | strong+review | 016 |
 | 082 | Delete a wrongly imported frozen or continued project while nothing uses its releases (audit 01 § Q-A; Q53) | strong+review | 013 |
 | 085 | Frontend bundle: routes loaded on demand (record form, form designer, setup), inactive locale on demand, size budget for the entry chunk in `frontend/scripts/test.sh` (audit 05 § Frontend bundle) | cheap | 020 |
