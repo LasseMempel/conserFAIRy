@@ -25,6 +25,45 @@ export type ClassFlowNode = Node<ClassNodeData, "class">
 /** While a connection is drawn, the incoming handle covers the whole class, so dropping anywhere on it ends the connection. */
 const COVER = { top: 0, left: 0, width: "100%", height: "100%", transform: "none", borderRadius: 0 }
 
+/** The datatype properties under the label, the last line counting those left out. */
+function Attributes({ attributes }: { attributes: string[] }) {
+  const { t } = useTranslation()
+  const shown = attributes.length > MAX_ATTRIBUTES ? attributes.slice(0, MAX_ATTRIBUTES - 1) : attributes
+  if (!shown.length) return null
+  return (
+    <ul className="mt-1 grid gap-0 text-xs text-muted-foreground">
+      {shown.map((label, i) => (
+        <li key={i} className="truncate leading-5">
+          {label}
+        </li>
+      ))}
+      {shown.length < attributes.length && (
+        <li className="leading-5">{t("ontology.graph.moreValues", { count: attributes.length - shown.length })}</li>
+      )}
+    </ul>
+  )
+}
+
+/** "+ value" (WP-128). */
+function ValueButton({ label, disabled, onClick }: { label: string; disabled: boolean; onClick: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <Button
+      type="button"
+      size="xs"
+      variant="ghost"
+      className="nodrag mt-1 self-start"
+      disabled={disabled}
+      aria-label={t("ontology.graph.addValue", { label })}
+      title={t("ontology.graph.addValue", { label })}
+      onClick={onClick}
+    >
+      <Plus />
+      {t("ontology.graph.value")}
+    </Button>
+  )
+}
+
 /** One class in the graph (WP-127 D1: a rounded rectangle): its label on up to two lines (opens the detail panel), its datatype
  * properties. Classes outside the project are muted, dashed and only show their local
  * name; deprecated ones are struck through. Own classes have "+ value" for editors. The height comes from `nodeHeight`, which counts
@@ -33,7 +72,6 @@ export function ClassNode({ data }: NodeProps<ClassFlowNode>) {
   const { node, selected, start, end, onOpen } = data
   const { t } = useTranslation()
   const connecting = useStore((state) => state.connection.inProgress || state.connectionClickStartHandle !== null)
-  const shown = node.attributes.length > MAX_ATTRIBUTES ? node.attributes.slice(0, MAX_ATTRIBUTES - 1) : node.attributes
   return (
     <div
       data-testid="class-node"
@@ -74,35 +112,8 @@ export function ClassNode({ data }: NodeProps<ClassFlowNode>) {
           </button>
         )}
       </div>
-      {shown.length > 0 && (
-        <ul className="mt-1 grid gap-0 text-xs text-muted-foreground">
-          {shown.map((label, i) => (
-            <li key={i} className="truncate leading-5">
-              {label}
-            </li>
-          ))}
-          {shown.length < node.attributes.length && (
-            <li className="leading-5">
-              {t("ontology.graph.moreValues", { count: node.attributes.length - shown.length })}
-            </li>
-          )}
-        </ul>
-      )}
-      {data.value && (
-        <Button
-          type="button"
-          size="xs"
-          variant="ghost"
-          className="nodrag mt-1 self-start"
-          disabled={!start}
-          aria-label={t("ontology.graph.addValue", { label: node.label })}
-          title={t("ontology.graph.addValue", { label: node.label })}
-          onClick={() => data.onValue(node.id)}
-        >
-          <Plus />
-          {t("ontology.graph.value")}
-        </Button>
-      )}
+      <Attributes attributes={node.attributes} />
+      {data.value && <ValueButton label={node.label} disabled={!start} onClick={() => data.onValue(node.id)} />}
       <Handle
         type="source"
         position={Position.Top}
