@@ -64,8 +64,10 @@ Vocabulary and record graphs (WP-192, WP-042). Reordering the ontology actions f
 ## Result
 Done 2026-11-24. `hooks/use-entry-actions.ts` is the one list (D1): new child here, add property (classes), move to…, no longer in
 use…, delete… for own entries; only "Remove from this data model…" for a taken copy; nothing for viewers and foreign entries.
-`components/graph/context-menu.tsx` (generic) renders a list as `ActionMenu` ("⋯"), `ActionContextMenu` (right-click, long press via
-Radix) and `PointMenu` (an edge's menu at the pointer). `ResourceMenu` became `resources/entry-dialogs.tsx` (the dialogs only).
+`components/graph/context-menu.tsx` (generic) renders a list as `ActionMenu` ("⋯") and `PointMenu` (one menu at the pointer).
+`GraphCanvas` opens a node's menu on right-click (`onNodeContextMenu`) and on a long press (`hooks/use-long-press.ts`: finger or pen
+resting 600 ms, a move over 8 px cancels, so it never starts a drag); edges on click. One menu for the whole graph, none per node
+(follow-up, human 2026-11-25: a Radix context menu per node made the 150-class graph slower). `ResourceMenu` became `resources/entry-dialogs.tsx` (the dialogs only).
 Graph (D2, no toolbar): "⋯" on the selected class, right-click and long press on any own or taken class open "Show details",
 "Focus here" (`GraphView` hands `focus` to its canvas) and the entry actions; those that link to the class (new child, add property,
 move) are disabled while its form has unsaved changes. A click or right-click on an edge opens "Open relation" / "Remove…";

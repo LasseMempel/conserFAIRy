@@ -46,7 +46,7 @@ type Props = {
 /** The classes as a graph (WP-054) on the shared graph view (WP-178): focused on the selected class with what its relations reach,
  * else all (at most `NODE_CAP`); a breadcrumb, "show all" and a search move the focus. Same caches as the class tree and the property
  * table, so edits re-render it. Editors connect classes by dragging (WP-118, `useGraphEdit`); "+ value" on a class starts a new
- * property that applies to it (WP-128). A class's actions and an edge's ("Open relation", "Remove…") are in menus (WP-191,
+ * property that applies to it (WP-128). A class's actions and an edge's ("Open relation", "Remove…") are in one menu at the pointer (WP-191,
  * `useClassGraphMenus`). Properties without "applies to" are listed beside the graph. */
 export function ClassGraph({ project, tree, selected, onSelect, onCreate, blocked, onRelation, options }: Props) {
   const { t, i18n } = useTranslation()
@@ -108,6 +108,10 @@ export function ClassGraph({ project, tree, selected, onSelect, onCreate, blocke
               valid={valid}
               onConnect={onConnect}
               onEdge={onEdge}
+              onNode={(id, at) => {
+                const node = nodeOf(id)
+                if (node) menus.openNode(node, at, focus)
+              }}
             />
           )}
         </GraphView>
@@ -123,14 +127,7 @@ export function ClassGraph({ project, tree, selected, onSelect, onCreate, blocke
           onExisting={(relation) => edit.relate(connection, relation)}
         />
       )}
-      {menus.edgeMenu && (
-        <PointMenu
-          at={menus.edgeMenu.at}
-          actions={menus.edgeActions(menus.edgeMenu.edge)}
-          label={t("ontology.graph.edge.menu")}
-          onClose={menus.closeEdge}
-        />
-      )}
+      {menus.menu && <PointMenu {...menus.menu} onClose={menus.closeMenu} />}
       {removing && (
         <RemoveEdgeDialog
           edge={removing}

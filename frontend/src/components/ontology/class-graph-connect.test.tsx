@@ -445,6 +445,20 @@ describe("a class's menu (WP-191)", () => {
     expect(items(await rightClick("event"))).toEqual(OWN)
   })
 
+  it("a long press with a finger opens the menu; moving the finger or a mouse does not", async () => {
+    await open()
+    const at = { pointerType: "touch", clientX: 10, clientY: 10 }
+    fireEvent.pointerDown(card("person"), at)
+    expect(items(await screen.findByRole("menu", { name: "Actions for “Person”" }))).toEqual(OWN)
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull())
+    fireEvent.pointerDown(card("event"), at)
+    fireEvent.pointerMove(card("event"), { ...at, clientX: 30 })
+    fireEvent.pointerDown(card("actor"), { ...at, pointerType: "mouse" })
+    await new Promise((resolve) => setTimeout(resolve, 800))
+    expect(screen.queryByRole("menu")).toBeNull()
+  })
+
   it("opens from the keyboard and Escape closes it", async () => {
     await open(EDITOR, "/?item=person")
     dots("Person")!.focus()
