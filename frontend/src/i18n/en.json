@@ -21,7 +21,8 @@
     "toggleSidebar": "Toggle sidebar",
     "allProjects": "All projects",
     "myProjects": "My projects",
-    "moreProjects": "{{count}} more…"
+    "moreProjects": "{{count}} more…",
+    "myOrganisations": "My organisations"
   },
   "auth": {
     "completing": "Completing authentication…",

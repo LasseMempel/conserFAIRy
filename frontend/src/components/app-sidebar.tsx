@@ -2,6 +2,7 @@ import * as React from "react"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router-dom"
 import { NavMain } from "@/components/nav-main"
+import { NavOrganisations } from "@/components/nav-organisations"
 import { NavProjects } from "@/components/nav-projects"
 import { NavUser } from "@/components/nav-user"
 import {
@@ -34,6 +35,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent>
         <NavMain />
         <NavProjects />
+        <NavOrganisations />
       </SidebarContent>
       <SidebarFooter>
         <NavUser />

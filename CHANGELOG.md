@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-204: My organisations in the sidebar, new project from the organisation page (2026-11-24)
+- The sidebar lists the caller's organisations under "My organisations" (below "My projects"), all of them, linked to their pages;
+  it shares the "Belongs to" query, so no extra request.
+- Members and admins see "New project" on their organisation's page; the dialog opens with that organisation under "Belongs to"
+  (still changeable). The project list's dialog still starts as personal.
+
 ### WP-182: KuR data model with the object as hub (2026-11-24)
 - Seed change (Q109): KuR ontology `0.2-entwurf`, KuR form `0.4`. New `fixtures/build/kur-relations.csv`: 50 own KuR relation
   properties, each with labels de/en and one CRM or CRMsci superproperty (`kur:ansprechperson`, `kur:hatArbeitsaufwand` without,

@@ -5,6 +5,7 @@ import {
   addOrganisationMember,
   getOrganisation,
   listOrganisationMembers,
+  listOrganisations,
   removeOrganisationMember,
 } from "@/api/app/sdk.gen"
 import type { OrganisationDetailOut, OrganisationMemberOut } from "@/api/app/types.gen"
@@ -53,6 +54,9 @@ function show(patch: Partial<OrganisationDetailOut> = {}, status = 200) {
 beforeEach(() => {
   vi.mocked(useSession).mockReturnValue(sessionFixture(false) as never)
   vi.mocked(listOrganisationMembers).mockResolvedValue({ data: MEMBERS } as never)
+  vi.mocked(listOrganisations).mockResolvedValue({
+    data: [{ ...organisation({ role: "member" }), projects: undefined }],
+  } as never)
 })
 
 describe("OrganisationPage", () => {
@@ -68,6 +72,7 @@ describe("OrganisationPage", () => {
     expect(screen.getByRole("link", { name: "KuR thesaurus" })).toHaveAttribute("href", "/p/kur")
     expect(screen.getByText("Vocabulary")).toBeInTheDocument()
     expect(screen.queryByRole("heading", { name: "Members" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "New project" })).toBeNull()
     expect(listOrganisationMembers).not.toHaveBeenCalled()
     expect(container.textContent).not.toMatch(TECHNICAL)
     fireEvent.click(screen.getByRole("button", { name: "Technical details" }))
@@ -131,4 +136,15 @@ describe("OrganisationPage", () => {
       path: { segment: "leiza", orcid: ME },
     })
   })
+
+  it.each(["member", "admin"] as const)(
+    "a %s starts a project that belongs to the organisation (WP-204)",
+    async (role) => {
+      vi.mocked(useSession).mockReturnValue(sessionFixture(true) as never)
+      show({ role })
+      fireEvent.click(await screen.findByRole("button", { name: "New project" }))
+      const choice = await screen.findByRole("combobox", { name: "Belongs to" })
+      await waitFor(() => expect(choice).toHaveTextContent("Leibniz Centre for Archaeology"))
+    }
+  )
 })

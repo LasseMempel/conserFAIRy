@@ -1,6 +1,6 @@
 # WP-204: My organisations in the sidebar, new project from the organisation page
 
-Status: ready   <!-- ready set by the human 2026-11-24 (Q155: "yes and lets do it before the meeting"; "If everything is decided set them ready") -->
+Status: done
 
 Tier: cheap   ·   Depends on: WP-184, WP-185   ·   Size: S (one commit series)
 
@@ -57,3 +57,7 @@ members and admins both get the button (both may create projects, ADR-0026 C6).
 None.
 
 ## Result
+Done 2026-11-24. `NavOrganisations` (new) below `NavProjects`; `CreateProjectDialog`/`useCreateProjectForm` take an optional
+`organisation` that presets the draft each time the dialog opens; `OrganisationView` shows the dialog as the header action when
+`data.role` is set. `useCreateProjectForm` was split first (draft state into `useProjectDraft`, size limit). No API, backend or
+seed change. Tests: `nav-organisations.test.tsx` (new), `organisation-view.test.tsx`, `create-project-dialog.test.tsx` extended.

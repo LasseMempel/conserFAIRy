@@ -54,7 +54,7 @@ Per package: replace your area's line; add one only for a new area. Over 950 wor
   connections. Records and resources share `DeprecateResourceDialog` (the picker is a child).
 - Organisation page `/o/:segment` (public): identifiers only as `ExternalLink` (text = host); members for admins only.
   `components/members/` serves projects and organisations via the wrapper (`MemberScope`), never a copy. "Belongs to" shows only
-  for callers with an organisation role. Built-on URIs: snapshot namespace, else the server's `effective_namespace`, never built
+  for callers with an organisation role; the sidebar's "My organisations" and the page's "New project" (members, preset) share its query. Built-on URIs: snapshot namespace, else the server's `effective_namespace`, never built
   from the slug.
 - Form designer: all class forms go through `FormsDraft`, saved in one `PUT`.
 - Tests: the generated SDK is automocked (`vi.mock("@/api/app/sdk.gen")`, no factory); `src/test/fixtures/record-schemas.json` is

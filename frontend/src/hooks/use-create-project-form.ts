@@ -21,8 +21,9 @@ function useProjectDraft() {
 }
 
 /** State of the "new project" dialog: the draft, the create request and what happens after it. A project whose web address
- * prefix another project already uses exists already: the dialog says so (`created`) before opening it (WP-072). */
-export function useCreateProjectForm() {
+ * prefix another project already uses exists already: the dialog says so (`created`) before opening it (WP-072). `organisation`
+ * (a segment) presets "Belongs to" each time the dialog opens; it stays changeable (WP-204). */
+export function useCreateProjectForm(organisation?: string) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { lang, draft, setDraft, set, onTitle } = useProjectDraft()
@@ -48,6 +49,7 @@ export function useCreateProjectForm() {
   }
   const onOpenChange = (next: boolean) => {
     if (!next && created) return openProject(created.slug)
+    if (next && organisation) set({ organisation })
     setOpen(next)
     mutation.reset()
   }

@@ -337,5 +337,31 @@ describe("CreateProjectDialog", () => {
         organisation: "werkstatt",
       })
     })
+
+    it("starts with the organisation it was opened for and sends it; it stays changeable (WP-204)", async () => {
+      vi.mocked(listOrganisations).mockResolvedValue({
+        data: [organisation("werkstatt", "Conservation workshop", "member")],
+      } as never)
+      vi.mocked(createProject).mockResolvedValue({
+        data: projectFixture({ slug: "bronze-pin", kind: "documentation" }),
+      } as never)
+      renderWithProviders(<CreateProjectDialog organisation="werkstatt" />)
+      fireEvent.click(screen.getByRole("button", { name: "New project" }))
+      const choice = await screen.findByRole("combobox", { name: "Belongs to" })
+      await waitFor(() => expect(choice).toHaveTextContent("Conservation workshop"))
+      expect(choice).toBeEnabled()
+      fill("P", "bronze-pin")
+      fireEvent.click(screen.getByRole("button", { name: "Create and start documenting" }))
+      await waitFor(() => expect(createProject).toHaveBeenCalled())
+      expect(vi.mocked(createProject).mock.calls[0][0].body).toMatchObject({ organisation: "werkstatt" })
+    })
+
+    it("starts as personal without a preset, also for members of an organisation", async () => {
+      vi.mocked(listOrganisations).mockResolvedValue({
+        data: [organisation("werkstatt", "Conservation workshop", "member")],
+      } as never)
+      open()
+      expect(await screen.findByRole("combobox", { name: "Belongs to" })).toHaveTextContent("Me (personal project)")
+    })
   })
 })

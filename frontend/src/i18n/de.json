@@ -21,7 +21,8 @@
     "toggleSidebar": "Seitenleiste umschalten",
     "allProjects": "Alle Projekte",
     "myProjects": "Meine Projekte",
-    "moreProjects": "{{count}} weitere…"
+    "moreProjects": "{{count}} weitere…",
+    "myOrganisations": "Meine Organisationen"
   },
   "auth": {
     "completing": "Anmeldung wird abgeschlossen…",

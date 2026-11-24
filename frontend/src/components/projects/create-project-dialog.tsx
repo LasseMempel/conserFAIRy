@@ -31,11 +31,12 @@ function SubmitButton({ draft, created, pending }: { draft: ProjectDraft; create
 /**
  * Start a project (mode `new`, ADR-0020). Plain choices first (ADR-0023); a documentation project chooses its form version here, so
  * it opens ready to document (WP-071 B5); a form chooses its data model, what it documents and its license, and opens in the empty
- * designer (WP-112). Short name and web address prefix are under "Advanced"; the short name follows the title.
+ * designer (WP-112). Short name and web address prefix are under "Advanced"; the short name follows the title. `organisation`
+ * presets "Belongs to" (the organisation page, WP-204).
  */
-export function CreateProjectDialog() {
+export function CreateProjectDialog({ organisation }: { organisation?: string } = {}) {
   const { t } = useTranslation()
-  const form = useCreateProjectForm()
+  const form = useCreateProjectForm(organisation)
   const { draft, set, problem } = form
   return (
     <Dialog open={form.open} onOpenChange={form.onOpenChange}>
