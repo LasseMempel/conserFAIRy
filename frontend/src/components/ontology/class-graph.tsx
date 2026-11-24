@@ -26,7 +26,7 @@ import type { Tree } from "@/lib/tree"
 /** A focus follows relations only (WP-178 D1); "is a kind of" is drawn between shown classes but pulls in no parents. */
 const followsRelation = (edge: GraphEdge) => edge.kind === "relation"
 /** The search finds the classes that can be opened (D2: those the switches leave in), not targets outside the project. */
-const openable = (node: GraphNode) => !node.foreign
+const openable = (node: GraphNode) => node.kind !== "foreign"
 
 type Props = {
   project: ProjectOut
@@ -83,7 +83,7 @@ export function ClassGraph({ project, tree, selected, onSelect, onCreate, blocke
   if (!graph.nodes.length) return <p className="text-sm text-muted-foreground">{t("ontology.graph.empty")}</p>
   return (
     <div className="grid gap-2">
-      <GraphLegend />
+      <GraphLegend kinds={new Set(graph.nodes.map((node) => node.kind))} />
       <MoveFeedback notice={edit.notice ?? menus.moved} mutation={edit.mutation} />
       {edit.refusal && (
         <Alert variant="destructive">

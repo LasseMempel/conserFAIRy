@@ -210,7 +210,7 @@ describe("what the class views leave out (WP-128)", () => {
     expect(router.state.location.search).toBe("?item=note")
   })
 
-  it("hides the classes of built-on data models by default; one that ends a relation stays muted", async () => {
+  it("hides the classes of built-on data models that are only parents by default; one the model uses is drawn (WP-193 D4)", async () => {
     const reusing = {
       ...projectFixture({ slug: "onto", origin: "reused" }),
       imports: [{ project: "crm", version: "7.1.3", title: { en: "CIDOC CRM" } }],
@@ -226,12 +226,16 @@ describe("what the class views leave out (WP-128)", () => {
     renderWithProviders(<ClassBrowser project={reusing} />)
     const region = await graph()
     expect(await node("Thing")).toBeInTheDocument()
-    expect(within(region).getByText("Place")).toBeInTheDocument()
-    expect(await noNode("Place")).not.toBeInTheDocument()
+    const place = (await node("Place")).closest("[data-testid=class-node]") as HTMLElement
+    expect(
+      within(place).getByRole("img", { name: "class of a data model this one builds on (read-only)", ...hidden })
+    ).toBeTruthy()
     expect(within(region).queryByText("Persistent Item")).toBeNull()
+    const legend = screen.getByLabelText("Legend")
+    expect(within(legend).getByText("class of a data model this one builds on (read-only)")).toBeInTheDocument()
 
     fireEvent.click(await toggle("Show classes of the data models this builds on"))
-    expect(await node("Place")).toBeInTheDocument()
+    expect(await node("Persistent Item")).toBeInTheDocument()
     expect(window.localStorage.getItem("conserfairy:view:foreign:onto")).toBe("show")
   })
 

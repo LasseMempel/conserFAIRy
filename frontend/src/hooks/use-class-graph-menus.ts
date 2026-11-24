@@ -40,7 +40,7 @@ export function useClassGraphMenus({ project, tree, edit, blocked, onSelect, onC
   const [moved, setMoved] = useState<string | null>(null)
   const refs: RefHandler = { label: (id) => (tree.nodes.has(id) ? labelOf(tree, id) : null), open: onSelect }
   const nodeActions = (node: GraphNode, focus: (id: string) => void): MenuAction[] =>
-    node.foreign
+    node.kind === "foreign"
       ? []
       : [
           { id: "open", label: t("graph.open"), run: () => onSelect(node.id), group: "view" },

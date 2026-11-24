@@ -1195,7 +1195,12 @@
       "legend": "Legende",
       "legendKindOf": "ist eine Art von (Unterklasse zu Oberklasse)",
       "legendRelation": "Beziehung (Objekteigenschaft, von der Domäne zum Wertebereich)",
-      "legendForeign": "Klasse aus einem anderen Datenmodell (wird hier nicht geöffnet)",
+      "kind": {
+        "own": "Klasse dieses Datenmodells",
+        "term": "Art von Begriff (Einträge sind Begriffe aus einem Vokabular)",
+        "builtOn": "Klasse eines Datenmodells, auf dem dieses aufbaut (nur lesen)",
+        "foreign": "Klasse außerhalb dieses Datenmodells (wird hier nicht geöffnet)"
+      },
       "moreValues": "+{{count}} weitere",
       "truncated": "Es werden nur {{count}} Klassen gezeigt. Suchen Sie eine Klasse, um ihre Umgebung zu sehen.",
       "empty": "Noch keine Klassen.",

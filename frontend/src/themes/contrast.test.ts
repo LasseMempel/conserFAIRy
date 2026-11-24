@@ -13,6 +13,8 @@ const TEXT_PAIRS = [
   ["sidebar-foreground", "sidebar"],
   ["sidebar-primary-foreground", "sidebar-primary"],
   ["sidebar-accent-foreground", "sidebar-accent"],
+  ["graph-term-foreground", "graph-term"],
+  ["graph-built-on-foreground", "graph-built-on"],
 ] as const
 
 function luminance(hex: string): number {

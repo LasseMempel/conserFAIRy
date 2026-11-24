@@ -1195,7 +1195,12 @@
       "legend": "Legend",
       "legendKindOf": "is a kind of (subclass to superclass)",
       "legendRelation": "relation (object property, from domain to range)",
-      "legendForeign": "class from another data model (not opened here)",
+      "kind": {
+        "own": "class of this data model",
+        "term": "kind of term (its entries are terms from a vocabulary)",
+        "builtOn": "class of a data model this one builds on (read-only)",
+        "foreign": "class outside this data model (not opened here)"
+      },
       "moreValues": "+{{count}} more",
       "truncated": "Only {{count}} classes are shown. Search for a class to see what is around it.",
       "empty": "No classes yet.",

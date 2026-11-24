@@ -31,6 +31,12 @@
   --sidebar-accent-foreground: #171717;
   --sidebar-border: #e5e5e5;
   --sidebar-ring: #737373;
+
+  /* Class graph (WP-193): term classes tinted, classes of built-on data models muted; text on them meets AA. */
+  --graph-term: #eff6ff;
+  --graph-term-foreground: #1e3a8a;
+  --graph-built-on: #f5f5f5;
+  --graph-built-on-foreground: #404040;
 }
 
 :root.dark {
@@ -62,4 +68,9 @@
   --sidebar-accent-foreground: #fafafa;
   --sidebar-border: #ffffff1a;
   --sidebar-ring: #a1a1a1;
+
+  --graph-term: #172554;
+  --graph-term-foreground: #dbeafe;
+  --graph-built-on: #262626;
+  --graph-built-on-foreground: #d4d4d4;
 }

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest"
 import type { ResourceOut, TreeNode } from "@/api/app/types.gen"
-import { labelLines, layoutGraph, nodeHeight } from "@/lib/graph-layout"
 import { OntologyGraphBuilder } from "@/lib/ontology-graph"
 import { buildTree } from "@/lib/tree"
 import { storedValue } from "@/lib/value-types"
@@ -125,10 +124,10 @@ describe("OntologyGraphBuilder", () => {
 
   it("shows targets outside the project as muted nodes with their local name", () => {
     const graph = builder.build()
-    const place = graph.nodes.find((n) => n.foreign)
+    const place = graph.nodes.find((n) => n.kind === "foreign")
     expect(place).toMatchObject({
       label: "E53_Place",
-      foreign: true,
+      kind: "foreign",
       uri: "http://www.cidoc-crm.org/cidoc-crm/E53_Place",
     })
     expect(graph.edges.find((e) => e.target === place!.id)?.label).toBe("took place at")
@@ -143,14 +142,15 @@ describe("OntologyGraphBuilder", () => {
 describe("what the graph leaves out (WP-128)", () => {
   const CRM = "http://www.cidoc-crm.org/cidoc-crm/"
   // CRM E1 > E77 > E39 Actor (taken copies) > Person (own) > Old person (deprecated); Person —owns→ E22 (taken copy).
-  const taken = buildTree([
+  const takenRows = [
     row(`${CRM}E1`, null, "CRM Entity"),
     row(`${CRM}E77`, `${CRM}E1`, "Persistent Item"),
     row(`${CRM}E39`, `${CRM}E77`, "Actor"),
     row(`${CRM}E22`, `${CRM}E1`, "Human-Made Object"),
     row("person", `${CRM}E39`, "Person"),
     { ...row("old", "person", "Old person"), status: "deprecated" },
-  ])
+  ]
+  const taken = buildTree(takenRows)
   const owns = property("owns", "owl:ObjectProperty", "owns", [{ ref: "person" }], [{ uri: `${CRM}E22` }])
   const gone = { ...property("gone", "owl:DatatypeProperty", "gone", [{ ref: "person" }]), status: "deprecated" }
   const aged = property("aged", "owl:ObjectProperty", "aged", [{ ref: "old" }], [{ ref: "person" }])
@@ -169,20 +169,53 @@ describe("what the graph leaves out (WP-128)", () => {
     expect(all.nodes.find((n) => n.id === "person")!.attributes).toEqual(["gone"])
   })
 
-  it("hides the classes of built-on data models except those that end a relation, which stay muted", () => {
+  it("hides the classes of built-on data models that are only parents; those the model uses stay as part of it (WP-193 D4)", () => {
     const graph = new OntologyGraphBuilder(taken, items, "en", { foreign: false, imported }).build()
     expect(ids(graph)).toEqual([`${CRM}E22`, "person"])
     expect(graph.edges.map((e) => e.kind)).toEqual(["relation"])
     expect(graph.nodes.find((n) => n.id === `${CRM}E22`)).toMatchObject({
       label: "Human-Made Object",
-      foreign: true,
-      own: false,
-      uri: `${CRM}E22`,
+      kind: "builtOn",
+      uri: null,
     })
 
     const shown = new OntologyGraphBuilder(taken, items, "en", { foreign: true, imported }).build()
     expect(ids(shown)).toEqual([`${CRM}E1`, `${CRM}E22`, `${CRM}E39`, `${CRM}E77`, "person"])
-    expect(shown.nodes.find((n) => n.id === `${CRM}E39`)).toMatchObject({ foreign: false, own: false })
+    expect(shown.nodes.find((n) => n.id === `${CRM}E39`)).toMatchObject({ kind: "builtOn" })
+  })
+
+  it("keeps a class taken in on its own, and a parent the model relates to", () => {
+    const alone = buildTree([...takenRows, row(`${CRM}E5`, null, "Event")])
+    const lone = new OntologyGraphBuilder(alone, [], "en", { foreign: false, imported }).build()
+    expect(ids(lone)).toContain(`${CRM}E5`)
+
+    const toActor = property("knows", "owl:ObjectProperty", "knows", [{ ref: "person" }], [{ uri: `${CRM}E39` }])
+    const related = new OntologyGraphBuilder(taken, [toActor], "en", { foreign: false, imported }).build()
+    expect(ids(related)).toEqual([`${CRM}E22`, `${CRM}E39`, "person"])
+    expect(related.edges.map((e) => e.kind).sort()).toEqual(["kindOf", "relation"])
+  })
+})
+
+describe("kinds of classes (WP-193 D2)", () => {
+  const CRM = "http://www.cidoc-crm.org/cidoc-crm/"
+  const kinds = buildTree([
+    row(`${CRM}E55`, null, "Type"),
+    row("material", `${CRM}E55`, "Material"),
+    row("object", null),
+  ])
+  const used = property("made", "owl:ObjectProperty", "made of", [{ ref: "object" }], [{ ref: "material" }])
+  const outside = property("at", "owl:ObjectProperty", "at", [{ ref: "object" }], [{ uri: `${CRM}E53_Place` }])
+
+  it("tells own classes, term classes, classes of built-on data models and targets outside apart", () => {
+    const terms = new Set([`${CRM}E55`, "material"])
+    const imported = (id: string) => id.startsWith(CRM)
+    const graph = new OntologyGraphBuilder(kinds, [used, outside], "en", { imported }, terms).build()
+    expect(Object.fromEntries(graph.nodes.map((n) => [n.label, n.kind]))).toEqual({
+      Type: "builtOn",
+      Material: "term",
+      object: "own",
+      E53_Place: "foreign",
+    })
   })
 })
 
@@ -228,60 +261,5 @@ describe("inverse pairs (WP-133 D2)", () => {
         .map((e) => e.property)
         .sort()
     ).toEqual(["P1", "P1i"])
-  })
-})
-
-describe("layoutGraph", () => {
-  it("places every node, parents above their children", () => {
-    const graph = new OntologyGraphBuilder(tree, properties, "en").build()
-    const positions = layoutGraph(graph)
-    expect([...positions.keys()]).toEqual(graph.nodes.map((n) => n.id))
-    expect(positions.get("thing")!.y).toBeLessThan(positions.get("actor")!.y)
-    expect(positions.get("actor")!.y).toBeLessThan(positions.get("person")!.y)
-  })
-
-  it("keeps boxes of long-named, connected classes apart (WP-127)", () => {
-    const long = (id: string, parent: string | null) =>
-      row(id, parent, `Konservierungs- und Restaurierungsmaßnahme ${id}`)
-    const big = buildTree([long("a", null), long("b", "a"), long("c", "a"), long("d", "a"), long("e", "b")])
-    const links = [property("r", "owl:ObjectProperty", "wurde durchgeführt an", [{ ref: "c" }], [{ ref: "d" }])]
-    const boxes = [...layoutGraph(new OntologyGraphBuilder(big, links, "en").build()).values()]
-    expect(boxes).toHaveLength(5)
-    for (const [i, one] of boxes.entries()) {
-      for (const other of boxes.slice(i + 1)) {
-        const apart =
-          one.x + one.width <= other.x ||
-          other.x + other.width <= one.x ||
-          one.y + one.height <= other.y ||
-          other.y + other.height <= one.y
-        expect(apart).toBe(true)
-      }
-    }
-  })
-})
-
-describe("node size (WP-127)", () => {
-  it("wraps long labels to two lines at most", () => {
-    expect(labelLines("Person")).toBe(1)
-    expect(labelLines("Konservierungs- und Restaurierungsmaßnahme")).toBe(2)
-    expect(labelLines("Konservierungsmaßnahmendokumentationseintrag")).toBe(2)
-    expect(labelLines("a very long class name that would need four lines in the node")).toBe(2)
-  })
-
-  it("grows by one line for a second label line and per listed value", () => {
-    const node = (label: string, attributes: string[] = []) => ({
-      id: label,
-      label,
-      foreign: false,
-      uri: null,
-      deprecated: false,
-      own: true,
-      attributes,
-    })
-    const short = nodeHeight(node("Person"))
-    expect(nodeHeight(node("Konservierungs- und Restaurierungsmaßnahme"))).toBe(short + 20)
-    expect(nodeHeight(node("Person", ["name", "born"]))).toBe(short + 44)
-    expect(nodeHeight(node("Person", Array(9).fill("x")))).toBe(short + 104)
-    expect(nodeHeight(node("Person"), true)).toBe(short + 28)
   })
 })

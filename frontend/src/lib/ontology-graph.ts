@@ -11,17 +11,24 @@ export const NODE_CAP = 150
 const OBJECT_PROPERTY = "owl:ObjectProperty"
 const DATATYPE_PROPERTY = "owl:DatatypeProperty"
 
-/** A class of the project, or a domain/range target outside it (`foreign`: muted, not selectable; `uri`: its web
- * address, null when it is only named by an unknown code). `own`: a class of the project, not taken from a built-on data model. */
+/** What a class of the graph is (WP-193 D2), each drawn differently and named in the legend: `own` a class of the project; `term` an
+ * own term class (ADR-0029 § 4, recognised inside the project); `builtOn` a class taken from a data model the ontology builds on;
+ * `foreign` a domain/range target outside the project (read-only, not opened). */
+export type GraphNodeKind = "own" | "term" | "builtOn" | "foreign"
+
+/** A class of the project, or a domain/range target outside it (`uri`: its web address, null when it is only named by an unknown code). */
 export type GraphNode = {
   id: string
   label: string
-  foreign: boolean
+  kind: GraphNodeKind
   uri: string | null
   deprecated: boolean
-  own: boolean
   attributes: string[]
 }
+
+/** A class the user may change (own or own term class): it carries "+ value" and starts connections. */
+export const isOwn = (node: Pick<GraphNode, "kind">) => node.kind === "own" || node.kind === "term"
+
 /** `kindOf`: "is a kind of" from child to parent; `relation`: an object property (`property`: its code) from a class of its domain to
  * one of its range, labelled with the property. `askEnd`: domain and range both list several classes, so removing the edge asks which
  * end to drop (WP-132 D3). `reverse`: label of the inverse property on the same edge, which follows a change (WP-150). */
@@ -75,7 +82,8 @@ export function inversePairs(properties: ResourceOut[]): { reverse: Map<string, 
 /**
  * Classes (the class tree) and properties as one graph: "is a kind of" between classes, relations from a class of a property's domain
  * to one of its range, datatype properties as values on their classes. Pure: no React, no requests; the caller passes the cached tree and property lists.
- * `options` (WP-128) leave out what is no longer in use and the classes of the data models the ontology builds on.
+ * `options` (WP-128) leave out what is no longer in use and the classes of the data models the ontology builds on; `terms`: the term
+ * classes of the project (`termClassesOf`).
  */
 export class OntologyGraphBuilder {
   private readonly relations = new Map<string, Relation[]>()
@@ -91,10 +99,18 @@ export class OntologyGraphBuilder {
   private readonly tree: Tree
   private readonly filter: GraphFilter
   private readonly lang: string
+  private readonly terms: ReadonlySet<string>
 
-  constructor(tree: Tree, properties: ResourceOut[], lang: string, options: Partial<GraphOptions> = {}) {
+  constructor(
+    tree: Tree,
+    properties: ResourceOut[],
+    lang: string,
+    options: Partial<GraphOptions> = {},
+    terms: ReadonlySet<string> = new Set()
+  ) {
     this.full = tree
-    this.filter = new GraphFilter(tree, options)
+    this.terms = terms
+    this.filter = new GraphFilter(tree, options, properties)
     this.tree = this.filter.hierarchy
     this.lang = lang
     const drawn = properties.filter((p) => this.filter.shows(p))
@@ -131,12 +147,17 @@ export class OntologyGraphBuilder {
     return {
       id,
       label: foreign ? this.foreignLabels.get(id)! : labelOf(this.full, id),
-      foreign,
+      kind: this.kindOf(id),
       uri: foreign ? (this.foreignUris.get(id) ?? null) : null,
       deprecated: isDeprecated(this.full.nodes.get(id)?.status),
-      own: !foreign && !this.filter.imported(id),
       attributes: this.attributes.get(id) ?? [],
     }
+  }
+
+  private kindOf(id: string): GraphNodeKind {
+    if (!this.tree.nodes.has(id)) return "foreign"
+    if (this.filter.imported(id)) return "builtOn"
+    return this.terms.has(id) ? "term" : "own"
   }
 
   private edges(shown: Set<string>): GraphEdge[] {
@@ -209,17 +230,12 @@ export class OntologyGraphBuilder {
     }
   }
 
-  /** `graphIdOf` of each value, remembering a foreign node's label (its local name; a muted class keeps its own) and web address.
-   * Classes left out by the options are skipped. */
+  /** `graphIdOf` of each value (a foreign node remembers its local name and web address); classes left out by the options are skipped.
+   * A class the model uses is never hidden (`GraphFilter.hidden`), so every other end is in the hierarchy. */
   private nodeIds(values: Target[]): string[] {
     return values.flatMap((value) => {
       const id = graphIdOf(this.full, value)
-      if (this.filter.dropped(id)) return []
-      if (this.filter.muted(id) && !this.foreignLabels.has(id)) {
-        this.foreignLabels.set(id, labelOf(this.full, id))
-        this.foreignUris.set(id, value.uri ?? id)
-      }
-      return [this.nodeId(id, value)]
+      return this.filter.dropped(id) ? [] : [this.nodeId(id, value)]
     })
   }
 

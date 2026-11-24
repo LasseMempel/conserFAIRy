@@ -13,7 +13,7 @@ export type Connection = { source: GraphNode; target: GraphNode }
 
 /** The value a domain, range or superclass gets for a graph node: its code, or the web address of a class outside the project. */
 export function refOf(node: GraphNode): { ref: string } | { uri: string } {
-  return node.foreign && node.uri ? { uri: node.uri } : { ref: node.id }
+  return node.kind === "foreign" && node.uri ? { uri: node.uri } : { ref: node.id }
 }
 
 /** The resource that holds an edge: the class for "is a kind of", the property for a relation. */
@@ -33,9 +33,9 @@ function graphPermissions(project: ProjectOut, blocked: string | null, pending: 
   return {
     editable,
     /** Own classes start a connection (D1). */
-    canStart: (node: GraphNode) => !node.foreign && free(node.id),
+    canStart: (node: GraphNode) => node.kind !== "foreign" && free(node.id),
     /** Any class of the project ends one, and a class outside it when its web address is known. */
-    canEnd: (node: GraphNode) => editable && (!node.foreign || node.uri !== null),
+    canEnd: (node: GraphNode) => editable && (node.kind !== "foreign" || node.uri !== null),
     canRemove: (edge: GraphEdge) => free(ownerOf(edge)),
     /** Relations an existing connection may be added to: the user's own ones. */
     canRelate: (propertyId: string) => free(propertyId),
@@ -72,7 +72,7 @@ export function useGraphEdit(project: ProjectOut, tree: Tree, blocked: string | 
       refuse(t("errors.resource.cycle", { label: source.label }))
       return
     }
-    const external = target.foreign && target.uri !== null
+    const external = target.kind === "foreign" && target.uri !== null
     save(
       source.id,
       movedChange({ from: null, to: external ? target.uri : target.id, replace: false, external }),

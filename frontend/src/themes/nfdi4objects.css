@@ -4,25 +4,25 @@
   --app-font: "PT Sans", ui-sans-serif, system-ui, sans-serif;
   --radius: 0.5rem;
 
-  --background: #eeeae0;          /* Sandton hell: Basishintergrund */
-  --foreground: #13294b;          /* Dunkelblau: Schriftfarbe */
-  --card: #ffffff;                /* Objektkreis: white spotlight */
+  --background: #eeeae0; /* Sandton hell: Basishintergrund */
+  --foreground: #13294b; /* Dunkelblau: Schriftfarbe */
+  --card: #ffffff; /* Objektkreis: white spotlight */
   --card-foreground: #13294b;
   --popover: #ffffff;
   --popover-foreground: #13294b;
-  --primary: #13294b;             /* small areas only (C1) */
+  --primary: #13294b; /* small areas only (C1) */
   --primary-foreground: #ffffff;
-  --secondary: #cfc5ba;           /* Sandton dunkel: Begleitfarbe */
+  --secondary: #cfc5ba; /* Sandton dunkel: Begleitfarbe */
   --secondary-foreground: #13294b;
   --muted: #cfc5ba;
-  --muted-foreground: #6b6157;    /* derived from Sandton 06, 5.0:1 on Sandton hell */
-  --accent: #e7c6ac;              /* Sandton 02: hover and selection */
+  --muted-foreground: #6b6157; /* derived from Sandton 06, 5.0:1 on Sandton hell */
+  --accent: #e7c6ac; /* Sandton 02: hover and selection */
   --accent-foreground: #13294b;
-  --destructive: #b3413a;         /* not in the guide: muted brick red */
+  --destructive: #b3413a; /* not in the guide: muted brick red */
   --destructive-foreground: #ffffff;
   --border: #b3aea9;
   --input: #b3aea9;
-  --ring: #0084ff;                /* Azurit-Blau: Fokuspfeil */
+  --ring: #0084ff; /* Azurit-Blau: Fokuspfeil */
 
   --sidebar: #cfc5ba;
   --sidebar-foreground: #13294b;
@@ -32,6 +32,12 @@
   --sidebar-accent-foreground: #13294b;
   --sidebar-border: #b3aea9;
   --sidebar-ring: #0084ff;
+
+  /* Class graph (WP-193): term classes tinted, classes of built-on data models muted; text on them meets AA. */
+  --graph-term: #dcebf9;
+  --graph-term-foreground: #13294b;
+  --graph-built-on: #e2dad0;
+  --graph-built-on-foreground: #463e36;
 }
 
 /* Dark mode (C6): neutral near-black instead of a Dunkelblau area, sand text, azurite accents. */
@@ -64,4 +70,9 @@
   --sidebar-accent-foreground: #eeeae0;
   --sidebar-border: #ffffff1f;
   --sidebar-ring: #3d9eff;
+
+  --graph-term: #1d3350;
+  --graph-term-foreground: #eeeae0;
+  --graph-built-on: #2a3240;
+  --graph-built-on-foreground: #d6d1cb;
 }
