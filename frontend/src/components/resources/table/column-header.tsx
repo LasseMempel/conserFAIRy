@@ -10,21 +10,24 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { TableHead } from "@/components/ui/table"
-import type { TableView } from "@/lib/table-view"
+
+/** The sort and "only empty" state a header reads and changes (the vocabulary's `TableView` is one, WP-129 D2). */
+export type SortState = { sort: string | null; missing: string | null }
 
 type Props = {
   label: string
-  /** The API sort key of the column, or null when the API cannot sort it (derived columns, status). */
+  /** The column's sort key, or null when it cannot be sorted (for terms: derived columns, status). */
   sortKey: string | null
   /** The column can be filtered to empty values. */
   missingKey: string | null
-  view: TableView
-  onChange: (patch: Partial<TableView>) => void
+  view: SortState
+  onChange: (patch: Partial<SortState>) => void
   /** Hides the column; absent for the fixed term column. */
   onHide?: () => void
 }
 
-/** A column header with its menu (WP-032 D1): sort A–Z / Z–A, "show only empty", hide — only what the API supports for the column. */
+/** A column header with its menu (WP-032 D1): sort A–Z / Z–A, "show only empty", hide — only what the table can do for the column
+ * (the API for terms, the browser for classes and properties). */
 export function ColumnHeader({ label, sortKey, missingKey, view, onChange, onHide }: Props) {
   const { t } = useTranslation()
   const sorted = sortKey && view.sort === sortKey ? "asc" : sortKey && view.sort === `-${sortKey}` ? "desc" : null

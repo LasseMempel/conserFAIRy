@@ -3,11 +3,11 @@ import { useTranslation } from "react-i18next"
 import type { PropertyOut, ResourceOut } from "@/api/app/types.gen"
 import { ProblemAlert } from "@/components/problem-alert"
 import type { RefHandler } from "@/components/resources/property-value"
+import { ColumnHeader } from "@/components/resources/table/column-header"
+import { TableSearch } from "@/components/resources/table/table-search"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table"
 import { LangText } from "@/components/values/lang-text"
-import { ColumnHeader } from "@/components/vocabulary/column-header"
 import { ColumnPicker } from "@/components/vocabulary/column-picker"
 import { ConceptCell } from "@/components/vocabulary/concept-cell"
 import { EditableCell } from "@/components/vocabulary/editable-cell"
@@ -154,14 +154,10 @@ export function ConceptTable({ slug, lang, languages, tree, onSelect, mayEdit = 
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <Input
-          type="search"
+        <TableSearch
           value={q}
-          placeholder={t("resources.searchLabels")}
-          aria-label={t("resources.searchLabels")}
-          className="max-w-sm"
-          onChange={(e) => {
-            setQ(e.target.value)
+          onChange={(next) => {
+            setQ(next)
             setOffset(0)
           }}
         />
