@@ -1,6 +1,6 @@
 # ADR-0020: Import modes, namespaces and deprecation of imported work
 
-Status: accepted (2026-11-09); revises ADR-0002 (origins), ADR-0004 (replacement), ADR-0014 (base releases); closes Q23
+Status: accepted (2026-11-09); revises ADR-0002 (origins), ADR-0004 (replacement), ADR-0014 (base releases); closes Q23. Amended by ADR-0032 (own/foreign by namespace, modes act only at creation)
 
 ## Context
 ADR-0002 knew two origins: `native` (edited in the app, platform URIs) and `uploaded` (read-only dump, original URIs). Real use is wider:

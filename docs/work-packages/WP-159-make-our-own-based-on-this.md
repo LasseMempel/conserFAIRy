@@ -71,6 +71,8 @@ Q134 is decided (human 2026-11-18); open here:
 - D2 **Ontologies that cannot build on others** (`origin` not `reused`: `add_import` refuses with `reuse.not_reusing`). (a) "Based
   on" offers only own classes there and the browser only appears in ontologies that build on others; (b) allow `new` ontologies to
   build on releases (backend change, ADR-0020/0025 B3 question → open question Q150). **Recommendation: (a) now**, (b) via Q150.
+  **Decided (human 2026-11-24): (a) now;** ADR-0032 lifts the limit in WP-206 (queue line 3), after which the browser shows in
+  every editable data model without a change here (the field reads the same `isReusing`).
 - D3 **Browser hierarchy.** **Recommendation: a searchable flat list with each element's superclass named** (CRM is broad and flat
   enough; a tree needs the release's hierarchy endpoint that does not exist).
 - D4 **"More properties" grouping:** one closed group for all inherited sources. **Recommendation: yes**, rows sorted by label,

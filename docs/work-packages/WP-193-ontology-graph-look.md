@@ -44,6 +44,10 @@ A force layout (D1). Selection and focus (WP-178). List/tree panels (WP-129).
   sizes and spacing before considering a force layout (Q124 recommendation).
 - D2 **Kinds by colour + icon or border.** **Recommendation:** own classes: card colour (today); term classes: a tag icon; classes of
   built-on data models: muted with a book icon; outside the chain: dashed (today). All in the legend.
+- D4 **Which foreign classes are drawn** (human 2026-11-24, ADR-0032; any data model, not CRM only): a foreign class the model
+  uses (taken in, or the end of a relation) is drawn as part of the model with the read-only look; a foreign class that is only a
+  parent ("is a kind of" target) is hidden by default and shown by the existing switch. **Decided.** How relations and their
+  inheritance are drawn stays out (human: "not now").
 - D3 **Place in the order.** **Recommendation: in the "Graph overhaul" batch right after 191** (it needs only 178), since the demo
   shows the graph; if time is short, after the meeting.
 
