@@ -1,4 +1,5 @@
 import { MarkerType, Position, type Edge, type NodeHandle } from "@xyflow/react"
+import type { MenuAction } from "@/components/graph/context-menu"
 import type { ClassFlowNode, ClassNodeData } from "@/components/ontology/class-node"
 import { hasValueButton, type LayoutBox } from "@/lib/graph-layout"
 import type { GraphNode, OntologyGraph } from "@/lib/ontology-graph"
@@ -37,13 +38,15 @@ export type Callbacks = Pick<ClassNodeData, "onOpen" | "onValue"> & {
   canEnd: (node: GraphNode) => boolean
   /** The user may change the ontology: own classes carry "+ value" (`hasValueButton`, as in the layout). */
   editable: boolean
+  /** A class's menu (WP-191). */
+  actionsFor: (node: GraphNode) => MenuAction[]
 }
 
 /** React Flow nodes at their layout place (`GraphCanvas` keeps where the user dragged them). */
 export function flowNodes(
   graph: OntologyGraph,
   positions: Map<string, LayoutBox>,
-  { canStart, canEnd, editable, ...data }: Callbacks,
+  { canStart, canEnd, editable, actionsFor, ...data }: Callbacks,
   selected: string | null
 ): ClassFlowNode[] {
   return graph.nodes.map((node) => {
@@ -59,7 +62,15 @@ export function flowNodes(
       handles: handlesOf(width, height),
       connectable: start || end,
       selectable: false,
-      data: { ...data, node, start, end, value: hasValueButton(node, editable), selected: node.id === selected },
+      data: {
+        ...data,
+        node,
+        actions: actionsFor(node),
+        start,
+        end,
+        value: hasValueButton(node, editable),
+        selected: node.id === selected,
+      },
     }
   })
 }

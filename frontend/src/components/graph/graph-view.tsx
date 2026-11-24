@@ -17,8 +17,9 @@ type Props<N extends FocusNode, E extends FocusEdge> = {
   searchable: (node: N) => boolean
   /** Shown while the cap leaves nodes out. */
   truncated: ReactNode
-  /** Draws the shown part (`components/graph/graph-canvas.tsx`); remounted on every focus and depth change. */
-  children: (shown: ShownGraph<N, E>) => ReactNode
+  /** Draws the shown part (`components/graph/graph-canvas.tsx`); remounted on every focus and depth change. `focus` moves the focus
+   * to a node (a "Focus here" in the caller's node menus, WP-191). */
+  children: (shown: ShownGraph<N, E>, focus: (id: string) => void) => ReactNode
 }
 
 /**
@@ -45,7 +46,7 @@ export function GraphView<N extends FocusNode, E extends FocusEdge>(props: Props
           {truncated}
         </p>
       )}
-      <Fragment key={focus.key}>{children(focus.shown)}</Fragment>
+      <Fragment key={focus.key}>{children(focus.shown, focus.focus)}</Fragment>
     </div>
   )
 }

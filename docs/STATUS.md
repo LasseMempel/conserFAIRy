@@ -47,7 +47,8 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
   `nodeHeight` (`lib/graph-layout.ts`) and `class-node.tsx` change together; class views and property table share one
   no-longer-in-use switch (`useOntologyFilters`). Graphs use `components/graph/` (`GraphView`, `GraphCanvas`), which imports no
   domain code: the builder makes the whole graph, `lib/graph-focus.ts` cuts the part around the focus (relations only, D1); focus is
-  local state, the selection stays `?item=`.
+  local state, the selection stays `?item=`. Entry actions come from one list (`useEntryActions`) for the graph's menus and the
+  detail panel; in the graph view the panel keeps only "Edit" and is not modal.
 - Resource editor: context from `EditorProvider` (tests: `renderInEditor`); a per-entry override is a nested `FieldScope`.
 - Record pages: `records/new[?class=<IRI>]` (IRI matched against pinned class forms), `records/:recordId` takes the
   notation; the optional typed code sits in `TechnicalDetails` of new records only. "+ add" =

@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-191: Graph context menu (2026-11-24)
+- A class in the graph has a menu: "⋯" on the selected class, right-click or a long press on any class of the project. It holds
+  "Show details", "Focus here", "New child here", "Add property", "Move to…", "No longer in use…" and "Delete…" (a copy taken from a
+  built-on data model: "Remove from this data model…"); viewers get only the first two, classes outside the project none.
+- A click or right-click on an edge opens "Open relation" / "Remove…"; removing still asks to confirm (and which end, where needed).
+- In the graph view the detail panel shows only "Edit" and leaves the graph usable; the list view keeps every action.
+
 ### WP-178: One graph component with focus and search (2026-11-24)
 - New shared graph component (`components/graph/`): the focused node with the nodes one relation away (a switch adds a second
   step), a breadcrumb back through earlier focuses, "Show the whole graph", and a search over node labels that focuses and selects

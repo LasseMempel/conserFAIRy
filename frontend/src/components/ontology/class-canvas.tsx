@@ -17,11 +17,12 @@ type Props = {
   callbacks: Callbacks
   valid: (connection: Pick<FlowConnection, "source" | "target">) => boolean
   onConnect: (connection: FlowConnection) => void
-  onEdgeClick: (id: string) => void
+  /** A click or right-click on an edge, with the pointer's place for its menu (WP-191). */
+  onEdge: (id: string, at: { x: number; y: number }) => void
 }
 
 /** The shown part of the class graph on the canvas: laid out by dagre (once per shown part), class nodes, connecting by drag. */
-export function ClassCanvas({ shown, selected, callbacks, valid, onConnect, onEdgeClick }: Props) {
+export function ClassCanvas({ shown, selected, callbacks, valid, onConnect, onEdge }: Props) {
   const { t } = useTranslation()
   const positions = useMemo(() => layoutGraph(shown, callbacks.editable), [shown, callbacks.editable])
   return (
@@ -34,7 +35,11 @@ export function ClassCanvas({ shown, selected, callbacks, valid, onConnect, onEd
       nodesConnectable={callbacks.editable}
       isValidConnection={valid}
       onConnect={onConnect}
-      onEdgeClick={(_, e) => onEdgeClick(e.id)}
+      onEdgeClick={(event, e) => onEdge(e.id, { x: event.clientX, y: event.clientY })}
+      onEdgeContextMenu={(event, e) => {
+        event.preventDefault()
+        onEdge(e.id, { x: event.clientX, y: event.clientY })
+      }}
     />
   )
 }

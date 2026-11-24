@@ -114,22 +114,23 @@ type EdgeProps = {
   edge: GraphEdge
   source: string
   target: string
-  /** Null when the edge belongs to an element that is not the user's to change (read-only, imported, fixed). `end`: the list the
-   * user chose when the edge asks for it (`askEnd`, WP-132 D3). */
-  onRemove: ((end?: RelationEnd) => void) | null
-  onOpen: (localId: string) => void
+  /** `end`: the list the user chose when the edge asks for it (`askEnd`, WP-132 D3). */
+  onRemove: (end?: RelationEnd) => void
   onClose: () => void
 }
 
-/** What can be done with an edge (WP-118): open the relation's details, or remove the edge after a confirmation (D2: no undo yet);
- * when domain and range both list several classes, the confirmation asks which of the two ends leaves (WP-132 D3). */
-export function EdgeDialog({ edge, source, target, onRemove, onOpen, onClose }: EdgeProps) {
+/** "Remove…" from an edge's menu (WP-118, WP-191): a confirmation (D2: no undo yet); when domain and range both list several classes,
+ * it asks which of the two ends leaves (WP-132 D3). */
+export function RemoveEdgeDialog({ edge, source, target, onRemove, onClose }: EdgeProps) {
   const { t } = useTranslation()
-  const [confirming, setConfirming] = useState(false)
   const title =
     edge.kind === "kindOf"
       ? t("ontology.graph.edge.kindOf", { source, target })
       : t("ontology.graph.edge.relation", { source, target, label: edge.label })
+  const remove = (end?: RelationEnd) => {
+    onRemove(end)
+    onClose()
+  }
   return (
     <Dialog
       open
@@ -141,13 +142,9 @@ export function EdgeDialog({ edge, source, target, onRemove, onOpen, onClose }: 
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
-            {!confirming
-              ? t("ontology.graph.edge.description")
-              : edge.askEnd
-                ? t("ontology.graph.edge.confirmEnd")
-                : t("ontology.graph.edge.confirm")}
+            {edge.askEnd ? t("ontology.graph.edge.confirmEnd") : t("ontology.graph.edge.confirm")}
           </DialogDescription>
-          {confirming && edge.reverse && (
+          {edge.reverse && (
             <p className="text-sm font-medium">{t("ontology.graph.edge.reverseFollows", { reverse: edge.reverse })}</p>
           )}
         </DialogHeader>
@@ -155,45 +152,14 @@ export function EdgeDialog({ edge, source, target, onRemove, onOpen, onClose }: 
           <Button variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
-          {!confirming && edge.property && (
-            <Button
-              variant="outline"
-              onClick={() => {
-                onOpen(edge.property!)
-                onClose()
-              }}
-            >
-              {t("ontology.graph.edge.open")}
-            </Button>
-          )}
-          {!confirming && onRemove && (
-            <Button variant="outline" onClick={() => setConfirming(true)}>
-              {t("ontology.graph.edge.remove")}
-            </Button>
-          )}
-          {confirming && onRemove && !edge.askEnd && (
-            <Button
-              variant="destructive"
-              onClick={() => {
-                onRemove()
-                onClose()
-              }}
-            >
+          {!edge.askEnd && (
+            <Button variant="destructive" onClick={() => remove()}>
               {t("ontology.graph.edge.removeConfirm")}
             </Button>
           )}
-          {confirming &&
-            onRemove &&
-            edge.askEnd &&
+          {edge.askEnd &&
             (["domain", "range"] as const).map((end) => (
-              <Button
-                key={end}
-                variant="destructive"
-                onClick={() => {
-                  onRemove(end)
-                  onClose()
-                }}
-              >
+              <Button key={end} variant="destructive" onClick={() => remove(end)}>
                 {t(end === "domain" ? "ontology.graph.edge.removeDomain" : "ontology.graph.edge.removeRange", {
                   source,
                   target,

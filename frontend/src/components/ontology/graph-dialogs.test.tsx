@@ -1,6 +1,6 @@
-import { fireEvent, screen } from "@testing-library/react"
+import { screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
-import { EdgeDialog } from "@/components/ontology/graph-dialogs"
+import { RemoveEdgeDialog } from "@/components/ontology/graph-dialogs"
 import type { GraphEdge } from "@/lib/ontology-graph"
 import { renderWithProviders } from "@/test/render"
 
@@ -14,19 +14,10 @@ const edge = (reverse: string | null): GraphEdge => ({
   askEnd: false,
   reverse,
 })
-const confirm = (reverse: string | null) => {
+const confirm = (reverse: string | null) =>
   renderWithProviders(
-    <EdgeDialog
-      edge={edge(reverse)}
-      source="Sausage"
-      target="Factory"
-      onRemove={vi.fn()}
-      onOpen={vi.fn()}
-      onClose={vi.fn()}
-    />
+    <RemoveEdgeDialog edge={edge(reverse)} source="Sausage" target="Factory" onRemove={vi.fn()} onClose={vi.fn()} />
   )
-  fireEvent.click(screen.getByRole("button", { name: "Remove…" }))
-}
 
 describe("removing a pair edge (WP-150)", () => {
   it("names the reverse property that changes too", () => {

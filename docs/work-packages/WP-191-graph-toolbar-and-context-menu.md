@@ -1,6 +1,6 @@
 # WP-191: Graph toolbar and context menu
 
-Status: ready   <!-- ready set by the human 2026-11-24 ("Yes, set ready") -->
+Status: done   <!-- ready set by the human 2026-11-24 ("Yes, set ready") -->
 
 Tier: strong   ·   Depends on: WP-178   ·   Size: M (one commit series; split from roadmap row 178)
 
@@ -62,3 +62,17 @@ Vocabulary and record graphs (WP-192, WP-042). Reordering the ontology actions f
 ## Human steps
 
 ## Result
+Done 2026-11-24. `hooks/use-entry-actions.ts` is the one list (D1): new child here, add property (classes), move to…, no longer in
+use…, delete… for own entries; only "Remove from this data model…" for a taken copy; nothing for viewers and foreign entries.
+`components/graph/context-menu.tsx` (generic) renders a list as `ActionMenu` ("⋯"), `ActionContextMenu` (right-click, long press via
+Radix) and `PointMenu` (an edge's menu at the pointer). `ResourceMenu` became `resources/entry-dialogs.tsx` (the dialogs only).
+Graph (D2, no toolbar): "⋯" on the selected class, right-click and long press on any own or taken class open "Show details",
+"Focus here" (`GraphView` hands `focus` to its canvas) and the entry actions; those that link to the class (new child, add property,
+move) are disabled while its form has unsaved changes. A click or right-click on an edge opens "Open relation" / "Remove…";
+`EdgeDialog` is now `RemoveEdgeDialog` (confirmation, "which end" where WP-132 D3 says so). Detail panel: graph view only "Edit";
+list view "Edit", the adding actions as buttons and the rest behind "⋯", as before.
+Deviations, for the human: (1) in the graph view the detail panel is **not modal** (closes by its button or Escape, not by a click
+in the graph), otherwise the "⋯" of the selected class could not be reached; (2) "is a kind of…" is the existing "Move to…" dialog
+under that name (it puts the class under the chosen parent only); (3) "new relation from here" is the same action as "Add property"
+(both open the property form with this class as "applies to"), so the menu has one entry; (4) viewers also get "Focus here".
+`npx shadcn add context-menu` also added the unrelated npm package `cn`; reverted, no new dependency.

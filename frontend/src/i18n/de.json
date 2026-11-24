@@ -1215,7 +1215,6 @@
       "edge": {
         "kindOf": "„{{source}}“ ist eine Art von „{{target}}“",
         "relation": "„{{source}}“ {{label}} „{{target}}“",
-        "description": "Was möchten Sie mit dieser Verbindung tun?",
         "confirm": "Diese Verbindung entfernen? Das lässt sich nicht rückgängig machen.",
         "open": "Beziehung öffnen",
         "remove": "Entfernen…",
@@ -1223,12 +1222,14 @@
         "confirmEnd": "Diese Beziehung gilt für mehrere Klassen und hat mehrere Werte, daher fällt eines davon weg. Das lässt sich nicht rückgängig machen.",
         "removeDomain": "„{{source}}“ aus „Gilt für“ entfernen",
         "removeRange": "„{{target}}“ aus „Wert“ entfernen",
-        "reverseFollows": "Der Umkehrname „{{reverse}}“ ändert sich mit."
+        "reverseFollows": "Der Umkehrname „{{reverse}}“ ändert sich mit.",
+        "menu": "Aktionen für diese Verbindung"
       },
       "value": "Wert",
       "addValue": "„{{label}}“ einen Wert hinzufügen",
       "general": "Für jede Art von Ding",
-      "generalHint": "Diese gelten für jede Art von Ding und werden daher an keiner Klasse gezeichnet."
+      "generalHint": "Diese gelten für jede Art von Ding und werden daher an keiner Klasse gezeichnet.",
+      "menu": "Aktionen für „{{label}}“"
     },
     "checks": {
       "badge": "Hinweis",
@@ -1255,7 +1256,9 @@
     "controls": "Zoom",
     "zoomIn": "Vergrößern",
     "zoomOut": "Verkleinern",
-    "fitView": "Alles zeigen"
+    "fitView": "Alles zeigen",
+    "open": "Details zeigen",
+    "focusHere": "Hierauf fokussieren"
   },
   "colorMode": {
     "label": "Farbmodus",

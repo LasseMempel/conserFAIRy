@@ -72,6 +72,7 @@ export function ClassBrowser({ project }: { project: ReusingProject }) {
             tree={tree.data}
             selected={selected}
             onSelect={select}
+            onCreate={create}
             blocked={move.dirty}
             onRelation={newProperty}
             options={filters.options}
@@ -87,6 +88,7 @@ export function ClassBrowser({ project }: { project: ReusingProject }) {
         onCreate={create}
         onNewProperty={newProperty}
         onDirtyChange={move.setDirty}
+        inGraph={view === "graph"}
       />
     </div>
   )

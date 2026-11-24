@@ -1215,7 +1215,6 @@
       "edge": {
         "kindOf": "“{{source}}” is a kind of “{{target}}”",
         "relation": "“{{source}}” {{label}} “{{target}}”",
-        "description": "What do you want to do with this connection?",
         "confirm": "Remove this connection? This cannot be undone.",
         "open": "Open relation",
         "remove": "Remove…",
@@ -1223,12 +1222,14 @@
         "confirmEnd": "This relation applies to several classes and has several values, so one of them goes. This cannot be undone.",
         "removeDomain": "Remove “{{source}}” from “applies to”",
         "removeRange": "Remove “{{target}}” from “value”",
-        "reverseFollows": "The reverse name “{{reverse}}” changes too."
+        "reverseFollows": "The reverse name “{{reverse}}” changes too.",
+        "menu": "Actions for this connection"
       },
       "value": "Value",
       "addValue": "Add a value to “{{label}}”",
       "general": "For every kind of thing",
-      "generalHint": "These apply to every kind of thing, so they are not drawn on a class."
+      "generalHint": "These apply to every kind of thing, so they are not drawn on a class.",
+      "menu": "Actions for “{{label}}”"
     },
     "checks": {
       "badge": "Hint",
@@ -1255,7 +1256,9 @@
     "controls": "Zoom",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
-    "fitView": "Show everything"
+    "fitView": "Show everything",
+    "open": "Show details",
+    "focusHere": "Focus here"
   },
   "colorMode": {
     "label": "Color mode",

@@ -140,6 +140,16 @@ const connect = (from: string, to: string) => {
   fireEvent.click(handle(to, "target"))
 }
 const menu = () => screen.findByRole("dialog", { name: "Connect two classes" })
+/** A click on an edge opens its menu (WP-191). */
+const edgeMenu = async (id: string) => {
+  fireEvent.click(edgeEl(id)!)
+  return screen.findByRole("menu", { name: "Actions for this connection" })
+}
+/** "Remove…" in an edge's menu opens the confirmation. */
+const removeEdge = async (id: string, title: string) => {
+  await userEvent.click(within(await edgeMenu(id)).getByRole("menuitem", { name: "Remove…" }))
+  return screen.findByRole("dialog", { name: title })
+}
 const lastUpdate = () => vi.mocked(updateResource).mock.calls.at(-1)![0]
 
 describe("connecting classes in the graph (WP-118)", () => {
@@ -289,9 +299,7 @@ describe("“+ value” on a class (WP-128)", () => {
 describe("removing edges in the graph (WP-118)", () => {
   it("removes a superclass after a confirmation", async () => {
     await open()
-    fireEvent.click(edgeEl("kindOf:person>actor")!)
-    const dialog = await screen.findByRole("dialog", { name: "“Person” is a kind of “Actor”" })
-    await userEvent.click(within(dialog).getByRole("button", { name: "Remove…" }))
+    const dialog = await removeEdge("kindOf:person>actor", "“Person” is a kind of “Actor”")
     expect(updateResource).not.toHaveBeenCalled()
     await userEvent.click(within(dialog).getByRole("button", { name: "Remove" }))
     await waitFor(() => expect(updateResource).toHaveBeenCalled())
@@ -301,9 +309,7 @@ describe("removing edges in the graph (WP-118)", () => {
 
   it("removes a relation's domain and range", async () => {
     await open()
-    fireEvent.click(edgeEl("relation:carried:person>event")!)
-    const dialog = await screen.findByRole("dialog", { name: "“Person” carried out “Event”" })
-    await userEvent.click(within(dialog).getByRole("button", { name: "Remove…" }))
+    const dialog = await removeEdge("relation:carried:person>event", "“Person” carried out “Event”")
     await userEvent.click(within(dialog).getByRole("button", { name: "Remove" }))
     await waitFor(() => expect(updateResource).toHaveBeenCalled())
     expect(lastUpdate().query).toEqual({ local_id: "carried" })
@@ -321,9 +327,7 @@ describe("removing edges in the graph (WP-118)", () => {
       })
     )
     await open()
-    fireEvent.click(edgeEl("relation:carried:person>event")!)
-    const dialog = await screen.findByRole("dialog", { name: "“Person” carried out “Event”" })
-    await userEvent.click(within(dialog).getByRole("button", { name: "Remove…" }))
+    const dialog = await removeEdge("relation:carried:person>event", "“Person” carried out “Event”")
     await userEvent.click(within(dialog).getByRole("button", { name: "Remove" }))
     await waitFor(() => expect(updateResource).toHaveBeenCalled())
     expect(lastUpdate().body.data).toEqual({
@@ -344,9 +348,7 @@ describe("removing edges in the graph (WP-118)", () => {
       })
     )
     await open()
-    fireEvent.click(edgeEl("relation:carried:person>event")!)
-    const dialog = await screen.findByRole("dialog", { name: "“Person” carried out “Event”" })
-    await userEvent.click(within(dialog).getByRole("button", { name: "Remove…" }))
+    const dialog = await removeEdge("relation:carried:person>event", "“Person” carried out “Event”")
     expect(within(dialog).queryByRole("button", { name: "Remove" })).toBeNull()
     expect(within(dialog).getByRole("button", { name: "Remove “Event” from “value”" })).toBeInTheDocument()
     await userEvent.click(within(dialog).getByRole("button", { name: "Remove “Person” from “applies to”" }))
@@ -360,17 +362,27 @@ describe("removing edges in the graph (WP-118)", () => {
 
   it("opens a relation, also one to a class outside the project; “is a kind of” has nothing to open", async () => {
     const { router } = await open()
-    fireEvent.click(edgeEl("kindOf:event>thing")!)
-    const dialog = await screen.findByRole("dialog", { name: "“Event” is a kind of “Thing”" })
-    expect(within(dialog).queryByRole("button", { name: "Open relation" })).toBeNull()
-    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }))
-    fireEvent.click(edgeEl(`relation:place:event>foreign:${E53}`)!)
+    const kind = await edgeMenu("kindOf:event>thing")
+    expect(
+      within(kind)
+        .getAllByRole("menuitem")
+        .map((item) => item.textContent)
+    ).toEqual(["Remove…"])
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull())
     await userEvent.click(
-      within(await screen.findByRole("dialog", { name: "“Event” took place at “E53_Place”" })).getByRole("button", {
-        name: "Open relation",
-      })
+      within(await edgeMenu(`relation:place:event>foreign:${E53}`)).getByRole("menuitem", { name: "Open relation" })
     )
     expect(router.state.location.search).toBe("?item=place")
+  })
+
+  it("right-click opens the same menu", async () => {
+    await open()
+    fireEvent.contextMenu(edgeEl("relation:carried:person>event")!)
+    const items = within(await screen.findByRole("menu", { name: "Actions for this connection" })).getAllByRole(
+      "menuitem"
+    )
+    expect(items.map((item) => item.textContent)).toEqual(["Open relation", "Remove…"])
   })
 })
 
@@ -384,10 +396,9 @@ describe("read-only graphs (WP-118)", () => {
     await open(project)
     expect(connectable()).toHaveLength(0)
     fireEvent.click(edgeEl("kindOf:person>actor")!)
-    fireEvent.click(edgeEl("relation:carried:person>event")!)
-    const dialog = await screen.findByRole("dialog", { name: "“Person” carried out “Event”" })
-    expect(within(dialog).queryByRole("button", { name: "Remove…" })).toBeNull()
-    expect(screen.queryByRole("dialog", { name: "“Person” is a kind of “Actor”" })).toBeNull()
+    expect(screen.queryByRole("menu")).toBeNull()
+    const items = within(await edgeMenu("relation:carried:person>event")).getAllByRole("menuitem")
+    expect(items.map((item) => item.textContent)).toEqual(["Open relation"])
   })
 
   it("imported classes of a reused project are no start, but may be a target", async () => {
@@ -400,5 +411,109 @@ describe("read-only graphs (WP-118)", () => {
     expect(handle("person", "source")).toHaveClass("connectablestart")
     connect("person", E21)
     expect(await menu()).toBeInTheDocument()
+  })
+})
+
+describe("a class's menu (WP-191)", () => {
+  const OWN = [
+    "Show details",
+    "Focus here",
+    "New child here",
+    "Add property",
+    "Move to…",
+    "No longer in use…",
+    "Delete…",
+  ]
+  const items = (menu: HTMLElement) =>
+    within(menu)
+      .getAllByRole("menuitem")
+      .map((item) => item.textContent)
+  const dots = (label: string) => screen.queryByRole("button", { name: `Actions for “${label}”` })
+  const card = (id: string) => nodeEl(id).querySelector<HTMLElement>('[data-testid="class-node"]')!
+  const rightClick = async (id: string) => {
+    fireEvent.contextMenu(card(id))
+    return screen.findByRole("menu")
+  }
+
+  it("“⋯” on the selected class and right-click on any class list the same actions", async () => {
+    await open(EDITOR, "/?item=person")
+    expect(dots("Event")).toBeNull()
+    await userEvent.click(dots("Person")!)
+    expect(items(await screen.findByRole("menu"))).toEqual(OWN)
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull())
+    expect(items(await rightClick("event"))).toEqual(OWN)
+  })
+
+  it("opens from the keyboard and Escape closes it", async () => {
+    await open(EDITOR, "/?item=person")
+    dots("Person")!.focus()
+    await userEvent.keyboard("{Enter}")
+    expect(await screen.findByRole("menu")).toBeInTheDocument()
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull())
+    expect(dots("Person")).toHaveFocus()
+  })
+
+  it("“Add property” starts a property that applies to the class; “Delete…” asks first", async () => {
+    await open()
+    await userEvent.click(within(await rightClick("person")).getByRole("menuitem", { name: "Add property" }))
+    expect(await screen.findByRole("form")).toBeInTheDocument()
+    cleanup()
+    await open()
+    await userEvent.click(within(await rightClick("person")).getByRole("menuitem", { name: "Delete…" }))
+    expect(await screen.findByRole("alertdialog")).toBeInTheDocument()
+  })
+
+  it("“Focus here” moves the focus to the class", async () => {
+    await open()
+    await userEvent.click(within(await rightClick("event")).getByRole("menuitem", { name: "Focus here" }))
+    await waitFor(() => expect(nodeEl("actor")).toBeNull())
+    expect(nodeEl("event")).not.toBeNull()
+  })
+
+  it("actions that link to the class wait while its edit form has unsaved changes", async () => {
+    await open(EDITOR, "/?item=person")
+    fireEvent.click(await screen.findByRole("button", { name: "Edit" }))
+    fireEvent.change((await screen.findAllByLabelText("English"))[0], { target: { value: "Human" } })
+    await waitFor(() => expect(handle("person", "source")).not.toHaveClass("connectablestart"))
+    const menu = await rightClick("person")
+    const state = (name: string) => within(menu).getByRole("menuitem", { name }).getAttribute("aria-disabled")
+    expect(["New child here", "Add property", "Move to…"].map(state)).toEqual(["true", "true", "true"])
+    expect(state("Delete…")).toBeNull()
+  })
+
+  it("a viewer only opens and focuses; a class outside the project has no menu", async () => {
+    await open(projectFixture({ slug: "onto", origin: "new", role: "viewer" }), "/?item=event")
+    await userEvent.click(dots("Event")!)
+    expect(items(await screen.findByRole("menu"))).toEqual(["Show details", "Focus here"])
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull())
+    fireEvent.contextMenu(card(`foreign:${E53}`))
+    expect(screen.queryByRole("menu")).toBeNull()
+  })
+
+  it("a class taken from a built-on data model can only be removed again", async () => {
+    const E21 = "http://www.cidoc-crm.org/cidoc-crm/E21_Person"
+    store.set("person", cls("person", "Person", ["actor", E21]))
+    store.set(E21, cls(E21, "E21 Person", ["thing"]))
+    const imports = [{ project: "crm", version: "1.0", title: { en: "CRM" } }]
+    await open(projectFixture({ slug: "onto", origin: "reused", role: "editor", imports }))
+    fireEvent.click(screen.getByRole("checkbox", { name: "Show classes of the data models this builds on" }))
+    await waitFor(() => expect(nodeEl(E21)).not.toBeNull())
+    expect(items(await rightClick(E21))).toEqual(["Show details", "Focus here", "Remove from this data model…"])
+  })
+
+  it("in the graph view the detail panel keeps only “Edit”; the list view keeps every action", async () => {
+    await open(EDITOR, "/?item=person")
+    const panel = await screen.findByRole("dialog", { name: "Person" })
+    expect(within(panel).getByRole("button", { name: "Edit" })).toBeInTheDocument()
+    for (const name of ["New child here", "Add property", "More actions for this entry"])
+      expect(within(panel).queryByRole("button", { name })).toBeNull()
+    fireEvent.click(screen.getByRole("button", { name: "List", ...hidden }))
+    const list = await screen.findByRole("dialog", { name: "Person" })
+    expect(await within(list).findByRole("button", { name: "New child here" })).toBeInTheDocument()
+    expect(within(list).getByRole("button", { name: "Add property" })).toBeInTheDocument()
+    expect(within(list).getByRole("button", { name: "More actions for this entry" })).toBeInTheDocument()
   })
 })
