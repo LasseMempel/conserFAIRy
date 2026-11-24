@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next"
 import type { ProjectOut, ResourceOut } from "@/api/app/types.gen"
 import { BuildsOn } from "@/components/ontology/builds-on"
-import { CheckCount, CheckHint } from "@/components/ontology/check-hint"
 import { EntryFilters } from "@/components/ontology/entry-filters"
 import { ValueSummary } from "@/components/ontology/value-summary"
 import { ProblemAlert } from "@/components/problem-alert"
@@ -13,7 +12,6 @@ import { NewResourceButton } from "@/components/resources/new-resource-button"
 import { ResourceDetail } from "@/components/resources/resource-detail"
 import { LangText } from "@/components/values/lang-text"
 import { CLASS, DATATYPE_PROPERTY, OBJECT_PROPERTY, useAllResources, useMergedTree } from "@/hooks/use-resources"
-import { useOntologyChecks, type CheckCode } from "@/hooks/use-ontology-checks"
 import { useOntologyFilters } from "@/hooks/use-ontology-filters"
 import { useBuiltOn, type ReusingProject } from "@/hooks/use-reuse"
 import { useSelectedItem } from "@/hooks/use-selected-item"
@@ -30,13 +28,11 @@ function Row({
   property,
   refs,
   terms,
-  hint,
 }: {
   project: ProjectOut
   property: ResourceOut
   refs: RefHandler
   terms?: TermClasses
-  hint?: CheckCode
 }) {
   const { t } = useTranslation()
   const id = property.local_id ?? ""
@@ -54,7 +50,6 @@ function Row({
       <TableCell className="flex flex-wrap gap-1">
         {property.status === "deprecated" && <Badge variant="destructive">{t("resources.deprecated")}</Badge>}
         {isForeign(project, property.local_id) && <Badge variant="secondary">{t("resources.foreign")}</Badge>}
-        <CheckHint code={hint} short />
       </TableCell>
     </TableRow>
   )
@@ -71,7 +66,6 @@ export function PropertyTable({ project }: { project: ReusingProject }) {
   const tree = useMergedTree(project.slug, TYPES, i18n.language.split("-")[0])
   const builtOn = useBuiltOn(project)
   const terms = useTermClasses(project.slug, builtOn, true)
-  const checks = useOntologyChecks(project.slug)
   const filters = useOntologyFilters(project, tree.data, selected, select)
   const refs: RefHandler = { label: (id) => (tree.data?.nodes.has(id) ? labelOf(tree.data, id) : null), open: select }
   const error = objects.error ?? datatypes.error
@@ -92,7 +86,6 @@ export function PropertyTable({ project }: { project: ReusingProject }) {
             datatypes.data &&
             t("resources.propertyCount", { count: objects.data.count + datatypes.data.count })}
         </p>
-        <CheckCount checks={checks} />
         <NewResourceButton project={project} type={OBJECT_PROPERTY} onCreate={create} />
       </div>
       <EntryFilters filters={filters} />
@@ -111,14 +104,7 @@ export function PropertyTable({ project }: { project: ReusingProject }) {
         </TableHeader>
         <TableBody>
           {rows.map((property) => (
-            <Row
-              key={property.local_id}
-              project={project}
-              property={property}
-              refs={refs}
-              terms={terms}
-              hint={checks.codeOf(property.local_id ?? "")}
-            />
+            <Row key={property.local_id} project={project} property={property} refs={refs} terms={terms} />
           ))}
         </TableBody>
       </Table>

@@ -1,7 +1,6 @@
 import { useState } from "react"
 import type { ResourceOut } from "@/api/app/types.gen"
 import { useTranslation } from "react-i18next"
-import { CheckHint } from "@/components/ontology/check-hint"
 import { FindBeforeCreate } from "@/components/ontology/find-before-create"
 import { ActionMenu } from "@/components/graph/context-menu"
 import { ProblemAlert } from "@/components/problem-alert"
@@ -20,7 +19,6 @@ import { ResourceBody } from "@/components/resources/resource-body"
 import { LangText } from "@/components/values/lang-text"
 import { useEntryActions } from "@/hooks/use-entry-actions"
 import { useResource } from "@/hooks/use-resources"
-import { useOntologyChecks } from "@/hooks/use-ontology-checks"
 import { useTermClasses } from "@/hooks/use-term-classes"
 import { elementKind, useBuiltOn, useReuseSearch, type ReusingProject } from "@/hooks/use-reuse"
 import type { NewItem } from "@/hooks/use-selected-item"
@@ -115,7 +113,6 @@ function Existing({
 }: Props & { localId: string }) {
   const { t } = useTranslation()
   const resource = useResource(project.slug, localId)
-  const hint = useOntologyChecks(project.slug, project.kind === "ontology").codeOf(localId)
   const [editing, setEditing] = useState(false)
   const [replacing, setReplacing] = useState<Attempt | null>(null)
   const [moved, setMoved] = useState<string | null>(null)
@@ -126,7 +123,6 @@ function Existing({
       <SheetHeader>
         <SheetTitle>{title ? <LangText value={title} /> : localId}</SheetTitle>
         <SheetDescription className="sr-only">{t("resources.detail")}</SheetDescription>
-        <CheckHint code={hint} />
         {loaded && !editing && (
           <DetailActions
             project={project}

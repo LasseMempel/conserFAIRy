@@ -108,7 +108,7 @@ export function useRegistry(type: string) {
   return useQuery({ ...registryPropertiesOptions({ path: { type } }), staleTime: Infinity })
 }
 
-/** After a write: trees (ETag-revalidated), table pages, single entries, the CRM hints and the header (its revision moved) are refetched; `except`: a deleted
+/** After a write: trees (ETag-revalidated), table pages, single entries and the header (its revision moved) are refetched; `except`: a deleted
  * entry, whose open panel would otherwise refetch it into a 404 before it closes. */
 export function invalidateResources(queryClient: QueryClient, slug: string, except?: string) {
   return queryClient.invalidateQueries({
@@ -118,9 +118,8 @@ export function invalidateResources(queryClient: QueryClient, slug: string, exce
         | undefined
       if (except !== undefined && key?._id === "getResource" && key.query?.local_id === except) return false
       return (
-        ["resourceTree", "listResources", "getResource", "getScheme", "getOntologyHeader", "ontologyChecks"].includes(
-          key?._id ?? ""
-        ) && key?.path?.slug === slug
+        ["resourceTree", "listResources", "getResource", "getScheme", "getOntologyHeader"].includes(key?._id ?? "") &&
+        key?.path?.slug === slug
       )
     },
   })

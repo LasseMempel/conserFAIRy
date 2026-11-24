@@ -881,38 +881,6 @@ export type TreeNode = {
 }
 
 /**
- * OntologyCheckItem
- */
-export type OntologyCheckItem = {
-  /**
-   * Local Id
-   */
-  local_id: string
-  /**
-   * Code
-   */
-  code: "ontology.no_crm_superclass" | "ontology.no_crm_superproperty" | "ontology.term_property_unaligned"
-}
-
-/**
- * OntologyChecksOut
- */
-export type OntologyChecksOut = {
-  /**
-   * Active
-   *
-   * The ontology builds on CIDOC CRM (ADR-0029 § 2); without it `items` is empty
-   */
-  active: boolean
-  /**
-   * Items
-   *
-   * Hints, never errors: at most one per own class or property
-   */
-  items: Array<OntologyCheckItem>
-}
-
-/**
  * ResourceUpdate
  */
 export type ResourceUpdate = {
@@ -2798,27 +2766,6 @@ export type ResourceTreeResponses = {
 }
 
 export type ResourceTreeResponse = ResourceTreeResponses[keyof ResourceTreeResponses]
-
-export type OntologyChecksData = {
-  body?: never
-  path: {
-    /**
-     * Slug
-     */
-    slug: string
-  }
-  query?: never
-  url: "/api/projects/{slug}/ontology-checks"
-}
-
-export type OntologyChecksResponses = {
-  /**
-   * OK
-   */
-  200: OntologyChecksOut
-}
-
-export type OntologyChecksResponse = OntologyChecksResponses[keyof OntologyChecksResponses]
 
 export type DeleteResourceData = {
   body?: never

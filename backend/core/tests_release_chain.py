@@ -15,7 +15,6 @@ from core.services.projects import ProjectService
 from core.services.property_candidates import PropertyCandidates
 from core.services.release_chain import ReleaseChain
 from core.services.releases import ReleaseService
-from core.services.resources import ResourceService
 from core.testing import client_for
 from core.testing.profiles import CRM
 
@@ -101,22 +100,6 @@ class TestChain:
         assert [r.project.slug for r in chain.releases] == ["a", "b"]
         found = PropertyCandidates(release).for_class("https://example.org/b/C")
         assert [c["uri"] for c in found] == ["https://example.org/b/p"]
-
-    def test_live_chain_reads_current_resources_and_imports(self, crm):
-        users, release = crm
-        project = ProjectService(users["owner"]).create(
-            {
-                "slug": "now",
-                "kind": "ontology",
-                "title": {"en": "now"},
-                "builds_on": [{"project": "mine", "version": "1.0"}],
-            }
-        )
-        thing = ResourceService(project, users["owner"]).create("owl:Class", None, {"label": {"en": "now"}}).local_id
-        chain = ReleaseChain.live(project, users["owner"])
-        assert [r.project.slug for r in chain.releases] == ["now", "mine", "cidoc-crm"]
-        assert chain.own.pk is None and not Release.objects.filter(project=project).exists()
-        assert ReleaseService.namespace(chain.own) + thing in chain.rows
 
     def test_missing_version_is_skipped(self, crm):
         _, release = crm

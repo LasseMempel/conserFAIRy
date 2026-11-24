@@ -3,8 +3,7 @@ on when it was published, D1), transitively, breadth-first.
 
 `Project.imports` may cycle (CRMsci ↔ CRMinf), so a visited set ends the walk and each release is read once. A release of a project
 the user cannot read is skipped as if it did not exist (no hint, as `ReleaseService.imported`); so is an imported version that is
-missing. One query per level of the walk. `live` starts from the project's current resources and `Project.imports` instead of a
-release (the ontology checks, WP-144).
+missing. One query per level of the walk.
 """
 
 from functools import reduce
@@ -12,7 +11,7 @@ from operator import or_
 
 from django.db.models import Q
 
-from core.models import Project, Release
+from core.models import Release
 from core.permissions import ProjectPermissions
 from core.services.releases import ReleaseService
 
@@ -28,11 +27,6 @@ class ReleaseChain:
                     self.rows[uri] = row
                     self.origin[uri] = current
         self.namespaces = {current.pk: ReleaseService.namespace(current) for current in self.releases}
-
-    @classmethod
-    def live(cls, project: Project, user=None) -> "ReleaseChain":
-        """The chain of the project as it is now: an unsaved release holding its current snapshot, never stored."""
-        return cls(Release(project=project, version="", snapshot=ReleaseService.snapshot(project)), user)
 
     @property
     def own(self) -> Release:

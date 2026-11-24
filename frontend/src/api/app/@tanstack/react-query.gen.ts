@@ -54,7 +54,6 @@ import {
   listResources,
   listSources,
   moveProfileOntology,
-  ontologyChecks,
   type Options,
   pinProfile,
   profileProperties,
@@ -170,8 +169,6 @@ import type {
   ListSourcesResponse,
   MoveProfileOntologyData,
   MoveProfileOntologyResponse,
-  OntologyChecksData,
-  OntologyChecksResponse,
   PinProfileData,
   PinProfileResponse,
   ProfilePropertiesData,
@@ -679,31 +676,6 @@ export const resourceTreeOptions = (options: Options<ResourceTreeData>) =>
     },
     queryKey: resourceTreeQueryKey(options),
   })
-
-export const ontologyChecksQueryKey = (options: Options<OntologyChecksData>) =>
-  createQueryKey("ontologyChecks", options)
-
-/**
- * Ontology Checks
- *
- * Hints for an ontology built on CIDOC CRM (WP-144, ADR-0029 § 7). The ETag follows the revision, the built-on releases
- * (adding one does not move the revision) and the caller (what they can read decides the chain).
- */
-export const ontologyChecksOptions = (options: Options<OntologyChecksData>) =>
-  queryOptions<OntologyChecksResponse, DefaultError, OntologyChecksResponse, ReturnType<typeof ontologyChecksQueryKey>>(
-    {
-      queryFn: async ({ queryKey, signal }) => {
-        const { data } = await ontologyChecks({
-          ...options,
-          ...queryKey[0],
-          signal,
-          throwOnError: true,
-        })
-        return data
-      },
-      queryKey: ontologyChecksQueryKey(options),
-    }
-  )
 
 /**
  * Delete Resource
