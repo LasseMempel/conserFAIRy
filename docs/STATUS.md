@@ -37,8 +37,9 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
 - Resolver (WP-038): `id/<path>` (plain Django view, `core/api/resolver.py`; nginx forwards `/id/`) reads URIs only through
   `UriBuilder.split` and answers 303 (`Vary: Accept`) to `FRONTEND_BASE_URL` + the app page or the latest release's RDF (a version
   IRI: its release); unknown, private, unreleased and foreign-namespace URIs the same plain 404. Targets are built from DB rows only.
-- `backend/spikes/` is not app code: spike scripts and their tests (WP-214 JSON-LD), deleted when Q168 is decided; never import
-  them from `core/`.
+- `backend/spikes/` is not app code: spike scripts and their tests (WP-214 JSON-LD, WP-215 LinkML), deleted when Q168 is
+  decided; never import them from `core/`. LinkML lives only in the non-default `spike` dependency group (`uv run --group spike`;
+  its tests skip without it).
 
 ## Frontend (`frontend/`)
 - Path prefix (`URL_PREFIX`) and theme (`VITE_THEME`, one build per theme) at build time; absolute paths outside the router via

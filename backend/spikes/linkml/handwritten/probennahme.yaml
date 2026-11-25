@@ -1,0 +1,83 @@
+# WP-215 D1 (b): the KuR class form "Probennahme" (sampling, 8 fields) written as LinkML by hand, the way a person would edit it
+# if LinkML were the model of the form designer. Idiomatic LinkML: global slots reused across classes, per-class obligation in
+# `slot_usage`. Comments name what today's class form says and LinkML cannot (marked "no form").
+id: https://www.w3id.org/conservation/terms/profile/probennahme
+name: probennahme
+prefixes:
+  linkml: https://w3id.org/linkml/
+  kur: https://www.w3id.org/conservation/terms/ontology/
+  crm: http://www.cidoc-crm.org/cidoc-crm/
+imports:
+  - linkml:types
+default_prefix: kur
+default_range: string
+
+classes:
+  Probennahme:
+    class_uri: kur:Probennahme
+    title: sampling            # no form: the German label "Probennahme" (one title per element)
+    slots: [id, zeitraum, beprobtesObjekt, probennahmeanlass, zustaendigePerson, angewandtesVerfahren, probennahmestelle,
+            durchfuehrendeEinrichtung, entnommeneProbe]
+    slot_usage:
+      zeitraum: {required: true}
+      angewandtesVerfahren: {required: true}
+      probennahmestelle: {required: true}
+      probennahmeanlass: {}    # no form: obligation "conditional"
+      zustaendigePerson: {}    # no form: obligation "conditional"
+      durchfuehrendeEinrichtung: {}  # no form: obligation "conditional"
+  Zeitspanne:                  # the step class of the two-step path P4_has_time-span / P82_at_some_time_within
+    class_uri: crm:E52_Time-Span  # one shape per class_uri: every other E52 step in the profile merges into it
+    slots: [P82_at_some_time_within]
+  Probe:
+    class_uri: kur:Probe
+    slots: [id]
+  Objekt:
+    class_uri: kur:Objekt
+    slots: [id]
+  Person:
+    class_uri: kur:Person
+    slots: [id]
+  Einrichtung:
+    class_uri: kur:Einrichtung
+    slots: [id]
+
+slots:
+  id:
+    identifier: true
+    range: uriorcurie
+  zeitraum:                    # no form: the record key "P4_has_time-span" (a slot name with "-" is renamed to "_")
+    slot_uri: crm:P4_has_time-span
+    range: Zeitspanne
+    inlined: true
+  P82_at_some_time_within:
+    title: date of sampling    # no form: "Datum der Probennahme"
+    slot_uri: crm:P82_at_some_time_within
+    range: date
+  beprobtesObjekt:
+    title: object identification
+    slot_uri: kur:beprobtesObjekt
+    range: Objekt              # a reference is the target's IRI; today it is {ref} | {uri, label} | {identifier}
+  probennahmeanlass:
+    title: reason for sampling
+    slot_uri: kur:probennahmeanlass
+  zustaendigePerson:
+    title: Sampling person
+    slot_uri: kur:zustaendigePerson
+    range: Person
+  angewandtesVerfahren:
+    title: sampling method
+    slot_uri: kur:angewandtesVerfahren
+    any_of: [{range: uri}, {range: string}]  # no form: a name becomes a crm:E41_Appellation node
+  probennahmestelle:
+    title: sampling location
+    slot_uri: kur:probennahmestelle
+    multivalued: true
+  durchfuehrendeEinrichtung:
+    title: Sampling institution
+    slot_uri: kur:durchfuehrendeEinrichtung
+    range: Einrichtung
+  entnommeneProbe:             # the back reference of Probe's linked list "^entnommeneProbe" (no form: list mode)
+    title: sample
+    slot_uri: kur:entnommeneProbe
+    range: Probe
+    multivalued: true

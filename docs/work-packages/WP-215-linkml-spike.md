@@ -1,6 +1,6 @@
 # WP-215: Spike — LinkML as the one model behind every resource kind
 
-Status: ready   <!-- ready set by the human 2026-11-25 ("ready") -->
+Status: done   <!-- ready set by the human 2026-11-25 ("ready") -->
 
 Tier: strong   ·   Depends on: WP-214 (its comparison scripts and context)   ·   Size: M (time-boxed: 3 agent sessions)
 
@@ -59,5 +59,16 @@ Changing app code, API or stored data. LinkML in the frontend. Schema sheets and
 None until WP-217.
 
 ## Result
+Report: `docs/archive/spikes/wp-215.md` (1 of 3 sessions). LinkML **not** for any kind:
+- **Records:** the generated JSON Schema accepts 13/26 example records (`P4_has_time-span` is renamed `_span`, no switch keeps
+  it); the context reproduces 0/26; the generated SHACL reports 128 results against today's 15.
+- **Profiles:** no form for inverse steps, qualified steps, linked lists, bindings, number options, `conditional`, warnings, a
+  second language.
+- **Vocabularies and ontologies:** no language maps.
+- **Dependency:** `linkml` adds 70 packages and 129 MB (pytest and sphinx at runtime); generation takes 0.4–0.6 s per release.
+- **Kept idea:** the in-between class with `rdf:value` confirms the Q167 fix.
+
+Spike code in `backend/spikes/linkml/`, `linkml` in the `spike` dependency group (pydantic 2.13.4 → 2.13.5 in the shared
+lock), until Q168 is decided.
 
 ## Review

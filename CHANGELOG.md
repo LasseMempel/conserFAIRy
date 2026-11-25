@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-215: Spike — LinkML as the one model behind every resource kind (2026-11-25)
+- Report `docs/archive/spikes/wp-215.md` for Q168: LinkML is **not** recommended for any kind. For the KuR form, LinkML's
+  generated JSON Schema accepts 13 of the 26 example records (a key with `-` is renamed). Its JSON-LD context reproduces none of
+  the 26 records' RDF. Its SHACL reports 128 results where ours report 15: no inverse paths, no qualified shapes, step-class
+  shapes merge, everything is a Violation. Vocabularies and ontologies lose their language maps. Only its handling of a value
+  with parts (`rdf:value`) is worth copying: it is the Q167 fix.
+- Spike code in `backend/spikes/linkml/` (skipped unless `uv run --group spike`). `linkml` sits in a new non-default `spike`
+  dependency group, removed with the spike. It raised the shared lock's `pydantic` from 2.13.4 to 2.13.5.
+
 ### WP-038: Every conserFAIRy address opens (2026-11-25)
 - Every published term, class, property, record, project and version address (`<BASE_URI>/<project>/<code>`,
   `<BASE_URI>/<project>/`, `<BASE_URI>/<project>/version/<v>`, with the organisation in front where there is one) now opens: a
