@@ -48,7 +48,7 @@ views (technical terms, each with a one-line explanation where first shown). "Pa
 | inline section (entity field, `inline`) | part / Teil; "As a part with its own fields" / „Als Teil mit eigenen Feldern" | section (`sh:node`) |
 | relation mode `inline` / `list` / `reference` (ADR-0028 § 3, WP-156) | "How is … entered?" / „Wie wird … erfasst?" — Part of this record / Teil dieses Datensatzes · Linked list / Verknüpfte Liste · Pick existing / Vorhandenes auswählen | `nesting` |
 | new class form: pick fields (WP-136) | Fields of "…" / Felder von „…" · Add n fields / n Felder hinzufügen; own fields ticked | = |
-| candidates of a built-on data model (WP-136, ADR-0029 § 3) | More from … / Mehr aus … (collapsed) · "Own fields of your data model fit better." / „Eigene Felder Ihres Datenmodells passen besser." | source release |
+| candidates of the built-on data models (WP-136, WP-209, ADR-0029 § 3) | More properties / Weitere Eigenschaften (one collapsed group, source model only in "Technical details") · "Own fields of your data model fit better." / „Eigene Felder Ihres Datenmodells passen besser." | source release |
 | reverse relation (inverse step, WP-136) | Reverse relations / Umgekehrte Beziehungen — "relations that point to this kind of thing, read the other way round"; the field is named by the reverse name | `inverse: true` |
 | linked records of a linked list (record page) | the list's field label; "+ Add" / „+ Hinzufügen"; empty: None yet. / Noch keine. | `linked` |
 | obligation mandatory / conditional / recommended / optional | required / Pflicht · required if applicable / Pflicht, falls zutreffend · recommended / empfohlen · optional / optional | `cfy:obligation` |

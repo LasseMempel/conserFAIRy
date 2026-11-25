@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Input } from "@/components/ui/input"
+import { TechnicalDetails } from "@/components/technical-details"
 import { type CandidateGroup, candidateKey } from "@/lib/candidate-groups"
 import { pickLang } from "@/lib/lang"
 import { ProfileDraft } from "@/lib/profile-draft"
@@ -17,6 +18,14 @@ export type CandidateMode =
   | { kind: "tick"; ticked: Set<string>; onToggle: (c: PropertyCandidateOut) => void }
 
 type RowProps = { candidate: PropertyCandidateOut; full: boolean; mode: CandidateMode }
+
+/** The model a row of another data model comes from, on demand only (WP-209). */
+function SourceDetails({ candidate: c }: { candidate: PropertyCandidateOut }) {
+  const { t, i18n } = useTranslation()
+  if (c.source.own) return null
+  const title = pickLang(c.source.title, i18n.language)?.text ?? t("designer.unnamed")
+  return <TechnicalDetails rows={[{ label: t("designer.sourceModel"), value: `${title} ${c.source.version}` }]} />
+}
 
 function CandidateRow({ candidate: c, full, mode }: RowProps) {
   const { t, i18n } = useTranslation()
@@ -34,21 +43,24 @@ function CandidateRow({ candidate: c, full, mode }: RowProps) {
   )
   if (mode.kind === "tick")
     return (
-      <li className="flex items-start gap-2 rounded-md border p-2">
-        <Checkbox
-          id={id}
-          className="mt-0.5"
-          disabled={full}
-          checked={!full && mode.ticked.has(candidateKey(c))}
-          onCheckedChange={() => mode.onToggle(c)}
-        />
-        <label htmlFor={id} className="grid gap-0.5 text-sm">
-          {text}
-        </label>
+      <li className="grid gap-1 rounded-md border p-2">
+        <div className="flex items-start gap-2">
+          <Checkbox
+            id={id}
+            className="mt-0.5"
+            disabled={full}
+            checked={!full && mode.ticked.has(candidateKey(c))}
+            onCheckedChange={() => mode.onToggle(c)}
+          />
+          <label htmlFor={id} className="grid gap-0.5 text-sm">
+            {text}
+          </label>
+        </div>
+        <SourceDetails candidate={c} />
       </li>
     )
   return (
-    <li>
+    <li className="grid gap-1">
       <button
         type="button"
         disabled={full}
@@ -57,6 +69,7 @@ function CandidateRow({ candidate: c, full, mode }: RowProps) {
       >
         {text}
       </button>
+      <SourceDetails candidate={c} />
     </li>
   )
 }
@@ -69,7 +82,10 @@ type GroupProps = {
   mode: CandidateMode
 }
 
-/** One group: the data model's own fields open, "More from …" and the reverse relations collapsed until opened or searched. */
+/**
+ * One group: the data model's own fields open, "More properties" (every built-on model, sorted by label, WP-209) and the reverse
+ * relations collapsed until opened or searched.
+ */
 function CandidateGroupSection({ group, items, searching, isFull, mode }: GroupProps) {
   const { t, i18n } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -79,10 +95,13 @@ function CandidateGroupSection({ group, items, searching, isFull, mode }: GroupP
       ? t("designer.fromDataModel", { title: title ?? t("designer.ownDataModel") })
       : group.kind === "reverse"
         ? t("designer.reverseRelations")
-        : t("designer.moreFrom", { title: title ?? t("designer.unnamed") })
+        : t("designer.moreProperties")
+  const labelOf = (c: PropertyCandidateOut) => pickLang(ProfileDraft.labelFor(c), i18n.language)?.text ?? ""
+  const rows =
+    group.kind === "built-on" ? items.toSorted((a, b) => labelOf(a).localeCompare(labelOf(b), i18n.language)) : items
   const list = (
     <ul className="grid gap-1" aria-label={heading}>
-      {items.map((c) => (
+      {rows.map((c) => (
         <CandidateRow key={candidateKey(c)} candidate={c} full={isFull(c)} mode={mode} />
       ))}
     </ul>

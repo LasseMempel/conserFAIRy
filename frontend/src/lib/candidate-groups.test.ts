@@ -19,15 +19,14 @@ const c = (uri: string, extra: Partial<PropertyCandidateOut> = {}): PropertyCand
 })
 
 describe("groupCandidates (WP-136)", () => {
-  it("puts the own data model first, then each built-on release in order, then the reverse relations", () => {
+  it("puts the own data model first, then every built-on release in one group (WP-209), then the reverse relations", () => {
     const groups = groupCandidates(
       [c("crm1", { source: CRM, inherited: true }), c("own1"), c("sci1", { source: SCI }), c("crm2", { source: CRM })],
       [c("own1", { reverse: true })]
     )
     expect(groups.map((g) => [g.kind, g.title.en, g.items.map(candidateKey)])).toEqual([
       ["own", "Conservation", ["own1"]],
-      ["built-on", "CIDOC CRM", ["crm1", "crm2"]],
-      ["built-on", "CRMsci", ["sci1"]],
+      ["built-on", undefined, ["crm1", "sci1", "crm2"]],
       ["reverse", undefined, ["^own1"]],
     ])
   })

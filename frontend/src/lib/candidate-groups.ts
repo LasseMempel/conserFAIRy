@@ -2,8 +2,8 @@ import type { PropertyCandidateOut } from "@/api/app/types.gen"
 import type { LangMap } from "@/lib/lang"
 
 /**
- * The properties a field may record, grouped for the add dialogs (WP-136, ADR-0029 § 3): the form's data model first, then one
- * collapsed group per built-on release ("More from …"), then the reverse relations (inverse steps).
+ * The properties a field may record, grouped for the add dialogs (WP-136, ADR-0029 § 3): the form's data model first, then every
+ * property of the built-on releases in one collapsed group ("More properties", WP-209), then the reverse relations (inverse steps).
  */
 export type CandidateGroup = {
   id: string
@@ -23,15 +23,11 @@ export function preselected(c: PropertyCandidateOut): boolean {
 }
 
 export function groupCandidates(forward: PropertyCandidateOut[], reverse: PropertyCandidateOut[]): CandidateGroup[] {
-  const groups = new Map<string, CandidateGroup>()
-  for (const c of forward) {
-    const id = c.source.own ? "own" : `${c.source.project}@${c.source.version}`
-    if (!groups.has(id))
-      groups.set(id, { id, kind: c.source.own ? "own" : "built-on", title: c.source.title, items: [] })
-    groups.get(id)!.items.push(c)
-  }
-  const own = groups.get("own")
-  const rest = [...groups.values()].filter((g) => g !== own)
-  const back: CandidateGroup[] = reverse.length ? [{ id: "reverse", kind: "reverse", title: {}, items: reverse }] : []
-  return [...(own ? [own] : []), ...rest, ...back]
+  const own = forward.filter((c) => c.source.own)
+  const more = forward.filter((c) => !c.source.own)
+  return [
+    ...(own.length ? [{ id: "own", kind: "own" as const, title: own[0].source.title, items: own }] : []),
+    ...(more.length ? [{ id: "more", kind: "built-on" as const, title: {}, items: more }] : []),
+    ...(reverse.length ? [{ id: "reverse", kind: "reverse" as const, title: {}, items: reverse }] : []),
+  ]
 }

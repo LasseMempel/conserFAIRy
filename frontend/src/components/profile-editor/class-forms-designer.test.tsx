@@ -131,7 +131,7 @@ describe("class forms in the designer", () => {
     const pick = await pickDialog()
     expect(await within(pick).findByRole("checkbox", { name: "Date" })).toBeChecked()
     expect(within(pick).getByRole("checkbox", { name: "Remark" })).not.toBeChecked()
-    const more = within(pick).getByRole("button", { name: "More from CIDOC CRM" })
+    const more = within(pick).getByRole("button", { name: "More properties" })
     expect(more).toHaveAttribute("aria-expanded", "false")
     fireEvent.click(more)
     fireEvent.click(within(pick).getByRole("checkbox", { name: "consists of" }))

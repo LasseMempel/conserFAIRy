@@ -133,12 +133,12 @@ describe("AddFieldDialog", () => {
     )
     expect(within(dialog).getByRole("heading", { name: "From your data model" })).toBeInTheDocument()
     expect(within(dialog).getByRole("button", { name: /^Title\s*Already used here/ })).toBeDisabled()
-    const more = within(dialog).getByRole("button", { name: "More from CIDOC CRM" })
+    const more = within(dialog).getByRole("button", { name: "More properties" })
     expect(more).toHaveAttribute("aria-expanded", "false")
     expect(within(dialog).queryByText("Note")).toBeNull()
     expect(within(dialog).queryByText("was produced by")).toBeNull()
     fireEvent.click(more)
-    expect(within(dialog).getByRole("list", { name: "More from CIDOC CRM" })).toHaveTextContent("consists of")
+    expect(within(dialog).getByRole("list", { name: "More properties" })).toHaveTextContent("consists of")
     expect(within(dialog).getByText("Own fields of your data model fit better.")).toBeInTheDocument()
     fireEvent.click(more)
     fireEvent.change(within(dialog).getByRole("searchbox", { name: "Search" }), { target: { value: "o" } })
@@ -152,11 +152,38 @@ describe("AddFieldDialog", () => {
     ).toEqual(["ContactWho to ask about the object"])
   })
 
+  it("puts every built-on model into one closed group sorted by label, naming the model only in technical details", async () => {
+    const SCI = { project: "crmsci", version: "3.2", title: { en: "CRMsci" }, own: false }
+    answer([
+      ...OWN,
+      ...MORE,
+      candidate("sampled", { uri: "https://example.org/sci/O5", label: { en: "Sampled" }, source: SCI }),
+    ])
+    renderWithProviders(<ProfileDesigner project={editor()} />)
+    const dialog = await openDialog()
+    await within(dialog).findByText("Contact")
+    expect(within(dialog).queryByRole("button", { name: /More from|CIDOC CRM|CRMsci/ })).toBeNull()
+    const more = within(dialog).getByRole("button", { name: "More properties" })
+    expect(more).toHaveAttribute("aria-expanded", "false")
+    fireEvent.click(more)
+    const list = within(dialog).getByRole("list", { name: "More properties" })
+    const names = within(list)
+      .getAllByRole("button", { name: /^(?!Technical details)/ })
+      .map((b) => b.textContent)
+    expect(names).toEqual(["consists of", "Note", "Sampled"])
+    expect(list.textContent).not.toMatch(/CIDOC CRM|CRMsci/)
+    const rows = within(list).getAllByRole("listitem")
+    fireEvent.click(within(rows[2]).getByRole("button", { name: "Technical details" }))
+    expect(rows[2]).toHaveTextContent("Data modelCRMsci 3.2")
+    const own = within(dialog).getByRole("list", { name: "From your data model" })
+    expect(within(own).queryByRole("button", { name: "Technical details" })).toBeNull()
+  })
+
   it("shows no web addresses or data model codes (tier 1)", async () => {
     renderWithProviders(<ProfileDesigner project={editor()} />)
     const dialog = await openDialog()
     await within(dialog).findByText("Contact")
-    fireEvent.click(within(dialog).getByRole("button", { name: "More from CIDOC CRM" }))
+    fireEvent.click(within(dialog).getByRole("button", { name: "More properties" }))
     fireEvent.click(within(dialog).getByRole("button", { name: "Reverse relations" }))
     await within(dialog).findByText("Note")
     expect(dialog.textContent).not.toMatch(TECHNICAL)
@@ -261,7 +288,7 @@ describe("AddFieldDialog", () => {
     renderWithProviders(<ProfileDesigner project={editor()} />)
     const dialog = await openDialog()
     await within(dialog).findByText("Contact")
-    fireEvent.click(within(dialog).getByRole("button", { name: "More from CIDOC CRM" }))
+    fireEvent.click(within(dialog).getByRole("button", { name: "More properties" }))
     fireEvent.click(within(dialog).getByRole("button", { name: /^consists of/ }))
     const panel = await screen.findByRole("dialog", { name: "Field settings" })
     expect(within(panel).getByRole("group", { name: "Terms" })).toBeInTheDocument()

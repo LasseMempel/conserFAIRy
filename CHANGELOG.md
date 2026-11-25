@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-209: One closed "More properties" in the form designer (2026-11-25)
+- Adding a field (or picking the fields of a new page) lists the data model's own properties open and every property of the
+  models it builds on in one closed group "More properties" / „Weitere Eigenschaften", sorted by label, instead of one
+  "More from …" group per model. A search still opens it; "Reverse relations" stays its own group.
+- The model a row comes from (title and version) is shown only in that row's "Technical details".
+
 ### WP-159: "Based on" in the ontology builder (2026-11-24)
 - A class's and a property's edit form has "Based on" instead of "Subclass of" / "Subproperty of": the chosen parents as chips with
   the name of their data model, and "Based on …", which opens a dialog.

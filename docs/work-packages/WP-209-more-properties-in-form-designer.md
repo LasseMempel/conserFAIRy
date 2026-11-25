@@ -1,6 +1,6 @@
 # WP-209: One closed "More properties" in the form designer
 
-Status: ready   <!-- ready set by the human 2026-11-24 ("Yes, set ready") -->
+Status: done   <!-- ready set by the human 2026-11-24 ("Yes, set ready") -->
 
 Tier: cheap   ·   Depends on: WP-159   ·   Size: S (one commit series; split from WP-159)
 
@@ -39,3 +39,10 @@ None open (human 2026-11-24: "More properties", no filter).
 None.
 
 ## Result
+2026-11-25. `groupCandidates` (`lib/candidate-groups.ts`) puts every non-own forward candidate into one `built-on` group (id
+`more`, no title); `CandidateGroupSection` titles it "More properties", sorts it by label (UI language) and each non-own row
+gets a closed `TechnicalDetails` with its model and version (`SourceDetails`, beside the row's button, never inside it).
+i18n `designer.moreFrom` → `moreProperties`, new `designer.sourceModel`; glossary row updated. Tests rewritten (replaced
+behaviour, Q134): `candidate-groups.test.ts` (one group across CRM and CRMsci), `add-field-dialog.test.tsx` and
+`class-forms-designer.test.tsx` (group name); new dialog test for one closed sorted group with the model only in technical details.
+Note: the glossary lists "property" as not a tier-1 word, while the approved title says "More properties" (kept as decided).
