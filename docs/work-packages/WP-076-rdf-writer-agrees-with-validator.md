@@ -1,6 +1,6 @@
 # WP-076: RDF writer and SHACL report agree with the validator
 
-Status: ready   <!-- ready set by the human 2026-11-25 ("yes") -->
+Status: review   <!-- ready set by the human 2026-11-25 ("yes") -->
 
 Tier: strong+review   ·   Depends on: WP-025   ·   Size: M (one commit series)
 <!-- +review: `core/services/importers/` (AUDIT-4 refusal on import) and the SHACL report endpoints' output. -->
@@ -71,5 +71,30 @@ No string-built RDF (ADR-0018): literals via rdflib with explicit datatype; the 
 None.
 
 ## Result
+- `core/services/record_values.py` (new, pure): XSD constants, `escape_key`/`pointer`, `is_empty` (`None`, `""`, lists of only
+  empty entries, `{}` where the step holds a field's own value; `{}` of a section or intermediate step stays a thing whose parts
+  are missing), `is_iso_date`, `is_number`, `lexical(value, datatype)` (the one literal rule: lexical form or None; unknown
+  datatypes never fit) and `number_option` (canonical, never rounded). Validator, writer, `profile_schema`, `schemas/profiles`,
+  `record_links` and `record_export` import from it; the duplicates are gone. `ReleaseService.by_ref({project, version})` replaces
+  the three release lookups (`profiles.derive`, `RecordExportService.release`, `RecordRdfWriter._ranges`); `ProfileSource.of_release`
+  looks up a project, not a release, and stays.
+- Writer: `_literal` types by `lexical` (gYear, boolean, integer, decimal, date; plain text when the value does not fit); every value
+  node (IRI, name node, free-text node) is typed with its step class, references with the step class before `target_class`; empty
+  values and entries are skipped, as in the validator.
+- Validator: `value.format` for every text/number/date value that `lexical` refuses (was: xsd:date only; now also gYear and
+  datatypes outside the list, which SHACL reports too); a field with inner steps and no own value is `field.missing` /
+  `field.recommended`; options are matched by lexical form.
+- `ProfileField.consistent`: `profile.inverse_literal` (text, number or date at an inverse last step) and `profile.option_invalid`;
+  number options are stored canonically (D3). The SHACL import skips such a field as unsupported ("inverse path ending in a
+  literal value") and reads `rdf:langString` as `xsd:string` with a report note (D1). Both codes translated (de, en).
+- Conformance schema unchanged (no `required` for `@value`, so no `SCHEMA_VERSION` bump): the form's live warnings are as before.
+- Tests: `tests_record_values.py` (helpers, both rules in schema and API, canonical options stored, importer entries);
+  `tests_audit.py` markers 2, 3, 4, 12, 13 removed, AUDIT-25 test added; `tests_exports.py`: one field of every datatype conforms in
+  both reports, the KuR records also conform after a Turtle round trip in pyshacl, `sample` writes a name into text-or-URI fields.
+- Rewritten tests: `tests_audit.py::test_inverse_step_with_a_literal_value_is_exportable` → `…_is_refused` (the combination is now
+  refused; the export check runs on a text-or-URI field); the langString case of `test_imported_datatypes_are_exported_with_their_type`
+  moved to the import test (D1), gYear gained a non-year case; `tests_exports.py::test_numbers_are_typed_by_their_field` no longer
+  expects `Literal(3)` for a number without datatype (number fields always have one; a value that does not fit is plain text).
+- Open: Q167 (a field with inner steps: `sh:datatype` lands on the `rdf:value` node, and SHACL cannot see a missing own value).
 
 ## Review

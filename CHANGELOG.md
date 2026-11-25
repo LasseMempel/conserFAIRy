@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-076: The completeness check and the downloaded data agree (2026-11-25)
+- A record the form calls complete now also passes the SHACL check in the app and in external validators: years, yes/no values
+  and whole numbers are written with their type, values of fields that name what kind of thing they are (e.g. a creator that is a
+  person) carry that kind, and empty values count as missing on both sides.
+- A field with parts (e.g. a title with its language) now needs its own value when it is mandatory.
+- Choices of number fields are stored in one form (`1.0` becomes `1`); a choice that is not a number of the field's kind is
+  refused, never rounded. A text, number or date field at the end of a reversed property is refused (it cannot be written as
+  linked data); a SHACL import lists it as unsupported, and reads multilingual text fields as plain text for now.
+
 ### WP-179: Data model downloads (2026-11-25)
 - A data model downloads as OWL in Turtle, JSON-LD and RDF/XML (for Protégé and older tools): "Download all" on the classes page
   gives its current state, the menu of each published version gives that version exactly as published.

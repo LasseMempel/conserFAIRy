@@ -24,7 +24,8 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
   and re-pin lock the `Project` row (ADR-0024). Every write rewrites its `ResourceLink` rows (`RecordLinks`).
   Names only via `RecordNames` (never stored). `/api/records/search` starts every group from `visible_projects`. `sameAs`/`seeAlso`
   are top-level record keys outside the fields (`LINK_KEYS`). Connections (`GraphService.incoming`): rows of other
-  `visible_projects` to the entry or, unresolved, to its URI.
+  `visible_projects` to the entry or, unresolved, to its URI. Validator and RDF writer read values only through
+  `record_values.py` (`lexical`, `is_empty`): what one calls empty or ill-typed the other skips or writes as plain text.
 - Vocabulary sources: other projects see only released concepts.
 - Organisations (ADR-0026): created only by `manage.py create_organisation`; the last admin stays. Segments and project slugs
   are reserved against each other (both checks in the services). Permissions never read `source`. `Project.organisation` is fixed
