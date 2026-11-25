@@ -26,7 +26,8 @@ section, nothing.
 
 ## Read first
 `docs/adr/0010-profile-shacl-validation.md` § Decision; `docs/adr/0017-record-validation-warn-not-block.md` § Decision;
-`docs/audit/2026-11/01-cross-cutting-correctness.md` § AUDIT-16; `backend/core/services/record_validation.py`;
+`docs/audit/2026-11/01-cross-cutting-correctness.md` § AUDIT-16; `docs/open-questions.md` Q167, Q169, Q170;
+`docs/archive/spikes/data-format.md` § Findings all three share; `backend/core/services/record_validation.py`;
 `backend/core/services/exporters/shacl.py` (`SEVERITY`, `_field`); `backend/core/services/importers/shacl_fields.py`;
 `frontend/src/components/record-form/field-shell.tsx`, `form-context.tsx` (`StoredIssue`); `docs/design/ui-glossary.md`.
 
@@ -41,25 +42,36 @@ section, nothing.
   `core/tests_profiles.py`; KuR form export → import keeps every field.
 - The in-app report (`RecordExportService.shacl`) and stored issues give the same level for the same problem: one test per row of
   the table.
+- A field with inner steps (a value plus parts, Q167): its value shape constrains `rdf:value` (`sh:property [ sh:path rdf:value ;
+  sh:datatype … ]`, `sh:minCount 1` on the cardinality side if mandatory), and the SHACL import reads that inner shape back as the
+  field's own value (round trip). WP-215's `spikes/linkml/cases.py` showed the shape (spike code is deleted; the case is rebuilt
+  as a test).
+- `RecordExportService._result` (Q169): a `sh:node` result takes the most severe level of its inner results, not the outer shape's.
+- Number options in `sh:in` (Q170): first check on the app's own export; if a stored `1.0` fails against "1", the options are written
+  in the record values' canonical form.
 - `core/tests_audit.py`: the AUDIT-16 marker goes.
 
 ## Tasks
 1. Validator: the table's levels; codes unchanged (`field.missing`, `field.recommended`, `value.format`, `value.option`,
    `concept.free_text`).
 2. SHACL exporter and importer as in Seams.
-3. Frontend: both levels shown with their glossary words (violation in the destructive colour, warning muted); records list filter
+3. Q167, Q169, Q170 as in Seams (human 2026-11-25, Q168 decision); close the three rows in `docs/open-questions.md`.
+4. Frontend: both levels shown with their glossary words (violation in the destructive colour, warning muted); records list filter
    follows; i18n de + en.
-4. ADR-0010 and ADR-0017 already amended at approval (human 2026-11-25); Q56 already decided; `docs/STATUS.md` (Records line), `CHANGELOG.md`.
+5. ADR-0010 and ADR-0017 already amended at approval (human 2026-11-25); Q56 already decided; `docs/STATUS.md` (Records line), `CHANGELOG.md`.
 
 ## Acceptance criteria
 - Each row of the table gives the same level in the stored issues and in the SHACL report.
 - A conditional section with a value and an empty mandatory field inside is a violation in both; the same section left empty gives
   no issue.
+- A filled number with its unit gives no SHACL result; the same field without its own value gives the mandatory violation in both
+  (Q167). A nested node with only warnings is reported as a warning (Q169). A number option and its stored value agree in both (Q170).
 - A record with every mandatory value and only free text in a term field has warnings only, and passes pyshacl's `conforms` check
   for violations.
 
 ## Tests required
 Validator per table row and the nested case (conditional section filled / empty); SHACL export shapes per obligation and value kind; import round trip; report = stored issues per row;
+Q167 (filled / own value missing, export and import round trip), Q169, Q170;
 vitest: issue colours and the list filter.
 
 ## Out of scope
@@ -75,6 +87,9 @@ a warning; the import cannot be tricked into dropping a constraint by unusual sh
 - D2 **Decided (human 2026-11-25): conditional fields left empty give no issue** (the condition is free text the app cannot
   evaluate; the badge "Required if applicable" leaves it to the documenter). Mandatory fields nested in a filled conditional section
   are violations when empty (the parent's value shows the condition applies).
+
+- D3 **Decided (human 2026-11-25, Q168): Q167, Q169 and Q170 are tasks of this package** (the data format stays; the faults are in
+  our SHACL writer). Size stays M; if the diff passes ~800 lines, split the Q167 import round trip into a follow-up.
 
 ## Human steps
 None.

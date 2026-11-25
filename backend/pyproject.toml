@@ -28,9 +28,6 @@ dev = [
     "ruff>=0.15.16",
     "vulture>=2.16",
 ]
-spike = [
-    "linkml>=1.12.1",
-]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "djangoproject.settings"

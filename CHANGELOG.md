@@ -9,7 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `docs/archive/spikes/data-format.md` merges the reports of WP-214–216 for Q168. Recommendation: keep today's own JSON for records,
   forms, vocabularies and ontologies and keep the own form renderer; JSON-LD for forms is the only near candidate and is left for
   later. The faults all three spikes found are in our SHACL writer (Q167, new Q170 on number options, Q169).
-- Docs only; Q168 waits for the human's decision.
+- Docs only.
+- Approval (human 2026-11-25): Q168 decided as recommended; Q167, Q169, Q170 added to WP-213; `backend/spikes/`, the `spike`
+  dependency group (LinkML, 70 packages) and branch `spike/wp-216` deleted.
 
 ### WP-216: Spike — form-only approaches: a SHACL form renderer and ShEx (2026-11-25)
 - Report `docs/archive/spikes/wp-216.md` for Q168. Neither a ready-made SHACL form (`@ulb-darmstadt/shacl-form`) nor ShEx is
