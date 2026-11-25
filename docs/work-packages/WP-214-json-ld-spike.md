@@ -18,6 +18,7 @@ import/export are compaction/expansion), or mostly in the **records**, or in bot
 the architecture too.
 
 ## Read first
+`docs/work-packages/WP-217-data-format-decision.md` § Scorecard (the report fills it);
 `docs/adr/README.md` (rows 0001, 0003, 0010, 0011, 0012, 0016, 0017, 0018, 0019, 0021, 0028); `docs/open-questions.md` Q167, Q168;
 `backend/core/services/exporters/records.py` (module docstring, `_object`, `_value`); `backend/core/services/exporters/shacl.py`
 (module docstring); `backend/core/services/importers/shacl.py` (module docstring); `backend/core/services/record_values.py`;
@@ -49,9 +50,10 @@ the architecture too.
    converted entries and compare with today's SKOS/OWL export like task 1.
 4. **Measure:** expansion and pyshacl time per record at KuR size and for an export of 1000 records; frontend impact (how API types
    look with `@id`/`@type`/`@value` aliases in the generated client); estimated lines removed and added per kind.
-5. **Report** in `docs/archive/spikes/wp-214.md`: per kind *adopt / not / later* with reasons, the risks below answered, and, if
-   anything is *adopt*, a draft ADR (Status: proposed) and the split into packages (records first, D5). Also: whether trying `pyld`
-   is worth it (D3), and what a fuller JSON-LD use would add beyond the fixed form (D4), each as a proposed follow-up, not done here.
+5. **Report** in `docs/archive/spikes/wp-214.md`: the WP-217 scorecard filled in, per kind *adopt / not / later* with reasons, the
+   risks below answered. No ADR here: WP-217 compares this spike with LinkML (WP-215) and the form-only approaches (WP-216).
+   Also: whether trying `pyld` is worth it (D3), and what a fuller JSON-LD use would add beyond the fixed form (D4), each as a
+   proposed follow-up, not done here.
 
 ## Acceptance criteria
 - The report answers, per kind, with numbers: does the expanded stored data equal today's RDF (or why not), does it conform in
@@ -75,7 +77,9 @@ JSON-LD use (framing, several contexts per kind, JSON-LD processing beyond the f
   incl. framing) is worth it.
 - D4 **Record format: yes**, the strict variant: value with parts becomes a node with a value property (Q167); app-only data under
   one reserved key outside the context. Fuller JSON-LD use is explored after the spike.
-- D5 **Queue position: as soon as possible**, before work that depends on JSON vs JSON-LD.
+- D5 **Queue position: as soon as possible**, before work that depends on JSON vs JSON-LD: in line 1 right after 076, before 213.
+- Part of one comparison (human 2026-11-25): JSON-LD (214) and LinkML (215) as one format for every resource kind, against
+  form-only approaches, SHACL form renderers and ShEx (216); WP-217 decides Q168 from the three reports.
 
 ## Human steps
 Decide Q168 after reading the report.

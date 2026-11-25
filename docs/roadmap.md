@@ -19,7 +19,7 @@ The only place the order is written. Every Prepare starts here with the first li
 on 2026-11-27 (dev server, so 109 and 167 are not needed for it; human 2026-11-18). The next seam audit (`docs/audit/`) follows
 line 3 (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11 audit rows
 wait for it, except 076.
-1. RDF everywhere: 205 (Q161), 036, 179, 076, 213, 047, 212, 038.
+1. RDF everywhere: 205 (Q161), 036, 179, 076, 214 (Q168; human 2026-11-25), 213, 047, 212, 038.
 2. Own and foreign by namespace (ADR-0032; before FrankenVoc and FrankenOnt): 206, 211 (Q163; human 2026-11-25).
 3. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
 4. Comments: 050, 052.
@@ -95,6 +95,9 @@ reproducing test is fixed when its `AUDIT-n` marker (`core/tests_audit.py`, `src
 |---|---|---|---|
 | 187 | Special-case audit (human 2026-11-20): screen the codebase for per-kind rules, flags and code paths that one general rule could replace (AGENTS.md § Engineering rules, pattern ADR-0031); every finding becomes a roadmap row or an open question; report in `docs/audit/` | strong | - |
 | 076 | RDF writer and SHACL report agree with the validator: literals typed by lexical form (integer, gYear, langString; decimal done in WP-161), values typed with their step class, empty values skipped, mandatory field with inner steps needs its own value, inverse step with a literal refused, numeric options normalised; one module of pure value helpers for validator and writer (audit 01 § AUDIT-2, 3, 4, 12, 13, 25; 05 #1, #5) | strong+review | 025 |
+| 217 | Decide the data format (Q168) from the spikes 214–216 on one scorecard: own JSON, one format for every kind (JSON-LD or LinkML), or form-only; ADR and package split if adopted | strong | 214, 215, 216 |
+| 216 | Spike: form-only approaches (SHACL form renderer `@ulb-darmstadt/shacl-form`, ShEx): coverage of today's record form, mapping to stored JSON, dependencies, CSP and theming (Q168) | strong | - |
+| 215 | Spike: LinkML as the one model per resource kind (profile → schema → JSON Schema, SHACL, JSON-LD context), compared with today's artefacts and WP-214 (Q168) | strong | 214 |
 | 214 | Spike: fixed-form JSON-LD as stored and exchange format, per resource kind (records, shapes, vocabularies, ontologies): round trip against today's RDF, pyshacl on the stored data, speed, code that would go; report with a recommendation per kind (Q168) | strong | - |
 | 213 | Two severity levels (violation, warning) by what is wrong, the same in the record form, the SHACL report and external validators; none blocks (Q56, AUDIT-16; ADR-0010/0017 revised 2026-11-25; split from 076) | strong+review | 076, 205 |
 | 205 | A linked list and a section or reference on the same property are qualified together in SHACL, so complete records conform (Q161, found in WP-182) | strong | - |
