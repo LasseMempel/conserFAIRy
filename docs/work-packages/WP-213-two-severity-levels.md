@@ -16,6 +16,10 @@ human 2026-11-25). ADR-0010 and ADR-0017 are amended accordingly.
 | Mandatory field empty | violation |
 | Recommended field empty | warning |
 | Optional or conditional field empty | nothing (a condition is free text the app cannot check) |
+
+Nested fields are judged only where their parent has a value (as today, `RecordValidator._walk`; SHACL node shapes apply only to
+existing values): a mandatory field inside a filled optional or conditional section is a violation when empty; inside an empty
+section, nothing.
 | Wrong kind of value (text in a number or date field, not a valid address) | violation, whatever the obligation |
 | Outside the form's rules (not in the allowed list, number out of range) | violation, whatever the obligation |
 | Free text or a term from another vocabulary in a term field (ADR-0021) | warning |
@@ -49,11 +53,13 @@ human 2026-11-25). ADR-0010 and ADR-0017 are amended accordingly.
 
 ## Acceptance criteria
 - Each row of the table gives the same level in the stored issues and in the SHACL report.
+- A conditional section with a value and an empty mandatory field inside is a violation in both; the same section left empty gives
+  no issue.
 - A record with every mandatory value and only free text in a term field has warnings only, and passes pyshacl's `conforms` check
   for violations.
 
 ## Tests required
-Validator per table row; SHACL export shapes per obligation and value kind; import round trip; report = stored issues per row;
+Validator per table row and the nested case (conditional section filled / empty); SHACL export shapes per obligation and value kind; import round trip; report = stored issues per row;
 vitest: issue colours and the list filter.
 
 ## Out of scope
@@ -66,8 +72,9 @@ a warning; the import cannot be tricked into dropping a constraint by unusual sh
 ## Decisions
 - D1 **Decided (human 2026-11-25): two levels, violation and warning, as in the table; neither blocks records.** Free text or another
   vocabulary's term in a term field stays a warning (ADR-0021).
-- D2 **Conditional fields left empty: no issue** (the condition is free text the app cannot evaluate; as today). Taken from the
-  table shown to the human, which listed them with recommended: confirm at approval.
+- D2 **Decided (human 2026-11-25): conditional fields left empty give no issue** (the condition is free text the app cannot
+  evaluate; the badge "Required if applicable" leaves it to the documenter). Mandatory fields nested in a filled conditional section
+  are violations when empty (the parent's value shows the condition applies).
 
 ## Human steps
 None.
