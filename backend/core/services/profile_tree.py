@@ -2,8 +2,8 @@
 
 Used by the schema builder, the record validator and the SHACL writer, so form, validation and export cannot drift.
 Record keys (domain model § Resource data format): the local name of the step property, `^` before it for an inverse step, and
-`@` + the local name of the class when several sibling steps share the property (qualified steps); a local name that two sibling
-properties share (different namespaces) gets `~2`, `~3`, … in field order.
+`@` + the local name of the class when several sibling steps share the property (qualified steps, counted across the data and
+the list tree); a local name that two sibling properties share (different namespaces) gets `~2`, `~3`, … in field order.
 """
 
 from collections import Counter
@@ -70,8 +70,8 @@ class ProfileTree:
         self.lists = {list_key(f): f for f in fields if f.get("nesting") == "list"}
         for f in sorted(fields, key=lambda f: (f.get("order", 0), len(f["path"]))):
             self._insert(f, sections, self.list_root if f.get("nesting") == "list" else self.root)
-        self._assign_keys(self.root)
-        self._assign_keys(self.list_root)
+        self._assign_keys(self.root, self.list_root)
+        self._assign_keys(self.list_root, self.root)
 
     def _insert(self, f: dict, sections: set, root: TreeNode) -> None:
         path, node = f["path"], root
@@ -87,12 +87,14 @@ class ProfileTree:
                 node.requirement = f["obligation"]
         node.field = f
 
-    def _assign_keys(self, node: TreeNode) -> None:
-        shared = Counter((s.step["property"], bool(s.step.get("inverse"))) for s in node.children.values())
+    def _assign_keys(self, node: TreeNode, other: TreeNode | None) -> None:
+        """Keys per tree; `qualified` counts the siblings of the matching node in the other tree (lists vs data, Q161)."""
+        siblings = set(node.children) | set(other.children if other else ())
+        shared = Counter((prop, inverse) for prop, inverse, _ in siblings)
         used: set[str] = set()
-        for child in node.children.values():
+        for sid, child in node.children.items():
             step = child.step
-            child.qualified = shared[(step["property"], bool(step.get("inverse")))] > 1
+            child.qualified = shared[sid[:2]] > 1
             key = ("^" if step.get("inverse") else "") + local_name(step["property"])
             if child.qualified:
                 key += "@" + local_name(step.get("class") or "value")
@@ -104,7 +106,7 @@ class ProfileTree:
                 key = f"{base}~{n}"
             used.add(key)
             child.key = key
-            self._assign_keys(child)
+            self._assign_keys(child, other.children.get(sid) if other else None)
 
     def nodes(self, node: TreeNode | None = None):
         """Depth first, in field order."""

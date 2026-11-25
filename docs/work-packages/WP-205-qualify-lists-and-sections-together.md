@@ -1,6 +1,6 @@
 # WP-205: A linked list and a section on the same property are told apart in SHACL
 
-Status: ready   <!-- ready set by the human 2026-11-25 ("yes") -->
+Status: done
 
 Tier: strong   ·   Depends on: -   ·   Size: S (one commit series)
 
@@ -55,3 +55,10 @@ writer/validator disagreements (WP-076).
 None.
 
 ## Result
+- `ProfileTree._assign_keys(node, other)` counts the step ids of both trees' sibling nodes when deciding `qualified`; keys are
+  still assigned per tree. The KuR form's keys and qualification are unchanged (compared before/after on `kur-shapes.ttl`).
+- Tests: `core/tests_profile_tree_keys.py` (pair qualified, `^about@Cond`; list or section alone unqualified);
+  `core/tests_exports.py` (both qualified shapes in SHACL; a complete record conforms; SHACL round trip keeps list, section and its
+  field). The round trip test calls `ShaclProfileMapper` directly, since `reimport` also asserts no notes and plain text fields
+  without a datatype give one.
+- STATUS unchanged (the rule is in the `profile_tree.py` docstring).

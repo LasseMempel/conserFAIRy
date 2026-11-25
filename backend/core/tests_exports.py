@@ -5,20 +5,24 @@ from decimal import Decimal
 import pytest
 from django.core.management import call_command
 from rdflib import RDF, RDFS, BNode, Graph, Literal, URIRef
-from rdflib.namespace import XSD
+from rdflib.namespace import SH, XSD
 from rdflib.compare import isomorphic
 
 from core.models import Membership, Project, Release, Resource
 from core.schemas.profiles import one_form, option_values
 from core.services.exporters.records import CRM, RecordRdfWriter, _literal
+from core.services.exporters.shacl import ShaclProfileWriter
+from core.services.importers.shacl import ShaclProfileMapper
 from core.services.profile_tree import ProfileTree, TreeNode
 from core.services.profiles import ProfileService
+from core.services.projects import ProjectService
 from core.services.record_export import RecordExportService
 from core.services.records import RecordService
 from core.services.releases import ReleaseService
 from core.testing import client_for
 from core.testing.profiles import validated_form
-from core.testing.records import EX, NAME, PART, fields as FIXTURE_FIELDS, groups as FIXTURE_GROUPS
+from core.testing.records import BACK_KEY, EX, INT, INTERVENTION, NAME, OBJ, OBJECT, P31, PART, field, step
+from core.testing.records import fields as FIXTURE_FIELDS, groups as FIXTURE_GROUPS
 
 DOC = EX + "Doc"
 P70, P94, P82 = CRM.P70_documents, CRM.P94_has_created, CRM["P82_at_some_time_within"]
@@ -263,6 +267,59 @@ def test_fully_filled_kur_record_conforms_and_empty_one_lists_mandatory_fields(w
     mandatory = {f"/{c.key}" for c in tree.root.ordered() + tree.list_root.ordered() if c.requirement == "mandatory"}
     assert {r["pointer"] for r in results if r["severity"] == "violation"} == mandatory
     assert {r["severity"] for r in results} == {"violation", "warning"}  # recommended fields: sh:Warning
+
+
+# A linked list and a section on the same property (Q161): both qualified, so a complete record conforms.
+COND = EX + "Cond"
+PAIR_SECTION = [
+    field(
+        [step(P31, COND, inv=True)],
+        "entity",
+        "details",
+        "Condition",
+        40,
+        "mandatory",
+        nesting="inline",
+        target_class=COND,
+    ),
+    field([step(P31, COND, inv=True), step(EX + "note")], "text", "text", "Note", 50, "mandatory"),
+]
+
+
+@pytest.fixture
+def pair(world, ontology):
+    users = world[0]
+    owner = users["owner"]
+    prof = ProjectService(owner).create({"slug": "pair", "kind": "profile", "title": {"en": "pair"}})
+    obj = {**OBJECT, "fields": OBJECT["fields"] + PAIR_SECTION}
+    ProfileService(owner).create(prof, Release.objects.filter(project=ontology).last(), [obj, INTERVENTION], OBJ)
+    ReleaseService(owner).create(prof, "1")
+    doc = ProjectService(owner).create({"slug": "pair-doc", "kind": "documentation", "title": {"en": "d"}})
+    ProfileService(owner).pin(doc, "pair", "1")
+    doc.refresh_from_db()
+    return owner, prof, doc
+
+
+def test_list_and_section_on_one_property_are_qualified_and_a_full_record_conforms(pair):
+    owner, prof, doc = pair
+    shapes = Graph().parse(data=ShaclProfileWriter(ProfileService.get(prof)).write(), format="turtle")
+    qualified = {shapes.value(v, SH["class"]) for v in shapes.objects(None, SH.qualifiedValueShape)}
+    assert qualified == {URIRef(COND), URIRef(INT)}
+    records = RecordService(doc, owner)
+    thing = records.create({"name": "Vase", "^P31_has_modified@Cond": {"note": "dry"}})
+    records.create({"name": "Cleaning", BACK_KEY: {"ref": thing.local_id}}, INT)
+    report = RecordExportService.shacl(RecordExportService(doc).record(thing.local_id))
+    assert report.conforms, report.results
+
+
+def test_list_and_section_on_one_property_survive_a_shacl_round_trip(pair):
+    _, prof, _ = pair
+    shapes = Graph().parse(data=ShaclProfileWriter(ProfileService.get(prof)).write(), format="turtle")
+    result = ShaclProfileMapper(shapes).map()  # text fields without datatype give a note, so not `reimport`
+    assert result.report["unsupported"] == []
+    forms = {f["class"]: f for f in result.extra["class_forms"]}
+    nestings = sorted(f.get("nesting", "") for f in forms[OBJ]["fields"] if f["path"][0]["property"] == P31)
+    assert nestings == ["", "inline", "list"]
 
 
 # --- releases and API ------------------------------------------------------------------------------------

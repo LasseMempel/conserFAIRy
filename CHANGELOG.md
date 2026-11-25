@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-205: A linked list and a section on the same relation (2026-11-25)
+- A form whose linked list and section (or reference) start with the same relation now exports SHACL in which each carries its own
+  qualified value shape, so a complete record passes the check; before, the list's class was also required of the section's values.
+- Record data of such forms names the section's key with its class (`^betrifftObjekt@KonservatorischeBedingungen`); forms without
+  such a pair (the KuR form included) are unchanged.
+
 ### WP-209: One closed "More properties" in the form designer (2026-11-25)
 - Adding a field (or picking the fields of a new page) lists the data model's own properties open and every property of the
   models it builds on in one closed group "More properties" / „Weitere Eigenschaften", sorted by label, instead of one
