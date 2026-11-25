@@ -36,8 +36,9 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
   vocabularies/ontologies via `ResourceRdfWriter` from live rows or a snapshot (`ProjectContent`), so a release export is its
   snapshot. Every project download is `/rdf` and `/releases/{v}/rdf` (WP-047): the kind picks the download
   (`project_rdf.DOWNLOADS`: SKOS + CSV, OWL + RDF/XML, SHACL, records), the download its `FORMATS` (other formats 422
-  `export.wrong_kind`) and the `<kind>` of `<slug>[-<version>].<kind>.<ext>`; a form's live shapes carry the profile ETag. Only one
-  record still downloads from `records/{id}/export` (WP-212); the frontend builds menus with `projectDownloads`. Every CSV cell goes through `csv_cell` (formula prefix `'`).
+  `export.wrong_kind`) and the `<kind>` of `<slug>[-<version>].<kind>.<ext>`; a form's live shapes carry the profile ETag. One entry
+  (WP-212): `resources/item/rdf?id=` (`EntryRdfService`, the kind's writer without header) and `records/{id}/rdf`, each also under
+  `releases/{v}/` (the snapshot row), never cached; shown by `EntryRdf` inside `TechnicalDetails` only. Menus: `projectDownloads`. Every CSV cell goes through `csv_cell` (formula prefix `'`).
   OWL: foreign = outside the namespace (`UriBuilder.is_own`), written bare; frozen projects: all own. `owl:imports` only of
   readable built-on releases (`BuiltOn`, part of the cache key).
 - `backend/spikes/` is not app code: spike scripts and their tests (WP-214 JSON-LD), deleted when Q168 is decided; never import

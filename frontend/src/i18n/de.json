@@ -908,7 +908,9 @@
     },
     "linkedData": "als Linked Data ({{format}})",
     "json": "als JSON",
-    "table": "als Tabelle (CSV)"
+    "table": "als Tabelle (CSV)",
+    "entryRdf": "Der Eintrag als Linked Data",
+    "downloadAs": "{{what}} herunterladen"
   },
   "unsaved": {
     "title": "Ohne Speichern verlassen?",

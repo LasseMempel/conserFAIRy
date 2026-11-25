@@ -50,15 +50,17 @@ class VocabularyExport:
         """The stored notation (kept from a file), else the local id: the minted notation, or a kept URI."""
         return (row.get("data") or {}).get("notation") or row["local_id"]
 
-    def body(self, fmt: str) -> str:
-        return self.csv() if fmt == "csv" else self.rdf(fmt)
+    def body(self, fmt: str, header: bool = True) -> str:
+        """`header=False`: the concepts only, without the scheme's own statements (one entry, WP-212)."""
+        return self.csv() if fmt == "csv" else self.rdf(fmt, header)
 
     # --- SKOS -----------------------------------------------------------------------------------------
-    def rdf(self, fmt: str) -> str:
+    def rdf(self, fmt: str, header: bool = True) -> str:
         output = RdfOutput("skos", "dcterms", "owl", "rdfs", "vann")
         self.scheme, self.graph = URIRef(self.content.uri), output.graph
         self.writer = ResourceRdfWriter(output, self.content.namespace, self._derived)
-        self._header()
+        if header:
+            self._header()
         for row in self.concepts:
             self.writer.add(row)
         return output.serialize(fmt)

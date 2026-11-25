@@ -10,8 +10,14 @@ import { appPath } from "@/lib/paths"
 
 const enc = encodeURIComponent
 
-export function recordExportUrl(slug: string, id: string, format: RdfFormat): string {
-  return appPath(`/api/projects/${enc(slug)}/records/${enc(id)}/export?format=${format}`)
+/** One entry (WP-212), as it is now or of one release: a record by its path, a term, class or property by `?id=`. */
+export type EntryTarget = { record: string } | { resource: string }
+
+export function entryRdfUrl(slug: string, entry: EntryTarget, format: RdfFormat, version?: string): string {
+  const release = version === undefined ? "" : `/releases/${enc(version)}`
+  const base = `/api/projects/${enc(slug)}${release}`
+  if ("record" in entry) return appPath(`${base}/records/${enc(entry.record)}/rdf?format=${format}`)
+  return appPath(`${base}/resources/item/rdf?${new URLSearchParams({ id: entry.resource, format })}`)
 }
 
 /** A project as it is now, or one of its releases (`/rdf`, WP-047): entries, the form's shapes or the records, by kind. */

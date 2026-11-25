@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { getResource, listResources, registryProperties, resourceConnections } from "@/api/app/sdk.gen"
+import { entryRdf, getResource, listResources, registryProperties, resourceConnections } from "@/api/app/sdk.gen"
 import { ResourceDetail } from "@/components/resources/resource-detail"
 import { buildTree } from "@/lib/tree"
 import { projectFixture } from "@/test/fixtures"
@@ -107,6 +107,24 @@ describe("ResourceDetail", () => {
     expect(onSelect).toHaveBeenCalledWith("E")
     fireEvent.click(screen.getAllByRole("button", { name: "Werkstoffe" })[0])
     expect(onSelect).toHaveBeenCalledWith("R")
+  })
+
+  it("shows the term's own RDF only inside the technical details (WP-212)", async () => {
+    vi.mocked(entryRdf).mockResolvedValue({ data: "<https://example.org/voc/M> a skos:Concept ." } as never)
+    renderWithProviders(
+      <ResourceDetail project={projectFixture({ kind: "vocabulary" })} tree={TREE} localId="M" onSelect={vi.fn()} />
+    )
+    const open = await screen.findByRole("button", { name: "Technical details" })
+    expect(screen.queryByRole("region", { name: "The entry as linked data" })).toBeNull()
+    expect(entryRdf).not.toHaveBeenCalled()
+    fireEvent.click(open)
+    const rdf = await screen.findByRole("region", { name: "The entry as linked data" })
+    expect(await within(rdf).findByText("<https://example.org/voc/M> a skos:Concept .")).toBeInTheDocument()
+    expect(vi.mocked(entryRdf).mock.calls[0][0]).toMatchObject({ query: { id: "M", format: "ttl" }, parseAs: "text" })
+    expect(within(rdf).getByRole("link", { name: "Download as linked data (JSON-LD)" })).toHaveAttribute(
+      "href",
+      "/api/projects/kur/resources/item/rdf?id=M&format=jsonld"
+    )
   })
 
   it("marks foreign elements of reused ontologies", async () => {

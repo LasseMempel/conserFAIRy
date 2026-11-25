@@ -3,7 +3,9 @@ import { useTranslation } from "react-i18next"
 import { Link, useSearchParams } from "react-router-dom"
 import type { PinnedClassForm, ProjectDetailOut, RecordOut } from "@/api/app/types.gen"
 import { ConnectionsSection } from "@/components/connections/connections-section"
+import { EntryRdf } from "@/components/entry-rdf"
 import { ProblemAlert } from "@/components/problem-alert"
+import { TechnicalDetails } from "@/components/technical-details"
 import { RecordForm } from "@/components/record-form/record-form"
 import { LinkedLists } from "@/components/records/linked-lists"
 import { MergeDialog } from "@/components/records/merge-dialog"
@@ -160,6 +162,11 @@ function EditorBody({
       )}
       {record && <ConnectionsSection slug={project.slug} entry={{ record: record.id }} />}
       {record && <CompletenessCheck slug={project.slug} recordId={record.id} schemas={schemas} />}
+      {record && (
+        <TechnicalDetails>
+          <EntryRdf slug={project.slug} entry={{ record: record.id }} />
+        </TechnicalDetails>
+      )}
       <UnsavedChangesDialog blocker={guard.blocker} />
       {conflict && (
         <MergeDialog conflicts={conflict} structure={schemas.structure} ui={schemas.ui} onResolve={resolve} />

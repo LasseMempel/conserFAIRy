@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import i18n from "@/i18n"
-import { linkedDataDownloads, projectDownloads, projectRdfUrl, recordExportUrl } from "@/lib/export-urls"
+import { entryRdfUrl, linkedDataDownloads, projectDownloads, projectRdfUrl } from "@/lib/export-urls"
 
 const t = i18n.t.bind(i18n)
 const hrefs = (kind: string | undefined, version?: string) =>
@@ -27,10 +27,22 @@ describe("export URLs (WP-047)", () => {
       "as linked data (JSON-LD)",
       "as a table (CSV)",
     ])
-    const record = linkedDataDownloads((format) => recordExportUrl("doc", "AB/12", format), t)
+    const record = linkedDataDownloads((format) => entryRdfUrl("doc", { record: "AB/12" }, format), t)
     expect(record.map((download) => download.href)).toEqual([
-      "/api/projects/doc/records/AB%2F12/export?format=ttl",
-      "/api/projects/doc/records/AB%2F12/export?format=jsonld",
+      "/api/projects/doc/records/AB%2F12/rdf?format=ttl",
+      "/api/projects/doc/records/AB%2F12/rdf?format=jsonld",
     ])
+  })
+
+  it("builds the RDF of one entry, live and per release (WP-212)", () => {
+    expect(entryRdfUrl("v", { resource: "https://x.org/a#b&c" }, "ttl")).toBe(
+      "/api/projects/v/resources/item/rdf?id=https%3A%2F%2Fx.org%2Fa%23b%26c&format=ttl"
+    )
+    expect(entryRdfUrl("v", { resource: "AAAAAA" }, "jsonld", "1.0")).toBe(
+      "/api/projects/v/releases/1.0/resources/item/rdf?id=AAAAAA&format=jsonld"
+    )
+    expect(entryRdfUrl("doc", { record: "AB12" }, "ttl", "2")).toBe(
+      "/api/projects/doc/releases/2/records/AB12/rdf?format=ttl"
+    )
   })
 })

@@ -28,7 +28,7 @@ import {
   deprecateRecord,
   deprecateResource,
   deriveProfile,
-  exportRecord,
+  entryRdf,
   getConcept,
   getOntologyHeader,
   getOrganisation,
@@ -59,13 +59,16 @@ import {
   projectRdf,
   recordConnections,
   recordIdentifiers,
+  recordRdf,
   recordSchema,
   recordShacl,
   recordsShacl,
   registryProperties,
   releaseClasses,
+  releaseEntryRdf,
   releaseProperties,
   releaseRdf,
+  releaseRecordRdf,
   removeImport,
   removeMember,
   removeOrganisationMember,
@@ -120,7 +123,7 @@ import type {
   DeprecateResourceResponse,
   DeriveProfileData,
   DeriveProfileResponse,
-  ExportRecordData,
+  EntryRdfData,
   GetConceptData,
   GetConceptResponse,
   GetOntologyHeaderData,
@@ -178,6 +181,7 @@ import type {
   RecordConnectionsResponse,
   RecordIdentifiersData,
   RecordIdentifiersResponse,
+  RecordRdfData,
   RecordSchemaData,
   RecordSchemaResponse,
   RecordShaclData,
@@ -188,9 +192,11 @@ import type {
   RegistryPropertiesResponse,
   ReleaseClassesData,
   ReleaseClassesResponse,
+  ReleaseEntryRdfData,
   ReleasePropertiesData,
   ReleasePropertiesResponse,
   ReleaseRdfData,
+  ReleaseRecordRdfData,
   RemoveImportData,
   RemoveImportResponse,
   RemoveMemberData,
@@ -1283,15 +1289,17 @@ export const releaseRdfOptions = (options: Options<ReleaseRdfData>) =>
     queryKey: releaseRdfQueryKey(options),
   })
 
-export const exportRecordQueryKey = (options: Options<ExportRecordData>) => createQueryKey("exportRecord", options)
+export const entryRdfQueryKey = (options: Options<EntryRdfData>) => createQueryKey("entryRdf", options)
 
 /**
- * Export Record
+ * Entry Rdf
+ *
+ * One term, class or property as it is now.
  */
-export const exportRecordOptions = (options: Options<ExportRecordData>) =>
-  queryOptions<unknown, DefaultError, unknown, ReturnType<typeof exportRecordQueryKey>>({
+export const entryRdfOptions = (options: Options<EntryRdfData>) =>
+  queryOptions<unknown, DefaultError, unknown, ReturnType<typeof entryRdfQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
-      const { data } = await exportRecord({
+      const { data } = await entryRdf({
         ...options,
         ...queryKey[0],
         signal,
@@ -1299,7 +1307,72 @@ export const exportRecordOptions = (options: Options<ExportRecordData>) =>
       })
       return data
     },
-    queryKey: exportRecordQueryKey(options),
+    queryKey: entryRdfQueryKey(options),
+  })
+
+export const releaseEntryRdfQueryKey = (options: Options<ReleaseEntryRdfData>) =>
+  createQueryKey("releaseEntryRdf", options)
+
+/**
+ * Release Entry Rdf
+ *
+ * One term, class or property as released: its snapshot row (Q153).
+ */
+export const releaseEntryRdfOptions = (options: Options<ReleaseEntryRdfData>) =>
+  queryOptions<unknown, DefaultError, unknown, ReturnType<typeof releaseEntryRdfQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await releaseEntryRdf({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: releaseEntryRdfQueryKey(options),
+  })
+
+export const recordRdfQueryKey = (options: Options<RecordRdfData>) => createQueryKey("recordRdf", options)
+
+/**
+ * Record Rdf
+ *
+ * One record as it is now (WP-212).
+ */
+export const recordRdfOptions = (options: Options<RecordRdfData>) =>
+  queryOptions<unknown, DefaultError, unknown, ReturnType<typeof recordRdfQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await recordRdf({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: recordRdfQueryKey(options),
+  })
+
+export const releaseRecordRdfQueryKey = (options: Options<ReleaseRecordRdfData>) =>
+  createQueryKey("releaseRecordRdf", options)
+
+/**
+ * Release Record Rdf
+ *
+ * One record as released: its snapshot row (Q153), 404 when the release does not hold it.
+ */
+export const releaseRecordRdfOptions = (options: Options<ReleaseRecordRdfData>) =>
+  queryOptions<unknown, DefaultError, unknown, ReturnType<typeof releaseRecordRdfQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await releaseRecordRdf({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: releaseRecordRdfQueryKey(options),
   })
 
 export const recordShaclQueryKey = (options: Options<RecordShaclData>) => createQueryKey("recordShacl", options)

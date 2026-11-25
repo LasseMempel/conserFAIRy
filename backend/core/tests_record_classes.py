@@ -178,14 +178,14 @@ class TestApi:
         default = client.get(f"{URL}/schema?kind=structure")
         schema = client.get(f"{URL}/schema", {"kind": "structure", "class": INT})
         assert schema.status_code == default.status_code == expected
-        assert client.get(f"{URL}/{obj.local_id}/export").status_code == expected
+        assert client.get(f"{URL}/{obj.local_id}/rdf").status_code == expected
         assert client.get(f"{URL}/{intervention.local_id}/shacl").status_code == expected
         if expected == 200:
             assert [item["id"] for item in listed.json()["items"]] == [intervention.local_id]
             assert BACK_KEY in schema.json()["properties"] and LIST_KEY not in default.json()["properties"]
             assert schema["ETag"] != default["ETag"]
             assert client.get(f"{URL}/schema", {"class": INT}, HTTP_IF_NONE_MATCH=schema["ETag"]).status_code == 304
-            disposition = client.get(f"{URL}/{obj.local_id}/export")["Content-Disposition"]
+            disposition = client.get(f"{URL}/{obj.local_id}/rdf")["Content-Disposition"]
             assert disposition == f'attachment; filename="things-{obj.local_id}.ttl"'
 
     @pytest.mark.parametrize("actor,expected", WRITERS)

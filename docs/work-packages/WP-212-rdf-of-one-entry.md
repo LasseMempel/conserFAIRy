@@ -1,6 +1,6 @@
 # WP-212: The RDF of one entry (term, class, property, record), shown in technical details
 
-Status: ready   <!-- ready set by the human 2026-11-25 ("yes") -->
+Status: review   <!-- ready set by the human 2026-11-25 ("yes") -->
 
 Tier: strong+review   ·   Depends on: WP-036, WP-179, WP-047   ·   Size: S–M (one commit series; split from WP-047, 2026-11-25)
 <!-- +review: new endpoints (AGENTS.md § Security-sensitive areas); rendering of user-supplied text (the Turtle view). -->
@@ -51,5 +51,24 @@ None of its own (URL scheme: 036 D2 / Q151; live or release: Q153 via WP-038 D2)
 None.
 
 ## Result
+- Backend: `core/services/entry_rdf.py` (`EntryRdfService`) writes one term, class or property with the kind's own writer
+  (`VocabularyExport`/`OntologyExport` `body(fmt, header=False)`: the entry's statements, without the scheme/`owl:Ontology` node;
+  derived `inScheme`, `topConceptOf`, the parent's `narrower`, OWL unions as in the project download), from the live row
+  (`ProjectContent.live(only=)`) or the release snapshot row. Routes in `core/api/rdf.py`: `GET …/resources/item/rdf?id=` and
+  `…/releases/{v}/resources/item/rdf?id=` (`id` must match `ENTRY_ID_PATTERN`: a notation or a kept URI without IRI-excluded
+  characters, else 422; unknown → 404; documentation and form projects → 422 `export.wrong_kind`). Records in `core/api/exports.py`:
+  `…/records/{id}/rdf` (was `…/export`, removed) and `…/releases/{v}/records/{id}/rdf` (`RecordExportService.release(v, only=)`:
+  the snapshot row, 404 if the release does not hold it). Not cached; `ProjectService.get` first in every route. File names
+  `<slug>[-<version>]-<entry>.<kind>.<ext>`; a kept URI is named by its last segment (`EntryRdfService.file_part`).
+- Frontend: `EntryRdf` (`components/entry-rdf.tsx`, hook `use-entry-rdf.ts`, `parseAs: "text"`, refetched on every open) shows
+  the Turtle in a `<pre>` and the downloads; it sits in the `TechnicalDetails` of the resource detail panel (`ResourceFields`
+  `technicalExtra`) and of an existing record's page (own panel below the completeness check). `lib/export-urls.ts`:
+  `entryRdfUrl(slug, {record}|{resource}, format, version?)` replaces `recordExportUrl`; `ConnectionsTarget` is now `EntryTarget`.
+- Tests: new `core/tests_entry_rdf.py`, `entry-rdf.test.tsx`, a case in `resource-detail.test.tsx` and `export-urls.test.ts`.
+  Rewritten for the renamed record route only (URL `…/export` → `…/rdf`): `tests_exports.py` (permissions, downloads),
+  `tests_record_classes.py` (reads), `records.test.tsx` (menu hrefs), `export-urls.test.ts` (record URL).
+- Not done: a released record is its snapshot row only, without the back references of its linked lists that the live record
+  adds (`RecordExportService._linked` reads live links); the frontend shows the live RDF only (no release view of single entries
+  exists yet). A term's RDF names its parent (`broader`) but not its children (`narrower` is written on the parent side).
 
 ## Review

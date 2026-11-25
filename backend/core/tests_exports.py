@@ -397,7 +397,7 @@ def test_api_permissions(setup, actor, expected):
     ReleaseService(users["owner"]).create(doc, "1")
     client = client_for(actor, users)
     for url in (
-        f"/api/projects/doc/records/{record.local_id}/export",
+        f"/api/projects/doc/records/{record.local_id}/rdf",
         "/api/projects/doc/rdf?format=jsonld",
         "/api/projects/doc/releases/1/rdf",
         f"/api/projects/doc/records/{record.local_id}/shacl",
@@ -410,7 +410,7 @@ def test_api_downloads_and_report(setup):
     users, doc = setup
     record = RecordService(doc, users["editor"]).create({})
     client = client_for("viewer", users)
-    response = client.get(f"/api/projects/doc/records/{record.local_id}/export")
+    response = client.get(f"/api/projects/doc/records/{record.local_id}/rdf")
     assert response["Content-Type"].startswith("text/turtle")
     assert response["Content-Disposition"] == f'attachment; filename="doc-{record.local_id.replace("/", "-")}.ttl"'
     all_records = client.get("/api/projects/doc/rdf?format=jsonld")

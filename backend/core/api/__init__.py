@@ -38,7 +38,7 @@ api.add_router("/projects", reuse_router)
 api.add_router("/projects", releases_router)
 api.add_router("/projects", profiles_router)
 api.add_router("/projects", rdf_router)
-api.add_router("/projects", exports_router)  # before records: `records/{path}/export` must win over `records/{path}`
+api.add_router("/projects", exports_router)  # before records: `records/{path}/rdf` must win over `records/{path}`
 api.add_router("/projects", records_router)
 api.add_router("/records", record_search_router)
 api.add_router("/organisations", organisations_router)

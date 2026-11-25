@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next"
 import type { ResourceOut } from "@/api/app/types.gen"
 import { ConnectionsSection } from "@/components/connections/connections-section"
+import { EntryRdf } from "@/components/entry-rdf"
 import { ValueSummary } from "@/components/ontology/value-summary"
 import { Badge } from "@/components/ui/badge"
 import { useEditor } from "@/components/resources/edit/use-editor"
@@ -102,6 +103,7 @@ export function ResourceBody({
           refs={refs}
           technicalOnly={property ? ["range"] : undefined}
           technicalRows={technicalRows}
+          technicalExtra={id ? <EntryRdf slug={project.slug} entry={{ resource: id }} /> : undefined}
         />
       )}
       {resource.inverse && !resource.data.inverseOf && (

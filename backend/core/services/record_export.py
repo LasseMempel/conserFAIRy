@@ -10,7 +10,7 @@ from rdflib import RDF, BNode, Graph, URIRef
 from rdflib.namespace import SH
 
 from core.models import Project, Release, Resource
-from core.services.errors import Conflict
+from core.services.errors import Conflict, NotFound
 from core.services.exporters.output import ExportCache
 from core.services.exporters.records import RecordRdfWriter
 from core.services.exporters.shacl import ProfileSource, ShaclProfileWriter
@@ -89,9 +89,13 @@ class RecordExportService:
         writer.header([writer.add(*row) for row in rows])
         return writer
 
-    def release(self, version: str) -> RecordRdfWriter:
-        """The records exactly as released, with the profile release pinned at that time (WP-025 task 5)."""
+    def release(self, version: str, only: str | None = None) -> RecordRdfWriter:
+        """The records exactly as released, with the profile release pinned at that time (WP-025 task 5); `only`: one record's
+        snapshot row (WP-212, Q153), 404 when the release has none."""
         release = ReleaseService.get(self.project, version)
+        rows = [row for row in release.snapshot["resources"] if only is None or row["local_id"] == only]
+        if only is not None and not rows:
+            raise NotFound("Record not found.", code="record.not_found")
         pinned = release.snapshot.get("pinned_profile")
         profile = ReleaseService.by_ref(pinned)
         if not profile:
@@ -103,7 +107,7 @@ class RecordExportService:
         writer.header(
             [
                 writer.add(row["local_id"], row["data"], row["type"], row.get("status"), row.get("replaced_by"))
-                for row in release.snapshot["resources"]
+                for row in rows
             ],
             version=release.version,
         )

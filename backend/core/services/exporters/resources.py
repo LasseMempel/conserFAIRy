@@ -40,9 +40,12 @@ class ProjectContent:
     imports: tuple[str, ...] = ()  # version IRIs of the releases an ontology builds on (`BuiltOn`)
 
     @classmethod
-    def live(cls, project: Project, imports: tuple[str, ...] = ()) -> "ProjectContent":
+    def live(cls, project: Project, imports: tuple[str, ...] = (), only: str | None = None) -> "ProjectContent":
+        """`only`: the row of one entry (WP-212), none if it does not exist."""
         uris = UriBuilder()
         rows = Resource.objects.filter(project=project).order_by("local_id").values(*ROW_FIELDS)
+        if only is not None:
+            rows = rows.filter(local_id=only)
         fields = {name: getattr(project, name) for name in PROJECT_FIELDS}
         return cls(fields, list(rows), uris.project_namespace(project), uris.project_uri(project), imports=imports)
 

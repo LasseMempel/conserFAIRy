@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-212: The linked data of one entry, shown in technical details (2026-11-25)
+- Every term, class, property and record has its own linked data: under "Technical details" of its panel or record page, as
+  Turtle text with downloads in Turtle and JSON-LD.
+- Addresses: `/api/projects/{slug}/resources/item/rdf?id=<code or address>` and `/api/projects/{slug}/records/{id}/rdf`, each also
+  under `…/releases/{version}/…` for the entry exactly as published (404 if that version does not hold it).
+- The old record address `…/records/{id}/export` is gone (no alias).
+
 ### WP-047: One download address and file name for every kind (2026-11-25)
 - Vocabularies, data models, forms and documentation projects all download under `/api/projects/{slug}/rdf` (current state) and
   `…/releases/{version}/rdf` (a published version), in Turtle and JSON-LD; vocabularies add the table of terms (CSV), data models

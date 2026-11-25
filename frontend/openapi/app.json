@@ -2364,11 +2364,13 @@
             "in": "path",
             "name": "version",
             "schema": {
+              "description": "Version of the release",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,49}$",
               "title": "Version",
               "type": "string"
             },
-            "required": true
+            "required": true,
+            "description": "Version of the release"
           },
           {
             "in": "query",
@@ -2398,10 +2400,126 @@
         ]
       }
     },
-    "/api/projects/{slug}/records/{record_id}/export": {
+    "/api/projects/{slug}/resources/item/rdf": {
       "get": {
-        "operationId": "export_record",
-        "summary": "Export Record",
+        "operationId": "entry_rdf",
+        "summary": "Entry Rdf",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "id",
+            "schema": {
+              "description": "Notation or kept URI of the entry",
+              "pattern": "^(?:[A-Za-z0-9._~-]{1,100}|(?:https?://|urn:)[^\\x00-\\x20<>\"{}|\\\\^`\\x7f]{1,1990})$",
+              "title": "Id",
+              "type": "string"
+            },
+            "required": true,
+            "description": "Notation or kept URI of the entry"
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "default": "ttl",
+              "enum": [
+                "ttl",
+                "jsonld"
+              ],
+              "title": "Format",
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "One term, class or property as it is now.",
+        "tags": [
+          "exports"
+        ]
+      }
+    },
+    "/api/projects/{slug}/releases/{version}/resources/item/rdf": {
+      "get": {
+        "operationId": "release_entry_rdf",
+        "summary": "Release Entry Rdf",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "schema": {
+              "description": "Version of the release",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,49}$",
+              "title": "Version",
+              "type": "string"
+            },
+            "required": true,
+            "description": "Version of the release"
+          },
+          {
+            "in": "query",
+            "name": "id",
+            "schema": {
+              "description": "Notation or kept URI of the entry",
+              "pattern": "^(?:[A-Za-z0-9._~-]{1,100}|(?:https?://|urn:)[^\\x00-\\x20<>\"{}|\\\\^`\\x7f]{1,1990})$",
+              "title": "Id",
+              "type": "string"
+            },
+            "required": true,
+            "description": "Notation or kept URI of the entry"
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "default": "ttl",
+              "enum": [
+                "ttl",
+                "jsonld"
+              ],
+              "title": "Format",
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "One term, class or property as released: its snapshot row (Q153).",
+        "tags": [
+          "exports"
+        ]
+      }
+    },
+    "/api/projects/{slug}/records/{record_id}/rdf": {
+      "get": {
+        "operationId": "record_rdf",
+        "summary": "Record Rdf",
         "parameters": [
           {
             "in": "path",
@@ -2444,6 +2562,71 @@
             "description": "OK"
           }
         },
+        "description": "One record as it is now (WP-212).",
+        "tags": [
+          "exports"
+        ]
+      }
+    },
+    "/api/projects/{slug}/releases/{version}/records/{record_id}/rdf": {
+      "get": {
+        "operationId": "release_record_rdf",
+        "summary": "Release Record Rdf",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "schema": {
+              "description": "Version of the release",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,49}$",
+              "title": "Version",
+              "type": "string"
+            },
+            "required": true,
+            "description": "Version of the release"
+          },
+          {
+            "in": "path",
+            "name": "record_id",
+            "schema": {
+              "description": "Notation of the record",
+              "pattern": "^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$",
+              "title": "Record Id",
+              "type": "string"
+            },
+            "required": true,
+            "description": "Notation of the record"
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "default": "ttl",
+              "enum": [
+                "ttl",
+                "jsonld"
+              ],
+              "title": "Format",
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "One record as released: its snapshot row (Q153), 404 when the release does not hold it.",
         "tags": [
           "exports"
         ]

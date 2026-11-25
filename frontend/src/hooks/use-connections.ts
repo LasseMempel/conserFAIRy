@@ -1,8 +1,9 @@
 import { useQuery, type QueryClient } from "@tanstack/react-query"
 import { recordConnectionsOptions, resourceConnectionsOptions } from "@/api/app/@tanstack/react-query.gen"
+import type { EntryTarget } from "@/lib/export-urls"
 
 /** The entry whose connections are listed: a record by its address, or a term, class or property by its local id. */
-export type ConnectionsTarget = { record: string } | { resource: string }
+export type ConnectionsTarget = EntryTarget
 
 const OPERATIONS = ["recordConnections", "resourceConnections"]
 

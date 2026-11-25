@@ -25,7 +25,7 @@ import type { RecordOut } from "@/api/app/types.gen"
 import { DeprecateRecordDialog } from "@/components/records/deprecate-record-dialog"
 import { useRecordMutations } from "@/hooks/use-records"
 import { toProblem } from "@/lib/api-errors"
-import { linkedDataDownloads, recordExportUrl } from "@/lib/export-urls"
+import { entryRdfUrl, linkedDataDownloads } from "@/lib/export-urls"
 
 /** The record's secondary actions (ADR-0023): linked-data downloads and, for editors, "no longer in use" (ADR-0031 § 4) and
  * delete after confirmation. */
@@ -54,7 +54,7 @@ export function RecordMenu({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {linkedDataDownloads((format) => recordExportUrl(slug, id, format), t).map((download) => (
+          {linkedDataDownloads((format) => entryRdfUrl(slug, { record: id }, format), t).map((download) => (
             <DropdownMenuItem key={download.href} asChild>
               <a href={download.href} download>
                 {download.label}

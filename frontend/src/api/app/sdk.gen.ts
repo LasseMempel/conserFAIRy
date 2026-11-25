@@ -46,8 +46,8 @@ import type {
   DeprecateResourceResponses,
   DeriveProfileData,
   DeriveProfileResponses,
-  ExportRecordData,
-  ExportRecordResponses,
+  EntryRdfData,
+  EntryRdfResponses,
   GetConceptData,
   GetConceptResponses,
   GetOntologyHeaderData,
@@ -106,6 +106,8 @@ import type {
   RecordConnectionsResponses,
   RecordIdentifiersData,
   RecordIdentifiersResponses,
+  RecordRdfData,
+  RecordRdfResponses,
   RecordSchemaData,
   RecordSchemaResponses,
   RecordShaclData,
@@ -116,10 +118,14 @@ import type {
   RegistryPropertiesResponses,
   ReleaseClassesData,
   ReleaseClassesResponses,
+  ReleaseEntryRdfData,
+  ReleaseEntryRdfResponses,
   ReleasePropertiesData,
   ReleasePropertiesResponses,
   ReleaseRdfData,
   ReleaseRdfResponses,
+  ReleaseRecordRdfData,
+  ReleaseRecordRdfResponses,
   RemoveImportData,
   RemoveImportResponses,
   RemoveMemberData,
@@ -980,13 +986,54 @@ export const releaseRdf = <ThrowOnError extends boolean = false>(
   })
 
 /**
- * Export Record
+ * Entry Rdf
+ *
+ * One term, class or property as it is now.
  */
-export const exportRecord = <ThrowOnError extends boolean = false>(
-  options: Options<ExportRecordData, ThrowOnError>
-): RequestResult<ExportRecordResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).get<ExportRecordResponses, unknown, ThrowOnError>({
-    url: "/api/projects/{slug}/records/{record_id}/export",
+export const entryRdf = <ThrowOnError extends boolean = false>(
+  options: Options<EntryRdfData, ThrowOnError>
+): RequestResult<EntryRdfResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<EntryRdfResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/resources/item/rdf",
+    ...options,
+  })
+
+/**
+ * Release Entry Rdf
+ *
+ * One term, class or property as released: its snapshot row (Q153).
+ */
+export const releaseEntryRdf = <ThrowOnError extends boolean = false>(
+  options: Options<ReleaseEntryRdfData, ThrowOnError>
+): RequestResult<ReleaseEntryRdfResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<ReleaseEntryRdfResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/releases/{version}/resources/item/rdf",
+    ...options,
+  })
+
+/**
+ * Record Rdf
+ *
+ * One record as it is now (WP-212).
+ */
+export const recordRdf = <ThrowOnError extends boolean = false>(
+  options: Options<RecordRdfData, ThrowOnError>
+): RequestResult<RecordRdfResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<RecordRdfResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/records/{record_id}/rdf",
+    ...options,
+  })
+
+/**
+ * Release Record Rdf
+ *
+ * One record as released: its snapshot row (Q153), 404 when the release does not hold it.
+ */
+export const releaseRecordRdf = <ThrowOnError extends boolean = false>(
+  options: Options<ReleaseRecordRdfData, ThrowOnError>
+): RequestResult<ReleaseRecordRdfResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<ReleaseRecordRdfResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/releases/{version}/records/{record_id}/rdf",
     ...options,
   })
 

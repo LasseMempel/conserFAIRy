@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import type { PropertyOut } from "@/api/app/types.gen"
 import { PropertyValue, type RefHandler } from "@/components/resources/property-value"
 import { TechnicalDetails, type TechnicalRow } from "@/components/technical-details"
@@ -27,14 +28,23 @@ type FieldsProps = {
   refs: RefHandler
   technicalOnly?: string[]
   technicalRows?: TechnicalRow[]
+  technicalExtra?: ReactNode
 }
 
 /**
  * All stored values of a resource, with the plain labels of the edit form; property names and IRIs in "Technical details" (D1).
  * `technicalOnly`: values shown only there (text as it is, e.g. the prose version note of an imported data model, WP-120 D3);
- * `technicalRows`: more rows for the panel (e.g. the OWL type and range address of a property, WP-124).
+ * `technicalRows`: more rows for the panel (e.g. the OWL type and range address of a property, WP-124); `technicalExtra`: content
+ * below them (the entry's RDF, WP-212).
  */
-export function ResourceFields({ data, properties, refs, technicalOnly = [], technicalRows = [] }: FieldsProps) {
+export function ResourceFields({
+  data,
+  properties,
+  refs,
+  technicalOnly = [],
+  technicalRows = [],
+  technicalExtra,
+}: FieldsProps) {
   const label = usePropertyLabel()
   const groups = groupFields(
     Object.fromEntries(Object.entries(data).filter(([key]) => !technicalOnly.includes(key))),
@@ -68,7 +78,7 @@ export function ResourceFields({ data, properties, refs, technicalOnly = [], tec
           </dl>
         </section>
       ))}
-      <TechnicalDetails rows={technical} />
+      <TechnicalDetails rows={technical}>{technicalExtra}</TechnicalDetails>
     </div>
   )
 }

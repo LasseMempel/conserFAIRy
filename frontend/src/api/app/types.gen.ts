@@ -3472,6 +3472,8 @@ export type ReleaseRdfData = {
     slug: string
     /**
      * Version
+     *
+     * Version of the release
      */
     version: string
   }
@@ -3491,7 +3493,73 @@ export type ReleaseRdfResponses = {
   200: unknown
 }
 
-export type ExportRecordData = {
+export type EntryRdfData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query: {
+    /**
+     * Id
+     *
+     * Notation or kept URI of the entry
+     */
+    id: string
+    /**
+     * Format
+     */
+    format?: "ttl" | "jsonld"
+  }
+  url: "/api/projects/{slug}/resources/item/rdf"
+}
+
+export type EntryRdfResponses = {
+  /**
+   * OK
+   */
+  200: unknown
+}
+
+export type ReleaseEntryRdfData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+    /**
+     * Version
+     *
+     * Version of the release
+     */
+    version: string
+  }
+  query: {
+    /**
+     * Id
+     *
+     * Notation or kept URI of the entry
+     */
+    id: string
+    /**
+     * Format
+     */
+    format?: "ttl" | "jsonld"
+  }
+  url: "/api/projects/{slug}/releases/{version}/resources/item/rdf"
+}
+
+export type ReleaseEntryRdfResponses = {
+  /**
+   * OK
+   */
+  200: unknown
+}
+
+export type RecordRdfData = {
   body?: never
   path: {
     /**
@@ -3511,10 +3579,46 @@ export type ExportRecordData = {
      */
     format?: "ttl" | "jsonld"
   }
-  url: "/api/projects/{slug}/records/{record_id}/export"
+  url: "/api/projects/{slug}/records/{record_id}/rdf"
 }
 
-export type ExportRecordResponses = {
+export type RecordRdfResponses = {
+  /**
+   * OK
+   */
+  200: unknown
+}
+
+export type ReleaseRecordRdfData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+    /**
+     * Version
+     *
+     * Version of the release
+     */
+    version: string
+    /**
+     * Record Id
+     *
+     * Notation of the record
+     */
+    record_id: string
+  }
+  query?: {
+    /**
+     * Format
+     */
+    format?: "ttl" | "jsonld"
+  }
+  url: "/api/projects/{slug}/releases/{version}/records/{record_id}/rdf"
+}
+
+export type ReleaseRecordRdfResponses = {
   /**
    * OK
    */

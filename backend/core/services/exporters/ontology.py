@@ -32,11 +32,13 @@ class OntologyExport:
         self.content = content
         self.frozen = content.fields.get("origin") == Project.Origin.FROZEN
 
-    def body(self, fmt: str) -> str:
+    def body(self, fmt: str, header: bool = True) -> str:
+        """`header=False`: the elements only, without the `owl:Ontology` node (one entry, WP-212)."""
         output = RdfOutput("owl", "rdfs", "dcterms", "skos", "vann", "crm")
         self.graph = output.graph
         self.writer = ResourceRdfWriter(output, self.content.namespace, self._class_lists, frozenset(CLASS_LISTS))
-        self._header()
+        if header:
+            self._header()
         for row in self.content.rows:
             if self.frozen or UriBuilder.is_own(self.content.namespace, row["local_id"]):
                 self.writer.add(row)
