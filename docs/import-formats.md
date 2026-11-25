@@ -32,7 +32,7 @@ Prefixes: `skos:`, `dcterms:`, `rdfs:`, `owl:`, `sh:` (standard), `dash: <http:/
   class or `[ owl:unionOf (A B …) ]` of named classes** (stored as a list with union meaning, at most 50 classes, longer is refused:
   `owl.union_too_long`; counted as `union_domains`/`union_ranges`; ADR-0029 § 5). Several `rdfs:domain` (or `rdfs:range`) statements mean
   intersection in RDFS and are refused; other class expressions (nested, intersections, restrictions) are ignored axioms. Missing domain or
-  range is listed in the import report (Q28). The ontology export (WP-047) writes a list of two or more as `owl:unionOf`.
+  range is listed in the import report (Q28). The ontology export (WP-179) writes a list of two or more as `owl:unionOf`.
   Also `rdfs:subPropertyOf`, `skos:definition`.
 - Kept between named elements (WP-133): `owl:inverseOf` (at most one per property, naming a property; else refused:
   `owl.inverse_several`, `owl.inverse_not_property`; CRM states both directions, both are kept), `owl:equivalentClass` and
@@ -40,6 +40,13 @@ Prefixes: `skos:`, `dcterms:`, `rdfs:`, `owl:`, `sh:` (standard), `dash: <http:/
   (or a subclass); the vocabulary is chosen in the profile.
 - RDFS terms are read as well: `rdfs:Class` as a class, `rdf:Property` as a datatype property if its range is `rdfs:Literal` or an `xsd:` datatype,
   otherwise as an object property.
+- **Export** (WP-179; `/rdf` and `/releases/{v}/rdf`, `format=ttl|jsonld|xml`): one `owl:Ontology` with the stored header
+  fields, `vann:preferredNamespaceUri` (not for frozen projects, Q165), `owl:versionInfo` and `owl:versionIRI` of a release (a kept
+  prose `versionInfo` instead of the version) and `owl:imports <version IRI>` per built-on release the caller can read (else its
+  conserFAIRy version IRI); own elements with every stored field, domain/range of two or more classes as `[ a owl:Class ;
+  owl:unionOf (…) ]`, `owl:inverseOf` as stored (one side), deprecated ones with `owl:deprecated` and `dcterms:isReplacedBy`;
+  elements taken in from built-on releases only as `<uri> a owl:Class` (or property), no labels (D4). Every entry of a frozen
+  project is written as its own. This importer reads the file back to the same elements with no ignored axioms.
 - Form details stay out of the ontology: a generic property (e.g. `crm:P70_documents`) used for different kinds of things needs no sub-property per
   kind; the profile qualifies the path step by class (Q28, WP-016).
 

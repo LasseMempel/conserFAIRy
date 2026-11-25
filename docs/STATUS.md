@@ -33,8 +33,10 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
 - Settings: `URL_PREFIX` → script name, static URL, cookie paths. Report and export are cached only after the permission check.
 - Exports (WP-036): every RDF writer sits on `exporters/output.py` (formats, prefixes, file names, `ExportCache`); entries of
   vocabularies/ontologies via `ResourceRdfWriter` from live rows or a snapshot (`ProjectContent`), so a release export is its
-  snapshot. `/rdf` and `/releases/{v}/rdf`: the kind picks the writer (`project_rdf.WRITERS`), other kinds 422 `export.wrong_kind`.
-  Every CSV cell goes through `csv_cell` (formula prefix `'`).
+  snapshot. `/rdf` and `/releases/{v}/rdf`: the kind picks the writer (`project_rdf.WRITERS`: SKOS + CSV, OWL + RDF/XML), the
+  writer its `FORMATS`; other kinds and formats 422 `export.wrong_kind`. Every CSV cell goes through `csv_cell` (formula prefix `'`).
+  OWL: foreign = outside the namespace (`UriBuilder.is_own`), written bare; frozen projects: all own. `owl:imports` only of
+  readable built-on releases (`BuiltOn`, part of the cache key).
 
 ## Frontend (`frontend/`)
 - Path prefix (`URL_PREFIX`) and theme (`VITE_THEME`, one build per theme) at build time; absolute paths outside the router via

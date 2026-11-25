@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-179: Data model downloads (2026-11-25)
+- A data model downloads as OWL in Turtle, JSON-LD and RDF/XML (for Protégé and older tools): "Download all" on the classes page
+  gives its current state, the menu of each published version gives that version exactly as published.
+- The file holds the ontology header (title, licence, version and version IRI, and `owl:imports` with the version of every data
+  model it builds on), every own class and property with all its fields, domains and ranges of several classes as one
+  `owl:unionOf`, inverses once, and replaced elements as deprecated with their replacement. Elements taken in from another data
+  model are only declared; they are defined at their source. Importing the file again yields the same elements.
+- Private data models stay hidden from strangers; visitors of public ones are rate-limited as for other downloads.
+
 ### WP-036: Vocabulary downloads (2026-11-25)
 - A vocabulary downloads as linked data (Turtle, JSON-LD) and as a table (CSV): "Download all" on the terms page gives its
   current state, the menu of each published version gives that version exactly as published.

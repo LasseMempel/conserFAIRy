@@ -1,6 +1,6 @@
 # WP-179: OWL export of an ontology project and release
 
-Status: ready   <!-- ready set by the human 2026-11-25 ("yes") -->
+Status: review   <!-- ready set by the human 2026-11-25 ("yes") -->
 
 Tier: strong+review   ·   Depends on: WP-025, WP-036   ·   Size: M (one commit series)
 <!-- +review: new endpoints (AGENTS.md § Security-sensitive areas). Depends on 036 for the shared `ResourceRdfWriter` (036 D1). -->
@@ -68,5 +68,25 @@ validated slugs/versions only.
 ## Human steps
 
 ## Result
+- `exporters/ontology.py`: `OntologyExport` (`FORMATS` ttl, jsonld, xml): header via `ProjectHeaderService(ONTOLOGY).data_of`,
+  `vann:preferredNamespaceUri` (not for frozen projects), release `owl:versionInfo` (unless a prose one is kept) and `owl:versionIRI`,
+  `owl:imports` from `ProjectContent.imports`; own rows through `ResourceRdfWriter` with domain/range written by the kind
+  (`written_by_additions`, new: one class direct, several as `[ a owl:Class ; owl:unionOf (…) ]`); foreign rows bare (D4).
+- `exporters/resources.py`: `ProjectContent.imports` and `BuiltOn` (built-on releases as cited version IRIs, live from
+  `ReleaseService.imported`, a release from its snapshot's `imports`; only projects the caller can read, so the list is part of the
+  cache key). `UriBuilder.cited_version_uri` (D3 fallback: the conserFAIRy version IRI), `conserfairy_version_uri`, `is_own`
+  (ADR-0032 § 2). `output.FORMATS` + `xml` (`application/rdf+xml`, `.rdf`, rdflib `xml`). `ProjectRdfService(project, user)`:
+  ontologies → `OntologyExport`; a format the kind's writer lacks (CSV of an ontology, RDF/XML of a vocabulary) → 422
+  `export.wrong_kind` with `params.format`.
+- Not as written: **frozen projects** (KuR, CRM) store no namespace, so the namespace rule would make all their elements foreign;
+  every entry of a frozen project is written as own (Q165, for WP-206). `rdfs:isDefinedBy` is written nowhere (D4 for foreign;
+  own elements: the importer would report it as an unknown predicate); ADR-0025 B3 still names it (Q166).
+- Frontend: "Download all" on the classes page and the ontology formats in each version's menu (`ontologyDownloads`,
+  `entriesDownloads`, `EntriesFormat`); `exports.formats.xml` in de + en.
+- Tests: `core/tests_ontology_export.py` (round trip of every construct through `OwlMapper` with no ignored axioms or unknown
+  predicates; union, inverse once, bare foreign; header pins the built-on release; unreadable built-on not cited; fallback version
+  IRI; formats isomorphic; release equals snapshot; KuR release → Turtle → new frozen import equals the seed; CRM as RDF/XML;
+  labels with markup in RDF/XML; permissions, anonymous on public, file names, CSV 422). `tests_vocabulary_export.py::
+  test_other_kinds_answer_wrong_kind` rewritten to a profile project (ontologies download now). `class-table.test.tsx`: links.
 
 ## Review
