@@ -3470,7 +3470,7 @@ export type ProjectRdfData = {
     /**
      * Format
      */
-    format?: "ttl" | "jsonld" | "csv"
+    format?: "ttl" | "jsonld" | "xml" | "csv"
   }
   url: "/api/projects/{slug}/rdf"
 }
@@ -3498,7 +3498,7 @@ export type ReleaseRdfData = {
     /**
      * Format
      */
-    format?: "ttl" | "jsonld" | "csv"
+    format?: "ttl" | "jsonld" | "xml" | "csv"
   }
   url: "/api/projects/{slug}/releases/{version}/rdf"
 }

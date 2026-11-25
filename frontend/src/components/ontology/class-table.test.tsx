@@ -1,9 +1,18 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
-import { getProject, getRelease, getResource, listResources, registryProperties, resourceTree } from "@/api/app/sdk.gen"
+import {
+  getProject,
+  getRelease,
+  getResource,
+  listReleases,
+  listResources,
+  registryProperties,
+  resourceTree,
+} from "@/api/app/sdk.gen"
 import type { ResourceOut } from "@/api/app/types.gen"
 import { ClassBrowser } from "@/components/ontology/class-browser"
+import { ReleaseList } from "@/components/project/release-list"
 import { projectFixture } from "@/test/fixtures"
 import { findClassGraph } from "@/test/graph"
 import { renderWithProviders } from "@/test/render"
@@ -126,5 +135,35 @@ describe("the class table (WP-129)", () => {
     expect(split).not.toBeNull()
     expect(split.contains(graph)).toBe(true)
     expect(list.compareDocumentPosition(graph) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+})
+
+describe("Data model downloads (WP-179)", () => {
+  const formats = [
+    ["as linked data (Turtle)", "ttl"],
+    ["as linked data (JSON-LD)", "jsonld"],
+    ["as linked data (RDF/XML)", "xml"],
+  ]
+
+  it("the classes page downloads the data model as it is now, in every format", async () => {
+    renderWithProviders(<ClassBrowser project={project} />)
+    await userEvent.click(await screen.findByRole("button", { name: "Download all" }))
+    for (const [name, format] of formats)
+      expect(screen.getByRole("menuitem", { name })).toHaveAttribute("href", `/api/projects/kur/rdf?format=${format}`)
+    expect(screen.queryByRole("menuitem", { name: "as a table (CSV)" })).toBeNull()
+  })
+
+  it("each version downloads the data model exactly as published, next to JSON", async () => {
+    vi.mocked(listReleases).mockResolvedValue({
+      data: [{ version: "0.4", created_at: "2026-11-10T10:00:00Z", created_by: null }],
+    } as never)
+    renderWithProviders(<ReleaseList slug="kur" kind="ontology" />)
+    await userEvent.click(await screen.findByRole("button", { name: "Download" }))
+    for (const [name, format] of formats)
+      expect(screen.getByRole("menuitem", { name })).toHaveAttribute(
+        "href",
+        `/api/projects/kur/releases/0.4/rdf?format=${format}`
+      )
+    expect(screen.getByRole("menuitem", { name: "as JSON" })).toHaveAttribute("href", "/api/projects/kur/releases/0.4")
   })
 })

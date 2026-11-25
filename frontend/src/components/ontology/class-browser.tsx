@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next"
+import { DownloadMenu } from "@/components/download-menu"
 import { BuildsOn } from "@/components/ontology/builds-on"
 import { ClassTable } from "@/components/ontology/class-table"
 import { EntryFilters } from "@/components/ontology/entry-filters"
@@ -13,6 +14,7 @@ import { useOntologyFilters } from "@/hooks/use-ontology-filters"
 import { useOntologyView } from "@/hooks/use-ontology-view"
 import { useBuiltOn, type ReusingProject } from "@/hooks/use-reuse"
 import { toProblem } from "@/lib/api-errors"
+import { ontologyDownloads, projectRdfUrl } from "@/lib/export-urls"
 import { isDeprecated } from "@/lib/ontology-graph-filter"
 
 /** The classes as a table with the graph beside it (WP-129: no class tree; parents change in the edit form or by connecting classes
@@ -33,7 +35,13 @@ export function ClassBrowser({ project }: { project: ReusingProject }) {
       <BuildsOn project={project} kind="class" builtOn={builtOn} taken={(uri) => tree.data?.nodes.has(uri) ?? false} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         {tree.data ? <EntryFilters filters={filters} foreign /> : <span />}
-        <NewResourceButton project={project} type={CLASS} onCreate={view.create} />
+        <div className="flex flex-wrap items-center gap-2">
+          <DownloadMenu
+            label={t("exports.downloadAll")}
+            downloads={ontologyDownloads((format) => projectRdfUrl(project.slug, format), t)}
+          />
+          <NewResourceButton project={project} type={CLASS} onCreate={view.create} />
+        </div>
       </div>
       {(tree.isLoading || classes.isLoading) && <Spinner aria-label={t("common.loading")} />}
       {error && <ProblemAlert problem={toProblem(error)} />}

@@ -1,7 +1,7 @@
 """Downloads of a project's entries (WP-036 D2, Q151): `/rdf` is the current state, `/releases/{version}/rdf` a release snapshot;
-the project kind chooses the writer (vocabularies today; other kinds answer 422 `export.wrong_kind`). Read permission as the project
-(`ProjectService.get` first), open to anonymous visitors of public projects and throttled for them; the current state is cached only
-after the permission check."""
+the project kind chooses the writer (vocabularies: SKOS + CSV, ontologies: OWL; other kinds and formats answer 422
+`export.wrong_kind`). Read permission as the project (`ProjectService.get` first), open to anonymous visitors of public projects
+and throttled for them; the current state is cached only after the permission check."""
 
 from typing import Literal
 
@@ -15,12 +15,12 @@ from core.services.project_rdf import ProjectRdfService
 from core.services.projects import ProjectService
 
 router = Router(tags=["exports"])
-DownloadFormat = Literal["ttl", "jsonld", "csv"]
+DownloadFormat = Literal["ttl", "jsonld", "xml", "csv"]  # the writer of the kind accepts its own (422 else)
 
 
 def _service(request: HttpRequest, slug: str) -> ProjectRdfService:
     project, _ = ProjectService(request.user).get(slug)
-    return ProjectRdfService(project)
+    return ProjectRdfService(project, request.user)
 
 
 @router.get("/{slug}/rdf", auth=None, response={200: None}, throttle=ANONYMOUS_EXPORTS)

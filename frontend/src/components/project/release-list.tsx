@@ -8,7 +8,7 @@ import { EditionDialog } from "@/components/imports/edition-dialog"
 import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { toProblem } from "@/lib/api-errors"
-import { linkedDataDownloads, projectRdfUrl, releaseExportUrl, vocabularyDownloads } from "@/lib/export-urls"
+import { entriesDownloads, linkedDataDownloads, projectRdfUrl, releaseExportUrl } from "@/lib/export-urls"
 import { appPath } from "@/lib/paths"
 
 /** Download URL of a release snapshot (JSON, `GET /api/projects/{slug}/releases/{version}`); a plain link, not a fetch. */
@@ -76,9 +76,7 @@ function ReleaseTable({ slug, kind }: { slug: string; kind?: string }) {
                   ...(kind === "documentation"
                     ? linkedDataDownloads((format) => releaseExportUrl(slug, release.version, format), t)
                     : []),
-                  ...(kind === "vocabulary"
-                    ? vocabularyDownloads((format) => projectRdfUrl(slug, format, release.version), t)
-                    : []),
+                  ...entriesDownloads(kind, (format) => projectRdfUrl(slug, format, release.version), t),
                   { label: t("exports.json"), href: releaseUrl(slug, release.version) },
                 ]}
               />

@@ -2352,6 +2352,7 @@
               "enum": [
                 "ttl",
                 "jsonld",
+                "xml",
                 "csv"
               ],
               "title": "Format",
@@ -2403,6 +2404,7 @@
               "enum": [
                 "ttl",
                 "jsonld",
+                "xml",
                 "csv"
               ],
               "title": "Format",

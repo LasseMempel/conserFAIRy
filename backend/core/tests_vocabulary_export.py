@@ -222,8 +222,8 @@ def test_api_downloads(voc):
 
 def test_other_kinds_answer_wrong_kind(world):
     users, _ = world
-    Project.objects.create(slug="onto", kind="ontology", title={"en": "o"}, visibility="public")
-    response = client_for("anonymous", users).get("/api/projects/onto/rdf")
+    Project.objects.create(slug="prof", kind="profile", title={"en": "p"}, visibility="public")
+    response = client_for("anonymous", users).get("/api/projects/prof/rdf")
     assert response.status_code == 422 and response.json()["code"] == "export.wrong_kind"
 
 

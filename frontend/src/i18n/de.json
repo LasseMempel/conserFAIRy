@@ -901,7 +901,8 @@
     "downloadAll": "Alle herunterladen",
     "formats": {
       "ttl": "Turtle",
-      "jsonld": "JSON-LD"
+      "jsonld": "JSON-LD",
+      "xml": "RDF/XML"
     },
     "linkedData": "als Linked Data ({{format}})",
     "json": "als JSON",
