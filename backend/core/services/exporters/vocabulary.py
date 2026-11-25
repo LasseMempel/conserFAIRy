@@ -38,6 +38,7 @@ def csv_cell(text: str) -> str:
 
 class VocabularyExport:
     FORMATS = ("ttl", "jsonld", "csv")
+    NAME = "skos"  # the kind in the file name (WP-047 D2)
 
     def __init__(self, content: ProjectContent):
         self.content = content

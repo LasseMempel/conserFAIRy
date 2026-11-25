@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Spinner } from "@/components/ui/spinner"
 import { useRecords, useRecordSchemas, type IssueFilter } from "@/hooks/use-records"
 import { toProblem } from "@/lib/api-errors"
-import { linkedDataDownloads, projectExportUrl } from "@/lib/export-urls"
+import { projectDownloads } from "@/lib/export-urls"
 import { canEdit, canManage } from "@/lib/roles"
 import { recordTitle } from "@/lib/records"
 
@@ -70,7 +70,7 @@ export function RecordList({ project }: { project: ProjectDetailOut }) {
           {hasRecords && (
             <DownloadMenu
               label={t("exports.downloadAll")}
-              downloads={linkedDataDownloads((format) => projectExportUrl(project.slug, format), t)}
+              downloads={projectDownloads(project.kind, project.slug, t)}
             />
           )}
           {canEdit(project) && project.pinned_profile && <NewRecordMenu project={project} />}

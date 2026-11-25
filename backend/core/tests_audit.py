@@ -277,9 +277,9 @@ def test_shapes_etag_changes_with_the_project_metadata(world, ontology):
     users, _ = world
     import_profile(users["owner"], slug="prof", mode="continued")
     client = client_for("owner", users)
-    etag = client.get("/api/projects/prof/profile/shapes.ttl")["ETag"]
+    etag = client.get("/api/projects/prof/rdf")["ETag"]
     assert call(client, "patch", "/api/projects/prof", {"title": {"en": "Renamed"}}).status_code == 200
-    assert client.get("/api/projects/prof/profile/shapes.ttl", HTTP_IF_NONE_MATCH=etag).status_code == 200
+    assert client.get("/api/projects/prof/rdf", HTTP_IF_NONE_MATCH=etag).status_code == 200
 
 
 # --- task 1: importers on hostile input -----------------------------------------------------------------------------

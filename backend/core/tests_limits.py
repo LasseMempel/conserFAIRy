@@ -105,9 +105,9 @@ def public_doc(setup):
 def test_anonymous_exports_are_throttled_and_members_are_not(public_doc, low_rates):
     users, _ = public_doc
     anonymous = client_for("anonymous", users)
-    urls = ("/api/projects/doc/shacl", "/api/projects/doc/export", "/api/projects/doc/shacl")
+    urls = ("/api/projects/doc/shacl", "/api/projects/doc/rdf", "/api/projects/doc/shacl")
     assert [anonymous.get(url).status_code for url in urls] == [200, 200, 429]  # one bucket for every export
-    assert anonymous.get("/api/projects/doc/export", REMOTE_ADDR="198.51.100.7").status_code == 200  # another client
+    assert anonymous.get("/api/projects/doc/rdf", REMOTE_ADDR="198.51.100.7").status_code == 200  # another client
     viewer = client_for("other", users)
     assert {viewer.get("/api/projects/doc/shacl").status_code for _ in range(3)} == {200}
 
@@ -117,7 +117,7 @@ def test_anonymous_searches_have_their_own_bucket_and_members_are_not_throttled(
     users, _ = public_doc
     anonymous = client_for("anonymous", users)
     search = "/api/records/search?q=first&class="
-    assert anonymous.get("/api/projects/doc/export").status_code == 200  # the export bucket is another one
+    assert anonymous.get("/api/projects/doc/rdf").status_code == 200  # the export bucket is another one
     assert [anonymous.get(search).status_code for _ in range(3)] == [200, 200, 429]
     assert anonymous.get(search).json()["code"] == "throttle.too_many"
     assert anonymous.get(search, REMOTE_ADDR="198.51.100.8").status_code == 200  # another client
@@ -130,7 +130,7 @@ def test_no_proxies_by_default_ignores_the_forwarded_header(public_doc, low_rate
     assert settings.NINJA_NUM_PROXIES == 0 and ninja_settings.NUM_PROXIES == 0
     anonymous = client_for("anonymous", users)
     codes = [
-        anonymous.get("/api/projects/doc/export", HTTP_X_FORWARDED_FOR=f"203.0.113.{i}").status_code for i in range(3)
+        anonymous.get("/api/projects/doc/rdf", HTTP_X_FORWARDED_FOR=f"203.0.113.{i}").status_code for i in range(3)
     ]
     assert codes == [200, 200, 429]
 
@@ -143,9 +143,7 @@ def test_a_forged_forwarded_entry_gives_no_fresh_bucket_behind_two_proxies(publi
 
     def get(forged: str, client_ip="192.0.2.10"):
         header = f"{forged}, {client_ip}, 10.0.0.2"
-        return anonymous.get(
-            "/api/projects/doc/export", HTTP_X_FORWARDED_FOR=header, REMOTE_ADDR="172.18.0.3"
-        ).status_code
+        return anonymous.get("/api/projects/doc/rdf", HTTP_X_FORWARDED_FOR=header, REMOTE_ADDR="172.18.0.3").status_code
 
     assert [get(f"203.0.113.{i}") for i in range(3)] == [200, 200, 429]
     assert get("203.0.113.99", client_ip="192.0.2.11") == 200  # a real other client
@@ -154,9 +152,7 @@ def test_a_forged_forwarded_entry_gives_no_fresh_bucket_behind_two_proxies(publi
 def test_the_throttle_never_stores_a_client_address(public_doc):
     """WP-080 review: expired rows of the database cache stay until it is full, so the key holds a hash, not the address."""
     users, _ = public_doc
-    assert (
-        client_for("anonymous", users).get("/api/projects/doc/export", REMOTE_ADDR="198.51.100.23").status_code == 200
-    )
+    assert client_for("anonymous", users).get("/api/projects/doc/rdf", REMOTE_ADDR="198.51.100.23").status_code == 200
     with connection.cursor() as cursor:
         cursor.execute("SELECT cache_key FROM django_cache")
         keys = [row[0] for row in cursor.fetchall()]
@@ -203,7 +199,7 @@ def test_report_is_cached_until_a_record_changes(public_doc, validations):
 def test_export_is_cached_until_the_project_changes(public_doc):
     users, doc = public_doc
     anonymous = client_for("anonymous", users)
-    first = anonymous.get("/api/projects/doc/export").content
+    first = anonymous.get("/api/projects/doc/rdf").content
     assert (
         cache.get(record_export.RecordExportService(Project.objects.get(pk=doc.pk)).cache_key("export", "ttl"))
         is not None
@@ -211,17 +207,17 @@ def test_export_is_cached_until_the_project_changes(public_doc):
     doc.refresh_from_db()
     doc.license = "https://creativecommons.org/licenses/by/4.0/"
     doc.save()
-    second = anonymous.get("/api/projects/doc/export").content
+    second = anonymous.get("/api/projects/doc/rdf").content
     assert second != first and b"creativecommons.org/licenses/by/4.0" in second
 
 
 @pytest.mark.parametrize("actor,expected", [("anonymous", 404), ("other", 404), ("viewer", 200)])
 def test_cached_report_is_not_served_once_the_project_is_private(public_doc, validations, actor, expected):
     users, doc = public_doc
-    for url in ("/api/projects/doc/shacl", "/api/projects/doc/export"):
+    for url in ("/api/projects/doc/shacl", "/api/projects/doc/rdf"):
         assert client_for("anonymous", users).get(url).status_code == 200  # now cached
     Project.objects.filter(pk=doc.pk).update(visibility="private")
     client = client_for(actor, users)
-    for url in ("/api/projects/doc/shacl", "/api/projects/doc/export"):
+    for url in ("/api/projects/doc/shacl", "/api/projects/doc/rdf"):
         assert client.get(url).status_code == expected, url
     assert len(validations) == 1  # the member got the cached report

@@ -228,6 +228,34 @@ describe("Publish version and make a copy", () => {
     )
   })
 
+  it("downloads the form and each published version as linked data (WP-047)", async () => {
+    renderWithProviders(<ProfileDesigner project={profileProject()} />)
+    fireEvent.pointerDown(await screen.findByRole("button", { name: "Download" }), { button: 0, ctrlKey: false })
+    for (const [name, format] of [
+      ["as linked data (Turtle)", "ttl"],
+      ["as linked data (JSON-LD)", "jsonld"],
+    ]) {
+      expect(await screen.findByRole("menuitem", { name })).toHaveAttribute(
+        "href",
+        `/api/projects/prof/rdf?format=${format}`
+      )
+    }
+    expect(screen.getAllByRole("menuitem")).toHaveLength(2)
+  })
+
+  it("offers the shapes of a published version in its download menu", async () => {
+    vi.mocked(listReleases).mockResolvedValue({
+      data: [{ version: "0.3", created_at: "2026-11-10T10:00:00Z", created_by: null }],
+    } as never)
+    renderWithProviders(<ReleaseList slug="prof" kind="profile" />)
+    fireEvent.pointerDown(await screen.findByRole("button", { name: "Download" }), { button: 0, ctrlKey: false })
+    expect(await screen.findByRole("menuitem", { name: "as linked data (JSON-LD)" })).toHaveAttribute(
+      "href",
+      "/api/projects/prof/releases/0.3/rdf?format=jsonld"
+    )
+    expect(screen.getByRole("menuitem", { name: "as JSON" })).toBeInTheDocument()
+  })
+
   it("makes a copy of a published version and opens it", async () => {
     vi.mocked(listReleases).mockResolvedValue({
       data: [{ version: "0.3", created_at: "2026-11-10T10:00:00Z", created_by: null }],

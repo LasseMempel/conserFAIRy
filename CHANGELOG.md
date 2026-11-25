@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-047: One download address and file name for every kind (2026-11-25)
+- Vocabularies, data models, forms and documentation projects all download under `/api/projects/{slug}/rdf` (current state) and
+  `…/releases/{version}/rdf` (a published version), in Turtle and JSON-LD; vocabularies add the table of terms (CSV), data models
+  RDF/XML.
+- New: a form downloads its shapes (SHACL) from the form page and from each published version, exactly as published.
+- Files are named `<project>[-<version>].<kind>.<ext>`, e.g. `kur-form-0.4.shacl.ttl`, `thesaurus.skos.jsonld`.
+- The old addresses `…/export`, `…/releases/{version}/export` and `…/profile/shapes.ttl` are gone (no aliases); one record still
+  downloads from its own address until WP-212.
+
 ### WP-214: Spike — JSON-LD as the stored and exchange format (2026-11-25)
 - Report `docs/archive/spikes/wp-214.md` for the data format decision (Q168, WP-217): records, vocabularies and data models stored
   as JSON-LD read as exactly today's linked data, but only form shapes gain enough to be worth a further look; records would need

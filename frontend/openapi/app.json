@@ -2157,35 +2157,6 @@
         ]
       }
     },
-    "/api/projects/{slug}/profile/shapes.ttl": {
-      "get": {
-        "operationId": "profile_shapes",
-        "summary": "Profile Shapes",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "slug",
-            "schema": {
-              "title": "Slug",
-              "type": "string"
-            },
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          },
-          "304": {
-            "description": "Not Modified"
-          }
-        },
-        "description": "The profile as a SHACL file (docs/import-formats.md § SHACL profile); importing it gives the same profile.",
-        "tags": [
-          "profiles"
-        ]
-      }
-    },
     "/api/projects/{slug}/profile/ontology": {
       "put": {
         "operationId": "move_profile_ontology",
@@ -2364,9 +2335,12 @@
         "responses": {
           "200": {
             "description": "OK"
+          },
+          "304": {
+            "description": "Not Modified"
           }
         },
-        "description": "The project's entries as they are now (what every reader of the project sees).",
+        "description": "The project as it is now (what every reader of the project sees).",
         "tags": [
           "exports"
         ]
@@ -2418,7 +2392,7 @@
             "description": "OK"
           }
         },
-        "description": "The entries of a release, exactly as released.",
+        "description": "The project as released, exactly (immutable snapshot).",
         "tags": [
           "exports"
         ]
@@ -2470,96 +2444,6 @@
             "description": "OK"
           }
         },
-        "tags": [
-          "exports"
-        ]
-      }
-    },
-    "/api/projects/{slug}/export": {
-      "get": {
-        "operationId": "export_records",
-        "summary": "Export Records",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "slug",
-            "schema": {
-              "title": "Slug",
-              "type": "string"
-            },
-            "required": true
-          },
-          {
-            "in": "query",
-            "name": "format",
-            "schema": {
-              "default": "ttl",
-              "enum": [
-                "ttl",
-                "jsonld"
-              ],
-              "title": "Format",
-              "type": "string"
-            },
-            "required": false
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "description": "All records of the project as they are now.",
-        "tags": [
-          "exports"
-        ]
-      }
-    },
-    "/api/projects/{slug}/releases/{version}/export": {
-      "get": {
-        "operationId": "export_release",
-        "summary": "Export Release",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "slug",
-            "schema": {
-              "title": "Slug",
-              "type": "string"
-            },
-            "required": true
-          },
-          {
-            "in": "path",
-            "name": "version",
-            "schema": {
-              "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,49}$",
-              "title": "Version",
-              "type": "string"
-            },
-            "required": true
-          },
-          {
-            "in": "query",
-            "name": "format",
-            "schema": {
-              "default": "ttl",
-              "enum": [
-                "ttl",
-                "jsonld"
-              ],
-              "title": "Format",
-              "type": "string"
-            },
-            "required": false
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "description": "The records of a documentation release, exactly as released.",
         "tags": [
           "exports"
         ]

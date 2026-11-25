@@ -8,6 +8,7 @@ from core.models import Profile, Project, Release
 from core.permissions import ProjectPermissions
 from core.schemas.profiles import WIDGETS_BY_KIND, ProfileContent, one_form
 from core.services.errors import Conflict, ErrorItem, Invalid, NotFound
+from core.services.profile_schema import SCHEMA_VERSION
 from core.services.projects import ProjectService
 from core.services.property_candidates import PropertyCandidates
 from core.services.record_fit import FitReport
@@ -20,6 +21,12 @@ from core.services.upgrades import UpgradeCheck, UpgradeReport
 class ProfileService:
     def __init__(self, user=None):
         self.user = user
+
+    @staticmethod
+    def etag(project: Project, part: str) -> str:
+        """The ETag of a generated part of the profile (schema, shapes): the project revision changes with every profile write
+        (ADR-0015)."""
+        return f'"{project.slug}-{project.revision}-{part}-v{SCHEMA_VERSION}"'
 
     @staticmethod
     def validate(class_forms: list, default_class: str | None) -> dict:

@@ -369,7 +369,7 @@ describe("Downloads and completeness check (WP-025, WP-071)", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Download all" }))
     expect(screen.getByRole("menuitem", { name: "as linked data (Turtle)" })).toHaveAttribute(
       "href",
-      "/api/projects/doc/export?format=ttl"
+      "/api/projects/doc/rdf?format=ttl"
     )
     await userEvent.keyboard("{Escape}")
     fireEvent.click(screen.getByRole("button", { name: "Check all records" }))
@@ -394,7 +394,7 @@ describe("Downloads and completeness check (WP-025, WP-071)", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Download" }))
     expect(screen.getByRole("menuitem", { name: "as linked data (Turtle)" })).toHaveAttribute(
       "href",
-      "/api/projects/doc/releases/1/export?format=ttl"
+      "/api/projects/doc/releases/1/rdf?format=ttl"
     )
     expect(screen.getByRole("menuitem", { name: "as JSON" })).toHaveAttribute("href", "/api/projects/doc/releases/1")
   })

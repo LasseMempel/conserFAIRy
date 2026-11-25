@@ -6,15 +6,18 @@ from pathlib import Path
 import pytest
 from django.core.management import call_command
 from jsonschema import Draft202012Validator
-from rdflib import Graph
+from rdflib import RDF, Graph, URIRef
 
 from core.models import Membership, Profile, Project
 from core.services.errors import Invalid
 from core.services.exporters.shacl import ShaclProfileWriter
+from core.services.identifiers import UriBuilder
+from core.services.importers.shacl_fields import CFY
 from core.services.profile_schema import ProfileSchemaBuilder
 from core.services.profiles import ProfileService
 from core.services.record_forms import effective_fields
 from core.services.record_validation import RecordValidator
+from core.services.releases import ReleaseService
 from core.testing.profiles import GOOD, content, import_profile, reimport, validated_form
 from core.testing import client_for
 from core.testing.records import BACK_KEY, INT, LIST_KEY, OBJECT
@@ -359,7 +362,8 @@ class TestApi:
         client = client_for(actor, users)
         for url in (
             f"/api/projects/{slug}/profile/schema?kind=conformance",
-            f"/api/projects/{slug}/profile/shapes.ttl",
+            f"/api/projects/{slug}/rdf",
+            f"/api/projects/{slug}/rdf?format=jsonld",
         ):
             assert client.get(url).status_code == expected
 
@@ -375,7 +379,24 @@ class TestApi:
             ).status_code
             == 304
         )
-        shapes = client.get("/api/projects/pub/profile/shapes.ttl")
+        shapes = client.get("/api/projects/pub/rdf")
         assert shapes["Content-Type"].startswith("text/turtle") and b"cfy:Profile" in shapes.content
+        assert shapes["Content-Disposition"] == 'attachment; filename="pub.shacl.ttl"'
+        assert client.get("/api/projects/pub/rdf", HTTP_IF_NONE_MATCH=shapes["ETag"]).status_code == 304
+        assert client.get("/api/projects/pub/profile/shapes.ttl").status_code == 404  # one scheme (WP-047 D1)
+
+    def test_released_form_downloads_its_shapes(self, world, ontology):
+        """WP-047: a release of a form downloads the shapes of its snapshot, in Turtle and JSON-LD."""
+        users, _ = world
+        project, _ = import_profile(users["owner"], slug="pub", mode="continued", visibility="public")
+        ReleaseService(users["owner"]).create(project, "1")
+        client = client_for("anonymous", users)
+        response = client.get("/api/projects/pub/releases/1/rdf?format=jsonld")
+        assert response["Content-Type"].startswith("application/ld+json")
+        assert response["Content-Disposition"] == 'attachment; filename="pub-1.shacl.jsonld"'
+        released = Graph().parse(data=response.content, format="json-ld")
+        assert set(released.subjects(RDF.type, CFY.Profile)) == {URIRef(UriBuilder().project_uri(project))}
+        assert client.get("/api/projects/pub/releases/2/rdf").status_code == 404
+        assert client.get("/api/projects/pub/releases/1/rdf?format=xml").status_code == 422
         assert client.get("/api/projects/pub/profile/schema", {"kind": "other"}).status_code == 422
         assert Project.objects.get(slug="pub").kind == "profile"

@@ -14,15 +14,7 @@ export function recordExportUrl(slug: string, id: string, format: RdfFormat): st
   return appPath(`/api/projects/${enc(slug)}/records/${enc(id)}/export?format=${format}`)
 }
 
-export function projectExportUrl(slug: string, format: RdfFormat): string {
-  return appPath(`/api/projects/${enc(slug)}/export?format=${format}`)
-}
-
-export function releaseExportUrl(slug: string, version: string, format: RdfFormat): string {
-  return appPath(`/api/projects/${enc(slug)}/releases/${enc(version)}/export?format=${format}`)
-}
-
-/** The entries of a vocabulary or ontology as they are now, or of one of its releases (`/rdf`, WP-036, WP-179). */
+/** A project as it is now, or one of its releases (`/rdf`, WP-047): entries, the form's shapes or the records, by kind. */
 export function projectRdfUrl(slug: string, format: EntriesFormat, version?: string): string {
   const release = version === undefined ? "" : `/releases/${enc(version)}`
   return appPath(`/api/projects/${enc(slug)}${release}/rdf?format=${format}`)
@@ -41,27 +33,30 @@ export function pointerPath(pointer: string): (string | number)[] {
 
 export type Download = { label: string; href: string }
 
-function linkedDataDownload(format: LinkedDataFormat, href: string, t: TFunction): Download {
+function download(format: EntriesFormat, href: string, t: TFunction): Download {
+  if (format === "csv") return { label: t("exports.table"), href }
   return { label: t("exports.linkedData", { format: t(`exports.formats.${format}`) }), href }
 }
 
-/** The linked-data downloads (Turtle, JSON-LD) of one export (a record, all records or a version), labelled for the download menu. */
-export function linkedDataDownloads(url: (format: RdfFormat) => string, t: TFunction): Download[] {
-  return RDF_FORMATS.map((format) => linkedDataDownload(format, url(format), t))
+/** The formats of `/rdf` by project kind: vocabularies add the table of terms (CSV, ADR-0007), data models RDF/XML for Protégé
+ * and older tools (WP-179 D1); forms and documentation offer linked data only. */
+const KIND_FORMATS: Record<string, EntriesFormat[]> = {
+  vocabulary: [...RDF_FORMATS, "csv"],
+  ontology: [...RDF_FORMATS, "xml"],
+  profile: RDF_FORMATS,
+  documentation: RDF_FORMATS,
 }
 
-/** The downloads of a vocabulary: linked data, then the table of terms (CSV, ADR-0007). */
-export function vocabularyDownloads(url: (format: EntriesFormat) => string, t: TFunction): Download[] {
-  return [...linkedDataDownloads(url, t), { label: t("exports.table"), href: url("csv") }]
+/** The downloads of one export in the given formats (linked data by default), labelled for the download menu. */
+export function linkedDataDownloads<F extends EntriesFormat = RdfFormat>(
+  url: (format: F) => string,
+  t: TFunction,
+  formats: readonly F[] = RDF_FORMATS as F[]
+): Download[] {
+  return formats.map((format) => download(format, url(format), t))
 }
 
-/** The downloads of a data model (OWL): Turtle, JSON-LD and RDF/XML for Protégé and older tools (WP-179 D1). */
-export function ontologyDownloads(url: (format: EntriesFormat) => string, t: TFunction): Download[] {
-  return [...linkedDataDownloads(url, t), linkedDataDownload("xml", url("xml"), t)]
-}
-
-/** The downloads of a project's entries by kind (none for profiles and documentation). */
-export function entriesDownloads(kind: string | undefined, url: (format: EntriesFormat) => string, t: TFunction) {
-  if (kind === "vocabulary") return vocabularyDownloads(url, t)
-  return kind === "ontology" ? ontologyDownloads(url, t) : []
+/** The downloads of a project by kind, as it is now or of one release (WP-047 task 3). */
+export function projectDownloads(kind: string | undefined, slug: string, t: TFunction, version?: string): Download[] {
+  return linkedDataDownloads((format) => projectRdfUrl(slug, format, version), t, KIND_FORMATS[kind ?? ""] ?? [])
 }

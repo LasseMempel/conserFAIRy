@@ -26,6 +26,7 @@ CLASS_LISTS = {"domain": RDFS.domain, "range": RDFS.range}
 
 class OntologyExport:
     FORMATS = ("ttl", "jsonld", "xml")
+    NAME = "owl"  # the kind in the file name (WP-047 D2)
 
     def __init__(self, content: ProjectContent):
         self.content = content

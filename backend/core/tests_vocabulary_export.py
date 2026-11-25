@@ -211,20 +211,21 @@ def test_api_downloads(voc):
     client = client_for("viewer", users)
     response = client.get("/api/projects/private-vocab/rdf")
     assert response["Content-Type"].startswith("text/turtle")
-    assert response["Content-Disposition"] == 'attachment; filename="private-vocab.ttl"'
+    assert response["Content-Disposition"] == 'attachment; filename="private-vocab.skos.ttl"'
     assert client.get("/api/projects/private-vocab/rdf?format=jsonld")["Content-Type"].startswith("application/ld+json")
     csv_response = client.get("/api/projects/private-vocab/releases/1/rdf?format=csv")
-    assert csv_response["Content-Disposition"] == 'attachment; filename="private-vocab-1.csv"'
+    assert csv_response["Content-Disposition"] == 'attachment; filename="private-vocab-1.skos.csv"'
     assert csv_response.content.decode().startswith("notation,prefLabel@de")
     assert client.get("/api/projects/private-vocab/releases/9/rdf").status_code == 404
     assert client.get("/api/projects/private-vocab/rdf?format=xml").status_code == 422
 
 
-def test_other_kinds_answer_wrong_kind(world):
+def test_formats_of_other_kinds_answer_wrong_kind(world):
     users, _ = world
     Project.objects.create(slug="prof", kind="profile", title={"en": "p"}, visibility="public")
-    response = client_for("anonymous", users).get("/api/projects/prof/rdf")
+    response = client_for("anonymous", users).get("/api/projects/prof/rdf?format=csv")
     assert response.status_code == 422 and response.json()["code"] == "export.wrong_kind"
+    assert response.json()["params"] == {"kind": "profile", "format": "csv"}
 
 
 def test_anonymous_on_public_is_allowed_cached_and_throttled(world, settings):

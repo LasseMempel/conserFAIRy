@@ -1,6 +1,6 @@
 # WP-047: RDF view and download for every kind and release, one naming scheme
 
-Status: ready   <!-- ready set by the human 2026-11-25 ("yes") -->
+Status: review   <!-- ready set by the human 2026-11-25 ("yes") -->
 
 Tier: strong+review   ·   Depends on: WP-036, WP-179, WP-025   ·   Size: M (one commit series)
 <!-- +review: endpoints change (one naming scheme, per-resource RDF). -->
@@ -59,5 +59,19 @@ validated slugs and versions.
 ## Human steps
 
 ## Result
+- Backend: `core/services/project_rdf.py` holds one download per kind (`DOWNLOADS`: `VocabularyDownload`, `OntologyDownload`,
+  `FormDownload`, `RecordsDownload`), each with `NAME` (file-name kind) and `FORMATS`; `core/api/rdf.py` serves all of them and
+  answers 304 for a form's live shapes on a matching `If-None-Match` (ETag via `ProfileService.etag`, unchanged formula). The
+  format is checked before anything else (422 before 404 for an unstarted form). `ShaclProfileWriter.write(fmt)` also writes
+  JSON-LD; `RdfOutput.file_name(..., kind=)`. Removed: `export_records`, `export_release`, `profile_shapes`.
+- Frontend: `projectDownloads(kind, slug, t, version?)` builds every project menu (terms, classes, records, form, each release);
+  `linkedDataDownloads` takes a format list (CSV labelled as table); `projectExportUrl`, `releaseExportUrl`,
+  `vocabularyDownloads`, `ontologyDownloads`, `entriesDownloads` deleted. The form page shows a "Download" menu beside the class
+  form tabs.
+- Tests rewritten for the new routes and names: `tests_exports` (records live/release, old routes 404), `tests_profile_schema`
+  (form permissions incl. JSON-LD, ETag 304, release download, `shapes.ttl` 404), `tests_vocabulary_export` (wrong-kind test now
+  asks a form for CSV, since forms have a download), `tests_ontology_export`, `tests_limits`, `tests_audit` (AUDIT-14 on the new
+  route, still xfail); frontend `export-urls.test.ts` (new), form page and form release menus, `records.test.tsx` URLs.
+- Not changed: `docs/domain-model.md` § Exports still says "generated `profile.shapes.ttl`" (wording only).
 
 ## Review

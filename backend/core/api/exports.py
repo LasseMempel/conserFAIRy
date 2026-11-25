@@ -1,7 +1,7 @@
-"""RDF export and SHACL report of documentation records (WP-025). Read permission as the record list; logic in
-core.services.record_export. `format=ttl|jsonld` for RDF; reports are JSON, or the raw `sh:ValidationReport` with `format=ttl`.
-Open to anonymous visitors of public projects (open data, WP-080 D3), throttled for them; the project-wide report and export are
-cached per project state, always after the permission check in `_service`."""
+"""RDF of one documentation record and SHACL reports (WP-025); all records and their releases download from `/rdf` (WP-047,
+core/api/rdf.py). Read permission as the record list; logic in core.services.record_export. `format=ttl|jsonld` for RDF; reports
+are JSON, or the raw `sh:ValidationReport` with `format=ttl`. Open to anonymous visitors of public projects (open data, WP-080
+D3), throttled for them; the project-wide report is cached per project state, always after the permission check in `_service`."""
 
 from typing import Literal
 
@@ -10,7 +10,6 @@ from ninja import Path, Router
 
 from core.api.throttles import ANONYMOUS_EXPORTS
 from core.schemas.records import ShaclReportOut
-from core.schemas.releases import VERSION_PATTERN
 from core.services.exporters.output import FORMATS, RdfOutput
 from core.services.exporters.records import RecordRdfWriter
 from core.services.projects import ProjectService
@@ -27,12 +26,12 @@ def _service(request: HttpRequest, slug: str) -> RecordExportService:
     return RecordExportService(project, request.user)
 
 
-def download(body: str, fmt: str, *parts: str) -> HttpResponse:
-    """A download named `slug[-id|-version].ext` (`RdfOutput.file_name`)."""
+def download(body: str, fmt: str, *parts: str, kind: str | None = None) -> HttpResponse:
+    """A download named `slug[-id|-version][.kind].ext` (`RdfOutput.file_name`)."""
     return HttpResponse(
         body,
         content_type=f"{FORMATS[fmt].content_type}; charset=utf-8",
-        headers={"Content-Disposition": f'attachment; filename="{RdfOutput.file_name(fmt, *parts)}"'},
+        headers={"Content-Disposition": f'attachment; filename="{RdfOutput.file_name(fmt, *parts, kind=kind)}"'},
     )
 
 
@@ -51,24 +50,6 @@ def _report(body: dict | str):
 def export_record(request: HttpRequest, slug: str, record_id: str = NOTATION, format: RdfFormat = "ttl"):
     body = _service(request, slug).record(record_id).serialize(format)
     return download(body, format, slug, record_id)
-
-
-@router.get("/{slug}/export", auth=None, response={200: None}, throttle=ANONYMOUS_EXPORTS)
-def export_records(request: HttpRequest, slug: str, format: RdfFormat = "ttl"):
-    """All records of the project as they are now."""
-    service = _service(request, slug)
-    return download(service.cached("export", format, lambda: service.all().serialize(format)), format, slug)
-
-
-@router.get("/{slug}/releases/{version}/export", auth=None, response={200: None}, throttle=ANONYMOUS_EXPORTS)
-def export_release(
-    request: HttpRequest,
-    slug: str,
-    version: str = Path(..., pattern=rf"^{VERSION_PATTERN.pattern}$"),
-    format: RdfFormat = "ttl",
-):
-    """The records of a documentation release, exactly as released."""
-    return download(_service(request, slug).release(version).serialize(format), format, slug, version)
 
 
 @router.get("/{slug}/records/{record_id}/shacl", auth=None, response=ShaclReportOut, throttle=ANONYMOUS_EXPORTS)

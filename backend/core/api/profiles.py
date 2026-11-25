@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.http import HttpRequest, JsonResponse
 from ninja import Query, Router, Status
 from ninja.security import SessionAuth
 
@@ -20,8 +20,7 @@ from core.schemas.profile_api import (
     PropertyCandidateOut,
 )
 from core.schemas.projects import ProjectOut
-from core.services.exporters.shacl import ShaclProfileWriter
-from core.services.profile_schema import SCHEMA_VERSION, ProfileSchemaBuilder
+from core.services.profile_schema import ProfileSchemaBuilder
 from core.services.profiles import ProfileService
 from core.services.record_forms import effective_fields
 from core.services.projects import ProjectService
@@ -55,7 +54,7 @@ def _etag(request: HttpRequest, slug: str, part: str):
     """The profile, readable for the user, and its ETag (the project revision changes with every profile write, ADR-0015)."""
     project, _ = ProjectService(request.user).get(slug)
     profile = ProfileService.get(project)
-    etag = f'"{project.slug}-{project.revision}-{part}-v{SCHEMA_VERSION}"'
+    etag = ProfileService.etag(project, part)
     return profile, etag, request.headers.get("If-None-Match") == etag
 
 
@@ -68,19 +67,6 @@ def profile_schema(request: HttpRequest, slug: str, kind: Literal["structure", "
     form = profile.default_form  # one form per class form: WP-148
     schema = getattr(ProfileSchemaBuilder(effective_fields(form), form["groups"]), kind)()
     return JsonResponse(schema, headers={"ETag": etag})
-
-
-@router.get("/{slug}/profile/shapes.ttl", response={200: None, 304: None}, auth=None)
-def profile_shapes(request: HttpRequest, slug: str):
-    """The profile as a SHACL file (docs/import-formats.md § SHACL profile); importing it gives the same profile."""
-    profile, etag, fresh = _etag(request, slug, "shapes")
-    if fresh:
-        return Status(304, None)
-    return HttpResponse(
-        ShaclProfileWriter(profile).write(),
-        content_type="text/turtle; charset=utf-8",
-        headers={"ETag": etag, "Content-Disposition": f'attachment; filename="{slug}-shapes.ttl"'},
-    )
 
 
 @router.post("/{slug}/profile", response={201: ProfileOut}, auth=session)

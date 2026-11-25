@@ -57,9 +57,11 @@ class RdfOutput:
         return self.graph.serialize(format=FORMATS[fmt].rdflib)
 
     @staticmethod
-    def file_name(fmt: str, *parts: str) -> str:
-        """`slug[-version].ext`; the parts are validated slugs, notations and versions only, so they need no further encoding."""
-        return "-".join(part.replace("/", "-") for part in parts) + "." + FORMATS[fmt].extension
+    def file_name(fmt: str, *parts: str, kind: str | None = None) -> str:
+        """`slug[-version][.kind].ext` (WP-047 D2: `kur-form-0.4.shacl.ttl`); the parts are validated slugs, notations and
+        versions only and `kind` one of the writers' names, so they need no further encoding."""
+        stem = "-".join(part.replace("/", "-") for part in parts)
+        return ".".join([stem, *([kind] if kind else []), FORMATS[fmt].extension])
 
 
 class ExportCache:

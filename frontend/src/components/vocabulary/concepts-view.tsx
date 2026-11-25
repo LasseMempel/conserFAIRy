@@ -16,7 +16,7 @@ import { useSelectedItem } from "@/hooks/use-selected-item"
 import { useTreeMove } from "@/hooks/use-tree-move"
 import { useView } from "@/hooks/use-view"
 import { toProblem } from "@/lib/api-errors"
-import { projectRdfUrl, vocabularyDownloads } from "@/lib/export-urls"
+import { projectDownloads } from "@/lib/export-urls"
 import { mayEditResource } from "@/lib/resources"
 
 /** The concepts of a vocabulary as table or tree (remembered per project) with the detail panel. */
@@ -34,10 +34,7 @@ export function ConceptsView({ project }: { project: ProjectOut }) {
         <ViewSwitch kind="concepts" value={view} onChange={setView} />
         <div className="flex flex-wrap items-center gap-2">
           <LanguageSwitch languages={project.languages} value={lang} onChange={setLang} />
-          <DownloadMenu
-            label={t("exports.downloadAll")}
-            downloads={vocabularyDownloads((format) => projectRdfUrl(project.slug, format), t)}
-          />
+          <DownloadMenu label={t("exports.downloadAll")} downloads={projectDownloads(project.kind, project.slug, t)} />
           <NewResourceButton project={project} type={CONCEPT} onCreate={create} />
         </div>
       </div>

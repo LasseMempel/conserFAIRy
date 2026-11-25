@@ -398,8 +398,8 @@ def test_api_permissions(setup, actor, expected):
     client = client_for(actor, users)
     for url in (
         f"/api/projects/doc/records/{record.local_id}/export",
-        "/api/projects/doc/export?format=jsonld",
-        "/api/projects/doc/releases/1/export",
+        "/api/projects/doc/rdf?format=jsonld",
+        "/api/projects/doc/releases/1/rdf",
         f"/api/projects/doc/records/{record.local_id}/shacl",
         "/api/projects/doc/shacl",
     ):
@@ -413,9 +413,19 @@ def test_api_downloads_and_report(setup):
     response = client.get(f"/api/projects/doc/records/{record.local_id}/export")
     assert response["Content-Type"].startswith("text/turtle")
     assert response["Content-Disposition"] == f'attachment; filename="doc-{record.local_id.replace("/", "-")}.ttl"'
-    assert client.get("/api/projects/doc/export?format=jsonld")["Content-Type"].startswith("application/ld+json")
+    all_records = client.get("/api/projects/doc/rdf?format=jsonld")
+    assert all_records["Content-Type"].startswith("application/ld+json")
+    assert all_records["Content-Disposition"] == 'attachment; filename="doc.records.jsonld"'
     body = client.get("/api/projects/doc/shacl").json()
     assert body["conforms"] is False and {r["pointer"] for r in body["results"]} == {f"/{NAME}", f"/{PART}"}
     raw = client.get("/api/projects/doc/shacl?format=ttl")
     assert raw["Content-Type"].startswith("text/turtle") and "ValidationReport" in raw.content.decode()
-    assert client.get("/api/projects/prof/export").status_code == 404  # only documentation projects have records
+    ReleaseService(users["owner"]).create(doc, "1")
+    released = client.get("/api/projects/doc/releases/1/rdf")
+    assert released["Content-Disposition"] == 'attachment; filename="doc-1.records.ttl"'
+    assert client.get("/api/projects/doc/rdf?format=xml").json()["params"] == {"kind": "documentation", "format": "xml"}
+    for old in (
+        "/api/projects/doc/export",
+        "/api/projects/doc/releases/1/export",
+    ):  # one scheme, no aliases (WP-047 D1)
+        assert client.get(old).status_code == 404

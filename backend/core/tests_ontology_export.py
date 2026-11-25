@@ -224,8 +224,8 @@ def test_api_downloads_and_formats(mine):
     client = client_for("viewer", users)
     response = client.get("/api/projects/mine/releases/1/rdf?format=xml")
     assert response["Content-Type"].startswith("application/rdf+xml")
-    assert response["Content-Disposition"] == 'attachment; filename="mine-1.rdf"'
-    assert client.get("/api/projects/mine/rdf")["Content-Disposition"] == 'attachment; filename="mine.ttl"'
+    assert response["Content-Disposition"] == 'attachment; filename="mine-1.owl.rdf"'
+    assert client.get("/api/projects/mine/rdf")["Content-Disposition"] == 'attachment; filename="mine.owl.ttl"'
     wrong = client.get("/api/projects/mine/rdf?format=csv")
     assert wrong.status_code == 422 and wrong.json()["code"] == "export.wrong_kind"
     assert wrong.json()["params"] == {"kind": "ontology", "format": "csv"}

@@ -5,6 +5,7 @@ import { listSourcesOptions } from "@/api/app/@tanstack/react-query.gen"
 import type { ProfileOut, ProjectDetailOut } from "@/api/app/types.gen"
 import { ProblemAlert } from "@/components/problem-alert"
 import { ConflictDialog } from "@/components/conflict-dialog"
+import { DownloadMenu } from "@/components/download-menu"
 import { AddFieldDialog } from "@/components/profile-editor/add-field-dialog"
 import { ClassFormSettings } from "@/components/profile-editor/class-form-settings"
 import { ClassFormTabs } from "@/components/profile-editor/class-form-tabs"
@@ -25,6 +26,7 @@ import { useDesignerCopy } from "@/hooks/use-designer-copy"
 import { staleProfile, useProfile, useReplaceProfile, useSaveProfile } from "@/hooks/use-profile"
 import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard"
 import { errorCode, toProblem } from "@/lib/api-errors"
+import { projectDownloads } from "@/lib/export-urls"
 import { pickLang } from "@/lib/lang"
 import type { ProfileGroup } from "@/lib/profile-draft"
 import { canEdit } from "@/lib/roles"
@@ -136,7 +138,10 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
         )}
         {editable && <OntologyUpgrade slug={project.slug} profile={profile} dirty={dirty} />}
         {save.error && !conflict && <ProblemAlert problem={toProblem(save.error)} />}
-        <ClassFormTabs />
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <ClassFormTabs />
+          <DownloadMenu downloads={projectDownloads(project.kind, project.slug, t)} />
+        </div>
         <ClassFormSettings key={`settings-${active}`} />
         <DesignerSections key={active} />
         <FieldSettings />

@@ -29,8 +29,6 @@ import {
   deprecateResource,
   deriveProfile,
   exportRecord,
-  exportRecords,
-  exportRelease,
   getConcept,
   getOntologyHeader,
   getOrganisation,
@@ -58,7 +56,6 @@ import {
   pinProfile,
   profileProperties,
   profileSchema,
-  profileShapes,
   projectRdf,
   recordConnections,
   recordIdentifiers,
@@ -124,8 +121,6 @@ import type {
   DeriveProfileData,
   DeriveProfileResponse,
   ExportRecordData,
-  ExportRecordsData,
-  ExportReleaseData,
   GetConceptData,
   GetConceptResponse,
   GetOntologyHeaderData,
@@ -178,7 +173,6 @@ import type {
   ProfilePropertiesResponse,
   ProfileSchemaData,
   ProfileSchemaResponse,
-  ProfileShapesData,
   ProjectRdfData,
   RecordConnectionsData,
   RecordConnectionsResponse,
@@ -1178,27 +1172,6 @@ export const profileSchemaOptions = (options: Options<ProfileSchemaData>) =>
     queryKey: profileSchemaQueryKey(options),
   })
 
-export const profileShapesQueryKey = (options: Options<ProfileShapesData>) => createQueryKey("profileShapes", options)
-
-/**
- * Profile Shapes
- *
- * The profile as a SHACL file (docs/import-formats.md § SHACL profile); importing it gives the same profile.
- */
-export const profileShapesOptions = (options: Options<ProfileShapesData>) =>
-  queryOptions<unknown, DefaultError, unknown, ReturnType<typeof profileShapesQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await profileShapes({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      })
-      return data
-    },
-    queryKey: profileShapesQueryKey(options),
-  })
-
 /**
  * Move Profile Ontology
  *
@@ -1273,7 +1246,7 @@ export const projectRdfQueryKey = (options: Options<ProjectRdfData>) => createQu
 /**
  * Project Rdf
  *
- * The project's entries as they are now (what every reader of the project sees).
+ * The project as it is now (what every reader of the project sees).
  */
 export const projectRdfOptions = (options: Options<ProjectRdfData>) =>
   queryOptions<unknown, DefaultError, unknown, ReturnType<typeof projectRdfQueryKey>>({
@@ -1294,7 +1267,7 @@ export const releaseRdfQueryKey = (options: Options<ReleaseRdfData>) => createQu
 /**
  * Release Rdf
  *
- * The entries of a release, exactly as released.
+ * The project as released, exactly (immutable snapshot).
  */
 export const releaseRdfOptions = (options: Options<ReleaseRdfData>) =>
   queryOptions<unknown, DefaultError, unknown, ReturnType<typeof releaseRdfQueryKey>>({
@@ -1327,48 +1300,6 @@ export const exportRecordOptions = (options: Options<ExportRecordData>) =>
       return data
     },
     queryKey: exportRecordQueryKey(options),
-  })
-
-export const exportRecordsQueryKey = (options: Options<ExportRecordsData>) => createQueryKey("exportRecords", options)
-
-/**
- * Export Records
- *
- * All records of the project as they are now.
- */
-export const exportRecordsOptions = (options: Options<ExportRecordsData>) =>
-  queryOptions<unknown, DefaultError, unknown, ReturnType<typeof exportRecordsQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await exportRecords({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      })
-      return data
-    },
-    queryKey: exportRecordsQueryKey(options),
-  })
-
-export const exportReleaseQueryKey = (options: Options<ExportReleaseData>) => createQueryKey("exportRelease", options)
-
-/**
- * Export Release
- *
- * The records of a documentation release, exactly as released.
- */
-export const exportReleaseOptions = (options: Options<ExportReleaseData>) =>
-  queryOptions<unknown, DefaultError, unknown, ReturnType<typeof exportReleaseQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await exportRelease({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      })
-      return data
-    },
-    queryKey: exportReleaseQueryKey(options),
   })
 
 export const recordShaclQueryKey = (options: Options<RecordShaclData>) => createQueryKey("recordShacl", options)

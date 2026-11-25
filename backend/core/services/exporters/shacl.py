@@ -68,7 +68,7 @@ class ShaclProfileWriter:
         self.shape_names: set[str] = set()
         self.roots: dict[str, URIRef] = {}  # class → root shape of its class form
 
-    def write(self) -> str:
+    def write(self, fmt: str = "ttl") -> str:
         self._header()
         forms = self.profile.ordered_forms()
         self.roots = {
@@ -81,7 +81,7 @@ class ShaclProfileWriter:
             self._groups(form["groups"])
             self._node_shape(root, form["class"], None, tree.root)
             self._properties(root, tree.list_root)
-        return self.output.serialize("ttl")
+        return self.output.serialize(fmt)
 
     # --- header and groups --------------------------------------------------------------------
     def _header(self) -> None:

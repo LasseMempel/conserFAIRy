@@ -34,8 +34,10 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
 - Settings: `URL_PREFIX` → script name, static URL, cookie paths. Report and export are cached only after the permission check.
 - Exports (WP-036): every RDF writer sits on `exporters/output.py` (formats, prefixes, file names, `ExportCache`); entries of
   vocabularies/ontologies via `ResourceRdfWriter` from live rows or a snapshot (`ProjectContent`), so a release export is its
-  snapshot. `/rdf` and `/releases/{v}/rdf`: the kind picks the writer (`project_rdf.WRITERS`: SKOS + CSV, OWL + RDF/XML), the
-  writer its `FORMATS`; other kinds and formats 422 `export.wrong_kind`. Every CSV cell goes through `csv_cell` (formula prefix `'`).
+  snapshot. Every project download is `/rdf` and `/releases/{v}/rdf` (WP-047): the kind picks the download
+  (`project_rdf.DOWNLOADS`: SKOS + CSV, OWL + RDF/XML, SHACL, records), the download its `FORMATS` (other formats 422
+  `export.wrong_kind`) and the `<kind>` of `<slug>[-<version>].<kind>.<ext>`; a form's live shapes carry the profile ETag. Only one
+  record still downloads from `records/{id}/export` (WP-212); the frontend builds menus with `projectDownloads`. Every CSV cell goes through `csv_cell` (formula prefix `'`).
   OWL: foreign = outside the namespace (`UriBuilder.is_own`), written bare; frozen projects: all own. `owl:imports` only of
   readable built-on releases (`BuiltOn`, part of the cache key).
 - `backend/spikes/` is not app code: spike scripts and their tests (WP-214 JSON-LD), deleted when Q168 is decided; never import

@@ -3376,25 +3376,6 @@ export type ProfileSchemaResponses = {
 
 export type ProfileSchemaResponse = ProfileSchemaResponses[keyof ProfileSchemaResponses]
 
-export type ProfileShapesData = {
-  body?: never
-  path: {
-    /**
-     * Slug
-     */
-    slug: string
-  }
-  query?: never
-  url: "/api/projects/{slug}/profile/shapes.ttl"
-}
-
-export type ProfileShapesResponses = {
-  /**
-   * OK
-   */
-  200: unknown
-}
-
 export type MoveProfileOntologyData = {
   body: OntologyMoveIn
   path: {
@@ -3534,58 +3515,6 @@ export type ExportRecordData = {
 }
 
 export type ExportRecordResponses = {
-  /**
-   * OK
-   */
-  200: unknown
-}
-
-export type ExportRecordsData = {
-  body?: never
-  path: {
-    /**
-     * Slug
-     */
-    slug: string
-  }
-  query?: {
-    /**
-     * Format
-     */
-    format?: "ttl" | "jsonld"
-  }
-  url: "/api/projects/{slug}/export"
-}
-
-export type ExportRecordsResponses = {
-  /**
-   * OK
-   */
-  200: unknown
-}
-
-export type ExportReleaseData = {
-  body?: never
-  path: {
-    /**
-     * Slug
-     */
-    slug: string
-    /**
-     * Version
-     */
-    version: string
-  }
-  query?: {
-    /**
-     * Format
-     */
-    format?: "ttl" | "jsonld"
-  }
-  url: "/api/projects/{slug}/releases/{version}/export"
-}
-
-export type ExportReleaseResponses = {
   /**
    * OK
    */

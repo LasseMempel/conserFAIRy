@@ -14,7 +14,7 @@ import { useOntologyFilters } from "@/hooks/use-ontology-filters"
 import { useOntologyView } from "@/hooks/use-ontology-view"
 import { useBuiltOn, type ReusingProject } from "@/hooks/use-reuse"
 import { toProblem } from "@/lib/api-errors"
-import { ontologyDownloads, projectRdfUrl } from "@/lib/export-urls"
+import { projectDownloads } from "@/lib/export-urls"
 import { isDeprecated } from "@/lib/ontology-graph-filter"
 
 /** The classes as a table with the graph beside it (WP-129: no class tree; parents change in the edit form or by connecting classes
@@ -36,10 +36,7 @@ export function ClassBrowser({ project }: { project: ReusingProject }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         {tree.data ? <EntryFilters filters={filters} foreign /> : <span />}
         <div className="flex flex-wrap items-center gap-2">
-          <DownloadMenu
-            label={t("exports.downloadAll")}
-            downloads={ontologyDownloads((format) => projectRdfUrl(project.slug, format), t)}
-          />
+          <DownloadMenu label={t("exports.downloadAll")} downloads={projectDownloads(project.kind, project.slug, t)} />
           <NewResourceButton project={project} type={CLASS} onCreate={view.create} />
         </div>
       </div>

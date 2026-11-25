@@ -48,10 +48,6 @@ import type {
   DeriveProfileResponses,
   ExportRecordData,
   ExportRecordResponses,
-  ExportRecordsData,
-  ExportRecordsResponses,
-  ExportReleaseData,
-  ExportReleaseResponses,
   GetConceptData,
   GetConceptResponses,
   GetOntologyHeaderData,
@@ -104,8 +100,6 @@ import type {
   ProfilePropertiesResponses,
   ProfileSchemaData,
   ProfileSchemaResponses,
-  ProfileShapesData,
-  ProfileShapesResponses,
   ProjectRdfData,
   ProjectRdfResponses,
   RecordConnectionsData,
@@ -886,19 +880,6 @@ export const profileSchema = <ThrowOnError extends boolean = false>(
   })
 
 /**
- * Profile Shapes
- *
- * The profile as a SHACL file (docs/import-formats.md § SHACL profile); importing it gives the same profile.
- */
-export const profileShapes = <ThrowOnError extends boolean = false>(
-  options: Options<ProfileShapesData, ThrowOnError>
-): RequestResult<ProfileShapesResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).get<ProfileShapesResponses, unknown, ThrowOnError>({
-    url: "/api/projects/{slug}/profile/shapes.ttl",
-    ...options,
-  })
-
-/**
  * Move Profile Ontology
  *
  * Editors move the working copy to a newer release of its data model (WP-099); `dry_run` only reports. Missing elements
@@ -975,7 +956,7 @@ export const pinProfile = <ThrowOnError extends boolean = false>(
 /**
  * Project Rdf
  *
- * The project's entries as they are now (what every reader of the project sees).
+ * The project as it is now (what every reader of the project sees).
  */
 export const projectRdf = <ThrowOnError extends boolean = false>(
   options: Options<ProjectRdfData, ThrowOnError>
@@ -988,7 +969,7 @@ export const projectRdf = <ThrowOnError extends boolean = false>(
 /**
  * Release Rdf
  *
- * The entries of a release, exactly as released.
+ * The project as released, exactly (immutable snapshot).
  */
 export const releaseRdf = <ThrowOnError extends boolean = false>(
   options: Options<ReleaseRdfData, ThrowOnError>
@@ -1006,32 +987,6 @@ export const exportRecord = <ThrowOnError extends boolean = false>(
 ): RequestResult<ExportRecordResponses, unknown, ThrowOnError> =>
   (options.client ?? client).get<ExportRecordResponses, unknown, ThrowOnError>({
     url: "/api/projects/{slug}/records/{record_id}/export",
-    ...options,
-  })
-
-/**
- * Export Records
- *
- * All records of the project as they are now.
- */
-export const exportRecords = <ThrowOnError extends boolean = false>(
-  options: Options<ExportRecordsData, ThrowOnError>
-): RequestResult<ExportRecordsResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).get<ExportRecordsResponses, unknown, ThrowOnError>({
-    url: "/api/projects/{slug}/export",
-    ...options,
-  })
-
-/**
- * Export Release
- *
- * The records of a documentation release, exactly as released.
- */
-export const exportRelease = <ThrowOnError extends boolean = false>(
-  options: Options<ExportReleaseData, ThrowOnError>
-): RequestResult<ExportReleaseResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).get<ExportReleaseResponses, unknown, ThrowOnError>({
-    url: "/api/projects/{slug}/releases/{version}/export",
     ...options,
   })
 
