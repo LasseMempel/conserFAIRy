@@ -66,7 +66,6 @@ slugs/versions only; no network access while writing.
   downloads onto it.
 - D3 **CSV injection guard** (spreadsheets run formulas). **Recommendation: prefix risky cells with `'`** in CSV downloads, as the
   record CSV export (WP-041) will; noted for both in Q151.
-- D4 **Tier**: the row says cheap; **recommendation: strong+review** (endpoints + shared writer). Roadmap tier cell updated.
 
 ## Human steps
 

@@ -9,8 +9,8 @@ Tier: strong+review   ·   Depends on: WP-025, WP-036   ·   Size: M (one commit
 An ontology project, live and per release, downloads as OWL in Turtle, JSON-LD and RDF/XML: ontology header (title, version,
 `owl:versionIRI`, licence, `owl:imports` of the built-on releases), classes, properties with domain and range (one class or
 `owl:unionOf`, ADR-0029 § 5), inverses (stored once, written once, ADR-0029 § 6), sub-class/-property links, equivalences,
-deprecation and replacements; copies taken from built-on releases with `rdfs:isDefinedBy <version IRI>` (ADR-0025 B3). The round
-trip through the OWL importer is the test.
+deprecation and replacements; elements taken in from built-on releases (foreign, ADR-0032 § 5) as D4 says, with `rdfs:isDefinedBy
+<version IRI>` (ADR-0025 B3, Q79). The round trip through the OWL importer is the test.
 
 ## Read first
 `docs/import-formats.md` § OWL ontology; `backend/core/services/importers/owl.py` (module docstring, `HANDLED_*`);
@@ -26,12 +26,14 @@ trip through the OWL importer is the test.
   `UriBuilder`, never rebuilt.
 - Frozen (imported) ontologies export their stored state, CRM included; their size (CRM ~ 400 elements) goes through the same
   cache-after-permission path as the record export.
+- Foreign vs own: an element is foreign when its URI lies outside the project's namespace (ADR-0032 § 2); the writer reads
+  `UriBuilder`, not `origin`, so WP-206 (queue line 2) changes nothing here.
 - WP-183 later adds `owl:allValuesFrom` restrictions to this writer (Q138); nothing of it here.
 - Profile SHACL export (`/profile/shapes.ttl`) is separate and unchanged.
 
 ## Tasks
 1. `core/services/exporters/ontology.py`: header + elements via `ResourceRdfWriter`; `owl:unionOf` lists for several domain/range
-   classes; `owl:inverseOf` once per pair; `rdfs:isDefinedBy` for taken copies; formats `ttl`, `jsonld`, `xml` (`FORMATS` grows).
+   classes; `owl:inverseOf` once per pair; taken foreign elements as D4 with `rdfs:isDefinedBy`; formats `ttl`, `jsonld`, `xml` (`FORMATS` grows).
 2. API: the `/rdf` and `/releases/{version}/rdf` routes of WP-036 (Q151) answer ontologies with OWL (`format=ttl|jsonld|xml`).
 3. Frontend: download menu on the ontology's classes page and on each release; `lib/export-urls.ts`.
 4. `docs/import-formats.md` § OWL ontology: one paragraph "Export" (what is written); `docs/STATUS.md` (exports line), `CHANGELOG.md`.
@@ -59,6 +61,11 @@ validated slugs/versions only.
   **Recommendation: write every stored registry field**; a round trip may report them as known data, not as ignored axioms.
 - D3 **`owl:imports` target:** version IRI of each built-on release (ADR-0025 B2/B3). **Recommendation: yes**, the ontology IRI only
   where a foreign release has no version IRI.
+
+- D4 **Elements taken in from a built-on model (e.g. CRM's E22 in KuR):** (a) only a declaration (type, labels,
+  `rdfs:isDefinedBy <version IRI>`), the full definition comes through `owl:imports`; (b) everything stored, as Q79 suggested.
+  **Recommendation: (a)**: the file does not define CRM's URIs a second time (ADR-0025 B1); tools that follow `owl:imports` get the
+  original. Q79 closes with this.
 
 ## Human steps
 

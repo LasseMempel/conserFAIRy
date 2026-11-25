@@ -19,7 +19,7 @@ The only place the order is written. Every Prepare starts here with the first li
 on 2026-11-27 (dev server, so 109 and 167 are not needed for it; human 2026-11-18). The next seam audit (`docs/audit/`) follows
 line 3 (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11 audit rows
 wait for it, except 076.
-1. RDF everywhere: 205 (Q161), 036, 179, 076, 047, 038.
+1. RDF everywhere: 205 (Q161), 036, 179, 076, 047, 212, 038.
 2. Own and foreign by namespace (ADR-0032; before FrankenVoc and FrankenOnt): 206, 211 (Q163; human 2026-11-25).
 3. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
 4. Comments: 050, 052.
@@ -148,7 +148,7 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 | 034 | Sunburst view | cheap | 021 |
 | 036 | SKOS export (Turtle, JSON-LD) and CSV export | strong+review | 011 |
 | 179 | OWL export of an ontology project and release (Turtle, JSON-LD, RDF/XML): classes, properties, union lists, inverses, deprecation, version IRI; round trip through the OWL importer as its test | strong+review | 025, 036 |
-| 038 | Public resolver: URI routes, content negotiation for the conserFAIRy namespace (ADR-0020); w3id `conserfairy/*` redirects to `<app>/id/*` (Q3) | strong+review | 012, 036, 047, 179 |
+| 038 | Public resolver: URI routes, content negotiation for the conserFAIRy namespace (ADR-0020); w3id `conserfairy/*` redirects to `<app>/id/*` (Q3) | strong+review | 012, 036, 047, 179, 212 |
 | 039 | Vocabulary import in mode `reused` (re-mint notations, new scheme URI, `exactMatch`; conserFAIRy or own namespace) | strong+review | 014, 030 |
 | 042 | Graph view of a record project (React Flow); where-used of terms and records (`ResourceLink` rows for records come with WP-155) | cheap | 024 |
 | 043 | Staged table import: invalid rows with cell errors, re-mint all | strong | 030, 032 |
@@ -177,7 +177,8 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 | 066 | BACKLOG: SSSOM export, match suggestions | cheap | 039 |
 | 067 | BACKLOG: remote ontology source adapter (TS4NFDI / OLS) | strong | 015, 018 |
 | 068 | BACKLOG: `dcat:Dataset` export (after Q15) | cheap | 040 |
-| 047 | BACKLOG: RDF view and download for every resource kind and release (SKOS, OWL, SHACL, records) under one naming scheme, and a package export (vocabularies + ontology + profile + records, counterpart of the package upload in the backlog); LOD export model (Q42) | strong+review | 025, 036, 179 |
+| 047 | RDF download for every project kind and release (SKOS, OWL, SHACL, records) under one URL and file-name scheme (Q151); the RDF of one entry is 212, the package export 194 | strong+review | 025, 036, 179 |
+| 212 | RDF of one entry (term, class, property, record), live and per release, shown in technical details; the resolver's target (split from 047) | strong+review | 036, 179, 047 |
 | 194 | Package export: records with their form, data model chain and vocabularies in one RDF dataset (named graph per release, manifest); LOD export model (Q42; split from 047) | strong+review | 047 |
 | 049 | BACKLOG: change history and undo of a user's own recent changes to concepts, ontology elements and records (incl. tree moves); needs an ADR next to ADR-0004 (Q44) | strong+review | 011, 024 |
 | 048 | BACKLOG: entity records and PIDs for local IDs: referenced things (objects, interventions, samples, events) become records with their own page and a minted URI in the conserFAIRy namespace; `{identifier}` values can be promoted to such records (legacy ID kept as `crm:P1_is_identified_by`); public projects make them readable and resolvable (Q41) | strong+review | 024, 038 |

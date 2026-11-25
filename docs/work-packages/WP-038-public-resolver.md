@@ -2,13 +2,13 @@
 
 Status: draft
 
-Tier: strong+review   ·   Depends on: WP-012, WP-036, WP-047 (per-resource RDF), WP-179   ·   Size: M (one commit series)
+Tier: strong+review   ·   Depends on: WP-012, WP-036, WP-047, WP-179, WP-212 (RDF of one entry)   ·   Size: M (one commit series)
 <!-- +review: new public route outside /api/, `frontend/nginx.conf` location, settings (redirect host). -->
 
 ## Goal
 Every URI in the conserFAIRy namespace dereferences: `BASE_URI/<slug>/<local id>` (term, class, property, record),
 `BASE_URI/<slug>/` (project) and `BASE_URI/<slug>/version/<v>` (release, ADR-0025 B2) answer by content negotiation: `text/html`
-→ 303 to the app page, Turtle and JSON-LD → 303 to the RDF of WP-047 (or served directly, D1). Private projects and unknown URIs
+→ 303 to the app page, Turtle and JSON-LD → 303 to the RDF of WP-212/WP-047 (or served directly, D1). Private projects and unknown URIs
 answer 404 alike; deprecated resources still resolve and say so (`owl:deprecated`, `dct:isReplacedBy`); deleted ones answer 404 (D3).
 w3id `conserfairy/*` redirects to `<app>/id/*` (Q3; human step).
 
@@ -16,7 +16,7 @@ w3id `conserfairy/*` redirects to `<app>/id/*` (Q3; human step).
 `docs/adr/0002-uri-policy.md` § Decision (resolver paragraph); `docs/adr/0025-platform-uris-versions-and-upgrades.md` § B2, Details;
 `docs/adr/0026-organisations-and-institutional-namespaces.md` § Consequences (organisation segment);
 `backend/core/services/identifiers.py` (`UriBuilder.platform_path`, `parse`); `backend/djangoproject/urls.py`;
-`frontend/nginx.conf.template` (backend locations); `docs/work-packages/WP-047-rdf-downloads-for-every-kind.md` § Tasks 1, 3;
+`frontend/nginx.conf.template` (backend locations); `docs/work-packages/WP-047-rdf-downloads-for-every-kind.md` § Tasks 1; `docs/work-packages/WP-212-rdf-of-one-entry.md` § Tasks 1;
 `frontend/src/App.tsx` (routes, `?item=`).
 
 ## Seams
@@ -59,7 +59,7 @@ No open redirect: targets are built only from parsed slug, id and version (valid
 private projects indistinguishable from unknown ones (status, body, timing within reason); `Accept` parsing cannot raise.
 
 ## Decisions
-- D1 **Redirect or serve RDF directly?** **Recommendation: 303 to the RDF URL of WP-047** (one RDF path, its caching and
+- D1 **Redirect or serve RDF directly?** **Recommendation: 303 to the RDF URL of WP-212 (entries) or WP-047 (projects, versions)** (one RDF path, its caching and
   permission code; Linked Data practice for non-information resources).
 - D2 **Live state or latest release?** (a) latest release only (ADR-0025 B4: what other projects see); (b) live state for members.
   **Recommendation: (a) for RDF** (a PID should answer published content; unreleased resources 404 for RDF), **HTML always to the
