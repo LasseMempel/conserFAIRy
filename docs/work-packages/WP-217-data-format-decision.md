@@ -1,6 +1,6 @@
 # WP-217: Decide the data format (Q168) from the three spikes
 
-Status: ready   <!-- ready set by the human 2026-11-25 ("ready") -->
+Status: done   <!-- ready set by the human 2026-11-25 ("ready"); Q168 awaits the human -->
 
 Tier: strong   ·   Depends on: WP-214, WP-215, WP-216   ·   Size: S (one agent session, docs only)
 
@@ -53,5 +53,8 @@ None before the reports.
 Decide Q168.
 
 ## Result
+Comparison: `docs/archive/spikes/data-format.md`. Recommendation: keep today's own JSON for every kind and today's form renderer;
+nothing adopted, so no ADR. The shared findings (Q167, number options Q170, nested warnings Q169) are faults of our SHACL writer and
+are proposed as tasks of WP-213. Spike code (`backend/spikes/`, the `spike` group, branch `spike/wp-216`) is removed after Q168 is decided.
 
 ## Review
