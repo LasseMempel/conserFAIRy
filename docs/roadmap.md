@@ -21,7 +21,7 @@ line 4 (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was 
 wait for it, except 076.
 1. Graph overhaul: 178, 191, 193, 208, 129, 159, 209 (human 2026-11-24).
 2. RDF everywhere: 205 (Q161), 036, 179, 076, 047, 038.
-3. Own and foreign by namespace (ADR-0032; before FrankenVoc and FrankenOnt): 206.
+3. Own and foreign by namespace (ADR-0032; before FrankenVoc and FrankenOnt): 206, 211 (Q163; human 2026-11-25).
 4. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
 5. Comments: 050, 052.
 6. FrankenVoc on conserFAIRy vocabularies: 065, 207 (if there is time before the meeting).
