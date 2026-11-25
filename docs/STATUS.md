@@ -1,6 +1,6 @@
 # STATUS (2026-11-25)
 
-Present tense, one page: **rules an agent would not find by searching**, not how things work. History goes to `CHANGELOG.md`.
+Present tense, one page: **rules an agent would not find by searching**. History goes to `CHANGELOG.md`.
 Per package: replace your area's line; add one only for a new area. Over 1000 words the batch end compacts once (AGENTS.md).
 
 ## Backend (`backend/`)
