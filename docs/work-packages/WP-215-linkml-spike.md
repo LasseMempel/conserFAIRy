@@ -1,6 +1,6 @@
 # WP-215: Spike — LinkML as the one model behind every resource kind
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-25 ("ready") -->
 
 Tier: strong   ·   Depends on: WP-214 (its comparison scripts and context)   ·   Size: M (time-boxed: 3 agent sessions)
 
@@ -51,7 +51,7 @@ pytest for the spike scripts only (one profile → schema → shapes and context
 Changing app code, API or stored data. LinkML in the frontend. Schema sheets and other LinkML tooling beyond the generators named.
 
 ## Decisions
-- D1 **Profile source in the spike.** (a) convert our profile JSON to LinkML (the designer keeps its model, LinkML is a compile
+- D1 **Profile source in the spike (human 2026-11-25: (a) first, then (b) for one class form).** (a) convert our profile JSON to LinkML (the designer keeps its model, LinkML is a compile
   target); (b) write the KuR schema as LinkML directly (LinkML becomes the model the designer edits). **Recommendation: (a) first,
   then (b) for one class form**: (a) shows what LinkML derives better, (b) what editing it would mean.
 

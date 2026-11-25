@@ -2,7 +2,7 @@
 
 Status: ready   <!-- ready set by the human 2026-11-25 ("yes") -->
 
-Tier: strong+review   ·   Depends on: WP-076, WP-205   ·   Size: M (one commit series; split from WP-076, 2026-11-25)
+Tier: strong+review   ·   Depends on: WP-076, WP-205, WP-217 (data format decision; human 2026-11-25)   ·   Size: M (one commit series; split from WP-076, 2026-11-25)
 <!-- +review: `core/services/importers/` (the SHACL import reads the split shapes back). -->
 
 ## Goal

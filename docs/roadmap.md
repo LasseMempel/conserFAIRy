@@ -17,17 +17,18 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 The only place the order is written. Every Prepare starts here with the first line; when every package of a batch is done, its line goes
 (at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Line 1 is the demo target for the meeting
 on 2026-11-27 (dev server, so 109 and 167 are not needed for it; human 2026-11-18). The next seam audit (`docs/audit/`) follows
-line 3 (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11 audit rows
+line 4 (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11 audit rows
 wait for it, except 076.
-1. RDF everywhere: 205 (Q161), 036, 179, 076, 214 (Q168; human 2026-11-25), 213, 047, 212, 038.
-2. Own and foreign by namespace (ADR-0032; before FrankenVoc and FrankenOnt): 206, 211 (Q163; human 2026-11-25).
-3. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
-4. Comments: 050, 052.
-5. FrankenVoc on conserFAIRy vocabularies: 065, 207 (if there is time before the meeting).
-6. Documentation CSV (ADR-0030): 041, 138, 164, 165.
-7. Form designer after the two structure spikes (Q135): 181, 172, 177, 170, 171 (170 and 171 may be replaced by the structure view).
-8. Then the special-case audit 187, 183, the record and vocabulary graphs 042 and 192, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
-9. Usability: 174, 175, 173, then 176.
+1. RDF everywhere: 205 (Q161), 036, 179, 076, 214 (Q168; human 2026-11-25), 047, 212, 038.
+2. Data format decision (Q168; human 2026-11-25): 215, 216, 217, then 213 (shaped by 217).
+3. Own and foreign by namespace (ADR-0032; before FrankenVoc and FrankenOnt): 206, 211 (Q163; human 2026-11-25).
+4. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
+5. Comments: 050, 052.
+6. FrankenVoc on conserFAIRy vocabularies: 065, 207 (if there is time before the meeting).
+7. Documentation CSV (ADR-0030): 041, 138, 164, 165.
+8. Form designer after the two structure spikes (Q135): 181, 172, 177, 170, 171 (170 and 171 may be replaced by the structure view).
+9. Then the special-case audit 187, 183, the record and vocabulary graphs 042 and 192, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
+10. Usability: 174, 175, 173, then 176.
 
 ## Editing (human, 2026-11-12)
 Vocabularies, ontologies and forms become editable. Paths: vocabularies in the detail view, tree (hierarchy) and table;
@@ -99,7 +100,7 @@ reproducing test is fixed when its `AUDIT-n` marker (`core/tests_audit.py`, `src
 | 216 | Spike: form-only approaches (SHACL form renderer `@ulb-darmstadt/shacl-form`, ShEx): coverage of today's record form, mapping to stored JSON, dependencies, CSP and theming (Q168) | strong | - |
 | 215 | Spike: LinkML as the one model per resource kind (profile → schema → JSON Schema, SHACL, JSON-LD context), compared with today's artefacts and WP-214 (Q168) | strong | 214 |
 | 214 | Spike: fixed-form JSON-LD as stored and exchange format, per resource kind (records, shapes, vocabularies, ontologies): round trip against today's RDF, pyshacl on the stored data, speed, code that would go; report with a recommendation per kind (Q168) | strong | - |
-| 213 | Two severity levels (violation, warning) by what is wrong, the same in the record form, the SHACL report and external validators; none blocks (Q56, AUDIT-16; ADR-0010/0017 revised 2026-11-25; split from 076) | strong+review | 076, 205 |
+| 213 | Two severity levels (violation, warning) by what is wrong, the same in the record form, the SHACL report and external validators; none blocks (Q56, AUDIT-16; ADR-0010/0017 revised 2026-11-25; split from 076) | strong+review | 076, 205, 217 |
 | 205 | A linked list and a section or reference on the same property are qualified together in SHACL, so complete records conform (Q161, found in WP-182) | strong | - |
 | 206 | Own and foreign follow the namespace; every editable data model may build on others and take elements (ADR-0032, closes Q150) | strong+review | - |
 | 079 | Project metadata: shapes ETag follows title and license; what owners may change on a frozen project (audit 01 § AUDIT-14, AUDIT-26; Q54) | strong+review | 016 |

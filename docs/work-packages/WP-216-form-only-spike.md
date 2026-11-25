@@ -1,6 +1,6 @@
 # WP-216: Spike — form-only approaches: SHACL form renderers and ShEx
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-25 ("ready") -->
 
 Tier: strong   ·   Depends on: -   ·   Size: M (time-boxed: 3 agent sessions)
 
@@ -43,7 +43,7 @@ None on `master` (the branch may keep its own).
 Changing app code, API or stored data; replacing the vocabulary and ontology editors.
 
 ## Decisions
-- D1 **Renderer to try.** (a) `@ulb-darmstadt/shacl-form` only; (b) also a DASH-based renderer. **Recommendation: (a)**: the only
+- D1 **Renderer to try (human 2026-11-25: (a)).** (a) `@ulb-darmstadt/shacl-form` only; (b) also a DASH-based renderer. **Recommendation: (a)**: the only
   one that is an embeddable web component; DASH is read as the vocabulary, not run.
 
 ## Human steps

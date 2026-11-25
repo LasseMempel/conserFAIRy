@@ -1,6 +1,6 @@
 # WP-217: Decide the data format (Q168) from the three spikes
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-25 ("ready") -->
 
 Tier: strong   ·   Depends on: WP-214, WP-215, WP-216   ·   Size: S (one agent session, docs only)
 
@@ -34,7 +34,7 @@ there are any:
 1. Merge the three scorecards into one comparison (`docs/archive/spikes/data-format.md`).
 2. Recommend per kind, with reasons; answer whether a form-only change or one format for every kind serves the app better.
 3. If anything is adopted: an ADR (Status: proposed), the split into packages (S/M each, by seam), and a proposal for the batch
-   order; packages already queued that the decision reshapes are named (e.g. 206/211, line 7 form designer, 213).
+   order; packages already queued that the decision reshapes are named (e.g. 206/211, line 8 form designer, 213).
 4. Q168 moves to decided once the human decides; the spike scripts go (WP-214 D2) or stay for the first follow-up.
 
 ## Acceptance criteria

@@ -1,6 +1,6 @@
 # WP-214: Spike — JSON-LD as the stored and exchange format
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-25 ("ready") -->
 
 Tier: strong   ·   Depends on: -   ·   Size: M (time-boxed: 4 agent sessions; D1 (a), human 2026-11-25)
 
@@ -77,7 +77,8 @@ JSON-LD use (framing, several contexts per kind, JSON-LD processing beyond the f
   incl. framing) is worth it.
 - D4 **Record format: yes**, the strict variant: value with parts becomes a node with a value property (Q167); app-only data under
   one reserved key outside the context. Fuller JSON-LD use is explored after the spike.
-- D5 **Queue position: as soon as possible**, before work that depends on JSON vs JSON-LD: in line 1 right after 076, before 213.
+- D5 **Queue position: as soon as possible**, before work that depends on JSON vs JSON-LD: in line 1 right after 076; 215–217 and
+  then 213 form line 2 (human 2026-11-25).
 - Part of one comparison (human 2026-11-25): JSON-LD (214) and LinkML (215) as one format for every resource kind, against
   form-only approaches, SHACL form renderers and ShEx (216); WP-217 decides Q168 from the three reports.
 
