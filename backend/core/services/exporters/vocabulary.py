@@ -37,6 +37,8 @@ def csv_cell(text: str) -> str:
 
 
 class VocabularyExport:
+    FORMATS = ("ttl", "jsonld", "csv")
+
     def __init__(self, content: ProjectContent):
         self.content = content
         self.concepts = [row for row in content.rows if row["type"] == CONCEPT]

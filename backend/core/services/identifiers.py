@@ -197,8 +197,21 @@ class UriBuilder:
         """Platform projects: `…/[<segment>/]<slug>/version/<version>` (computed, ADR-0025 B2); foreign ones: the file's stored
         owl:versionIRI, else None. Slug and version are fixed once released and URL-safe (Q25)."""
         if self.is_platform(release.project):
-            return f"{self.conserfairy_namespace(release.project)}version/{release.version}"
+            return self.conserfairy_version_uri(release)
         return release.version_iri
+
+    def conserfairy_version_uri(self, release: Release) -> str:
+        return f"{self.conserfairy_namespace(release.project)}version/{release.version}"
+
+    def cited_version_uri(self, release: Release) -> str:
+        """How an export names a release it builds on (`owl:imports`, WP-179 D3): its version IRI, else the conserFAIRy one."""
+        return self.version_uri(release) or self.conserfairy_version_uri(release)
+
+    @staticmethod
+    def is_own(namespace: str, local_id: str) -> bool:
+        """An entry is own when its URI lies in the project's namespace (minted notations, kept URIs inside it), every other
+        entry is foreign (ADR-0032 § 2)."""
+        return not is_absolute_uri(local_id) or local_id.startswith(namespace)
 
     def resource_uri(self, resource: Resource) -> str | None:
         if resource.local_id is None:

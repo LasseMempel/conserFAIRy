@@ -8,11 +8,16 @@ the `resources` of a release snapshot (`local_id`, `type`, `status`, `replaced_b
 
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
+from functools import reduce
+from operator import or_
+
+from django.db.models import Q
 
 from rdflib import RDF, Literal, URIRef
 from rdflib.namespace import DCTERMS, OWL
 
 from core.models import Project, Release, Resource
+from core.permissions import ProjectPermissions
 from core.schemas.registry import PropertyInfo, registry
 from core.services.exporters.output import RdfOutput
 from core.services.identifiers import UriBuilder, is_valid_iri
@@ -32,29 +37,62 @@ class ProjectContent:
     uri: str  # the scheme/ontology URI
     version: str | None = None
     version_iri: str | None = None
+    imports: tuple[str, ...] = ()  # version IRIs of the releases an ontology builds on (`BuiltOn`)
 
     @classmethod
-    def live(cls, project: Project) -> "ProjectContent":
+    def live(cls, project: Project, imports: tuple[str, ...] = ()) -> "ProjectContent":
         uris = UriBuilder()
         rows = Resource.objects.filter(project=project).order_by("local_id").values(*ROW_FIELDS)
         fields = {name: getattr(project, name) for name in PROJECT_FIELDS}
-        return cls(fields, list(rows), uris.project_namespace(project), uris.project_uri(project))
+        return cls(fields, list(rows), uris.project_namespace(project), uris.project_uri(project), imports=imports)
 
     @classmethod
-    def of_release(cls, release: Release) -> "ProjectContent":
+    def of_release(cls, release: Release, imports: tuple[str, ...] = ()) -> "ProjectContent":
         fields, namespace = release.snapshot["project"], ReleaseService.namespace(release)
         uri = fields.get("uri") or UriBuilder.namespace_uri(namespace)
         version_iri = UriBuilder().version_uri(release)
-        return cls(fields, release.snapshot["resources"], namespace, uri, release.version, version_iri)
+        return cls(fields, release.snapshot["resources"], namespace, uri, release.version, version_iri, imports)
+
+
+class BuiltOn:
+    """The releases an ontology builds on, as `owl:imports` names them (WP-179 D3), of projects `user` can read: a later-private
+    project is not revealed (as `ReleaseService.imported`). Live: `Project.imports`; a release: its snapshot's `imports`."""
+
+    def __init__(self, user=None):
+        self.user = user
+        self.uris = UriBuilder()
+
+    def live(self, project: Project) -> tuple[str, ...]:
+        return self._cited(ReleaseService(self.user).imported(project))
+
+    def of_release(self, release: Release) -> tuple[str, ...]:
+        wanted = [
+            Q(project__slug=ref["project"], version=ref["version"]) for ref in release.snapshot.get("imports") or []
+        ]
+        if not wanted:
+            return ()
+        visible = ProjectPermissions.visible_projects(ReleaseService(self.user).user)
+        return self._cited(Release.objects.filter(reduce(or_, wanted), project__in=visible).select_related("project"))
+
+    def _cited(self, releases) -> tuple[str, ...]:
+        return tuple(sorted(self.uris.cited_version_uri(release) for release in releases))
 
 
 class ResourceRdfWriter:
     """Writes into `output`; entry URIs are kept URIs or local ids under `namespace` (the project's or the release's, ADR-0020)."""
 
-    def __init__(self, output: RdfOutput, namespace: str, additions: Callable[[URIRef, dict], None] | None = None):
+    def __init__(
+        self,
+        output: RdfOutput,
+        namespace: str,
+        additions: Callable[[URIRef, dict], None] | None = None,
+        written_by_additions: frozenset[str] = frozenset(),
+    ):
+        """`written_by_additions`: stored fields the kind writes itself (e.g. OWL domain/range as `owl:unionOf`)."""
         self.graph = output.graph
         self.namespace = namespace
         self.additions = additions
+        self.written_by_additions = written_by_additions
 
     def uri(self, local_id: str) -> URIRef:
         return URIRef(ReleaseService.uri_in(self.namespace, local_id))
@@ -85,7 +123,7 @@ class ResourceRdfWriter:
         """The stored registry fields of `data` (an entry, or a project header such as the concept scheme)."""
         for prop in registry.properties(type_iri):
             value = data.get(prop.name)
-            if prop.derived or value is None:
+            if prop.derived or value is None or prop.name in self.written_by_additions:
                 continue
             for obj in self._objects(prop, value):
                 self.graph.add((subject, URIRef(prop.iri), obj))

@@ -25,6 +25,7 @@ class Format:
 FORMATS = {
     "ttl": Format("turtle", "text/turtle", "ttl"),
     "jsonld": Format("json-ld", "application/ld+json", "jsonld"),
+    "xml": Format("xml", "application/rdf+xml", "rdf"),  # RDF/XML for Protégé and older tools (WP-179 D1)
     "csv": Format(None, "text/csv", "csv"),
 }
 NAMESPACES = {
