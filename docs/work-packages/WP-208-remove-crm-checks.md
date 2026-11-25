@@ -1,6 +1,6 @@
 # WP-208: Remove the CRM checks
 
-Status: review   <!-- ready set by the human 2026-11-24 ("Yes, set ready") -->
+Status: done   <!-- ready set by the human 2026-11-24 ("Yes, set ready") -->
 
 Tier: strong+review   ·   Depends on: -   ·   Size: S (one commit series; mostly deletions)
 <!-- +review: removes the endpoint `GET /api/projects/{slug}/ontology-checks` (`backend/core/api/`). -->
@@ -56,3 +56,15 @@ Deleted tests (replaced behaviour, ADR-0029 § 7 amended): `core/tests_ontology_
 `tests_release_chain.py::test_live_chain_reads_current_resources_and_imports` (tested the removed `live`). The readers' tests had no
 badge cases. Text references updated in ADR-0032 (Consequences) and WP-206 (Tasks, Read first); the roadmap row and
 `docs/audit/2026-11-tests/README.md` (history) still name the endpoint/test file.
+
+## Review
+2026-11-25, Claude Opus 5.5 (batch review "Graph overhaul", with WP-159). Diff `e27a83e`, `0b662a1`.
+Seams looked at: `invalidateResources` (no `ontologyChecks` key left), `ReleaseChain` readers (`PropertyCandidates`, `profiles.py`,
+`record_names.py`; none used `live`), `ResourceTree` callers (the `badge` slot had no other user), `tests_permissions_sweep.py` (reads the
+live schema, so the removed path left it without an edit), the generated client (no `ontologyChecks` function).
+`rg "OntologyChecks|ontology-checks|CheckHint|useOntologyChecks"` finds only the roadmap row and `docs/audit/2026-11-tests/README.md` (history).
+1. `backend/core/services/property_candidates.py:39` — the `chain` parameter of `PropertyCandidates` (and its docstring naming
+   `ReleaseChain.live`) was dead: `OntologyChecks` was its only caller (check 8, no dead code). **Fixed:** parameter removed; no
+   behavioural test possible for a removed unused parameter, `tests_release_chain.py`/`tests_release_entries.py` green.
+2. `frontend/src/hooks/use-reuse.ts:94` — `useAddImport`'s comment still said "the CRM hints are refetched". **Fixed** (comment only).
+Verdict: **pass**.

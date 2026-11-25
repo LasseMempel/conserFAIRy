@@ -1,6 +1,6 @@
 # WP-159: "Based on" in the ontology builder
 
-Status: review   <!-- ready set by the human 2026-11-24 ("Yes, set ready") -->
+Status: done   <!-- ready set by the human 2026-11-24 ("Yes, set ready") -->
 
 Tier: strong+review   ·   Depends on: WP-137, WP-136, WP-178, WP-129, WP-208   ·   Size: M (one commit series)
 <!-- +review: the release classes endpoint (`backend/core/api/releases.py`) gains the classes' parents. -->
@@ -101,3 +101,23 @@ Tests rewritten: `builds-on.test.tsx` "an own subclass of a CRM class not taken 
 reference-input search it used is replaced for `subClassOf`); `resource-edit.test.tsx` and `value-type-choice.test.tsx` only renamed
 the group "Subclass of" → "Based on".
 Open: Q163 (no owner in `ProjectOut`, so copies are told apart by title, version and organisation only).
+
+## Review
+2026-11-25, Claude Opus 5.5 (batch review "Graph overhaul", with WP-208). Diff `fa90651`, `f6d944d`, `0ea7d1e`.
+- Review focus: `parents` is read from the requested release's own snapshot only (`_own_refs`, `ReleaseService.uri_in`); no chain is
+  built for `classes()`/`properties()`, so nothing of other releases is revealed. The dialog lists only models `GET /projects` returns
+  (readable) and their `listReleases` (readable; `Release.Meta.ordering = created_at`, so `.at(-1)` is the newest).
+- Permissions: `GET …/releases/{version}/properties` has allowed/denied tests (`tests_release_entries.py::test_readers_only`) and is
+  swept by `tests_permissions_sweep.py` from the live schema.
+- Seams looked at: `PropertyCandidates` callers (`api/releases.py`, `profiles.py`, `record_names.py`: `classes()` keeps the old
+  `is_class` filter); `ReleaseClassOut` reader `create-project-dialog` (ignores `parents`); `FieldInput` (based-on branch only with
+  `context.ontology`, so profile/record forms keep the reference input); `ResourceDetail` callers pass the class tree (class browser)
+  or the property tree (property browser), so `taken` matches the kind being edited; `ResourceTree` (`note`, `reveal` optional,
+  `resource-tree.test.tsx` green). Writes: the pick runs `POST /imports` and the take before the form is saved, as the reference input
+  does (WP-119); both invalidate project and resources, the release entries are immutable (`staleTime: Infinity` holds).
+- Check 13: `FieldInput` now has name-based branches for `inverseOf` and `subClassOf`/`subPropertyOf` (a table, `BASED_ON_KINDS`);
+  two, not a finding.
+- `_own_refs` resembles `ReleaseChain.uri`/`refs`, but resolves only under the own namespace without building the chain (that is the
+  point of the review focus); not a duplicate to merge.
+- Q163 (owner name) decided and queued as WP-211.
+No findings. Verdict: **pass**.
