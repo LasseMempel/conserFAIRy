@@ -12,7 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   derived broader/narrower, top concept, scheme membership and notation, and replaced concepts as deprecated with their
   replacement; importing the file again yields the same concepts.
 - The table has one column per property and language (`notation,prefLabel@de,prefLabel@en,…,broader,…`, ADR-0007), `|`
-  between values; cells that start with `=`, `+`, `-` or `@` get a leading `'` so spreadsheets do not run them.
+  between values (a `|` inside a value is written `\|`), `deprecated` and `isReplacedBy` for replaced terms; cells that start with `=`, `+`, `-` or `@` get a leading `'` so spreadsheets do not run them.
 - Private vocabularies stay hidden from strangers; visitors of public ones are rate-limited as for record downloads.
 
 ### WP-205: A linked list and a section on the same relation (2026-11-25)

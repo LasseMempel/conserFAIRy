@@ -3,8 +3,9 @@
 SKOS: the concept scheme from the project header, every concept with its stored registry fields (`ResourceRdfWriter`) and the
 derived `inScheme`, `topConceptOf`/`hasTopConcept`, `narrower` and `notation` (the local id of a minted concept; a kept URI keeps its
 stored notation). The SKOS importer reads the file back to the same concepts. CSV: `notation` first, then every stored registry
-property (`prefLabel@<lang>` per project language, then other languages found), `|` between values, references as the target's
-notation, then `deprecated` and `isReplacedBy`. A cell starting with `=`, `+`, `-` or `@` gets a leading `'` (D3).
+property (`prefLabel@<lang>` per project language, then other languages found), `|` between values (a `|` or `\\` inside a
+value is written `\\|` or `\\\\`, Q164), references as the target's notation, then `deprecated` and `isReplacedBy`. A cell starting
+with `=`, `+`, `-` or `@` gets a leading `'` (D3).
 """
 
 import csv
@@ -22,6 +23,12 @@ from core.services.identifiers import is_absolute_uri
 from core.services.importers.mapping_header import VANN
 
 FORMULA_START = ("=", "+", "-", "@")
+SEPARATOR = "|"
+
+
+def csv_value(text: str) -> str:
+    """One value of a cell (Q164): `\\` and `|` inside it are escaped, so only a bare `|` separates values."""
+    return text.replace("\\", "\\\\").replace(SEPARATOR, "\\" + SEPARATOR)
 
 
 def csv_cell(text: str) -> str:
@@ -83,9 +90,12 @@ class VocabularyExport:
         writer.writerow(["notation", *(header for header, _, _ in columns), "deprecated", "isReplacedBy"])
         for row in self.concepts:
             data = row.get("data") or {}
-            cells = [self.notations[row["local_id"]]]
+            cells = [csv_value(self.notations[row["local_id"]])]
             cells += [self._cell(prop, data.get(prop.name), lang) for _, prop, lang in columns]
-            cells += ["true" if row.get("status") == "deprecated" else "", self._text(row.get("replaced_by"))]
+            cells += [
+                "true" if row.get("status") == "deprecated" else "",
+                csv_value(self._text(row.get("replaced_by"))),
+            ]
             writer.writerow([csv_cell(cell) for cell in cells])
         return out.getvalue()
 
@@ -115,7 +125,7 @@ class VocabularyExport:
             if value is None:
                 return ""
         items = value if isinstance(value, list) else [value]
-        return "|".join(self._text(item) for item in items)
+        return SEPARATOR.join(csv_value(self._text(item)) for item in items)
 
     def _text(self, value) -> str:
         """A reference as the target's notation (ADR-0007 `broader`), a URI reference as the URI, anything else as text."""

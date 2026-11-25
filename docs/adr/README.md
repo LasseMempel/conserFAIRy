@@ -11,7 +11,7 @@ Accepted ADRs are not re-opened by agents; if one blocks you, stop and say so.
 | [0004](0004-releases-and-deprecation.md) | No version control: immutable release snapshots, deprecation (`owl:deprecated`, `dct:isReplacedBy` internal or external) instead of deletion, change log from suggestions. |
 | [0005](0005-roles-without-guardian.md) | Project-level roles owner/editor/contributor/viewer; all checks in `core/permissions.py`; no django-guardian. |
 | [0006](0006-docker-same-origin-deployment.md) | Docker Compose stack (db, backend, web); same origin in dev and prod. |
-| [0007](0007-vocabulary-csv-format.md) | Vocabulary CSV headers are SKOS local names with `@lang`; `|` separates values; `broader` = parent notation. |
+| [0007](0007-vocabulary-csv-format.md) | Vocabulary CSV headers are SKOS local names with `@lang`; `|` separates values (`\|` inside one); `broader` = parent notation; `deprecated`/`isReplacedBy`. |
 | [0008](0008-vocabulary-sources-and-bindings.md) | Concept values are `{uri, label}`; sources via backend adapters; bindings live in the profile, overridable per project. |
 | [0009](0009-provenance-and-rights.md) | License and provenance per project, not per concept; publish gate instead of export blocks. |
 | [0010](0010-profile-shacl-validation.md) | Cardinality/obligation live in the profile, not in OWL; SHACL generated from it; two levels (violation, warning) by what is wrong; a Violation never blocks. |

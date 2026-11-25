@@ -83,7 +83,8 @@ slugs/versions only; no network access while writing.
   CSV). `services/project_rdf.py`: `ProjectRdfService` (kind → writer, cache key, live/release). `api/rdf.py`: the two routes.
   `UriBuilder.namespace_uri` split out of `project_uri`.
 - CSV: languages = project languages, then other languages in the data, untagged (`und`) last without `@`; references as the
-  target's notation (a kept URI where a concept has no notation); added `deprecated` and `isReplacedBy` columns (Q164).
+  target's notation (a kept URI where a concept has no notation); added `deprecated` and `isReplacedBy` columns; `|` and `\`
+  inside a value are escaped (`csv_value`). Both decided by the human 2026-11-25 (Q164), ADR-0007 revised.
 - Frontend: "Download all" on the terms page, vocabulary formats in each version's menu (`projectRdfUrl`, `vocabularyDownloads`);
   `errors.export.wrong_kind` in de + en; `export` added to the error-code areas in `tests_error_codes.py`.
 - Tests: `core/tests_vocabulary_export.py` (writer, deprecation, own namespace, round trip through `SkosMapper`, seeded

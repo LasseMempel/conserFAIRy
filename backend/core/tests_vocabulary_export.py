@@ -12,7 +12,7 @@ from rdflib.namespace import DCTERMS, OWL, SKOS
 
 from core.models import Project, Resource
 from core.services.exporters.resources import ProjectContent
-from core.services.exporters.vocabulary import VocabularyExport, csv_cell
+from core.services.exporters.vocabulary import VocabularyExport, csv_cell, csv_value
 from core.services.importers.skos import SkosMapper
 from core.services.importers.vocabulary import VocabularyImportService
 from core.services.releases import ReleaseService
@@ -41,7 +41,11 @@ def voc(world, settings):
     service.create(
         "skos:Concept",
         "AAAAAA",
-        {"prefLabel": {"de": "Wurzel", "en": "Root"}, "altLabel": {"de": ["W1", "W2"]}, "creator": ["Jane"]},
+        {
+            "prefLabel": {"de": "Wurzel", "en": "Root"},
+            "altLabel": {"de": ["W1", "W2"], "en": ["a|b", "c\\"]},
+            "creator": ["Jane"],
+        },
     )
     service.create(
         "skos:Concept",
@@ -139,6 +143,7 @@ def test_csv_header_values_and_formula_cells(voc):
     assert header.index("broader") > header.index("prefLabel@fr") and header[-2:] == ["deprecated", "isReplacedBy"]
     by_notation = {row["notation"]: row for row in rows(text)}
     assert by_notation["AAAAAA"]["altLabel@de"] == "W1|W2" and by_notation["AAAAAA"]["broader"] == ""
+    assert by_notation["AAAAAA"]["altLabel@en"] == "a\\|b|c\\\\"  # Q164: only a bare `|` separates values
     child = by_notation["BBBBBB"]
     assert (
         child["prefLabel@de"] == "'=Kind"
@@ -164,6 +169,11 @@ def test_csv_header_of_the_thesaurus(world):
 )
 def test_csv_cell(text, expected):
     assert csv_cell(text) == expected
+
+
+@pytest.mark.parametrize("text,expected", [("a|b", "a\\|b"), ("a\\", "a\\\\"), ("a\\|b", "a\\\\\\|b"), ("ab", "ab")])
+def test_csv_value_escapes_separator_and_backslash(text, expected):
+    assert csv_value(text) == expected
 
 
 # --- releases and API ----------------------------------------------------------------------------------------------
