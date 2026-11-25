@@ -10,6 +10,7 @@ from core.schemas.fields import HttpUri, LangMap, LongLangMap, SafeText
 from core.schemas.owl import OntologyHeader
 from core.schemas.registry import expand, registry
 from core.services.profile_tree import has_back_reference
+from core.services.record_values import XSD, XSD_BOOLEAN, number_option
 
 Obligation = Literal["mandatory", "conditional", "recommended", "optional"]
 ValueKind = Literal["text", "number", "date", "uri", "text_or_uri", "concept", "entity"]
@@ -51,10 +52,9 @@ def widget_problem(value_kind: str, widget: str, datatype: str | None, has_optio
     return None
 
 
-XSD = "http://www.w3.org/2001/XMLSchema#"
-XSD_BOOLEAN = XSD + "boolean"
 DEFAULT_DATATYPE = {"number": XSD + "decimal", "date": XSD + "date"}
 IRI_OPTIONS = ("uri", "concept")  # value kinds whose `sh:in` members are IRIs; other kinds list literals
+LITERAL_KINDS = ("text", "number", "date")  # value kinds written as RDF literals
 _HTTP_URI = TypeAdapter(HttpUri)
 
 
@@ -65,6 +65,11 @@ def field_options(field: dict) -> list[dict]:
 
 def option_values(field: dict) -> list[str]:
     return [o["value"] for o in field_options(field)]
+
+
+def inverse_literal(last_step: dict, value_kind: str) -> bool:
+    """A literal at the end of an inverse step would be the subject of a triple: not RDF (AUDIT-4)."""
+    return bool(last_step.get("inverse")) and value_kind in LITERAL_KINDS
 
 
 class ProfileOption(BaseModel):
@@ -120,6 +125,18 @@ class ProfileField(BaseModel):
     def repeatable(self) -> bool:
         return self.repeat_at is not None
 
+    def _number_options(self) -> None:
+        """Number options in their canonical form (`"1.0"` → `"1"`), as records are written; never rounded (WP-076 D3)."""
+        for option in self.options:
+            canonical = number_option(option.value, self.datatype)
+            if canonical is None:
+                raise CodedValueError(
+                    "profile.option_invalid",
+                    "{value} is not a number of this field's type",
+                    {"value": option.value[:30]},
+                )
+            option.value = canonical
+
     @field_validator("options", mode="before")
     @classmethod
     def plain_options(cls, value):
@@ -140,9 +157,15 @@ class ProfileField(BaseModel):
             raise CodedValueError("profile.bindings_not_concept", "only concept fields have bindings")
         if self.options and self.value_kind in ("entity", "text_or_uri"):
             raise CodedValueError("profile.options_not_allowed", "entity and text-or-URI fields have no options")
+        if inverse_literal(self.path[-1].model_dump(), self.value_kind):
+            raise CodedValueError(
+                "profile.inverse_literal", "a text, number or date field cannot end in an inverse step"
+            )
         if self.value_kind in IRI_OPTIONS:
             for option in self.options:
                 _HTTP_URI.validate_python(option.value)
+        if self.value_kind == "number":
+            self._number_options()
         problem = widget_problem(self.value_kind, self.widget, self.datatype, bool(self.options))
         if problem:
             raise CodedValueError("profile.widget", problem)

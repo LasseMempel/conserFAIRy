@@ -5,7 +5,7 @@ from rdflib import RDF, Literal, Namespace, URIRef
 from rdflib.collection import Collection
 from rdflib.namespace import RDFS, SH, XSD
 
-from core.schemas.profiles import DEFAULT_WIDGET, widget_problem
+from core.schemas.profiles import DEFAULT_WIDGET, inverse_literal, widget_problem
 from core.schemas.registry import compact
 
 CFY = Namespace("https://www.w3id.org/conserfairy/ns/profile#")
@@ -62,6 +62,10 @@ class ShaclFields:
         if isinstance(group, URIRef):
             field["group"] = str(group)
         field.update(self._value_kind(ps, value, cls, node, path, depth, stack))
+        if inverse_literal(path[-1], field["value_kind"]):  # a literal would be the subject of the triple (AUDIT-4)
+            self.mapper._unsupported(ps, "inverse path ending in a literal value", path)
+            self.mapper.fields.remove(field)
+            return
         if (
             (field.get("nesting") in ("reference", "list") or field["value_kind"] == "concept")
             and value == ps
@@ -90,6 +94,9 @@ class ShaclFields:
     def _value_kind(self, ps, value, cls, node, path, depth: int, stack: set) -> dict:
         datatype, kind = self.mapper.graph.value(value, SH.datatype), self.mapper.graph.value(value, SH.nodeKind)
         options = self._options(value)
+        if datatype == RDF_LANG:  # no language maps yet (WP-131): plain text, reported (Q152)
+            self.mapper.notes["rdf:langString read as plain text (xsd:string)"] += 1
+            datatype = XSD.string
         if datatype is not None:
             if datatype not in DATATYPE_KIND:
                 self.mapper._unsupported(ps, f"sh:datatype {compact(str(datatype))}", path)

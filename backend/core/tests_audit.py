@@ -24,8 +24,6 @@ from core.testing.records import EX, XSD, step
 from core.testing.profiles import REUSED
 from core.testing.records import BACK_KEY, INT, LIST_KEY, OBJ, documentation, field
 
-RDF_NS = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-
 
 def audit(number: int):
     return pytest.mark.xfail(strict=True, reason=f"AUDIT-{number}")
@@ -52,20 +50,16 @@ def test_decimal_number_conforms_in_the_report(world, ontology):
     assert issues == [] and results == []
 
 
-@audit(2)
-@pytest.mark.parametrize(
-    "kind,datatype,value", [("date", XSD + "gYear", "1990"), ("text", RDF_NS + "langString", "hallo")]
-)
-def test_imported_datatypes_are_exported_with_their_type(world, ontology, kind, datatype, value):
-    """`ShaclProfileMapper` accepts xsd:gYear and rdf:langString; the writer exports plain strings, so every value is a Violation."""
+@pytest.mark.parametrize("value,conforms", [("1990", True), ("-0044", True), ("1990-05", False)])
+def test_imported_datatypes_are_exported_with_their_type(world, ontology, value, conforms):
+    """AUDIT-2: a gYear value is written as `xsd:gYear`; one that is not a year is plain text in both reports (rdf:langString is
+    read as xsd:string on import: `tests_record_values.py`)."""
     users, _ = world
-    doc = documentation(
-        users, ontology, [field([step(EX + "v")], kind, "date" if kind == "date" else "text", "V", datatype=datatype)]
-    )
-    assert reports(doc, users["owner"], {"v": value})[1] == []
+    doc = documentation(users, ontology, [field([step(EX + "v")], "date", "date", "V", datatype=XSD + "gYear")])
+    issues, results, _ = reports(doc, users["owner"], {"v": value})
+    assert (issues == [], results == []) == (conforms, conforms)
 
 
-@audit(3)
 @pytest.mark.parametrize(
     "fields,data",
     [
@@ -92,27 +86,31 @@ def test_imported_datatypes_are_exported_with_their_type(world, ontology, kind, 
     ids=["concept", "uri", "qualified-text-or-uri", "qualified-concept"],
 )
 def test_values_at_steps_with_a_class_conform(world, ontology, fields, data):
-    """The shapes demand `sh:class <step class>` but the writer types only sections and references: a filled field is reported as
-    violating, a filled mandatory qualified field as missing."""
+    """AUDIT-3: the shapes demand `sh:class <step class>`, so the writer types every value node with it (a filled field used to be
+    reported as violating, a filled mandatory qualified field as missing)."""
     users, _ = world
     doc = documentation(users, ontology, fields)
     issues, results, _ = reports(doc, users["owner"], data)
     assert issues == [] and results == []
 
 
-@audit(4)
-def test_inverse_step_with_a_literal_value_is_exportable(world, ontology):
-    """An inverse step ending in a text field writes the literal as *subject*: invalid RDF; the JSON-LD export drops the value."""
+def test_inverse_step_with_a_literal_value_is_refused(world, ontology):
+    """AUDIT-4: an inverse step ending in a text field would write the literal as *subject* (invalid RDF): the form refuses it
+    (`profile.inverse_literal`); a text-or-URI field writes a node and stays exportable."""
     users, _ = world
-    doc = documentation(users, ontology, [field([step(EX + "made", inv=True)], "text", "text", "Maker")])
+    with pytest.raises(ServiceError) as exc:
+        documentation(users, ontology, [field([step(EX + "made", inv=True)], "text", "text", "Maker")])
+    assert [item.code for item in exc.value.items] == ["profile.inverse_literal"]
+    doc = documentation(
+        users, ontology, [field([step(EX + "made", inv=True)], "text_or_uri", "text", "Maker")], slug="p2"
+    )
     writer = reports(doc, users["owner"], {"^made": "Jane"})[2]
     assert not [s for s in writer.graph.subjects() if isinstance(s, Literal)]
     assert len(Graph().parse(data=writer.serialize("jsonld"), format="json-ld")) == len(writer.graph)
 
 
-@audit(12)
 def test_empty_string_in_a_mandatory_field_is_missing_in_both_reports(world, ontology):
-    """RecordValidator treats "" as missing; the writer exports an empty literal, so SHACL sees a value."""
+    """AUDIT-12: RecordValidator treats "" as missing, and the writer skips it, so SHACL reports it missing too."""
     users, _ = world
     doc = documentation(users, ontology, [field([step(EX + "name")], "text", "text", "Name", 10, "mandatory")])
     issues, results, _ = reports(doc, users["owner"], {"name": ""})
@@ -120,9 +118,9 @@ def test_empty_string_in_a_mandatory_field_is_missing_in_both_reports(world, ont
     assert [r["pointer"] for r in results] == ["/name"]
 
 
-@audit(13)
 def test_mandatory_field_with_inner_steps_needs_its_own_value(world, ontology):
-    """`{"title": {}}` (no `@value`): neither RecordValidator nor SHACL reports the mandatory title as missing."""
+    """AUDIT-13: `{"title": {}}` and `{"title": {"lang": …}}` (no `@value`): the mandatory title is missing; the empty object is
+    skipped by the writer, so SHACL reports it too."""
     users, _ = world
     doc = documentation(
         users,
@@ -132,8 +130,22 @@ def test_mandatory_field_with_inner_steps_needs_its_own_value(world, ontology):
             field([step(EX + "title"), step(EX + "lang")], "text", "text", "Lang", 20),
         ],
     )
-    issues, _, _ = reports(doc, users["owner"], {"title": {}})
+    issues, results, _ = reports(doc, users["owner"], {"title": {}})
     assert [(i["path"], i["code"]) for i in issues] == [("/title", "field.missing")]
+    assert [r["pointer"] for r in results] == ["/title"]
+    issues, _, _ = reports(doc, users["owner"], {"title": {"lang": "de"}})
+    assert [(i["path"], i["code"]) for i in issues] == [("/title", "field.missing")]
+
+
+@pytest.mark.parametrize("datatype,option,value", [(XSD + "integer", "1.0", 1), (XSD + "decimal", "1.30", 1.3)])
+def test_number_options_match_in_both_reports(world, ontology, datatype, option, value):
+    """AUDIT-25: number options are stored in their canonical form ("1.0" → "1", "1.30" → "1.3"), so the value allowed by the
+    validator is in the `sh:in` list too."""
+    users, _ = world
+    choice = field([step(EX + "g")], "number", "select", "G", datatype=datatype, options=[{"value": option}])
+    doc = documentation(users, ontology, [choice])
+    issues, results, _ = reports(doc, users["owner"], {"g": value})
+    assert issues == [] and results == []
 
 
 @audit(16)

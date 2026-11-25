@@ -18,6 +18,7 @@ from core.services.graph import GraphService
 from core.services.identifiers import UriBuilder
 from core.services.importers.shacl_fields import CFY
 from core.services.profile_tree import back_step
+from core.services.record_values import escape_key
 from core.services.records import RecordService
 from core.services.releases import ReleaseService
 
@@ -92,7 +93,7 @@ class RecordExportService:
         """The records exactly as released, with the profile release pinned at that time (WP-025 task 5)."""
         release = ReleaseService.get(self.project, version)
         pinned = release.snapshot.get("pinned_profile")
-        profile = pinned and Release.objects.filter(project__slug=pinned["project"], version=pinned["version"]).first()
+        profile = ReleaseService.by_ref(pinned)
         if not profile:
             raise Conflict(
                 "This release does not record a pinned profile release; it cannot be exported as RDF.",
@@ -169,7 +170,7 @@ class RecordExportService:
             ]
             child = next((c for c in candidates if qualified is None or c.step.get("class") == str(qualified)), None)
             if child is not None:
-                pointer = f"{origin.pointer}/{child.key.replace('~', '~0').replace('/', '~1')}"
+                pointer = f"{origin.pointer}/{escape_key(child.key)}"
         return {
             "record": origin.record if origin else None,
             "pointer": pointer,

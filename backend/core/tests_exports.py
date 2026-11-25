@@ -4,6 +4,7 @@ from decimal import Decimal
 
 import pytest
 from django.core.management import call_command
+from pyshacl import validate
 from rdflib import RDF, RDFS, BNode, Graph, Literal, URIRef
 from rdflib.namespace import SH, XSD
 from rdflib.compare import isomorphic
@@ -21,7 +22,20 @@ from core.services.records import RecordService
 from core.services.releases import ReleaseService
 from core.testing import client_for
 from core.testing.profiles import validated_form
-from core.testing.records import BACK_KEY, EX, INT, INTERVENTION, NAME, OBJ, OBJECT, P31, PART, field, step
+from core.testing.records import (
+    BACK_KEY,
+    EX,
+    INT,
+    INTERVENTION,
+    NAME,
+    OBJ,
+    OBJECT,
+    P31,
+    PART,
+    documentation,
+    field,
+    step,
+)
 from core.testing.records import fields as FIXTURE_FIELDS, groups as FIXTURE_GROUPS
 
 DOC = EX + "Doc"
@@ -180,7 +194,29 @@ def test_numbers_are_typed_by_their_field():  # WP-161: an int in a decimal fiel
     assert _literal(38, decimal) == Literal("38", datatype=XSD.decimal) and not _literal(38, decimal).ill_typed
     assert _literal(2.5, decimal).value == Decimal("2.5")
     assert _literal(3, integer) == Literal(3, datatype=XSD.integer)
-    assert _literal(3, None) == Literal(3)
+    assert _literal(2.5, integer) == Literal("2.5")  # does not fit: plain text, the validator warns (WP-076)
+
+
+EVERY_DATATYPE = [  # WP-076: one top-level field of every datatype the import accepts (rdf:langString is read as xsd:string)
+    (field([step(EX + "plain")], "text", "text", "Plain"), "Text"),
+    (field([step(EX + "s")], "text", "text", "S", datatype=str(XSD.string)), "Text"),
+    (field([step(EX + "b")], "text", "checkbox", "B", datatype=str(XSD.boolean)), False),
+    (field([step(EX + "d")], "number", "number", "D"), 1.0),
+    (field([step(EX + "i")], "number", "number", "I", datatype=str(XSD.integer)), 3),
+    (field([step(EX + "day")], "date", "date", "Day"), "2026-01-01"),
+    (field([step(EX + "year")], "date", "date", "Year", datatype=str(XSD.gYear)), "1990"),
+]
+
+
+def test_one_field_of_every_datatype_conforms_in_both_reports(world, ontology):
+    users, _ = world
+    doc = documentation(users, ontology, [dict(f, order=i) for i, (f, _) in enumerate(EVERY_DATATYPE)])
+    data = {f["path"][0]["property"].rsplit("/", 1)[1]: value for f, value in EVERY_DATATYPE}
+    record = RecordService(doc, users["owner"]).create(data)
+    writer = RecordExportService(doc).record(record.local_id)
+    assert record.issues == [] and RecordExportService.shacl(writer).results == []
+    typed = {o.datatype for o in writer.graph.objects() if isinstance(o, Literal)}
+    assert {XSD.boolean, XSD.decimal, XSD.integer, XSD.date, XSD.gYear} <= typed
 
 
 def test_shacl_report_maps_violations_to_fields(setup):
@@ -220,9 +256,11 @@ def sample(f: dict):
     if kind == "number":
         return 1
     if kind == "date":
-        return "2026-01-01"
-    if kind in ("uri", "text_or_uri"):
+        return "1990" if f.get("datatype", "").endswith("#gYear") else "2026-01-01"
+    if kind == "uri":
         return "https://example.org/x"
+    if kind == "text_or_uri":
+        return "Jane Doe"  # a name: a typed node (AUDIT-3)
     if kind == "concept":
         return {"uri": "https://example.org/concept", "label": {"de": "Begriff"}}
     if kind == "entity":
@@ -259,6 +297,9 @@ def test_fully_filled_kur_record_conforms_and_empty_one_lists_mandatory_fields(w
         writer = RecordExportService(doc).record(full[form["class"]].local_id)
         report = RecordExportService.shacl(writer)
         assert report.conforms, (form["class"], report.results[:5])
+        external = Graph().parse(data=writer.serialize("ttl"), format="turtle")  # what an external validator reads
+        shapes = RecordExportService.targeted(RecordExportService.shapes(writer.profile_release), writer)
+        assert validate(external, shacl_graph=shapes, inference="none", allow_warnings=True)[0], form["class"]
         exported += list(writer.graph.objects(None, pests))
     assert exported == [Literal(False)]  # "Nein" is exported, not left out (WP-069)
     tree = ProfileTree(forms[0]["fields"])

@@ -246,6 +246,8 @@
       "nesting_not_entity": "Nur Felder, die auf ein anderes Ding verweisen, können verschachtelt angezeigt werden.",
       "bindings_not_concept": "Nur Felder mit Begriffen können ein Vokabular haben.",
       "options_not_allowed": "Diese Art von Feld kann keine Auswahlliste haben.",
+      "option_invalid": "„{{value}}“ ist keine Zahl, die dieses Feld annimmt. Schreiben Sie sie als Zahl der passenden Art, z. B. 1 oder 1.5.",
+      "inverse_literal": "Ein Text-, Zahl- oder Datumsfeld kann nicht in Gegenrichtung einer Eigenschaft erreicht werden. Verwenden Sie stattdessen ein Feld für einen Namen oder eine Adresse.",
       "widget": "Die Art der Eingabe passt nicht zu diesem Feld.",
       "group_ids_twice": "Zwei Kapitel haben dieselbe Kennung.",
       "paths_twice": "Zwei Felder beschreiben denselben Wert.",

@@ -246,6 +246,8 @@
       "nesting_not_entity": "Only fields that link to another thing can be shown nested.",
       "bindings_not_concept": "Only fields with terms can have a vocabulary.",
       "options_not_allowed": "This kind of field cannot have a list of choices.",
+      "option_invalid": "“{{value}}” is not a number this field accepts. Write it as a number of the field’s kind, e.g. 1 or 1.5.",
+      "inverse_literal": "A text, number or date field cannot be reached the other way round along a property. Use a field for a name or address instead.",
       "widget": "The way of entering a value does not fit this field.",
       "group_ids_twice": "Two chapters have the same identifier.",
       "paths_twice": "Two fields describe the same value.",

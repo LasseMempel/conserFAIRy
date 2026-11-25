@@ -18,7 +18,8 @@ from core.services.links import LinkBuilder
 from core.services.profile_schema import LINK_KEYS
 from core.services.profile_tree import REQUIRING, TreeNode, back_step
 from core.services.record_forms import FormView, PinnedProfile
-from core.services.record_validation import issue, pointer
+from core.services.record_validation import issue
+from core.services.record_values import pointer
 
 LINKED_MAX = 500  # linked records shown per list on one record (the page limit of the API)
 

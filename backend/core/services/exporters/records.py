@@ -8,22 +8,18 @@ identifiers in references are CIDOC CRM appellations/identifiers. A header node 
 `sameAs`/`seeAlso` become `owl:sameAs`/`rdfs:seeAlso` to the target's address only: its stored name is never written (WP-140).
 """
 
-import re
 from dataclasses import dataclass, field
-from datetime import date
-from decimal import Decimal
 
 from rdflib import RDF, RDFS, BNode, Graph, Literal, URIRef
-from rdflib.namespace import DCTERMS, OWL, XSD
+from rdflib.namespace import DCTERMS, OWL
 
 from core.models import Project, Release
 from core.services.exporters.output import CRM, RdfOutput
 from core.services.identifiers import UriBuilder, is_absolute_uri, is_valid_iri
 from core.services.profile_schema import LINK_KEYS
 from core.services.profile_tree import ProfileTree, TreeNode
-
-XSD_NS = str(XSD)
-ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+from core.services.record_values import XSD_STRING, escape_key, is_empty, lexical
+from core.services.releases import ReleaseService
 
 
 @dataclass
@@ -56,7 +52,7 @@ class RecordRdfWriter:
     def _ranges(ontology: dict) -> dict[str, str]:
         """Property IRI → range IRI from the ontology release the profile references (type of free-text nodes, ADR-0021);
         a list of several classes uses its first."""
-        release = Release.objects.filter(project__slug=ontology["project"], version=ontology["version"]).first()
+        release = ReleaseService.by_ref(ontology)
         ranges = {}
         for row in release.snapshot.get("resources", []) if release else []:
             target = next(iter((row.get("data") or {}).get("range") or []), {})
@@ -124,11 +120,13 @@ class RecordRdfWriter:
     def _children(self, subject, node: TreeNode, value: dict, record: str, pointer: str) -> None:
         for child in node.ordered():
             item = value.get(child.key) if isinstance(value, dict) else None
-            if item is None:
+            if is_empty(item, child):  # as the validator: an empty value is a missing one (AUDIT-12)
                 continue
             items = item if child.repeat and isinstance(item, list) else [item]
             for index, entry in enumerate(items):
-                at = f"{pointer}/{_escape(child.key)}" + (f"/{index}" if child.repeat else "")
+                if is_empty(entry, child):
+                    continue
+                at = f"{pointer}/{escape_key(child.key)}" + (f"/{index}" if child.repeat else "")
                 obj = self._object(child, entry, record, at)
                 if obj is not None:
                     self._link(subject, child, obj)
@@ -146,7 +144,7 @@ class RecordRdfWriter:
             if not isinstance(value, dict):
                 return None
             own = value.get("@value") if f and not node.section else None
-            target = self._value(f, own, at) if own is not None else None
+            target = self._value(f, own, at) if not is_empty(own) else None
             subject = target if isinstance(target, URIRef) else BNode()
             if isinstance(target, Literal):
                 self.graph.add((subject, RDF.value, target))
@@ -154,7 +152,10 @@ class RecordRdfWriter:
             self.origins[subject] = Origin(record, at, node)
             self._children(subject, node, value, record, at)
             return subject
-        return self._value(f, value, at, node) if f else None
+        obj = self._value(f, value, at, node) if f else None
+        if obj is not None and not isinstance(obj, Literal):  # the shapes demand `sh:class <step class>` (AUDIT-3)
+            self._type(obj, node.step.get("class"))
+        return obj
 
     def _type(self, subject, cls: str | None) -> None:
         if cls:
@@ -166,7 +167,7 @@ class RecordRdfWriter:
         if kind == "concept":
             return self._concept(f, value, node)
         if kind == "entity":
-            return self._reference(f, value)
+            return self._reference(f, value, node)
         if kind == "uri":
             return URIRef(value) if isinstance(value, str) and is_valid_iri(value) else Literal(str(value))
         if kind == "text_or_uri":
@@ -192,10 +193,10 @@ class RecordRdfWriter:
         self.graph.add((free, RDFS.label, Literal(str(text), lang=value.get("lang") or None)))
         return free
 
-    def _reference(self, f: dict, value):
+    def _reference(self, f: dict, value, node: TreeNode | None):
         if not isinstance(value, dict):
             return None
-        target = f.get("target_class")
+        target = (node.step.get("class") if node else None) or f.get("target_class")  # as `sh:class` (AUDIT-3)
         iri = self.namespace + str(value["ref"]) if "ref" in value else str(value.get("uri", ""))
         if "identifier" in value or not is_valid_iri(
             iri
@@ -218,22 +219,10 @@ class RecordRdfWriter:
         return thing
 
 
-def _escape(key: str) -> str:
-    return key.replace("~", "~0").replace("/", "~1")
-
-
 def _literal(value, datatype: str | None) -> Literal:
-    """Typed literals only when the value fits the datatype, else plain text: dirty legacy data stays exportable."""
-    if isinstance(value, bool):
-        return Literal(value)
-    if datatype == XSD_NS + "date" and isinstance(value, str) and ISO_DATE.fullmatch(value):
-        try:
-            date.fromisoformat(value)
-            return Literal(value, datatype=XSD.date)
-        except ValueError:
-            return Literal(value)
-    if isinstance(value, (int, float)) and datatype == XSD_NS + "decimal":
-        return Literal(Decimal(str(value)), datatype=XSD.decimal)  # an int kept as int would be an ill-typed decimal
-    if isinstance(value, (int, float)):
-        return Literal(value, datatype=XSD.integer if datatype == XSD_NS + "integer" else None)
-    return Literal(str(value))
+    """A literal by its lexical form in the field's datatype (AUDIT-2); a value that does not fit stays plain text, so dirty
+    legacy data stays exportable (the validator warns `value.format`, SHACL reports the datatype)."""
+    text = lexical(value, datatype)
+    if text is None:
+        return Literal(str(value))
+    return Literal(text) if datatype in (None, XSD_STRING) else Literal(text, datatype=URIRef(datatype))

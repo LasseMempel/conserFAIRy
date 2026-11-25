@@ -34,6 +34,17 @@ class ReleaseService:
         self.user = user if getattr(user, "is_authenticated", False) else None
 
     @staticmethod
+    def by_ref(ref: dict | None) -> Release | None:
+        """The release a snapshot names as `{project, version}` (the ontology of a profile, a pinned profile), None when it is gone."""
+        if not ref:
+            return None
+        return (
+            Release.objects.filter(project__slug=ref["project"], version=ref["version"])
+            .select_related("project")
+            .first()
+        )
+
+    @staticmethod
     def snapshot(project: Project) -> dict:
         """All active and deprecated resources plus project metadata, sorted by local_id (byte-stable); the releases an ontology
         builds on (`imports`, sorted, WP-137 D1); profile content for profile projects, the pinned profile release for documentation

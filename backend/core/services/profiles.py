@@ -204,10 +204,7 @@ class ProfileService:
         content = release.snapshot.get("profile")
         if content is None:
             raise Conflict("This release has no profile.", code="release.no_profile")
-        ontology = content["ontology"]
-        ontology_release = Release.objects.filter(
-            project__slug=ontology["project"], version=ontology["version"]
-        ).first()
+        ontology_release = ReleaseService.by_ref(content["ontology"])
         if ontology_release is None:
             raise Conflict(
                 "The ontology release of this profile no longer exists.", code="profile.ontology_release_gone"

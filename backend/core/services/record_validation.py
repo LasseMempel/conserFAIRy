@@ -6,28 +6,21 @@
 (as the conformance schema's `required`), so an empty record lists the missing fields of its top level.
 """
 
-import re
-from datetime import date
-
 from jsonschema import Draft202012Validator
 
 from core.schemas.fields import is_iri
-from core.schemas.profiles import option_values
+from core.schemas.profiles import LITERAL_KINDS, option_values
 from core.services.errors import Invalid
-from core.services.profile_schema import XSD, ProfileSchemaBuilder
+from core.services.profile_schema import ProfileSchemaBuilder
 from core.services.profile_tree import TreeNode
+from core.services.record_values import is_empty, is_number, lexical, pointer
 from core.services.sources.bindings import BindingChecker
 
 MAX_ERRORS = 100
-ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def issue(path: str, level: str, code: str) -> dict:
     return {"path": path, "level": level, "code": code, "message": "issues." + code.replace(".", "_")}
-
-
-def pointer(parts) -> str:
-    return "".join("/" + str(p).replace("~", "~0").replace("/", "~1") for p in parts)
 
 
 class RecordValidator:
@@ -52,24 +45,29 @@ class RecordValidator:
     def _walk(self, node: TreeNode, value: dict, at: list, issues: list, bindings: dict) -> None:
         for child in node.ordered():
             item = value.get(child.key)
-            if item is None or item == [] or item == "":
-                if child.requirement:
-                    level, code = (
-                        ("warning", "field.missing")
-                        if child.requirement == "mandatory"
-                        else ("info", "field.recommended")
-                    )
-                    issues.append(issue(pointer(at + [child.key]), level, code))
+            if is_empty(item, child):  # the writer skips the same values (AUDIT-12)
+                self._missing(child, at + [child.key], issues)
                 continue
             items = list(enumerate(item)) if child.repeat else [(None, item)]
             for index, entry in items:
+                if is_empty(entry, child):
+                    continue
                 where = at + [child.key] + ([index] if index is not None else [])
                 if child.children and isinstance(entry, dict):
                     self._walk(child, entry, where, issues, bindings)
                 if child.field and not child.section:
                     own = entry.get("@value") if child.children and isinstance(entry, dict) else entry
-                    if own is not None:
+                    if is_empty(own):  # a field with inner steps needs its own value too (AUDIT-13)
+                        self._missing(child, where, issues)
+                    else:
                         issues += self._value_issues(child.field, own, pointer(where), bindings)
+
+    @staticmethod
+    def _missing(node: TreeNode, at: list, issues: list) -> None:
+        if node.requirement:
+            mandatory = node.requirement == "mandatory"
+            code = "field.missing" if mandatory else "field.recommended"
+            issues.append(issue(pointer(at), "warning" if mandatory else "info", code))
 
     def _value_issues(self, f: dict, value, path: str, bindings: dict) -> list[dict]:
         kind = f["value_kind"]
@@ -80,34 +78,16 @@ class RecordValidator:
             return found + self.bindings.check(path, value, bindings.get(path, f.get("bindings", [])))
         if kind == "entity" and "identifier" in value:  # a reference by local ID only (Q40)
             return [issue(path, "info", "reference.identifier")]
-        if kind == "date" and f.get("datatype") == XSD + "date" and not self._iso_date(value):
+        if kind in LITERAL_KINDS and lexical(value, f.get("datatype")) is None:
             return [issue(path, "warning", "value.format")]
         if kind == "uri" and isinstance(value, str) and not is_iri(value):
             return [issue(path, "warning", "value.format")]
-        if f.get("options") and not self._allowed(value, option_values(f), kind):
+        if f.get("options") and not self._allowed(value, option_values(f), f.get("datatype")):
             return [issue(path, "warning", "value.option")]
         return []
 
     @staticmethod
-    def _allowed(value, options: list[str], kind: str) -> bool:
-        """Options are stored as strings (`sh:in` literals); number values match them numerically ("1.0" allows 1)."""
-        if kind == "number" and isinstance(value, int | float) and not isinstance(value, bool):
-            return any(_number(o) == value for o in options)
-        return value in options
-
-    @staticmethod
-    def _iso_date(value: str) -> bool:
-        if not ISO_DATE.fullmatch(value):
-            return False
-        try:
-            date.fromisoformat(value)
-        except ValueError:
-            return False
-        return True
-
-
-def _number(text: str) -> float | None:
-    try:
-        return float(text)
-    except ValueError:
-        return None
+    def _allowed(value, options: list[str], datatype: str | None) -> bool:
+        """Options are stored as strings in their canonical form (`sh:in` literals, numbers normalised on save, D3): a value
+        matches by its lexical form, as in the SHACL report (AUDIT-25)."""
+        return (lexical(value, datatype) if is_number(value) else value) in options

@@ -15,9 +15,9 @@
 from core.schemas.fields import IRI_PATTERN
 from core.schemas.profiles import field_options
 from core.services.profile_tree import ProfileTree, TreeNode, local_name
+from core.services.record_values import XSD
 
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
-XSD = "http://www.w3.org/2001/XMLSchema#"
 # Part of the schema ETags: bump when the generated schemas change, so cached client copies are refetched.
 SCHEMA_VERSION = 8
 IRI = {
