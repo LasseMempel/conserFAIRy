@@ -2,17 +2,16 @@
 validation against the shapes of the profile release the records follow. A Violation never blocks anything; the report is computed
 on demand and never stored (D4), only cached (`cached`, WP-080). Authorization by the caller (read permission, core/api/exports.py)."""
 
-import hashlib
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from django.core.cache import cache
 from pyshacl import validate
 from rdflib import RDF, BNode, Graph, URIRef
 from rdflib.namespace import SH
 
 from core.models import Project, Release, Resource
 from core.services.errors import Conflict
+from core.services.exporters.output import ExportCache
 from core.services.exporters.records import RecordRdfWriter
 from core.services.exporters.shacl import ProfileSource, ShaclProfileWriter
 from core.services.graph import GraphService
@@ -23,7 +22,6 @@ from core.services.records import RecordService
 from core.services.releases import ReleaseService
 
 SEVERITY = {SH.Violation: "violation", SH.Warning: "warning", SH.Info: "info"}
-CACHE_SECONDS = 600  # WP-080 D3
 
 
 @dataclass
@@ -43,7 +41,8 @@ class RecordExportService:
         """Every input of the project-wide export and report: records (`revision`, bumped by every record write and re-pin), the
         pinned profile release (immutable), the project's metadata in the header (`updated_at`) and its URI (namespace, prefix)."""
         p = self.project
-        parts = (
+        return ExportCache.key(
+            "record-export",
             p.pk,
             p.slug,
             p.revision,
@@ -53,12 +52,10 @@ class RecordExportService:
             kind,
             fmt,
         )
-        return "record-export:" + hashlib.sha256(repr(parts).encode()).hexdigest()
 
     def cached(self, kind: str, fmt: str, build: Callable[[], object]):
-        """`build()` once per key for 10 minutes, in the cache shared by all workers. The caller has checked read permission on
-        this project already (the service is built from `ProjectService.get`), so a cached body is never served past it."""
-        return cache.get_or_set(self.cache_key(kind, fmt), build, CACHE_SECONDS)
+        """`build()` once per key (`ExportCache`); the service was built from `ProjectService.get` (read permission)."""
+        return ExportCache.get_or_set(self.cache_key(kind, fmt), build)
 
     # --- graphs ------------------------------------------------------------------------------------
     def record(self, record_id: str) -> RecordRdfWriter:

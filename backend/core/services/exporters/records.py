@@ -13,18 +13,17 @@ from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
 
-from rdflib import RDF, RDFS, BNode, Graph, Literal, Namespace, URIRef
+from rdflib import RDF, RDFS, BNode, Graph, Literal, URIRef
 from rdflib.namespace import DCTERMS, OWL, XSD
 
 from core.models import Project, Release
+from core.services.exporters.output import CRM, RdfOutput
 from core.services.identifiers import UriBuilder, is_absolute_uri, is_valid_iri
 from core.services.profile_schema import LINK_KEYS
 from core.services.profile_tree import ProfileTree, TreeNode
 
-CRM = Namespace("http://www.cidoc-crm.org/cidoc-crm/")
 XSD_NS = str(XSD)
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-FORMATS = {"ttl": ("turtle", "text/turtle", "ttl"), "jsonld": ("json-ld", "application/ld+json", "jsonld")}
 
 
 @dataclass
@@ -41,7 +40,7 @@ class Origin:
 class RecordRdfWriter:
     project: Project
     profile_release: Release
-    graph: Graph = field(default_factory=Graph)
+    graph: Graph = field(init=False)
     origins: dict = field(default_factory=dict)
     records: dict = field(default_factory=dict)  # record URI → class IRI (the focus nodes of the SHACL report)
 
@@ -50,9 +49,8 @@ class RecordRdfWriter:
         self.trees = {form["class"]: ProfileTree(form["fields"]) for form in content["class_forms"]}
         self.namespace = UriBuilder().project_namespace(self.project)
         self.ranges = self._ranges(content["ontology"])
-        for prefix, ns in (("crm", CRM), ("dcterms", DCTERMS), ("owl", OWL), ("rdfs", RDFS), ("xsd", XSD)):
-            self.graph.bind(prefix, ns)
-        self.graph.bind("record", Namespace(self.namespace))
+        self.output = RdfOutput("crm", "dcterms", "owl", "rdfs", "xsd", record=self.namespace)
+        self.graph = self.output.graph
 
     @staticmethod
     def _ranges(ontology: dict) -> dict[str, str]:
@@ -120,7 +118,7 @@ class RecordRdfWriter:
             g.add((dataset, DCTERMS.hasPart, subject))
 
     def serialize(self, fmt: str) -> str:
-        return self.graph.serialize(format=FORMATS[fmt][0])
+        return self.output.serialize(fmt)
 
     # --- tree walk -----------------------------------------------------------------------------------
     def _children(self, subject, node: TreeNode, value: dict, record: str, pointer: str) -> None:

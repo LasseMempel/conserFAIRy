@@ -11,7 +11,8 @@ from ninja import Path, Router
 from core.api.throttles import ANONYMOUS_EXPORTS
 from core.schemas.records import ShaclReportOut
 from core.schemas.releases import VERSION_PATTERN
-from core.services.exporters.records import FORMATS, RecordRdfWriter
+from core.services.exporters.output import FORMATS, RdfOutput
+from core.services.exporters.records import RecordRdfWriter
 from core.services.projects import ProjectService
 from core.services.identifiers import NOTATION_PATTERN
 from core.services.record_export import RecordExportService
@@ -26,13 +27,12 @@ def _service(request: HttpRequest, slug: str) -> RecordExportService:
     return RecordExportService(project, request.user)
 
 
-def _download(body: str, fmt: str, name: str) -> HttpResponse:
-    _, content_type, extension = FORMATS[fmt]
-    # name is built from validated slugs, notations and versions only, so it needs no further encoding.
+def download(body: str, fmt: str, *parts: str) -> HttpResponse:
+    """A download named `slug[-id|-version].ext` (`RdfOutput.file_name`)."""
     return HttpResponse(
         body,
-        content_type=f"{content_type}; charset=utf-8",
-        headers={"Content-Disposition": f'attachment; filename="{name}.{extension}"'},
+        content_type=f"{FORMATS[fmt].content_type}; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{RdfOutput.file_name(fmt, *parts)}"'},
     )
 
 
@@ -50,14 +50,14 @@ def _report(body: dict | str):
 @router.get("/{slug}/records/{record_id}/export", auth=None, response={200: None}, throttle=ANONYMOUS_EXPORTS)
 def export_record(request: HttpRequest, slug: str, record_id: str = NOTATION, format: RdfFormat = "ttl"):
     body = _service(request, slug).record(record_id).serialize(format)
-    return _download(body, format, f"{slug}-{record_id}")
+    return download(body, format, slug, record_id)
 
 
 @router.get("/{slug}/export", auth=None, response={200: None}, throttle=ANONYMOUS_EXPORTS)
 def export_records(request: HttpRequest, slug: str, format: RdfFormat = "ttl"):
     """All records of the project as they are now."""
     service = _service(request, slug)
-    return _download(service.cached("export", format, lambda: service.all().serialize(format)), format, slug)
+    return download(service.cached("export", format, lambda: service.all().serialize(format)), format, slug)
 
 
 @router.get("/{slug}/releases/{version}/export", auth=None, response={200: None}, throttle=ANONYMOUS_EXPORTS)
@@ -68,7 +68,7 @@ def export_release(
     format: RdfFormat = "ttl",
 ):
     """The records of a documentation release, exactly as released."""
-    return _download(_service(request, slug).release(version).serialize(format), format, f"{slug}-{version}")
+    return download(_service(request, slug).release(version).serialize(format), format, slug, version)
 
 
 @router.get("/{slug}/records/{record_id}/shacl", auth=None, response=ShaclReportOut, throttle=ANONYMOUS_EXPORTS)

@@ -9,12 +9,13 @@ forms (round trip).
 from dataclasses import dataclass
 from urllib.parse import quote
 
-from rdflib import RDF, RDFS, BNode, Graph, Literal, Namespace, URIRef
+from rdflib import RDF, RDFS, BNode, Graph, Literal, URIRef
 from rdflib.collection import Collection
 from rdflib.namespace import DCTERMS, OWL, SH, XSD
 
 from core.models import Profile, Project, Release
 from core.schemas.profiles import DEFAULT_WIDGET, IRI_OPTIONS, field_options
+from core.services.exporters.output import RdfOutput
 from core.services.identifiers import UriBuilder, is_absolute_uri
 from core.services.importers.shacl_fields import CFY, DASH, EDITORS
 from core.services.profile_tree import ProfileTree, TreeNode, local_name
@@ -62,20 +63,10 @@ class ShaclProfileWriter:
         self.iri = URIRef(uris.project_uri(self.project))
         self.namespace = str(self.iri).rstrip("/#") + "/"
         self.ontology = URIRef(uris.project_uri(self.profile.ontology_project))
-        self.graph = Graph()
+        self.output = RdfOutput("sh", "cfy", "dash", "dcterms", "owl", "rdfs", "xsd", shape=self.namespace)
+        self.graph = self.output.graph
         self.shape_names: set[str] = set()
         self.roots: dict[str, URIRef] = {}  # class → root shape of its class form
-        for prefix, ns in (
-            ("sh", SH),
-            ("cfy", CFY),
-            ("dash", DASH),
-            ("dcterms", DCTERMS),
-            ("owl", OWL),
-            ("rdfs", RDFS),
-            ("xsd", XSD),
-        ):
-            self.graph.bind(prefix, ns)
-        self.graph.bind("shape", Namespace(self.namespace))
 
     def write(self) -> str:
         self._header()
@@ -90,7 +81,7 @@ class ShaclProfileWriter:
             self._groups(form["groups"])
             self._node_shape(root, form["class"], None, tree.root)
             self._properties(root, tree.list_root)
-        return self.graph.serialize(format="turtle")
+        return self.output.serialize("ttl")
 
     # --- header and groups --------------------------------------------------------------------
     def _header(self) -> None:
