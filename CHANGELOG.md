@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-216: Spike — form-only approaches: a SHACL form renderer and ShEx (2026-11-25)
+- Report `docs/archive/spikes/wp-216.md` for Q168. Neither a ready-made SHACL form (`@ulb-darmstadt/shacl-form`) nor ShEx is
+  recommended. The renderer drops linked lists and back references (no inverse paths), shows raw addresses where our form
+  shows names, and loses types, names and inverse links of the example records on save; it would add 412 npm packages. ShEx
+  checks exactly what our SHACL checks, without warnings or coded messages, and has no maintained form generator.
+- Spike code only on branch `spike/wp-216`; nothing in the app changed. New open question Q169 (severity of nested warnings).
+
 ### WP-215: Spike — LinkML as the one model behind every resource kind (2026-11-25)
 - Report `docs/archive/spikes/wp-215.md` for Q168: LinkML is **not** recommended for any kind. For the KuR form, LinkML's
   generated JSON Schema accepts 13 of the 26 example records (a key with `-` is renamed). Its JSON-LD context reproduces none of

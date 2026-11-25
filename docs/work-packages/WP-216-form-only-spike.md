@@ -1,6 +1,6 @@
 # WP-216: Spike — form-only approaches: SHACL form renderers and ShEx
 
-Status: ready   <!-- ready set by the human 2026-11-25 ("ready") -->
+Status: done   <!-- ready set by the human 2026-11-25 ("ready") -->
 
 Tier: strong   ·   Depends on: -   ·   Size: M (time-boxed: 3 agent sessions)
 
@@ -50,5 +50,15 @@ Changing app code, API or stored data; replacing the vocabulary and ontology edi
 None until WP-217.
 
 ## Result
+Report: `docs/archive/spikes/wp-216.md` (1 of 3 sessions). Both candidates **not**:
+- **shacl-form 4.0.1:** ignores all 19 inverse paths (linked lists, back references). In edit mode it shows concepts and linked
+  records as raw IRIs and names as blank-node ids. It has no bindings, obligation levels, drill-down or `sameAs`. A round trip
+  of the 26 records loses 79 types, 28 names and 12 inverse triples (1 of 26 isomorphic). It adds 412 npm packages, 175 KB gz
+  (+47 % on the main chunk) and a third validator. It runs without `'unsafe-eval'` but needs `img-src data:`.
+- **ShEx** (converted from today's shapes): the same verdicts as pyshacl and the same WP-076/Q167 errors. No severities, codes
+  or form vocabulary; no maintained form generator. PyShEx 2.8 s per record; shex.js 1 ms.
+- **Kept:** the profile's SHACL alone is enough for a third-party form (ADR-0019 holds); new Q169 (severity of `sh:node`).
+
+Code only on branch `spike/wp-216` (frontend page, `backend/spikes/forms/`); delete it when Q168 is decided.
 
 ## Review
