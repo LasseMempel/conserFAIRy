@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-038: Every conserFAIRy address opens (2026-11-25)
+- Every published term, class, property, record, project and version address (`<BASE_URI>/<project>/<code>`,
+  `<BASE_URI>/<project>/`, `<BASE_URI>/<project>/version/<v>`, with the organisation in front where there is one) now opens: a
+  browser lands on its page in the app, a linked-data client (Turtle, JSON-LD, RDF/XML for data models) gets the published RDF.
+  A `.ttl`, `.jsonld` or `.rdf` ending picks the format.
+- Private, unpublished and unknown addresses answer the same "not found". The w3id rule to set up after deployment is in
+  `docs/install.md`.
+
 ### WP-212: The linked data of one entry, shown in technical details (2026-11-25)
 - Every term, class, property and record has its own linked data: under "Technical details" of its panel or record page, as
   Turtle text with downloads in Turtle and JSON-LD.

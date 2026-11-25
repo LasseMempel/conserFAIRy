@@ -41,6 +41,9 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
   `releases/{v}/` (the snapshot row), never cached; shown by `EntryRdf` inside `TechnicalDetails` only. Menus: `projectDownloads`. Every CSV cell goes through `csv_cell` (formula prefix `'`).
   OWL: foreign = outside the namespace (`UriBuilder.is_own`), written bare; frozen projects: all own. `owl:imports` only of
   readable built-on releases (`BuiltOn`, part of the cache key).
+- Resolver (WP-038): `id/<path>` (plain Django view, `core/api/resolver.py`; nginx forwards `/id/`) reads URIs only through
+  `UriBuilder.split` and answers 303 (`Vary: Accept`) to `FRONTEND_BASE_URL` + the app page or the latest release's RDF (a version
+  IRI: its release); unknown, private, unreleased and foreign-namespace URIs the same plain 404. Targets are built from DB rows only.
 - `backend/spikes/` is not app code: spike scripts and their tests (WP-214 JSON-LD), deleted when Q168 is decided; never import
   them from `core/`.
 

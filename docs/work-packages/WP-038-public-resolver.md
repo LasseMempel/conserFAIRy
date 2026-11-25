@@ -1,6 +1,6 @@
 # WP-038: Public resolver for conserFAIRy URIs
 
-Status: ready   <!-- ready set by the human 2026-11-25 ("yes") -->
+Status: review   <!-- ready set by the human 2026-11-25 ("yes") -->
 
 Tier: strong+review   ·   Depends on: WP-012, WP-036, WP-047, WP-179, WP-212 (RDF of one entry)   ·   Size: M (one commit series)
 <!-- +review: new public route outside /api/, `frontend/nginx.conf` location, settings (redirect host). -->
@@ -79,5 +79,14 @@ After deployment (host decided with IT): the w3id pull request for `conserfairy/
 w3id changes). Not needed in dev.
 
 ## Result
+- `core/services/resolver.py` (`Resolver`, `Accept`) and the view `core/api/resolver.py` at `id/<path:rest>`; nginx forwards
+  `/id/` with the backend paths (same server-level headers). `UriBuilder.split` reads every shape (project, resource, version;
+  organisation segment) and `parse` now sits on it; `project_rdf` downloads carry `FORMATS` as class attributes.
+- Targets are absolute URLs under `FRONTEND_BASE_URL` (it carries the prefix and, in dev, points at the Vite server), so no new
+  setting. Existence = the latest release holds the entry (D2/D3); this also applies to the HTML answer and to the project URI
+  (a project without a release answers 404 to everyone, members included).
+- Not resolved (404): the organisation URI `BASE_URI/<segment>/` (no package names it; the app has `/o/<segment>`), comment IRIs
+  (ADR-0002; no resolvable comments yet), RDF/XML of single entries (the entry routes have Turtle and JSON-LD only).
+- Tests: `core/tests_resolver.py` (51).
 
 ## Review

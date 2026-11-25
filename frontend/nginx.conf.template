@@ -40,8 +40,8 @@ server {
         return 301 ${URL_PREFIX}/;
     }
 
-    # Backend paths, prefix stripped: Django adds it back through FORCE_SCRIPT_NAME.
-    location ~ ^${URL_PREFIX}/(api|_allauth|accounts|admin|static)/ {
+    # Backend paths, prefix stripped: Django adds it back through FORCE_SCRIPT_NAME. `id/` is the public resolver (WP-038).
+    location ~ ^${URL_PREFIX}/(api|_allauth|accounts|admin|static|id)/ {
         rewrite ^${URL_PREFIX}(/.*)$ $1 break;
         proxy_pass http://backend;
         # $http_host keeps the port (localhost:8080), so the ORCID redirect URI matches the registered one; Django checks ALLOWED_HOSTS.

@@ -156,6 +156,17 @@ Everything else (CSP, cookies, HSTS) is set by the app.
 `https://tools.leiza.de/conserfairy/accounts/orcid/login/callback/` (exactly, incl. the trailing slash); its ID and secret go into
 `.env`, with `ORCID_BASE_DOMAIN=orcid.org`.
 
+**Resolver and w3id** (WP-038): every conserFAIRy URI (`BASE_URI` + `[organisation/]project/entry`, `…/project/`,
+`…/project/version/<v>`) answers at `<FRONTEND_BASE_URL>/id/…` with a 303 to its page (browsers) or its RDF (Turtle, JSON-LD,
+RDF/XML for data models; a `.ttl`, `.jsonld` or `.rdf` suffix picks the format). Set `BASE_URI=https://w3id.org/conserfairy/`
+and, once the host is final, open a pull request at [github.com/perma-id/w3id.org](https://github.com/perma-id/w3id.org)
+(ADR-0002: never automated) with `conserfairy/.htaccess`:
+```apache
+RewriteEngine on
+RewriteRule ^(.*)$ https://tools.leiza.de/conserfairy/id/$1 [R=303,L]
+```
+One generic rule: the resolver negotiates and splits suffixes itself. Not needed in dev (`BASE_URI` points at the backend).
+
 **First site admin:** sign in once with ORCID, then `docker compose -f docker-compose.prod.yml exec backend python manage.py
 make_site_admin <ORCID iD>` (§ 5).
 

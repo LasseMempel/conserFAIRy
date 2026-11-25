@@ -26,7 +26,6 @@ class EntriesDownload:
 
     def __init__(self, project: Project, user=None):
         self.project, self.built_on = project, BuiltOn(user)
-        self.NAME, self.FORMATS = self.writer.NAME, self.writer.FORMATS
 
     def cache_key(self, fmt: str, imports: tuple[str, ...]) -> str:
         """Every input of the current state: entries (`revision`, bumped by every write), header and languages (`updated_at`),
@@ -52,10 +51,12 @@ class EntriesDownload:
 
 class VocabularyDownload(EntriesDownload):
     writer = VocabularyExport
+    NAME, FORMATS = writer.NAME, writer.FORMATS
 
 
 class OntologyDownload(EntriesDownload):
     writer = OntologyExport
+    NAME, FORMATS = writer.NAME, writer.FORMATS
 
 
 class FormDownload:

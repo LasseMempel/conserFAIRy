@@ -104,12 +104,14 @@ def _authority(uri: str) -> tuple[str, str, int | None] | None:
     return scheme, parts.hostname.rstrip("."), None if port == DEFAULT_PORTS[scheme] else port
 
 
-class PlatformUri(NamedTuple):
-    """A resource URI in the conserFAIRy namespace: `segment` is the organisation's, None for personal projects (ADR-0026 C4)."""
+class PlatformPath(NamedTuple):
+    """Any URI of a project in the conserFAIRy namespace (`UriBuilder.split`): `rest` is `()` for the project, `(local id,)` for
+    one of its resources and `("version", version)` for a release (ADR-0025 B2); `segment` is the organisation's, None for
+    personal projects (ADR-0026 C4)."""
 
     segment: str | None
     slug: str
-    local_id: str
+    rest: tuple[str, ...]
 
     def projects(self) -> Q:
         """The condition for the one project whose namespace this is: slug **and** organisation (none for personal ones)."""
@@ -119,6 +121,20 @@ class PlatformUri(NamedTuple):
 
     def is_of(self, project: Project) -> bool:
         return self.slug == project.slug and self.segment == UriBuilder.segment_of(project)
+
+
+class PlatformUri(NamedTuple):
+    """A resource URI in the conserFAIRy namespace: `segment` is the organisation's, None for personal projects (ADR-0026 C4)."""
+
+    segment: str | None
+    slug: str
+    local_id: str
+
+    def projects(self) -> Q:
+        return PlatformPath(self.segment, self.slug, ()).projects()
+
+    def is_of(self, project: Project) -> bool:
+        return PlatformPath(self.segment, self.slug, ()).is_of(project)
 
 
 class UriBuilder:
@@ -157,8 +173,14 @@ class UriBuilder:
 
     def parse(self, uri: str) -> PlatformUri | None:
         """`BASE_URI + [segment + "/"] + slug + "/" + local id` → (segment, slug, local id); None for every other URI, also for
-        platform URIs of any other shape (project URIs, version IRIs, queries, fragments). Segments and slugs are reserved
-        against each other (ADR-0026 C8), so the first path segment alone decides which shape applies."""
+        platform URIs of any other shape (project URIs, version IRIs, queries, fragments)."""
+        path = self.split(uri)
+        return PlatformUri(path.segment, path.slug, path.rest[0]) if path and len(path.rest) == 1 else None
+
+    def split(self, uri: str) -> PlatformPath | None:
+        """`BASE_URI + [segment + "/"] + slug + ["/" + …]` → (segment, slug, the rest); None outside the namespace, for the base
+        and organisation URIs, queries, fragments and empty segments. Segments and slugs are reserved against each other
+        (ADR-0026 C8), so the first path segment alone decides whether an organisation segment comes first."""
         path = self.platform_path(uri)
         parts = urlsplit(uri)
         if not path or parts.query or parts.fragment:
@@ -166,9 +188,9 @@ class UriBuilder:
         segments = path.split("/")
         if not all(segments):
             return None
-        if self.is_organisation_segment(segments[0]):
-            return PlatformUri(*segments) if len(segments) == 3 else None
-        return PlatformUri(None, *segments) if len(segments) == 2 else None
+        segment = segments[0] if self.is_organisation_segment(segments[0]) else None
+        names = segments[1:] if segment else segments
+        return PlatformPath(segment, names[0], tuple(names[1:])) if names else None
 
     def organisation_uri(self, segment: str) -> str:
         """Every organisation has a platform URI, also without external identifiers (ADR-0026 C1)."""
