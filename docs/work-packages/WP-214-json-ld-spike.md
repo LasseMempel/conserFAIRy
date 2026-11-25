@@ -2,7 +2,7 @@
 
 Status: draft
 
-Tier: strong   ·   Depends on: -   ·   Size: M (time-boxed: 3 agent sessions)
+Tier: strong   ·   Depends on: -   ·   Size: M (time-boxed: 4 agent sessions; D1 (a), human 2026-11-25)
 
 ## Goal
 A written decision (Q168) backed by measurements: is fixed-form JSON-LD (plain JSON plus one context per resource kind, never
@@ -38,14 +38,20 @@ the architecture too.
 2. **Shapes / profiles:** store the KuR shapes as compact JSON-LD with a fixed context; round trip against `kur-shapes.ttl`; sketch
    what the form designer would edit, and which parts of `ShaclProfileWriter`, `ShaclProfileMapper` and `ProfileField.consistent`
    would remain (rules about the ontology, e.g. domain/range and nesting modes, stay app logic either way: name them).
-   Try deriving the record context and the JSON Schema from the stored shapes.
-3. **Vocabularies and ontologies (paper plus script, D1):** a context generated from the property registry (ADR-0016); convert the
+   Try deriving the record context and the JSON Schema from the stored shapes. Then try the alignment rules as data: load the stored
+   shapes and the ontology (both JSON-LD, read into one in-memory rdflib graph, no triple store) and check a few of the rules now in
+   `ProfileField.consistent` and the designer (domain of a field's property fits the class form's class, range fits the nested class,
+   value kind fits datatype/object property) as SHACL(-SPARQL) shapes over that graph with pyshacl; compare with the Python rules on
+   error codes (ADR-0027), messages and time.
+3. **Vocabularies and ontologies (prototype, D1 (a)):** a context generated from the property registry (ADR-0016); convert the
    thesaurus seed and the KuR ontology with it, compact incoming RDF with the same context, and list what the importers and
-   `ResourceRdfWriter` would still have to do (derived properties of ADR-0011, deprecation, release headers, foreign elements).
+   `ResourceRdfWriter` would still have to do (derived properties of ADR-0011, deprecation, release headers, foreign elements); expand the
+   converted entries and compare with today's SKOS/OWL export like task 1.
 4. **Measure:** expansion and pyshacl time per record at KuR size and for an export of 1000 records; frontend impact (how API types
    look with `@id`/`@type`/`@value` aliases in the generated client); estimated lines removed and added per kind.
 5. **Report** in `docs/archive/spikes/wp-214.md`: per kind *adopt / not / later* with reasons, the risks below answered, and, if
-   anything is *adopt*, a draft ADR (Status: proposed) and the split into packages (records first, D5).
+   anything is *adopt*, a draft ADR (Status: proposed) and the split into packages (records first, D5). Also: whether trying `pyld`
+   is worth it (D3), and what a fuller JSON-LD use would add beyond the fixed form (D4), each as a proposed follow-up, not done here.
 
 ## Acceptance criteria
 - The report answers, per kind, with numbers: does the expanded stored data equal today's RDF (or why not), does it conform in
@@ -58,23 +64,18 @@ the architecture too.
 pytest for the spike scripts only (round trip of one record, one concept, one class, one shape), network blocked.
 
 ## Out of scope
-Changing any app code, API or stored data. Storing triples (decided against: ADR-0001). JSON-LD processing in the frontend.
+Changing any app code, API or stored data. Storing triples (decided against: ADR-0001). JSON-LD processing in the frontend. Fuller
+JSON-LD use (framing, several contexts per kind, JSON-LD processing beyond the fixed form): explored after the spike (D4).
 
-## Decisions
-- D1 **How deep per kind.** (a) prototype all four kinds; (b) prototype records and shapes, vocabularies and ontologies by script
-  and paper only. **Recommendation: (b)**: the mismatches and the designer work sit in records and shapes; the other two get enough
-  evidence from converting the seeds.
-- D2 **What stays after the spike.** (a) nothing but the report; (b) the report plus the conversion scripts in `backend/spikes/jsonld/`
-  until the decision is made. **Recommendation: (b)**, removed by the first follow-up package or when Q168 is decided "no".
-- D3 **Library.** (a) rdflib's built-in JSON-LD parser (already a dependency); (b) add `pyld` (full JSON-LD 1.1 incl. framing).
-  **Recommendation: (a) first**; `pyld` only if rdflib lacks a feature the spike needs (type-scoped contexts, framing), named in the
-  report as a new dependency.
-- D4 **Record format changes to try.** Value with parts becomes a node with a value property (JSON-LD forbids parts next to
-  `@value`, Q167); app-only data under one reserved key outside the context. **Recommendation: yes**, both, so the spike measures
-  the strict variant.
-- D5 **Queue position.** **Recommendation:** a new line 2 of the order, after "RDF everywhere" and before "Own and foreign by
-  namespace": 206/211 and the form designer line (7) would be shaped differently if records and shapes move to JSON-LD. WP-213
-  (severity levels) continues in batch 1; its two levels are needed either way.
+## Decisions (human 2026-11-25)
+- D1 **How deep per kind: (a)** prototype all four kinds (records, shapes, vocabularies, ontologies); time box 4 sessions.
+- D2 **What stays after the spike: (b)** the report plus the conversion scripts in `backend/spikes/jsonld/` until Q168 is decided,
+  removed by the first follow-up package or when Q168 is decided "no".
+- D3 **Library: (a)** rdflib's built-in JSON-LD support first. After the spike the report says whether trying `pyld` (full JSON-LD 1.1
+  incl. framing) is worth it.
+- D4 **Record format: yes**, the strict variant: value with parts becomes a node with a value property (Q167); app-only data under
+  one reserved key outside the context. Fuller JSON-LD use is explored after the spike.
+- D5 **Queue position: as soon as possible**, before work that depends on JSON vs JSON-LD.
 
 ## Human steps
 Decide Q168 after reading the report.
