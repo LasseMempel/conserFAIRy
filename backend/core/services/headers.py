@@ -55,9 +55,15 @@ class ProjectHeaderService:
         return {**columns, "metadata": rest}
 
     def data(self, project: Project) -> dict:
+        return self.data_of({name: getattr(project, name) for name in (*COLUMNS, "metadata")})
+
+    def data_of(self, fields: dict) -> dict:
+        """The header from project fields: a `Project`'s, or the `project` of a release snapshot (exports, WP-036)."""
         model = self.kind.model
-        stored = {name: getattr(project, name) for name in COLUMNS}
-        extra = {k: v for k, v in project.metadata.items() if k in model.model_fields and k not in COLUMNS}
+        stored = {name: fields.get(name, empty) for name, empty in COLUMNS.items()}
+        extra = {
+            k: v for k, v in (fields.get("metadata") or {}).items() if k in model.model_fields and k not in COLUMNS
+        }
         values = {k: v for k, v in {**stored, **extra}.items() if v != COLUMNS.get(k)}
         return model.model_validate(values).model_dump(mode="json", exclude_none=True)
 

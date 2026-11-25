@@ -2330,6 +2330,98 @@
         ]
       }
     },
+    "/api/projects/{slug}/rdf": {
+      "get": {
+        "operationId": "project_rdf",
+        "summary": "Project Rdf",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "default": "ttl",
+              "enum": [
+                "ttl",
+                "jsonld",
+                "csv"
+              ],
+              "title": "Format",
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "The project's entries as they are now (what every reader of the project sees).",
+        "tags": [
+          "exports"
+        ]
+      }
+    },
+    "/api/projects/{slug}/releases/{version}/rdf": {
+      "get": {
+        "operationId": "release_rdf",
+        "summary": "Release Rdf",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9.-]{0,49}$",
+              "title": "Version",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "default": "ttl",
+              "enum": [
+                "ttl",
+                "jsonld",
+                "csv"
+              ],
+              "title": "Format",
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "description": "The entries of a release, exactly as released.",
+        "tags": [
+          "exports"
+        ]
+      }
+    },
     "/api/projects/{slug}/records/{record_id}/export": {
       "get": {
         "operationId": "export_record",

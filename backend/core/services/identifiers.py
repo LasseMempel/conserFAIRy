@@ -182,9 +182,11 @@ class UriBuilder:
 
     def project_uri(self, project: Project) -> str:
         """The kept scheme/ontology URI, else the namespace without its trailing `/` or `#`."""
-        if project.uri:
-            return project.uri
-        namespace = self.project_namespace(project)
+        return project.uri or self.namespace_uri(self.project_namespace(project))
+
+    @staticmethod
+    def namespace_uri(namespace: str) -> str:
+        """A namespace without its trailing `/` or `#`: the scheme/ontology URI unless one is kept."""
         return namespace[:-1] if namespace.endswith(("/", "#")) else namespace
 
     def is_platform(self, project: Project) -> bool:

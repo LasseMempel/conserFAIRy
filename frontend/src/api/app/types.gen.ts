@@ -3458,6 +3458,58 @@ export type PinProfileResponses = {
 
 export type PinProfileResponse = PinProfileResponses[keyof PinProfileResponses]
 
+export type ProjectRdfData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query?: {
+    /**
+     * Format
+     */
+    format?: "ttl" | "jsonld" | "csv"
+  }
+  url: "/api/projects/{slug}/rdf"
+}
+
+export type ProjectRdfResponses = {
+  /**
+   * OK
+   */
+  200: unknown
+}
+
+export type ReleaseRdfData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+    /**
+     * Version
+     */
+    version: string
+  }
+  query?: {
+    /**
+     * Format
+     */
+    format?: "ttl" | "jsonld" | "csv"
+  }
+  url: "/api/projects/{slug}/releases/{version}/rdf"
+}
+
+export type ReleaseRdfResponses = {
+  /**
+   * OK
+   */
+  200: unknown
+}
+
 export type ExportRecordData = {
   body?: never
   path: {

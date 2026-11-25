@@ -106,6 +106,8 @@ import type {
   ProfileSchemaResponses,
   ProfileShapesData,
   ProfileShapesResponses,
+  ProjectRdfData,
+  ProjectRdfResponses,
   RecordConnectionsData,
   RecordConnectionsResponses,
   RecordIdentifiersData,
@@ -122,6 +124,8 @@ import type {
   ReleaseClassesResponses,
   ReleasePropertiesData,
   ReleasePropertiesResponses,
+  ReleaseRdfData,
+  ReleaseRdfResponses,
   RemoveImportData,
   RemoveImportResponses,
   RemoveMemberData,
@@ -966,6 +970,32 @@ export const pinProfile = <ThrowOnError extends boolean = false>(
       "Content-Type": "application/json",
       ...options.headers,
     },
+  })
+
+/**
+ * Project Rdf
+ *
+ * The project's entries as they are now (what every reader of the project sees).
+ */
+export const projectRdf = <ThrowOnError extends boolean = false>(
+  options: Options<ProjectRdfData, ThrowOnError>
+): RequestResult<ProjectRdfResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<ProjectRdfResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/rdf",
+    ...options,
+  })
+
+/**
+ * Release Rdf
+ *
+ * The entries of a release, exactly as released.
+ */
+export const releaseRdf = <ThrowOnError extends boolean = false>(
+  options: Options<ReleaseRdfData, ThrowOnError>
+): RequestResult<ReleaseRdfResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<ReleaseRdfResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/releases/{version}/rdf",
+    ...options,
   })
 
 /**

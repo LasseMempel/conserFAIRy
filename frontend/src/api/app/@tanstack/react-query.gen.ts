@@ -59,6 +59,7 @@ import {
   profileProperties,
   profileSchema,
   profileShapes,
+  projectRdf,
   recordConnections,
   recordIdentifiers,
   recordSchema,
@@ -67,6 +68,7 @@ import {
   registryProperties,
   releaseClasses,
   releaseProperties,
+  releaseRdf,
   removeImport,
   removeMember,
   removeOrganisationMember,
@@ -177,6 +179,7 @@ import type {
   ProfileSchemaData,
   ProfileSchemaResponse,
   ProfileShapesData,
+  ProjectRdfData,
   RecordConnectionsData,
   RecordConnectionsResponse,
   RecordIdentifiersData,
@@ -193,6 +196,7 @@ import type {
   ReleaseClassesResponse,
   ReleasePropertiesData,
   ReleasePropertiesResponse,
+  ReleaseRdfData,
   RemoveImportData,
   RemoveImportResponse,
   RemoveMemberData,
@@ -1263,6 +1267,48 @@ export const pinProfileMutation = (
   }
   return mutationOptions
 }
+
+export const projectRdfQueryKey = (options: Options<ProjectRdfData>) => createQueryKey("projectRdf", options)
+
+/**
+ * Project Rdf
+ *
+ * The project's entries as they are now (what every reader of the project sees).
+ */
+export const projectRdfOptions = (options: Options<ProjectRdfData>) =>
+  queryOptions<unknown, DefaultError, unknown, ReturnType<typeof projectRdfQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await projectRdf({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: projectRdfQueryKey(options),
+  })
+
+export const releaseRdfQueryKey = (options: Options<ReleaseRdfData>) => createQueryKey("releaseRdf", options)
+
+/**
+ * Release Rdf
+ *
+ * The entries of a release, exactly as released.
+ */
+export const releaseRdfOptions = (options: Options<ReleaseRdfData>) =>
+  queryOptions<unknown, DefaultError, unknown, ReturnType<typeof releaseRdfQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await releaseRdf({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: releaseRdfQueryKey(options),
+  })
 
 export const exportRecordQueryKey = (options: Options<ExportRecordData>) => createQueryKey("exportRecord", options)
 
