@@ -156,9 +156,9 @@ describe("ClassBrowser graph view (WP-054)", () => {
     ]
     const { container } = renderWithProviders(<ClassBrowser project={project} />)
     // The table lists all 500 as well, so the first render takes longer (as for the lazy graph, Q162).
-    expect(await screen.findByText(/Only 150 classes are shown/, {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText(/Only 150 classes are shown/, {}, { timeout: 15_000 })).toBeInTheDocument()
     expect(container.querySelectorAll(".react-flow__node")).toHaveLength(150)
-  })
+  }, 20_000) // took 14 s in a loaded full run; the default 5 s test timeout cut off the wait
 
   it("wraps a long class name to two lines inside a rounded node (WP-127)", async () => {
     classes[0] = { ...classes[0], label: "Konservierungs- und Restaurierungsmaßnahme" }
