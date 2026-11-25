@@ -38,6 +38,8 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
   writer its `FORMATS`; other kinds and formats 422 `export.wrong_kind`. Every CSV cell goes through `csv_cell` (formula prefix `'`).
   OWL: foreign = outside the namespace (`UriBuilder.is_own`), written bare; frozen projects: all own. `owl:imports` only of
   readable built-on releases (`BuiltOn`, part of the cache key).
+- `backend/spikes/` is not app code: spike scripts and their tests (WP-214 JSON-LD), deleted when Q168 is decided; never import
+  them from `core/`.
 
 ## Frontend (`frontend/`)
 - Path prefix (`URL_PREFIX`) and theme (`VITE_THEME`, one build per theme) at build time; absolute paths outside the router via

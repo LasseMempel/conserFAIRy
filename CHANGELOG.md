@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-214: Spike — JSON-LD as the stored and exchange format (2026-11-25)
+- Report `docs/archive/spikes/wp-214.md` for the data format decision (Q168, WP-217): records, vocabularies and data models stored
+  as JSON-LD read as exactly today's linked data, but only form shapes gain enough to be worth a further look; records would need
+  extra stored data and would lose or hide dirty values silently.
+- No app change; the conversion scripts and their tests live in `backend/spikes/jsonld/` until Q168 is decided.
+
 ### WP-076: The completeness check and the downloaded data agree (2026-11-25)
 - A record the form calls complete now also passes the SHACL check in the app and in external validators: years, yes/no values
   and whole numbers are written with their type, values of fields that name what kind of thing they are (e.g. a creator that is a

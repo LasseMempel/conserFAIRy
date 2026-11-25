@@ -1,6 +1,6 @@
 # WP-214: Spike — JSON-LD as the stored and exchange format
 
-Status: ready   <!-- ready set by the human 2026-11-25 ("ready") -->
+Status: done   <!-- ready set by the human 2026-11-25 ("ready") -->
 
 Tier: strong   ·   Depends on: -   ·   Size: M (time-boxed: 4 agent sessions; D1 (a), human 2026-11-25)
 
@@ -86,5 +86,9 @@ JSON-LD use (framing, several contexts per kind, JSON-LD processing beyond the f
 Decide Q168 after reading the report.
 
 ## Result
+Report: `docs/archive/spikes/wp-214.md` (1 of 4 sessions). Records **not** (RDF agrees 26/26, but stored types, dirty values that
+vanish or change silently, and both checks stay), profiles/shapes **later** (lossless fixed form, Q167 fixable in the data; mapper
+and designer stay, SHACL-SPARQL alignment 30x slower), vocabularies and ontologies **not** (entries agree, small gain). Spike code
+in `backend/spikes/jsonld/` until Q168 is decided (D2).
 
 ## Review
