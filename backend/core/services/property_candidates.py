@@ -36,11 +36,9 @@ PROPERTY_TYPES = (OBJECT_PROPERTY, DATATYPE_PROPERTY)
 
 
 class PropertyCandidates:
-    def __init__(self, release: Release, user=None, chain: ReleaseChain | None = None):
-        """`chain`: one already built from `release` (e.g. `ReleaseChain.live`), else it is built when first needed."""
+    def __init__(self, release: Release, user=None):
         self.release = release
         self.user = user
-        self._chain = chain
         self._superclasses: dict[str, list[str]] = {}
 
     @cached_property
@@ -49,7 +47,7 @@ class PropertyCandidates:
 
     @cached_property
     def chain(self) -> ReleaseChain:
-        return self._chain or ReleaseChain(self.release, self.user)
+        return ReleaseChain(self.release, self.user)
 
     def classes(self) -> list[dict]:
         """The release's own classes (not deprecated), by label: what a new form can document (WP-112), each with its parents."""
