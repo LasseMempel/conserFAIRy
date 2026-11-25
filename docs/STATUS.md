@@ -20,27 +20,20 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
   `list` (stored only in the child's back reference) | `reference`. A term field without own bindings uses its class form's
   `vocabulary_defaults` (not in SHACL, Q120). A `sh:node` to a root shape is a relation (`cfy:nesting`), never walked into.
 - Records: one `Resource` per thing of any class form of the **pinned release**; structure errors block, the rest warns
-  (ADR-0017); `local_id` is a notation (`NotationGenerator.claim`, shared with `ResourceService`). Deprecated records are read-only and hidden from lists, search and linked lists; writes
-  and re-pin lock the `Project` row (ADR-0024). Every write rewrites its `ResourceLink` rows (`RecordLinks`).
-  Names only via `RecordNames` (never stored). `/api/records/search` starts every group from `visible_projects`. `sameAs`/`seeAlso`
-  are top-level record keys outside the fields (`LINK_KEYS`). Connections (`GraphService.incoming`): rows of other
-  `visible_projects` to the entry or, unresolved, to its URI. Validator and RDF writer read values only through
-  `record_values.py` (`lexical`, `is_empty`): what one calls empty or ill-typed the other skips or writes as plain text.
+  (ADR-0017). Deprecated records are read-only and hidden from lists and search; writes and re-pin lock the `Project` row
+  (ADR-0024); every write rewrites its `ResourceLink` rows. Names only via `RecordNames` (never stored). `/api/records/search` and
+  connections start from `visible_projects`. `sameAs`/`seeAlso` are top-level keys outside the fields (`LINK_KEYS`). Validator and
+  RDF writer read values only through `record_values.py`, so both agree on empty and ill-typed values.
 - Vocabulary sources: other projects see only released concepts.
-- Organisations (ADR-0026): created only by `manage.py create_organisation`; the last admin stays. Segments and project slugs
-  are reserved against each other (both checks in the services). Permissions never read `source`. `Project.organisation` is fixed
-  at creation by a member; every platform URI lookup goes by (segment, slug) (`PlatformUri.projects()`). Organisation roles grant nothing in projects; only losing the last
-  member owner makes the admins owners (`FallbackOwners`); lock project → organisation.
-- Settings: `URL_PREFIX` → script name, static URL, cookie paths. Report and export are cached only after the permission check.
-- Exports (WP-036): every RDF writer sits on `exporters/output.py` (formats, prefixes, file names, `ExportCache`); entries of
-  vocabularies/ontologies via `ResourceRdfWriter` from live rows or a snapshot (`ProjectContent`), so a release export is its
-  snapshot. Every project download is `/rdf` and `/releases/{v}/rdf` (WP-047): the kind picks the download
-  (`project_rdf.DOWNLOADS`: SKOS + CSV, OWL + RDF/XML, SHACL, records), the download its `FORMATS` (other formats 422
-  `export.wrong_kind`) and the `<kind>` of `<slug>[-<version>].<kind>.<ext>`; a form's live shapes carry the profile ETag. One entry
-  (WP-212): `resources/item/rdf?id=` (`EntryRdfService`, the kind's writer without header) and `records/{id}/rdf`, each also under
-  `releases/{v}/` (the snapshot row), never cached; shown by `EntryRdf` inside `TechnicalDetails` only. Menus: `projectDownloads`. Every CSV cell goes through `csv_cell` (formula prefix `'`).
-  OWL: foreign = outside the namespace (`UriBuilder.is_own`), written bare; frozen projects: all own. `owl:imports` only of
-  readable built-on releases (`BuiltOn`, part of the cache key).
+- Organisations (ADR-0026): created only by `manage.py create_organisation`; segments and project slugs are reserved against each
+  other. Permissions never read `source`. Platform URI lookups go by (segment, slug). Organisation roles grant nothing in projects;
+  only losing the last member owner makes the admins owners (`FallbackOwners`); lock project → organisation.
+- Settings: `URL_PREFIX` → script name, static URL, cookie paths. Caches are read only after the permission check.
+- Exports: every RDF writer sits on `exporters/output.py`; entries come from live rows or a snapshot (`ProjectContent`), so a
+  release export is its snapshot. Downloads `/rdf` and `/releases/{v}/rdf`: the kind picks the download (`project_rdf.DOWNLOADS`),
+  the download its `FORMATS` (else 422 `export.wrong_kind`). One entry: `resources/item/rdf?id=` and `records/{id}/rdf` (also per
+  release), never cached, shown only in `TechnicalDetails`. CSV cells via `csv_cell`. OWL: foreign = outside the namespace
+  (`UriBuilder.is_own`); `owl:imports` only of readable built-on releases (`BuiltOn`, in the cache key).
 - Resolver (WP-038): `id/<path>` (plain Django view, `core/api/resolver.py`; nginx forwards `/id/`) reads URIs only through
   `UriBuilder.split` and answers 303 (`Vary: Accept`) to `FRONTEND_BASE_URL` + the app page or the latest release's RDF (a version
   IRI: its release); unknown, private, unreleased and foreign-namespace URIs the same plain 404. Targets are built from DB rows only.
@@ -52,23 +45,17 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
   `lib/paths.ts`. `fetch(` outside `src/api/` fails tests; the committed `openapi/app.json` is checked by `make api-check`.
   ESLint rejects raw HTML and hardcoded UI text.
 - Ontology editor: properties are written by value type (`lib/value-types.ts`), never by OWL type; term classes are recognised
-  inside the project only; no CRM checks (WP-208). `nodeHeight` (`lib/graph-layout.ts`, also counts the kind icon) and `class-node.tsx` change together; dagre gets real node sizes
-  and label room (no overlaps, KuR-sized test). Graph node `kind`s are drawn by token (`--graph-*`, contrast-tested) plus
-  icon or dashed border; the switch hides built-on classes that are only parents. Classes and properties: table + class graph (`OntologySplitView`,
-  one selection `useOntologyView`, filters `useOntologyFilters`), parents named by `lib/entry-names.ts`. Graphs use `components/graph/` (`GraphView`, `GraphCanvas`), which imports no
-  domain code; `lib/graph-focus.ts` cuts the part around the focus (relations only); focus is local state, the selection `?item=`. Entry actions: one list (`useEntryActions`) for graph menus and detail panel. Parents (`subClassOf`/`subPropertyOf`) are set only through "Based on"
-  (`BasedOnField`, chosen in `FieldInput` when the context has `ontology`): this model, the built-on releases, then the newest
-  release of every other readable data model (only this model unless `isReusing`, WP-159 D2); a pick from another model adds it
-  (`POST /imports`, after a confirmation) and takes the entry in, so the value is always `{ref}`. Release trees: `lib/based-on.ts`
-  → `ResourceTree` read-only (`note`, `reveal`).
+  inside the project only. `nodeHeight` (`lib/graph-layout.ts`) and `class-node.tsx` change together (dagre gets real sizes).
+  Graph node `kind`s: token (`--graph-*`, contrast-tested) plus icon or dashed border. `components/graph/` imports no domain code;
+  focus is local state, the selection `?item=`. Entry actions: one list (`useEntryActions`). Parents are set only through "Based on"
+  (`BasedOnField`): this model, built-on releases, then other readable models (only when `isReusing`); a pick from another model
+  adds it (`POST /imports`, after a confirmation), so the value is always `{ref}`.
 - Resource editor: context from `EditorProvider` (tests: `renderInEditor`); a per-entry override is a nested `FieldScope`.
-- Record pages: the typed code sits in `TechnicalDetails` of new records only. "+ add" =
-  `records/new?class=<IRI>&link=<back>&to=<address>`, applied only where `back` is a reference of that class form. *Pick
-  existing*: own hit `{ref}`, others `{uri, label}` (label never refreshed, Q125), typed address `{uri}` after `safeHttpUrl`.
-  `sameAs`/`seeAlso` are rendered by `RecordForm`, never as class form fields; every record save refetches all connections.
-  Records and resources share `DeprecateResourceDialog` (the picker is a child).
+- Record pages: "+ add" = `records/new?class=<IRI>&link=<back>&to=<address>`, applied only where `back` is a reference of that
+  class form. *Pick existing*: own hit `{ref}`, others `{uri, label}` (label never refreshed, Q125), typed address `{uri}` after
+  `safeHttpUrl`. `sameAs`/`seeAlso` are rendered by `RecordForm`, never as class form fields; a save refetches all connections.
 - Organisation page: identifiers only as `ExternalLink` (text = host); members for admins only. `components/members/` serves
-  projects and organisations via `MemberScope`. "Belongs to" shows only for callers with an organisation role. Built-on URIs: snapshot namespace, else the server's `effective_namespace`, never built
+  projects and organisations (`MemberScope`). Built-on URIs: snapshot namespace, else the server's `effective_namespace`, never built
   from the slug.
 - Form designer: all class forms go through `FormsDraft`, saved in one `PUT`. Field candidates: own model open, every built-on
   model in one closed "More properties" (source only in `TechnicalDetails`).
