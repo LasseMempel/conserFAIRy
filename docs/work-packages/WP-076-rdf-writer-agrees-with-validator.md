@@ -1,6 +1,6 @@
 # WP-076: RDF writer and SHACL report agree with the validator
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-25 ("yes") -->
 
 Tier: strong+review   ·   Depends on: WP-025   ·   Size: M (one commit series)
 <!-- +review: `core/services/importers/` (AUDIT-4 refusal on import) and the SHACL report endpoints' output. -->

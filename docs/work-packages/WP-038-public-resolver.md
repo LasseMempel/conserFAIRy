@@ -1,6 +1,6 @@
 # WP-038: Public resolver for conserFAIRy URIs
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-25 ("yes") -->
 
 Tier: strong+review   ·   Depends on: WP-012, WP-036, WP-047, WP-179, WP-212 (RDF of one entry)   ·   Size: M (one commit series)
 <!-- +review: new public route outside /api/, `frontend/nginx.conf` location, settings (redirect host). -->

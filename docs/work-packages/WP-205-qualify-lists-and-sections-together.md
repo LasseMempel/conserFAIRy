@@ -1,6 +1,6 @@
 # WP-205: A linked list and a section on the same property are told apart in SHACL
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-25 ("yes") -->
 
 Tier: strong   ·   Depends on: -   ·   Size: S (one commit series)
 

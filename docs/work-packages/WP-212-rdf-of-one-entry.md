@@ -1,6 +1,6 @@
 # WP-212: The RDF of one entry (term, class, property, record), shown in technical details
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-25 ("yes") -->
 
 Tier: strong+review   ·   Depends on: WP-036, WP-179, WP-047   ·   Size: S–M (one commit series; split from WP-047, 2026-11-25)
 <!-- +review: new endpoints (AGENTS.md § Security-sensitive areas); rendering of user-supplied text (the Turtle view). -->

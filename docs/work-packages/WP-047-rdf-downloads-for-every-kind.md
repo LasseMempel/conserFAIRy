@@ -1,6 +1,6 @@
 # WP-047: RDF view and download for every kind and release, one naming scheme
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-25 ("yes") -->
 
 Tier: strong+review   ·   Depends on: WP-036, WP-179, WP-025   ·   Size: M (one commit series)
 <!-- +review: endpoints change (one naming scheme, per-resource RDF). -->

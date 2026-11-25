@@ -1,6 +1,6 @@
 # WP-036: Vocabulary export (SKOS Turtle, JSON-LD, CSV)
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-25 ("yes") -->
 
 Tier: strong+review   ·   Depends on: WP-011   ·   Size: M (one commit series)
 <!-- Roadmap row says cheap; it adds endpoints (AGENTS.md § Security-sensitive areas → +review) and the shared registry-driven RDF

@@ -1,6 +1,6 @@
 # WP-179: OWL export of an ontology project and release
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-25 ("yes") -->
 
 Tier: strong+review   ·   Depends on: WP-025, WP-036   ·   Size: M (one commit series)
 <!-- +review: new endpoints (AGENTS.md § Security-sensitive areas). Depends on 036 for the shared `ResourceRdfWriter` (036 D1). -->
