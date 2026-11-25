@@ -91,7 +91,7 @@ class TestDeprecated:
         service.update(obj.local_id, {"identifier": "A1", "name": "Vase"}, obj.updated_at)
         obj.refresh_from_db()
         assert service.describe(obj, service.names(), linked=True)["linked"][LIST_KEY] == []
-        assert any(i["path"] == f"/{LIST_KEY}" and i["level"] == "warning" for i in obj.issues)
+        assert any(i["path"] == f"/{LIST_KEY}" and i["level"] == "violation" for i in obj.issues)
 
     def test_the_replacement_cannot_be_deleted_while_the_replaced_record_names_it(self, things):
         """Review 2026-11-17: `replaced_by` is no link row, so a delete of the replacement must check it itself."""

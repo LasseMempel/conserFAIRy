@@ -69,11 +69,11 @@ class RecordService:
             records = records.filter(type=type_iri)
         if q:
             records = records.filter((names or self.names()).matching(q))
-        if issues == "warning":
-            records = records.filter(issues__contains=[{"level": "warning"}])
-        elif issues == "info":
-            records = records.filter(issues__contains=[{"level": "info"}]).exclude(
-                issues__contains=[{"level": "warning"}]
+        if issues == "violation":
+            records = records.filter(issues__contains=[{"level": "violation"}])
+        elif issues == "warning":  # warnings only (WP-213)
+            records = records.filter(issues__contains=[{"level": "warning"}]).exclude(
+                issues__contains=[{"level": "violation"}]
             )
         elif issues == "none":
             records = records.filter(issues=[])

@@ -148,15 +148,13 @@ def test_number_options_match_in_both_reports(world, ontology, datatype, option,
     assert issues == [] and results == []
 
 
-@audit(16)
 def test_free_text_in_an_optional_concept_field_only_warns(world, ontology):
-    """ADR-0021: free text only warns. RecordValidator: warning; SHACL report: violation (value constraints of optional fields
-    carry no `sh:severity`, so they default to sh:Violation)."""
+    """ADR-0021: free text only warns, in both reports (AUDIT-16, fixed in WP-213: value constraints have their own shape)."""
     users, _ = world
     doc = documentation(users, ontology, [field([step(EX + "type")], "concept", "picker", "Type")])
     issues, results, _ = reports(doc, users["owner"], {"type": {"text": "Korrosion"}})
     assert [i["level"] for i in issues] == ["warning"]
-    assert {r["severity"] for r in results} <= {"warning", "info"}
+    assert [r["severity"] for r in results] == ["warning"]
 
 
 def test_reference_to_another_record_conforms_in_both_reports(things):

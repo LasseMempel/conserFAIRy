@@ -204,8 +204,8 @@ class TestBuilder:
 class TestValidator:
     def test_empty_record_warns_per_missing_top_level_field(self):
         assert codes(RecordValidator(FIELDS).check({})) == [
-            ("/title", "warning", "field.missing"),
-            ("/P43_has_dimension", "info", "field.recommended"),
+            ("/title", "violation", "field.missing"),
+            ("/P43_has_dimension", "warning", "field.recommended"),
         ]
 
     def test_wrong_value_shapes_block(self):
@@ -224,7 +224,7 @@ class TestValidator:
         assert codes(RecordValidator(FIELDS).check(record)) == [("/P2_has_type", "warning", "concept.free_text")]
         record["P2_has_type"] = {"uri": "https://example.org/voc/x", "unverified": True}
         assert codes(RecordValidator(FIELDS).check(record)) == [  # no source for the scheme: cannot be verified
-            ("/P2_has_type", "info", "concept.unverified"),
+            ("/P2_has_type", "warning", "concept.unverified"),
             ("/P2_has_type", "warning", "binding.outside"),
         ]
 
@@ -237,9 +237,9 @@ class TestValidator:
             "P91_has_unit": "http://qudt.org/vocab/unit/KM",
         }
         assert codes(RecordValidator(FIELDS).check(record)) == [
-            ("/P4_has_time-span/P82_at_some_time_within", "warning", "value.format"),
-            ("/P70_documents@Part/0/P3_has_note", "warning", "field.missing"),
-            ("/P91_has_unit", "warning", "value.option"),
+            ("/P4_has_time-span/P82_at_some_time_within", "violation", "value.format"),
+            ("/P70_documents@Part/0/P3_has_note", "violation", "field.missing"),
+            ("/P91_has_unit", "violation", "value.option"),
         ]
 
     def test_number_values_match_literal_options_numerically(
@@ -250,7 +250,7 @@ class TestValidator:
         )
         validator = RecordValidator(fields["fields"])
         assert codes(validator.check({"grade": 1})) == [] and codes(validator.check({"grade": 2})) == []
-        assert codes(validator.check({"grade": 3})) == [("/grade", "warning", "value.option")]
+        assert codes(validator.check({"grade": 3})) == [("/grade", "violation", "value.option")]
 
     @pytest.mark.parametrize("iri", IRIS["valid"])
     def test_good_iris_pass(self, iri):  # WP-070 (Q45)
@@ -281,7 +281,7 @@ class TestValidator:
     @pytest.mark.parametrize("iri", [i for i in IRIS["invalid"] if i])  # "" is an empty field, not a bad value
     def test_bad_uri_field_only_warns(self, iri):
         record = {"title": "t", "P43_has_dimension": [1], "P67_refers_to": iri}
-        assert codes(RecordValidator(FIELDS).check(record)) == [("/P67_refers_to", "warning", "value.format")]
+        assert codes(RecordValidator(FIELDS).check(record)) == [("/P67_refers_to", "violation", "value.format")]
 
 
 # --- KuR, SHACL export, round trip --------------------------------------------------------------------
@@ -300,9 +300,9 @@ def test_kur_schemas_and_empty_record(kur):
     expected = builder.conformance()["required"]
     assert sorted(i["path"].lstrip("/") for i in issues) == sorted(expected)
     requirement = {node.key: node.requirement for node in builder.tree.root.ordered()}
-    levels = {"mandatory": "warning", "recommended": "info"}  # WP-046: the seed has all four obligation levels
+    levels = {"mandatory": "violation", "recommended": "warning"}  # WP-046: the seed has all four obligation levels
     assert all(i["level"] == levels[requirement[i["path"].lstrip("/")]] for i in issues)
-    assert {i["level"] for i in issues} == {"warning", "info"}
+    assert {i["level"] for i in issues} == {"violation", "warning"}
     assert len(list(Draft202012Validator(builder.conformance()).iter_errors({}))) == len(
         issues
     )  # backend and ajv agree

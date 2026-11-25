@@ -14,7 +14,7 @@ from rdflib.collection import Collection
 from rdflib.namespace import DCTERMS, OWL, SH, XSD
 
 from core.models import Profile, Project, Release
-from core.schemas.profiles import DEFAULT_WIDGET, IRI_OPTIONS, field_options
+from core.schemas.profiles import DEFAULT_WIDGET, IRI_OPTIONS, LITERAL_KINDS, field_options
 from core.services.exporters.output import RdfOutput
 from core.services.identifiers import UriBuilder, is_absolute_uri
 from core.services.importers.shacl_fields import CFY, DASH, EDITORS
@@ -125,30 +125,35 @@ class ShaclProfileWriter:
         self._properties(iri, node)
 
     def _properties(self, parent, node: TreeNode) -> None:
-        g = self.graph
         for child in node.ordered():
             ps = BNode()
-            g.add((parent, SH.property, ps))
-            prop = URIRef(child.step["property"])
-            if child.step.get("inverse"):
-                path = BNode()
-                g.add((path, SH.inversePath, prop))
-                g.add((ps, SH.path, path))
-            else:
-                g.add((ps, SH.path, prop))
+            self.graph.add((parent, SH.property, ps))
+            self.graph.add((ps, SH.path, self._path(child)))
             value = self._counts(ps, child)
             if child.step.get("class"):
-                g.add((value, SH["class"], URIRef(child.step["class"])))
+                self.graph.add((value, SH["class"], URIRef(child.step["class"])))
             if child.field:
                 self._field(ps, value, child)
+                self._value_shapes(parent, child)
             if child.children and not child.section:
                 inner = BNode()
-                g.add((value, SH.node, inner))
+                self.graph.add((value, SH.node, inner))
                 self._properties(inner, child)
 
+    def _path(self, node: TreeNode):
+        prop = URIRef(node.step["property"])
+        if not node.step.get("inverse"):
+            return prop
+        path = BNode()
+        self.graph.add((path, SH.inversePath, prop))
+        return path
+
     def _counts(self, ps, node: TreeNode):
-        """Cardinality of the step (ADR-0010); qualified steps put their value constraints into sh:qualifiedValueShape."""
+        """Cardinality of the step with the severity of its obligation (ADR-0010); qualified steps put their class into
+        sh:qualifiedValueShape. Returns where the step class and the structure (sections, inner steps) go."""
         g, minimum, single = self.graph, 1 if node.requirement else 0, not node.repeat
+        if minimum:
+            g.add((ps, SH.severity, SEVERITY[node.requirement]))
         if not node.qualified:
             if minimum:
                 g.add((ps, SH.minCount, Literal(1)))
@@ -168,15 +173,11 @@ class ShaclProfileWriter:
         _literals(g, ps, SH.name, f.get("label"))
         _literals(g, ps, SH.description, f.get("description"))
         g.add((ps, CFY.obligation, OBLIGATION[f["obligation"]]))
-        if f["obligation"] in SEVERITY:
-            g.add((ps, SH.severity, SEVERITY[f["obligation"]]))
         g.add((ps, SH.order, Literal(f.get("order", 0))))
         if f.get("group"):
             g.add((ps, SH.group, self._group_iri(f["group"])))
         if f["widget"] != DEFAULT_WIDGET[f["value_kind"]]:
             g.add((ps, DASH.editor, WIDGET_EDITORS[f["widget"]]))
-        if f.get("options"):
-            self._options(value, f)
         for binding in f.get("bindings", []):
             b = BNode()
             g.add((ps, CFY.binding, b))
@@ -185,9 +186,56 @@ class ShaclProfileWriter:
                 g.add((b, CFY.root, URIRef(root)))
             g.add((b, CFY.select, CFY[binding.get("select", "any")]))
             g.add((b, CFY.allowManual, Literal(bool(binding.get("allow_manual", True)))))
-        self._value_kind(ps, value, node)
+        if f["value_kind"] == "entity":
+            self._entity(ps, value, node)
 
-    def _options(self, value, f: dict) -> None:
+    def _value_shapes(self, parent, node: TreeNode) -> None:
+        """Value constraints in their own property shape on the same path (WP-213): a wrong kind of value or one outside the
+        form's rules is a Violation whatever the obligation, a term field's are a Warning (free text, another vocabulary,
+        ADR-0021). A field with inner steps holds its own literal value in `rdf:value` (Q167), required by its obligation."""
+        f, kind = node.field, node.field["value_kind"]
+        own = bool(node.children) and kind in LITERAL_KINDS
+        constraints = []
+        if kind in LITERAL_KINDS and f.get("datatype"):
+            constraints.append((SH.datatype, URIRef(f["datatype"])))
+        elif kind in ("uri", "concept"):
+            constraints.append((SH.nodeKind, SH.IRI))
+            if f.get("target_class") and not node.step.get("class"):  # the term class of a term field (WP-158)
+                constraints.append((SH["class"], URIRef(f["target_class"])))
+        elif kind == "text_or_uri":
+            constraints.append((SH.nodeKind, SH.BlankNodeOrIRI))
+        if f.get("options"):
+            constraints.append((SH["in"], self._options(f)))
+        self._value_shape(parent, node, constraints, SH.Warning if kind == "concept" else SH.Violation, own)
+        if own and node.requirement:
+            self._value_shape(parent, node, [(SH.minCount, Literal(1))], SEVERITY[node.requirement], own)
+
+    def _value_shape(self, parent, node: TreeNode, constraints: list, severity, own: bool) -> None:
+        """`[ sh:path P ; sh:severity S ; constraints ]`. A qualified step counts the values of its class that break them
+        (`sh:qualifiedValueShape [ sh:class C ; sh:not [ … ] ] ; sh:qualifiedMaxCount 0`): siblings on P are not its values."""
+        if not constraints:
+            return
+        g, vs = self.graph, BNode()
+        g.add((parent, SH.property, vs))
+        g.add((vs, SH.path, self._path(node)))
+        g.add((vs, SH.severity, severity))
+        target = vs
+        if node.qualified:
+            qualified, target = BNode(), BNode()
+            g.add((vs, SH.qualifiedValueShape, qualified))
+            g.add((vs, SH.qualifiedMaxCount, Literal(0)))
+            g.add((qualified, SH["class"], URIRef(node.step["class"])))
+            g.add((qualified, SH["not"], target))
+        if own:
+            inner, target = target, BNode()
+            g.add((inner, SH.property, target))
+            g.add((target, SH.path, RDF.value))
+            if not node.qualified:
+                g.add((target, SH.severity, severity))  # results of a nested sh:property keep its own severity
+        for predicate, obj in constraints:
+            g.add((target, predicate, obj))
+
+    def _options(self, f: dict) -> BNode:
         """`sh:in` (WP-069): IRI options with `rdfs:label` in the shapes graph, literal options typed like the field."""
         g, members = self.graph, []
         for option in field_options(f):
@@ -203,25 +251,16 @@ class ShaclProfileWriter:
                 )
         head = BNode()
         Collection(g, head, members)
-        g.add((value, SH["in"], head))
+        return head
 
-    def _value_kind(self, ps, value, node: TreeNode) -> None:
-        g, f, kind = self.graph, node.field, node.field["value_kind"]
-        if kind in ("text", "number", "date") and f.get("datatype"):
-            g.add((value, SH.datatype, URIRef(f["datatype"])))
-        elif kind in ("uri", "concept"):
-            g.add((value, SH.nodeKind, SH.IRI))
-            if f.get("target_class") and not node.step.get("class"):  # the term class of a term field (WP-158)
-                g.add((value, SH["class"], URIRef(f["target_class"])))
-        elif kind == "text_or_uri":
-            g.add((value, SH.nodeKind, SH.BlankNodeOrIRI))
-        elif kind == "entity":
-            if not node.step.get("class"):
-                g.add((value, SH["class"], URIRef(f["target_class"])))
-            if f["nesting"] == "inline":
-                shape = self._shape_iri(f["target_class"])
-                g.add((value, SH.node, shape))
-                self._node_shape(shape, f["target_class"], f, node)
-            elif f["target_class"] in self.roots:  # a relation between class forms: never walked into
-                g.add((value, SH.node, self.roots[f["target_class"]]))
-                g.add((ps, CFY.nesting, CFY[f["nesting"]]))
+    def _entity(self, ps, value, node: TreeNode) -> None:
+        g, f = self.graph, node.field
+        if not node.step.get("class"):
+            g.add((value, SH["class"], URIRef(f["target_class"])))
+        if f["nesting"] == "inline":
+            shape = self._shape_iri(f["target_class"])
+            g.add((value, SH.node, shape))
+            self._node_shape(shape, f["target_class"], f, node)
+        elif f["target_class"] in self.roots:  # a relation between class forms: never walked into
+            g.add((value, SH.node, self.roots[f["target_class"]]))
+            g.add((ps, CFY.nesting, CFY[f["nesting"]]))

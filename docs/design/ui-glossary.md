@@ -63,10 +63,10 @@ views (technical terms, each with a one-line explanation where first shown). "Pa
 | reference `{uri, label}` / `{uri}` (WP-160) | the stored name (a link); by hand: Enter a web address / Webadresse eingeben · Use this address / Diese Adresse verwenden | URI |
 | `sameAs` / `seeAlso` of a record (WP-162, ADR-0028 § 11) | The same thing elsewhere / Dasselbe Ding anderswo — The same thing / Dasselbe Ding · Describes the same thing, not checked / Beschreibt dasselbe Ding, nicht geprüft | `owl:sameAs` / `rdfs:seeAlso` |
 | connections of an entry (WP-162, ADR-0028 § 12) | Connections / Verbindungen — per relation "The same thing · 2 records" / „Dasselbe Ding · 2 Datensätze", else "Used in 12 records" / „Verwendet in 12 Datensätzen" with the field's name; Show all / Alle anzeigen | incoming links |
-| issues (warning / info) | hints / Hinweise (needs attention / bitte prüfen · note / Hinweis) | = |
+| issues (violation / warning, WP-213) | hints / Hinweise (needs attention / bitte prüfen · note / Hinweis) | = |
 | structure error | cannot be saved: … / kann nicht gespeichert werden: … | = |
 | SHACL report | completeness check / Vollständigkeitsprüfung | SHACL report / SHACL-Bericht |
-| SHACL Violation / Warning / Info | missing / fehlt · please check / bitte prüfen · note / Hinweis | Violation / Warning / Info |
+| SHACL Violation / Warning / Info | needs attention / bitte prüfen · note / Hinweis · note / Hinweis (same words as the stored issues, WP-213) | Violation / Warning / Info |
 | RDF export (Turtle, JSON-LD) | download as linked data (Turtle / JSON-LD) / als Linked Data herunterladen (Turtle / JSON-LD) | = |
 | JSON release download | download as JSON / als JSON herunterladen | = |
 

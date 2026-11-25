@@ -148,14 +148,14 @@ class RecordLinks:
         return GraphService.linked(record, *back_step(f), f.get("target_class"))
 
     def list_issues(self, form: FormView, record: Resource | None = None) -> list[dict]:
-        """A `mandatory` (warning) or `recommended` (info) linked list without a linked record (ADR-0028 § 8)."""
+        """A `mandatory` (violation) or `recommended` (warning) linked list without a linked record (ADR-0028 § 8)."""
         found = []
         for key, f in form.tree.lists.items():
             if f.get("obligation") not in REQUIRING:
                 continue
             if record is None or not self._children(record, f).exists():
                 mandatory = f["obligation"] == "mandatory"
-                level, code = ("warning", "field.missing") if mandatory else ("info", "field.recommended")
+                level, code = ("violation", "field.missing") if mandatory else ("warning", "field.recommended")
                 found.append(issue(pointer(key.split("/")), level, code))
         return found
 

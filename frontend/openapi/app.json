@@ -2757,8 +2757,8 @@
               "anyOf": [
                 {
                   "enum": [
+                    "violation",
                     "warning",
-                    "info",
                     "none"
                   ],
                   "type": "string"
@@ -7083,8 +7083,8 @@
           },
           "level": {
             "enum": [
-              "warning",
-              "info"
+              "violation",
+              "warning"
             ],
             "title": "Level",
             "type": "string"

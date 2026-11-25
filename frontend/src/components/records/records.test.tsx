@@ -60,15 +60,15 @@ beforeEach(() => {
 })
 
 describe("RecordList", () => {
-  it("shows labels and issue badges, filters by hint level", async () => {
+  it("shows labels and issue badges by level (violation destructive, warning muted), filters by level", async () => {
     vi.mocked(listRecords).mockResolvedValue({
       data: {
         count: 1,
         items: [
           record({
             issues: [
-              { path: "/name", level: "warning", code: "field.missing", message: "issues.field_missing" },
-              { path: "/x", level: "info", code: "reference.identifier", message: "issues.reference_identifier" },
+              { path: "/name", level: "violation", code: "field.missing", message: "issues.field_missing" },
+              { path: "/x", level: "warning", code: "reference.identifier", message: "issues.reference_identifier" },
             ],
           }),
         ],
@@ -76,14 +76,23 @@ describe("RecordList", () => {
     } as never)
     renderWithProviders(<RecordList project={doc()} />)
     expect(await screen.findByRole("link", { name: "A" })).toHaveAttribute("href", `/p/doc/records/${ID}`)
-    expect(screen.getByText("1 needs attention")).toBeInTheDocument()
-    expect(screen.getByText("1 note")).toBeInTheDocument()
+    expect(screen.getByText("1 needs attention")).toHaveAttribute("data-variant", "destructive")
+    expect(screen.getByText("1 note")).toHaveAttribute("data-variant", "secondary")
     fireEvent.pointerDown(screen.getByRole("combobox", { name: "Show" }), {
       button: 0,
       ctrlKey: false,
       pointerType: "mouse",
     })
     fireEvent.click(await screen.findByRole("option", { name: "Needing attention" }))
+    await waitFor(() =>
+      expect(vi.mocked(listRecords).mock.calls.at(-1)![0]).toMatchObject({ query: { issues: "violation" } })
+    )
+    fireEvent.pointerDown(screen.getByRole("combobox", { name: "Show" }), {
+      button: 0,
+      ctrlKey: false,
+      pointerType: "mouse",
+    })
+    fireEvent.click(await screen.findByRole("option", { name: "Only notes" }))
     await waitFor(() =>
       expect(vi.mocked(listRecords).mock.calls.at(-1)![0]).toMatchObject({ query: { issues: "warning" } })
     )
@@ -344,7 +353,7 @@ describe("Downloads and completeness check (WP-025, WP-071)", () => {
     const check = await screen.findByRole("region", { name: "Completeness check" })
     expect(await within(check).findByText("1 result")).toBeInTheDocument()
     expect(within(check).getByRole("button", { name: "Part" })).toBeInTheDocument()
-    expect(within(check).getByText("Missing")).toBeInTheDocument()
+    expect(within(check).getByText("Needs attention")).toHaveClass("text-destructive")
     expect(check).not.toHaveTextContent(/SHACL|Violation|Less than|https?:|P70/)
   })
 
@@ -375,7 +384,7 @@ describe("Downloads and completeness check (WP-025, WP-071)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Check all records" }))
     const check = await screen.findByRole("region", { name: "Completeness check" })
     expect(await within(check).findByRole("link", { name: "A" })).toHaveAttribute("href", `/p/doc/records/${ID}`)
-    expect(within(check).getByText("Please check")).toBeInTheDocument()
+    expect(within(check).getByText("Note")).toHaveClass("text-muted-foreground")
   })
 
   it("a conforming project says so in plain words", async () => {

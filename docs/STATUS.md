@@ -20,7 +20,9 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
   `list` (stored only in the child's back reference) | `reference`. A term field without own bindings uses its class form's
   `vocabulary_defaults` (not in SHACL, Q120). A `sh:node` to a root shape is a relation (`cfy:nesting`), never walked into.
 - Records: one `Resource` per thing of any class form of the **pinned release**; structure errors block, the rest warns
-  (ADR-0017). Deprecated records are read-only and hidden from lists and search; writes and re-pin lock the `Project` row
+  (ADR-0017); issues and SHACL results have the same two levels, `violation` | `warning`, by what is wrong (WP-213; SHACL:
+  cardinality and value constraints in separate shapes on one path, a qualified one via `sh:not`; the report takes `sh:node`
+  results' level from `sh:detail`). Deprecated records are read-only and hidden from lists and search; writes and re-pin lock the `Project` row
   (ADR-0024); every write rewrites its `ResourceLink` rows. Names only via `RecordNames` (never stored). `/api/records/search` and
   connections start from `visible_projects`. `sameAs`/`seeAlso` are top-level keys outside the fields (`LINK_KEYS`). Validator and
   RDF writer read values only through `record_values.py`, so both agree on empty and ill-typed values.

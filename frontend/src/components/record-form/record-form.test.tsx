@@ -227,12 +227,18 @@ describe("RecordForm behaviour", () => {
     expect(screen.getByRole("checkbox", { name: "Optional" })).toBeChecked()
   })
 
-  it("shows stored issues other than missing values", () => {
+  it("shows stored issues other than missing values: violations destructive, warnings muted", () => {
     show({
-      initial: { site: "x" },
-      issues: [{ path: "/site", level: "warning", code: "value.format", message: "issues.value_format" }],
+      initial: { site: "x", name: "n" },
+      issues: [
+        { path: "/site", level: "violation", code: "value.format", message: "issues.value_format" },
+        { path: "/name", level: "warning", code: "reference.identifier", message: "issues.reference_identifier" },
+      ],
     })
-    expect(within(field("/site")).getByRole("note")).toHaveTextContent("Value does not have the expected format.")
+    const note = within(field("/site")).getByRole("note")
+    expect(note).toHaveTextContent("Value does not have the expected format.")
+    expect(note).toHaveClass("text-destructive")
+    expect(within(field("/name")).getByRole("note")).toHaveClass("text-muted-foreground")
   })
 
   it("read-only: no add or remove, inputs not editable", () => {

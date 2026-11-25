@@ -27,7 +27,7 @@ class RecordUpdate(Schema):
 
 class Issue(Schema):
     path: str = Field(description="JSON pointer into `data`, or `/<key>` of a linked list")
-    level: Literal["warning", "info"]
+    level: Literal["violation", "warning"]
     code: str
     message: str = Field(description="i18n key")
 

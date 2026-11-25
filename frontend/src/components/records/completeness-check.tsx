@@ -61,7 +61,12 @@ function RecordResults({
       <ul className="grid gap-1 text-sm">
         {results.map((result, index) => (
           <li key={index} className="flex flex-wrap items-baseline gap-2">
-            <span className={cn("text-xs font-semibold", result.severity === "violation" && "text-destructive")}>
+            <span
+              className={cn(
+                "text-xs font-semibold",
+                result.severity === "violation" ? "text-destructive" : "text-muted-foreground"
+              )}
+            >
               {t(`completeness.severities.${result.severity}`)}
             </span>
             {recordId && result.pointer ? (

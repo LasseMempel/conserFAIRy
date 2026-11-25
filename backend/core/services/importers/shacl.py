@@ -2,7 +2,8 @@
 
 One class form per `cfy:rootShape` (`cfy:defaultShape` names the default, WP-142); a `sh:node` to a root shape is a relation with
 its mode (`cfy:nesting`, absent: pick existing), never walked into. Named node shapes reached through `sh:node` are inline sections (safety cap, cycle guard: ADR-0022);
-property shapes without `sh:name` are intermediate steps; qualified steps use `sh:qualifiedValueShape`. Strict on structure (Q27); constructs
+property shapes without `sh:name` are intermediate steps, or value shapes of the field on the same path (WP-213: read as if their
+constraints were on the field's shape, whatever the order); qualified steps use `sh:qualifiedValueShape`. Strict on structure (Q27); constructs
 outside the subset are reported with their location and skipped.
 """
 
@@ -154,10 +155,13 @@ class ShaclProfileMapper(RdfMapper):
             if (shape, construct, None) in self.graph:
                 self._unsupported(shape, compact(str(construct)), prefix)
         shapes = sorted(self.graph.objects(shape, SH.property), key=lambda ps: (self._int(ps, SH.order, 0), str(ps)))
-        for ps in shapes:
-            self._property_shape(ps, prefix, counts, depth, stack)
+        values = self.field_builder.value_shapes(shapes)
+        for ps in (ps for ps in shapes if ps not in values.shapes):
+            self._property_shape(ps, prefix, counts, depth, stack, values.of(ps))
+        for ps in values.unmatched():
+            self._unsupported(ps, "property shape without sh:name and without inner steps", prefix)
 
-    def _property_shape(self, ps, prefix: list[dict], counts: list, depth: int, stack: set) -> None:
+    def _property_shape(self, ps, prefix: list[dict], counts: list, depth: int, stack: set, extra: list) -> None:
         self.visits += 1
         if self.visits > MAX_VISITS:
             raise Invalid(
@@ -178,7 +182,7 @@ class ShaclProfileMapper(RdfMapper):
         qualified = self.graph.value(ps, SH.qualifiedValueShape)
         value = qualified if qualified is not None else ps
         for construct in UNSUPPORTED:
-            if (value, construct, None) in self.graph or (ps, construct, None) in self.graph:
+            if any((n, construct, None) in self.graph for n in (value, ps, *extra)):
                 self._unsupported(ps, compact(str(construct)), prefix + [step])
         cls, node = self.graph.value(value, SH["class"]), self.graph.value(value, SH.node)
         if isinstance(cls, URIRef):
@@ -188,7 +192,7 @@ class ShaclProfileMapper(RdfMapper):
         counts = counts + [maximum]
         named = (ps, SH.name, None) in self.graph
         if named:
-            self.field_builder.field(ps, value, path, counts, cls, node, depth, stack)
+            self.field_builder.field(ps, value, path, counts, cls, node, depth, stack, extra)
         elif not isinstance(node, BNode):
             self._unsupported(ps, "property shape without sh:name and without inner steps", path)
             return

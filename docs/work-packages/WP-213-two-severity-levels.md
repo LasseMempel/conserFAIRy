@@ -1,6 +1,6 @@
 # WP-213: Two severity levels, the same in the form and in the check report
 
-Status: ready   <!-- ready set by the human 2026-11-25 ("yes") -->
+Status: review   <!-- ready set by the human 2026-11-25 ("yes") -->
 
 Tier: strong+review   ·   Depends on: WP-076, WP-205, WP-217 (data format decision; human 2026-11-25)   ·   Size: M (one commit series; split from WP-076, 2026-11-25)
 <!-- +review: `core/services/importers/` (the SHACL import reads the split shapes back). -->
@@ -95,5 +95,11 @@ a warning; the import cannot be tricked into dropping a constraint by unusual sh
 None.
 
 ## Result
+Done 2026-11-25. Validator, list issues, API (`Issue.level`, `issues=` filter) and frontend use `violation` | `warning`.
+`ShaclProfileWriter` splits each field into its cardinality shape and value shapes (`_value_shapes`, `_value_shape`); the import
+merges them back (`ValueShapes` in `shacl_fields.py`, also with the value shape first, unmatched ones reported).
+`RecordExportService._severity` reads `sh:detail` (Q169); Q170 needed no code change. Tests: `core/tests_severity.py`.
+Open: Q171 (KuR seed file layout, a seed change to announce), Q172 (sections in outside validators; URI fields with parts).
+Glossary: violation = "needs attention / bitte prüfen", warning = "note / Hinweis", in the form and in the check.
 
 ## Review

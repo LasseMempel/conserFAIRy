@@ -1,7 +1,9 @@
 """Field building of the SHACL profile import (split from ShaclProfileMapper in WP-152): obligation, value kind, sections,
 bindings and `sh:in` options of one named property shape."""
 
-from rdflib import RDF, Literal, Namespace, URIRef
+from dataclasses import dataclass, field as data_field
+
+from rdflib import RDF, BNode, Literal, Namespace, URIRef
 from rdflib.collection import Collection
 from rdflib.namespace import RDFS, SH, XSD
 
@@ -38,13 +40,62 @@ OBLIGATIONS = {
 }
 
 
+@dataclass
+class ValueShapes:
+    """The value shapes of one node shape (WP-213), by step: an unnamed property shape without inner steps whose constraints
+    belong to the field on the same path (and qualified class). Every matching field gets them, so none is dropped."""
+
+    graph: object
+    by_step: dict = data_field(default_factory=dict)  # step key → value shapes
+    shapes: set = data_field(default_factory=set)
+    used: set = data_field(default_factory=set)
+
+    def of(self, ps) -> list:
+        """The constraint nodes for field shape `ps`: each value shape, the `sh:not` of a qualified one, and their own-value
+        shapes on `rdf:value` (a field with inner steps, Q167)."""
+        found = self.by_step.get(step_key(self.graph, ps), []) if (ps, SH.name, None) in self.graph else []
+        self.used.update(found)
+        nodes = []
+        for vs in found:
+            qualified = self.graph.value(vs, SH.qualifiedValueShape)
+            base = self.graph.value(qualified, SH["not"]) if qualified is not None else vs
+            if base is not None:
+                own = [p for p in self.graph.objects(base, SH.property) if self.graph.value(p, SH.path) == RDF.value]
+                nodes += [base, *sorted(own, key=str)]
+        return nodes
+
+    def unmatched(self) -> list:
+        return sorted(self.shapes - self.used, key=str)
+
+
+def step_key(graph, ps) -> tuple | None:
+    """(property, inverse, qualified class) of a property shape."""
+    path = graph.value(ps, SH.path)
+    inverse = graph.value(path, SH.inversePath) if isinstance(path, BNode) else None
+    qualified = graph.value(ps, SH.qualifiedValueShape)
+    cls = graph.value(qualified, SH["class"]) if qualified is not None else None
+    if isinstance(path, URIRef):
+        return (path, False, cls)
+    return (inverse, True, cls) if isinstance(inverse, URIRef) else None
+
+
 class ShaclFields:
     """Builds the fields of one ShaclProfileMapper; walks sections and reports problems through the mapper."""
 
     def __init__(self, mapper):
         self.mapper = mapper
 
-    def field(self, ps, value, path, counts, cls, node, depth: int, stack: set) -> None:
+    def value_shapes(self, shapes: list) -> ValueShapes:
+        g, found = self.mapper.graph, ValueShapes(self.mapper.graph)
+        for ps in shapes:
+            if (ps, SH.name, None) not in g and not isinstance(g.value(ps, SH.node), BNode):
+                key = step_key(g, ps)
+                if key is not None:
+                    found.shapes.add(ps)
+                    found.by_step.setdefault(key, []).append(ps)
+        return found
+
+    def field(self, ps, value, path, counts, cls, node, depth: int, stack: set, extra: list) -> None:
         field = {
             "path": path,
             "label": self.mapper._lang_map(ps, SH.name),
@@ -61,7 +112,7 @@ class ShaclFields:
         group = self.mapper.graph.value(ps, SH.group)
         if isinstance(group, URIRef):
             field["group"] = str(group)
-        field.update(self._value_kind(ps, value, cls, node, path, depth, stack))
+        field.update(self._value_kind(ps, [value, *extra], cls, node, path, depth, stack))
         if inverse_literal(path[-1], field["value_kind"]):  # a literal would be the subject of the triple (AUDIT-4)
             self.mapper._unsupported(ps, "inverse path ending in a literal value", path)
             self.mapper.fields.remove(field)
@@ -91,9 +142,14 @@ class ShaclFields:
             self.mapper.notes["cfy:obligation does not match sh:minCount (ADR-0010)"] += 1
         return stated
 
-    def _value_kind(self, ps, value, cls, node, path, depth: int, stack: set) -> dict:
-        datatype, kind = self.mapper.graph.value(value, SH.datatype), self.mapper.graph.value(value, SH.nodeKind)
-        options = self._options(value)
+    def _first(self, nodes: list, predicate):
+        return next((v for v in (self.mapper.graph.value(n, predicate) for n in nodes) if v is not None), None)
+
+    def _value_kind(self, ps, nodes: list, cls, node, path, depth: int, stack: set) -> dict:
+        """`nodes`: the field's value node (its shape, or its qualified value shape), then its value shapes' constraints."""
+        datatype, kind = self._first(nodes, SH.datatype), self._first(nodes, SH.nodeKind)
+        options = self._options(next((n for n in nodes if (n, SH["in"], None) in self.mapper.graph), nodes[0]))
+        term = self._first(nodes[1:], SH["class"]) or cls  # the term class sits in the value shape since WP-213
         if datatype == RDF_LANG:  # no language maps yet (WP-131): plain text, reported (Q152)
             self.mapper.notes["rdf:langString read as plain text (xsd:string)"] += 1
             datatype = XSD.string
@@ -116,7 +172,7 @@ class ShaclFields:
             return {
                 "value_kind": "concept",
                 "bindings": [b for b in bindings if b],
-                **({"target_class": str(cls)} if isinstance(cls, URIRef) else {}),  # the term class (WP-158 D1)
+                **({"target_class": str(term)} if isinstance(term, URIRef) else {}),  # the term class (WP-158 D1)
                 **({"options": options} if options else {}),
             }
         if kind in (SH.BlankNodeOrIRI, SH.IRIOrLiteral):

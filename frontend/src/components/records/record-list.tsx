@@ -17,7 +17,7 @@ import { projectDownloads } from "@/lib/export-urls"
 import { canEdit, canManage } from "@/lib/roles"
 import { recordTitle } from "@/lib/records"
 
-const FILTERS = ["all", "warning", "info", "none"] as const
+const FILTERS = ["all", "violation", "warning", "none"] as const
 type Filter = (typeof FILTERS)[number]
 
 /** The records of a documentation project with their kind and hints (replaced ones on request, WP-163); one main action ("New <default class>") once a form

@@ -72,7 +72,7 @@ export function FieldShell({
               <p
                 key={issue.code}
                 role="note"
-                className={issue.level === "warning" ? "text-destructive" : "text-muted-foreground"}
+                className={issue.level === "violation" ? "text-destructive" : "text-muted-foreground"}
               >
                 {issueText(t, issue.message, issue.code)}
               </p>

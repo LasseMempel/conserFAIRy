@@ -1794,7 +1794,7 @@ export type Issue = {
   /**
    * Level
    */
-  level: "warning" | "info"
+  level: "violation" | "warning"
   /**
    * Code
    */
@@ -3695,7 +3695,7 @@ export type ListRecordsData = {
     /**
      * Issues
      */
-    issues?: "warning" | "info" | "none" | null
+    issues?: "violation" | "warning" | "none" | null
     /**
      * Type
      *

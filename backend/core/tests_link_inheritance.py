@@ -39,7 +39,7 @@ def targets(resource: Resource) -> set[str]:
 
 def warned(record: Resource) -> bool:
     record.refresh_from_db()
-    return any(i["path"] == f"/{LIST_KEY}" and i["level"] == "warning" for i in record.issues)
+    return any(i["path"] == f"/{LIST_KEY}" and i["level"] == "violation" for i in record.issues)
 
 
 class TestConcepts:

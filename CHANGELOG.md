@@ -5,6 +5,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-213: Two severity levels, the same in the form and in the check report (2026-11-25)
+- Every problem a record can have is a **violation** or a **warning**, the same in the record form, the records list and the
+  completeness check. A mandatory field left empty, a value of the wrong kind or one outside the form's rules is a violation; a
+  recommended field left empty, free text or a term from another vocabulary is a warning. Neither blocks saving, release or export.
+  On screen: "needs attention" (red) and "note" (muted); the records list filters by either.
+- SHACL export: each field writes its counts (severity by obligation) and its value constraints (Violation, term fields Warning)
+  as two shapes on one path; qualified steps check only their class (`sh:not` inside `sh:qualifiedValueShape`). A value with
+  parts (a number with its unit) is checked in `rdf:value` (Q167). The import reads both shapes back into one field.
+- Completeness check: a nested part with only warnings is a warning (Q169). Number options already matched (Q170, test added).
+- API: `Issue.level` and the records list's `issues=` filter are `violation` | `warning` (were `warning` | `info`). Stored issues
+  of existing records change on their next write; reset dev databases.
+- Tests: new `core/tests_severity.py`; AUDIT-16 marker removed. Level expectations rewritten, since the old levels are replaced:
+  `tests_records.py`, `tests_record_links.py`, `tests_link_inheritance.py`, `tests_record_notations.py`, `tests_profile_schema.py`,
+  `tests_demo.py`, `records.test.tsx`, `record-form.test.tsx`.
+- New open questions Q171 (the KuR seed file still uses the old layout) and Q172 (sections in outside validators; URI fields
+  with parts).
+
 ### WP-217: Data format decision — the three spikes compared (2026-11-25)
 - `docs/archive/spikes/data-format.md` merges the reports of WP-214–216 for Q168. Recommendation: keep today's own JSON for records,
   forms, vocabularies and ontologies and keep the own form renderer; JSON-LD for forms is the only near candidate and is left for

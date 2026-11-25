@@ -45,7 +45,7 @@ def test_seed_demo_is_idempotent_and_the_example_is_valid():
     assert set(records) == {BROOCH, NECKLACE}
     # the full biography has no hints at all (things are linked as records, WP-161); the short record has notes only
     assert records[BROOCH].issues == []
-    assert records[NECKLACE].issues and all(i["level"] == "info" for i in records[NECKLACE].issues)
+    assert records[NECKLACE].issues and all(i["level"] == "warning" for i in records[NECKLACE].issues)
     # the brooch passes the completeness check; the short record gets hints (that is the point of the demo)
     service = RecordExportService(example)
     brooch = RecordExportService.shacl(service.record(records[BROOCH].local_id))

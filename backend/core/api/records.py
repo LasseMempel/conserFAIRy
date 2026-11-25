@@ -60,7 +60,7 @@ class _DescribedPage:
 def list_records(
     request: HttpRequest,
     slug: str,
-    issues: Literal["warning", "info", "none"] | None = None,
+    issues: Literal["violation", "warning", "none"] | None = None,
     type: str | None = Query(None, max_length=2000, description="Class IRI of the records"),
     q: str | None = Query(None, min_length=1, max_length=200, description="Part of the notation or name (D9)"),
     status: Literal["active", "deprecated", "all"] = Query(

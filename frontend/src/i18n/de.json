@@ -816,15 +816,15 @@
     "filter": {
       "label": "Anzeigen",
       "all": "Alle Datensätze",
-      "warning": "Mit „bitte prüfen“",
-      "info": "Nur Notizen",
+      "violation": "Mit „bitte prüfen“",
+      "warning": "Nur Hinweise",
       "none": "Ohne Hinweise",
       "replaced": "Ersetzte Datensätze anzeigen"
     },
-    "warnings_one": "{{count}} bitte prüfen",
-    "warnings_other": "{{count}} bitte prüfen",
-    "infos_one": "{{count}} Notiz",
-    "infos_other": "{{count}} Notizen",
+    "violations_one": "{{count}} bitte prüfen",
+    "violations_other": "{{count}} bitte prüfen",
+    "warnings_one": "{{count}} Hinweis",
+    "warnings_other": "{{count}} Hinweise",
     "untitled": "Datensatz {{id}}",
     "previous": "Zurück",
     "next": "Weiter",
@@ -1169,8 +1169,8 @@
     "results_one": "{{count}} Ergebnis",
     "results_other": "{{count}} Ergebnisse",
     "severities": {
-      "violation": "Fehlt",
-      "warning": "Bitte prüfen",
+      "violation": "Bitte prüfen",
+      "warning": "Hinweis",
       "info": "Hinweis"
     },
     "record": "Datensatz",

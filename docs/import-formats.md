@@ -82,6 +82,13 @@ in a node shape, containing all constraints for that step.
 - **Qualified step:** when several shapes of one node shape use the same step for different classes (e.g. `crm:P70_documents` → `kur:Objekt`,
   `kur:Zustandserfassung`, …), each puts `sh:class`/`sh:node` into `sh:qualifiedValueShape` and uses `sh:qualifiedMinCount`/`sh:qualifiedMaxCount`
   instead of `sh:minCount`/`sh:maxCount` (`sh:qualifiedMinCount 0` when there is no other count).
+- **Value shape** (WP-213, ADR-0010): the app writes a field's value constraints (`sh:datatype`, `sh:nodeKind`, the term class
+  `sh:class`, `sh:in`) in a second property shape without `sh:name` on the same path, with its own `sh:severity` (Violation; term
+  fields Warning); the field's shape keeps name, obligation and counts (severity by obligation). A qualified step's value shape is
+  `sh:qualifiedValueShape [ sh:class C ; sh:not [ … ] ] ; sh:qualifiedMaxCount 0`. A field with inner steps holds its own literal
+  value in `rdf:value`: its value shape has `sh:property [ sh:path rdf:value ; … ]` (and `sh:minCount 1` there when it is mandatory
+  or recommended). On import every value shape is read into the field with the same step, whatever the order; one without such
+  a field is reported. Constraints on the field's shape itself (hand-written files) are read as before.
 
 | Item | Required | Meaning |
 |---|---|---|

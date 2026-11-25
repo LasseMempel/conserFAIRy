@@ -816,15 +816,15 @@
     "filter": {
       "label": "Show",
       "all": "All records",
-      "warning": "Needing attention",
-      "info": "Only notes",
+      "violation": "Needing attention",
+      "warning": "Only notes",
       "none": "Without hints",
       "replaced": "Show replaced records"
     },
-    "warnings_one": "{{count}} needs attention",
-    "warnings_other": "{{count}} need attention",
-    "infos_one": "{{count}} note",
-    "infos_other": "{{count}} notes",
+    "violations_one": "{{count}} needs attention",
+    "violations_other": "{{count}} need attention",
+    "warnings_one": "{{count}} note",
+    "warnings_other": "{{count}} notes",
     "untitled": "Record {{id}}",
     "previous": "Previous",
     "next": "Next",
@@ -1169,8 +1169,8 @@
     "results_one": "{{count}} result",
     "results_other": "{{count}} results",
     "severities": {
-      "violation": "Missing",
-      "warning": "Please check",
+      "violation": "Needs attention",
+      "warning": "Note",
       "info": "Note"
     },
     "record": "Record",

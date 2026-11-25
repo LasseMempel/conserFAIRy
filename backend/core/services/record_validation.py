@@ -1,7 +1,9 @@
 """Record validation against a profile (WP-017, ADR-0017, ADR-0021).
 
 `check` raises `Invalid` on structure errors (the write is rejected) and returns conformance `issues`
-`[{path, level, code, message}]` (JSON pointer, `warning`|`info`, i18n key). Codes: `field.missing`, `field.recommended`,
+`[{path, level, code, message}]` (JSON pointer, `violation`|`warning`, i18n key; the level follows what is wrong, WP-213, the
+same as the SHACL report: a missing mandatory value, a value of the wrong kind or outside the form's rules is a violation, the
+rest a warning; neither blocks the write). Codes: `field.missing`, `field.recommended`,
 `concept.free_text`, `concept.unverified`, `binding.outside`, `value.format`, `value.option`, `reference.identifier`. Missing values are reported only where the parent exists
 (as the conformance schema's `required`), so an empty record lists the missing fields of its top level.
 """
@@ -67,23 +69,23 @@ class RecordValidator:
         if node.requirement:
             mandatory = node.requirement == "mandatory"
             code = "field.missing" if mandatory else "field.recommended"
-            issues.append(issue(pointer(at), "warning" if mandatory else "info", code))
+            issues.append(issue(pointer(at), "violation" if mandatory else "warning", code))
 
     def _value_issues(self, f: dict, value, path: str, bindings: dict) -> list[dict]:
         kind = f["value_kind"]
         if kind == "concept":
             if "text" in value:
                 return [issue(path, "warning", "concept.free_text")]
-            found = [issue(path, "info", "concept.unverified")] if value.get("unverified") else []
+            found = [issue(path, "warning", "concept.unverified")] if value.get("unverified") else []
             return found + self.bindings.check(path, value, bindings.get(path, f.get("bindings", [])))
         if kind == "entity" and "identifier" in value:  # a reference by local ID only (Q40)
-            return [issue(path, "info", "reference.identifier")]
+            return [issue(path, "warning", "reference.identifier")]
         if kind in LITERAL_KINDS and lexical(value, f.get("datatype")) is None:
-            return [issue(path, "warning", "value.format")]
+            return [issue(path, "violation", "value.format")]
         if kind == "uri" and isinstance(value, str) and not is_iri(value):
-            return [issue(path, "warning", "value.format")]
+            return [issue(path, "violation", "value.format")]
         if f.get("options") and not self._allowed(value, option_values(f), f.get("datatype")):
-            return [issue(path, "warning", "value.option")]
+            return [issue(path, "violation", "value.option")]
         return []
 
     @staticmethod

@@ -40,8 +40,8 @@ class TestService:
         record = service(setup).create({})
         assert record.type == "https://example.org/onto/Doc" and STRICT.fullmatch(record.local_id)
         assert sorted((i["path"], i["level"]) for i in record.issues) == [
-            (f"/{PART}", "warning"),
-            (f"/{NAME}", "warning"),
+            (f"/{PART}", "violation"),
+            (f"/{NAME}", "violation"),
         ]
 
     def test_structure_error_is_rejected(self, setup):
@@ -95,7 +95,7 @@ class TestService:
         )
         assert {
             "path": f"/{OBJECTS}/0",
-            "level": "info",
+            "level": "warning",
             "code": "reference.identifier",
             "message": "issues.reference_identifier",
         } in record.issues
@@ -111,15 +111,15 @@ class TestService:
 
     def test_records_filter_by_issue_level(self, setup):
         records = service(setup)
-        warned = records.create({})
-        info = records.create({NAME: "n", PART: {}, OBJECTS: [{"identifier": "A"}]})
+        violated = records.create({})
+        warned = records.create({NAME: "n", PART: {}, OBJECTS: [{"identifier": "A"}]})
         clean = records.create({NAME: "n", PART: {}})
 
         def ids(level):
             return {r.local_id for r in records.records(level)}
 
-        assert ids("warning") == {warned.local_id}
-        assert ids("info") == {info.local_id}
+        assert ids("violation") == {violated.local_id}
+        assert ids("warning") == {warned.local_id}  # warnings only
         assert ids("none") == {clean.local_id}
 
 

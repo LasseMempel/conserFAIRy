@@ -23,6 +23,7 @@ from core.services.records import RecordService
 from core.services.releases import ReleaseService
 
 SEVERITY = {SH.Violation: "violation", SH.Warning: "warning", SH.Info: "info"}
+RANK = ("violation", "warning", "info")
 
 
 @dataclass
@@ -142,7 +143,7 @@ class RecordExportService:
     @staticmethod
     def shacl(writer: RecordRdfWriter) -> ShaclReport:
         shapes = RecordExportService.targeted(RecordExportService.shapes(writer.profile_release), writer)
-        conforms, report, _ = validate(
+        _, report, _ = validate(
             writer.graph, shacl_graph=shapes, inference="none", allow_warnings=True, abort_on_first=False
         )
         results = [
@@ -150,7 +151,15 @@ class RecordExportService:
             for node in report.subjects(RDF.type, SH.ValidationResult)
         ]
         results.sort(key=lambda r: (r["record"] or "", r["pointer"] or "", r["severity"], r["message"]))
-        return ShaclReport(bool(conforms), results, report)
+        return ShaclReport(all(r["severity"] != "violation" for r in results), results, report)
+
+    @staticmethod
+    def _severity(report: Graph, node) -> str:
+        """A `sh:node` result carries the severity of the outer shape; its `sh:detail` results say what is wrong (Q169)."""
+        details = list(report.objects(node, SH.detail))
+        if not details:
+            return SEVERITY.get(report.value(node, SH.resultSeverity), "violation")
+        return min((RecordExportService._severity(report, d) for d in details), key=RANK.index)
 
     @staticmethod
     def _result(writer: RecordRdfWriter, report: Graph, shapes: Graph, node) -> dict:
@@ -178,7 +187,7 @@ class RecordExportService:
         return {
             "record": origin.record if origin else None,
             "pointer": pointer,
-            "severity": SEVERITY.get(report.value(node, SH.resultSeverity), "violation"),
+            "severity": RecordExportService._severity(report, node),
             "message": str(report.value(node, SH.resultMessage) or ""),
             "path": str(prop) if prop is not None else None,
             "focus": str(focus) if isinstance(focus, URIRef) else None,

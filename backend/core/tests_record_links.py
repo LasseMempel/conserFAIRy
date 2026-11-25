@@ -50,7 +50,7 @@ def rows(record: Resource) -> list[tuple]:
 
 def warned(record: Resource) -> bool:
     record.refresh_from_db()
-    return any(i["path"] == f"/{LIST_KEY}" and i["level"] == "warning" for i in record.issues)
+    return any(i["path"] == f"/{LIST_KEY}" and i["level"] == "violation" for i in record.issues)
 
 
 class TestCollector:

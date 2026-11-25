@@ -3,7 +3,7 @@ import type { Json, Path } from "@/components/record-form/schema"
 import type { VisibilityContext } from "@/components/record-form/visibility"
 
 /** A stored conformance issue of the record (backend `RecordValidator`; `message` is an i18n key). */
-export type StoredIssue = { path: string; level: "warning" | "info"; code: string; message: string }
+export type StoredIssue = { path: string; level: "violation" | "warning"; code: string; message: string }
 
 export type FormState = VisibilityContext & {
   data: Json
