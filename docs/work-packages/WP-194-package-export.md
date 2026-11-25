@@ -58,7 +58,7 @@ reader's visibility.
   DCAT waits for Q15/WP-068.
 - D4 **Unreadable parts.** **Recommendation:** left out and named (title only if visible, else "a private part") in the manifest.
 - D5 **ADR for the LOD export model.** **Recommendation: yes, short** (D1–D3), since exporters, the resolver and WP-143 follow it.
-- D6 **Place in the order.** **Recommendation:** in line 3 (RDF everywhere) only if Q42 (D1–D3) is decided at approval; else after the meeting.
+- D6 **Decided (human 2026-11-25): not in RDF everywhere**; Q42 (D1–D3) is decided on its own later, then 194 gets a queue line.
 
 ## Human steps
 Decide Q42 (D1–D3).

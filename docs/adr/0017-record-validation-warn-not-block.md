@@ -12,9 +12,10 @@ The KuR shapes (`fixtures/seeds/kur-shapes.ttl`) already use `sh:Warning` throug
     no unknown keys. **A violation rejects the write (422).** Data that fails here cannot be exported to valid RDF.
   - **conformance schema**: the structure schema plus `required` (from `obligation=mandatory`), `minItems`, recommended fields, and binding
     membership checked by the adapters. **Violations never block a write**; they are returned as `issues`.
-- Every record write returns `issues: [{path, level: "warning"|"info", code, message (i18n key)}]`. The backend stores them on the record
+- Every record write returns `issues: [{path, level: "violation"|"warning", code, message (i18n key)}]`. The backend stores them on the record
   (`Resource.issues`, JSONB, recomputed on every write) so lists can show "incomplete" without re-validating.
-- Levels: `mandatory` missing → `warning`; `recommended` missing → `info`; value outside the effective binding → `warning`; `unverified` URI → `info`.
+- Levels (revised 2026-11-25 by the human, Q56, WP-213): `mandatory` missing → `violation`; `recommended` missing → `warning`; a value of the
+  wrong kind or outside the form's rules → `violation`; free text or a value outside the effective binding → `warning`; neither blocks.
 - Frontend: ajv uses the same two schemas; the form shows structure errors at the field (save disabled) and conformance issues as non-blocking hints.
 - SHACL export (ADR-0010) keeps the severity mapping; a SHACL report is information, it never blocks export or release.
 

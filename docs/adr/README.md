@@ -14,7 +14,7 @@ Accepted ADRs are not re-opened by agents; if one blocks you, stop and say so.
 | [0007](0007-vocabulary-csv-format.md) | Vocabulary CSV headers are SKOS local names with `@lang`; `|` separates values; `broader` = parent notation. |
 | [0008](0008-vocabulary-sources-and-bindings.md) | Concept values are `{uri, label}`; sources via backend adapters; bindings live in the profile, overridable per project. |
 | [0009](0009-provenance-and-rights.md) | License and provenance per project, not per concept; publish gate instead of export blocks. |
-| [0010](0010-profile-shacl-validation.md) | Cardinality/obligation live in the profile, not in OWL; SHACL generated from it; a Violation never blocks. |
+| [0010](0010-profile-shacl-validation.md) | Cardinality/obligation live in the profile, not in OWL; SHACL generated from it; two levels (violation, warning) by what is wrong; a Violation never blocks. |
 | [0011](0011-project-metadata-and-derived-properties.md) | Vocabulary = one `ConceptScheme` (model, stored on `Project`) + concepts; derived properties (`narrower`, `inScheme`, top concepts, `notation`, URI) are never stored. |
 | [0012](0012-concept-property-registry-and-vocabulary-ui.md) | One property registry drives table, forms, CSV, RDF; only `broader` stored; table is the default vocabulary view. |
 | [0013](0013-discussions-open-closed.md) | Annotation roots are open/closed with an outcome; soft deletion; project-wide discussion view. |

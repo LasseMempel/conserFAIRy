@@ -19,7 +19,7 @@ The only place the order is written. Every Prepare starts here with the first li
 on 2026-11-27 (dev server, so 109 and 167 are not needed for it; human 2026-11-18). The next seam audit (`docs/audit/`) follows
 line 3 (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11 audit rows
 wait for it, except 076.
-1. RDF everywhere: 205 (Q161), 036, 179, 076, 047, 212, 038.
+1. RDF everywhere: 205 (Q161), 036, 179, 076, 213, 047, 212, 038.
 2. Own and foreign by namespace (ADR-0032; before FrankenVoc and FrankenOnt): 206, 211 (Q163; human 2026-11-25).
 3. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
 4. Comments: 050, 052.
@@ -42,13 +42,9 @@ and get their own actions where ontologies need them; the graph becomes a pleasa
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
-| 178 | Graph overhaul, one graph component for ontology, vocabulary and records (042 reuses it): focus on a node (only nodes connected by properties, depth 1, a step to 2, breadcrumb back, "show all"), search that jumps to a node, a toolbar next to the selected node and the same actions in a context menu (right-click, long press, "⋯"); click keeps opening the details; node and edge actions move out of the detail panel (human 2026-11-18: toolbar, no wheel, no double-click) | strong | 128 |
-| 191 | Graph toolbar next to the selected node and context menu (right-click, long press, "⋯") with the same actions; node and edge actions leave the detail panel in the graph view (split from 178) | strong | 178 |
 | 192 | Vocabulary graph on the shared graph component: terms as nodes, broader as edges, focus, search, toolbar (split from 178) | cheap | 178, 191 |
-| 129 | Ontology views: flat list and tree (sub/super, for classes and properties) next to the graph, one selection, like the vocabulary views; sub-properties shown in the tree and in the edge tooltip, not as graph lines | strong | 178, 191, 208 |
 | 210 | Class detail panel: read-only "Inherited properties" (label, source model) from the working copy and the models it builds on; needs an endpoint (split from 129, human 2026-11-24) | strong+review | 129 |
 | 211 | Owner of a project: the owner's display name in `ProjectOut` (projects list and detail), shown wherever data models are listed ("Based on" model list, release picker), so two copies of one model differ (Q163) | cheap+review | 159 |
-| 193 | Ontology graph look (Q124): no overlapping nodes in the layered layout, kinds of classes by colour token plus icon or border, edge shapes, legend (split from 129) | cheap | 178 |
 | 130 | Chain after a data model release: form designer and documentation project offer the newer version in one guided step (check, use, publish the form, use it in the documentation) instead of four separate places | cheap | 088 |
 | 131 | Year, date and time, multilingual text end to end: value types in "What is entered here?", record form inputs (year, date-time, one text per language), JSON Schema, validator, RDF writer (`xsd:gYear`, `xsd:dateTime`, `rdf:langString`); a text field may hold a language map (domain model change; Q102, split from 124) | strong | 124 |
 
@@ -78,8 +74,6 @@ are reseeded. Row sizes are estimates; Prepare splits by seam.
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
-| 159 | "Based on" in the class and property forms: a dialog to choose any readable data model, browse its classes as a tree (extensions stay together) or search all models, pick one or more parents; adds the model to what the ontology builds on after one confirmation (Q134, ADR-0032) | strong+review | 137, 136, 178, 129, 208 |
-| 209 | Form designer: inherited properties in one closed "More properties" instead of one group per model (Q134; split from 159) | cheap | 159 |
 | 168 | Search at scale: parents of a page prefetched for record names, stored name column with a trigram index for the cross-project search (Q128, Q126 alternative) | strong+review | 139 |
 | 041 | Documentation CSV template and export: "Download empty table" with the columns of the pinned form, record export in the same columns (ADR-0030 § 2, 5, 8) | cheap | 139, 142 |
 | 138 | Documentation CSV import (API): one table into records of every class form, identity by identifier, relations by mode, terms looked up, dry run report per row and column (ADR-0030 § 1–7; replaces the interactive bulk-entry table, human 2026-11-17) | strong+review | 041 |
@@ -100,10 +94,10 @@ reproducing test is fixed when its `AUDIT-n` marker (`core/tests_audit.py`, `src
 | WP | Title | Tier | Depends |
 |---|---|---|---|
 | 187 | Special-case audit (human 2026-11-20): screen the codebase for per-kind rules, flags and code paths that one general rule could replace (AGENTS.md § Engineering rules, pattern ADR-0031); every finding becomes a roadmap row or an open question; report in `docs/audit/` | strong | - |
-| 076 | RDF writer and SHACL report agree with the validator: literals typed by lexical form (integer, gYear, langString; decimal done in WP-161), values typed with their step class, empty values skipped, mandatory field with inner steps needs its own value, inverse step with a literal refused, numeric options normalised, severity of value problems in optional fields; one module of pure value helpers for validator and writer (audit 01 § AUDIT-2, 3, 4, 12, 13, 16, 25; 05 #1, #5; Q56, amends ADR-0010) | strong+review | 025 |
+| 076 | RDF writer and SHACL report agree with the validator: literals typed by lexical form (integer, gYear, langString; decimal done in WP-161), values typed with their step class, empty values skipped, mandatory field with inner steps needs its own value, inverse step with a literal refused, numeric options normalised; one module of pure value helpers for validator and writer (audit 01 § AUDIT-2, 3, 4, 12, 13, 25; 05 #1, #5) | strong+review | 025 |
+| 213 | Two severity levels (violation, warning) by what is wrong, the same in the record form, the SHACL report and external validators; none blocks (Q56, AUDIT-16; ADR-0010/0017 revised 2026-11-25; split from 076) | strong+review | 076, 205 |
 | 205 | A linked list and a section or reference on the same property are qualified together in SHACL, so complete records conform (Q161, found in WP-182) | strong | - |
 | 206 | Own and foreign follow the namespace; every editable data model may build on others and take elements (ADR-0032, closes Q150) | strong+review | - |
-| 208 | Remove the CRM checks (hint badges, hint count, `ontology-checks` endpoint); CRM is treated like any built-on model (human 2026-11-24; amends ADR-0029 § 2, § 7) | strong+review | - |
 | 079 | Project metadata: shapes ETag follows title and license; what owners may change on a frozen project (audit 01 § AUDIT-14, AUDIT-26; Q54) | strong+review | 016 |
 | 082 | Delete a wrongly imported frozen or continued project while nothing uses its releases (audit 01 § Q-A; Q53) | strong+review | 013 |
 | 085 | Frontend bundle: routes loaded on demand (record form, form designer, setup), inactive locale on demand, size budget for the entry chunk in `frontend/scripts/test.sh` (audit 05 § Frontend bundle) | cheap | 020 |

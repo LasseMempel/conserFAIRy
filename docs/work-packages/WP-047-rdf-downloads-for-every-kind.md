@@ -51,10 +51,10 @@ One permission path for every kind (no kind skips `ProjectService.get`); the RDF
 validated slugs and versions.
 
 ## Decisions
-- D1 **One URL scheme** (Q151, decided with WP-036 D2). **Recommendation:** records and SHACL move onto `/rdf`; old routes go
-  without aliases (no backward compatibility in dev).
-- D2 **File names.** **Recommendation:** `<slug>[-<version>].<kind>.<ext>`, kind ∈ `skos`, `owl`, `shacl`, `records`.
-- D3 **Split 047 / 212 / 194** as above. **Recommendation: yes.**
+- D1 **Decided (human 2026-11-25, Q151): one URL scheme**: records and SHACL move onto `/rdf`; old routes go without aliases (no backward
+  compatibility in dev).
+- D2 **Decided (human 2026-11-25): file names `<slug>[-<version>].<kind>.<ext>`**, kind ∈ `skos`, `owl`, `shacl`, `records`.
+- D3 **Decided (human 2026-11-25): split 047 / 212 / 194.**
 
 ## Human steps
 

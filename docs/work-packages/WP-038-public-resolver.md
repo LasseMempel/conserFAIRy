@@ -31,7 +31,8 @@ w3id `conserfairy/*` redirects to `<app>/id/*` (Q3; human step).
 - Dev: `BASE_URI` default `http://127.0.0.1:8000/id/` already points at the backend.
 
 ## Tasks
-1. `core/services/resolver.py` (`Resolver`): URI path → (project, kind, local id | version | none) via `UriBuilder`; visibility; the
+1. `core/services/resolver.py` (`Resolver`): URI path → (project, kind, local id | version | none, format suffix, D1) via `UriBuilder`;
+   visibility; the
    target (app path or RDF URL) per accepted type; `Accept` parsing with quality values (`text/turtle`, `application/ld+json`,
    `application/rdf+xml` for ontologies, `text/html` default).
 2. Django view at `id/<path:rest>` (outside ninja: it answers redirects, not JSON), 303 with `Vary: Accept`; 404 page plain text.
@@ -42,13 +43,13 @@ w3id `conserfairy/*` redirects to `<app>/id/*` (Q3; human step).
 
 ## Acceptance criteria
 - `curl -H 'Accept: text/turtle' <BASE_URI>/conservation-thesaurus/<notation>` → 303 to that term's RDF; with `text/html` → 303
-  to the term in the app.
+  to the term in the app; `…/<notation>.ttl` → 303 to the Turtle whatever `Accept` says.
 - A private project's resource URI → 404 for anonymous, the same body as an unknown URI.
 - A version IRI resolves to the release's RDF (Turtle) and to the releases page (HTML).
 
 ## Tests required
 Resolver service: every URI shape (resource, project, version, organisation segment once WP-102 is in, unknown, look-alike host,
-query/fragment refused); `Accept` negotiation incl. q-values and `*/*`; visibility (public, private as member and as stranger,
+query/fragment refused); `Accept` negotiation incl. q-values and `*/*`; format suffixes (and an id that ends like one); visibility (public, private as member and as stranger,
 deprecated, deleted); view: 303 + `Vary`, 404; nginx config test if one exists for locations (`core/tests_limits.py` pattern).
 
 ## Out of scope
@@ -59,19 +60,23 @@ No open redirect: targets are built only from parsed slug, id and version (valid
 private projects indistinguishable from unknown ones (status, body, timing within reason); `Accept` parsing cannot raise.
 
 ## Decisions
-- D1 **Redirect or serve RDF directly?** **Recommendation: 303 to the RDF URL of WP-212 (entries) or WP-047 (projects, versions)** (one RDF path, its caching and
-  permission code; Linked Data practice for non-information resources).
-- D2 **Live state or latest release?** (a) latest release only (ADR-0025 B4: what other projects see); (b) live state for members.
-  **Recommendation: (a) for RDF** (a PID should answer published content; unreleased resources 404 for RDF), **HTML always to the
-  app page** (the app shows the live state to those who may see it). Cross-package: Q153.
-- D3 **Deleted resources: 404 or 410?** ADR-0002 says 410 for comments. **Recommendation: 404 for resources** (deletion is only
-  possible before release, ADR-0031, so a released URI is never deleted) — no tombstones needed.
-- D4 **Version IRI HTML target:** releases page. **Recommendation: yes** (no single-release page exists).
-- D5 **Own and organisation namespaces** (`Project.namespace` not under `BASE_URI`): not resolvable here. **Recommendation:**
-  out of scope; their owners redirect themselves.
+- D1 **Decided (human 2026-11-25): forward (303 See Other), never serve.** A URI without a suffix negotiates by `Accept` (`text/html` → app
+  page, RDF types → the RDF of WP-212/WP-047). A URI with a format suffix (`…/ab12cd.ttl`, `.jsonld`, `.rdf` for ontologies) forwards
+  straight to that format, whatever `Accept` says, so a browser can open the file. The suffix is split off only when the rest is a
+  known entry (an entry whose own id ends like a suffix wins). The w3id rule stays one generic `conserfairy/* → <app>/id/*`: the
+  resolver does negotiation and suffixes itself.
+- D2 **Decided (human 2026-11-25, Q153): RDF from the latest release** (unreleased → 404); HTML always to the app page (which shows the current
+  state to everyone who may read the project).
+- D3 **Decided (human 2026-11-25): deleted and unreleased resources answer 404** like unknown ones (they were never visible as published); no
+  tombstones.
+- D4 **Decided (human 2026-11-25): a version IRI's HTML target is the releases page.**
+- D5 **Decided (human 2026-11-25): only the conserFAIRy namespace is resolved** (personal and organisation projects under `BASE_URI`). A project
+  with its own namespace (allowed until its first release, organisation projects too) is resolved by whoever owns that domain;
+  no route for full foreign URIs.
 
 ## Human steps
-After deployment: the w3id pull request for `conserfairy/*` → `<app>/id/*` (Q3; ADR-0002: do not automate w3id changes).
+After deployment (host decided with IT): the w3id pull request for `conserfairy/*` → `<app>/id/*` (ADR-0002: do not automate
+w3id changes). Not needed in dev.
 
 ## Result
 

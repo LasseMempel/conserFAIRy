@@ -29,6 +29,8 @@ so the OWL export (WP-179) reuses it.
 - Platform vs own namespace (ADR-0020): concept URIs come from `UriBuilder`/`Resource.uri`, never rebuilt in the writer.
 
 ## Tasks
+0. `core/services/exporters/output.py` (D1): formats, prefixes, serialisation, file names; `exporters/records.py` and
+   `exporters/shacl.py` move onto it (their output unchanged: `tests_exports.py` byte-compares).
 1. `core/services/exporters/resources.py`: `ResourceRdfWriter` (registry-driven: each `rdf_field` → predicate, lang maps →
    language-tagged literals, refs → URIs via `UriBuilder`; derived properties added by kind; deprecation `owl:deprecated` +
    `dct:isReplacedBy`). One class, kind-specific additions passed in (D1).
@@ -59,13 +61,14 @@ Permission before cache; CSV injection (cells starting with `=`, `+`, `-`, `@` a
 slugs/versions only; no network access while writing.
 
 ## Decisions
-- D1 **One registry-driven writer for vocabularies and ontologies.** **Recommendation: yes** (`ResourceRdfWriter`; ADR-0016 says the
-  registry drives RDF); kind-specific parts (scheme header here, union lists in 179) are small additions, not copies.
-- D2 **URL scheme (Q151, decided at approval so 036 and 179 do not move later).** **Recommendation:** one route per project and
-  per release (`/rdf`, `/releases/{v}/rdf`), the project kind chooses the writer; WP-047 moves the existing record and SHACL
-  downloads onto it.
-- D3 **CSV injection guard** (spreadsheets run formulas). **Recommendation: prefix risky cells with `'`** in CSV downloads, as the
-  record CSV export (WP-041) will; noted for both in Q151.
+- D1 **Decided (human 2026-11-25): one writer for entries** (`ResourceRdfWriter`, vocabularies and ontologies; kind-specific parts are small
+  additions) **on one output layer shared by every RDF writer**: prefixes, formats (`FORMATS` moves out of `exporters/records.py`),
+  serialisation and file names in `exporters/output.py`; `RecordRdfWriter` and `ShaclProfileWriter` use it too (their content
+  writing stays theirs: forms and records are a different input). Value helpers (literals) join this layer in WP-076.
+- D2 **Decided (human 2026-11-25, Q151): one route per project and per release** (`/rdf`, `/releases/{v}/rdf`), the project kind chooses the
+  writer; a project download is its current state, which every reader of the project already sees (public projects: everyone);
+  a release download is the snapshot. WP-047 moves the record and SHACL downloads onto it.
+- D3 **Decided (human 2026-11-25): cells starting with `=`, `+`, `-`, `@` get a leading `'`** in every CSV download (also WP-041).
 
 ## Human steps
 
