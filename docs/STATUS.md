@@ -31,6 +31,10 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
   at creation by a member; every platform URI lookup goes by (segment, slug) (`PlatformUri.projects()`). Organisation roles grant nothing in projects; only losing the last
   member owner makes the admins owners (`FallbackOwners`); lock project → organisation.
 - Settings: `URL_PREFIX` → script name, static URL, cookie paths. Report and export are cached only after the permission check.
+- Exports (WP-036): every RDF writer sits on `exporters/output.py` (formats, prefixes, file names, `ExportCache`); entries of
+  vocabularies/ontologies via `ResourceRdfWriter` from live rows or a snapshot (`ProjectContent`), so a release export is its
+  snapshot. `/rdf` and `/releases/{v}/rdf`: the kind picks the writer (`project_rdf.WRITERS`), other kinds 422 `export.wrong_kind`.
+  Every CSV cell goes through `csv_cell` (formula prefix `'`).
 
 ## Frontend (`frontend/`)
 - Path prefix (`URL_PREFIX`) and theme (`VITE_THEME`, one build per theme) at build time; absolute paths outside the router via

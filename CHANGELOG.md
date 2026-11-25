@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-036: Vocabulary downloads (2026-11-25)
+- A vocabulary downloads as linked data (Turtle, JSON-LD) and as a table (CSV): "Download all" on the terms page gives its
+  current state, the menu of each published version gives that version exactly as published.
+- The linked-data file holds the concept scheme with its description and licence, every concept with all its properties, the
+  derived broader/narrower, top concept, scheme membership and notation, and replaced concepts as deprecated with their
+  replacement; importing the file again yields the same concepts.
+- The table has one column per property and language (`notation,prefLabel@de,prefLabel@en,…,broader,…`, ADR-0007), `|`
+  between values; cells that start with `=`, `+`, `-` or `@` get a leading `'` so spreadsheets do not run them.
+- Private vocabularies stay hidden from strangers; visitors of public ones are rate-limited as for record downloads.
+
 ### WP-205: A linked list and a section on the same relation (2026-11-25)
 - A form whose linked list and section (or reference) start with the same relation now exports SHACL in which each carries its own
   qualified value shape, so a complete record passes the check; before, the list's class was also required of the section's values.

@@ -36,6 +36,7 @@ AREAS = (
     "header",
     "project",
     "edition",
+    "export",
     "validation",
     "throttle",
     "release",

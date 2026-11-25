@@ -1,6 +1,6 @@
 # WP-036: Vocabulary export (SKOS Turtle, JSON-LD, CSV)
 
-Status: ready   <!-- ready set by the human 2026-11-25 ("yes") -->
+Status: review   <!-- ready set by the human 2026-11-25 ("yes") -->
 
 Tier: strong+review   ·   Depends on: WP-011   ·   Size: M (one commit series)
 <!-- Roadmap row says cheap; it adds endpoints (AGENTS.md § Security-sensitive areas → +review) and the shared registry-driven RDF
@@ -73,5 +73,21 @@ slugs/versions only; no network access while writing.
 ## Human steps
 
 ## Result
+- `exporters/output.py`: `FORMATS` (ttl, jsonld, csv), `RdfOutput` (graph with shared/own prefixes, `serialize`, `file_name`),
+  `ExportCache`; `RecordRdfWriter`, `ShaclProfileWriter` and `RecordExportService` use it (output compared before/after:
+  isomorphic graphs, same prefixes; blank node order is not byte-stable in rdflib anyway).
+- `exporters/resources.py`: `ProjectContent` (live rows or a release snapshot, namespace, scheme URI, version, version IRI) and
+  `ResourceRdfWriter` (registry fields by kind; `und` untagged; agents as ORCID URI or name; deprecation; kind additions as a
+  callback). `exporters/vocabulary.py`: `VocabularyExport` (scheme header via `ProjectHeaderService.data_of`, new, and
+  `vann:preferredNamespaceUri`; derived inScheme/topConceptOf/hasTopConcept/narrower; `notation` = local id of minted concepts;
+  CSV). `services/project_rdf.py`: `ProjectRdfService` (kind → writer, cache key, live/release). `api/rdf.py`: the two routes.
+  `UriBuilder.namespace_uri` split out of `project_uri`.
+- CSV: languages = project languages, then other languages in the data, untagged (`und`) last without `@`; references as the
+  target's notation (a kept URI where a concept has no notation); added `deprecated` and `isReplacedBy` columns (Q164).
+- Frontend: "Download all" on the terms page, vocabulary formats in each version's menu (`projectRdfUrl`, `vocabularyDownloads`);
+  `errors.export.wrong_kind` in de + en; `export` added to the error-code areas in `tests_error_codes.py`.
+- Tests: `core/tests_vocabulary_export.py` (writer, deprecation, own namespace, round trip through `SkosMapper`, seeded
+  thesaurus re-imported as a frozen vocabulary equals the original, CSV header and values, formula cells, release equals
+  snapshot, permissions, wrong kind, anonymous cached and throttled); `concepts-view.test.tsx` (download links per format).
 
 ## Review

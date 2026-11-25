@@ -97,6 +97,9 @@
       "ontology_unreleased": "Das Datenmodell dieses Formulars hat noch keine veröffentlichte Version.",
       "ontology_publish_first": "Veröffentlichen Sie zuerst eine Version von „{{title}}“; Formulare bauen auf veröffentlichten Versionen auf."
     },
+    "export": {
+      "wrong_kind": "Dieses Projekt kann so noch nicht heruntergeladen werden."
+    },
     "edition": {
       "wrong_kind": "Nur Vokabulare und Datenmodelle erhalten neuere Ausgaben.",
       "not_frozen": "Nur unverändert übernommene (nur lesbare) Projekte erhalten neuere Ausgaben; veröffentlichen Sie stattdessen eine neue Version.",
@@ -901,7 +904,8 @@
       "jsonld": "JSON-LD"
     },
     "linkedData": "als Linked Data ({{format}})",
-    "json": "als JSON"
+    "json": "als JSON",
+    "table": "als Tabelle (CSV)"
   },
   "unsaved": {
     "title": "Ohne Speichern verlassen?",

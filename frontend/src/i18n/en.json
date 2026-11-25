@@ -97,6 +97,9 @@
       "ontology_unreleased": "The data model of this form has no published version yet.",
       "ontology_publish_first": "Publish a version of “{{title}}” first; forms are built on published versions."
     },
+    "export": {
+      "wrong_kind": "This project cannot be downloaded in this way yet."
+    },
     "edition": {
       "wrong_kind": "Only vocabularies and data models receive newer editions.",
       "not_frozen": "Only projects kept as imported (read-only) receive newer editions; publish a new version instead.",
@@ -901,7 +904,8 @@
       "jsonld": "JSON-LD"
     },
     "linkedData": "as linked data ({{format}})",
-    "json": "as JSON"
+    "json": "as JSON",
+    "table": "as a table (CSV)"
   },
   "unsaved": {
     "title": "Leave without saving?",

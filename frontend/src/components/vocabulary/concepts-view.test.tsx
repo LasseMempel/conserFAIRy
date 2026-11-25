@@ -1,6 +1,8 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { listResources, registryProperties, resourceTree } from "@/api/app/sdk.gen"
+import { listReleases, listResources, registryProperties, resourceTree } from "@/api/app/sdk.gen"
+import { ReleaseList } from "@/components/project/release-list"
 import { ConceptsView } from "@/components/vocabulary/concepts-view"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
@@ -122,5 +124,34 @@ describe("ConceptsView", () => {
   it("opens the detail panel from the URL", async () => {
     renderWithProviders(<ConceptsView project={PROJECT} />, { route: "/p/thes/concepts?item=R" })
     expect(await screen.findByRole("dialog")).toBeInTheDocument()
+  })
+})
+
+describe("Vocabulary downloads (WP-036)", () => {
+  const formats = [
+    ["as linked data (Turtle)", "ttl"],
+    ["as linked data (JSON-LD)", "jsonld"],
+    ["as a table (CSV)", "csv"],
+  ]
+
+  it("the terms page downloads all terms as they are now, in every format", async () => {
+    renderWithProviders(<ConceptsView project={PROJECT} />)
+    await userEvent.click(screen.getByRole("button", { name: "Download all" }))
+    for (const [name, format] of formats)
+      expect(screen.getByRole("menuitem", { name })).toHaveAttribute("href", `/api/projects/thes/rdf?format=${format}`)
+  })
+
+  it("each version downloads its terms exactly as published, next to JSON", async () => {
+    vi.mocked(listReleases).mockResolvedValue({
+      data: [{ version: "1.0", created_at: "2026-11-10T10:00:00Z", created_by: null }],
+    } as never)
+    renderWithProviders(<ReleaseList slug="thes" kind="vocabulary" />)
+    await userEvent.click(await screen.findByRole("button", { name: "Download" }))
+    for (const [name, format] of formats)
+      expect(screen.getByRole("menuitem", { name })).toHaveAttribute(
+        "href",
+        `/api/projects/thes/releases/1.0/rdf?format=${format}`
+      )
+    expect(screen.getByRole("menuitem", { name: "as JSON" })).toHaveAttribute("href", "/api/projects/thes/releases/1.0")
   })
 })

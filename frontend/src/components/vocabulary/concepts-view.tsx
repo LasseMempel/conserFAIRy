@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { ProjectOut } from "@/api/app/types.gen"
+import { DownloadMenu } from "@/components/download-menu"
 import { ProblemAlert } from "@/components/problem-alert"
 import { Spinner } from "@/components/ui/spinner"
 import { LanguageSwitch } from "@/components/resources/language-switch"
@@ -15,6 +16,7 @@ import { useSelectedItem } from "@/hooks/use-selected-item"
 import { useTreeMove } from "@/hooks/use-tree-move"
 import { useView } from "@/hooks/use-view"
 import { toProblem } from "@/lib/api-errors"
+import { projectRdfUrl, vocabularyDownloads } from "@/lib/export-urls"
 import { mayEditResource } from "@/lib/resources"
 
 /** The concepts of a vocabulary as table or tree (remembered per project) with the detail panel. */
@@ -32,6 +34,10 @@ export function ConceptsView({ project }: { project: ProjectOut }) {
         <ViewSwitch kind="concepts" value={view} onChange={setView} />
         <div className="flex flex-wrap items-center gap-2">
           <LanguageSwitch languages={project.languages} value={lang} onChange={setLang} />
+          <DownloadMenu
+            label={t("exports.downloadAll")}
+            downloads={vocabularyDownloads((format) => projectRdfUrl(project.slug, format), t)}
+          />
           <NewResourceButton project={project} type={CONCEPT} onCreate={create} />
         </div>
       </div>

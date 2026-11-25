@@ -1,7 +1,8 @@
 import type { TFunction } from "i18next"
-/** Download URLs of the RDF exports (WP-025); plain links, not fetches. Slugs, ids and versions are URL-encoded. */
+/** Download URLs of the RDF exports (WP-025, WP-036); plain links, not fetches. Slugs, ids and versions are URL-encoded. */
 export type RdfFormat = "ttl" | "jsonld"
 export const RDF_FORMATS: RdfFormat[] = ["ttl", "jsonld"]
+export type TableFormat = RdfFormat | "csv"
 
 import { appPath } from "@/lib/paths"
 
@@ -17,6 +18,12 @@ export function projectExportUrl(slug: string, format: RdfFormat): string {
 
 export function releaseExportUrl(slug: string, version: string, format: RdfFormat): string {
   return appPath(`/api/projects/${enc(slug)}/releases/${enc(version)}/export?format=${format}`)
+}
+
+/** The entries of a project as they are now, or of one of its releases (`/rdf`, WP-036; vocabularies so far). */
+export function projectRdfUrl(slug: string, format: TableFormat, version?: string): string {
+  const release = version === undefined ? "" : `/releases/${enc(version)}`
+  return appPath(`/api/projects/${enc(slug)}${release}/rdf?format=${format}`)
 }
 
 /** A JSON pointer as a path (`/a/0/b` → `["a", 0, "b"]`), unescaping `~1` and `~0`. */
@@ -38,4 +45,9 @@ export function linkedDataDownloads(url: (format: RdfFormat) => string, t: TFunc
     label: t("exports.linkedData", { format: t(`exports.formats.${format}`) }),
     href: url(format),
   }))
+}
+
+/** The downloads of a vocabulary: linked data, then the table of terms (CSV, ADR-0007). */
+export function vocabularyDownloads(url: (format: TableFormat) => string, t: TFunction): Download[] {
+  return [...linkedDataDownloads(url, t), { label: t("exports.table"), href: url("csv") }]
 }
