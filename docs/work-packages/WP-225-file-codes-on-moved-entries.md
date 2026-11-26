@@ -1,8 +1,8 @@
 # WP-225: Keep the file's codes when entries move to conserFAIRy addresses
 
-Status: draft
+Status: ready   <!-- set by the human 2026-11-26 ("Set all ready if fully prepared") -->
 
-Tier: strong+review   ·   Depends on: WP-219, WP-222   ·   Size: M (one commit series)
+Tier: strong+review   ·   Depends on: WP-219, WP-222   ·   Size: M (one commit series; estimate ~300 production + ~350 test lines)
 <!-- +review: changes the import endpoints, `core/services/importers/` and resource writes (AGENTS.md § Security-sensitive areas). -->
 
 ## Goal
@@ -62,9 +62,8 @@ CSV import (its codes follow the same rule when it comes); a later "redo all cod
 from file codes (option (b) of Q183, not chosen).
 
 ## Decisions
-- **D1 Where the choice lives.** (a) A separate field `codes` next to `addresses` (recommended: each field has one meaning, older
-  callers keep working with the default); (b) a third value of `addresses` (`conserfairy_codes`): one field fewer, but one value
-  mixing two answers.
+- D1 (Task 3, human 2026-11-26): a separate field `codes` next to `addresses` (each field one meaning; callers without it get
+  the default `file`). The uniqueness rule (Q184) covers repeated codes; `codes` is for dropping unique but meaningless ones.
 
 ## Human steps
 None.

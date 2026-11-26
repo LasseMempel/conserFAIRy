@@ -1,6 +1,6 @@
 # WP-224: Namespaces of any scheme (`tag:`, `urn:` …)
 
-Status: draft
+Status: ready   <!-- set by the human 2026-11-26 ("Set all ready if fully prepared") -->
 
 Tier: strong+review   ·   Depends on: WP-221, WP-219   ·   Size: S (one commit series)
 <!-- +review: changes the namespace input of the project and import endpoints and importers/base.py (AGENTS.md § Security-sensitive areas). -->
