@@ -386,6 +386,14 @@ class TestModes:
         project, _ = run(users["other"], "reused", namespace="https://own.org/o/")
         assert project.namespace == "https://own.org/o/" and project.uri is None
 
+    def test_reused_refused_when_its_own_namespace_contains_the_elements(self, world):
+        """Q179: `https://example.org/` contains the reused `ex:` elements, which would then count as own and be editable."""
+        users, _ = world
+        with pytest.raises(Invalid) as exc:
+            run(users["other"], "reused", namespace="https://example.org/")
+        assert exc.value.code == "reuse.inside_namespace" and exc.value.field == "namespace"
+        assert EX + "Thing" in exc.value.errors and not Project.objects.filter(slug="onto").exists()
+
     def test_imports_resolve_to_visible_ontology_projects(self, world):
         users, _ = world
         crm = Project.objects.create(

@@ -293,7 +293,8 @@
       "self": "Ein Datenmodell kann nicht auf sich selbst aufbauen.",
       "import_exists": "Dieses Datenmodell baut bereits auf Version „{{version}}“ dieses Projekts auf.",
       "import_in_use": "Entfernen Sie zuerst die {{count}} aus diesem Datenmodell übernommenen Klassen und Eigenschaften.",
-      "elements_unknown": "Einige der gewählten Einträge sind keine Klassen oder Eigenschaften dieser Version."
+      "elements_unknown": "Einige der gewählten Einträge sind keine Klassen oder Eigenschaften dieser Version.",
+      "inside_namespace": "Diese Einträge stammen aus einem anderen Datenmodell, ihre Webadressen beginnen aber mit dem Adress-Präfix dieses Projekts, sodass sie als eigene gelten würden. Wählen Sie ein Präfix, das sie nicht enthält."
     }
   },
   "projects": {

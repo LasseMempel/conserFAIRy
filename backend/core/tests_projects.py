@@ -11,6 +11,7 @@ from django.utils import timezone
 from core.models import Membership, Organisation, Project, Resource
 from core.services.errors import Conflict
 from core.services.projects import MembershipService, ProjectService
+from core.testing.locks import second_waits
 from core.testing import ACTORS, ORCID, build_world, call, client_for, expected_view, expected_write
 
 
@@ -226,6 +227,29 @@ class TestNamespaceChange:
             ProjectService(continued["owner"]).update("cont", {"namespace": namespace})
         assert exc.value.code == "project.namespace_fixed"
         assert Project.objects.get(slug="cont").namespace == "https://own.org/o/"
+
+    def test_refused_when_a_taken_foreign_uri_would_lie_inside(self, continued):
+        """Q179: `https://own.org/` keeps `Kept` own but would also contain the taken copy, which would turn editable."""
+        project = Project.objects.get(slug="cont")
+        Resource.objects.create(project=project, type="owl:Class", local_id="https://own.org/crm/E22", data={})
+        with pytest.raises(Conflict) as exc:
+            ProjectService(continued["owner"]).update("cont", {"namespace": "https://own.org/"})
+        assert exc.value.code == "project.namespace_fixed"
+
+    @pytest.mark.django_db(transaction=True)
+    def test_a_namespace_change_waits_for_a_take_and_then_refuses(self, continued):
+        """The change locks the project row, so a take committed meanwhile is seen by the check (Q179, ADR-0024 A4)."""
+        project = Project.objects.get(slug="cont")
+
+        def take():
+            Project.objects.select_for_update().get(pk=project.pk)
+            Resource.objects.create(project=project, type="owl:Class", local_id="https://own.org/crm/E22", data={})
+
+        def change():
+            return ProjectService(continued["owner"]).update("cont", {"namespace": "https://own.org/"})
+
+        blocked, result = second_waits(take, change)
+        assert blocked and isinstance(result, Conflict) and result.code == "project.namespace_fixed"
 
     def test_allowed_when_every_kept_own_uri_stays_inside(self, continued):
         ProjectService(continued["owner"]).update("cont", {"namespace": "https://own.org/"})

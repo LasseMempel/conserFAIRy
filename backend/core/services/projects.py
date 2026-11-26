@@ -67,7 +67,7 @@ class ProjectService:
     @staticmethod
     def _check_uri_change(project: Project, changes: dict) -> None:
         """Q24: namespace and uri change only until the first release; the namespace also not once minted URIs exist, nor
-        when it would turn kept own URIs foreign (WP-206 D3, ADR-0032 § 2)."""
+        when it would move a kept URI between own and foreign (WP-206 D3, Q179, ADR-0032 § 2)."""
         changed = [f for f in URI_FIELDS if f in changes and changes[f] != getattr(project, f)]
         if changed and project.status == Project.Status.RELEASED:
             raise Conflict(
@@ -80,21 +80,22 @@ class ProjectService:
                 field="namespace",
                 code="project.namespace_fixed",
             )
-        if "namespace" in changed and ProjectService._turns_foreign(project, changes["namespace"]):
+        if "namespace" in changed and ProjectService._changes_owner(project, changes["namespace"]):
             raise Conflict(
-                "The namespace cannot change: kept entries would lie outside it and become read-only.",
+                "The namespace cannot change: kept entries would turn read-only, or taken ones editable.",
                 field="namespace",
                 code="project.namespace_fixed",
             )
 
     @staticmethod
-    def _turns_foreign(project: Project, namespace: str | None) -> bool:
-        """A kept URI inside the current namespace that the new one (None: the conserFAIRy namespace) would not contain."""
+    def _changes_owner(project: Project, namespace: str | None) -> bool:
+        """A kept URI that the new namespace (None: the conserFAIRy namespace) would turn from own to foreign, or a taken
+        foreign one it would turn own (Q179)."""
         uris = UriBuilder()
         current = uris.project_namespace(project)
         new = namespace or uris.conserfairy_namespace(project)
-        kept = Resource.objects.filter(project=project, local_id__startswith=current).values_list("local_id", flat=True)
-        return any(not uris.is_own(new, local_id) for local_id in kept)
+        kept = Resource.objects.filter(KEPT_URI, project=project).values_list("local_id", flat=True)
+        return any(uris.is_own(current, local_id) != uris.is_own(new, local_id) for local_id in kept)
 
     @staticmethod
     def _slug_taken(slug: str) -> Conflict:
@@ -152,9 +153,12 @@ class ProjectService:
         return project
 
     @transaction.atomic
+    @transaction.atomic
     def update(self, slug: str, changes: dict) -> Project:
+        """Takes the project row first (ADR-0024 A4): the URI checks see every take, mint and release committed before."""
         project, perms = self.get(slug)
         self.require(perms.can_manage())
+        project = Project.objects.select_for_update().get(pk=project.pk)
         changes = self._clear_empty_uris(changes)
         self._check_uri_change(project, changes)
         if "slug" in changes:

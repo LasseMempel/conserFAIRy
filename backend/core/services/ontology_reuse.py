@@ -16,7 +16,8 @@ from core.permissions import ProjectPermissions
 from core.schemas.owl import DATATYPE_PROPERTY, OBJECT_PROPERTY, OWL_CLASS
 from core.schemas.registry import registry
 from core.services.errors import Conflict, Invalid, NotFound
-from core.services.importers.base import element_items
+from core.services.identifiers import UriBuilder
+from core.services.importers.base import INSIDE_NAMESPACE, element_items
 from core.services.importers.mapping import MAX_LISTED
 from core.services.releases import ReleaseService
 from core.services.resources import ResourceService
@@ -56,6 +57,14 @@ class OntologyReuseService:
         """Dependent writes take the project row first (ADR-0024 A4), so two adds or removes run one after another."""
         Project.objects.select_for_update().get(pk=self.project.pk)
 
+    def _require_outside_namespace(self, uris: list[str]) -> None:
+        """A copy keeps its URI; inside this project's namespace it would count as own and become editable under another
+        model's URI (ADR-0025 B1, Q179)."""
+        builder = UriBuilder()
+        inside = sorted(uri for uri in uris if builder.owns(self.project, uri))
+        if inside:
+            raise Conflict(INSIDE_NAMESPACE, element_items(inside[:MAX_LISTED]), code="reuse.inside_namespace")
+
     def _require_imported(self, release: Release) -> None:
         if not self.project.imports.filter(pk=release.pk).exists():
             raise NotFound("This ontology does not build on that project.", code="reuse.import_not_found")
@@ -69,6 +78,7 @@ class OntologyReuseService:
             raise Invalid("Only ontologies can be built on.", field="project", code="reuse.not_ontology")
         if release.project_id == self.project.pk:
             raise Invalid("An ontology cannot build on itself.", field="project", code="reuse.self")
+        self._require_outside_namespace([ReleaseService.namespace(release)])
         self._lock()
         current = self.project.imports.filter(project=release.project).first()
         if current is not None and current.pk != release.pk:
@@ -119,6 +129,7 @@ class OntologyReuseService:
             )
         namespace = ReleaseService.namespace(release)
         wanted = self._with_superclasses(uris, rows, namespace)
+        self._require_outside_namespace(wanted)
         present = set(
             Resource.objects.filter(project=self.project, local_id__in=wanted).values_list("local_id", flat=True)
         )

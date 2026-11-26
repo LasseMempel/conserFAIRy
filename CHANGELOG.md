@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-206 review fix: no foreign copy inside the own namespace (Q179, 2026-11-26)
+- Taking classes or properties, building on a version, and importing a file as "reused" are refused (`reuse.inside_namespace`,
+  de + en) when the copied addresses lie inside the project's own namespace: they would count as own and become editable.
+- A namespace change is refused also when it would turn a taken foreign entry own, not only a kept own one foreign; the change now
+  takes the project row first, so a take or release committed meanwhile is seen by the check.
+- Tests: `TestInsideTheOwnNamespace` (`core/tests_ontology_reuse.py`), two `TestNamespaceChange` cases (`core/tests_projects.py`),
+  the reused-import case in `core/tests_ontology_import.py`.
+
 ### WP-211: Who a data model belongs to, where data models are chosen (2026-11-26)
 - Every project response names the owners of a personal project (`owners`: name and ORCID iD, earliest first, without empty
   names; none for an organisation's project). The project list loads them in one query.

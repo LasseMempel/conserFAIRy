@@ -9,7 +9,7 @@ from rdflib import Graph
 from core.models import Project
 from core.schemas.projects import Namespace
 from core.services.errors import Conflict, ErrorItem, Invalid
-from core.services.identifiers import UriBuilder
+from core.services.identifiers import UriBuilder, is_absolute_uri
 from core.services.importers.mapping import MAX_LISTED, MappedImport
 from core.services.importers.rdf import RdfReader
 from core.services.profile_tree import local_name
@@ -23,6 +23,10 @@ MAX_LANGUAGES = 20
 PLATFORM_KEPT = (
     "These web addresses belong to conserFAIRy and are defined by the project that published them. To bring in a newer "
     'edition, publish a new version of that project; to build on it, import the file as "reused".'
+)
+INSIDE_NAMESPACE = (
+    "These elements come from another data model but lie inside this project's namespace, so they would count as its own. "
+    "Choose a namespace that does not contain them."
 )
 
 
@@ -81,6 +85,7 @@ class ProjectImportService:
         self.refuse_platform_uris(result, mode)
         self.prepare(result)
         data = self._project_data(result, slug, mode, self._namespace(result, mode, namespace), visibility)
+        self.refuse_kept_inside(result, mode, data["namespace"])
         warnings = self._overlaps(result, mode, data["namespace"])
         try:
             with transaction.atomic():
@@ -113,6 +118,17 @@ class ProjectImportService:
         kept = [uri for uri in self.kept_uris(result, mode) if uris.is_platform_uri(uri)]
         if kept:
             raise Invalid(PLATFORM_KEPT, element_items(kept[:MAX_LISTED]), code="import.platform_uris_kept")
+
+    @staticmethod
+    def refuse_kept_inside(result: MappedImport, mode: str, namespace: str | None) -> None:
+        """Reused elements keep their URIs as foreign copies; inside the own namespace they would count as own (Q179)."""
+        if mode != Project.Origin.REUSED or not namespace:
+            return
+        inside = sorted(uri for _, uri, _ in result.items if is_absolute_uri(uri) and uri.startswith(namespace))
+        if inside:
+            raise Invalid(
+                INSIDE_NAMESPACE, element_items(inside[:MAX_LISTED]), field="namespace", code="reuse.inside_namespace"
+            )
 
     def _overlaps(self, result: MappedImport, mode: str, namespace: str | None) -> list[dict]:
         """Readable projects that already use the file's URIs (WP-072): returned with the report, never stored in

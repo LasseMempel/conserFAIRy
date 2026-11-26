@@ -293,7 +293,8 @@
       "self": "A data model cannot build on itself.",
       "import_exists": "This data model already builds on version “{{version}}” of that project.",
       "import_in_use": "Remove the {{count}} classes and properties taken from this data model first.",
-      "elements_unknown": "Some of the chosen entries are not classes or properties of that version."
+      "elements_unknown": "Some of the chosen entries are not classes or properties of that version.",
+      "inside_namespace": "These entries come from another data model, but their web addresses start with this project's web address prefix, so they would count as its own. Choose a prefix that does not contain them."
     }
   },
   "projects": {

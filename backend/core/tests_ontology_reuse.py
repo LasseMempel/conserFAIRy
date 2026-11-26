@@ -323,6 +323,39 @@ class TestEveryEditableOntology:
         service.update(own.local_id, {"label": {"en": "Painting on canvas"}, "subClassOf": [{"ref": E22}]})
 
 
+class TestInsideTheOwnNamespace:
+    """Q179: a copy keeps its URI; one inside the building project's namespace would count as own and become editable."""
+
+    def test_taking_elements_inside_the_own_namespace_is_refused(self, crm):
+        users = crm
+        project = reusing(users, "wide")
+        Project.objects.filter(pk=project.pk).update(namespace="http://www.cidoc-crm.org/")
+        project.refresh_from_db()
+        service = OntologyReuseService(project, users["editor"])
+        with pytest.raises(Conflict) as exc:
+            service.add_elements(ReleaseService.get(Project.objects.get(slug="crm"), "1"), [E22])
+        assert exc.value.code == "reuse.inside_namespace" and E22 in exc.value.errors
+        assert local_ids(project) == set()
+
+    @pytest.mark.parametrize("namespace, refused", [("https://example.org/", True), ("https://other.org/", False)])
+    def test_building_on_a_model_inside_the_own_namespace_is_refused(self, crm, namespace, refused):
+        users = crm
+        onto = ProjectService(users["target"]).create(
+            {"slug": "onto", "kind": "ontology", "title": {"en": "o"}, "namespace": "https://example.org/onto/"}
+        )
+        onto.visibility = "public"
+        onto.save(update_fields=["visibility"])
+        ReleaseService(users["target"]).create_base(onto, "1")
+        project = reusing(users, "mine", builds_on=())
+        Project.objects.filter(pk=project.pk).update(namespace=namespace)
+        project.refresh_from_db()
+        body = {"project": "onto", "version": "1"}
+        response = call(client_for("editor", users), "post", "/api/projects/mine/imports", body)
+        assert (response.status_code, response.json().get("code")) == (
+            (409, "reuse.inside_namespace") if refused else (201, None)
+        )
+
+
 @pytest.fixture
 def both(crm):
     """A private and a public reusing ontology, each with every role, and a second ontology `sci` to build on."""
