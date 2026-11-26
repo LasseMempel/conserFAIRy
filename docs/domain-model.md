@@ -86,8 +86,7 @@ is that term class *(0029 § 4)*). Profiles stored before ADR-0028 become one cl
 **Field config** (one entry per property path): `path` (list of steps `{property, inverse, class}` from the class form's class, Q28; one field per path), `repeat_at` (index of the step that repeats, null = not repeatable), `label` (lang map, optional override),
 `obligation` (`mandatory`\|`conditional`\|`recommended`\|`optional`), `repeatable` (bool), `value_kind` (`text`\|`number`\|`date`\|`uri`\|`text_or_uri`\|`concept`\|`entity`),
 `datatype` (XSD IRI of text/number/date fields), `widget` (`text`, `textarea`, `number`, `date`, `checkbox`, `select`, `picker`, `details`), `options` (list of `{value, label (lang map)}` for choice fields, from `sh:in`: IRIs with labels from the shapes, or literals; release snapshots before WP-069 hold plain IRIs),
-`nesting` (`inline` = *part of*, stored inside the parent \| `list` = *linked list*, own records created from the parent \| `reference` = *pick existing*; `list`/`reference` targets have their own class form *(0028 § 3)*),
-`target_class` (IRI: for `entity` fields the class of the value; for `concept` fields the term class of the value, from the candidate's range or `sh:class`, WP-158), `order`, `group` (group id), `description` (lang map), and for `concept` fields `bindings`:
+`target_class` (IRI: for `entity` fields the class of the value; a target with its own class form makes the field a relation to records, else its parts follow as longer paths *(0028 § 3, 2026-11-26)*; for `concept` fields the term class of the value, from the candidate's range or `sh:class`, WP-158), `order`, `group` (group id), `description` (lang map), and for `concept` fields `bindings`:
 list of `{source (FK VocabularySource, optional), scheme (URI), roots (list of URIs), select ("leaf"|"any"), allow_manual (bool)}`; without `source`
 the source is looked up by scheme URI at use time among the sources the user may use (Q33-D3).
 

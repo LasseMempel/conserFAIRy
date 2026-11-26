@@ -4,6 +4,11 @@ Ideas without a roadmap row (moved from `docs/roadmap.md` 2026-11-13). Not read 
 step that turns an idea into roadmap rows; then move the idea's text into the package and its questions back to `docs/open-questions.md`.
 
 ## Ideas
+**Vocabulary graph** (WP-192 draft, dropped from the queue 2026-11-26, human: "vocabularies might really not need it"): terms as
+nodes on the shared graph component, a third view next to table and tree. Once WP-042 draws any resource graph by one rule
+(lines = every property whose value is a resource: broader, related, matches), it is a switch for vocabularies, started on the
+selected term or the top terms at depth 1 (never all 1024 thesaurus terms). The draft is in git history (`docs/work-packages/WP-192-vocabulary-graph.md`).
+
 **Adopt shadcn's `cn` package** (human 2026-11-25): the shadcn registry now ships components with `import { cn } from "cn"` and the
 npm package `cn` (shadcn-ui/cn, a compiled replacement for `clsx` + `tailwind-merge`), so every `npx shadcn add` installs it and the
 import has to be pointed back at `@/lib/utils` by hand (WP-191). Adopt it in one small package: `lib/utils.ts` re-exports `cn` from

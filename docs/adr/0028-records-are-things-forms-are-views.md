@@ -2,7 +2,8 @@
 
 Status: accepted (2026-11-15, human; discussion 2026-11-14/15). Replaces the record tree of ADR-0003 (§ nesting rule) and
 ADR-0022; ADR-0017 (structure blocks, conformance warns) and ADR-0008 (vocabulary links in the form) stay. Amended 2026-11-17
-(human, Things 2 prepare): § 2, § 7, § 11, § 12 (marked *(2026-11-17)*).
+(human, Things 2 prepare): § 2, § 7, § 11, § 12 (marked *(2026-11-17)*). Amended 2026-11-26 (human, Q135): § 3, § 4, § 10, § 14
+(marked *(2026-11-26)*): no relation modes; the page of the target class decides; the designer is a tree over the class forms.
 
 ## Context
 Today a documentation project holds records of one class only, the form's root class. Everything else is nested inside that record's
@@ -37,9 +38,17 @@ existing ones with create new"; that part was never built.
      reading, the link set automatically, a table for bulk entry;
    - *pick existing*: own records chosen by search, or created once (factory, person, organisation).
    The relation may run either way (`inverse` step; the intervention `P31_has_modified` the object, listed at the object).
+   *(2026-11-26: the three modes are replaced by two rules; nothing is chosen per relation.)*
+   - **The target class decides.** A relation to a class that has its own class form (a page) links records of their own; a class
+     without a page is a part, filled inside the parent's record (longer field paths, as *part of* today).
+   - **Every relation to records works alike.** "+ add" (a new record, the link preset) and "+ link existing" are always offered;
+     one or several comes from the field's count; the link is stored where the path's property starts (forward: in this record;
+     an `inverse` step: in the target record, read back from the other end). An author can no longer forbid creating here.
 4. **Any class form is a starting point.** "New intervention" shows only its fields and links (the object as a picker); opening the
    object shows its linked lists, where "+ add" opens only the intervention form with the link preset. A bundling class (KuR's
    `Dokumentation`, a report) is an ordinary class form, not required.
+   *(2026-11-26: also a whole documentation: opening any record shows the records linked to it nested below, unfolding further;
+   a record linked from several records is one record shown under each; a record met again on the same path is shown as a link.)*
 5. **Links are stored once**: the reference in the record's data (`{ref}`/`{uri}`) and as `ResourceLink` rows (WP-042); the reverse
    direction is the same row read from the other end, named by the inverse property where the ontology has one (ADR-0029).
 6. **Picking existing records** searches the project, then the organisation's projects (ADR-0026), then public documentation
@@ -57,7 +66,8 @@ existing ones with create new"; that part was never built.
    properties are offered collapsed (ADR-0029); properties whose value is a term class become term fields that ask for the vocabulary.
 10. **SHACL** import and export work per class form (node shape per class); the KuR import maps each node shape to a class form and each
     `sh:node` link to a relation (mode *part of* unless the target class has an identifier or name property, then *pick existing*;
-    repeatable activity links of a bundling class become *linked list*).
+    repeatable activity links of a bundling class become *linked list*). *(2026-11-26: an `sh:node` to a class with its own node
+    shape and an identifier or name property becomes a relation to records, else a part; the `cfy:nesting` annotation goes.)*
 11. **The same thing elsewhere.** *(2026-11-17: no match suggestion before creating; every project describes the thing with its own
     data model.)* The default is an **own record** linked to the other one: *the same thing* (`owl:sameAs`) or, for cautious links, *describes the same thing, not checked*
     (`rdfs:seeAlso`). A field may also just hold a foreign address without an own record (`{uri}`, as today). The link is the linking
@@ -73,6 +83,12 @@ existing ones with create new"; that part was never built.
 13. **Derivation stays inside a project.** The app derives within one project (narrower from broader, the reverse side of a relation
     from its stored direction). Across projects nothing is merged in the database; merging same-as links and adding inferred
     statements happen only in the export on request ("with inferred statements", ADR-0029 § 6) or in the later Oxigraph read model.
+
+14. *(2026-11-26)* **The form designer is a tree over the class forms.** The root is any class form (the bundling class gives the
+    whole documentation); each relation to records is a line down to its target's page, so one class may appear in several places
+    (one node, marked "also used under …"); a class already above on the same path is shown folded as a link. The page's fields
+    belong to the class (an edit changes every place); count, obligation, direction, label, help and chapter belong to the line.
+    Parts nest inside their page.
 
 ## Options considered
 - *Deeper nesting in one document*: rejected; duplicates, no addresses, no reuse, no bulk entry across reports.

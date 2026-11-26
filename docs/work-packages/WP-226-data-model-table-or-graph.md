@@ -40,10 +40,8 @@ As in Task 5.
 Changes to the graph itself or to the table's columns; the vocabulary graph (WP-192).
 
 ## Decisions
-- D1 **One choice or one per page?** Recommendation: one choice per data model for both pages (classes and properties), so
-  moving between them keeps the view.
-- D2 **Default view.** Recommendation: the graph (the main view of a data model, roadmap § Data models for everyday users); the
-  table one click away.
+- D1 (human 2026-11-26): one remembered choice per data model for both pages.
+- D2 (human 2026-11-26): the graph is the default view.
 
 ## Human steps
 None.

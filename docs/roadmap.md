@@ -21,14 +21,14 @@ audit rows wait for it. Lines "RDF everywhere", "Data format decision", "KuR see
 left the queue after their batch review (2026-11-26).
 1. Move to conserFAIRy addresses: 221, 219, 222, 225 (Q177, Q180, Q183; human 2026-11-26; split at Prepare; form files for old addresses dropped; 225 before the batch review).
 2. Namespaces of any scheme: 224 (Q182; human 2026-11-26).
-3. Data model and vocabulary views: 226, 192 (human 2026-11-26).
-4. Form structure view (Q135; human 2026-11-26): 172, 227, 228, 229.
-5. Form designer follow-ups: 181, 177, 171.
+3. Data model and documentation graphs: 226, 042 (human 2026-11-26; 042 on one graph rule for any resource, split at Prepare).
+4. Forms without relation modes (ADR-0028 amended 2026-11-26): 172, 227, 228, 229, 230 (split into server and UI batches at Prepare if too big).
+5. Form follow-ups: 181, 177, 171.
 6. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
 7. Comments: 050, 052.
 8. FrankenVoc on conserFAIRy vocabularies: 065, 207 (if there is time before the meeting).
 9. Documentation CSV (ADR-0030): 041, 138, 164, 165.
-10. Then the special-case audit 187, 183, the records graph 042, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
+10. Then the special-case audit 187, 183, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
 11. Usability: 174, 175, 173, then 176.
 
 ## Editing (human, 2026-11-12)
@@ -45,7 +45,6 @@ and get their own actions where ontologies need them; the graph becomes a pleasa
 | WP | Title | Tier | Depends |
 |---|---|---|---|
 | 226 | Data model views: table or graph one at a time with the view switch, full width, one selection (replaces the side-by-side of 129; human 2026-11-26) | cheap | – |
-| 192 | Vocabulary graph on the shared graph component: terms as nodes, broader as edges, focus, search, toolbar (split from 178) | cheap | 178, 191 |
 | 210 | Class detail panel: read-only "Inherited properties" (label, source model) from the working copy and the models it builds on; needs an endpoint (split from 129, human 2026-11-24) | strong+review | 129 |
 | 130 | Chain after a data model release: form designer and documentation project offer the newer version in one guided step (check, use, publish the form, use it in the documentation) instead of four separate places | cheap | 088 |
 | 131 | Year, date and time, multilingual text end to end: value types in "What is entered here?", record form inputs (year, date-time, one text per language), JSON Schema, validator, RDF writer (`xsd:gYear`, `xsd:dateTime`, `rdf:langString`); a text field may hold a language map (domain model change; Q102, split from 124) | strong | 124 |
@@ -59,17 +58,17 @@ tutorial last (it describes the result). Questions: Q130–Q133.
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
-| 170 | Designer guidance: a visible settings button on every field card, mode of a relation shown on its card, a new relation to a class with its own page starts as *pick existing* (else *part of*), a *part of* section without fields warns in the designer | strong | 156 |
-| 227 | Form structure view: pages as a tree (*linked list* hangs a page under a page, *part of* nests inside it, *pick existing* ends a branch as a link chip); selecting a page opens its panel (page settings and field list); "+ Field" on the page's toolbar; replaces the page tabs (Q135) | strong | 172 |
-| 228 | Relation lines with their own settings: a click on a line opens how it is filled (mode), how many (one, several, at least one; numbers only in technical details), obligation, direction and inverse name, label, help, chapter, remove (Q135) | strong | 227 |
-| 229 | A "+" handle on a page adds a relation: choose the property and the class, the new page enters the tree there (the only way a new class enters); a relation to a class with its own page starts as *pick existing*, else *part of* (Q135, part of 170) | strong | 228 |
 | 171 | Record form: a *part of* section without fields says so instead of showing an empty, uneditable block (hint for form editors, nothing for others) | cheap | 156 |
+| 227 | Relations without modes (ADR-0028 § 3, 2026-11-26): `nesting` leaves profile, API, generated schemas and validator; a field to a class with its own page is a relation to records stored where its property starts, else a part; SHACL exchange without `cfy:nesting` (§ 10); KuR form generator and example follow (seed change, Q109) | strong+review | 172 |
+| 228 | Record form and page by the new rule: every relation to records offers "+ add" and "+ link existing" (same project, from 181), one or several from the count; a record opened shows the records linked to it nested and unfolding, a record linked from several shown under each, a repeat on the path as a link (ADR-0028 § 4) | strong | 227 |
+| 229 | Form designer tree (ADR-0028 § 14): root = any page (bundling class first), a relation line down to each target page, one class in several places marked "also used under …", a repeat on the path folded as a link, parts inside their page; selecting a page opens its panel (settings, fields, a settings button on every field card, a warning on a part without fields: from 170); "+ Field" on the page's toolbar; replaces the page tabs | strong | 227 |
+| 230 | Relation lines with their own settings: a click on a line opens how many (one, several, at least one; numbers only in technical details), obligation, direction and inverse name, label, help, chapter, remove; a "+" handle on a page adds a relation (property and class; the only way a new class enters) | strong | 229 |
 | 172 | Drop the start page of a form: `default_class` leaves profile, API, SHACL exchange and generated schemas; "new record" without a word asks which page; KuR profile generator and example follow (seed change, Q109) | strong+review | 156 |
 | 173 | Delete of a published entry (term, class, property): the dialog knows beforehand that the entry is in a release and offers "mark as no longer in use" instead of a delete that fails with an error after the warning | cheap+review | 115 |
 | 174 | User journeys: walk the main workflows per role (vocabulary, data model, form, documentation, import, publish), list what each screen shows and decide per item: shown, behind "more", in technical details, or gone; result is a journey document (pattern of `docs/audit/`) plus one row per change | strong | – |
 | 175 | Wording: plain and technical mode as a user setting (plain words vs. the usual Semantic Web/RDF/LOD terms), one glossary with both columns in de and en, German wording pass (Q131; amends ADR-0023) | strong+review | 174 |
 | 177 | Record form opens on what to fill: obligation filter never hides every field and appears only with more than one level, no "other fields" heading without chapters, empty same-as section closed below the fields (Q133) | cheap | 024 |
-| 176 | Tutorial: a guided first-use tour through the whole app (projects, vocabulary, data model, form pages and the three relation modes, documentation, import, publish) | strong | 170, 174, 175 |
+| 176 | Tutorial: a guided first-use tour through the whole app (projects, vocabulary, data model, the form tree, documentation, import, publish) | strong | 230, 174, 175 |
 
 ## Things and CIDOC CRM (ADR-0028, ADR-0029; human, 2026-11-15)
 Records are things with their own addresses; a form is a set of class forms with a mode per relation (*part of*, *linked list*, *pick
@@ -88,7 +87,7 @@ are reseeded. Row sizes are estimates; Prepare splits by seam.
 | 183 | A property of a built-on model (CIDOC CRM) used directly between own classes: connecting them in the graph writes an `owl:allValuesFrom` restriction on the own class (union for several targets), drawn as an edge, plain words in the relation's detail, the restriction read-only under technical details; report check when the classes do not fit the property's domain or range; the form designer lists these relations as own properties; OWL importer reads and OWL export writes them (Q138; domain model change, amends ADR-0029 § 5) | strong | 178, 179 |
 | 180 | FrankenOnt: a reference model or another released ontology side by side with the own ontology; classes and properties dragged into it keep their canonical URIs (ADR-0020; builds on 053/054 and the browser of 159; TS4NFDI ontologies with 067) | strong | 159, 178 |
 | 203 | Linked lists over several steps: the object page shows the whole chain at once (object → samplings → samples → their examinations), not only its own lists (WP-182 D9; human 2026-11-24: other forms need nested linked lists too) | strong | 182 |
-| 181 | Linked lists: "+ link existing" next to "+ add" (same project only); the designer shows "belongs to one / several" on the relation (the back-reference field's `repeatable`); a record linked elsewhere moves only after a question when it may belong to one (Q136) | strong | 156 |
+| 181 | Linked lists: a record linked elsewhere moves only after a question when it may belong to one (Q136); the designer shows "belongs to one / several" on the line (the back-reference field's `repeatable`); "+ link existing" moved to 228 | strong | 228 |
 | 145 | BACKLOG: documentation importer from RDF into class forms (CSV: ADR-0030, rows 041, 138, 164, 165) | strong+review | 142 |
 
 ## Audit 2026-11 follow-ups
@@ -145,7 +144,7 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 | 121 | Class tree shows `subClassOf` parents outside the project (external superclasses as read-only nodes, droppable; label: resolved from readable/imported projects, else readable local name with an "outside" badge, else generic "external class"; address only in `TechnicalDetails`; no web fetch; human 2026-11-13); moves then act on all visible parents (Q94) | strong | 033 |
 | 034 | Sunburst view | cheap | 021 |
 | 039 | Vocabulary import in mode `reused` (re-mint notations, new scheme URI, `exactMatch`; conserFAIRy or own namespace) | strong+review | 014, 030 |
-| 042 | Graph view of a record project (React Flow); where-used of terms and records (`ResourceLink` rows for records come with WP-155) | cheap | 024 |
+| 042 | Graph of a documentation project on one rule for any resource: nodes = resources, lines = every property whose value is a resource (relations, matches, same-as, links to other projects as outer nodes), plain values as leaves of the selected node only; where-used of terms and records (human 2026-11-26) | strong | 024 |
 | 043 | Staged table import: invalid rows with cell errors, re-mint all | strong | 030, 032 |
 | 044 | Structural (guide) concepts: stored flag, import option for `[label]` concepts, shown in the tree, never pickable (Q31) | strong | 018, 021 |
 
