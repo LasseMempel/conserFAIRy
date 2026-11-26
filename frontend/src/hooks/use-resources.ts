@@ -104,8 +104,8 @@ export function useResource(slug: string, localId: string | null) {
 }
 
 /** Property registry of a type (labels, grouping, kinds; ADR-0012/0016). Static, so cached for the session. */
-export function useRegistry(type: string) {
-  return useQuery({ ...registryPropertiesOptions({ path: { type } }), staleTime: Infinity })
+export function useRegistry(type: string, enabled = true) {
+  return useQuery({ ...registryPropertiesOptions({ path: { type } }), staleTime: Infinity, enabled })
 }
 
 /** After a write: trees (ETag-revalidated), table pages, single entries and the header (its revision moved) are refetched; `except`: a deleted

@@ -24,8 +24,9 @@ export function useProjects(kind?: Kind) {
 }
 
 /** One project; `null` when it does not exist or is not visible (the API answers 404 for both). */
-export function useProject(slug: string) {
+export function useProject(slug: string, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: getProjectQueryKey({ path: { slug } }),
     queryFn: async ({ signal }) => {
       const { data, error, response } = await getProject({ path: { slug }, signal })

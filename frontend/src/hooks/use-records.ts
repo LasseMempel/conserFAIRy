@@ -14,6 +14,7 @@ import type { ListRecordsData, RecordOut } from "@/api/app/types.gen"
 import type { RootUi, Schema } from "@/components/record-form/schema"
 import { invalidateConnections } from "@/hooks/use-connections"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
+import { invalidateGraphs } from "@/hooks/use-neighbourhood"
 import { useProjects } from "@/hooks/use-projects"
 import type { Deprecate, Deprecation } from "@/hooks/use-resources"
 import { notationUnder } from "@/lib/records"
@@ -22,7 +23,7 @@ export type IssueFilter = NonNullable<NonNullable<ListRecordsData["query"]>["iss
 export type RecordSchemas = { structure: Schema; conformance: Schema; ui: RootUi }
 export const PAGE_SIZE = 50
 
-/** Refetch record lists, single records, the project (revision, pinned profile) and connections (WP-162). */
+/** Refetch record lists, single records, the project (revision, pinned profile), connections (WP-162) and graphs (WP-231). */
 function invalidateRecords(queryClient: QueryClient, slug: string) {
   return Promise.all([
     queryClient.invalidateQueries({
@@ -36,6 +37,7 @@ function invalidateRecords(queryClient: QueryClient, slug: string) {
     }),
     queryClient.invalidateQueries({ queryKey: getProjectQueryKey({ path: { slug } }) }),
     invalidateConnections(queryClient),
+    invalidateGraphs(queryClient),
   ])
 }
 
@@ -47,6 +49,15 @@ export function useRecords(slug: string, issues: IssueFilter | undefined, offset
 
 /** The minimum length of a search text (WP-139 task 5). */
 export const SEARCH_MIN = 2
+
+/** Records of this project whose name or code contains the text (the graph's search, WP-231), after the user stopped typing. */
+export function useRecordSearch(slug: string, text: string) {
+  const q = useDebouncedValue(text.trim(), 300)
+  return useQuery({
+    ...listRecordsOptions({ path: { slug }, query: { q, limit: 20 } }),
+    enabled: q.length >= SEARCH_MIN,
+  })
+}
 
 /** The search over things of any class (the same-as pickers of a record). */
 export const ANY_CLASS = ""

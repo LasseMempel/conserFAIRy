@@ -60,7 +60,10 @@ Present tense, one page: **rules an agent would not find by searching** (history
 - Resource editor: context from `EditorProvider` (tests: `renderInEditor`); a per-entry override is a nested `FieldScope`.
 - Record pages: "+ add" = `records/new?class=<IRI>&link=<back>&to=<address>`, applied only where `back` is a reference of that
   class form. *Pick existing*: own hit `{ref}`, others `{uri, label}` (label never refreshed, Q125), typed address `{uri}` after
-  `safeHttpUrl`. `sameAs`/`seeAlso` are rendered by `RecordForm`, never as class form fields; a save refetches all connections.
+  `safeHttpUrl`. `sameAs`/`seeAlso` are rendered by `RecordForm`, never as class form fields; a save refetches all connections
+  and graphs. Records page: table or graph (view kind `records`, table first); the graph fetches one neighbourhood per focus
+  (`useEntryGraphFocus`), nodes keyed `slug:local_id` (`lib/entry-graph.ts`), around another project's entry only this
+  project's records; leaves = the focus's plain values (never addresses, codes, names), at most 12.
 - Organisation page: identifiers only as `ExternalLink` (text = host); members for admins only. `components/members/` serves
   projects and organisations (`MemberScope`). Built-on URIs: snapshot namespace, else the server's `effective_namespace`, never built
   from the slug.

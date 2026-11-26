@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-231: Graph view of a documentation project (2026-11-27)
+- The records page switches between "Table" and "Graph" (table first, remembered per project). The graph starts on the most
+  recently changed record and shows what it links to and what links to it: records, terms and web addresses; outer ones are
+  marked "in another project" or "web address".
+- Clicking a node moves the focus there and loads its neighbourhood; on a term the graph shows the records of this project that
+  use it. Each node's menu has "Open" and "Focus here"; a web address shows only in the technical details.
+- The focused node's plain values appear as small leaves around it (at most 12, the rest on its page); the search above the graph
+  finds any record of the project.
+
 ### WP-042: The neighbourhood of any entry, graph endpoint (2026-11-27)
 - New `GET /api/projects/{slug}/graph?id=<local id>&depth=1|2`: nodes (entries of the project, outer entries, addresses) and
   lines (every stored link, both directions) around one record, term, class or property; at most 150 nodes, `truncated` when cut.

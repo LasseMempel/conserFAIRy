@@ -1554,5 +1554,18 @@
     "pick": "Pick",
     "confirm": "This data model will also build on {{model}}.",
     "confirmSubmit": "Build on it and pick"
+  },
+  "recordGraph": {
+    "label": "Graph of the records",
+    "term": "term",
+    "inAnotherProject": "in another project",
+    "webAddress": "web address",
+    "unnamed": "Web address",
+    "menu": "Actions for {{label}}",
+    "open": "Open",
+    "more_one": "{{count}} more value: open the page",
+    "more_other": "{{count}} more values: open the page",
+    "address": "Web address",
+    "truncated": "Only the nearest 150 are shown. Move the focus to see more."
   }
 }

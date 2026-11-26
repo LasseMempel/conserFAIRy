@@ -1554,5 +1554,18 @@
     "pick": "Auswählen",
     "confirm": "Dieses Datenmodell baut dann auch auf {{model}} auf.",
     "confirmSubmit": "Darauf aufbauen und auswählen"
+  },
+  "recordGraph": {
+    "label": "Graph der Datensätze",
+    "term": "Begriff",
+    "inAnotherProject": "in einem anderen Projekt",
+    "webAddress": "Webadresse",
+    "unnamed": "Webadresse",
+    "menu": "Aktionen für {{label}}",
+    "open": "Öffnen",
+    "more_one": "{{count}} weiterer Wert: Seite öffnen",
+    "more_other": "{{count}} weitere Werte: Seite öffnen",
+    "address": "Webadresse",
+    "truncated": "Nur die nächsten 150 werden gezeigt. Verschieben Sie den Fokus, um mehr zu sehen."
   }
 }
