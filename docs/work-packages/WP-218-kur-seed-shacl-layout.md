@@ -1,6 +1,6 @@
 # WP-218: KuR seed SHACL in the WP-213 layout; URI and term fields with parts
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-26 ("mark them as ready") -->
 
 Tier: strong+review   ·   Depends on: WP-213   ·   Size: S (one commit series)
 <!-- +review: `core/services/importers/` is read back by the seed import test; the exporter change sits next to it. -->
