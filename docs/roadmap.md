@@ -19,7 +19,7 @@ The only place the order is written. Every Prepare starts here with the first li
 line 2, Test cleanup (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11
 audit rows wait for it. Lines "RDF everywhere", "Data format decision", "KuR seed and SHACL layout follow-up" and "Own and foreign by namespace"
 left the queue after their batch review (2026-11-26).
-1. Move to conserFAIRy addresses: 221, 219, 222, 223 (Q177, Q180; human 2026-11-26; split at Prepare 2026-11-26).
+1. Move to conserFAIRy addresses: 221, 219, 222 (Q177, Q180; human 2026-11-26; split at Prepare; form files for old addresses dropped).
 2. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
 3. Comments: 050, 052.
 4. FrankenVoc on conserFAIRy vocabularies: 065, 207 (if there is time before the meeting).
@@ -43,7 +43,6 @@ and get their own actions where ontologies need them; the graph becomes a pleasa
 |---|---|---|---|
 | 192 | Vocabulary graph on the shared graph component: terms as nodes, broader as edges, focus, search, toolbar (split from 178) | cheap | 178, 191 |
 | 210 | Class detail panel: read-only "Inherited properties" (label, source model) from the working copy and the models it builds on; needs an endpoint (split from 129, human 2026-11-24) | strong+review | 129 |
-| 211 | Owner of a project: the owner's display name in `ProjectOut` (projects list and detail), shown wherever data models are listed ("Based on" model list, release picker), so two copies of one model differ (Q163) | cheap+review | 159 |
 | 130 | Chain after a data model release: form designer and documentation project offer the newer version in one guided step (check, use, publish the form, use it in the documentation) instead of four separate places | cheap | 088 |
 | 131 | Year, date and time, multilingual text end to end: value types in "What is entered here?", record form inputs (year, date-time, one text per language), JSON Schema, validator, RDF writer (`xsd:gYear`, `xsd:dateTime`, `rdf:langString`); a text field may hold a language map (domain model change; Q102, split from 124) | strong | 124 |
 
@@ -93,11 +92,9 @@ reproducing test is fixed when its `AUDIT-n` marker (`core/tests_audit.py`, `src
 | WP | Title | Tier | Depends |
 |---|---|---|---|
 | 187 | Special-case audit (human 2026-11-20): screen the codebase for per-kind rules, flags and code paths that one general rule could replace (AGENTS.md § Engineering rules, pattern ADR-0031); every finding becomes a roadmap row or an open question; report in `docs/audit/` | strong | - |
-| 206 | Own and foreign follow the namespace; every editable data model may build on others and take elements (ADR-0032, closes Q150) | strong+review | - |
 | 219 | Continue own work at conserFAIRy addresses (import option, backend): every own entry of a continued vocabulary or data model gets a minted notation, the old URI kept as a match (Q177; human 2026-11-26) | strong+review | 221 |
 | 221 | One rule for which local ids are full addresses, server and browser (Q180) | strong+review | - |
 | 222 | The addresses question in the import dialog, report with old → new and CSV download | strong | 219 |
-| 223 | Form files written for a moved data model's old addresses import against it | strong+review | 219 |
 | 079 | Project metadata: shapes ETag follows title and license; what owners may change on a frozen project (audit 01 § AUDIT-14, AUDIT-26; Q54) | strong+review | 016 |
 | 082 | Delete a wrongly imported frozen or continued project while nothing uses its releases (audit 01 § Q-A; Q53) | strong+review | 013 |
 | 085 | Frontend bundle: routes loaded on demand (record form, form designer, setup), inactive locale on demand, size budget for the entry chunk in `frontend/scripts/test.sh` (audit 05 § Frontend bundle) | cheap | 020 |
@@ -164,7 +161,7 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 | 063 | Derive flow: reuse and extend a foreign vocabulary (upload or remote adapter) | strong+review | 039, 060 |
 | 064 | Binding overrides editor + vocabulary overview in project settings | cheap | 022, 024 |
 | 065 | Frankenvok: side-by-side trees, derive a copy with `exactMatch`; first from released conserFAIRy vocabularies through the internal source, DANTE (060), Getty and TS4NFDI join as sources later (human 2026-11-18) | strong | 033 |
-| 207 | Vocabulary report: a copied term whose label or definition differs from the original while its match is still exact gets a hint with one click to "close match" (ADR-0032 Consequences) | cheap | 065 |
+| 207 | A match that may no longer hold (ADR-0032 Consequences; widened 2026-11-26, human, Q177): when an own entry with an app-written `exactMatch` / `equivalentClass` / `equivalentProperty` (copied term, moved address) changes its label, definition or relations, a dialog asks whether it still means the same and offers to weaken the match or remove it; the vocabulary report lists the open ones (Q181) | strong | 065 |
 | 066 | BACKLOG: SSSOM export, match suggestions | cheap | 039 |
 | 067 | BACKLOG: remote ontology source adapter (TS4NFDI / OLS) | strong | 015, 018 |
 | 068 | BACKLOG: `dcat:Dataset` export (after Q15) | cheap | 040 |

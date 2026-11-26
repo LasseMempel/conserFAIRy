@@ -194,3 +194,9 @@ Finished rows of the MVP follow-ups, audit, production and URI sections (moved 2
 | 038 | Public resolver: URI routes, content negotiation for the conserFAIRy namespace (ADR-0020); w3id `conserfairy/*` redirects to `<app>/id/*` (Q3) | strong+review | 012, 036, 047, 179, 212 |
 | 047 | RDF download for every project kind and release (SKOS, OWL, SHACL, records) under one URL and file-name scheme (Q151); the RDF of one entry is 212, the package export 194 | strong+review | 025, 036, 179 |
 | 212 | RDF of one entry (term, class, property, record), live and per release, shown in technical details; the resolver's target (split from 047) | strong+review | 036, 179, 047 |
+
+## Own and foreign by namespace (done 2026-11-26)
+| WP | Title | Tier | Depends |
+|---|---|---|---|
+| 206 | Own and foreign follow the namespace; every editable data model may build on others and take elements (ADR-0032, closes Q150) | strong+review | - |
+| 211 | Owner of a project: the owner's display name in `ProjectOut` (projects list and detail), shown wherever data models are listed ("Based on" model list, release picker), so two copies of one model differ (Q163) | cheap+review | 159 |

@@ -29,6 +29,9 @@ The mode is stored in `Project.origin` (`new` | `frozen` | `continued` | `reused
 | `reused` | **new** scheme URI and **new** concept URIs; `skos:exactMatch` to each original (as in Frankenvok, ADR-0002) | **new** ontology URI only; reused classes and properties **keep** their canonical URIs; new elements are minted in the chosen namespace |
 | `new` | everything is minted in the namespace | everything is minted in the namespace |
 
+- `continued` may instead give every own entry conserFAIRy addresses (import choice, default; WP-219, Q177, 2026-11-26): own entries are
+  minted like `new` ones and keep their old URI as a match (`skos:exactMatch`, `owl:equivalentClass`, `owl:equivalentProperty`); the base
+  release carries the new addresses. Existing projects are not moved; an export is imported again instead.
 - Elements that keep their URI have `local_id` = full URI (as before). Minted elements have `local_id` = notation and URI = namespace + `local_id`.
   One project can contain both (a `continued` vocabulary with new concepts).
 - New elements always use the existing notation pattern (6 characters, ADR-0002), editable in the create form before saving. A per-project
