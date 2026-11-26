@@ -1,5 +1,5 @@
-import { Fragment, type ReactNode } from "react"
-import { FocusBar } from "@/components/graph/focus-bar"
+import type { ReactNode } from "react"
+import { GraphFrame } from "@/components/graph/graph-frame"
 import { GraphSearch } from "@/components/graph/graph-search"
 import { useGraphFocus } from "@/hooks/use-graph-focus"
 import type { FocusEdge, FocusGraph, FocusNode, ShownGraph } from "@/lib/graph-focus"
@@ -26,7 +26,8 @@ type Props<N extends FocusNode, E extends FocusEdge> = {
 
 /**
  * A graph with focus and search (WP-178), knowing nothing of what its nodes are: the focused node and its neighbourhood (one or two
- * steps), a breadcrumb back through earlier focuses, "show all" to leave the focus; a search hit is focused and selected.
+ * steps), a breadcrumb back through earlier focuses, "show all" to leave the focus; a search hit is focused and selected. The whole
+ * graph is in memory; a graph fetched per focus uses `GraphFrame` directly (WP-231).
  */
 export function GraphView<N extends FocusNode, E extends FocusEdge>(props: Props<N, E>) {
   const { graph, follows, cap, selected, request = null, onSelect, searchable, truncated, children } = props
@@ -36,19 +37,13 @@ export function GraphView<N extends FocusNode, E extends FocusEdge>(props: Props
     onSelect(id)
   }
   return (
-    <div className="grid gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <FocusBar focus={focus} />
-        <div className="ml-auto">
-          <GraphSearch nodes={graph.nodes.filter(searchable)} onPick={jump} />
-        </div>
-      </div>
-      {focus.shown.truncated && (
-        <p className="text-sm text-muted-foreground" role="status">
-          {truncated}
-        </p>
-      )}
-      <Fragment key={focus.key}>{children(focus.shown, focus.focus)}</Fragment>
-    </div>
+    <GraphFrame
+      focus={focus}
+      search={<GraphSearch nodes={graph.nodes.filter(searchable)} onPick={jump} />}
+      truncated={focus.shown.truncated ? truncated : null}
+      canvasKey={focus.key}
+    >
+      {children(focus.shown, focus.focus)}
+    </GraphFrame>
   )
 }

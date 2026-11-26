@@ -8,12 +8,23 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
-import type { Depth, GraphFocus } from "@/hooks/use-graph-focus"
+import type { Depth } from "@/hooks/use-graph-focus"
+import type { FocusNode } from "@/lib/graph-focus"
 
 const DEPTHS: Depth[] = [1, 2]
 
+/** What the focus bar reads and moves (`useGraphFocus`, or a graph fetched per focus); `showAll` only where the whole graph is known. */
+export type FocusControls = {
+  current: string | null
+  trail: FocusNode[]
+  depth: Depth
+  setDepth: (depth: Depth) => void
+  focus: (id: string) => void
+  showAll?: () => void
+}
+
 /** While a node is focused: the earlier focuses (each leads back), how many steps around it are shown, and "show all". */
-export function FocusBar({ focus }: { focus: GraphFocus }) {
+export function FocusBar({ focus }: { focus: FocusControls }) {
   const { t } = useTranslation()
   if (!focus.current) return null
   const last = focus.trail.length - 1
@@ -51,9 +62,11 @@ export function FocusBar({ focus }: { focus: GraphFocus }) {
           </Button>
         ))}
       </div>
-      <Button type="button" size="xs" variant="outline" onClick={focus.showAll}>
-        {t("graph.showAll")}
-      </Button>
+      {focus.showAll && (
+        <Button type="button" size="xs" variant="outline" onClick={focus.showAll}>
+          {t("graph.showAll")}
+        </Button>
+      )}
     </div>
   )
 }
