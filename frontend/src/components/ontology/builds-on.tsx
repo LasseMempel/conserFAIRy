@@ -14,7 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { useReleaseChoice } from "@/hooks/use-release-choice"
-import { isReusing, useAddImport, type BuiltOn, type ElementKind, type ReusingProject } from "@/hooks/use-reuse"
+import { mayBuildOn, useAddImport, type BuiltOn, type ElementKind, type ReusingProject } from "@/hooks/use-reuse"
 import { toProblem } from "@/lib/api-errors"
 import { pickLang } from "@/lib/lang"
 import { canEdit } from "@/lib/roles"
@@ -81,7 +81,7 @@ export function BuildsOn({
   const { t, i18n } = useTranslation()
   const [taking, setTaking] = useState<ImportedRelease | null>(null)
   const [adding, setAdding] = useState(false)
-  if (!isReusing(project)) return null
+  if (!mayBuildOn(project)) return null
   const editor = canEdit(project)
   const imports = project.imports ?? []
   const titleOf = (from: ImportedRelease) => pickLang(from.title, i18n.language)?.text ?? from.project

@@ -154,6 +154,13 @@ describe("taking classes from a data model this one builds on", () => {
     expect(within(dialog).getByRole("button", { name: "Take 0" })).toBeDisabled()
   })
 
+  it("a data model started empty offers “Builds on” too (ADR-0032 § 3)", async () => {
+    render(project({ origin: "new", imports: [] }))
+    const section = screen.getByRole("region", { name: "Builds on" })
+    expect(section).toHaveTextContent("This data model does not build on another one yet.")
+    expect(within(section).getByRole("button", { name: "Build on a data model" })).toBeInTheDocument()
+  })
+
   it("viewers see what it builds on but no take, add or remove actions", async () => {
     store.set(E22, cls(E22, "E22 Human-Made Object"))
     render(project({ role: "viewer" }), `/?item=${encodeURIComponent(E22)}`)

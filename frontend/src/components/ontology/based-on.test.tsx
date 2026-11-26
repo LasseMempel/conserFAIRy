@@ -223,8 +223,17 @@ describe("the Based on dialog", () => {
     expect(within(dialog).getByRole("button", { name: "Pick" })).toBeDisabled()
   })
 
-  it("an ontology not created to build on others offers only its own classes (D2, until WP-206)", async () => {
+  it("a data model started empty offers the published models too (ADR-0032 § 3)", async () => {
     show([], project({ origin: "new", imports: [] }))
+    const dialog = await openDialog()
+    await chooseModel(dialog, "CIDOC CRM 2.0")
+    expect(await within(dialog).findByRole("tree", { name: "Classes of CIDOC CRM 2.0" })).toHaveTextContent(
+      "CRM Entity"
+    )
+  })
+
+  it("a frozen data model offers only its own classes", async () => {
+    show([], project({ origin: "frozen", imports: [] }))
     const dialog = await openDialog()
     expect(within(dialog).getByRole("tree", { name: "Classes of My model" })).toHaveTextContent("Restoration object")
     expect(listReleases).not.toHaveBeenCalled()

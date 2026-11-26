@@ -85,7 +85,7 @@ def elements_url(slug: str, imported: str = "crm") -> str:
 class TestService:
     def test_create_builds_on_a_release_and_adding_e22_brings_its_superclasses(self, app):
         users, project, release = app
-        assert project.origin == Project.Origin.REUSED
+        assert project.origin == Project.Origin.NEW  # building on others no longer depends on the origin (WP-206 D2)
         assert list(project.imports.all()) == [release]
         added = OntologyReuseService(project, users["editor"]).add_elements(release, [E22])
         assert {r.local_id for r in added} == local_ids(project) == E22_TREE
@@ -125,12 +125,18 @@ class TestService:
         service.remove_import(release)
         assert not project.imports.exists()
 
-    def test_only_reusing_ontologies_take_elements(self, app):
+    def test_frozen_ontologies_and_other_kinds_build_on_nothing(self, app):
         users, _, release = app
-        plain = ProjectService(users["owner"]).create({"slug": "plain", "kind": "ontology", "title": {"en": "p"}})
-        with pytest.raises(Conflict) as exc:
-            OntologyReuseService(plain, users["owner"]).add_import(release)
-        assert exc.value.code == "reuse.not_reusing"
+        for kind, origin, code in (
+            ("ontology", "frozen", "reuse.read_only"),
+            ("vocabulary", "new", "reuse.wrong_kind"),
+        ):
+            target = ProjectService(users["owner"]).create(
+                {"slug": f"x-{origin}", "kind": kind, "title": {"en": "x"}, "origin": origin}
+            )
+            with pytest.raises(Conflict) as exc:
+                OntologyReuseService(target, users["owner"]).add_import(release)
+            assert exc.value.code == code
 
     def test_an_element_of_another_release_is_not_removed_through_this_import(self, app):
         users, project, release = app
@@ -207,7 +213,7 @@ class TestApi:
             "builds_on": [{"project": "crm", "version": "1"}],
         }
         response = call(client, "post", "/api/projects", body)
-        assert response.status_code == 201 and response.json()["origin"] == "reused"
+        assert response.status_code == 201 and response.json()["origin"] == "new"
         detail = call(client, "get", "/api/projects/mine").json()
         assert [(i["project"], i["version"]) for i in detail["imports"]] == [("crm", "1")]
 
@@ -274,6 +280,47 @@ class TestApi:
 
         assert listed("owner") == ["crm", "secret"]
         assert listed("other") == listed("anonymous") == ["crm"]
+
+
+class TestEveryEditableOntology:
+    """ADR-0032 § 3 (WP-206): every editable ontology may build on others later, whatever its origin."""
+
+    @pytest.mark.parametrize("origin", ["new", "continued", "reused"])
+    def test_add_import_allowed_for_members_denied_for_others(self, crm, origin):
+        users = crm
+        reusing(users, "later", builds_on=())
+        Project.objects.filter(slug="later").update(origin=origin)
+        body = {"project": "crm", "version": "1"}
+        denied = call(client_for("other", users), "post", "/api/projects/later/imports", body)
+        assert denied.status_code == 404  # private: not even its existence
+        assert call(client_for("editor", users), "post", "/api/projects/later/imports", body).status_code == 201
+
+    def test_frozen_refuses_adding_imports(self, crm):
+        users = crm
+        reusing(users, "fixed", builds_on=())
+        Project.objects.filter(slug="fixed").update(origin="frozen")
+        body = {"project": "crm", "version": "1"}
+        refused = call(client_for("editor", users), "post", "/api/projects/fixed/imports", body)
+        assert refused.status_code == 409 and refused.json()["code"] == "reuse.read_only"
+        assert call(client_for("other", users), "post", "/api/projects/fixed/imports", body).status_code == 404
+
+    def test_a_new_ontology_takes_e22_read_only_its_own_classes_stay_editable(self, crm):
+        users = crm
+        project = reusing(users, "empty", builds_on=())
+        client = client_for("editor", users)
+        assert (
+            call(client, "post", "/api/projects/empty/imports", {"project": "crm", "version": "1"}).status_code == 201
+        )
+        assert call(client, "post", elements_url("empty"), {"uris": [E22]}).status_code == 200
+        service = ResourceService(project, users["editor"])
+        with pytest.raises(Conflict) as exc:
+            service.update(E22, {"label": {"en": "mine"}})
+        assert exc.value.code == "resource.reused_read_only"
+        with pytest.raises(Conflict) as exc:
+            service.deprecate(E22)
+        assert exc.value.code == "resource.reused_not_deprecated"
+        own = service.create("owl:Class", None, {"label": {"en": "Painting"}, "subClassOf": [{"ref": E22}]})
+        service.update(own.local_id, {"label": {"en": "Painting on canvas"}, "subClassOf": [{"ref": E22}]})
 
 
 @pytest.fixture

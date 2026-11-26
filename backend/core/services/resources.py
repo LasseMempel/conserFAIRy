@@ -8,11 +8,11 @@ from datetime import datetime
 from django.db import transaction
 from pydantic import ValidationError
 
-from core.models import Project, Resource, ResourceLink
+from core.models import Resource, ResourceLink
 from core.schemas.owl import DATATYPE_PROPERTY, OBJECT_PROPERTY
 from core.schemas.refs import Ref
 from core.schemas.registry import expand, registry
-from core.services.errors import Conflict, ErrorItem, Invalid, NotFound
+from core.services.errors import Conflict, ErrorItem, Invalid
 from core.services.graph import GraphService
 from core.services.hierarchy_cycles import HierarchyCycles
 from core.services.identifiers import NotationGenerator, is_absolute_uri
@@ -57,21 +57,6 @@ class ResourceService(ResourceGuards):
         ResourceLink.objects.bulk_create(links)
 
     # --- writes ------------------------------------------------------------
-    def _require_resources(self) -> None:
-        """Documentation projects hold records only, written through RecordService; reads stay (WP-075 D3)."""
-        if self.project.kind == Project.Kind.DOCUMENTATION:
-            raise NotFound("Documentation projects hold records only.", code="resource.records_only")
-
-    def _require_writable(self) -> None:
-        """Frozen projects are read-only for everyone (ADR-0020); importers fill them through bulk_create."""
-        self._require_resources()
-        if self.project.origin == Project.Origin.FROZEN:
-            raise Conflict("Frozen projects are read-only.", code="project.frozen")
-
-    def _foreign(self, local_id: str) -> bool:
-        """Imported elements of a reused project keep their canonical URIs and are not owned by it (ADR-0020)."""
-        return self.project.origin == Project.Origin.REUSED and is_absolute_uri(local_id)
-
     def _local_id(self, local_id: str | None, clean: dict) -> str:
         """API creates mint a notation (= local id, not stored in data) in every mode (ADR-0020).
         Kept original URIs as local ids come only from importers (bulk_create)."""
@@ -125,7 +110,7 @@ class ResourceService(ResourceGuards):
         self._require_writable()
         if self._foreign(local_id):
             raise Conflict(
-                "Reused elements are read-only; extend them with own subclasses or properties (ADR-0014).",
+                "Foreign elements are read-only; extend them with own subclasses or properties (ADR-0014, ADR-0032).",
                 code="resource.reused_read_only",
             )
         self._lock_project()
@@ -151,7 +136,7 @@ class ResourceService(ResourceGuards):
         self._require_writable()
         if self._foreign(local_id):
             raise Conflict(
-                "Reused elements are never deprecated; remove them instead (ADR-0020).",
+                "Foreign elements are never deprecated; remove them instead (ADR-0020, ADR-0032).",
                 code="resource.reused_not_deprecated",
             )
         self._lock_project()

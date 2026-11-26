@@ -8,6 +8,7 @@ from core.permissions import ProjectPermissions
 from core.services.errors import Conflict, Forbidden, Invalid, NotFound
 from core.services.fallback_owners import FallbackOwners
 from core.services.graph import GraphService
+from core.services.identifiers import UriBuilder
 from core.services.organisations import OrganisationService
 from core.services.sources.service import VocabularySourceService
 from core.services.users import UserDirectory
@@ -48,7 +49,8 @@ class ProjectService:
 
     @staticmethod
     def _check_uri_change(project: Project, changes: dict) -> None:
-        """Q24: namespace and uri change only until the first release; the namespace also not once minted URIs exist."""
+        """Q24: namespace and uri change only until the first release; the namespace also not once minted URIs exist, nor
+        when it would turn kept own URIs foreign (WP-206 D3, ADR-0032 § 2)."""
         changed = [f for f in URI_FIELDS if f in changes and changes[f] != getattr(project, f)]
         if changed and project.status == Project.Status.RELEASED:
             raise Conflict(
@@ -61,6 +63,21 @@ class ProjectService:
                 field="namespace",
                 code="project.namespace_fixed",
             )
+        if "namespace" in changed and ProjectService._turns_foreign(project, changes["namespace"]):
+            raise Conflict(
+                "The namespace cannot change: kept entries would lie outside it and become read-only.",
+                field="namespace",
+                code="project.namespace_fixed",
+            )
+
+    @staticmethod
+    def _turns_foreign(project: Project, namespace: str | None) -> bool:
+        """A kept URI inside the current namespace that the new one (None: the conserFAIRy namespace) would not contain."""
+        uris = UriBuilder()
+        current = uris.project_namespace(project)
+        new = namespace or uris.conserfairy_namespace(project)
+        kept = Resource.objects.filter(project=project, local_id__startswith=current).values_list("local_id", flat=True)
+        return any(not uris.is_own(new, local_id) for local_id in kept)
 
     @staticmethod
     def _slug_taken(slug: str) -> Conflict:
@@ -85,7 +102,8 @@ class ProjectService:
 
     @transaction.atomic
     def create(self, data: dict) -> Project:
-        """`builds_on` ([{project, version}], ontologies only, WP-053 D1): created with `origin=reused` and those imports.
+        """`builds_on` ([{project, version}], ontologies only, WP-053 D1): created with those imports; the origin stays `new`
+        (WP-206 D2), since building on others no longer depends on it (ADR-0032 § 3).
         `organisation`: the segment of the organisation the project belongs to, fixed from now on."""
         data = self._clear_empty_uris(data)
         data["organisation"] = self._organisation(data.pop("organisation", None))
@@ -94,8 +112,6 @@ class ProjectService:
             raise Invalid(
                 "Only ontologies can build on other ontologies.", field="builds_on", code="project.builds_on_kind"
             )
-        if builds_on:
-            data["origin"] = Project.Origin.REUSED
         if OrganisationService.segment_taken(data["slug"]):  # reserved against each other (ADR-0026 C8)
             raise Invalid(
                 f"Slug {data['slug']!r} is reserved.",

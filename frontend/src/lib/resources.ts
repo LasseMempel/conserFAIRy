@@ -15,9 +15,10 @@ export function notationOf(resource: Pick<ResourceOut, "local_id" | "data">): st
   return isAbsoluteId(resource.local_id) ? "" : (resource.local_id ?? "")
 }
 
-/** Imported elements of a `reused` ontology keep their URI and are read-only (ADR-0020); shown with a badge. */
-export function isForeign(project: Pick<ProjectOut, "origin">, localId: string | null): boolean {
-  return project.origin === "reused" && isAbsoluteId(localId)
+/** An entry outside the project's namespace is foreign: read-only, shown with a badge (ADR-0032 § 2). The same rule as the
+ * server's `UriBuilder.is_own` (WP-206 D1). */
+export function isForeign(project: Pick<ProjectOut, "effective_namespace">, localId: string | null): boolean {
+  return isAbsoluteId(localId) && !(localId as string).startsWith(project.effective_namespace)
 }
 
 /** The plain word for an entry of a type, for "New …" buttons and titles. */
@@ -26,8 +27,11 @@ export function kindOf(type: string): "term" | "class" | "property" {
   return type === "owl:Class" ? "class" : "property"
 }
 
-/** Who may write entries (`localId` null: a new one): editors and owners of a project that is not fixed; never imported elements of a reused one. */
-export function mayEditResource(project: Pick<ProjectOut, "role" | "origin">, localId: string | null): boolean {
+/** Who may write entries (`localId` null: a new one): editors and owners of a project that is not fixed; never foreign entries. */
+export function mayEditResource(
+  project: Pick<ProjectOut, "role" | "origin" | "effective_namespace">,
+  localId: string | null
+): boolean {
   return canEdit(project) && project.origin !== "frozen" && !isForeign(project, localId)
 }
 

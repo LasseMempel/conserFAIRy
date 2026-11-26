@@ -61,15 +61,15 @@ async function releaseElements(from: ImportedRelease, signal: AbortSignal): Prom
   })
 }
 
-/** Whether the project was created to build on other ontologies (only those can take elements, WP-053). */
-export function isReusing(project: Pick<ProjectOut, "kind" | "origin">): boolean {
-  return project.kind === "ontology" && project.origin === "reused"
+/** Whether the project may build on other ontologies and take elements from them: every editable one (ADR-0032 § 3). */
+export function mayBuildOn(project: Pick<ProjectOut, "kind" | "origin">): boolean {
+  return project.kind === "ontology" && project.origin !== "frozen"
 }
 
 /** The elements of every release the project builds on (none for other projects); `sourceOf` names the ontology (slug) a URI comes
  * from. */
 export function useBuiltOn(project: ReusingProject) {
-  const imports = isReusing(project) ? (project.imports ?? []) : []
+  const imports = mayBuildOn(project) ? (project.imports ?? []) : []
   return useQueries({
     queries: imports.map((ref) => ({
       queryKey: ["releaseElements", ref.project, ref.version] as const,

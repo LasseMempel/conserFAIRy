@@ -8,7 +8,7 @@ from pydantic import ValidationError
 from core.models import Project, Resource
 from core.schemas.registry import compact, registry
 from core.services.errors import Conflict, ErrorItem, Invalid, NotFound
-from core.services.identifiers import UriBuilder, is_absolute_uri
+from core.services.identifiers import UriBuilder
 from core.services.profile_tree import local_name
 from core.services.versions import BaseVersion
 
@@ -99,5 +99,5 @@ class ResourceGuards:
             raise Conflict("Frozen projects are read-only.", code="project.frozen")
 
     def _foreign(self, local_id: str) -> bool:
-        """Imported elements of a reused project keep their canonical URIs and are not owned by it (ADR-0020)."""
-        return self.project.origin == Project.Origin.REUSED and is_absolute_uri(local_id)
+        """An entry outside the project's namespace is foreign, whatever the project's origin (ADR-0032 § 2)."""
+        return not UriBuilder().owns(self.project, local_id)

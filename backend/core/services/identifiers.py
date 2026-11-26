@@ -238,6 +238,10 @@ class UriBuilder:
         entry is foreign (ADR-0032 § 2)."""
         return not is_absolute_uri(local_id) or local_id.startswith(namespace)
 
+    def owns(self, project: Project, local_id: str) -> bool:
+        """`is_own` against the project's effective namespace: the one rule for writes, exports and the browser (WP-206)."""
+        return self.is_own(self.project_namespace(project), local_id)
+
     def resource_uri(self, resource: Resource) -> str | None:
         if resource.local_id is None:
             return None

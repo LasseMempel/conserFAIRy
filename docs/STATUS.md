@@ -6,11 +6,14 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
 ## Backend (`backend/`)
 - Operation ids = view names; ORCID the only login (iD + name only). Private projects answer 404 to non-members; writes need
   session + CSRF.
-- Projects: namespace/URI editable until the first release; a last owner cannot leave; header writes send `revision`.
+- Projects: namespace/URI editable until the first release, never so that kept own URIs turn foreign; a last owner cannot
+  leave; header writes send `revision`. `origin` is provenance: only `frozen` changes behaviour (read-only).
 - Resources: hierarchies acyclic; edits send `updated_at` (409); the type is fixed except
   datatype ↔ object property while in no release. `inverseOf` stored once, a pair follows on edit (`PropertyRules`).
   `LinkInheritance` moves own `{ref}` links of active entries to an internal `replaced_by` (ADR-0031).
-- Platform URIs (ADR-0025 B1): frozen/continued imports refuse kept platform URIs.
+- Platform URIs (ADR-0025 B1): frozen/continued imports refuse kept platform URIs. Own = inside the effective namespace
+  (`UriBuilder.owns`; writes, OWL export and the browser's `isForeign` share the rule, ADR-0032), everything else foreign and
+  read-only. Every editable ontology may build on releases of others.
   `LinkBuilder.resolve_uri`: same project → connected readable projects → single public match; another project's URI resolves
   only within its latest release, except records of a readable documentation project. Only own referrers block a delete.
 - Releases: immutable; freeze published resources. `ReleaseChain` walks the snapshots' `imports` (cycles end;
@@ -48,7 +51,7 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
   inside the project only. `nodeHeight` (`lib/graph-layout.ts`) and `class-node.tsx` change together (dagre gets real sizes).
   Graph node `kind`s: token (`--graph-*`, contrast-tested) plus icon or dashed border. `components/graph/` imports no domain code;
   focus is local state, the selection `?item=`. Entry actions: one list (`useEntryActions`). Parents are set only through "Based on"
-  (`BasedOnField`): this model, built-on releases, then other readable models (only when `isReusing`); a pick from another model
+  (`BasedOnField`): this model, built-on releases, then other readable models (only when `mayBuildOn`: not frozen); a pick from another model
   adds it (`POST /imports`, after a confirmation), so the value is always `{ref}`.
 - Resource editor: context from `EditorProvider` (tests: `renderInEditor`); a per-entry override is a nested `FieldScope`.
 - Record pages: "+ add" = `records/new?class=<IRI>&link=<back>&to=<address>`, applied only where `back` is a reference of that

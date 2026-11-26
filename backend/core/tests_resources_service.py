@@ -8,6 +8,7 @@ from core.schemas.registry import expand, registry
 from core.schemas.skos import BROADER, CONCEPT
 from core.services.errors import Conflict, Invalid
 from core.services.graph import GraphService
+from core.services.identifiers import UriBuilder
 from core.services.releases import ReleaseService
 from core.services.resources import ResourceService
 
@@ -306,6 +307,46 @@ class TestTypeChange:
         assert exc.value.code == "resource.stale"
         name.refresh_from_db()
         assert name.type == DATATYPE_PROPERTY
+
+
+class TestOwnAndForeign:
+    """ADR-0032 § 2 (WP-206): own = inside the effective namespace; the origin does not decide it."""
+
+    NS = "https://own.org/o/"
+
+    @pytest.fixture
+    def continued(self, db):
+        project = Project.objects.create(
+            slug="cont", kind="ontology", origin="continued", namespace=self.NS, title={"en": "c"}
+        )
+        Project.objects.create(slug="other", kind="ontology", title={"en": "o"})
+        other = UriBuilder().conserfairy_namespace(Project.objects.get(slug="other")) + "K1"
+        service = ResourceService(project)
+        service.bulk_create(
+            [
+                ("owl:Class", self.NS + "Kept", {"label": {"en": "kept"}}),
+                ("owl:Class", "http://xmlns.com/foaf/0.1/Person", {"label": {"en": "person"}}),
+                ("owl:Class", other, {"label": {"en": "theirs"}}),
+            ]
+        )
+        return service, other
+
+    def test_minted_and_kept_inside_are_own_kept_outside_and_other_projects_foreign(self, continued):
+        service, other = continued
+        minted = service.create("owl:Class", None, {"label": {"en": "minted"}})
+        assert not service._foreign(minted.local_id) and not service._foreign(self.NS + "Kept")
+        assert service._foreign("http://xmlns.com/foaf/0.1/Person") and service._foreign(other)
+
+    def test_only_own_entries_can_be_changed_or_deprecated(self, continued):
+        service, other = continued
+        service.update(self.NS + "Kept", {"label": {"en": "still mine"}})
+        for foreign in ("http://xmlns.com/foaf/0.1/Person", other):
+            with pytest.raises(Conflict) as exc:
+                service.update(foreign, {"label": {"en": "changed"}})
+            assert exc.value.code == "resource.reused_read_only"
+            with pytest.raises(Conflict) as exc:
+                service.deprecate(foreign)
+            assert exc.value.code == "resource.reused_not_deprecated"
 
 
 def test_registry_is_complete():

@@ -1,5 +1,5 @@
 import { useCallback } from "react"
-import { isReusing, type ReusingProject } from "@/hooks/use-reuse"
+import { mayBuildOn, type ReusingProject } from "@/hooks/use-reuse"
 import { useView } from "@/hooks/use-view"
 import { isDeprecated, type GraphOptions } from "@/lib/ontology-graph-filter"
 import { isForeign } from "@/lib/resources"
@@ -18,10 +18,10 @@ export function useOntologyFilters(
 ) {
   const [deprecatedView, setDeprecatedView] = useView("deprecated", project.slug)
   const [foreignView, setForeignView] = useView("foreign", project.slug)
-  const buildsOn = isReusing(project) && (project.imports ?? []).length > 0
+  const buildsOn = mayBuildOn(project) && (project.imports ?? []).length > 0
   const deprecated = deprecatedView === "show"
-  const { origin } = project
-  const imported = useCallback((id: string) => isForeign({ origin }, id), [origin])
+  const { effective_namespace } = project
+  const imported = useCallback((id: string) => isForeign({ effective_namespace }, id), [effective_namespace])
   const options: GraphOptions = { deprecated, foreign: !buildsOn || foreignView === "show", imported }
   const setDeprecated = (on: boolean) => {
     setDeprecatedView(on ? "show" : "hide")

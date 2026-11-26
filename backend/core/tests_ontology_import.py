@@ -369,6 +369,18 @@ class TestModes:
         service.delete(EX + "Old")  # removable also after a release
         assert not Resource.objects.filter(project=project, local_id=EX + "Old").exists()
 
+    def test_continued_entries_outside_the_namespace_are_foreign(self, world):
+        """ADR-0032 Consequences (WP-206): a copy of `foaf:Person` in a continued file is read-only; the kept own URIs are not."""
+        users, _ = world
+        person = "http://xmlns.com/foaf/0.1/Person"
+        body = GOOD + f'<{person}> a owl:Class ; rdfs:label "Person"@en .'
+        project, _ = run(users["other"], "continued", body, namespace=EX)  # two namespaces: the importer asks which
+        service = ResourceService(project)
+        service.update(EX + "Thing", {"label": {"en": "still mine"}})
+        with pytest.raises(Conflict) as exc:
+            service.update(person, {"label": {"en": "changed"}})
+        assert exc.value.code == "resource.reused_read_only"
+
     def test_reused_with_own_namespace(self, world):
         users, _ = world
         project, _ = run(users["other"], "reused", namespace="https://own.org/o/")

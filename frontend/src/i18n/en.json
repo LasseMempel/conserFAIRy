@@ -287,7 +287,8 @@
     },
     "reuse": {
       "import_not_found": "This data model does not build on that project, or you cannot see it.",
-      "not_reusing": "Only a data model created to build on others can take classes and properties from them.",
+      "read_only": "This data model is a read-only copy; it cannot build on others.",
+      "wrong_kind": "Only data models can build on others.",
       "not_ontology": "Only data models can be built on.",
       "self": "A data model cannot build on itself.",
       "import_exists": "This data model already builds on version “{{version}}” of that project.",

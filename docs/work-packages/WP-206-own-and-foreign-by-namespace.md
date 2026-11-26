@@ -1,6 +1,6 @@
 # WP-206: Own and foreign follow the namespace; every data model may build on others
 
-Status: ready   <!-- ready set by the human 2026-11-26 ("If everything is decided set ready") -->
+Status: review   <!-- ready set by the human 2026-11-26 ("If everything is decided set ready") -->
 
 Tier: strong+review   ·   Depends on: -   ·   Size: M (one commit series)
 <!-- +review: changes what the reuse endpoints allow (`core/api/reuse.py` callers of `OntologyReuseService`). -->
@@ -74,3 +74,10 @@ That no write path still decides ownership by `origin`; a taken foreign element 
 None.
 
 ## Result
+- One rule: `UriBuilder.owns(project, local_id)` (= `is_own` against the effective namespace); `ResourceGuards._foreign` uses it,
+  and the duplicate guards in `ResourceService` (`_require_resources`, `_require_writable`, `_foreign`) are gone (it inherits them).
+- `OntologyReuseService._require_editable_ontology`: `reuse.wrong_kind` (not an ontology), `reuse.read_only` (frozen).
+- `ProjectService._turns_foreign` refuses a namespace change that moves a kept own URI outside (`project.namespace_fixed`).
+- Frontend: `isForeign` reads `effective_namespace`; `isReusing` → `mayBuildOn` (ontology, not frozen).
+- Error codes `resource.reused_read_only` / `resource.reused_not_deprecated` kept (names only; messages now say "foreign").
+- Open: Q179 (a take whose URI lies inside the own namespace would count as own).

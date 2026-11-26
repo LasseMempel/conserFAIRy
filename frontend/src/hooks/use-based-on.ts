@@ -9,7 +9,7 @@ import type { ReleaseClassOut } from "@/api/app/types.gen"
 import { useProjects } from "@/hooks/use-projects"
 import { CLASS, DATATYPE_PROPERTY, OBJECT_PROPERTY, useMergedTree } from "@/hooks/use-resources"
 import {
-  isReusing,
+  mayBuildOn,
   useAddImport,
   useTakeElements,
   type BuiltOn,
@@ -23,12 +23,12 @@ import { withoutNodes } from "@/lib/tree"
 const OWN_TYPES: Record<ElementKind, string[]> = { class: [CLASS], property: [OBJECT_PROPERTY, DATATYPE_PROPERTY] }
 
 /** The models to pick from besides this one (D1): the versions this data model builds on, then the newest published version of
- * every other readable data model. None for an ontology not created to build on others (D2, until WP-206). */
+ * every other readable data model. None for a frozen ontology, which cannot build on others (ADR-0032 § 3). */
 function useOtherModels(project: ReusingProject): { models: BasedOnModel[]; loading: boolean } {
   const ontologies = useProjects("ontology")
-  const reusing = isReusing(project)
-  const imports = reusing ? (project.imports ?? []) : []
-  const listed = reusing
+  const building = mayBuildOn(project)
+  const imports = building ? (project.imports ?? []) : []
+  const listed = building
     ? (ontologies.data ?? []).filter((p) => p.status === "released" && p.slug !== project.slug)
     : []
   const others = listed.filter((p) => !imports.some((i) => i.project === p.slug))

@@ -287,7 +287,8 @@
     },
     "reuse": {
       "import_not_found": "Dieses Datenmodell baut nicht auf diesem Projekt auf, oder Sie können es nicht sehen.",
-      "not_reusing": "Nur ein Datenmodell, das auf anderen aufbaut, kann Klassen und Eigenschaften daraus übernehmen.",
+      "read_only": "Dieses Datenmodell ist eine schreibgeschützte Kopie und kann nicht auf anderen aufbauen.",
+      "wrong_kind": "Nur Datenmodelle können auf anderen aufbauen.",
       "not_ontology": "Nur auf Datenmodellen kann aufgebaut werden.",
       "self": "Ein Datenmodell kann nicht auf sich selbst aufbauen.",
       "import_exists": "Dieses Datenmodell baut bereits auf Version „{{version}}“ dieses Projekts auf.",

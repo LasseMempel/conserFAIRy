@@ -6,9 +6,9 @@ import pytest
 from django.db import connection, transaction
 from django.test import Client
 
-from core.models import Membership, Project
+from core.models import Membership, Project, Resource
 from core.services.errors import Conflict
-from core.services.projects import MembershipService
+from core.services.projects import MembershipService, ProjectService
 from core.testing import ACTORS, ORCID, build_world, call, client_for, expected_view, expected_write
 
 
@@ -202,6 +202,32 @@ def test_released_project_cannot_be_deleted(world):
     Project.objects.filter(pk=projects["private"].pk).update(status="released")
     response = call(client_for("owner", users), "delete", "/api/projects/private-vocab")
     assert response.status_code == 409 and "field" not in response.json()  # not about one input: shown as an alert
+
+
+class TestNamespaceChange:
+    """Q24 and WP-206 D3: before the first release the namespace may change, but never so that kept own URIs turn foreign."""
+
+    @pytest.fixture
+    def continued(self, world):
+        users, _ = world
+        project = Project.objects.create(
+            slug="cont", kind="ontology", origin="continued", namespace="https://own.org/o/", title={"en": "c"}
+        )
+        Membership.objects.create(project=project, user=users["owner"], role="owner")
+        Resource.objects.create(project=project, type="owl:Class", local_id="https://own.org/o/Kept", data={})
+        Resource.objects.create(project=project, type="owl:Class", local_id="http://xmlns.com/foaf/0.1/Person", data={})
+        return users
+
+    @pytest.mark.parametrize("namespace", ["https://own.org/p/", ""])
+    def test_refused_when_a_kept_own_uri_would_lie_outside(self, continued, namespace):
+        with pytest.raises(Conflict) as exc:
+            ProjectService(continued["owner"]).update("cont", {"namespace": namespace})
+        assert exc.value.code == "project.namespace_fixed"
+        assert Project.objects.get(slug="cont").namespace == "https://own.org/o/"
+
+    def test_allowed_when_every_kept_own_uri_stays_inside(self, continued):
+        ProjectService(continued["owner"]).update("cont", {"namespace": "https://own.org/"})
+        assert Project.objects.get(slug="cont").namespace == "https://own.org/"
 
 
 def test_adding_unknown_orcid_returns_404(world):

@@ -1,9 +1,10 @@
 """Building on releases of other ontologies in the app (WP-053, ADR-0020, ADR-0025 B1/B3).
 
-A reusing ontology (`origin=reused`) names one release per imported project in `Project.imports` and takes chosen classes and
-properties of it as read-only copies: `local_id` = the element's full URI, so ResourceService refuses edits and deprecation of them
-(`_foreign`). The copies keep the release they came from through the `imports` row (no extra field). Authorization of the reusing
-project is done by the caller (core/api/reuse.py); the imported project must be readable by `user`, else it is reported as missing.
+Every editable ontology names one release per imported project in `Project.imports` and takes chosen classes and properties of it
+as read-only copies: `local_id` = the element's full URI, outside the project's namespace, so ResourceService refuses edits and
+deprecation of them (`_foreign`, ADR-0032). The copies keep the release they came from through the `imports` row (no extra field).
+Authorization of the building project is done by the caller (core/api/reuse.py); the imported project must be readable by `user`,
+else it is reported as missing.
 """
 
 import copy
@@ -44,11 +45,12 @@ class OntologyReuseService:
         return release
 
     # --- guards --------------------------------------------------------------
-    def _require_reusing(self) -> None:
-        if self.project.kind != Project.Kind.ONTOLOGY or self.project.origin != Project.Origin.REUSED:
-            raise Conflict(
-                "Only ontologies created to build on others can take elements from them.", code="reuse.not_reusing"
-            )
+    def _require_editable_ontology(self) -> None:
+        """Every editable ontology may build on others, whatever its origin (ADR-0032 § 3); frozen ones are read-only."""
+        if self.project.kind != Project.Kind.ONTOLOGY:
+            raise Conflict("Only ontologies can build on others.", code="reuse.wrong_kind")
+        if self.project.origin == Project.Origin.FROZEN:
+            raise Conflict("Frozen projects are read-only.", code="reuse.read_only")
 
     def _lock(self) -> None:
         """Dependent writes take the project row first (ADR-0024 A4), so two adds or removes run one after another."""
@@ -62,7 +64,7 @@ class OntologyReuseService:
     @transaction.atomic
     def add_import(self, release: Release) -> Release:
         """Build on `release`: at most one release per imported project (ADR-0025 B3); the same release again is a no-op."""
-        self._require_reusing()
+        self._require_editable_ontology()
         if release.project.kind != Project.Kind.ONTOLOGY:
             raise Invalid("Only ontologies can be built on.", field="project", code="reuse.not_ontology")
         if release.project_id == self.project.pk:
@@ -82,7 +84,7 @@ class OntologyReuseService:
     @transaction.atomic
     def remove_import(self, release: Release) -> None:
         """Refused while copies taken from that release (and from no other import) remain."""
-        self._require_reusing()
+        self._require_editable_ontology()
         self._lock()
         self._require_imported(release)
         others = set()
@@ -103,7 +105,7 @@ class OntologyReuseService:
     def add_elements(self, release: Release, uris: list[str]) -> list[Resource]:
         """Copy classes and properties of an imported release; a class brings its superclasses inside that release (D3).
         Elements already in the project are skipped. Returns the new copies."""
-        self._require_reusing()
+        self._require_editable_ontology()
         self._lock()
         self._require_imported(release)
         rows = ReleaseService.resources_by_uri(release)
@@ -143,7 +145,7 @@ class OntologyReuseService:
     @transaction.atomic
     def remove_element(self, release: Release, uri: str) -> None:
         """Remove a copy of that release; refused while resources of this project still point to it (D4, `resource.referenced`)."""
-        self._require_reusing()
+        self._require_editable_ontology()
         self._lock()
         self._require_imported(release)
         if uri not in ReleaseService.resources_by_uri(release):
