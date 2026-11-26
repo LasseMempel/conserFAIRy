@@ -37,7 +37,7 @@ the table gets room for all its columns (human 2026-11-26: the status column was
 As in Task 5.
 
 ## Out of scope
-Changes to the graph itself or to the table's columns; the vocabulary graph (WP-192).
+Changes to the graph itself or to the table's columns; the vocabulary graph (backlog); the documentation graph (WP-231 reuses the view switch).
 
 ## Decisions
 - D1 (human 2026-11-26): one remembered choice per data model for both pages.

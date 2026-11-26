@@ -19,7 +19,7 @@ The only place the order is written. Every Prepare starts here with the first li
 line 4, Test cleanup (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11
 audit rows wait for it. Lines "RDF everywhere", "Data format decision", "KuR seed and SHACL layout follow-up" and "Own and foreign by namespace",
 "Move to conserFAIRy addresses" and "Namespaces of any scheme" left the queue after their batch review (2026-11-26).
-1. Data model and documentation graphs: 226, 042 (human 2026-11-26; 042 on one graph rule for any resource, split at Prepare).
+1. Data model and documentation graphs: 226, 042, 231 (human 2026-11-26; 042 on one graph rule for any resource, split at Prepare into server 042 and screen 231).
 2. Forms without relation modes (ADR-0028 amended 2026-11-26): 172, 227, 228, 229, 230 (split into server and UI batches at Prepare if too big).
 3. Form follow-ups: 181, 177, 171.
 4. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
@@ -142,7 +142,8 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 | 121 | Class tree shows `subClassOf` parents outside the project (external superclasses as read-only nodes, droppable; label: resolved from readable/imported projects, else readable local name with an "outside" badge, else generic "external class"; address only in `TechnicalDetails`; no web fetch; human 2026-11-13); moves then act on all visible parents (Q94) | strong | 033 |
 | 034 | Sunburst view | cheap | 021 |
 | 039 | Vocabulary import in mode `reused` (re-mint notations, new scheme URI, `exactMatch`; conserFAIRy or own namespace) | strong+review | 014, 030 |
-| 042 | Graph of a documentation project on one rule for any resource: nodes = resources, lines = every property whose value is a resource (relations, matches, same-as, links to other projects as outer nodes), plain values as leaves of the selected node only; where-used of terms and records (human 2026-11-26) | strong | 024 |
+| 042 | Graph of a documentation project on one rule for any resource: nodes = resources, lines = every property whose value is a resource (relations, matches, same-as, links to other projects as outer nodes), plain values as leaves of the selected node only; where-used of terms and records (human 2026-11-26); split 2026-11-26: this row is the endpoint | strong+review | 024 |
+| 231 | Graph view of a documentation project: records page switches table / graph, focus moves per click (where-used), leaves of the selected node (split from 042) | strong | 042, 226 |
 | 043 | Staged table import: invalid rows with cell errors, re-mint all | strong | 030, 032 |
 | 044 | Structural (guide) concepts: stored flag, import option for `[label]` concepts, shown in the tree, never pickable (Q31) | strong | 018, 021 |
 
