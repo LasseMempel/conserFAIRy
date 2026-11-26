@@ -59,6 +59,10 @@ reader's visibility.
 - D4 **Unreadable parts.** **Recommendation:** left out and named (title only if visible, else "a private part") in the manifest.
 - D5 **ADR for the LOD export model.** **Recommendation: yes, short** (D1–D3), since exporters, the resolver and WP-143 follow it.
 - D6 **Decided (human 2026-11-25): not in RDF everywhere**; Q42 (D1–D3) is decided on its own later, then 194 gets a queue line.
+- D7 **Q165: own vs foreign in frozen projects** (retargeted here 2026-11-26, human): frozen imports store no namespace, so the
+  ADR-0032 rule would make all their entries foreign; the OWL export treats them as own and omits the namespace, the vocabulary
+  export writes the conserFAIRy one. Proposal (Q165): frozen imports store the detected namespace, one `is_own` rule for all
+  modes, both exports write the stored namespace only. To decide at this package's Prepare.
 
 ## Human steps
 Decide Q42 (D1–D3).

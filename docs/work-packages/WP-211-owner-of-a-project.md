@@ -1,6 +1,6 @@
 # WP-211: Owner of a project in the project data, shown wherever data models are listed
 
-Status: review   <!-- ready set by the human 2026-11-26 ("If everything is decided set ready") -->
+Status: done   <!-- ready set by the human 2026-11-26 ("If everything is decided set ready") -->
 
 Tier: cheap+review   ·   Depends on: WP-159 (done)   ·   Size: S (one commit series)
 <!-- +review: changes `ProjectOut` (every project endpoint, `core/api/projects.py`). -->
@@ -73,3 +73,13 @@ None.
   callers; the owners query count test uses an anonymous caller.
 
 ## Review
+2026-11-26, Claude Opus 5.5 (fresh session), diff `reviewed..HEAD`.
+- Checks 1–13: pass. No new endpoint; `owners` is read only with the project, so its visibility is the project's (anonymous for
+  public, 404 for private, tested); names stripped, empty ones left out; the ORCID link is built from a validated iD
+  (`isValidOrcid`, `orcidUrl`, ADR-0018); privacy notice updated in de + en; one list query (count test).
+- Seams looked at (check 11): `project_out` / `ProjectService.list` (prefetch), detail path (one extra query per project),
+  frontend readers of `ProjectOut.owners` (`release-picker.tsx`, `based-on-parts.tsx`, `use-based-on.ts`, `use-based-on-dialog.ts`).
+- F1: `ProjectOwners` keyed each name by ORCID iD + name, so two owners with the same name and no iD clashed. **Fixed:** keyed by
+  position + name. Test: `project-owners.test.tsx` (fails on the old key).
+- Verdict: **pass**.
+

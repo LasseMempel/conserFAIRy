@@ -1,6 +1,6 @@
 # WP-206: Own and foreign follow the namespace; every data model may build on others
 
-Status: review   <!-- ready set by the human 2026-11-26 ("If everything is decided set ready") -->
+Status: done   <!-- ready set by the human 2026-11-26 ("If everything is decided set ready") -->
 
 Tier: strong+review   ·   Depends on: -   ·   Size: M (one commit series)
 <!-- +review: changes what the reuse endpoints allow (`core/api/reuse.py` callers of `OntologyReuseService`). -->
@@ -84,3 +84,25 @@ None.
   review** as a review fix commit of WP-206. `OntologyReuseService` refuses taking an element, and adding a release to build on,
   whose URIs lie inside this project's effective namespace (one error code, i18n de + en); pytest: refused for a project whose
   stored namespace contains the built-on model's, allowed otherwise.
+
+## Review
+2026-11-26, Claude Opus 5.5 (fresh session), diff `reviewed..HEAD`.
+- Checks 1–10, 12, 13: pass. No write path decides ownership by `origin` any more (`rg "Origin.REUSED"`: importers only, at
+  creation); `ResourceService` update/deprecate/delete, `PropertyRules.follow` and the OWL export all go through `UriBuilder.owns`
+  / `is_own`. Permission tests for `add_import` (allowed and denied, every origin, frozen refused) are there.
+- Seams looked at (check 11): `ResourceGuards._foreign` and its callers in `resources.py` and `properties.py`,
+  `exporters/ontology.py`, `ProjectService.update` / `_check_uri_change`, `OntologyReuseService` (locks), `importers/base.py` and
+  `importers/ontology.py`, frontend `isForeign` / `mayEditResource` / `mayBuildOn` readers.
+- F1 (Q179, decided): a take, a built-on release or a "reused" file import whose addresses lie inside the own namespace made the
+  copies own and editable. **Fixed:** `OntologyReuseService._require_outside_namespace` (take and `add_import`),
+  `ProjectImportService.refuse_kept_inside` (reused import with an own namespace), one code `reuse.inside_namespace` (de + en).
+  Tests: `TestInsideTheOwnNamespace`, `test_reused_refused_when_its_own_namespace_contains_the_elements` (fail on the old code).
+- F2: the namespace check covered only own → foreign; a new namespace containing a taken copy turned it own. **Fixed:**
+  `_turns_foreign` → `_changes_owner` (any kept URI changing side). Test: `test_refused_when_a_taken_foreign_uri_would_lie_inside`.
+- F3: `ProjectService.update` read the project without a lock, so a take (or release) committed between the URI checks and the
+  full `save()` slipped past them. **Fixed:** the update takes the project row (ADR-0024 A4). Test:
+  `test_a_namespace_change_waits_for_a_take_and_then_refuses` (fails without the lock).
+- F4 (pre-existing, left open): server and browser disagree on which local ids are absolute (`http`/`https`/`urn` vs any scheme),
+  so WP-206 D1's mirrored rule differs for e.g. `tag:` URIs → **Q180** in `docs/open-questions.md`.
+- Verdict: **pass** (F1–F3 fixed in the review fix commit, F4 open as Q180).
+

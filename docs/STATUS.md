@@ -6,13 +6,14 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
 ## Backend (`backend/`)
 - Operation ids = view names; ORCID the only login (iD + name only). Private projects answer 404 to non-members; writes need
   session + CSRF.
-- Projects: namespace/URI editable until the first release, never so that kept own URIs turn foreign; a last owner cannot
-  leave; header writes send `revision`. `origin` is provenance: only `frozen` changes behaviour (read-only).
+- Projects: namespace/URI editable until the first release, never moving a kept URI between own and foreign; a last owner
+  cannot leave; header writes send `revision`. `origin` is provenance: only `frozen` changes behaviour (read-only).
 - Resources: hierarchies acyclic; edits send `updated_at` (409); the type is fixed except
   datatype ↔ object property while in no release. `inverseOf` stored once, a pair follows on edit (`PropertyRules`).
   `LinkInheritance` moves own `{ref}` links of active entries to an internal `replaced_by` (ADR-0031).
 - Platform URIs (ADR-0025 B1): frozen/continued imports refuse kept platform URIs. Own = inside the effective namespace
-  (`UriBuilder.owns`; writes, OWL export and browser share it, ADR-0032), all else foreign and read-only.
+  (`UriBuilder.owns`; writes, OWL export and browser share it, ADR-0032), all else foreign and read-only; no copy
+  inside the own namespace (Q179).
   `LinkBuilder.resolve_uri`: same project → connected readable projects → single public match; another project's URI resolves
   only within its latest release, except records of a readable documentation project. Only own referrers block a delete.
 - Releases: immutable; freeze published resources. `ReleaseChain` walks the snapshots' `imports` (cycles end;
@@ -32,8 +33,8 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
   only losing the last member owner makes the admins owners (`FallbackOwners`); lock project → organisation.
 - Settings: `URL_PREFIX` → script name, static URL, cookie paths. Caches are read only after the permission check.
 - Exports: every RDF writer sits on `exporters/output.py`; entries come from live rows or a snapshot (`ProjectContent`), so a
-  release export is its snapshot. Downloads `/rdf` and `/releases/{v}/rdf`: the kind picks the download (`project_rdf.DOWNLOADS`),
-  the download its `FORMATS` (else 422 `export.wrong_kind`). One entry: `resources/item/rdf?id=` and `records/{id}/rdf` (also per
+  release export is its snapshot. Downloads `/rdf`, `/releases/{v}/rdf`: kind → download (`project_rdf.DOWNLOADS`) →
+  its `FORMATS` (else 422). One entry: `resources/item/rdf?id=` and `records/{id}/rdf` (also per
   release), never cached, shown only in `TechnicalDetails`. OWL: `owl:imports` only of readable built-on releases (`BuiltOn`, in the cache key).
 - Resolver (WP-038): `id/<path>` (plain Django view; nginx forwards `/id/`) reads URIs only through
   `UriBuilder.split` and answers 303 (`Vary: Accept`) to `FRONTEND_BASE_URL` + the app page or the latest release's RDF (a version
