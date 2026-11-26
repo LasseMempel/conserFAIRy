@@ -1,6 +1,6 @@
 # WP-219: Continue own work at conserFAIRy addresses
 
-Status: review   <!-- set by the human 2026-11-26 ("Otherwise set ready"); implemented 2026-11-26 -->
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-221   ·   Size: M (one commit series)
 <!-- +review: changes the import parsers' use case (`backend/core/services/importers/`) and the import endpoint. -->
@@ -83,3 +83,11 @@ None.
   namespace check, as before (not in scope).
 
 ## Review
+2026-11-26, reviewer Claude (fresh session). Diff `reviewed..HEAD` (batches "Move to conserFAIRy addresses" and "Namespaces of any scheme"); `make tested` confirms the batch-end run covers HEAD.
+- Seams looked at: `ProjectImportService.run` (move before `refuse_platform_uris`, `prepare`, `_project_data`; project `uri`
+  and version IRI dropped, `kept_uris` and `_overlaps` skip the file IRI), `AddressMove.remap` against `Ref` (`extra="forbid"`, so
+  `{"ref"}` is the only in-project shape; mapper `mapping.py:157`), deprecations remapped, `api/imports.py` (`getattr`, profiles
+  have no field), `seed.py --addresses`. Dry run: everything after `AddressMove` runs inside the rolled-back transaction.
+- Review focus holds: moved entries have notation local ids only (`tests_import_addresses.py`), foreign entries keep their URI,
+  the dry run writes nothing; endpoint allowed and denied tests present.
+- Findings: none. Verdict: **pass**.

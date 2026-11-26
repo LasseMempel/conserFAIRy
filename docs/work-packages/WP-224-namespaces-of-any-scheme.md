@@ -1,6 +1,6 @@
 # WP-224: Namespaces of any scheme (`tag:`, `urn:` …)
 
-Status: review   <!-- ready set by the human 2026-11-26 ("Set all ready if fully prepared") -->
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-221, WP-219   ·   Size: S (one commit series)
 <!-- +review: changes the namespace input of the project and import endpoints and importers/base.py (AGENTS.md § Security-sensitive areas). -->
@@ -79,3 +79,10 @@ None.
 - Cleanup in the changed function: a doubled `@transaction.atomic` on `ProjectService.update` removed.
 
 ## Review
+2026-11-26, reviewer Claude (fresh session). Diff `reviewed..HEAD` (batches "Move to conserFAIRy addresses" and "Namespaces of any scheme"); `make tested` confirms the batch-end run covers HEAD.
+- Seams looked at: `Address` (`schemas/fields.py`) under `ProjectUri`/`Namespace` (project create/update, both imports via
+  `base.py:_namespace`); `_require_uri` on create and update (cleared `""` becomes None first, so dropping the address is refused);
+  `UriBuilder.namespace_uri`; project addresses of other schemes render as text (`ExternalLink` uses `safeHttpUrl`).
+- Acceptance: `javascript:`, `data:`, `file:` … refused as namespace and project address (`NOT_ADDRESSES`, tests in
+  `tests_scheme_namespaces.py`); `{uri}` values stay `HttpUri`.
+- Findings: none. Verdict: **pass**.

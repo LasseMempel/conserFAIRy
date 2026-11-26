@@ -1,6 +1,6 @@
 # WP-221: One rule for which local ids are full addresses
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: -   ·   Size: S (one commit series)
 <!-- +review: changes importers/base.py and links.py (AGENTS.md § Security-sensitive areas). -->
@@ -64,3 +64,10 @@ None.
   The test asserting 422 for `javascript:alert(1)` as entry id was rewritten to 404 (`tests_entry_rdf.py`).
 
 ## Review
+2026-11-26, reviewer Claude (fresh session). Diff `reviewed..HEAD` (batches "Move to conserFAIRy addresses" and "Namespaces of any scheme"); `make tested` confirms the batch-end run covers HEAD.
+- Seams looked at: `is_absolute_uri` callers via `identifiers.ABSOLUTE`; `KEPT_URI` moved next to it and used by `projects.py`
+  (one pattern, checked against the same case list in `tests_absolute_ids.py`); `ENTRY_ID_PATTERN` (lookup only, a `javascript:` id
+  answers 404, rewritten test named in Result).
+- Review focus holds: `{uri}` values stay `HttpUri` (`schemas/refs.py`), browser links go through `safeHttpUrl` (`ExternalLink`,
+  `import-report.tsx`, `property-value.tsx`); `is_valid_iri` only guards RDF output.
+- Findings: none. Verdict: **pass**.

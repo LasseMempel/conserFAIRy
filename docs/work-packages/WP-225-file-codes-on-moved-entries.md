@@ -1,6 +1,6 @@
 # WP-225: Keep the file's codes when entries move to conserFAIRy addresses
 
-Status: review   <!-- ready set by the human 2026-11-26 ("Set all ready if fully prepared") -->
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-219, WP-222   ·   Size: M (one commit series; estimate ~300 production + ~350 test lines)
 <!-- +review: changes the import endpoints, `core/services/importers/` and resource writes (AGENTS.md § Security-sensitive areas). -->
@@ -77,3 +77,13 @@ None.
   name as the CSV column. `codes` exists on vocabulary imports only (data models have no codes).
 - Tests: `core/tests_file_codes.py` (new), a moved-entry case in `core/tests_vocabulary_export.py`; vitest in
   `import-flow.test.tsx`, `new-addresses.test.tsx`. No test deleted or rewritten.
+
+## Review
+2026-11-26, reviewer Claude (fresh session). Diff `reviewed..HEAD` (batches "Move to conserFAIRy addresses" and "Namespaces of any scheme"); `make tested` confirms the batch-end run covers HEAD.
+- Seams looked at: `FileCodes.clean` in `clean_batch` (new imports and `EditionWriter.apply`, `fresh=False`: removed entries
+  keep their codes in `_outside`); `FileCodes.keep` in `ResourceService.update` (forms send the stored code back through `rest`,
+  `resource-form.ts` never shows it, so a normal save passes); `NotationGenerator.taken` in `generate` and `claim`, `batch` with the
+  file's codes reserved; `_store` writes the `codes` report and `file_code` per move after `bulk_create`. No concurrent writer:
+  codes are only written by imports into a new project, and are fixed afterwards.
+- Output: the CSV escapes formula starts and quotes (`lib/csv.ts`, tested); codes render as text.
+- Findings: none. Verdict: **pass**.

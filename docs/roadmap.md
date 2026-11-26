@@ -16,20 +16,18 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 ## Order of the next batches (human, 2026-11-12; 2026-11-17; 2026-11-18; 2026-11-20; 2026-11-22; 2026-11-24; 2026-11-26)
 The only place the order is written. Every Prepare starts here with the first line; when every package of a batch is done, its line goes
 (at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). The next seam audit (`docs/audit/`) follows
-line 6, Test cleanup (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11
-audit rows wait for it. Lines "RDF everywhere", "Data format decision", "KuR seed and SHACL layout follow-up" and "Own and foreign by namespace"
-left the queue after their batch review (2026-11-26).
-1. Move to conserFAIRy addresses: 221, 219, 222, 225 (Q177, Q180, Q183; human 2026-11-26; split at Prepare; form files for old addresses dropped; 225 before the batch review).
-2. Namespaces of any scheme: 224 (Q182; human 2026-11-26).
-3. Data model and documentation graphs: 226, 042 (human 2026-11-26; 042 on one graph rule for any resource, split at Prepare).
-4. Forms without relation modes (ADR-0028 amended 2026-11-26): 172, 227, 228, 229, 230 (split into server and UI batches at Prepare if too big).
-5. Form follow-ups: 181, 177, 171.
-6. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
-7. Comments: 050, 052.
-8. FrankenVoc on conserFAIRy vocabularies: 065, 207 (if there is time before the meeting).
-9. Documentation CSV (ADR-0030): 041, 138, 164, 165.
-10. Then the special-case audit 187, 183, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
-11. Usability: 174, 175, 173, then 176.
+line 4, Test cleanup (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11
+audit rows wait for it. Lines "RDF everywhere", "Data format decision", "KuR seed and SHACL layout follow-up" and "Own and foreign by namespace",
+"Move to conserFAIRy addresses" and "Namespaces of any scheme" left the queue after their batch review (2026-11-26).
+1. Data model and documentation graphs: 226, 042 (human 2026-11-26; 042 on one graph rule for any resource, split at Prepare).
+2. Forms without relation modes (ADR-0028 amended 2026-11-26): 172, 227, 228, 229, 230 (split into server and UI batches at Prepare if too big).
+3. Form follow-ups: 181, 177, 171.
+4. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
+5. Comments: 050, 052.
+6. FrankenVoc on conserFAIRy vocabularies: 065, 207 (if there is time before the meeting).
+7. Documentation CSV (ADR-0030): 041, 138, 164, 165.
+8. Then the special-case audit 187, 183, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
+9. Usability: 174, 175, 173, then 176.
 
 ## Editing (human, 2026-11-12)
 Vocabularies, ontologies and forms become editable. Paths: vocabularies in the detail view, tree (hierarchy) and table;
