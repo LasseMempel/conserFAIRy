@@ -2419,7 +2419,7 @@
             "name": "id",
             "schema": {
               "description": "Notation or kept URI of the entry",
-              "pattern": "^(?:[A-Za-z0-9._~-]{1,100}|(?:https?://|urn:)[^\\x00-\\x20<>\"{}|\\\\^`\\x7f]{1,1990})$",
+              "pattern": "^(?:[A-Za-z0-9._~-]{1,100}|[A-Za-z][A-Za-z0-9+.-]*:[^\\x00-\\x20<>\"{}|\\\\^`\\x7f]{1,1990})$",
               "title": "Id",
               "type": "string"
             },
@@ -2483,7 +2483,7 @@
             "name": "id",
             "schema": {
               "description": "Notation or kept URI of the entry",
-              "pattern": "^(?:[A-Za-z0-9._~-]{1,100}|(?:https?://|urn:)[^\\x00-\\x20<>\"{}|\\\\^`\\x7f]{1,1990})$",
+              "pattern": "^(?:[A-Za-z0-9._~-]{1,100}|[A-Za-z][A-Za-z0-9+.-]*:[^\\x00-\\x20<>\"{}|\\\\^`\\x7f]{1,1990})$",
               "title": "Id",
               "type": "string"
             },

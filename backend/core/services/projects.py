@@ -1,22 +1,20 @@
 """Project and membership use cases (WP-010). Authorization via ProjectPermissions only."""
 
 from django.db import IntegrityError, transaction
-from django.db.models import Prefetch, Q
+from django.db.models import Prefetch
 
 from core.models import Membership, Organisation, Project, Resource
 from core.permissions import ProjectPermissions
 from core.services.errors import Conflict, Forbidden, Invalid, NotFound
 from core.services.fallback_owners import FallbackOwners
 from core.services.graph import GraphService
-from core.services.identifiers import UriBuilder
+from core.services.identifiers import KEPT_URI, UriBuilder
 from core.services.organisations import OrganisationService
 from core.services.sources.service import VocabularySourceService
 from core.services.users import UserDirectory
 
 Role = Membership.Role
 URI_FIELDS = ("namespace", "uri")
-# Minted local ids are notations; kept original URIs start with a scheme (identifiers.is_absolute_uri).
-KEPT_URI = Q(local_id__startswith="http://") | Q(local_id__startswith="https://") | Q(local_id__startswith="urn:")
 OWNER_MEMBERSHIPS = Membership.objects.filter(role=Role.OWNER).select_related("user").order_by("created_at", "pk")
 
 

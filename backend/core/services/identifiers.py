@@ -18,9 +18,15 @@ STRICT = re.compile(rf"^[{ALPHABET}]{{{LENGTH}}}$")
 # A record as a path parameter: its notation (records are minted through the API only, ADR-0031 § 1).
 NOTATION_PATTERN = STRICT.pattern
 LEGACY = re.compile(r"^[A-Za-z0-9._~-]{1,100}$")
+# A full address starts with a scheme (RFC 3986 § 3.1), the same rule as the browser's `isAbsoluteId` (Q180). Notations never
+# contain `:`, so no notation matches.
+SCHEME = r"[A-Za-z][A-Za-z0-9+.-]*:"
+ABSOLUTE = re.compile(rf"^{SCHEME}")
+# The same rule as an ORM filter: kept original URIs (ADR-0020) among a project's local ids.
+KEPT_URI = Q(local_id__regex=ABSOLUTE.pattern)
 # An entry of a vocabulary or ontology as a query parameter (WP-212): a notation (minted or imported) or a kept URI (ADR-0020)
 # without the characters `is_valid_iri` refuses.
-ENTRY_ID_PATTERN = r'^(?:[A-Za-z0-9._~-]{1,100}|(?:https?://|urn:)[^\x00-\x20<>"{}|\\^`\x7f]{1,1990})$'
+ENTRY_ID_PATTERN = r"^(?:[A-Za-z0-9._~-]{1,100}|" + SCHEME + r'[^\x00-\x20<>"{}|\\^`\x7f]{1,1990})$'
 DEFAULT_PORTS = {"http": 80, "https": 443}
 
 
@@ -74,7 +80,7 @@ class NotationGenerator:
 
 def is_absolute_uri(value: str) -> bool:
     """Kept original URIs are stored as the full URI in `local_id` (ADR-0020); minted ids are notations."""
-    return value.startswith(("http://", "https://", "urn:"))
+    return bool(ABSOLUTE.match(value))
 
 
 _NOT_IN_IRI = re.compile(r'[\x00-\x20<>"{}|\\^`\x7f]')

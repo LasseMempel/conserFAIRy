@@ -1,6 +1,6 @@
 # WP-221: One rule for which local ids are full addresses
 
-Status: ready   <!-- set by the human 2026-11-26 ("Otherwise set ready") -->
+Status: review
 
 Tier: strong+review   ·   Depends on: -   ·   Size: S (one commit series)
 <!-- +review: changes importers/base.py and links.py (AGENTS.md § Security-sensitive areas). -->
@@ -53,5 +53,14 @@ None (Q180 recommendation; placed in this batch by the human 2026-11-26).
 None.
 
 ## Result
+- `identifiers.py`: `SCHEME`/`ABSOLUTE` (`^[A-Za-z][A-Za-z0-9+.-]*:`), `is_absolute_uri` uses it, `KEPT_URI` = `local_id__regex` of the
+  same pattern (moved from `projects.py`), `ENTRY_ID_PATTERN` accepts any scheme (else a `tag:` entry had no RDF download).
+- Task 3 deviates: a project namespace must be http(s) (`schemas.projects.Namespace`), so `tag:example.org,2026:` is refused at
+  import. The test imports a `tag:` element into a `continued` project with namespace `https://example.org/t/` (foreign, kept
+  through release and export, beside an own http element); "own inside a `tag:` namespace" is checked on `UriBuilder.is_own`.
+  Whether namespaces should accept other schemes: Q182.
+- Review focus: `{uri}` values stay `HttpUri` (http/https only), links in the browser `safeHttpUrl`; the wider rule reaches
+  `is_valid_iri` (RDF output only, `javascript:` there is a valid IRI and never rendered) and the entry id (lookup only, 404).
+  The test asserting 422 for `javascript:alert(1)` as entry id was rewritten to 404 (`tests_entry_rdf.py`).
 
 ## Review

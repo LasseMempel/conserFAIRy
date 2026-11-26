@@ -13,7 +13,8 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
   `LinkInheritance` moves own `{ref}` links of active entries to an internal `replaced_by` (ADR-0031).
 - Platform URIs (ADR-0025 B1): frozen/continued imports refuse kept platform URIs. Own = inside the effective namespace
   (`UriBuilder.owns`; writes, OWL export and browser share it, ADR-0032), all else foreign and read-only; no copy
-  inside the own namespace (Q179).
+  inside the own namespace (Q179). A local id is a full address iff it starts with a `scheme:` (`identifiers.ABSOLUTE`,
+  `KEPT_URI`, browser `isAbsoluteId`; cases in `frontend/src/test/fixtures/local-ids.json`); namespaces stay http(s) (Q182).
   `LinkBuilder.resolve_uri`: same project → connected readable projects → single public match; another project's URI resolves
   only within its latest release, except records of a readable documentation project. Only own referrers block a delete.
 - Releases: immutable; freeze published resources. `ReleaseChain` walks the snapshots' `imports` (cycles end;

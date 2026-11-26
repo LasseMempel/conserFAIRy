@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
-import { isForeign, mayEditResource } from "@/lib/resources"
+import { isAbsoluteId, isForeign, mayEditResource } from "@/lib/resources"
 import { projectFixture } from "@/test/fixtures"
+import localIds from "@/test/fixtures/local-ids.json"
 
 // The same cases as the server's own/foreign rule (core/tests_resources_service.py, WP-206 D1).
 const NS = "https://example.org/kur/"
@@ -14,6 +15,12 @@ describe("own and foreign follow the namespace (ADR-0032 § 2)", () => {
     ["an entry of another platform project", "https://example.org/kur2/K1", true],
   ])("%s", (_, localId, foreign) => {
     expect(isForeign(project(), localId)).toBe(foreign)
+  })
+
+  // The case list the server checks too (core/tests_absolute_ids.py, WP-221): any `scheme:` is a full address.
+  it.each(localIds.cases)("$id", ({ id, absolute, foreign }) => {
+    expect(isAbsoluteId(id)).toBe(absolute)
+    expect(isForeign(projectFixture({ effective_namespace: localIds.namespace }), id)).toBe(foreign)
   })
 
   it("does not depend on the origin; foreign entries are never editable, frozen projects not at all", () => {

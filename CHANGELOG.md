@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-221: One rule for which local ids are full addresses (Q180, 2026-11-26)
+- Server and browser agree: a stored local id that starts with a scheme (`tag:`, `ftp:`, `urn:`, `http:` …, RFC 3986) is a kept
+  address, everything else a notation. Before, the server knew only `http://`, `https://` and `urn:`, so a `tag:` element was
+  editable and got the namespace prefixed in releases while the browser showed it as foreign. It is now foreign on both sides,
+  written as it is in releases and the OWL export, and its own RDF download (`resources/item/rdf?id=`) accepts it.
+- `KEPT_URI` (the ORM filter for namespace changes) moved next to `is_absolute_uri` and uses the same pattern.
+- Tests: `core/tests_absolute_ids.py` (new; shared case list `frontend/src/test/fixtures/local-ids.json`, also read by
+  `lib/resources.test.ts`); `core/tests_entry_rdf.py`: `javascript:alert(1)` is now a well-formed unknown address (404) instead of
+  a refused id (422), refused ids get `:x` and `tag:a"b`.
+
 ### WP-206 review fix: no foreign copy inside the own namespace (Q179, 2026-11-26)
 - Taking classes or properties, building on a version, and importing a file as "reused" are refused (`reuse.inside_namespace`,
   de + en) when the copied addresses lie inside the project's own namespace: they would count as own and become editable.

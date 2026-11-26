@@ -1,0 +1,15 @@
+{
+  "_comment": "WP-221 (Q180): one case list for which stored local ids are full addresses, used by backend (core/tests_absolute_ids.py) and frontend (lib/resources.test.ts). `foreign` is against `namespace`.",
+  "namespace": "https://example.org/kur/",
+  "cases": [
+    { "id": "http://xmlns.com/foaf/0.1/Person", "absolute": true, "foreign": true },
+    { "id": "https://example.org/kur/Painting", "absolute": true, "foreign": false },
+    { "id": "https://example.org/kur2/K1", "absolute": true, "foreign": true },
+    { "id": "urn:isbn:9783161484100", "absolute": true, "foreign": true },
+    { "id": "tag:example.org,2026:Painting", "absolute": true, "foreign": true },
+    { "id": "ftp://example.org/x", "absolute": true, "foreign": true },
+    { "id": "K2M4P7", "absolute": false, "foreign": false },
+    { "id": "kur_1.2-a~b", "absolute": false, "foreign": false },
+    { "id": "", "absolute": false, "foreign": false }
+  ]
+}

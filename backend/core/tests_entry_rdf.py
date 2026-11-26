@@ -116,17 +116,26 @@ def test_unknown_entries_and_releases_are_404(voc):
         assert client.get(url, {"id": "CCCCCC"}).status_code == 404
 
 
-@pytest.mark.parametrize("value", ["<x>", "a b", "ab/cd", "javascript:alert(1)", 'https://x.org/a"b', "x" * 101])
+@pytest.mark.parametrize("value", ["<x>", "a b", "ab/cd", ":x", 'https://x.org/a"b', 'tag:a"b', "x" * 101])
 def test_the_id_is_a_notation_or_a_kept_uri(voc, value):
     users, _ = voc
     response = client_for("viewer", users).get("/api/projects/private-vocab/resources/item/rdf", {"id": value})
     assert response.status_code == 422
 
 
+@pytest.mark.parametrize("value", ["tag:example.org,2026:Painting", "javascript:alert(1)"])
+def test_an_address_of_any_scheme_is_looked_up(voc, value):
+    """Any `scheme:` is a full address (WP-221, Q180); an unknown one is not found, like an unknown notation."""
+    users, _ = voc
+    response = client_for("viewer", users).get("/api/projects/private-vocab/resources/item/rdf", {"id": value})
+    assert response.status_code == 404
+
+
 def test_a_kept_uri_names_the_file_by_its_last_segment():
     assert EntryRdfService.file_part("https://example.org/onto/Thing") == "Thing"
     assert EntryRdfService.file_part("https://example.org/onto#has%20part") == "has-20part"
     assert EntryRdfService.file_part("urn:x:") == "x"
+    assert EntryRdfService.file_part("tag:example.org,2026:Painting") == "Painting"
 
 
 def test_records_have_their_own_route(setup):
