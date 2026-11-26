@@ -1,6 +1,6 @@
 # WP-226: Data model views: table or graph, one at a time
 
-Status: draft
+Status: ready   <!-- set by the human 2026-11-26 ("yes") -->
 
 Tier: cheap   ·   Depends on: –   ·   Size: S (one commit series)
 

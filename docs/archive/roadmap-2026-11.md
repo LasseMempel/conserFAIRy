@@ -200,3 +200,12 @@ Finished rows of the MVP follow-ups, audit, production and URI sections (moved 2
 |---|---|---|---|
 | 206 | Own and foreign follow the namespace; every editable data model may build on others and take elements (ADR-0032, closes Q150) | strong+review | - |
 | 211 | Owner of a project: the owner's display name in `ProjectOut` (projects list and detail), shown wherever data models are listed ("Based on" model list, release picker), so two copies of one model differ (Q163) | cheap+review | 159 |
+
+## Move to conserFAIRy addresses; Namespaces of any scheme (done 2026-11-26)
+| WP | Title | Tier | Depends |
+|---|---|---|---|
+| 219 | Continue own work at conserFAIRy addresses (import option, backend): every own entry of a continued vocabulary or data model gets a minted notation, the old URI kept as a match (Q177; human 2026-11-26) | strong+review | 221 |
+| 221 | One rule for which local ids are full addresses, server and browser (Q180) | strong+review | - |
+| 222 | The addresses question in the import dialog, report with old → new and CSV download | strong | 219 |
+| 224 | Namespaces of any scheme: keep `tag:`/`urn:` addresses when continuing a file (Q182, human 2026-11-26) | strong+review | 221, 219 |
+| 225 | Keep the file's codes when entries move to conserFAIRy addresses; option to use conserFAIRy codes too (Q183 (d), human 2026-11-26) | strong+review | 219, 222 |

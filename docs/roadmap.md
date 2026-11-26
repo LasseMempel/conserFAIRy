@@ -96,9 +96,6 @@ reproducing test is fixed when its `AUDIT-n` marker (`core/tests_audit.py`, `src
 | WP | Title | Tier | Depends |
 |---|---|---|---|
 | 187 | Special-case audit (human 2026-11-20): screen the codebase for per-kind rules, flags and code paths that one general rule could replace (AGENTS.md § Engineering rules, pattern ADR-0031); every finding becomes a roadmap row or an open question; report in `docs/audit/` | strong | - |
-| 219 | Continue own work at conserFAIRy addresses (import option, backend): every own entry of a continued vocabulary or data model gets a minted notation, the old URI kept as a match (Q177; human 2026-11-26) | strong+review | 221 |
-| 221 | One rule for which local ids are full addresses, server and browser (Q180) | strong+review | - |
-| 222 | The addresses question in the import dialog, report with old → new and CSV download | strong | 219 |
 | 079 | Project metadata: shapes ETag follows title and license; what owners may change on a frozen project (audit 01 § AUDIT-14, AUDIT-26; Q54) | strong+review | 016 |
 | 082 | Delete a wrongly imported frozen or continued project while nothing uses its releases (audit 01 § Q-A; Q53) | strong+review | 013 |
 | 085 | Frontend bundle: routes loaded on demand (record form, form designer, setup), inactive locale on demand, size budget for the entry chunk in `frontend/scripts/test.sh` (audit 05 § Frontend bundle) | cheap | 020 |
@@ -180,8 +177,6 @@ Batches E and F are done; G: 101–102 with 184–185 done (archive: `docs/archi
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
-| 224 | Namespaces of any scheme: keep `tag:`/`urn:` addresses when continuing a file (Q182, human 2026-11-26) | strong+review | 221, 219 |
-| 225 | Keep the file's codes when entries move to conserFAIRy addresses; option to use conserFAIRy codes too (Q183 (d), human 2026-11-26) | strong+review | 219, 222 |
 | 110 | Reusing ontology on a newer base release (compatibility report, reused copies updated; split from 099) | strong | 099 |
 | 202 | Project lists filtered and sorted by organisation (public and own projects; Q154 d, human 2026-11-24) | strong+review | 185 |
 | 220 | BACKLOG: pick people by ORCID: search the public ORCID API when adding members, creators and persons in records (outbound; Q178 b, human 2026-11-26: later) | strong+review | 211 |

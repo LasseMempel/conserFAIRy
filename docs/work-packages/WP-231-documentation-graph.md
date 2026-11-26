@@ -1,6 +1,6 @@
 # WP-231: Graph view of a documentation project
 
-Status: draft
+Status: ready   <!-- set by the human 2026-11-26 ("yes") -->
 
 Tier: strong   ·   Depends on: WP-042, WP-226   ·   Size: M (one commit series; estimate ~350 production + ~300 test lines)
 
@@ -51,13 +51,13 @@ Editing in the graph (linking by drag as in the class graph); the vocabulary gra
 
 ## Decisions
 - D1 **Where the graph starts.** Options: (a) the record selected in the table, else the most recently changed one: never empty,
-  follows the person's work; (b) an empty canvas with a search: one more step every time. Recommendation (a).
+  follows the person's work; (b) an empty canvas with a search: one more step every time. Recommendation (a). **Decided 2026-11-26 (human): (a).**
 - D2 **Which view first.** Options: (a) the table stays first, the graph is a choice (remembered per project): the list of records is
   what most people come for; (b) the graph first, as decided for data models (WP-226 D2): a documentation project is mostly read
-  record by record, so the graph alone shows less. Recommendation (a).
+  record by record, so the graph alone shows less. Recommendation (a). **Decided 2026-11-26 (human): (a).**
 - D3 **Leaves.** Options: (a) the selected node's plain values as small leaves on the canvas (as the roadmap row says): one look,
   but a record with 30 values crowds the graph, so at most 12 leaves and "+ N more" opens the record; (b) a side panel with the
-  values instead of leaves: tidier, but not what the row asked for. Recommendation (a) with the cap of 12.
+  values instead of leaves: tidier, but not what the row asked for. Recommendation (a) with the cap of 12. **Decided 2026-11-26 (human): (a), at most 12 leaves.**
 
 ## Human steps
 None.

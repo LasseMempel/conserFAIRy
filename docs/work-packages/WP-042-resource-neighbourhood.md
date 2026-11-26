@@ -1,6 +1,6 @@
 # WP-042: The neighbourhood of any entry (graph endpoint)
 
-Status: draft
+Status: ready   <!-- set by the human 2026-11-26 ("yes") -->
 
 Tier: strong+review   ·   Depends on: WP-024   ·   Size: M (one commit series; estimate ~250 production + ~300 test lines)
 <!-- +review: a new endpoint (AGENTS.md § Security-sensitive areas). -->
