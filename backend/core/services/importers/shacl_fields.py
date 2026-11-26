@@ -88,7 +88,9 @@ class ShaclFields:
     def value_shapes(self, shapes: list) -> ValueShapes:
         g, found = self.mapper.graph, ValueShapes(self.mapper.graph)
         for ps in shapes:
-            if (ps, SH.name, None) not in g and not isinstance(g.value(ps, SH.node), BNode):
+            qualified = g.value(ps, SH.qualifiedValueShape)  # a qualified intermediate step has its inner steps there
+            inner = g.value(ps if qualified is None else qualified, SH.node)
+            if (ps, SH.name, None) not in g and not isinstance(inner, BNode):
                 key = step_key(g, ps)
                 if key is not None:
                     found.shapes.add(ps)

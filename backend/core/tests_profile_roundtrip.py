@@ -77,6 +77,21 @@ def test_round_trip_keeps_three_class_forms_and_their_modes(world, ontology):
     assert by_class(reimport(profile)) == by_class(content(profile))
 
 
+def test_round_trip_keeps_qualified_intermediate_steps(world, ontology):
+    """Two intermediate steps on one property, told apart by class: their inner steps sit in `sh:qualifiedValueShape`, and
+    the import must not take them for value shapes (review of WP-213)."""
+    owner = world[0]["owner"]
+    project = ProjectService(owner).create({"slug": "parts", "kind": "profile", "title": {"en": "parts"}})
+    part = CRM + "P46_is_composed_of"
+    fields = [
+        field([step(part, EX + "A"), step(EX + "name")], "text", "text", "A name", 10, datatype=XSD + "string"),
+        field([step(part, EX + "B"), step(EX + "title")], "text", "text", "B title", 20, datatype=XSD + "string"),
+    ]
+    release = Release.objects.filter(project=ontology).last()
+    profile = ProfileService(owner).create(project, release, [{"class": EX + "Doc", "fields": fields}], EX + "Doc")
+    assert reimport(profile) == content(profile)
+
+
 def test_import_dry_run_equals_real_import(world, ontology):
     body = ShaclProfileWriter(three_forms(world[0], ontology)).write().encode()
     service = ProfileImportService(world[0]["owner"])
