@@ -1,6 +1,6 @@
 # WP-221: One rule for which local ids are full addresses
 
-Status: draft
+Status: ready   <!-- set by the human 2026-11-26 ("Otherwise set ready") -->
 
 Tier: strong+review   ·   Depends on: -   ·   Size: S (one commit series)
 <!-- +review: changes importers/base.py and links.py (AGENTS.md § Security-sensitive areas). -->

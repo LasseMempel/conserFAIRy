@@ -1,6 +1,6 @@
 # WP-219: Continue own work at conserFAIRy addresses
 
-Status: draft
+Status: ready   <!-- set by the human 2026-11-26 ("Otherwise set ready") -->
 
 Tier: strong+review   ·   Depends on: WP-221   ·   Size: M (one commit series)
 <!-- +review: changes the import parsers' use case (`backend/core/services/importers/`) and the import endpoint. -->
