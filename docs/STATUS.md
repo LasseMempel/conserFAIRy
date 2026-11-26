@@ -20,10 +20,8 @@ Present tense, one page: **rules an agent would not find by searching** (history
   skipped; `.live` from the current project). Vocabulary sources show other projects only released concepts.
 - Imports: strict per Q27 (ADR-0029 § 1 fallbacks). Frozen new editions: diff by local id, removed → deprecated. `continued`
   vocabularies and data models choose `addresses`: `conserfairy` mints notations for entries inside the file's namespace before
-  storing (`AddressMove`), old URIs become matches;
-  the dialog shows old → new only after the real import (a dry run mints other notations). A file's codes stay as stored codes
-  (`data.notation`, also on moved entries unless `codes=conserfairy`), unique per project and fixed (`FileCodes`); minting
-  skips them.
+  storing (`AddressMove`), old URIs become matches; old → new only after the real import (a dry run mints others). File codes
+  stay as `data.notation` (moved entries too unless `codes=conserfairy`), unique per project, fixed, skipped by minting (`FileCodes`).
 - Profiles: `class_forms` (one per class, named by it, ADR-0031 § 3) + `default_class`; `PUT` needs `revision`. Nesting `inline` |
   `list` (stored only in the child's back reference) | `reference`. A term field without own bindings uses its class form's
   `vocabulary_defaults` (not in SHACL, Q120). A `sh:node` to a root shape is a relation (`cfy:nesting`), never walked into.
@@ -40,8 +38,8 @@ Present tense, one page: **rules an agent would not find by searching** (history
   release snapshot (`ProjectContent`). Downloads `/rdf`, `/releases/{v}/rdf`: kind → download (`project_rdf.DOWNLOADS`) →
   its `FORMATS` (else 422). One entry: `resources/item/rdf?id=` and `records/{id}/rdf` (also per
   release), never cached, shown only in `TechnicalDetails`. OWL: `owl:imports` only of readable built-on releases (`BuiltOn`, in the cache key).
-- Resolver (WP-038): `id/<path>` (plain Django view; nginx forwards `/id/`) reads URIs only through
-  `UriBuilder.split` and answers 303 (`Vary: Accept`) to `FRONTEND_BASE_URL` + the app page or the latest release's RDF (a version
+- Resolver (WP-038): `id/<path>` (Django view; nginx forwards `/id/`) reads URIs only via
+  `UriBuilder.split`, answers 303 (`Vary: Accept`) to `FRONTEND_BASE_URL` + the app page or the latest release's RDF (a version
   IRI: its release); unknown, private, unreleased and foreign URIs the same plain 404; targets only from DB rows.
 
 ## Frontend (`frontend/`)
@@ -50,7 +48,7 @@ Present tense, one page: **rules an agent would not find by searching** (history
   ESLint rejects raw HTML and hardcoded UI text.
 - Ontology editor: properties are written by value type (`lib/value-types.ts`); term classes are recognised
   inside the project only. `nodeHeight` (`lib/graph-layout.ts`) and `class-node.tsx` change together.
-  Graph node `kind`s: token (`--graph-*`) plus icon or dashed border. `components/graph/` imports no domain code;
+  `components/graph/` imports no domain code;
   focus is local state, the selection `?item=`. Entry actions: one list (`useEntryActions`). Parents are set only through "Based on"
   (`BasedOnField`): this model, built-on releases, then other readable models; a pick from another model
   adds it (`POST /imports`, after a confirmation), so the value is always `{ref}`.
