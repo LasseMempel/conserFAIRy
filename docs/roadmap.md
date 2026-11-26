@@ -16,18 +16,20 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 ## Order of the next batches (human, 2026-11-12; 2026-11-17; 2026-11-18; 2026-11-20; 2026-11-22; 2026-11-24; 2026-11-26)
 The only place the order is written. Every Prepare starts here with the first line; when every package of a batch is done, its line goes
 (at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). The next seam audit (`docs/audit/`) follows
-line 3, Test cleanup (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11
+line 6, Test cleanup (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11
 audit rows wait for it. Lines "RDF everywhere", "Data format decision", "KuR seed and SHACL layout follow-up" and "Own and foreign by namespace"
 left the queue after their batch review (2026-11-26).
 1. Move to conserFAIRy addresses: 221, 219, 222, 225 (Q177, Q180, Q183; human 2026-11-26; split at Prepare; form files for old addresses dropped; 225 before the batch review).
 2. Namespaces of any scheme: 224 (Q182; human 2026-11-26).
-3. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
-4. Comments: 050, 052.
-5. FrankenVoc on conserFAIRy vocabularies: 065, 207 (if there is time before the meeting).
-6. Documentation CSV (ADR-0030): 041, 138, 164, 165.
-7. Form designer after the two structure spikes (Q135): 181, 172, 177, 170, 171 (170 and 171 may be replaced by the structure view).
-8. Then the special-case audit 187, 183, the record and vocabulary graphs 042 and 192, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
-9. Usability: 174, 175, 173, then 176.
+3. Data model and vocabulary views: 226, 192 (human 2026-11-26).
+4. Form structure view (Q135; human 2026-11-26): 172, 227, 228, 229.
+5. Form designer follow-ups: 181, 177, 171.
+6. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
+7. Comments: 050, 052.
+8. FrankenVoc on conserFAIRy vocabularies: 065, 207 (if there is time before the meeting).
+9. Documentation CSV (ADR-0030): 041, 138, 164, 165.
+10. Then the special-case audit 187, 183, the records graph 042, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
+11. Usability: 174, 175, 173, then 176.
 
 ## Editing (human, 2026-11-12)
 Vocabularies, ontologies and forms become editable. Paths: vocabularies in the detail view, tree (hierarchy) and table;
@@ -42,6 +44,7 @@ and get their own actions where ontologies need them; the graph becomes a pleasa
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
+| 226 | Data model views: table or graph one at a time with the view switch, full width, one selection (replaces the side-by-side of 129; human 2026-11-26) | cheap | – |
 | 192 | Vocabulary graph on the shared graph component: terms as nodes, broader as edges, focus, search, toolbar (split from 178) | cheap | 178, 191 |
 | 210 | Class detail panel: read-only "Inherited properties" (label, source model) from the working copy and the models it builds on; needs an endpoint (split from 129, human 2026-11-24) | strong+review | 129 |
 | 130 | Chain after a data model release: form designer and documentation project offer the newer version in one guided step (check, use, publish the form, use it in the documentation) instead of four separate places | cheap | 088 |
@@ -57,6 +60,9 @@ tutorial last (it describes the result). Questions: Q130–Q133.
 | WP | Title | Tier | Depends |
 |---|---|---|---|
 | 170 | Designer guidance: a visible settings button on every field card, mode of a relation shown on its card, a new relation to a class with its own page starts as *pick existing* (else *part of*), a *part of* section without fields warns in the designer | strong | 156 |
+| 227 | Form structure view: pages as a tree (*linked list* hangs a page under a page, *part of* nests inside it, *pick existing* ends a branch as a link chip); selecting a page opens its panel (page settings and field list); "+ Field" on the page's toolbar; replaces the page tabs (Q135) | strong | 172 |
+| 228 | Relation lines with their own settings: a click on a line opens how it is filled (mode), how many (one, several, at least one; numbers only in technical details), obligation, direction and inverse name, label, help, chapter, remove (Q135) | strong | 227 |
+| 229 | A "+" handle on a page adds a relation: choose the property and the class, the new page enters the tree there (the only way a new class enters); a relation to a class with its own page starts as *pick existing*, else *part of* (Q135, part of 170) | strong | 228 |
 | 171 | Record form: a *part of* section without fields says so instead of showing an empty, uneditable block (hint for form editors, nothing for others) | cheap | 156 |
 | 172 | Drop the start page of a form: `default_class` leaves profile, API, SHACL exchange and generated schemas; "new record" without a word asks which page; KuR profile generator and example follow (seed change, Q109) | strong+review | 156 |
 | 173 | Delete of a published entry (term, class, property): the dialog knows beforehand that the entry is in a release and offers "mark as no longer in use" instead of a delete that fails with an error after the warning | cheap+review | 115 |
