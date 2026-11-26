@@ -30,9 +30,9 @@ namespace, which no browser opens (accepted: the person chose to keep them).
 1. Namespace rule: any `scheme:` (the `SCHEME` of WP-221) instead of http(s) only, still refusing platform look-alikes and the
    IRI-excluded characters (`is_valid_iri`, ADR-0018). End rule: `/` or `#` as today; for schemes other than http(s) also `:`.
    Codes and messages (de + en) updated.
-2. Project address: a namespace ending with `:` has no derived project URI (`tag:example.org,2026` is not a valid `tag:`);
-   such a project needs the file's ontology/scheme URI or a typed one. Decide in the package where the person is asked (import
-   keeps the file's; plain create asks for it), or refuse with a clear code.
+2. Project address: a namespace ending with `:` has no derived project URI (`tag:example.org,2026` is not a valid `tag:`).
+   An import keeps the file's ontology/scheme URI; creating such a project by hand asks the person to type one (required when
+   the namespace ends with `:`, refused with a coded error otherwise; de + en).
 3. Overlap check: an exact match of a `tag:`/`urn:` namespace is found; a test.
 4. Export: Turtle and RDF/XML with a namespace ending in `:` parse back to the same graph (prefix binding in `output.py`); a test.
 5. Import: namespace detection may find none for such files; the existing hint covers it (`import.namespace_hint`); a test that a
@@ -53,7 +53,7 @@ Resolving such addresses (`/id/` serves conserFAIRy addresses only); validating 
 non-http addresses in the browser.
 
 ## Decisions
-- Task 2 (project address of a `:` namespace): to decide at Prepare.
+- D1 (Task 2, human 2026-11-26): a namespace ending with `:` takes its project address from the imported file; created by hand, the person types it.
 
 ## Human steps
 None.
