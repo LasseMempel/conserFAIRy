@@ -7,15 +7,12 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
 - Operation ids = view names; ORCID the only login (iD + name only). Private projects answer 404 to non-members; writes need
   session + CSRF.
 - Projects: namespace/URI editable until the first release, never so that kept own URIs turn foreign; a last owner cannot
-  leave; header writes send `revision`. `origin` is provenance: only `frozen` changes behaviour (read-only). `ProjectOut.owners`
-  (personal projects only, `ProjectService.owners`, prefetched in the list) is shown with ORCID links only where data models are
-  picked (Based on, release picker).
+  leave; header writes send `revision`. `origin` is provenance: only `frozen` changes behaviour (read-only).
 - Resources: hierarchies acyclic; edits send `updated_at` (409); the type is fixed except
   datatype ↔ object property while in no release. `inverseOf` stored once, a pair follows on edit (`PropertyRules`).
   `LinkInheritance` moves own `{ref}` links of active entries to an internal `replaced_by` (ADR-0031).
 - Platform URIs (ADR-0025 B1): frozen/continued imports refuse kept platform URIs. Own = inside the effective namespace
-  (`UriBuilder.owns`; writes, OWL export and the browser's `isForeign` share the rule, ADR-0032), everything else foreign and
-  read-only. Every editable ontology may build on releases of others.
+  (`UriBuilder.owns`; writes, OWL export and browser share it, ADR-0032), all else foreign and read-only.
   `LinkBuilder.resolve_uri`: same project → connected readable projects → single public match; another project's URI resolves
   only within its latest release, except records of a readable documentation project. Only own referrers block a delete.
 - Releases: immutable; freeze published resources. `ReleaseChain` walks the snapshots' `imports` (cycles end;
@@ -25,8 +22,7 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
   `list` (stored only in the child's back reference) | `reference`. A term field without own bindings uses its class form's
   `vocabulary_defaults` (not in SHACL, Q120). A `sh:node` to a root shape is a relation (`cfy:nesting`), never walked into.
 - Records: one `Resource` per thing of any class form of the **pinned release**; structure errors block, the rest warns
-  (ADR-0017); issues and SHACL results share two levels, `violation` | `warning` (counts and value rules in separate shapes,
-  also in the KuR seed, `docs/import-formats.md`). Deprecated records are read-only and hidden from lists and search; writes and re-pin lock the `Project` row
+  (ADR-0017); issues and SHACL results share two levels, `violation` | `warning`. Deprecated records are read-only and hidden from lists and search; writes and re-pin lock the `Project` row
   (ADR-0024); every write rewrites its `ResourceLink` rows. Names only via `RecordNames` (never stored). `/api/records/search` and
   connections start from `visible_projects`. `sameAs`/`seeAlso` are top-level keys outside the fields (`LINK_KEYS`). Validator and
   RDF writer read values only through `record_values.py`, so both agree on empty and ill-typed values.
@@ -38,8 +34,7 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
 - Exports: every RDF writer sits on `exporters/output.py`; entries come from live rows or a snapshot (`ProjectContent`), so a
   release export is its snapshot. Downloads `/rdf` and `/releases/{v}/rdf`: the kind picks the download (`project_rdf.DOWNLOADS`),
   the download its `FORMATS` (else 422 `export.wrong_kind`). One entry: `resources/item/rdf?id=` and `records/{id}/rdf` (also per
-  release), never cached, shown only in `TechnicalDetails`. CSV cells via `csv_cell`. OWL: foreign = outside the namespace
-  (`UriBuilder.is_own`); `owl:imports` only of readable built-on releases (`BuiltOn`, in the cache key).
+  release), never cached, shown only in `TechnicalDetails`. OWL: `owl:imports` only of readable built-on releases (`BuiltOn`, in the cache key).
 - Resolver (WP-038): `id/<path>` (plain Django view; nginx forwards `/id/`) reads URIs only through
   `UriBuilder.split` and answers 303 (`Vary: Accept`) to `FRONTEND_BASE_URL` + the app page or the latest release's RDF (a version
   IRI: its release); unknown, private, unreleased and foreign-namespace URIs the same plain 404. Targets are built from DB rows only.
@@ -53,7 +48,7 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
   inside the project only. `nodeHeight` (`lib/graph-layout.ts`) and `class-node.tsx` change together (dagre gets real sizes).
   Graph node `kind`s: token (`--graph-*`, contrast-tested) plus icon or dashed border. `components/graph/` imports no domain code;
   focus is local state, the selection `?item=`. Entry actions: one list (`useEntryActions`). Parents are set only through "Based on"
-  (`BasedOnField`): this model, built-on releases, then other readable models (only when `mayBuildOn`: not frozen); a pick from another model
+  (`BasedOnField`): this model, built-on releases, then other readable models; a pick from another model
   adds it (`POST /imports`, after a confirmation), so the value is always `{ref}`.
 - Resource editor: context from `EditorProvider` (tests: `renderInEditor`); a per-entry override is a nested `FieldScope`.
 - Record pages: "+ add" = `records/new?class=<IRI>&link=<back>&to=<address>`, applied only where `back` is a reference of that
@@ -73,6 +68,6 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
 - Rule checks: `scripts/check_rules.py` runs first in `make test`; exceptions in `scripts/check_rules_allow.json` only shrink.
   `core/tests_permissions_sweep.py` sends a minimal valid request to every path operation.
 - Seeds: `make demo` seeds without an owner; `seed_example` sets `organisation` right after create (Q154 c). KuR ontology and
-  profile are byte-reproducible (Q109); `fixtures/examples/` follows the app (`{"ref": "#key"}` for generated addresses). KuR form `0.4`
-  (object as hub): every relation is an own KuR property of `fixtures/build/kur-relations.csv` (event → object, WP-182).
+  profile are byte-reproducible (Q109); `fixtures/examples/` follows the app (`{"ref": "#key"}` for generated addresses). KuR relations: own KuR properties from
+  `fixtures/build/kur-relations.csv`.
 - Audits (`make test-audit`): one strict xfail / `it.fails` per open finding (a fix removes it).
