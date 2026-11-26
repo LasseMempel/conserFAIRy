@@ -94,7 +94,7 @@ reproducing test is fixed when its `AUDIT-n` marker (`core/tests_audit.py`, `src
 |---|---|---|---|
 | 187 | Special-case audit (human 2026-11-20): screen the codebase for per-kind rules, flags and code paths that one general rule could replace (AGENTS.md § Engineering rules, pattern ADR-0031); every finding becomes a roadmap row or an open question; report in `docs/audit/` | strong | - |
 | 206 | Own and foreign follow the namespace; every editable data model may build on others and take elements (ADR-0032, closes Q150) | strong+review | - |
-| 219 | Move an unpublished project to conserFAIRy addresses, every kind: before the first release every own entry gets a minted notation in the conserFAIRy namespace and the old URI is recorded (Q177; human 2026-11-26) | strong+review | 206 |
+| 219 | Move an unpublished project to conserFAIRy addresses, every kind: before the first release every own entry gets a minted notation in the conserFAIRy namespace and the old URI is recorded (Q177; human 2026-11-26); one absolute-id rule for server and browser (Q180) | strong+review | 206 |
 | 079 | Project metadata: shapes ETag follows title and license; what owners may change on a frozen project (audit 01 § AUDIT-14, AUDIT-26; Q54) | strong+review | 016 |
 | 082 | Delete a wrongly imported frozen or continued project while nothing uses its releases (audit 01 § Q-A; Q53) | strong+review | 013 |
 | 085 | Frontend bundle: routes loaded on demand (record form, form designer, setup), inactive locale on demand, size budget for the entry chunk in `frontend/scripts/test.sh` (audit 05 § Frontend bundle) | cheap | 020 |
