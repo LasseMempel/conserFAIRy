@@ -19,7 +19,7 @@ The only place the order is written. Every Prepare starts here with the first li
 line 2, Test cleanup (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11
 audit rows wait for it. Lines "RDF everywhere", "Data format decision", "KuR seed and SHACL layout follow-up" and "Own and foreign by namespace"
 left the queue after their batch review (2026-11-26).
-1. Move to conserFAIRy addresses: 219 (Q177; human 2026-11-26).
+1. Move to conserFAIRy addresses: 221, 219, 222, 223 (Q177, Q180; human 2026-11-26; split at Prepare 2026-11-26).
 2. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
 3. Comments: 050, 052.
 4. FrankenVoc on conserFAIRy vocabularies: 065, 207 (if there is time before the meeting).
@@ -94,7 +94,10 @@ reproducing test is fixed when its `AUDIT-n` marker (`core/tests_audit.py`, `src
 |---|---|---|---|
 | 187 | Special-case audit (human 2026-11-20): screen the codebase for per-kind rules, flags and code paths that one general rule could replace (AGENTS.md § Engineering rules, pattern ADR-0031); every finding becomes a roadmap row or an open question; report in `docs/audit/` | strong | - |
 | 206 | Own and foreign follow the namespace; every editable data model may build on others and take elements (ADR-0032, closes Q150) | strong+review | - |
-| 219 | Move an unpublished project to conserFAIRy addresses, every kind: before the first release every own entry gets a minted notation in the conserFAIRy namespace and the old URI is recorded (Q177; human 2026-11-26); one absolute-id rule for server and browser (Q180) | strong+review | 206 |
+| 219 | Continue own work at conserFAIRy addresses (import option, backend): every own entry of a continued vocabulary or data model gets a minted notation, the old URI kept as a match (Q177; human 2026-11-26) | strong+review | 221 |
+| 221 | One rule for which local ids are full addresses, server and browser (Q180) | strong+review | - |
+| 222 | The addresses question in the import dialog, report with old → new and CSV download | strong | 219 |
+| 223 | Form files written for a moved data model's old addresses import against it | strong+review | 219 |
 | 079 | Project metadata: shapes ETag follows title and license; what owners may change on a frozen project (audit 01 § AUDIT-14, AUDIT-26; Q54) | strong+review | 016 |
 | 082 | Delete a wrongly imported frozen or continued project while nothing uses its releases (audit 01 § Q-A; Q53) | strong+review | 013 |
 | 085 | Frontend bundle: routes loaded on demand (record form, form designer, setup), inactive locale on demand, size budget for the entry chunk in `frontend/scripts/test.sh` (audit 05 § Frontend bundle) | cheap | 020 |
