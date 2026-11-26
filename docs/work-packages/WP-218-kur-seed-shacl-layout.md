@@ -1,6 +1,6 @@
 # WP-218: KuR seed SHACL in the WP-213 layout; URI and term fields with parts
 
-Status: review   <!-- ready set by the human 2026-11-26 ("mark them as ready") -->
+Status: done   <!-- ready set by the human 2026-11-26 ("mark them as ready") -->
 
 Tier: strong+review   ·   Depends on: WP-213   ·   Size: S (one commit series)
 <!-- +review: `core/services/importers/` is read back by the seed import test; the exporter change sits next to it. -->
@@ -75,3 +75,10 @@ None.
 - New Q174 (choices on a URI field with parts). `exporters/shacl.py` is at 300 lines: the next addition needs a split first.
 
 ## Review
+2026-11-26, reviewer Claude Opus 5.5 (batch review of queue lines 1–3, diff `reviewed..ae3220f`).
+- Seed change was announced and decided (Q171, human 2026-11-26); `build.py` regenerates `kur-shapes.ttl` byte-reproducibly; the
+  thesaurus and CRM files are untouched (`check_rules.py`). Snapshot test of the seed profile unchanged.
+- The record writer change (free text of a term field with parts names the field's node) is covered by `tests_severity.py`
+  and `tests_demo.py` (pyshacl on the seed = app levels on every example record).
+- `exporters/shacl.py` is at the 300-line limit, noted in the Result; the next change there splits it first.
+- Verdict: **pass**.

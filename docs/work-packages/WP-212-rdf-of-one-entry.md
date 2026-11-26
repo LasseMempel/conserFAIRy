@@ -1,6 +1,6 @@
 # WP-212: The RDF of one entry (term, class, property, record), shown in technical details
 
-Status: review   <!-- ready set by the human 2026-11-25 ("yes") -->
+Status: done   <!-- ready set by the human 2026-11-25 ("yes") -->
 
 Tier: strong+review   ·   Depends on: WP-036, WP-179, WP-047   ·   Size: S–M (one commit series; split from WP-047, 2026-11-25)
 <!-- +review: new endpoints (AGENTS.md § Security-sensitive areas); rendering of user-supplied text (the Turtle view). -->
@@ -72,3 +72,11 @@ None.
   exists yet). A term's RDF names its parent (`broader`) but not its children (`narrower` is written on the parent side).
 
 ## Review
+2026-11-26, reviewer Claude Opus 5.5 (batch review of queue lines 1–3, diff `reviewed..ae3220f`).
+- `id` validated by `ENTRY_ID_PATTERN` before lookup; `EntryRdfService.file_part` reduces a kept URI to `[A-Za-z0-9._~-]`, so the
+  `Content-Disposition` header needs no encoding. One permission path (`ProjectService.get`) for terms, classes, properties
+  and records; not cached.
+- Frontend: Turtle as a React text child in `<pre>` (no HTML); `EntryRdf` sits only in `TechnicalDetails`, whose Radix
+  content mounts on open, so the request runs only then. No ad-hoc fetch (generated `entryRdfOptions`/`recordRdfOptions`).
+- The Result's "Not done" points lived only here: now row Q176 items 1–3.
+- Verdict: **pass**.

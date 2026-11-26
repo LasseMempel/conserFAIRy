@@ -158,5 +158,5 @@ one adjacency query for whole trees). No other code traverses links.
 - Vocabulary RDF upload (Turtle, JSON-LD, RDF/XML), exactly one concept scheme per file → mode `frozen` or `continued` (MVP), `reused` (post-MVP). Vocabulary CSV (ADR-0007) → mode `new` (post-MVP).
 - Ontology RDF upload → ontology project in mode `frozen`, `continued` or `reused`; unsupported axioms and unresolved `owl:imports` listed in the import report (ADR-0014).
 - Profile: SHACL profile file (`docs/import-formats.md § SHACL profile`), imported and exported losslessly (ADR-0019). Three-file setup: SKOS + OWL + SHACL in one flow.
-- Exports: records as Turtle/JSON-LD (CIDOC-aligned via the ontology's property IRIs) with generated `profile.shapes.ttl` and a SHACL report (MVP);
+- Exports: records as Turtle/JSON-LD (CIDOC-aligned via the ontology's property IRIs) with the form's generated SHACL shapes (its `/rdf` download, WP-047) and a SHACL report (MVP);
   SKOS Turtle/JSON-LD, CSV, record CSV (post-MVP). Parsers and exporters follow ADR-0018.

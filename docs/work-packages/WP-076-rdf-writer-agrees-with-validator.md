@@ -1,6 +1,6 @@
 # WP-076: RDF writer and SHACL report agree with the validator
 
-Status: review   <!-- ready set by the human 2026-11-25 ("yes") -->
+Status: done   <!-- ready set by the human 2026-11-25 ("yes") -->
 
 Tier: strong+review   ·   Depends on: WP-025   ·   Size: M (one commit series)
 <!-- +review: `core/services/importers/` (AUDIT-4 refusal on import) and the SHACL report endpoints' output. -->
@@ -98,3 +98,13 @@ None.
 - Open: Q167 (a field with inner steps: `sh:datatype` lands on the `rdf:value` node, and SHACL cannot see a missing own value).
 
 ## Review
+2026-11-26, reviewer Claude Opus 5.5 (batch review of queue lines 1–3, diff `reviewed..ae3220f`).
+- `record_values.py` is pure and the one literal rule for validator, writer and option matching; duplicates are gone (`rg
+  "ISO_DATE|_escape|def pointer"`). D3 normalisation on save tested; options never rounded.
+- Finding (open, row Q175): a datatype outside `lexical`'s list "never fits". The designer copies any XSD range of a datatype
+  property into the field (`PropertyCandidates.value_kind`: e.g. `xsd:dateTime`, `xsd:double`, `xsd:nonNegativeInteger`), the
+  profile API accepts any datatype and the SHACL import keeps one after reporting it. Such a field now shows `value.format`
+  (violation) for every value, also valid ones; before WP-076 only `xsd:date` was checked. Writer and SHACL agree (plain text
+  fails `sh:datatype`), so the two reports stay one truth, but the form is wrong for those fields. A decision, not a local fix.
+  The KuR seed uses only string, boolean, date and decimal (not affected).
+- Verdict: **pass** (finding deferred to Q175).

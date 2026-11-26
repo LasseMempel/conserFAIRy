@@ -1,6 +1,6 @@
 # WP-179: OWL export of an ontology project and release
 
-Status: review   <!-- ready set by the human 2026-11-25 ("yes") -->
+Status: done   <!-- ready set by the human 2026-11-25 ("yes") -->
 
 Tier: strong+review   ·   Depends on: WP-025, WP-036   ·   Size: M (one commit series)
 <!-- +review: new endpoints (AGENTS.md § Security-sensitive areas). Depends on 036 for the shared `ResourceRdfWriter` (036 D1). -->
@@ -90,3 +90,10 @@ validated slugs/versions only.
   test_other_kinds_answer_wrong_kind` rewritten to a profile project (ontologies download now). `class-table.test.tsx`: links.
 
 ## Review
+2026-11-26, reviewer Claude Opus 5.5 (batch review of queue lines 1–3, diff `reviewed..ae3220f`).
+- Permission before cache as WP-036; the cited built-on releases are filtered by the caller's visibility (`BuiltOn`,
+  `ReleaseService.imported`) and are part of the cache key, so a cached body never names a project the caller cannot read.
+- RDF/XML from rdflib only (test with markup in labels); file names as WP-036. `UriBuilder.is_own`, `cited_version_uri`,
+  `conserfairy_version_uri` read by `exporters/ontology.py`, `exporters/resources.py` only.
+- The frozen-project exception (every entry own) and the missing `rdfs:isDefinedBy` are already rows Q165, Q166.
+- Verdict: **pass**.

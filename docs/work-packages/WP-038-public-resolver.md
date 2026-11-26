@@ -1,6 +1,6 @@
 # WP-038: Public resolver for conserFAIRy URIs
 
-Status: review   <!-- ready set by the human 2026-11-25 ("yes") -->
+Status: done   <!-- ready set by the human 2026-11-25 ("yes") -->
 
 Tier: strong+review   ·   Depends on: WP-012, WP-036, WP-047, WP-179, WP-212 (RDF of one entry)   ·   Size: M (one commit series)
 <!-- +review: new public route outside /api/, `frontend/nginx.conf` location, settings (redirect host). -->
@@ -90,3 +90,13 @@ w3id changes). Not needed in dev.
 - Tests: `core/tests_resolver.py` (51).
 
 ## Review
+2026-11-26, reviewer Claude Opus 5.5 (batch review of queue lines 1–3, diff `reviewed..ae3220f`).
+- No open redirect: `Resolver._url` joins `FRONTEND_BASE_URL` with quoted slug, version and local id of rows found in the
+  database (`urlencode` for `?item=`/`?id=`), never request text. Private, unknown, unreleased and own-namespace URIs all give
+  `None` → the same plain-text 404. `Accept` parsing: at most 50 ranges, `float` guarded, NaN/out-of-range → 0; cannot raise.
+- View: `require_safe`, a query string → 404, throttle shared with anonymous exports, `Vary: Accept`. nginx: `id` added to the
+  backend location only (headers unchanged).
+- Seams looked at: `UriBuilder.parse` now on `split` (readers `LinkBuilder`, `tests_identifiers*`, `resolver.py`);
+  `ReleaseService.latest_local_ids` (resolver, links).
+- The Result's "Not resolved" points: row Q176 item 4.
+- Verdict: **pass**.

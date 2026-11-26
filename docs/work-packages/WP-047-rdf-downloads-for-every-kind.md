@@ -1,6 +1,6 @@
 # WP-047: RDF view and download for every kind and release, one naming scheme
 
-Status: review   <!-- ready set by the human 2026-11-25 ("yes") -->
+Status: done   <!-- ready set by the human 2026-11-25 ("yes") -->
 
 Tier: strong+review   ·   Depends on: WP-036, WP-179, WP-025   ·   Size: M (one commit series)
 <!-- +review: endpoints change (one naming scheme, per-resource RDF). -->
@@ -75,3 +75,10 @@ validated slugs and versions.
 - Not changed: `docs/domain-model.md` § Exports still says "generated `profile.shapes.ttl`" (wording only).
 
 ## Review
+2026-11-26, reviewer Claude Opus 5.5 (batch review of queue lines 1–3, diff `reviewed..ae3220f`).
+- Old routes (`/export`, `/releases/{v}/export`, `/profile/shapes.ttl`) removed without aliases (D1); `rg` finds no other
+  readers (the e2e setup only names the seed file). `ProfileService.etag` keeps the old formula; 304 tested.
+- Format checked before lookup (422 before 404) is deliberate and leaks nothing (the kind of a readable project only).
+- Fixed in the review: `docs/domain-model.md` § Exports still named "generated `profile.shapes.ttl`" (the Result's open note);
+  now the form's SHACL download.
+- Verdict: **pass**.

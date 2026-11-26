@@ -1,6 +1,6 @@
 # WP-036: Vocabulary export (SKOS Turtle, JSON-LD, CSV)
 
-Status: review   <!-- ready set by the human 2026-11-25 ("yes") -->
+Status: done   <!-- ready set by the human 2026-11-25 ("yes") -->
 
 Tier: strong+review   ·   Depends on: WP-011   ·   Size: M (one commit series)
 <!-- Roadmap row says cheap; it adds endpoints (AGENTS.md § Security-sensitive areas → +review) and the shared registry-driven RDF
@@ -92,3 +92,15 @@ slugs/versions only; no network access while writing.
   snapshot, permissions, wrong kind, anonymous cached and throttled); `concepts-view.test.tsx` (download links per format).
 
 ## Review
+2026-11-26, reviewer Claude Opus 5.5 (batch review of queue lines 1–3, diff `reviewed..ae3220f`).
+- Permission before cache: `core/api/rdf.py::_service` builds `ProjectRdfService` from `ProjectService.get`; `EntriesDownload.live`
+  caches only after it, key = pk, slug, revision, `updated_at`, project URI, cited imports, format (`project_rdf.py:31`). OK.
+- CSV injection (D3): `csv_cell` on every cell incl. `notation` (`exporters/vocabulary.py:100`); headers come from the registry
+  and stored language keys. `|`/`\` escaping per Q164. File names from validated slugs/versions only (`RdfOutput.file_name`). No
+  network access while writing (rdflib serialise only).
+- Seams looked at: `ProjectHeaderService.data`/`data_of` (callers `headers.py`, `vocabulary.py`, `ontology.py`),
+  `UriBuilder.namespace_uri`/`project_uri` (`identifiers.py`, `resources.py`), `RecordExportService.cached` → `ExportCache`
+  (`record_export.py`, `project_rdf.py`), `ReleaseService.snapshot` rows = live rows (same `ROW_FIELDS`). No write path added.
+- Note (open, row Q176 item 5): cells starting with a tab or carriage return are not prefixed; D3 names four characters, OWASP
+  also lists these two.
+- Verdict: **pass**.

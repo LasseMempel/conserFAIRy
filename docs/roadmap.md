@@ -15,21 +15,18 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 
 ## Order of the next batches (human, 2026-11-12; 2026-11-17; 2026-11-18; 2026-11-20; 2026-11-22; 2026-11-24)
 The only place the order is written. Every Prepare starts here with the first line; when every package of a batch is done, its line goes
-(at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). Line 1 is the demo target for the meeting
-on 2026-11-27 (dev server, so 109 and 167 are not needed for it; human 2026-11-18). The next seam audit (`docs/audit/`) follows
-line 5 (was 4 before line 3 was added, human 2026-11-26) (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11 audit rows
-wait for it, except 076.
-1. RDF everywhere: 205 (Q161), 036, 179, 076, 214 (Q168; human 2026-11-25), 047, 212, 038.
-2. Data format decision (Q168; human 2026-11-25): 215, 216, 217, then 213 (shaped by 217).
-3. KuR seed and SHACL layout follow-up (Q171, Q172 b; human 2026-11-26, after the meeting): 218.
-4. Own and foreign by namespace (ADR-0032; before FrankenVoc and FrankenOnt): 206, 211 (Q163; human 2026-11-25).
-5. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
-6. Comments: 050, 052.
-7. FrankenVoc on conserFAIRy vocabularies: 065, 207 (if there is time before the meeting).
-8. Documentation CSV (ADR-0030): 041, 138, 164, 165.
-9. Form designer after the two structure spikes (Q135): 181, 172, 177, 170, 171 (170 and 171 may be replaced by the structure view).
-10. Then the special-case audit 187, 183, the record and vocabulary graphs 042 and 192, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
-11. Usability: 174, 175, 173, then 176.
+(at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). The next seam audit (`docs/audit/`) follows
+line 2, Test cleanup (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11
+audit rows wait for it. Lines "RDF everywhere", "Data format decision" and "KuR seed and SHACL layout follow-up" left the queue after
+their batch review (2026-11-26).
+1. Own and foreign by namespace (ADR-0032; before FrankenVoc and FrankenOnt): 206, 211 (Q163; human 2026-11-25).
+2. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
+3. Comments: 050, 052.
+4. FrankenVoc on conserFAIRy vocabularies: 065, 207 (if there is time before the meeting).
+5. Documentation CSV (ADR-0030): 041, 138, 164, 165.
+6. Form designer after the two structure spikes (Q135): 181, 172, 177, 170, 171 (170 and 171 may be replaced by the structure view).
+7. Then the special-case audit 187, 183, the record and vocabulary graphs 042 and 192, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
+8. Usability: 174, 175, 173, then 176.
 
 ## Editing (human, 2026-11-12)
 Vocabularies, ontologies and forms become editable. Paths: vocabularies in the detail view, tree (hierarchy) and table;

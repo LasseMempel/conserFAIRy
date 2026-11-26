@@ -1,6 +1,6 @@
 # WP-213: Two severity levels, the same in the form and in the check report
 
-Status: review   <!-- ready set by the human 2026-11-25 ("yes") -->
+Status: done   <!-- ready set by the human 2026-11-25 ("yes") -->
 
 Tier: strong+review   ·   Depends on: WP-076, WP-205, WP-217 (data format decision; human 2026-11-25)   ·   Size: M (one commit series; split from WP-076, 2026-11-25)
 <!-- +review: `core/services/importers/` (the SHACL import reads the split shapes back). -->
@@ -103,3 +103,14 @@ Open: Q171 (KuR seed file layout, a seed change to announce), Q172 (sections in 
 Glossary: violation = "needs attention / bitte prüfen", warning = "note / Hinweis", in the form and in the check.
 
 ## Review
+2026-11-26, reviewer Claude Opus 5.5 (batch review of queue lines 1–3, diff `reviewed..ae3220f`).
+- Finding F1 (fixed): the SHACL import took a **qualified intermediate step** (two unnamed steps on one property, told apart by
+  class; their `sh:node` sits in `sh:qualifiedValueShape`) for a value shape, reported both as unsupported and dropped their
+  fields. Passed at the tag `reviewed`, failed after this package. Fix: `ShaclFields.value_shapes` reads `sh:node` from the
+  qualified value shape too (`importers/shacl_fields.py:89`). Test: `tests_profile_roundtrip.py::
+  test_round_trip_keeps_qualified_intermediate_steps` (fails on the old code).
+- Levels: `issue()` and `_severity` (Q169) give one level per table row (`tests_severity.py`, one test per row); the per-row tests
+  stand in for new `tests_audit.py` matrix entries (check 12).
+- Seams looked at: `StoredIssue`/`Issue.level` readers (records list filter, `issue-badges.tsx`, `completeness-check.tsx`,
+  `field-shell.tsx`), `ShaclProfileWriter._counts` (severity moved there), `ShaclProfileMapper._property_shape` (`extra`).
+- Verdict: **pass** after the fix.
