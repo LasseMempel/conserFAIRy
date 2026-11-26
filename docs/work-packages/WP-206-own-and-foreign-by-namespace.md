@@ -61,12 +61,14 @@ That no write path still decides ownership by `origin`; a taken foreign element 
 - D1 **Where the rule lives for the frontend.** (a) The server sends `foreign` on every entry it lists (resource, tree node, class
   and property rows, graph nodes): one rule, but four response shapes grow and the package passes M; (b) the frontend mirrors the
   one-line rule from `effective_namespace`, which `ProjectOut` already sends (no API change, the rule in two places, both tested
-  on the same cases). **Recommendation: (b)** (changed at Prepare 2026-11-26: most callers hold only a local id, not a resource).
-- D2 **Origin of a data model created empty with "build on".** **Recommendation: `new`** (nothing was imported; the import list
-  says what it builds on).
+  on the same cases). **Decided 2026-11-26 (human): (b)**, the browser mirrors the rule.
+- D2 **Origin of a data model created empty with "build on".** **Decided 2026-11-26 (human): `new`.** Open: keep "build on" at
+  creation as a one-step shortcut (New project dialog, WP-159 "Make our own based on this") or remove it (adding "Builds on"
+  later gives the same result). Recommendation: keep.
 - D3 **Namespace change that would make own entries foreign** (only possible before the first release and while no minted URIs
   exist, i.e. a `continued` import with kept URIs). (a) refuse it (`project.namespace_fixed`, as for minted URIs); (b) allow it,
   the entries outside become read-only. **Recommendation: (a)**: a typo fix stays possible, silent loss of editability does not.
+  Continuing a project in its own foreign namespace stays editable; converting it to conserFAIRy addresses is Q177.
 
 ## Human steps
 None.

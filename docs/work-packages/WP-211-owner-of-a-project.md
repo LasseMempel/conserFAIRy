@@ -23,11 +23,14 @@ Two personal copies of one data model with the same title and version can be tol
 - Permissions sweep (`core/tests_permissions_sweep.py`) stays green; who may read a project is unchanged.
 
 ## Tasks
-1. `ProjectOut.owner: str | None` (D1, D2): the display name of the earliest owner of a personal project; `null` for an
-   organisation project (the organisation is named already) and when the name is empty (never the ORCID iD, ADR-0023).
+1. `ProjectOut.owners: list[{name, orcid}]` (D1, D2): every owner of a personal project, earliest first, without empty names;
+   `[]` for an organisation project (the organisation is named already).
 2. `project_out` fills it; `list_projects` prefetches owner memberships with their users.
 3. Frontend: "Based on" model list (`use-based-on.ts` and its renderer) and the release picker show the owner in muted text after the
-   title where there is no organisation (D3); i18n de + en for any new wording.
+   title where there is no organisation (D3): "Anna M., Ben K. +2" beyond two, each name linked to its ORCID page (`lib/orcid.ts`,
+   display per Q178); i18n de + en for any new wording.
+3a. Privacy notice (`components/privacy/privacy-text.tsx`, de + en): owners of public projects are shown to everyone with their
+   name and a link to their ORCID record.
 4. Tests (Tests required); `docs/STATUS.md` (Projects line), `CHANGELOG.md`; `make api-check`.
 
 ## Acceptance criteria
@@ -36,24 +39,24 @@ Two personal copies of one data model with the same title and version can be tol
 - Anonymous readers of a public personal project see the owner's display name (D2).
 
 ## Tests required
-pytest: owner for a personal project (earliest of two owners), `null` for an organisation project and for an empty display name;
+pytest: owners of a personal project (two, earliest first), `[]` for an organisation project, an empty display name left out;
 list query count independent of the number of projects; the field on the public list for an anonymous caller (allowed) and a
-private project still 404 for a non-member (denied). vitest: "Based on" and the release picker show the owner of two same-titled
-models.
+private project still 404 for a non-member (denied). vitest: "Based on" and the release picker show the owners of two same-titled
+models, "+N" beyond two; the privacy text names the shown owners.
 
 ## Out of scope
 The projects overview page and project header (D3). Member lists. Changing who may see members (organisation page rule stays).
 
 ## Review focus
-That no other member's name leaks (only one owner, only on projects the caller may read); no N+1 on the list.
+That only owners are named (no editors or viewers), only on projects the caller may read; no N+1 on the list.
 
 ## Decisions
-- D1 **Which person when a project has several owners.** (a) the earliest owner (one name, stable); (b) all owners (long lines,
-  shows every owner to every reader). **Recommendation: (a)**.
-- D2 **Who sees the name.** Everyone who may read the project, also anonymous readers of public ones (needed: other people's models
-  are exactly the ones to tell apart). **Recommendation: yes**; organisation projects show no person.
+- D1 **Which person when a project has several owners.** **Decided 2026-11-26 (human): all owners** ("A, B +N"); swapped for the
+  creators metadata (`docs/domain-model.md` `Project.metadata`) once that is built.
+- D2 **Who sees the name.** **Decided 2026-11-26 (human): everyone who may read the project**, with a link to the ORCID record; the
+  privacy notice says so (task 3a); organisation projects show no person. How the iD itself is shown: Q178.
 - D3 **Where it appears.** (a) only where data models are picked: "Based on" model list and release picker (roadmap row);
-  (b) also the projects overview cards. **Recommendation: (a)**; (b) can follow as a backlog row if needed.
+  (b) also the projects overview cards. **Decided 2026-11-26 (human): (a).**
 
 ## Human steps
 None.
