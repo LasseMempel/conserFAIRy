@@ -1,4 +1,4 @@
-# STATUS (2026-11-25)
+# STATUS (2026-11-26)
 
 Present tense, one page: **rules an agent would not find by searching**. History goes to `CHANGELOG.md`.
 Per package: replace your area's line; add one only for a new area. Over 1000 words the batch end compacts once (AGENTS.md).
@@ -20,8 +20,8 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
   `list` (stored only in the child's back reference) | `reference`. A term field without own bindings uses its class form's
   `vocabulary_defaults` (not in SHACL, Q120). A `sh:node` to a root shape is a relation (`cfy:nesting`), never walked into.
 - Records: one `Resource` per thing of any class form of the **pinned release**; structure errors block, the rest warns
-  (ADR-0017); issues and SHACL results share two levels, `violation` | `warning` (WP-213: counts and value rules in separate
-  shapes, `docs/import-formats.md`; the KuR seed file uses the same layout, tested with pyshacl, WP-218). Deprecated records are read-only and hidden from lists and search; writes and re-pin lock the `Project` row
+  (ADR-0017); issues and SHACL results share two levels, `violation` | `warning` (counts and value rules in separate shapes,
+  also in the KuR seed, `docs/import-formats.md`). Deprecated records are read-only and hidden from lists and search; writes and re-pin lock the `Project` row
   (ADR-0024); every write rewrites its `ResourceLink` rows. Names only via `RecordNames` (never stored). `/api/records/search` and
   connections start from `visible_projects`. `sameAs`/`seeAlso` are top-level keys outside the fields (`LINK_KEYS`). Validator and
   RDF writer read values only through `record_values.py`, so both agree on empty and ill-typed values.
@@ -35,10 +35,10 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
   the download its `FORMATS` (else 422 `export.wrong_kind`). One entry: `resources/item/rdf?id=` and `records/{id}/rdf` (also per
   release), never cached, shown only in `TechnicalDetails`. CSV cells via `csv_cell`. OWL: foreign = outside the namespace
   (`UriBuilder.is_own`); `owl:imports` only of readable built-on releases (`BuiltOn`, in the cache key).
-- Resolver (WP-038): `id/<path>` (plain Django view, `core/api/resolver.py`; nginx forwards `/id/`) reads URIs only through
+- Resolver (WP-038): `id/<path>` (plain Django view; nginx forwards `/id/`) reads URIs only through
   `UriBuilder.split` and answers 303 (`Vary: Accept`) to `FRONTEND_BASE_URL` + the app page or the latest release's RDF (a version
   IRI: its release); unknown, private, unreleased and foreign-namespace URIs the same plain 404. Targets are built from DB rows only.
-- Data format (Q168, WP-217): own JSON for every kind; spike reports in `docs/archive/spikes/`.
+- Data format (Q168): own JSON for every kind.
 
 ## Frontend (`frontend/`)
 - Path prefix (`URL_PREFIX`) and theme (`VITE_THEME`, one build per theme) at build time; absolute paths outside the router via
