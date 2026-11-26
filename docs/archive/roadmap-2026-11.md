@@ -177,3 +177,20 @@ Finished rows of the MVP follow-ups, audit, production and URI sections (moved 2
 | 159 | "Based on" in the class and property forms: a dialog to choose any readable data model, browse its classes as a tree (extensions stay together) or search all models, pick one or more parents; adds the model to what the ontology builds on after one confirmation (Q134, ADR-0032) | strong+review | 137, 136, 178, 129, 208 |
 | 209 | Form designer: inherited properties in one closed "More properties" instead of one group per model (Q134; split from 159) | cheap | 159 |
 | 208 | Remove the CRM checks (hint badges, hint count, `ontology-checks` endpoint); CRM is treated like any built-on model (human 2026-11-24; amends ADR-0029 § 2, § 7) | strong+review | - |
+
+## RDF everywhere, data format decision, KuR seed and SHACL layout follow-up (done 2026-11-26)
+| WP | Title | Tier | Depends |
+|---|---|---|---|
+| 076 | RDF writer and SHACL report agree with the validator: literals typed by lexical form (integer, gYear, langString; decimal done in WP-161), values typed with their step class, empty values skipped, mandatory field with inner steps needs its own value, inverse step with a literal refused, numeric options normalised; one module of pure value helpers for validator and writer (audit 01 § AUDIT-2, 3, 4, 12, 13, 25; 05 #1, #5) | strong+review | 025 |
+| 217 | Decide the data format (Q168) from the spikes 214–216 on one scorecard: own JSON, one format for every kind (JSON-LD or LinkML), or form-only; ADR and package split if adopted | strong | 214, 215, 216 |
+| 216 | Spike: form-only approaches (SHACL form renderer `@ulb-darmstadt/shacl-form`, ShEx): coverage of today's record form, mapping to stored JSON, dependencies, CSP and theming (Q168) | strong | - |
+| 215 | Spike: LinkML as the one model per resource kind (profile → schema → JSON Schema, SHACL, JSON-LD context), compared with today's artefacts and WP-214 (Q168) | strong | 214 |
+| 214 | Spike: fixed-form JSON-LD as stored and exchange format, per resource kind (records, shapes, vocabularies, ontologies): round trip against today's RDF, pyshacl on the stored data, speed, code that would go; report with a recommendation per kind (Q168) | strong | - |
+| 218 | KuR seed SHACL in the WP-213 layout (value shapes beside the field's counts), and URI/term fields with parts: a missing own address by obligation, a non-address always a violation (Q171, Q172 b) | strong+review | 213 |
+| 213 | Two severity levels (violation, warning) by what is wrong, the same in the record form, the SHACL report and external validators; none blocks (Q56, AUDIT-16; ADR-0010/0017 revised 2026-11-25; split from 076) | strong+review | 076, 205, 217 |
+| 205 | A linked list and a section or reference on the same property are qualified together in SHACL, so complete records conform (Q161, found in WP-182) | strong | - |
+| 036 | SKOS export (Turtle, JSON-LD) and CSV export | strong+review | 011 |
+| 179 | OWL export of an ontology project and release (Turtle, JSON-LD, RDF/XML): classes, properties, union lists, inverses, deprecation, version IRI; round trip through the OWL importer as its test | strong+review | 025, 036 |
+| 038 | Public resolver: URI routes, content negotiation for the conserFAIRy namespace (ADR-0020); w3id `conserfairy/*` redirects to `<app>/id/*` (Q3) | strong+review | 012, 036, 047, 179, 212 |
+| 047 | RDF download for every project kind and release (SKOS, OWL, SHACL, records) under one URL and file-name scheme (Q151); the RDF of one entry is 212, the package export 194 | strong+review | 025, 036, 179 |
+| 212 | RDF of one entry (term, class, property, record), live and per release, shown in technical details; the resolver's target (split from 047) | strong+review | 036, 179, 047 |

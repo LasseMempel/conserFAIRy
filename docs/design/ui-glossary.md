@@ -14,6 +14,7 @@ views (technical terms, each with a one-line explanation where first shown). "Pa
 | Model term | Tier 1 (en / de) | Tier 2 (en / de) | Tier 3 / panel (en / de) |
 |---|---|---|---|
 | project | project / Projekt | = | = |
+| ORCID iD of a person | name + ORCID icon linked to the record, full iD on hover (ADR-0023, Q178) | = | = |
 | documentation project | documentation / Dokumentation | = | = |
 | create: kind choice | Document / Dokumentieren · Define a form / Formular festlegen · Build a vocabulary / Vokabular aufbauen · Build a data model / Datenmodell aufbauen | = | = |
 | profile | form / Formular; in lists: form profile / Formularprofil | = | profile (SHACL shapes) / Profil (SHACL-Shapes) |

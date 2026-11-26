@@ -13,20 +13,21 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 **Tier** = model class. `cheap` = clear spec, local change. `strong` = multi-file design or tricky logic.
 `review` = after implementation, a stronger model or a human runs `docs/review-checklist.md` before `done`.
 
-## Order of the next batches (human, 2026-11-12; 2026-11-17; 2026-11-18; 2026-11-20; 2026-11-22; 2026-11-24)
+## Order of the next batches (human, 2026-11-12; 2026-11-17; 2026-11-18; 2026-11-20; 2026-11-22; 2026-11-24; 2026-11-26)
 The only place the order is written. Every Prepare starts here with the first line; when every package of a batch is done, its line goes
 (at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). The next seam audit (`docs/audit/`) follows
-line 2, Test cleanup (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11
+line 3, Test cleanup (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11
 audit rows wait for it. Lines "RDF everywhere", "Data format decision" and "KuR seed and SHACL layout follow-up" left the queue after
 their batch review (2026-11-26).
 1. Own and foreign by namespace (ADR-0032; before FrankenVoc and FrankenOnt): 206, 211 (Q163; human 2026-11-25).
-2. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
-3. Comments: 050, 052.
-4. FrankenVoc on conserFAIRy vocabularies: 065, 207 (if there is time before the meeting).
-5. Documentation CSV (ADR-0030): 041, 138, 164, 165.
-6. Form designer after the two structure spikes (Q135): 181, 172, 177, 170, 171 (170 and 171 may be replaced by the structure view).
-7. Then the special-case audit 187, 183, the record and vocabulary graphs 042 and 192, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
-8. Usability: 174, 175, 173, then 176.
+2. Move to conserFAIRy addresses: 219 (Q177; human 2026-11-26).
+3. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
+4. Comments: 050, 052.
+5. FrankenVoc on conserFAIRy vocabularies: 065, 207 (if there is time before the meeting).
+6. Documentation CSV (ADR-0030): 041, 138, 164, 165.
+7. Form designer after the two structure spikes (Q135): 181, 172, 177, 170, 171 (170 and 171 may be replaced by the structure view).
+8. Then the special-case audit 187, 183, the record and vocabulary graphs 042 and 192, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
+9. Usability: 174, 175, 173, then 176.
 
 ## Editing (human, 2026-11-12)
 Vocabularies, ontologies and forms become editable. Paths: vocabularies in the detail view, tree (hierarchy) and table;
@@ -93,15 +94,8 @@ reproducing test is fixed when its `AUDIT-n` marker (`core/tests_audit.py`, `src
 | WP | Title | Tier | Depends |
 |---|---|---|---|
 | 187 | Special-case audit (human 2026-11-20): screen the codebase for per-kind rules, flags and code paths that one general rule could replace (AGENTS.md § Engineering rules, pattern ADR-0031); every finding becomes a roadmap row or an open question; report in `docs/audit/` | strong | - |
-| 076 | RDF writer and SHACL report agree with the validator: literals typed by lexical form (integer, gYear, langString; decimal done in WP-161), values typed with their step class, empty values skipped, mandatory field with inner steps needs its own value, inverse step with a literal refused, numeric options normalised; one module of pure value helpers for validator and writer (audit 01 § AUDIT-2, 3, 4, 12, 13, 25; 05 #1, #5) | strong+review | 025 |
-| 217 | Decide the data format (Q168) from the spikes 214–216 on one scorecard: own JSON, one format for every kind (JSON-LD or LinkML), or form-only; ADR and package split if adopted | strong | 214, 215, 216 |
-| 216 | Spike: form-only approaches (SHACL form renderer `@ulb-darmstadt/shacl-form`, ShEx): coverage of today's record form, mapping to stored JSON, dependencies, CSP and theming (Q168) | strong | - |
-| 215 | Spike: LinkML as the one model per resource kind (profile → schema → JSON Schema, SHACL, JSON-LD context), compared with today's artefacts and WP-214 (Q168) | strong | 214 |
-| 214 | Spike: fixed-form JSON-LD as stored and exchange format, per resource kind (records, shapes, vocabularies, ontologies): round trip against today's RDF, pyshacl on the stored data, speed, code that would go; report with a recommendation per kind (Q168) | strong | - |
-| 218 | KuR seed SHACL in the WP-213 layout (value shapes beside the field's counts), and URI/term fields with parts: a missing own address by obligation, a non-address always a violation (Q171, Q172 b) | strong+review | 213 |
-| 213 | Two severity levels (violation, warning) by what is wrong, the same in the record form, the SHACL report and external validators; none blocks (Q56, AUDIT-16; ADR-0010/0017 revised 2026-11-25; split from 076) | strong+review | 076, 205, 217 |
-| 205 | A linked list and a section or reference on the same property are qualified together in SHACL, so complete records conform (Q161, found in WP-182) | strong | - |
 | 206 | Own and foreign follow the namespace; every editable data model may build on others and take elements (ADR-0032, closes Q150) | strong+review | - |
+| 219 | Move an unpublished project to conserFAIRy addresses, every kind: before the first release every own entry gets a minted notation in the conserFAIRy namespace and the old URI is recorded (Q177; human 2026-11-26) | strong+review | 206 |
 | 079 | Project metadata: shapes ETag follows title and license; what owners may change on a frozen project (audit 01 § AUDIT-14, AUDIT-26; Q54) | strong+review | 016 |
 | 082 | Delete a wrongly imported frozen or continued project while nothing uses its releases (audit 01 § Q-A; Q53) | strong+review | 013 |
 | 085 | Frontend bundle: routes loaded on demand (record form, form designer, setup), inactive locale on demand, size budget for the entry chunk in `frontend/scripts/test.sh` (audit 05 § Frontend bundle) | cheap | 020 |
@@ -144,9 +138,6 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 | 031 | Vocabulary validation report endpoint (duplicates, parents, cycles, orphans) | cheap | 011 |
 | 121 | Class tree shows `subClassOf` parents outside the project (external superclasses as read-only nodes, droppable; label: resolved from readable/imported projects, else readable local name with an "outside" badge, else generic "external class"; address only in `TechnicalDetails`; no web fetch; human 2026-11-13); moves then act on all visible parents (Q94) | strong | 033 |
 | 034 | Sunburst view | cheap | 021 |
-| 036 | SKOS export (Turtle, JSON-LD) and CSV export | strong+review | 011 |
-| 179 | OWL export of an ontology project and release (Turtle, JSON-LD, RDF/XML): classes, properties, union lists, inverses, deprecation, version IRI; round trip through the OWL importer as its test | strong+review | 025, 036 |
-| 038 | Public resolver: URI routes, content negotiation for the conserFAIRy namespace (ADR-0020); w3id `conserfairy/*` redirects to `<app>/id/*` (Q3) | strong+review | 012, 036, 047, 179, 212 |
 | 039 | Vocabulary import in mode `reused` (re-mint notations, new scheme URI, `exactMatch`; conserFAIRy or own namespace) | strong+review | 014, 030 |
 | 042 | Graph view of a record project (React Flow); where-used of terms and records (`ResourceLink` rows for records come with WP-155) | cheap | 024 |
 | 043 | Staged table import: invalid rows with cell errors, re-mint all | strong | 030, 032 |
@@ -175,8 +166,6 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 | 066 | BACKLOG: SSSOM export, match suggestions | cheap | 039 |
 | 067 | BACKLOG: remote ontology source adapter (TS4NFDI / OLS) | strong | 015, 018 |
 | 068 | BACKLOG: `dcat:Dataset` export (after Q15) | cheap | 040 |
-| 047 | RDF download for every project kind and release (SKOS, OWL, SHACL, records) under one URL and file-name scheme (Q151); the RDF of one entry is 212, the package export 194 | strong+review | 025, 036, 179 |
-| 212 | RDF of one entry (term, class, property, record), live and per release, shown in technical details; the resolver's target (split from 047) | strong+review | 036, 179, 047 |
 | 194 | Package export: records with their form, data model chain and vocabularies in one RDF dataset (named graph per release, manifest); LOD export model (Q42; split from 047) | strong+review | 047 |
 | 049 | BACKLOG: change history and undo of a user's own recent changes to concepts, ontology elements and records (incl. tree moves); needs an ADR next to ADR-0004 (Q44) | strong+review | 011, 024 |
 | 048 | BACKLOG: entity records and PIDs for local IDs: referenced things (objects, interventions, samples, events) become records with their own page and a minted URI in the conserFAIRy namespace; `{identifier}` values can be promoted to such records (legacy ID kept as `crm:P1_is_identified_by`); public projects make them readable and resolvable (Q41) | strong+review | 024, 038 |
@@ -189,6 +178,7 @@ Batches E and F are done; G: 101–102 with 184–185 done (archive: `docs/archi
 |---|---|---|---|
 | 110 | Reusing ontology on a newer base release (compatibility report, reused copies updated; split from 099) | strong | 099 |
 | 202 | Project lists filtered and sorted by organisation (public and own projects; Q154 d, human 2026-11-24) | strong+review | 185 |
+| 220 | BACKLOG: pick people by ORCID: search the public ORCID API when adding members, creators and persons in records (outbound; Q178 b, human 2026-11-26: later) | strong+review | 211 |
 | 103 | BACKLOG: organisations as record values: source of registered organisations, ROR/Wikidata lookup (outbound) | strong+review | 101 |
 | 104 | BACKLOG: federated academic login (NFDI AAI / DFN-AAI) as a second login; `federation` memberships from claims | strong+review | 101 |
 

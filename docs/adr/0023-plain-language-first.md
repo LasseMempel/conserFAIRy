@@ -1,6 +1,7 @@
 # ADR-0023: Plain language first, semantics on demand
 
-Status: accepted (2026-11-10; A1–A5 as recommended, human).
+Status: accepted (2026-11-10; A1–A5 as recommended, human). Amended 2026-11-26 (human, Q178): a person's ORCID iD is shown on every
+screen as the ORCID icon beside the name, linked to the ORCID record, the full iD on hover (ORCID display guideline); not a technical detail.
 
 ## Context
 conserFAIRy serves two groups. Most users are conservators and restorers: they document objects and treatments, and some of them adapt a

@@ -1,6 +1,6 @@
 # WP-206: Own and foreign follow the namespace; every data model may build on others
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-26 ("If everything is decided set ready") -->
 
 Tier: strong+review   ·   Depends on: -   ·   Size: M (one commit series)
 <!-- +review: changes what the reuse endpoints allow (`core/api/reuse.py` callers of `OntologyReuseService`). -->
@@ -64,11 +64,11 @@ That no write path still decides ownership by `origin`; a taken foreign element 
   on the same cases). **Decided 2026-11-26 (human): (b)**, the browser mirrors the rule.
 - D2 **Origin of a data model created empty with "build on".** **Decided 2026-11-26 (human): `new`.** Open: keep "build on" at
   creation as a one-step shortcut (New project dialog, WP-159 "Make our own based on this") or remove it (adding "Builds on"
-  later gives the same result). Recommendation: keep.
+  later gives the same result). **Decided 2026-11-26 (human): keep** (it creates origin `new` with the import).
 - D3 **Namespace change that would make own entries foreign** (only possible before the first release and while no minted URIs
   exist, i.e. a `continued` import with kept URIs). (a) refuse it (`project.namespace_fixed`, as for minted URIs); (b) allow it,
-  the entries outside become read-only. **Recommendation: (a)**: a typo fix stays possible, silent loss of editability does not.
-  Continuing a project in its own foreign namespace stays editable; converting it to conserFAIRy addresses is Q177.
+  the entries outside become read-only. **Decided 2026-11-26 (human): (a)**: a typo fix stays possible, silent loss of editability
+  does not. Continuing a project in its own foreign namespace stays editable; converting it to conserFAIRy addresses is WP-219 (Q177).
 
 ## Human steps
 None.

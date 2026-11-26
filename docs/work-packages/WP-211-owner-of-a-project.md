@@ -1,6 +1,6 @@
 # WP-211: Owner of a project in the project data, shown wherever data models are listed
 
-Status: draft
+Status: ready   <!-- ready set by the human 2026-11-26 ("If everything is decided set ready") -->
 
 Tier: cheap+review   ·   Depends on: WP-159 (done)   ·   Size: S (one commit series)
 <!-- +review: changes `ProjectOut` (every project endpoint, `core/api/projects.py`). -->
@@ -27,8 +27,8 @@ Two personal copies of one data model with the same title and version can be tol
    `[]` for an organisation project (the organisation is named already).
 2. `project_out` fills it; `list_projects` prefetches owner memberships with their users.
 3. Frontend: "Based on" model list (`use-based-on.ts` and its renderer) and the release picker show the owner in muted text after the
-   title where there is no organisation (D3): "Anna M., Ben K. +2" beyond two, each name linked to its ORCID page (`lib/orcid.ts`,
-   display per Q178); i18n de + en for any new wording.
+   title where there is no organisation (D3): "Anna M., Ben K. +2" beyond two, each name with the ORCID icon linked to its record, the full iD on
+   hover (`lib/orcid.ts`; ADR-0023 as amended, glossary "ORCID iD of a person"); i18n de + en for any new wording.
 3a. Privacy notice (`components/privacy/privacy-text.tsx`, de + en): owners of public projects are shown to everyone with their
    name and a link to their ORCID record.
 4. Tests (Tests required); `docs/STATUS.md` (Projects line), `CHANGELOG.md`; `make api-check`.
@@ -54,7 +54,7 @@ That only owners are named (no editors or viewers), only on projects the caller 
 - D1 **Which person when a project has several owners.** **Decided 2026-11-26 (human): all owners** ("A, B +N"); swapped for the
   creators metadata (`docs/domain-model.md` `Project.metadata`) once that is built.
 - D2 **Who sees the name.** **Decided 2026-11-26 (human): everyone who may read the project**, with a link to the ORCID record; the
-  privacy notice says so (task 3a); organisation projects show no person. How the iD itself is shown: Q178.
+  privacy notice says so (task 3a); organisation projects show no person. The iD is shown as the ORCID icon with link (Q178 a); picking people by ORCID is WP-220.
 - D3 **Where it appears.** (a) only where data models are picked: "Based on" model list and release picker (roadmap row);
   (b) also the projects overview cards. **Decided 2026-11-26 (human): (a).**
 
