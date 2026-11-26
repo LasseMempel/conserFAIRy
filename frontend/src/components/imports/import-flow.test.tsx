@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react"
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { importOntology, importProfile, importVocabulary, listOrganisations } from "@/api/app/sdk.gen"
 import { ImportFlow } from "@/components/imports/import-flow"
@@ -20,6 +20,7 @@ function setup(kind: ImportKind = "ontology") {
 }
 
 const body = (fn: typeof importOntology, call = 0) => vi.mocked(fn).mock.calls[call][0].body
+const vocabularyBody = (call = 0) => vi.mocked(importVocabulary).mock.calls[call][0].body
 const advanced = () => fireEvent.click(screen.getByRole("button", { name: "Advanced" }))
 const NAMESPACE = "Web address prefix for new entries"
 
@@ -260,6 +261,91 @@ describe("ImportFlow", () => {
     expect(vi.mocked(importVocabulary).mock.calls[0][0].body).toMatchObject({
       organisation: "werkstatt",
       dry_run: true,
+    })
+  })
+
+  describe("addresses of continued own work (WP-222)", () => {
+    const QUESTION = "Which web addresses should the entries have?"
+    const CONSERFAIRY = /^Give everything conserFAIRy addresses \(recommended\)/
+    const MOVES = [
+      { old: "https://example.org/kur/a", notation: "b2c3d4" },
+      { old: "https://example.org/kur/b", notation: "c3d4e5" },
+    ]
+    const editable = () => fireEvent.click(screen.getByRole("radio", { name: /^Yes, keep working on it here/ }))
+
+    it("asks only for continued own work, conserFAIRy preselected; no technical words", () => {
+      const { container } = renderWithProviders(<ImportFlow kind="ontology" onImported={vi.fn()} />)
+      expect(screen.queryByText(QUESTION)).toBeNull()
+      editable()
+      expect(screen.getByText(QUESTION)).toBeInTheDocument()
+      expect(screen.getByRole("radio", { name: CONSERFAIRY })).toBeChecked()
+      expect(screen.getByText(/already published elsewhere\. They cannot be changed later/)).toBeInTheDocument()
+      expect(container).not.toHaveTextContent(/slug|[Nn]amespace|URI|SKOS|OWL|SHACL|RDF|Turtle|https?:/)
+      fireEvent.click(screen.getByRole("radio", { name: /Reuse as a new work/ }))
+      expect(screen.queryByText(QUESTION)).toBeNull()
+    })
+
+    it("asks vocabularies too, never forms", () => {
+      setup("vocabulary")
+      editable()
+      expect(screen.getByText(QUESTION)).toBeInTheDocument()
+      cleanup()
+      setup("profile")
+      editable()
+      expect(screen.queryByText(QUESTION)).toBeNull()
+    })
+
+    it("resets the answer when the mode changes", () => {
+      setup("ontology")
+      editable()
+      fireEvent.click(screen.getByRole("radio", { name: /^Keep the file's addresses/ }))
+      fireEvent.click(screen.getByRole("radio", { name: /Reuse as a new work/ }))
+      fireEvent.click(screen.getByRole("radio", { name: /Continue my own work/ }))
+      expect(screen.getByRole("radio", { name: CONSERFAIRY })).toBeChecked()
+    })
+
+    it("sends the answer in the check and the import; the note counts the moved entries", async () => {
+      vi.mocked(importVocabulary).mockResolvedValue({
+        data: { project: null, report: { concepts: 2, addresses: MOVES } },
+      } as never)
+      setup("vocabulary")
+      editable()
+      fireEvent.click(screen.getByRole("button", { name: "Check file" }))
+      expect(await screen.findByText(/In 2 entries the old address is kept as “same as”/)).toBeInTheDocument()
+      expect(vocabularyBody().addresses).toBe("conserfairy")
+      fireEvent.click(screen.getByRole("radio", { name: /^Keep the file's addresses/ }))
+      fireEvent.click(screen.getByRole("button", { name: "Check file" }))
+      await waitFor(() => expect(importVocabulary).toHaveBeenCalledTimes(2))
+      expect(vocabularyBody(1).addresses).toBe("file")
+      fireEvent.click(await screen.findByRole("button", { name: "Import" }))
+      await waitFor(() => expect(importVocabulary).toHaveBeenCalledTimes(3))
+      expect(vocabularyBody(2)).toMatchObject({ addresses: "file", dry_run: false })
+    })
+
+    it("sends no addresses for frozen imports", async () => {
+      vi.mocked(importOntology).mockResolvedValue({ data: { project: null, report: REPORT } } as never)
+      setup("ontology")
+      fireEvent.click(screen.getByRole("button", { name: "Check file" }))
+      await waitFor(() => expect(importOntology).toHaveBeenCalled())
+      expect(body(importOntology).addresses).toBeUndefined()
+    })
+
+    it("shows old → new after an import that moved entries, then continues", async () => {
+      const project = { ...projectFixture(), slug: "kur", effective_namespace: "https://conserfairy.example/kur/" }
+      vi.mocked(importOntology)
+        .mockResolvedValueOnce({ data: { project: null, report: { ...REPORT, addresses: MOVES } } } as never)
+        .mockResolvedValueOnce({ data: { project, report: { ...REPORT, addresses: MOVES } } } as never)
+      const { onImported } = setup("ontology")
+      editable()
+      fireEvent.click(screen.getByRole("button", { name: "Check file" }))
+      fireEvent.click(await screen.findByRole("button", { name: "Import" }))
+      const section = await screen.findByRole("region", { name: "New addresses" })
+      expect(section).toHaveTextContent("2 entries have a new conserFAIRy address.")
+      expect(onImported).not.toHaveBeenCalled()
+      fireEvent.click(screen.getByRole("button", { name: "Technical details" }))
+      expect(section).toHaveTextContent("https://example.org/kur/ahttps://conserfairy.example/kur/b2c3d4")
+      fireEvent.click(screen.getByRole("button", { name: "Continue" }))
+      expect(onImported).toHaveBeenCalledWith(expect.objectContaining({ project }))
     })
   })
 })

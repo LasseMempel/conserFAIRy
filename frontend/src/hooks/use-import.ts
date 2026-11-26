@@ -6,6 +6,8 @@ import { invalidateProjects } from "@/hooks/use-projects"
 
 export type ImportKind = "vocabulary" | "ontology" | "profile"
 export type ImportMode = "frozen" | "continued" | "reused"
+/** Continued vocabularies and data models: keep the file's addresses or move own entries to conserFAIRy addresses (WP-219). */
+export type ImportAddresses = "file" | "conserfairy"
 
 export type ImportRequest = {
   kind: ImportKind
@@ -16,6 +18,7 @@ export type ImportRequest = {
   organisation?: string
   mode: ImportMode
   namespace?: string
+  addresses?: ImportAddresses
   dryRun: boolean
 }
 
@@ -28,12 +31,16 @@ async function send(request: ImportRequest): Promise<ImportOut> {
     dry_run: request.dryRun,
   }
   const namespace = request.namespace?.trim() || undefined
+  const addresses = request.addresses
   if (request.kind === "ontology") {
-    return (await importOntology({ body: { ...common, mode: request.mode, namespace }, throwOnError: true })).data
+    return (await importOntology({ body: { ...common, mode: request.mode, namespace, addresses }, throwOnError: true }))
+      .data
   }
   if (request.mode === "reused") throw new Error(`mode reused is not offered for ${request.kind}`)
   if (request.kind === "vocabulary") {
-    return (await importVocabulary({ body: { ...common, mode: request.mode, namespace }, throwOnError: true })).data
+    return (
+      await importVocabulary({ body: { ...common, mode: request.mode, namespace, addresses }, throwOnError: true })
+    ).data
   }
   return (await importProfile({ body: { ...common, mode: request.mode }, throwOnError: true })).data
 }

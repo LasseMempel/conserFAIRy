@@ -370,7 +370,7 @@
     "editableHint": "You can change and extend it in conserFAIRy.",
     "q2": "Whose work is it?",
     "continue": "Continue my own work",
-    "continueHint": "Keeps the original web addresses; new entries use the original prefix.",
+    "continueHint": "It stays your work and you keep developing it here.",
     "reuse": "Reuse as a new work",
     "reuseHint": "Gets its own new web address; reused classes and properties keep theirs.",
     "q3": "Web addresses for new entries",
@@ -391,7 +391,24 @@
     },
     "fullReport": "Full import report",
     "menu": "Import from file",
-    "termList": "Do you have a list of terms in a spreadsheet? Importing such lists will come later; until then, create a new vocabulary and add the terms there."
+    "termList": "Do you have a list of terms in a spreadsheet? Importing such lists will come later; until then, create a new vocabulary and add the terms there.",
+    "addresses": {
+      "question": "Which web addresses should the entries have?",
+      "conserfairy": "Give everything conserFAIRy addresses (recommended)",
+      "conserfairyHint": "Each entry gets a new address here; the old one is kept as “same as”.",
+      "file": "Keep the file's addresses",
+      "fileHint": "For addresses that are already published elsewhere. They cannot be changed later.",
+      "example": "The file's web address prefix",
+      "note_one": "In {{count}} entry the old address is kept as “same as”. You can remove it in the entry. If an entry later changes its meaning, check that link.",
+      "note_other": "In {{count}} entries the old address is kept as “same as”. You can remove it in the entry. If an entry later changes its meaning, check that link.",
+      "title": "New addresses",
+      "moved_one": "{{count}} entry has a new conserFAIRy address. Keep the list if other files or systems still use the old address.",
+      "moved_other": "{{count}} entries have a new conserFAIRy address. Keep the list if other files or systems still use the old addresses.",
+      "download": "Download old and new addresses (CSV)",
+      "old": "Old address",
+      "new": "New address",
+      "continue": "Continue"
+    }
   },
   "importReport": {
     "more": "… and {{count}} more",
@@ -461,7 +478,10 @@
       "id": "Identifier",
       "label": "Name",
       "version_source": "Version taken from",
-      "shortened_texts": "Shortened texts"
+      "shortened_texts": "Shortened texts",
+      "addresses": "New addresses",
+      "old": "Old address",
+      "notation": "New code"
     }
   },
   "project": {

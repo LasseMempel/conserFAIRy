@@ -10,7 +10,9 @@ import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
 import { ImportReport, ImportSummary } from "@/components/imports/import-report"
 import { BelongsToField } from "@/components/projects/belongs-to-field"
-import { INITIAL_ANSWERS, modeOf, namespaceOf, type ModeAnswers } from "@/components/imports/import-mode"
+import { addressesOf, INITIAL_ANSWERS, modeOf, namespaceOf, type ModeAnswers } from "@/components/imports/import-mode"
+import { ImportedWithAddresses, MovedNote } from "@/components/imports/new-addresses"
+import { movesOf } from "@/components/imports/report-keys"
 import { ModeQuestions } from "@/components/imports/mode-questions"
 import { useImport, type ImportKind } from "@/hooks/use-import"
 import { needsAlert, toProblem, withoutFields } from "@/lib/api-errors"
@@ -95,6 +97,7 @@ function CheckResult({ checked }: { checked: ImportOut }) {
   return (
     <section className="grid gap-2" aria-label={t("imports.reportTitle")}>
       <ImportSummary report={checked.report} />
+      <MovedNote report={checked.report} />
       <TechnicalDetails label={t("imports.fullReport")}>
         <ImportReport report={checked.report} />
       </TechnicalDetails>
@@ -107,7 +110,7 @@ function CheckResult({ checked }: { checked: ImportOut }) {
  * preselected); short name, visibility and namespace under "Advanced". Check the file (dry run, nothing is stored), read the plain
  * summary (full report in the technical details) and import. Any change requires a new check.
  */
-export function ImportFlow({ kind, onImported }: { kind: ImportKind; onImported: (result: Imported) => void }) {
+function ImportForm({ kind, onImported }: { kind: ImportKind; onImported: (result: Imported) => void }) {
   const { t } = useTranslation()
   const [file, setFile] = useState<File | null>(null)
   const [slug, setSlug] = useState("")
@@ -130,6 +133,7 @@ export function ImportFlow({ kind, onImported }: { kind: ImportKind; onImported:
     visibility,
     mode: modeOf(kind, answers),
     namespace: namespaceOf(kind, answers),
+    addresses: addressesOf(kind, answers),
     dryRun,
   })
   const detected =
@@ -220,5 +224,17 @@ export function ImportFlow({ kind, onImported }: { kind: ImportKind; onImported:
         )}
       </div>
     </div>
+  )
+}
+
+/** The import form; an import that gave entries new addresses shows them (old → new, WP-222) before `onImported`. */
+export function ImportFlow({ kind, onImported }: { kind: ImportKind; onImported: (result: Imported) => void }) {
+  const [imported, setImported] = useState<Imported | null>(null)
+  if (imported) return <ImportedWithAddresses result={imported} onContinue={() => onImported(imported)} />
+  return (
+    <ImportForm
+      kind={kind}
+      onImported={(result) => (movesOf(result.report).length > 0 ? setImported(result) : onImported(result))}
+    />
   )
 }

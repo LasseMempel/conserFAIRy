@@ -4,7 +4,8 @@ import { ChoiceGroup } from "@/components/choice-group"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import type { ImportKind } from "@/hooks/use-import"
-import { modeOf, type ModeAnswers } from "@/components/imports/import-mode"
+import { AddressesQuestion } from "@/components/imports/addresses-question"
+import { asksAddresses, modeOf, withAnswers, type ModeAnswers } from "@/components/imports/import-mode"
 
 function NamespaceInput({
   value,
@@ -38,7 +39,8 @@ function NamespaceInput({
 
 /**
  * The ADR-0020 questions in plain words: "change it here?" with the recommended "no" preselected; the ontology's "whose work" follows
- * an editable answer. Namespace choices are technical: they are passed to `advanced`, which places them under "Advanced".
+ * an editable answer; continued vocabularies and data models choose their addresses (WP-222). Namespace choices are technical:
+ * they are passed to `advanced`, which places them under "Advanced".
  */
 export function ModeQuestions({
   kind,
@@ -57,7 +59,7 @@ export function ModeQuestions({
 }) {
   const { t } = useTranslation()
   const mode = modeOf(kind, answers)
-  const set = (patch: Partial<ModeAnswers>) => onChange({ ...answers, ...patch })
+  const set = (patch: Partial<ModeAnswers>) => onChange(withAnswers(kind, answers, patch))
   return (
     <div className="grid gap-4">
       <ChoiceGroup
@@ -78,6 +80,13 @@ export function ModeQuestions({
             { value: "continue", label: t("imports.continue"), description: t("imports.continueHint") },
             { value: "reuse", label: t("imports.reuse"), description: t("imports.reuseHint") },
           ]}
+        />
+      )}
+      {asksAddresses(kind, answers) && (
+        <AddressesQuestion
+          fileAddresses={answers.fileAddresses}
+          example={answers.namespace.trim() || detected}
+          onChange={(fileAddresses) => set({ fileAddresses })}
         />
       )}
       {advanced(

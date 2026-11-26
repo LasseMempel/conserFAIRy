@@ -66,6 +66,9 @@ export const REPORT_KEYS = [
   "label",
   "version_source",
   "shortened_texts",
+  "addresses",
+  "old",
+  "notation",
 ] as const
 
 export type ReportKey = (typeof REPORT_KEYS)[number]
@@ -79,3 +82,11 @@ export const TOTAL_SUFFIX = "_total"
 
 /** How many items of a list are shown before "… and N more". */
 export const LIST_LIMIT = 10
+
+/** One moved entry of a report's `addresses` (WP-219): its old URI and the notation it got. */
+export type Move = { old: string; notation: string }
+
+/** The report's `addresses`; absent in reports of imports that kept their addresses (and in older reports). */
+export function movesOf(report: Record<string, unknown>): Move[] {
+  return Array.isArray(report.addresses) ? (report.addresses as Move[]) : []
+}

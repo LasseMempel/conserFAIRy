@@ -370,7 +370,7 @@
     "editableHint": "Sie können es in conserFAIRy ändern und erweitern.",
     "q2": "Wessen Arbeit ist es?",
     "continue": "Meine eigene Arbeit fortführen",
-    "continueHint": "Behält die ursprünglichen Webadressen; neue Einträge verwenden das ursprüngliche Präfix.",
+    "continueHint": "Es bleibt Ihre Arbeit, und Sie entwickeln sie hier weiter.",
     "reuse": "Als neues Werk nachnutzen",
     "reuseHint": "Erhält eine eigene neue Webadresse; übernommene Klassen und Eigenschaften behalten ihre.",
     "q3": "Webadressen für neue Einträge",
@@ -391,7 +391,24 @@
     },
     "fullReport": "Vollständiger Importbericht",
     "menu": "Aus Datei importieren",
-    "termList": "Sie haben eine Begriffsliste in einer Tabelle? Der Import solcher Listen kommt später; legen Sie bis dahin ein neues Vokabular an und tragen Sie die Begriffe dort ein."
+    "termList": "Sie haben eine Begriffsliste in einer Tabelle? Der Import solcher Listen kommt später; legen Sie bis dahin ein neues Vokabular an und tragen Sie die Begriffe dort ein.",
+    "addresses": {
+      "question": "Welche Webadressen sollen die Einträge haben?",
+      "conserfairy": "Alles bekommt conserFAIRy-Adressen (empfohlen)",
+      "conserfairyHint": "Jeder Eintrag bekommt hier eine neue Adresse; die alte bleibt als „Gleich wie“ erhalten.",
+      "file": "Die Adressen der Datei behalten",
+      "fileHint": "Für Adressen, die bereits anderswo veröffentlicht sind. Sie lassen sich später nicht mehr ändern.",
+      "example": "Adress-Präfix der Datei",
+      "note_one": "Bei {{count}} Eintrag bleibt die alte Adresse als „Gleich wie“ erhalten. Sie können sie im Eintrag entfernen. Ändert ein Eintrag später seine Bedeutung, prüfen Sie diese Verknüpfung.",
+      "note_other": "Bei {{count}} Einträgen bleibt die alte Adresse als „Gleich wie“ erhalten. Sie können sie im Eintrag entfernen. Ändert ein Eintrag später seine Bedeutung, prüfen Sie diese Verknüpfung.",
+      "title": "Neue Adressen",
+      "moved_one": "{{count}} Eintrag hat eine neue conserFAIRy-Adresse. Bewahren Sie die Liste auf, wenn andere Dateien oder Systeme noch die alte Adresse verwenden.",
+      "moved_other": "{{count}} Einträge haben eine neue conserFAIRy-Adresse. Bewahren Sie die Liste auf, wenn andere Dateien oder Systeme noch die alten Adressen verwenden.",
+      "download": "Alte und neue Adressen herunterladen (CSV)",
+      "old": "Alte Adresse",
+      "new": "Neue Adresse",
+      "continue": "Weiter"
+    }
   },
   "importReport": {
     "more": "… und {{count}} weitere",
@@ -461,7 +478,10 @@
       "id": "Kennung",
       "label": "Name",
       "version_source": "Version entnommen aus",
-      "shortened_texts": "Gekürzte Texte"
+      "shortened_texts": "Gekürzte Texte",
+      "addresses": "Neue Adressen",
+      "old": "Alte Adresse",
+      "notation": "Neuer Code"
     }
   },
   "project": {

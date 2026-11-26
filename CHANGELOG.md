@@ -5,6 +5,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-222: The addresses question in the import dialog (Q177, 2026-11-26)
+- "Continue my own work" (vocabularies, data models) asks "Which web addresses should the entries have?": conserFAIRy
+  addresses (default) or the file's (for addresses published elsewhere, fixed); the file's prefix only in the technical details.
+  The answer resets when the mode changes and goes into check and import (`addresses`); the "continue" hint no longer promises
+  the original addresses.
+- The check names how many entries keep their old address as "same as". After an import that moved entries, the dialog shows
+  "New addresses" (count, CSV download built in the browser, table old → new in the technical details) until "Continue";
+  report keys `addresses`, `old`, `notation` are labelled. The dry run's mapping is not offered (its notations are not kept).
+- `lib/csv.ts` (`toCsv` with formula cells defused, `downloadText`); `ImportFlow` split into the form and the done view.
+- Tests: `import-flow.test.tsx` (six new), `new-addresses.test.tsx`, `lib/csv.test.ts` (new).
+
 ### WP-219: Continue own work at conserFAIRy addresses (Q177, 2026-11-26)
 - Vocabulary and data model imports take `addresses` (`file` | `conserfairy`), required with mode `continued` and refused
   otherwise (`import.addresses_missing`, `import.addresses_mode`, de + en); profile imports refuse it. With `conserfairy` every

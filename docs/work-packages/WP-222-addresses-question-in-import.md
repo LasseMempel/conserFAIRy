@@ -1,6 +1,6 @@
 # WP-222: The addresses question in the import dialog
 
-Status: ready   <!-- set by the human 2026-11-26 ("Otherwise set ready") -->
+Status: done
 
 Tier: strong   ·   Depends on: WP-219   ·   Size: S (one commit series)
 
@@ -47,3 +47,6 @@ None.
 None.
 
 ## Result
+Done 2026-11-26. Question in `addresses-question.tsx`, note and "New addresses" in `new-addresses.tsx`, CSV in `lib/csv.ts`.
+The mapping is shown after the real import only: a dry run mints notations that the import does not keep, so its table would
+be wrong. Q183 (the file's own notation is lost on a move) stays open; it changes backend only (WP-219 area).
