@@ -29,6 +29,12 @@ class SeedCommand(BaseCommand):
         parser.add_argument("--namespace", default=None)
         parser.add_argument("--visibility", choices=["public", "private"], default="public")  # seeds are public (Q18)
         parser.add_argument("--license", default=None, help="License URI when the file states none")
+        parser.add_argument(
+            "--addresses",
+            choices=["file", "conserfairy"],
+            default=None,
+            help="continued vocabularies and ontologies only",
+        )
 
     def seeded_as(self, content: bytes, filename: str, mode: str) -> Project | None:
         """A seed (project without owner) that already holds the file's project URI (WP-072 D7). Projects with an owner never
@@ -46,6 +52,7 @@ class SeedCommand(BaseCommand):
         namespace: str | None,
         visibility: str,
         license: str | None = None,
+        addresses: str | None = None,
         **options,
     ):
         if license is not None:
@@ -66,7 +73,9 @@ class SeedCommand(BaseCommand):
             self.stdout.write(f"Project {slug!r} exists; nothing to do.")
             return
         try:
-            _, report = self.service().run(content, path.name, slug, mode, namespace, visibility, license=license)
+            _, report = self.service().run(
+                content, path.name, slug, mode, namespace, visibility, license=license, addresses=addresses
+            )
         except ServiceError as exc:
             raise CommandError("\n".join([exc.message, *exc.errors])) from None
         self.stdout.write(f"Imported {self.summary(report)} into {slug!r} ({mode}, version {report['version']}).")

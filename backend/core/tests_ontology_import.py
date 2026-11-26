@@ -53,6 +53,7 @@ def mapped(body: str, release: bool = True):
 
 
 def run(user, mode: str, body: str = GOOD, slug: str = "onto", **kwargs):
+    kwargs.setdefault("addresses", "file" if mode == "continued" else None)
     return OntologyImportService(user).run(ttl(body), "o.ttl", slug, mode, **kwargs)
 
 
@@ -500,7 +501,7 @@ class TestApi:
     def test_a_single_domain_reference_is_refused(self, world):
         users, _ = world
         client = client_for("other", users)
-        assert upload(client, mode="continued").status_code == 201
+        assert upload(client, mode="continued", addresses="file").status_code == 201
         url = "/api/projects/api-onto/resources"
         single = {"type": "owl:ObjectProperty", "data": {"label": {"en": "p"}, "domain": {"ref": EX + "Thing"}}}
         assert call(client, "post", url, single).status_code == 422

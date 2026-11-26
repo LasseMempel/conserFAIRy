@@ -344,6 +344,7 @@ class TestImporterCodes:
                 "codes",
                 "continued",
                 namespace="https://own.org/v",
+                addresses="file",
             )
         )
         assert (error.code, error.field) == ("import.namespace_invalid", "namespace") and [

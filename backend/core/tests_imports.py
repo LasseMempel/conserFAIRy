@@ -213,6 +213,7 @@ class TestParserSecurity:
 # --- modes ---------------------------------------------------------------------------------------
 class TestModes:
     def run(self, user, mode: str, slug: str = "voc-import", **kwargs):
+        kwargs.setdefault("addresses", "file" if mode == "continued" else None)
         return VocabularyImportService(user).run(ttl(GOOD), "v.ttl", slug, mode, **kwargs)
 
     def test_frozen_import(self, world):
@@ -301,7 +302,7 @@ class TestApi:
 
     def test_dry_run_returns_200_and_report(self, world):
         users, _ = world
-        response = upload(client_for("other", users), mode="continued", dry_run="true")
+        response = upload(client_for("other", users), mode="continued", addresses="file", dry_run="true")
         assert response.status_code == 200 and response.json()["project"] is None
 
     @override_settings(UPLOAD_MAX_BYTES=100)

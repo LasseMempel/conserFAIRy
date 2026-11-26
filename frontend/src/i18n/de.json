@@ -92,6 +92,8 @@
       "namespace_missing": "In der Datei wurde kein Adress-Präfix gefunden.",
       "namespace_hint": "Geben Sie das Präfix für neue Einträge an (es endet auf „/“ oder „#“).",
       "namespace_invalid": "Dieses Adress-Präfix ist nicht verwendbar.",
+      "addresses_mode": "Nur eigene Arbeit, die Sie fortführen, kann ihre Webadressen wählen.",
+      "addresses_missing": "Wählen Sie, ob die Einträge die Webadressen der Datei behalten oder conserFAIRy-Adressen bekommen.",
       "ontology_first": "Importieren Sie zuerst das Datenmodell dieses Formulars.",
       "ontology_not_available": "Das Datenmodell, auf dem dieses Formular aufbaut, ist nicht in conserFAIRy oder für Sie nicht sichtbar.",
       "ontology_unreleased": "Das Datenmodell dieses Formulars hat noch keine veröffentlichte Version.",

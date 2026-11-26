@@ -113,8 +113,24 @@
                         "type": "null"
                       }
                     ],
-                    "description": "continued: namespace for new concepts (default: detected)",
+                    "description": "continued: the file's namespace (default: detected); new concepts go there unless moved",
                     "title": "Namespace"
+                  },
+                  "addresses": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "file",
+                          "conserfairy"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "continued only (required there): keep the file's addresses, or give own entries conserFAIRy addresses with the old address kept as a match (WP-219)",
+                    "title": "Addresses"
                   },
                   "file": {
                     "format": "binary",
@@ -228,8 +244,24 @@
                         "type": "null"
                       }
                     ],
-                    "description": "continued: namespace for new elements (default: detected); reused: own namespace (default: conserFAIRy)",
+                    "description": "continued: the file's namespace (default: detected), new elements go there unless moved; reused: own namespace (default: conserFAIRy)",
                     "title": "Namespace"
+                  },
+                  "addresses": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "file",
+                          "conserfairy"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "continued only (required there): keep the file's addresses, or give own entries conserFAIRy addresses with the old address kept as a match (WP-219)",
+                    "title": "Addresses"
                   },
                   "file": {
                     "format": "binary",
@@ -4252,8 +4284,24 @@
                 "type": "null"
               }
             ],
-            "description": "continued: namespace for new concepts (default: detected)",
+            "description": "continued: the file's namespace (default: detected); new concepts go there unless moved",
             "title": "Namespace"
+          },
+          "addresses": {
+            "anyOf": [
+              {
+                "enum": [
+                  "file",
+                  "conserfairy"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "continued only (required there): keep the file's addresses, or give own entries conserFAIRy addresses with the old address kept as a match (WP-219)",
+            "title": "Addresses"
           }
         },
         "required": [
@@ -4316,8 +4364,24 @@
                 "type": "null"
               }
             ],
-            "description": "continued: namespace for new elements (default: detected); reused: own namespace (default: conserFAIRy)",
+            "description": "continued: the file's namespace (default: detected), new elements go there unless moved; reused: own namespace (default: conserFAIRy)",
             "title": "Namespace"
+          },
+          "addresses": {
+            "anyOf": [
+              {
+                "enum": [
+                  "file",
+                  "conserfairy"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "continued only (required there): keep the file's addresses, or give own entries conserFAIRy addresses with the old address kept as a match (WP-219)",
+            "title": "Addresses"
           }
         },
         "required": [

@@ -114,7 +114,14 @@ class TestKeptUrisAreRefused:
         users, _ = world
         content = vocabulary_file(base() + "thes", base() + "thes/ABC234")
         with pytest.raises(Invalid) as error:
-            VocabularyImportService(users["owner"]).run(content, "v.ttl", "copy", mode, namespace="https://own.org/v/")
+            VocabularyImportService(users["owner"]).run(
+                content,
+                "v.ttl",
+                "copy",
+                mode,
+                namespace="https://own.org/v/",
+                addresses="file" if mode == "continued" else None,
+            )
         assert error.value.message == PLATFORM_KEPT
         assert base() + "thes" in error.value.errors and not Project.objects.filter(slug="copy").exists()
 
@@ -124,7 +131,12 @@ class TestKeptUrisAreRefused:
         content = ontology_file("https://example.org/onto", "https://example.org/onto/A", base() + "kur/ABC234")
         with pytest.raises(Invalid) as error:
             OntologyImportService(users["owner"]).run(
-                content, "o.ttl", "copy", mode, namespace="https://example.org/onto/"
+                content,
+                "o.ttl",
+                "copy",
+                mode,
+                namespace="https://example.org/onto/",
+                addresses="file" if mode == "continued" else None,
             )
         assert error.value.errors == [base() + "kur/ABC234"]
 

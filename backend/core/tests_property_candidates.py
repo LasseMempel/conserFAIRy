@@ -25,7 +25,7 @@ def setup(world):
     """A data model `onto` and an editable profile `prof` on it (root class ex:Doc), both public unless a test says otherwise."""
     users, _ = world
     OntologyImportService(users["owner"]).run(
-        DOMAIN_ONTOLOGY.encode(), "o.ttl", "onto", "continued", visibility="public"
+        DOMAIN_ONTOLOGY.encode(), "o.ttl", "onto", "continued", visibility="public", addresses="file"
     )
     prof, _ = import_profile(users["owner"], slug="prof", mode="continued", visibility="public")
     Membership.objects.create(project=prof, user=users["editor"], role="editor")

@@ -32,7 +32,9 @@ def _offline(no_network):
 
 
 def vocabulary(user, slug: str, visibility: str = "public", mode: str = "frozen") -> Project:
-    project, _ = VocabularyImportService(user).run(ttl(GOOD), "v.ttl", slug, mode, visibility=visibility)
+    project, _ = VocabularyImportService(user).run(
+        ttl(GOOD), "v.ttl", slug, mode, visibility=visibility, addresses="file" if mode == "continued" else None
+    )
     return project
 
 

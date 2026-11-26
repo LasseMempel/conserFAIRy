@@ -7,6 +7,7 @@ from rdflib import Graph
 
 from core.models import Project, Release
 from core.permissions import ProjectPermissions
+from core.schemas.owl import DATATYPE_PROPERTY, OBJECT_PROPERTY, OWL_CLASS
 from core.services.errors import Invalid
 from core.services.identifiers import UriBuilder, same_iri
 from core.services.importers.base import ProjectImportService, element_items
@@ -24,6 +25,11 @@ PLATFORM_REFERENCE = (
 class OntologyImportService(ProjectImportService):
     kind = Project.Kind.ONTOLOGY
     label_field = "label"
+    match_fields = {
+        OWL_CLASS: "equivalentClass",
+        OBJECT_PROPERTY: "equivalentProperty",
+        DATATYPE_PROPERTY: "equivalentProperty",
+    }
 
     def __init__(self, user=None):
         super().__init__(user)

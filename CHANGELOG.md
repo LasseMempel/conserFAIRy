@@ -5,6 +5,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-219: Continue own work at conserFAIRy addresses (Q177, 2026-11-26)
+- Vocabulary and data model imports take `addresses` (`file` | `conserfairy`), required with mode `continued` and refused
+  otherwise (`import.addresses_missing`, `import.addresses_mode`, de + en); profile imports refuse it. With `conserfairy` every
+  entry inside the file's namespace (confirmed or detected) gets a minted notation, references to it follow before anything is
+  stored, and its old URI becomes a match (`skos:exactMatch`, `owl:equivalentClass`, `owl:equivalentProperty`). Entries outside
+  the namespace stay foreign with their URI. The project lives at conserFAIRy addresses (no namespace, no kept project URI),
+  the base release drops the file's version IRI, and the report lists `addresses: [{old, notation}]`.
+- Platform-URI and overlap checks see the old URIs of moved entries only as matches. Seeds: `--addresses` option.
+- Until WP-222 adds the dialog question, the import dialog's "continue my own work" is refused (the field is missing).
+- `NotationGenerator.batch` mints distinct notations for a project with no resources yet.
+- Tests: `core/tests_import_addresses.py` (new); existing `continued` callers in eleven test modules pass `addresses="file"`.
+
 ### WP-221: One rule for which local ids are full addresses (Q180, 2026-11-26)
 - Server and browser agree: a stored local id that starts with a scheme (`tag:`, `ftp:`, `urn:`, `http:` …, RFC 3986) is a kept
   address, everything else a notation. Before, the server knew only `http://`, `https://` and `urn:`, so a `tag:` element was

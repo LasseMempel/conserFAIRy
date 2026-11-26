@@ -19,7 +19,9 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
   only within its latest release, except records of a readable documentation project. Only own referrers block a delete.
 - Releases: immutable; freeze published resources. `ReleaseChain` walks the snapshots' `imports` (cycles end;
   unreadable releases skipped); `.live` starts from the current project.
-- Imports: strict per Q27 (ADR-0029 § 1 fallbacks). Frozen new editions: diff by local id, removed → deprecated.
+- Imports: strict per Q27 (ADR-0029 § 1 fallbacks). Frozen new editions: diff by local id, removed → deprecated. `continued`
+  vocabularies and data models choose `addresses`: `conserfairy` mints notations for entries inside the file's namespace before
+  storing (`AddressMove`), old URIs become matches.
 - Profiles: `class_forms` (one per class, named by it, ADR-0031 § 3) + `default_class`; `PUT` needs `revision`. Nesting `inline` |
   `list` (stored only in the child's back reference) | `reference`. A term field without own bindings uses its class form's
   `vocabulary_defaults` (not in SHACL, Q120). A `sh:node` to a root shape is a relation (`cfy:nesting`), never walked into.

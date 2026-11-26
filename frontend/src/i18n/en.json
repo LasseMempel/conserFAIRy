@@ -92,6 +92,8 @@
       "namespace_missing": "No web address prefix was found in the file.",
       "namespace_hint": "Enter the prefix for new entries (it ends with “/” or “#”).",
       "namespace_invalid": "This web address prefix cannot be used.",
+      "addresses_mode": "Only your own work that you continue can choose its web addresses.",
+      "addresses_missing": "Choose whether the entries keep the file’s web addresses or get conserFAIRy addresses.",
       "ontology_first": "Import the data model of this form first.",
       "ontology_not_available": "The data model this form is built on is not in conserFAIRy or not visible to you.",
       "ontology_unreleased": "The data model of this form has no published version yet.",

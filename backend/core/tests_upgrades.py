@@ -27,7 +27,7 @@ def setup(world):
     """An editable ontology `onto` (releases 1.0 and 2, `Obj` deprecated in 2) and a private profile `prof` on 1.0."""
     users, _ = world
     onto, _ = OntologyImportService(users["owner"]).run(
-        ONTOLOGY.encode(), "o.ttl", "onto", "continued", visibility="public"
+        ONTOLOGY.encode(), "o.ttl", "onto", "continued", visibility="public", addresses="file"
     )
     prof, _ = import_profile(users["owner"], slug="prof", mode="continued")
     ResourceService(onto, users["owner"]).deprecate(EX + "Obj")

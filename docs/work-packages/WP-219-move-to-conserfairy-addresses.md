@@ -1,6 +1,6 @@
 # WP-219: Continue own work at conserFAIRy addresses
 
-Status: ready   <!-- set by the human 2026-11-26 ("Otherwise set ready") -->
+Status: review   <!-- set by the human 2026-11-26 ("Otherwise set ready"); implemented 2026-11-26 -->
 
 Tier: strong+review   ·   Depends on: WP-221   ·   Size: M (one commit series)
 <!-- +review: changes the import parsers' use case (`backend/core/services/importers/`) and the import endpoint. -->
@@ -74,5 +74,12 @@ writes nothing.
 None.
 
 ## Result
+- `core/services/importers/addresses.py` (`AddressMove`, `remap`): re-addresses the mapped file before the project is created;
+  `ProjectImportService.choose_addresses` checks the choice; `match_fields` on the vocabulary and ontology importers.
+- The `namespace` field keeps its meaning (the file's namespace, confirmed or detected) and decides which entries move; the
+  project itself gets none.
+- Not done: a kept `skos:notation` does not stay in `data.notation` on moved entries; `clean_batch` drops it for every
+  notation id (ADR-0011) → Q183. Re-importing a file whose addresses are already conserFAIRy addresses is refused by the
+  namespace check, as before (not in scope).
 
 ## Review

@@ -189,9 +189,15 @@ export type VocabularyImportIn = {
   /**
    * Namespace
    *
-   * continued: namespace for new concepts (default: detected)
+   * continued: the file's namespace (default: detected); new concepts go there unless moved
    */
   namespace?: string | null
+  /**
+   * Addresses
+   *
+   * continued only (required there): keep the file's addresses, or give own entries conserFAIRy addresses with the old address kept as a match (WP-219)
+   */
+  addresses?: "file" | "conserfairy" | null
 }
 
 /**
@@ -227,9 +233,15 @@ export type OntologyImportIn = {
   /**
    * Namespace
    *
-   * continued: namespace for new elements (default: detected); reused: own namespace (default: conserFAIRy)
+   * continued: the file's namespace (default: detected), new elements go there unless moved; reused: own namespace (default: conserFAIRy)
    */
   namespace?: string | null
+  /**
+   * Addresses
+   *
+   * continued only (required there): keep the file's addresses, or give own entries conserFAIRy addresses with the old address kept as a match (WP-219)
+   */
+  addresses?: "file" | "conserfairy" | null
 }
 
 /**
@@ -2345,9 +2357,15 @@ export type ImportVocabularyData = {
     /**
      * Namespace
      *
-     * continued: namespace for new concepts (default: detected)
+     * continued: the file's namespace (default: detected); new concepts go there unless moved
      */
     namespace?: string | null
+    /**
+     * Addresses
+     *
+     * continued only (required there): keep the file's addresses, or give own entries conserFAIRy addresses with the old address kept as a match (WP-219)
+     */
+    addresses?: "file" | "conserfairy" | null
     /**
      * File
      */
@@ -2405,9 +2423,15 @@ export type ImportOntologyData = {
     /**
      * Namespace
      *
-     * continued: namespace for new elements (default: detected); reused: own namespace (default: conserFAIRy)
+     * continued: the file's namespace (default: detected), new elements go there unless moved; reused: own namespace (default: conserFAIRy)
      */
     namespace?: string | null
+    /**
+     * Addresses
+     *
+     * continued only (required there): keep the file's addresses, or give own entries conserFAIRy addresses with the old address kept as a match (WP-219)
+     */
+    addresses?: "file" | "conserfairy" | null
     /**
      * File
      */

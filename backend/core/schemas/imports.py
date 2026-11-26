@@ -15,11 +15,25 @@ class _ImportIn(Schema):
     dry_run: bool = Field(False, description="Only return the import report; nothing is stored")
 
 
+Addresses = Literal["file", "conserfairy"]
+
+
+def addresses_field():
+    return Field(
+        None,
+        description="continued only (required there): keep the file's addresses, or give own entries conserFAIRy addresses "
+        "with the old address kept as a match (WP-219)",
+    )
+
+
 class VocabularyImportIn(_ImportIn):
     mode: Literal["frozen", "continued"] = Field(
         description="frozen: read-only as is; continued: own work, keep URIs, keep editing"
     )
-    namespace: Namespace | None = Field(None, description="continued: namespace for new concepts (default: detected)")
+    namespace: Namespace | None = Field(
+        None, description="continued: the file's namespace (default: detected); new concepts go there unless moved"
+    )
+    addresses: Addresses | None = addresses_field()
 
 
 class OntologyImportIn(_ImportIn):
@@ -28,8 +42,10 @@ class OntologyImportIn(_ImportIn):
     )
     namespace: Namespace | None = Field(
         None,
-        description="continued: namespace for new elements (default: detected); reused: own namespace (default: conserFAIRy)",
+        description="continued: the file's namespace (default: detected), new elements go there unless moved; reused: own "
+        "namespace (default: conserFAIRy)",
     )
+    addresses: Addresses | None = addresses_field()
 
 
 class ProfileImportIn(_ImportIn):

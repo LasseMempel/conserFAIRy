@@ -10,6 +10,7 @@ from core.models import Project
 from core.schemas.projects import Namespace
 from core.services.errors import Conflict, ErrorItem, Invalid
 from core.services.identifiers import UriBuilder, is_absolute_uri
+from core.services.importers.addresses import AddressMove
 from core.services.importers.mapping import MAX_LISTED, MappedImport
 from core.services.importers.rdf import RdfReader
 from core.services.profile_tree import local_name
@@ -28,6 +29,8 @@ INSIDE_NAMESPACE = (
     "These elements come from another data model but lie inside this project's namespace, so they would count as its own. "
     "Choose a namespace that does not contain them."
 )
+ADDRESSES_MODE = "Only own work that is continued can choose its addresses (file or conserFAIRy)."
+ADDRESSES_MISSING = "Choose whether the entries keep the file's addresses or get conserFAIRy addresses."
 
 
 def element_items(uris: list[str]) -> list[ErrorItem]:
@@ -40,13 +43,16 @@ class DryRun(Exception):
 
 
 class ProjectImportService:
-    """Subclasses set `kind` and `label_field` and implement `map`; hooks: `prepare`, `after_create`."""
+    """Subclasses set `kind` and `label_field` and implement `map`; hooks: `prepare`, `after_create`. `match_fields` (stored type →
+    match field) lets a continued import move to conserFAIRy addresses (WP-219); without it the import refuses `addresses`."""
 
     kind: str
     label_field: str
+    match_fields: dict[str, str] = {}
 
     def __init__(self, user=None):
         self.user = user
+        self.moves = False  # set by `choose_addresses`: own entries get conserFAIRy addresses
 
     # --- hooks -------------------------------------------------------------------
     def map(self, graph: Graph, mode: str) -> MappedImport:
@@ -70,9 +76,12 @@ class ProjectImportService:
         dry_run: bool = False,
         license: str | None = None,
         organisation: str | None = None,
+        addresses: str | None = None,
     ) -> tuple[Project | None, dict]:
         """license: used when the file states none (seeds whose licence is known from elsewhere, WP-120); organisation: the
-        segment the new project belongs to (members only, `ProjectService.create`)."""
+        segment the new project belongs to (members only, `ProjectService.create`); addresses: `file` | `conserfairy`, required
+        with mode `continued` where `match_fields` exist, refused otherwise (WP-219)."""
+        self.choose_addresses(mode, addresses)
         result = self.map(RdfReader().read(content, filename), mode)
         result.report["mode"] = mode
         if license and "license" not in result.header:
@@ -82,9 +91,13 @@ class ProjectImportService:
             raise Conflict(
                 f"Slug {slug!r} is already taken.", field="slug", code="project.slug_taken", params={"slug": slug}
             )
+        namespace = self._namespace(result, mode, namespace)
+        if self.moves:  # the file's namespace says which entries are own; the project lives at conserFAIRy addresses
+            AddressMove(self.match_fields).apply(result, namespace)
+            namespace = None
         self.refuse_platform_uris(result, mode)
         self.prepare(result)
-        data = self._project_data(result, slug, mode, self._namespace(result, mode, namespace), visibility)
+        data = self._project_data(result, slug, mode, namespace, visibility)
         self.refuse_kept_inside(result, mode, data["namespace"])
         warnings = self._overlaps(result, mode, data["namespace"])
         try:
@@ -100,17 +113,22 @@ class ProjectImportService:
             return None, {**result.report, "warnings": warnings}
         return project, {**result.report, "warnings": warnings}
 
-    @staticmethod
-    def kept_uris(result: MappedImport, mode: str) -> list[str]:
-        """URIs the new project would define: scheme/ontology/profile URI and version IRI, plus the element URIs unless the
-        mode mints new ones or only references them (reused, ADR-0020; reused ontology elements: `OntologyImportService`)."""
+    def choose_addresses(self, mode: str, addresses: str | None) -> None:
+        movable = bool(self.match_fields) and mode == Project.Origin.CONTINUED
+        if addresses is not None and not movable:
+            raise Invalid(ADDRESSES_MODE, field="addresses", code="import.addresses_mode")
+        if addresses is None and movable:
+            raise Invalid(ADDRESSES_MISSING, field="addresses", code="import.addresses_missing")
+        self.moves = addresses == "conserfairy"
+
+    def kept_uris(self, result: MappedImport, mode: str) -> list[str]:
+        """URIs the new project would define: scheme/ontology/profile URI and version IRI (not after a move to conserFAIRy
+        addresses), plus the element URIs unless the mode mints new ones or only references them (reused, ADR-0020; reused
+        ontology elements: `OntologyImportService`). Moved entries have notations here; their old URIs are only matches."""
         if mode == Project.Origin.REUSED:
             return []
-        return [
-            result.source_uri,
-            *([result.version_iri] if result.version_iri else []),
-            *(local_id for _, local_id, _ in result.items),
-        ]
+        own = [] if self.moves else [result.source_uri, *([result.version_iri] if result.version_iri else [])]
+        return [*own, *(local_id for _, local_id, _ in result.items)]
 
     def refuse_platform_uris(self, result: MappedImport, mode: str) -> None:
         """A conserFAIRy URI is defined by one project only (ADR-0025 B1); the message names no project (no existence leak)."""
@@ -136,7 +154,7 @@ class ProjectImportService:
         Reused ontologies keep element URIs on purpose; their project URI is new (ADR-0020)."""
         reused = mode == Project.Origin.REUSED
         overlaps = UriOverlapService(self.user).overlaps(
-            uri=None if reused else result.source_uri,
+            uri=None if reused or self.moves else result.source_uri,
             namespace=namespace,
             element_uris=() if reused else [local_id for _, local_id, _ in result.items],
         )
@@ -190,8 +208,8 @@ class ProjectImportService:
             "origin": mode,
             "namespace": namespace,
             "visibility": visibility,
-            # reused: the project gets a new URI (derived from the namespace); otherwise the file's IRI is kept
-            "uri": None if mode == Project.Origin.REUSED else result.source_uri,
+            # reused or moved: the project gets a new URI (derived from the namespace); otherwise the file's IRI is kept
+            "uri": None if mode == Project.Origin.REUSED or self.moves else result.source_uri,
             "languages": self.languages(result),
             "provenance": [provenance],
             "import_report": result.report,

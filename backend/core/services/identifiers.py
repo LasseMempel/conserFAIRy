@@ -51,6 +51,13 @@ class NotationGenerator:
             f"Could not find a free notation after {self.MAX_ATTEMPTS} attempts.", code="resource.notation_exhausted"
         )
 
+    def batch(self, count: int) -> list[str]:
+        """`count` distinct notations for a project that has no resources yet (an import before it is stored, WP-219)."""
+        found: dict[str, None] = {}
+        while len(found) < count:
+            found[self._candidate()] = None
+        return list(found)
+
     def claim(self, project: Project, notation: str | None) -> str:
         """The local id of a resource created through the API, records included (ADR-0031 § 1): the typed notation if valid and
         free, else a generated one."""

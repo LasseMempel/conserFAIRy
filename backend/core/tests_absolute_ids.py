@@ -76,7 +76,7 @@ def test_a_tag_element_is_own_only_inside_its_namespace():
 def test_a_tag_element_keeps_its_address_through_import_release_and_export(world, no_network):
     users, _ = world
     project, _ = OntologyImportService(users["owner"]).run(
-        tag_ontology(), "t.ttl", "tagged", "continued", namespace=OWN_NS
+        tag_ontology(), "t.ttl", "tagged", "continued", namespace=OWN_NS, addresses="file"
     )
     element, own = f"{TAG_NS}Painting", f"{OWN_NS}Frame"
     assert set(Resource.objects.filter(project=project).values_list("local_id", flat=True)) == {element, own}

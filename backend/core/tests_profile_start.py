@@ -23,7 +23,7 @@ def setup(world):
     """A public data model `onto` (release 1.0) and a private profile project `form` without a form, with every member role."""
     users, _ = world
     OntologyImportService(users["owner"]).run(
-        DOMAIN_ONTOLOGY.encode(), "o.ttl", "onto", "continued", visibility="public"
+        DOMAIN_ONTOLOGY.encode(), "o.ttl", "onto", "continued", visibility="public", addresses="file"
     )
     form = ProjectService(users["owner"]).create({"slug": "form", "kind": "profile", "title": {"en": "Form"}})
     for role in ("viewer", "contributor", "editor"):

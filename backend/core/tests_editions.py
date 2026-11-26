@@ -96,7 +96,7 @@ class TestRefusals:
     def test_only_frozen_projects(self, world):
         users, _ = world
         project, _ = VocabularyImportService(users["owner"]).run(
-            vocabulary("1", {"a": "A"}), "v.ttl", "cont", "continued", namespace=C
+            vocabulary("1", {"a": "A"}), "v.ttl", "cont", "continued", namespace=C, addresses="file"
         )
         with pytest.raises(Conflict):
             EditionImportService(users["owner"]).run(project, vocabulary("2", {"a": "A"}), "v.ttl")
