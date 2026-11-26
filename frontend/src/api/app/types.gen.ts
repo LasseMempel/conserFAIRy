@@ -1782,6 +1782,120 @@ export type PinIn = {
 }
 
 /**
+ * GraphLine
+ */
+export type GraphLine = {
+  /**
+   * Source
+   *
+   * Node id of the subject
+   */
+  source: string
+  /**
+   * Target
+   *
+   * Node id of the object
+   */
+  target: string
+  /**
+   * Property
+   *
+   * IRI of the relation
+   */
+  property: string
+  /**
+   * Inverse
+   *
+   * Stored as an inverse step `^P` on the target's side
+   */
+  inverse: boolean
+  /**
+   * Name
+   *
+   * Built-in property name to translate (`sameAs`, `broader`, `subClassOf` …)
+   */
+  name: string | null
+  /**
+   * Label
+   *
+   * Label of the property in a readable ontology (language map)
+   */
+  label: {
+    [key: string]: string
+  } | null
+}
+
+/**
+ * GraphNode
+ */
+export type GraphNode = {
+  /**
+   * Id
+   *
+   * Local id of an entry of this project, else the URI
+   */
+  id: string
+  /**
+   * Name
+   *
+   * Its name (records: from their project's form); none for an address
+   */
+  name: string | null
+  /**
+   * Kind
+   *
+   * `address`: on the web or in a project the viewer cannot read
+   */
+  kind: "record" | "term" | "class" | "property" | "address"
+  /**
+   * Outside
+   *
+   * Not an entry of this project (never expanded)
+   */
+  outside: boolean
+  /**
+   * Slug
+   *
+   * Project of a readable outer entry (to link its page)
+   */
+  slug: string | null
+  /**
+   * Local Id
+   *
+   * Local id of a readable outer entry in its project
+   */
+  local_id: string | null
+}
+
+/**
+ * GraphOut
+ */
+export type GraphOut = {
+  /**
+   * Start
+   *
+   * Node id of the entry the graph is drawn around
+   */
+  start: string
+  /**
+   * Nodes
+   *
+   * Nearest first, at most 150
+   */
+  nodes: Array<GraphNode>
+  /**
+   * Lines
+   */
+  lines: Array<GraphLine>
+  /**
+   * Truncated
+   *
+   * More nodes were found than the cap allows
+   */
+  truncated: boolean
+}
+
+/**
  * ShaclReportOut
  */
 export type ShaclReportOut = {
@@ -3628,6 +3742,40 @@ export type ReleaseEntryRdfResponses = {
    */
   200: unknown
 }
+
+export type EntryGraphData = {
+  body?: never
+  path: {
+    /**
+     * Slug
+     */
+    slug: string
+  }
+  query: {
+    /**
+     * Id
+     *
+     * Local id of the entry (record notation, term, class, property)
+     */
+    id: string
+    /**
+     * Depth
+     *
+     * Rings around the entry
+     */
+    depth?: number
+  }
+  url: "/api/projects/{slug}/graph"
+}
+
+export type EntryGraphResponses = {
+  /**
+   * OK
+   */
+  200: GraphOut
+}
+
+export type EntryGraphResponse = EntryGraphResponses[keyof EntryGraphResponses]
 
 export type RecordRdfData = {
   body?: never

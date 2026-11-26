@@ -5,10 +5,12 @@ Every `ResourceLink` row whose target is the entry (or, unresolved, whose `targe
 `exactMatch`, a class's `subClassOf` …), so no kind needs its own code. Only projects in `visible_projects` are read: for the rows,
 for the names of the linking entries and for the labels of the properties. Names of linking records come from their own project's
 pinned release (`RecordNames`); the name a record stored for its target is never read back. Authorization of the entry itself is
-done by the caller (core/api).
+done by the caller (core/api). `EntryNames` and `PropertyNames` are shared with the neighbourhood graph (WP-042).
 """
 
 from functools import cached_property
+
+from django.db.models import QuerySet
 
 from core.models import Project, Resource
 from core.permissions import ProjectPermissions
@@ -26,27 +28,11 @@ KINDS = {CONCEPT: "term", OWL_CLASS: "class", OBJECT_PROPERTY: "property", DATAT
 PROPERTY_TYPES = (OBJECT_PROPERTY, DATATYPE_PROPERTY)
 
 
-class ConnectionsService:
-    def __init__(self, user=None):
-        self.visible = ProjectPermissions.visible_projects(user)
-        self._names: dict[int, RecordNames] = {}  # per pinned release: many projects pin the same profile release
+class PropertyNames:
+    """What a relation is called: the built-in name the UI translates and the ontology label from a readable project."""
 
-    def of(self, resource: Resource) -> dict:
-        groups = GraphService.incoming(resource, UriBuilder().resource_uri(resource), self.visible)
-        labels = self._property_labels({group["property"] for group in groups})
-        return {
-            "groups": [
-                {
-                    "property": group["property"],
-                    "inverse": group["inverse"],
-                    "name": self.registry_names.get(group["property"]),
-                    "label": labels.get(group["property"]),
-                    "total": group["total"],
-                    "entries": [self._entry(source) for source in group["sources"]],
-                }
-                for group in groups
-            ]
-        }
+    def __init__(self, visible: QuerySet):
+        self.visible = visible
 
     @cached_property
     def registry_names(self) -> dict[str, str]:
@@ -56,8 +42,8 @@ class ConnectionsService:
             names.update({p.iri: p.name for p in registry.properties(type_iri) if p.iri not in names})
         return names
 
-    def _property_labels(self, iris: set[str]) -> dict[str, dict]:
-        """The ontology label of each property, from the first readable project (by slug) that holds it."""
+    def labels(self, iris: set[str]) -> dict[str, dict]:
+        """The ontology label of each property, from the first readable project (by slug) that holds it; one query."""
         rows = (
             Resource.objects.filter(local_id__in=iris, type__in=PROPERTY_TYPES, project__in=self.visible)
             .order_by("project__slug")
@@ -69,16 +55,22 @@ class ConnectionsService:
                 labels.setdefault(iri, label)
         return labels
 
-    def _entry(self, source: Resource) -> dict:
-        project = source.project
-        record = project.kind == Project.Kind.DOCUMENTATION
-        return {
-            "project_title": project.title,
-            "slug": project.slug,
-            "local_id": source.local_id,
-            "label": self._record_name(source) if record else self._resource_name(source),
-            "kind": "record" if record else KINDS.get(source.type, "property"),
-        }
+
+class EntryNames:
+    """Name and kind of a readable entry; one `RecordNames` per pinned release (many projects pin the same profile release)."""
+
+    def __init__(self):
+        self._names: dict[int, RecordNames] = {}
+
+    @staticmethod
+    def is_record(resource: Resource) -> bool:
+        return resource.project.kind == Project.Kind.DOCUMENTATION
+
+    def kind(self, resource: Resource) -> str:
+        return "record" if self.is_record(resource) else KINDS.get(resource.type, "property")
+
+    def name(self, resource: Resource) -> str:
+        return self._record_name(resource) if self.is_record(resource) else self._resource_name(resource)
 
     def _record_name(self, record: Resource) -> str:
         pin = record.project.pinned_profile_release_id
@@ -92,3 +84,36 @@ class ConnectionsService:
     def _resource_name(resource: Resource) -> str:
         label = _label(resource.data, resource.local_id)
         return (pick(label) if isinstance(label, dict) else label) or resource.local_id
+
+
+class ConnectionsService:
+    def __init__(self, user=None):
+        self.visible = ProjectPermissions.visible_projects(user)
+        self.properties = PropertyNames(self.visible)
+        self.entries = EntryNames()
+
+    def of(self, resource: Resource) -> dict:
+        groups = GraphService.incoming(resource, UriBuilder().resource_uri(resource), self.visible)
+        labels = self.properties.labels({group["property"] for group in groups})
+        return {
+            "groups": [
+                {
+                    "property": group["property"],
+                    "inverse": group["inverse"],
+                    "name": self.properties.registry_names.get(group["property"]),
+                    "label": labels.get(group["property"]),
+                    "total": group["total"],
+                    "entries": [self._entry(source) for source in group["sources"]],
+                }
+                for group in groups
+            ]
+        }
+
+    def _entry(self, source: Resource) -> dict:
+        return {
+            "project_title": source.project.title,
+            "slug": source.project.slug,
+            "local_id": source.local_id,
+            "label": self.entries.name(source),
+            "kind": self.entries.kind(source),
+        }

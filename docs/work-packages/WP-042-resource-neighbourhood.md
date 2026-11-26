@@ -1,6 +1,6 @@
 # WP-042: The neighbourhood of any entry (graph endpoint)
 
-Status: ready   <!-- set by the human 2026-11-26 ("yes") -->
+Status: review   <!-- ready set by the human 2026-11-26 ("yes") -->
 
 Tier: strong+review   ·   Depends on: WP-024   ·   Size: M (one commit series; estimate ~250 production + ~300 test lines)
 <!-- +review: a new endpoint (AGENTS.md § Security-sensitive areas). -->
@@ -74,5 +74,19 @@ See WP-231 D1–D3 (asked together); nothing open for the server alone.
 None.
 
 ## Result
+`GET /api/projects/{slug}/graph?id=&depth=1|2` (`entry_graph`, `core/api/graph.py`, schemas `core/schemas/graph.py`) →
+`NeighbourhoodService` (`core/services/neighbourhood.py`) → `GraphService.neighbourhood` (ring walk `_Rings` in `graph.py`: per ring
+one query for the rows, one for new entries, one for readability). Nodes keyed by local id (own) or URI (outer); lines in statement
+direction, a forward row wins over its inverse partner. Incoming rows count only from active entries of `visible_projects`, also
+from other projects (where-used: they are outer nodes, never expanded); an entry of an unreadable project is its address only (no
+name, no slug), also when deprecated (no status leak). Not in the task text, needed for the acceptance criterion "terms it links
+to": term values are unresolved `{uri}` rows (WP-155 D8), so `entries_at` names an address node by the one readable active entry
+with that URI (kept URIs by local id, conserFAIRy URIs in their defining project; own project first; several readable copies stay
+an address), one query. Shared helpers `PropertyNames` and `EntryNames` (record names per pinned release, kind) live in
+`entry_connections.py`, so the existing `RecordNames` monkeypatch test stays unchanged. Unknown and deprecated starts: 404
+`resource.not_found` (existing code, no new i18n). `graph.py` is at 292 lines (limit 300): the next addition splits it first.
+Tests: `core/tests_neighbourhood.py` (16); targeted pytest (neighbourhood, entry connections, permissions sweep, tree, inverses,
+link inheritance, sources, ontology import, resources service), ruff, `make api-check` (client regenerated), frontend typecheck,
+lint, format pass. No test deleted or rewritten, no seed change, no new dependency.
 
 ## Review

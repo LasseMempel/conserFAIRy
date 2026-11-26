@@ -31,6 +31,9 @@ Present tense, one page: **rules an agent would not find by searching** (history
   (ADR-0024) and rewrite their `ResourceLink` rows. Names only via `RecordNames` (never stored). `/api/records/search` and
   connections start from `visible_projects`. `sameAs`/`seeAlso` are top-level keys outside the fields (`LINK_KEYS`). Validator and
   RDF writer read values only through `record_values.py`.
+- Graph (WP-042): `GET projects/{slug}/graph?id=&depth=` is one rule for every kind: every `ResourceLink` row, both directions,
+  own active entries expanded, everything else an outer node; incoming rows only from `visible_projects`; an unreadable target is a
+  nameless address; an unresolved address is named by its single readable entry (`NeighbourhoodService.entries_at`).
 - Organisations (ADR-0026): created only by `manage.py create_organisation`; segments and project slugs are reserved against each
   other. Permissions never read `source`. Organisation roles grant nothing in projects;
   only losing the last member owner makes the admins owners (`FallbackOwners`); lock project → organisation.

@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-042: The neighbourhood of any entry, graph endpoint (2026-11-27)
+- New `GET /api/projects/{slug}/graph?id=<local id>&depth=1|2`: nodes (entries of the project, outer entries, addresses) and
+  lines (every stored link, both directions) around one record, term, class or property; at most 150 nodes, `truncated` when cut.
+- Outer entries of unreadable projects are addresses without a name; links from unreadable projects are not shown or counted.
+- `ConnectionsService` shares its property names and labels (`PropertyNames`) and entry names (`EntryNames`) with the graph.
+
 ### WP-226: Data model views: table or graph, one at a time (2026-11-26)
 - The classes and properties pages of a data model show the class graph or the table at full width instead of side by side
   (WP-129), chosen with the view switch of vocabularies ("Graph" / "Table", de + en); one choice per data model for both pages,

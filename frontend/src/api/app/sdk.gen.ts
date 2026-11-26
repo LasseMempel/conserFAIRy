@@ -46,6 +46,8 @@ import type {
   DeprecateResourceResponses,
   DeriveProfileData,
   DeriveProfileResponses,
+  EntryGraphData,
+  EntryGraphResponses,
   EntryRdfData,
   EntryRdfResponses,
   GetConceptData,
@@ -1008,6 +1010,19 @@ export const releaseEntryRdf = <ThrowOnError extends boolean = false>(
 ): RequestResult<ReleaseEntryRdfResponses, unknown, ThrowOnError> =>
   (options.client ?? client).get<ReleaseEntryRdfResponses, unknown, ThrowOnError>({
     url: "/api/projects/{slug}/releases/{version}/resources/item/rdf",
+    ...options,
+  })
+
+/**
+ * Entry Graph
+ *
+ * The entries linked to and from one entry of a readable project, by one rule for every kind (WP-042).
+ */
+export const entryGraph = <ThrowOnError extends boolean = false>(
+  options: Options<EntryGraphData, ThrowOnError>
+): RequestResult<EntryGraphResponses, unknown, ThrowOnError> =>
+  (options.client ?? client).get<EntryGraphResponses, unknown, ThrowOnError>({
+    url: "/api/projects/{slug}/graph",
     ...options,
   })
 

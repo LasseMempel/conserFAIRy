@@ -6,6 +6,7 @@ from ninja.errors import Throttled
 from ninja.operation import Operation
 
 from core.api.exports import router as exports_router
+from core.api.graph import router as graph_router
 from core.api.rdf import router as rdf_router
 from core.api.imports import router as imports_router
 from core.api.organisations import router as organisations_router
@@ -38,6 +39,7 @@ api.add_router("/projects", reuse_router)
 api.add_router("/projects", releases_router)
 api.add_router("/projects", profiles_router)
 api.add_router("/projects", rdf_router)
+api.add_router("/projects", graph_router)
 api.add_router("/projects", exports_router)  # before records: `records/{path}/rdf` must win over `records/{path}`
 api.add_router("/projects", records_router)
 api.add_router("/records", record_search_router)

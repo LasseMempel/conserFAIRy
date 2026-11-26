@@ -28,6 +28,7 @@ import {
   deprecateRecord,
   deprecateResource,
   deriveProfile,
+  entryGraph,
   entryRdf,
   getConcept,
   getOntologyHeader,
@@ -123,6 +124,8 @@ import type {
   DeprecateResourceResponse,
   DeriveProfileData,
   DeriveProfileResponse,
+  EntryGraphData,
+  EntryGraphResponse,
   EntryRdfData,
   GetConceptData,
   GetConceptResponse,
@@ -1330,6 +1333,27 @@ export const releaseEntryRdfOptions = (options: Options<ReleaseEntryRdfData>) =>
       return data
     },
     queryKey: releaseEntryRdfQueryKey(options),
+  })
+
+export const entryGraphQueryKey = (options: Options<EntryGraphData>) => createQueryKey("entryGraph", options)
+
+/**
+ * Entry Graph
+ *
+ * The entries linked to and from one entry of a readable project, by one rule for every kind (WP-042).
+ */
+export const entryGraphOptions = (options: Options<EntryGraphData>) =>
+  queryOptions<EntryGraphResponse, DefaultError, EntryGraphResponse, ReturnType<typeof entryGraphQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await entryGraph({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      })
+      return data
+    },
+    queryKey: entryGraphQueryKey(options),
   })
 
 export const recordRdfQueryKey = (options: Options<RecordRdfData>) => createQueryKey("recordRdf", options)

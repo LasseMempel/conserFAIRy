@@ -2564,6 +2564,67 @@
         ]
       }
     },
+    "/api/projects/{slug}/graph": {
+      "get": {
+        "operationId": "entry_graph",
+        "summary": "Entry Graph",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "id",
+            "schema": {
+              "description": "Local id of the entry (record notation, term, class, property)",
+              "maxLength": 2000,
+              "minLength": 1,
+              "pattern": "^\\S+$",
+              "title": "Id",
+              "type": "string"
+            },
+            "required": true,
+            "description": "Local id of the entry (record notation, term, class, property)"
+          },
+          {
+            "in": "query",
+            "name": "depth",
+            "schema": {
+              "default": 1,
+              "description": "Rings around the entry",
+              "maximum": 2,
+              "minimum": 1,
+              "title": "Depth",
+              "type": "integer"
+            },
+            "required": false,
+            "description": "Rings around the entry"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphOut"
+                }
+              }
+            }
+          }
+        },
+        "description": "The entries linked to and from one entry of a readable project, by one rule for every kind (WP-042).",
+        "tags": [
+          "graph"
+        ]
+      }
+    },
     "/api/projects/{slug}/records/{record_id}/rdf": {
       "get": {
         "operationId": "record_rdf",
@@ -7122,6 +7183,176 @@
           "version"
         ],
         "title": "PinIn",
+        "type": "object"
+      },
+      "GraphLine": {
+        "properties": {
+          "source": {
+            "description": "Node id of the subject",
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "description": "Node id of the object",
+            "title": "Target",
+            "type": "string"
+          },
+          "property": {
+            "description": "IRI of the relation",
+            "title": "Property",
+            "type": "string"
+          },
+          "inverse": {
+            "description": "Stored as an inverse step `^P` on the target's side",
+            "title": "Inverse",
+            "type": "boolean"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Built-in property name to translate (`sameAs`, `broader`, `subClassOf` …)",
+            "title": "Name"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Label of the property in a readable ontology (language map)",
+            "title": "Label"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "property",
+          "inverse",
+          "name",
+          "label"
+        ],
+        "title": "GraphLine",
+        "type": "object"
+      },
+      "GraphNode": {
+        "properties": {
+          "id": {
+            "description": "Local id of an entry of this project, else the URI",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its name (records: from their project's form); none for an address",
+            "title": "Name"
+          },
+          "kind": {
+            "description": "`address`: on the web or in a project the viewer cannot read",
+            "enum": [
+              "record",
+              "term",
+              "class",
+              "property",
+              "address"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "outside": {
+            "description": "Not an entry of this project (never expanded)",
+            "title": "Outside",
+            "type": "boolean"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Project of a readable outer entry (to link its page)",
+            "title": "Slug"
+          },
+          "local_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Local id of a readable outer entry in its project",
+            "title": "Local Id"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "outside",
+          "slug",
+          "local_id"
+        ],
+        "title": "GraphNode",
+        "type": "object"
+      },
+      "GraphOut": {
+        "properties": {
+          "start": {
+            "description": "Node id of the entry the graph is drawn around",
+            "title": "Start",
+            "type": "string"
+          },
+          "nodes": {
+            "description": "Nearest first, at most 150",
+            "items": {
+              "$ref": "#/components/schemas/GraphNode"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/GraphLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "truncated": {
+            "description": "More nodes were found than the cap allows",
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "start",
+          "nodes",
+          "lines",
+          "truncated"
+        ],
+        "title": "GraphOut",
         "type": "object"
       },
       "ShaclReportOut": {
