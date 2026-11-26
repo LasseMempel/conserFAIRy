@@ -80,4 +80,7 @@ None.
 - `ProjectService._turns_foreign` refuses a namespace change that moves a kept own URI outside (`project.namespace_fixed`).
 - Frontend: `isForeign` reads `effective_namespace`; `isReusing` → `mayBuildOn` (ontology, not frozen).
 - Error codes `resource.reused_read_only` / `resource.reused_not_deprecated` kept (names only; messages now say "foreign").
-- Open: Q179 (a take whose URI lies inside the own namespace would count as own).
+- Q179 (a take whose URI lies inside the own namespace would count as own): **decided 2026-11-26 (human): fix in the batch
+  review** as a review fix commit of WP-206. `OntologyReuseService` refuses taking an element, and adding a release to build on,
+  whose URIs lie inside this project's effective namespace (one error code, i18n de + en); pytest: refused for a project whose
+  stored namespace contains the built-on model's, allowed otherwise.
