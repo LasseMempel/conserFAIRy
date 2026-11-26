@@ -15,7 +15,7 @@ import {
   recordsShacl,
   updateRecord,
 } from "@/api/app/sdk.gen"
-import type { RecordOut } from "@/api/app/types.gen"
+import type { Issue, RecordOut } from "@/api/app/types.gen"
 import { ReleaseList } from "@/components/project/release-list"
 import { PinnedProfile } from "@/components/records/pin-profile"
 import { RecordEditor } from "@/components/records/record-editor"
@@ -60,41 +60,34 @@ beforeEach(() => {
 })
 
 describe("RecordList", () => {
-  it("shows labels and issue badges by level (violation destructive, warning muted), filters by level", async () => {
-    vi.mocked(listRecords).mockResolvedValue({
-      data: {
-        count: 1,
-        items: [
-          record({
-            issues: [
-              { path: "/name", level: "violation", code: "field.missing", message: "issues.field_missing" },
-              { path: "/x", level: "warning", code: "reference.identifier", message: "issues.reference_identifier" },
-            ],
-          }),
-        ],
-      },
-    } as never)
+  const ISSUES: Issue[] = [
+    { path: "/name", level: "violation", code: "field.missing", message: "issues.field_missing" },
+    { path: "/x", level: "warning", code: "reference.identifier", message: "issues.reference_identifier" },
+  ]
+
+  it("shows labels and issue badges by level: violation destructive, warning muted", async () => {
+    vi.mocked(listRecords).mockResolvedValue({ data: { count: 1, items: [record({ issues: ISSUES })] } } as never)
     renderWithProviders(<RecordList project={doc()} />)
     expect(await screen.findByRole("link", { name: "A" })).toHaveAttribute("href", `/p/doc/records/${ID}`)
     expect(screen.getByText("1 needs attention")).toHaveAttribute("data-variant", "destructive")
     expect(screen.getByText("1 note")).toHaveAttribute("data-variant", "secondary")
+  })
+
+  it.each([
+    ["Needing attention", "violation"],
+    ["Only notes", "warning"],
+  ])("filters by level: %s", async (option, level) => {
+    vi.mocked(listRecords).mockResolvedValue({ data: { count: 1, items: [record({ issues: ISSUES })] } } as never)
+    renderWithProviders(<RecordList project={doc()} />)
+    await screen.findByRole("link", { name: "A" })
     fireEvent.pointerDown(screen.getByRole("combobox", { name: "Show" }), {
       button: 0,
       ctrlKey: false,
       pointerType: "mouse",
     })
-    fireEvent.click(await screen.findByRole("option", { name: "Needing attention" }))
+    fireEvent.click(await screen.findByRole("option", { name: option }))
     await waitFor(() =>
-      expect(vi.mocked(listRecords).mock.calls.at(-1)![0]).toMatchObject({ query: { issues: "violation" } })
-    )
-    fireEvent.pointerDown(screen.getByRole("combobox", { name: "Show" }), {
-      button: 0,
-      ctrlKey: false,
-      pointerType: "mouse",
-    })
-    fireEvent.click(await screen.findByRole("option", { name: "Only notes" }))
-    await waitFor(() =>
-      expect(vi.mocked(listRecords).mock.calls.at(-1)![0]).toMatchObject({ query: { issues: "warning" } })
+      expect(vi.mocked(listRecords).mock.calls.at(-1)![0]).toMatchObject({ query: { issues: level } })
     )
   })
 
