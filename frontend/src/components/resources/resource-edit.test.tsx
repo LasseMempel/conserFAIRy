@@ -14,6 +14,7 @@ import type { ResourceOut } from "@/api/app/types.gen"
 import { ClassBrowser } from "@/components/ontology/class-browser"
 import { ConceptsView } from "@/components/vocabulary/concepts-view"
 import { projectFixture } from "@/test/fixtures"
+import { storeModelView } from "@/test/graph"
 import { renderWithProviders } from "@/test/render"
 
 vi.mock("@/api/app/sdk.gen")
@@ -269,6 +270,7 @@ describe("creating entries", () => {
       listed.push(created)
       return { data: created } as never
     })
+    storeModelView("kur", "table")
     renderWithProviders(<ClassBrowser project={projectFixture({ origin: "new", role: "editor" })} />, {
       route: "/?item=C1",
     })

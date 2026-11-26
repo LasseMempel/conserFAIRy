@@ -1,6 +1,6 @@
 # WP-226: Data model views: table or graph, one at a time
 
-Status: ready   <!-- set by the human 2026-11-26 ("yes") -->
+Status: done   <!-- ready set by the human 2026-11-26 ("yes") -->
 
 Tier: cheap   ·   Depends on: –   ·   Size: S (one commit series)
 
@@ -47,3 +47,8 @@ Changes to the graph itself or to the table's columns; the vocabulary graph (bac
 None.
 
 ## Result
+`OntologyViews` (`components/ontology/ontology-views.tsx`, renamed from `ontology-split-view.tsx`) shows the view switch and one of
+graph and table at full width; view kind `model` (`graph`, `table`) in `lib/view-preference.ts`, key `conserfairy:view:model:<slug>`,
+shared by both pages; i18n `resources.views.graph`. Tests: helpers `storeModelView` / `switchModelView` in `test/graph.ts`; two
+tests of the side-by-side layout rewritten (see CHANGELOG), one new properties-page test. Targeted vitest (ontology, resources,
+vocabulary, pages), typecheck, lint, format pass. No seed change, no new dependency.

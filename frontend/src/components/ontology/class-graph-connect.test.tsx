@@ -12,7 +12,7 @@ import {
 import type { ProjectDetailOut, ResourceOut } from "@/api/app/types.gen"
 import { ClassBrowser } from "@/components/ontology/class-browser"
 import { projectFixture } from "@/test/fixtures"
-import { findClassGraph } from "@/test/graph"
+import { findClassGraph, switchModelView } from "@/test/graph"
 import { renderWithProviders } from "@/test/render"
 
 vi.mock("@/api/app/sdk.gen")
@@ -164,6 +164,7 @@ describe("connecting classes in the graph (WP-118)", () => {
     })
     expect(await screen.findByText("“Person” is now a kind of “Event”.")).toBeInTheDocument()
     await waitFor(() => expect(edgeEl("kindOf:person>event")).not.toBeNull())
+    switchModelView("Table")
     const table = screen.getByRole("table", { name: "Classes", ...hidden })
     const row = within(table)
       .getByRole("button", { name: "Person", ...hidden })
@@ -511,7 +512,7 @@ describe("a class's menu (WP-191)", () => {
     expect(items(await rightClick(E21))).toEqual(["Show details", "Focus here", "Remove from this data model…"])
   })
 
-  it("the detail panel beside table and graph offers “Add property” first; new entry below and moving behind “⋯” (WP-129)", async () => {
+  it("the detail panel beside the graph offers “Add property” first; new entry below and moving behind “⋯” (WP-129)", async () => {
     await open(EDITOR, "/?item=person")
     const panel = await screen.findByRole("dialog", { name: "Person" })
     expect(await within(panel).findByRole("button", { name: "Edit" })).toBeInTheDocument()

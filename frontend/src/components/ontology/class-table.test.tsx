@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import {
   getProject,
   getRelease,
@@ -14,7 +14,7 @@ import type { ResourceOut } from "@/api/app/types.gen"
 import { ClassBrowser } from "@/components/ontology/class-browser"
 import { ReleaseList } from "@/components/project/release-list"
 import { projectFixture } from "@/test/fixtures"
-import { findClassGraph } from "@/test/graph"
+import { findClassGraph, storeModelView, switchModelView } from "@/test/graph"
 import { renderWithProviders } from "@/test/render"
 
 vi.mock("@/api/app/sdk.gen")
@@ -85,8 +85,11 @@ const names = async () => (await rows()).map((row) => row.querySelector("td butt
 const columnMenu = async (label: string) =>
   userEvent.click(within(await table()).getByRole("button", { name: `Column options: ${label}`, ...hidden }))
 
+afterEach(() => window.localStorage.clear())
+
 describe("the class table (WP-129)", () => {
   it("names every parent in plain words: own ones, built-on ones without their code, others as outside", async () => {
+    storeModelView("kur", "table")
     renderWithProviders(<ClassBrowser project={project} />)
     await waitFor(async () => expect(within(await rowOf("Objekt")).getByText("Human-Made Object")).toBeInTheDocument())
     const action = await rowOf("Maßnahme")
@@ -98,6 +101,7 @@ describe("the class table (WP-129)", () => {
   })
 
   it("searches by name and by parent, sorts by any column and shows only classes without a parent", async () => {
+    storeModelView("kur", "table")
     renderWithProviders(<ClassBrowser project={project} />)
     await waitFor(async () => expect(within(await rowOf("Objekt")).getByText("Human-Made Object")).toBeInTheDocument())
     fireEvent.change(screen.getByRole("searchbox", { name: "Search classes…" }), { target: { value: "human" } })
@@ -112,29 +116,39 @@ describe("the class table (WP-129)", () => {
     expect(await names()).toEqual(["Akteur"])
   })
 
-  it("one selection with the graph: a click on a node marks its row, a row selects and focuses its class", async () => {
+  it("one selection with the graph across a switch: a clicked node is the marked row, a row selects and focuses its class", async () => {
     const { router } = renderWithProviders(<ClassBrowser project={project} />)
     const graph = await findClassGraph()
     fireEvent.click(await within(graph).findByRole("button", { name: "Objekt", ...hidden }))
     expect(router.state.location.search).toBe("?item=obj")
+    switchModelView("Table")
     await waitFor(async () => expect(await rowOf("Objekt")).toHaveAttribute("aria-selected", "true"))
 
     fireEvent.click(within(await rowOf("Maßnahme")).getByRole("button", { name: "Maßnahme", ...hidden }))
     expect(router.state.location.search).toBe("?item=act")
+    switchModelView("Graph")
+    await findClassGraph()
     const trail = await screen.findByRole("navigation", { name: "Earlier focuses", ...hidden })
     expect(within(trail).getByText("Maßnahme")).toHaveAttribute("aria-current", "page")
+    switchModelView("Table")
     expect(await rowOf("Maßnahme")).toHaveAttribute("aria-selected", "true")
     expect(await rowOf("Objekt")).toHaveAttribute("aria-selected", "false")
   })
 
-  it("puts the table first and the graph beside it from wide screens on, below it on narrow ones", async () => {
+  it("shows the graph or the table, one at a time; the choice is remembered for the data model, the graph first (WP-226)", async () => {
+    const first = renderWithProviders(<ClassBrowser project={project} />)
+    await findClassGraph()
+    expect(screen.queryByRole("table", { name: "Classes", ...hidden })).toBeNull()
+    expect(screen.getByRole("button", { name: "Graph", ...hidden })).toHaveAttribute("aria-pressed", "true")
+    switchModelView("Table")
+    expect(await table()).toBeInTheDocument()
+    expect(screen.queryByRole("region", { name: "Graph of classes", ...hidden })).toBeNull()
+    first.unmount()
+
     renderWithProviders(<ClassBrowser project={project} />)
-    const graph = await findClassGraph()
-    const list = await table()
-    const split = list.closest(".grid.lg\\:grid-cols-\\[minmax\\(0\\,2fr\\)_minmax\\(0\\,3fr\\)\\]")!
-    expect(split).not.toBeNull()
-    expect(split.contains(graph)).toBe(true)
-    expect(list.compareDocumentPosition(graph) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(await table()).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Table", ...hidden })).toHaveAttribute("aria-pressed", "true")
+    expect(window.localStorage.getItem("conserfairy:view:model:kur")).toBe("table")
   })
 })
 

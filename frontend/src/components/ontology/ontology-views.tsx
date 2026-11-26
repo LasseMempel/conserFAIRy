@@ -1,8 +1,10 @@
 import { lazy, Suspense, type ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { Spinner } from "@/components/ui/spinner"
+import { ViewSwitch } from "@/components/resources/view-switch"
 import type { OntologyView } from "@/hooks/use-ontology-view"
 import type { ReusingProject } from "@/hooks/use-reuse"
+import { useView } from "@/hooks/use-view"
 import type { GraphOptions } from "@/lib/ontology-graph-filter"
 import type { Tree } from "@/lib/tree"
 
@@ -16,14 +18,16 @@ type Props = {
   classes?: Tree
   view: OntologyView
   options: GraphOptions
-  /** The property whose edges stand out (properties page, D3). */
+  /** The property whose edges stand out (properties page, WP-129 D3). */
   highlight?: string | null
 }
 
-/** The classes or properties as a table with the class graph beside it (WP-129 D1, D3), one selection (`view`) for both: a choice
- * in the table focuses the graph, a click on a class selects it; on narrow screens the graph comes below the table. */
-export function OntologySplitView({ list, project, classes, view, options, highlight = null }: Props) {
+/** The classes or properties as the class graph or as a table, one at a time at full width (WP-226), chosen with the view switch and
+ * remembered per project for both pages (D1, graph first: D2). One selection (`view`) for both: a choice in the table is the graph's
+ * first focus once it is shown, a class clicked in the graph is the selected row. */
+export function OntologyViews({ list, project, classes, view, options, highlight = null }: Props) {
   const { t } = useTranslation()
+  const [shown, setShown] = useView("model", project.slug)
   const loading = <Spinner aria-label={t("common.loading")} />
   const graph = classes && {
     project,
@@ -38,17 +42,20 @@ export function OntologySplitView({ list, project, classes, view, options, highl
     highlight,
   }
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <div className="min-w-0">{list}</div>
-      <div className="min-w-0">
-        {graph ? (
-          <Suspense fallback={loading}>
-            <ClassGraph {...graph} />
-          </Suspense>
-        ) : (
-          loading
-        )}
-      </div>
+    <div className="grid gap-3">
+      <ViewSwitch kind="model" value={shown} onChange={setShown} />
+      {shown === "table" && <div className="min-w-0">{list}</div>}
+      {shown === "graph" && (
+        <div className="min-w-0">
+          {graph ? (
+            <Suspense fallback={loading}>
+              <ClassGraph {...graph} />
+            </Suspense>
+          ) : (
+            loading
+          )}
+        </div>
+      )}
     </div>
   )
 }

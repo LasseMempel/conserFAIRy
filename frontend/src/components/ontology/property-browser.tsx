@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 import { BuildsOn } from "@/components/ontology/builds-on"
 import { EntryFilters } from "@/components/ontology/entry-filters"
-import { OntologySplitView } from "@/components/ontology/ontology-split-view"
+import { OntologyViews } from "@/components/ontology/ontology-views"
 import { PropertyTable } from "@/components/ontology/property-table"
 import { ProblemAlert } from "@/components/problem-alert"
 import { Spinner } from "@/components/ui/spinner"
@@ -27,7 +27,7 @@ import { labelOf } from "@/lib/tree"
 
 const TYPES = [OBJECT_PROPERTY, DATATYPE_PROPERTY, CLASS]
 
-/** The properties as a table (all of them, loaded page by page, WP-116, with their number) with the class graph beside it, where
+/** The properties as a table (all of them, loaded page by page, WP-116, with their number) or the class graph (WP-226), where
  * the selected property's edges stand out (WP-129 D3); those no longer in use only when the switch shared with the class page is on
  * (WP-128 D2). */
 export function PropertyBrowser({ project }: { project: ReusingProject }) {
@@ -68,7 +68,7 @@ export function PropertyBrowser({ project }: { project: ReusingProject }) {
       <EntryFilters filters={filters} foreign />
       {(objects.isLoading || datatypes.isLoading) && <Spinner aria-label={t("common.loading")} />}
       {error && <ProblemAlert problem={toProblem(error)} />}
-      <OntologySplitView
+      <OntologyViews
         list={
           loaded && (
             <PropertyTable

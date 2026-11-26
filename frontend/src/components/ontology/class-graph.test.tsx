@@ -5,7 +5,7 @@ import { getResource, listResources, registryProperties, resourceTree } from "@/
 import type { ResourceOut } from "@/api/app/types.gen"
 import { ClassBrowser } from "@/components/ontology/class-browser"
 import { projectFixture } from "@/test/fixtures"
-import { findClassGraph } from "@/test/graph"
+import { findClassGraph, switchModelView } from "@/test/graph"
 import { renderWithProviders } from "@/test/render"
 
 vi.mock("@/api/app/sdk.gen")
@@ -85,16 +85,14 @@ const node = async (name: string | RegExp) => within(await graph()).findByRole("
 const noNode = async (name: string | RegExp) => within(await graph()).queryByRole("button", { name, ...hidden })
 
 describe("ClassBrowser graph view (WP-054)", () => {
-  it("shows the table and the whole graph together without a selection; an old stored view is ignored (WP-129 D1)", async () => {
+  it("shows the whole graph without a selection by default, no class tree; an old stored view is ignored (WP-226 D2)", async () => {
     window.localStorage.setItem("conserfairy:view:classes:onto", "list")
     renderWithProviders(<ClassBrowser project={project} />)
     expect(await node("Thing")).toBeInTheDocument()
     expect(await node("Event")).toBeInTheDocument()
     expect(await node("Person")).toBeInTheDocument()
-    const table = screen.getByRole("table", { name: "Classes", ...hidden })
-    expect(within(table).getByRole("button", { name: "Person", ...hidden })).toBeInTheDocument()
+    expect(screen.queryByRole("table", { name: "Classes", ...hidden })).toBeNull()
     expect(screen.queryByRole("tree", hidden)).not.toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Graph", ...hidden })).not.toBeInTheDocument()
   })
 
   it("focuses the selected class with the classes its relations reach, not its parents; a node click opens its details", async () => {
@@ -181,11 +179,14 @@ describe("what the class views leave out (WP-128)", () => {
     classes.push({ local_id: "old", label: "Old event", parent: null, status: "deprecated" })
     renderWithProviders(<ClassBrowser project={project} />)
     expect(await node("Event")).toBeInTheDocument()
-    const table = screen.getByRole("table", { name: "Classes", ...hidden })
     expect(await noNode("Old event")).not.toBeInTheDocument()
-    expect(within(table).queryByRole("button", { name: "Old event", ...hidden })).toBeNull()
+    switchModelView("Table")
+    expect(screen.queryByRole("button", { name: "Old event", ...hidden })).toBeNull()
+    switchModelView("Graph")
     fireEvent.click(await toggle("Show entries no longer in use"))
     expect(await node("Old event")).toBeInTheDocument()
+    switchModelView("Table")
+    const table = screen.getByRole("table", { name: "Classes", ...hidden })
     expect(within(table).getByRole("button", { name: "Old event", ...hidden })).toBeInTheDocument()
     expect(window.localStorage.getItem("conserfairy:view:deprecated:onto")).toBe("show")
   })

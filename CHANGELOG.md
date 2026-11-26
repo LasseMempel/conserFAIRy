@@ -5,6 +5,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-226: Data model views: table or graph, one at a time (2026-11-26)
+- The classes and properties pages of a data model show the class graph or the table at full width instead of side by side
+  (WP-129), chosen with the view switch of vocabularies ("Graph" / "Table", de + en); one choice per data model for both pages,
+  remembered in the browser (view kind `model`), the graph first.
+- `OntologySplitView` → `OntologyViews` (`components/ontology/ontology-views.tsx`); the graph stays lazily loaded, only in the
+  graph view. The selection (`?item=`) survives a switch: a row picked in the table is the graph's first focus.
+- Tests: `test/graph.ts` gains `storeModelView` and `switchModelView`; table tests store the table view first.
+  Rewritten: "puts the table first and the graph beside it" (class-table) → one view at a time, remembered, graph first;
+  "shows the table and the whole graph together" (class-graph) → the graph alone by default (both asserted the replaced
+  side-by-side layout). New: the properties page keeps a property picked in the table highlighted after switching to the graph.
+
 ### WP-224: Namespaces of any scheme (Q182, 2026-11-26)
 - A file whose own addresses are `tag:` or `urn:` can be continued in its namespace and keeps every address; its entries are own
   and editable, new entries get addresses under that namespace (no browser opens them; accepted).

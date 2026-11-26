@@ -3,7 +3,7 @@ import { DownloadMenu } from "@/components/download-menu"
 import { BuildsOn } from "@/components/ontology/builds-on"
 import { ClassTable } from "@/components/ontology/class-table"
 import { EntryFilters } from "@/components/ontology/entry-filters"
-import { OntologySplitView } from "@/components/ontology/ontology-split-view"
+import { OntologyViews } from "@/components/ontology/ontology-views"
 import { ProblemAlert } from "@/components/problem-alert"
 import { Spinner } from "@/components/ui/spinner"
 import { NewResourceButton } from "@/components/resources/new-resource-button"
@@ -17,9 +17,9 @@ import { toProblem } from "@/lib/api-errors"
 import { projectDownloads } from "@/lib/export-urls"
 import { isDeprecated } from "@/lib/ontology-graph-filter"
 
-/** The classes as a table with the graph beside it (WP-129: no class tree; parents change in the edit form or by connecting classes
- * in the graph, WP-118), one selection for both, and the detail panel; switches above both leave out entries no longer in use and,
- * in the graph, the classes of built-on data models (WP-128). */
+/** The classes as graph or table (WP-226; WP-129: no class tree; parents change in the edit form or by connecting classes in the
+ * graph, WP-118), one selection for both, and the detail panel; switches above both leave out entries no longer in use and, in the
+ * graph, the classes of built-on data models (WP-128). */
 export function ClassBrowser({ project }: { project: ReusingProject }) {
   const { t, i18n } = useTranslation()
   const view = useOntologyView()
@@ -42,7 +42,7 @@ export function ClassBrowser({ project }: { project: ReusingProject }) {
       </div>
       {(tree.isLoading || classes.isLoading) && <Spinner aria-label={t("common.loading")} />}
       {error && <ProblemAlert problem={toProblem(error)} />}
-      <OntologySplitView
+      <OntologyViews
         list={
           classes.data && (
             <ClassTable project={project} classes={rows} names={names} selected={view.selected} onSelect={view.pick} />

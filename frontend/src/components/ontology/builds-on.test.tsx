@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
   addImport,
   addReusedElements,
@@ -19,6 +19,7 @@ import {
 import type { ProjectDetailOut, ResourceOut } from "@/api/app/types.gen"
 import { ClassBrowser } from "@/components/ontology/class-browser"
 import { projectFixture } from "@/test/fixtures"
+import { storeModelView } from "@/test/graph"
 import { renderWithProviders } from "@/test/render"
 
 vi.mock("@/api/app/sdk.gen")
@@ -87,6 +88,7 @@ const rows = () =>
 
 beforeEach(() => {
   vi.clearAllMocks()
+  storeModelView("mine", "table")
   store = new Map()
   vi.mocked(registryProperties).mockResolvedValue({ data: CLASS_PROPS } as never)
   vi.mocked(resourceTree).mockImplementation(async () => ({ data: rows() }) as never)
@@ -110,6 +112,8 @@ beforeEach(() => {
     return { data: created } as never
   })
 })
+
+afterEach(() => window.localStorage.clear())
 
 const render = (p = project(), route = "/") => renderWithProviders(<ClassBrowser project={p} />, { route })
 
@@ -145,7 +149,9 @@ describe("taking classes from a data model this one builds on", () => {
   it("shows taken classes as already there", async () => {
     store.set(E22, cls(E22, "E22 Human-Made Object"))
     render()
-    await screen.findByRole("button", { name: "E22 Human-Made Object" })
+    await within(await screen.findByRole("table", { name: "Classes" })).findByRole("button", {
+      name: "Human-Made Object",
+    })
     fireEvent.click(screen.getByRole("button", { name: "Take from CIDOC CRM…" }))
     const dialog = await screen.findByRole("dialog")
     const taken = await within(dialog).findByRole("checkbox", { name: /E22 Human-Made Object/ })

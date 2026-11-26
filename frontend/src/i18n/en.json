@@ -591,7 +591,8 @@
     "view": "View",
     "views": {
       "table": "Table",
-      "tree": "Tree"
+      "tree": "Tree",
+      "graph": "Graph"
     },
     "conceptTree": "Term hierarchy",
     "topConcepts": "Top terms",

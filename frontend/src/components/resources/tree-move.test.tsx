@@ -6,6 +6,7 @@ import type { ProjectDetailOut, ResourceOut } from "@/api/app/types.gen"
 import { ClassBrowser } from "@/components/ontology/class-browser"
 import { ConceptsView } from "@/components/vocabulary/concepts-view"
 import { projectFixture } from "@/test/fixtures"
+import { storeModelView } from "@/test/graph"
 import { renderWithProviders } from "@/test/render"
 
 vi.mock("@/api/app/sdk.gen")
@@ -206,6 +207,7 @@ const classes = (parents = ["A", "B"]) => {
   ])
 }
 const openClasses = async (project: ProjectDetailOut = ONTOLOGY, route = "/") => {
+  storeModelView(project.slug, "table")
   renderWithProviders(<ClassBrowser project={project} />, { route })
   await screen.findByRole("table", { name: "Classes", hidden: true })
 }

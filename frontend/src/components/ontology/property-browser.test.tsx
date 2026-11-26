@@ -1,13 +1,17 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
-import { beforeAll, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { getProject, getRelease, listResources, registryProperties, resourceTree } from "@/api/app/sdk.gen"
 import type { ResourceOut } from "@/api/app/types.gen"
 import { PropertyBrowser } from "@/components/ontology/property-browser"
 import { projectFixture } from "@/test/fixtures"
-import { findClassGraph } from "@/test/graph"
+import { findClassGraph, storeModelView, switchModelView } from "@/test/graph"
 import { renderWithProviders } from "@/test/render"
 
 vi.mock("@/api/app/sdk.gen")
+
+// Most cases are about the table; the graph is the default view (WP-226 D2).
+beforeEach(() => ["kur", "onto"].forEach((slug) => storeModelView(slug, "table")))
+afterEach(() => window.localStorage.clear())
 
 describe("PropertyBrowser", () => {
   it("lists both property kinds with what they apply to and their value in plain words (WP-124)", async () => {
@@ -133,7 +137,6 @@ describe("PropertyBrowser", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "Show entries no longer in use" }))
     expect(await screen.findByText("girth")).toBeInTheDocument()
     expect(window.localStorage.getItem("conserfairy:view:deprecated:onto")).toBe("show")
-    window.localStorage.clear()
   })
 })
 
@@ -221,6 +224,7 @@ describe("what a property is based on (WP-129)", () => {
 
   it("the edge's tooltip names what the relation is based on and what is based on it; the selected one stands out", async () => {
     serve()
+    storeModelView("kur", "graph")
     renderWithProviders(<PropertyBrowser project={project} />, { route: "/?item=treated" })
     const graph = await findClassGraph()
     expect(
@@ -230,5 +234,21 @@ describe("what a property is based on (WP-129)", () => {
       document.querySelector<SVGElement>(`.react-flow__edge[data-id="${id}"] path`)?.style.strokeWidth
     await waitFor(() => expect(width("relation:treated:K1>K2")).toBe("3"))
     expect(width("relation:cleaned:K1>K2")).toBe("1.5")
+  })
+
+  it("shows table or graph, one at a time; a property picked in the table stands out once the graph is shown (WP-226)", async () => {
+    serve()
+    const { router } = renderWithProviders(<PropertyBrowser project={project} />)
+    expect(await screen.findByText("cleaned object")).toBeInTheDocument()
+    expect(screen.queryByRole("region", { name: "Graph of classes", hidden: true })).toBeNull()
+    fireEvent.click(within(rowOf("treated object")).getByRole("button", { name: "treated object", hidden: true }))
+    expect(router.state.location.search).toBe("?item=treated")
+    switchModelView("Graph")
+    await findClassGraph()
+    expect(screen.queryByRole("table", { name: "Properties", hidden: true })).toBeNull()
+    const width = (id: string) =>
+      document.querySelector<SVGElement>(`.react-flow__edge[data-id="${id}"] path`)?.style.strokeWidth
+    await waitFor(() => expect(width("relation:treated:K1>K2")).toBe("3"))
+    expect(window.localStorage.getItem("conserfairy:view:model:kur")).toBe("graph")
   })
 })

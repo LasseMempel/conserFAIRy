@@ -50,7 +50,8 @@ Present tense, one page: **rules an agent would not find by searching** (history
 - Ontology editor: properties are written by value type (`lib/value-types.ts`); term classes are recognised
   inside the project only. `nodeHeight` (`lib/graph-layout.ts`) and `class-node.tsx` change together.
   `components/graph/` imports no domain code;
-  focus is local state, the selection `?item=`. Entry actions: one list (`useEntryActions`). Parents are set only through "Based on"
+  focus is local state, the selection `?item=`. Classes and properties pages show graph or table (`OntologyViews`, view kind
+  `model`, one choice per data model, graph first). Entry actions: one list (`useEntryActions`). Parents are set only through "Based on"
   (`BasedOnField`): this model, built-on releases, then other readable models; a pick from another model
   adds it (`POST /imports`, after a confirmation), so the value is always `{ref}`.
 - Resource editor: context from `EditorProvider` (tests: `renderInEditor`); a per-entry override is a nested `FieldScope`.
