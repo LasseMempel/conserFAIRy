@@ -49,4 +49,4 @@ None.
 ## Result
 Done 2026-11-26. Question in `addresses-question.tsx`, note and "New addresses" in `new-addresses.tsx`, CSV in `lib/csv.ts`.
 The mapping is shown after the real import only: a dry run mints notations that the import does not keep, so its table would
-be wrong. Q183 (the file's own notation is lost on a move) stays open; it changes backend only (WP-219 area).
+be wrong. Q183 (the file's own code is lost on a move): decided (d), WP-225.

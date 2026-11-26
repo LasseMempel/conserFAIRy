@@ -1,0 +1,66 @@
+# WP-225: Keep the file's codes when entries move to conserFAIRy addresses
+
+Status: draft
+
+Tier: strong+review   ·   Depends on: WP-219, WP-222   ·   Size: M (one commit series)
+<!-- +review: changes the import endpoints, `core/services/importers/` and resource writes (AGENTS.md § Security-sensitive areas). -->
+
+## Goal
+An entry that moves to a conserFAIRy address keeps the code the file gave it (`skos:notation`, e.g. `a-1`) as its stored code,
+while its address uses the minted notation (Q183 (d), ADR-0011 amended, human 2026-11-26). The import dialog offers to drop the
+file's codes instead ("use conserFAIRy codes too"), and the check names codes that are repeated or unusual. Stored codes are fixed
+like every other code.
+
+## Read first
+`docs/adr/0011-project-metadata-and-derived-properties.md` § Decision (derived properties, immutable); `docs/archive/decided-questions.md`
+Q183; `backend/core/services/importers/addresses.py`; `backend/core/services/resources.py` (`_local_id`, `update`, `clean_batch`);
+`backend/core/services/identifiers.py` (`LEGACY`, `NotationGenerator.validate`); `backend/core/schemas/imports.py` (`addresses_field`);
+`frontend/src/components/imports/addresses-question.tsx`, `import-mode.ts`, `new-addresses.tsx`; `frontend/src/lib/resources.ts`
+(`notationOf`, already "stored code, else local id").
+
+## Seams
+- `clean_batch` / `bulk_create` (every importer): `core/tests_import_addresses.py`, `core/tests_vocabulary_import.py`,
+  `core/tests_ontology_import.py`.
+- `ResourceService.update` code check (every resource edit): `core/tests_resources.py`.
+- Readers of a stored code, unchanged: `exporters/vocabulary.py` (`notation`), `sources/internal.py`, browser `notationOf`;
+  `core/tests_vocabulary_export.py` gets a moved-entry case.
+- Import payload (`codes`) and dialog: `import-flow.test.tsx`; `openapi/app.json` (`make api-check`).
+
+## Tasks
+1. `clean_batch` drops `data.notation` only where it equals the local id; a different stored code is kept on entries with a
+   minted local id too (today only on kept URIs). Valid code = `SafeText`, as the field already validates; no notation pattern.
+2. `update` refuses any change of a stored code (`resource.notation_fixed`), on kept URIs as well (closes the gap where those
+   codes are editable today). `_local_id` (API creates) is unchanged: a created entry has no code apart from its notation.
+3. Import payload `codes: "file" | "conserfairy"` (D1), only with `addresses: "conserfairy"`, default `file`, refused otherwise
+   with a coded error (de + en). `conserfairy` drops the file's codes of moved entries before storing.
+4. Report `codes`: counts of moved entries with a file code, and samples of codes that are repeated or contain characters outside
+   `identifiers.LEGACY` (`repeated`, `unusual`, with `_total`). The check shows one plain line when either is non-zero.
+5. Dialog: under "Give everything conserFAIRy addresses" a second choice "Keep the file's codes (recommended)" / "Use conserFAIRy
+   codes too", shown only for that answer, reset with it; the check line from Task 4 recommends the second when codes repeat.
+   The "New addresses" CSV gets a third column `file_code` when codes were kept. i18n de + en; glossary: "code" exists.
+6. pytest: moved vocabulary keeps `a-1` as code, exports `skos:notation "a-1"` and the address with the minted notation;
+   `codes=conserfairy` exports the minted one; repeated and unusual codes are reported; `update` refuses a changed stored code on
+   a moved entry and on a kept URI; `codes` refused without `addresses=conserfairy`; permission tests of the import endpoints
+   unchanged. vitest: choice shown and reset, payload, check line, CSV column.
+7. `docs/STATUS.md` (Imports line), `CHANGELOG.md`.
+
+## Acceptance criteria
+- After a default "continue my own work" import of a thesaurus with codes, the concept table shows the file's codes and the
+  addresses use minted notations; no code can be changed afterwards.
+
+## Tests required
+As in Task 6.
+
+## Out of scope
+CSV import and export with repeated codes (Q184); a later "redo all codes" (ADR-0002 staging, not built); readable addresses
+from file codes (option (b) of Q183, not chosen).
+
+## Decisions
+- **D1 Where the choice lives.** (a) A separate field `codes` next to `addresses` (recommended: each field has one meaning, older
+  callers keep working with the default); (b) a third value of `addresses` (`conserfairy_codes`): one field fewer, but one value
+  mixing two answers.
+
+## Human steps
+None.
+
+## Result

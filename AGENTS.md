@@ -13,7 +13,8 @@ conservation work with shacl-shape driven forms (FAIR data, LOD export). Monorep
 Do not read `CHANGELOG.md` (only prepend your entry), `docs/reference/` (unless listed), `docs/backlog.md` (ideas without a roadmap row),
 `docs/archive/` (finished packages, roadmap rows and decided questions; open one only when a package cites its ID) or the whole domain model.
 `docs/domain-model.md` is the only place where entities and fields are defined: never invent one; if you need one, stop and add it to `docs/open-questions.md`.
-Accepted ADRs are not re-opened; if one blocks you, stop and say so.
+Accepted ADRs are changed only by the human. If one forces a workaround (special cases, lost data, much higher cost), propose an
+amendment in the package's Decisions instead of building around it.
 
 ## Batch cycle
 Work runs in batches the human starts. One batch = a handful of packages that fit together.
