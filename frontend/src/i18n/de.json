@@ -1476,6 +1476,10 @@
     "personal": "Mir (persönliches Projekt)",
     "belongsToHint": "Ein Projekt einer Organisation zeigt ihren Namen und bleibt bei der Organisation."
   },
+  "owners": {
+    "more": "+{{count}}",
+    "orcid": "ORCID-Eintrag von {{name}}"
+  },
   "basedOn": {
     "add": "Basiert auf …",
     "title": {

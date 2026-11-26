@@ -5,8 +5,10 @@ import threading
 import pytest
 from django.db import connection, transaction
 from django.test import Client
+from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
 
-from core.models import Membership, Project, Resource
+from core.models import Membership, Organisation, Project, Resource
 from core.services.errors import Conflict
 from core.services.projects import MembershipService, ProjectService
 from core.testing import ACTORS, ORCID, build_world, call, client_for, expected_view, expected_write
@@ -228,6 +230,58 @@ class TestNamespaceChange:
     def test_allowed_when_every_kept_own_uri_stays_inside(self, continued):
         ProjectService(continued["owner"]).update("cont", {"namespace": "https://own.org/"})
         assert Project.objects.get(slug="cont").namespace == "https://own.org/"
+
+
+class TestOwners:
+    """WP-211 (Q163): `owners` names who a personal project belongs to, on every response the caller may read."""
+
+    @pytest.fixture
+    def named(self, world):
+        users, projects = world
+        names = {"owner": "Anna M.", "target": "Ben K.", "editor": "Edith E.", "newbie": "  "}
+        for name, display in names.items():
+            users[name].display_name = display
+            users[name].save(update_fields=["display_name"])
+        for visibility in ("private", "public"):
+            Membership.objects.filter(project=projects[visibility], user=users["target"]).update(role="owner")
+            Membership.objects.create(project=projects[visibility], user=users["newbie"], role="owner")
+        return users, projects
+
+    def test_owners_earliest_first_no_editors_and_no_empty_names(self, named):
+        users, _ = named
+        owners = call(client_for("viewer", users), "get", "/api/projects/private-vocab").json()["owners"]
+        assert owners == [{"name": "Anna M.", "orcid": ORCID["owner"]}, {"name": "Ben K.", "orcid": ORCID["target"]}]
+
+    def test_an_organisation_project_names_no_person(self, named):
+        users, projects = named
+        organisation = Organisation.objects.create(segment="leiza", name={"en": "LEIZA"}, verified_at=timezone.now())
+        Project.objects.filter(pk=projects["public"].pk).update(organisation=organisation)
+        assert call(client_for("anonymous", users), "get", "/api/projects/public-vocab").json()["owners"] == []
+
+    def test_anonymous_readers_see_owners_of_public_projects_private_stays_hidden(self, named):
+        users, _ = named
+        client = client_for("anonymous", users)
+        listed = {p["slug"]: p["owners"] for p in call(client, "get", "/api/projects").json()}
+        assert list(listed) == ["public-vocab"] and [o["name"] for o in listed["public-vocab"]] == ["Anna M.", "Ben K."]
+        assert call(client, "get", "/api/projects/private-vocab").status_code == 404
+        assert call(client_for("other", users), "get", "/api/projects/private-vocab").status_code == 404
+
+    def test_the_list_loads_owners_in_one_query(self, named):
+        users, _ = named
+        client = client_for("anonymous", users)
+
+        def queries() -> int:
+            with CaptureQueriesContext(connection) as captured:
+                assert call(client, "get", "/api/projects").status_code == 200
+            return len(captured)
+
+        before = queries()
+        for i in range(3):
+            project = Project.objects.create(
+                slug=f"more-{i}", kind="vocabulary", title={"en": "m"}, visibility="public"
+            )
+            Membership.objects.create(project=project, user=users["owner"], role="owner")
+        assert queries() == before
 
 
 def test_adding_unknown_orcid_returns_404(world):

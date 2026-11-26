@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-211: Who a data model belongs to, where data models are chosen (2026-11-26)
+- Every project response names the owners of a personal project (`owners`: name and ORCID iD, earliest first, without empty
+  names; none for an organisation's project). The project list loads them in one query.
+- "Based on" and the release picker ("Build on a data model", new project "based on") show them after the title: "Anna M., Ben K.
+  +2", the organisation for an organisation's model; under the choice each named person has the ORCID icon linked to the record,
+  the full iD on hover (ADR-0023 as amended). Two personal copies titled alike can now be told apart.
+- Privacy notice (de + en): owners of public projects are shown to everyone with their name and a link to their ORCID record.
+- Theme tokens `--orcid` / `--orcid-foreground` (ORCID brand colours) in both themes.
+- Tests: `TestOwners` in `core/tests_projects.py`; new cases in `builds-on.test.tsx`, `based-on.test.tsx`, `privacy-text.test.tsx`.
+
 ### WP-206: Own and foreign follow the namespace; every data model may build on others (2026-11-26)
 - An entry is the project's own when its address lies in the project's namespace (minted ones, and kept addresses inside it);
   every other entry is foreign: read-only, removable, extended through own subclasses (ADR-0032). The server's writes, the OWL

@@ -232,6 +232,18 @@ describe("the Based on dialog", () => {
     )
   })
 
+  it("two models titled alike are told apart by their owners (WP-211)", async () => {
+    const copy = (slug: string, name: string) =>
+      projectFixture({ slug, title: { en: "CRM copy" }, owners: [{ name, orcid: null }] })
+    vi.mocked(listProjects).mockResolvedValue({ data: [copy("copy-a", "Anna M."), copy("copy-b", "Ben K.")] } as never)
+    show([], project({ origin: "new", imports: [] }))
+    const dialog = await openDialog()
+    await chooseModel(dialog, "CRM copy 2.0 · Ben K.")
+    expect(await within(dialog).findByRole("tree", { name: "Classes of CRM copy 2.0 · Ben K." })).toBeInTheDocument()
+    expect(within(dialog).getByText("Ben K.")).toBeInTheDocument() // the owner line under the choice
+    expect(screen.queryByRole("option", { name: "CRM copy 2.0 · Anna M." })).toBeNull() // the list closed
+  })
+
   it("a frozen data model offers only its own classes", async () => {
     show([], project({ origin: "frozen", imports: [] }))
     const dialog = await openDialog()

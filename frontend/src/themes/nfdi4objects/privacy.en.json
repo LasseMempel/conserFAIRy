@@ -35,6 +35,7 @@
       "heading": "Who can see your name",
       "blocks": [
         { "type": "paragraph", "text": "Your name and ORCID iD appear in the member list of each project you belong to. Everyone who can open the project can see that list." },
+        { "type": "paragraph", "text": "If you own a personal project, your name appears next to its title wherever data models are chosen, with the ORCID icon linking to your ORCID record. For a public project everyone can see this, also without signing in. Projects of an organisation name the organisation instead." },
         { "type": "paragraph", "text": "Projects, terms, forms, records and comments you create name you as their author. If your account is deleted, the content stays and no longer names you." }
       ]
     },

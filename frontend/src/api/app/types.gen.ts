@@ -115,6 +115,12 @@ export type ProjectOut = {
    */
   organisation?: ProjectOrganisation | null
   /**
+   * Owners
+   *
+   * Owners of a personal project, earliest first, without empty names; [] for an organisation project
+   */
+  owners?: Array<ProjectOwner>
+  /**
    * Role
    */
   role?: "owner" | "editor" | "contributor" | "viewer" | null
@@ -132,6 +138,22 @@ export type ProjectOut = {
    * Updated At
    */
   updated_at: string
+}
+
+/**
+ * ProjectOwner
+ */
+export type ProjectOwner = {
+  /**
+   * Name
+   */
+  name: string
+  /**
+   * Orcid
+   *
+   * ORCID iD without URL prefix; null when the person has none
+   */
+  orcid: string | null
 }
 
 /**
@@ -342,6 +364,12 @@ export type ProjectWriteOut = {
    * The organisation it belongs to; null: personal
    */
   organisation?: ProjectOrganisation | null
+  /**
+   * Owners
+   *
+   * Owners of a personal project, earliest first, without empty names; [] for an organisation project
+   */
+  owners?: Array<ProjectOwner>
   /**
    * Role
    */
@@ -621,6 +649,12 @@ export type ProjectDetailOut = {
    * The organisation it belongs to; null: personal
    */
   organisation?: ProjectOrganisation | null
+  /**
+   * Owners
+   *
+   * Owners of a personal project, earliest first, without empty names; [] for an organisation project
+   */
+  owners?: Array<ProjectOwner>
   /**
    * Role
    */

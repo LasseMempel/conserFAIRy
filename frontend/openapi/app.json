@@ -4112,6 +4112,14 @@
             ],
             "description": "The organisation it belongs to; null: personal"
           },
+          "owners": {
+            "description": "Owners of a personal project, earliest first, without empty names; [] for an organisation project",
+            "items": {
+              "$ref": "#/components/schemas/ProjectOwner"
+            },
+            "title": "Owners",
+            "type": "array"
+          },
           "role": {
             "anyOf": [
               {
@@ -4164,6 +4172,32 @@
           "updated_at"
         ],
         "title": "ProjectOut",
+        "type": "object"
+      },
+      "ProjectOwner": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "orcid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ORCID iD without URL prefix; null when the person has none",
+            "title": "Orcid"
+          }
+        },
+        "required": [
+          "name",
+          "orcid"
+        ],
+        "title": "ProjectOwner",
         "type": "object"
       },
       "VocabularyImportIn": {
@@ -4472,6 +4506,14 @@
               }
             ],
             "description": "The organisation it belongs to; null: personal"
+          },
+          "owners": {
+            "description": "Owners of a personal project, earliest first, without empty names; [] for an organisation project",
+            "items": {
+              "$ref": "#/components/schemas/ProjectOwner"
+            },
+            "title": "Owners",
+            "type": "array"
           },
           "role": {
             "anyOf": [
@@ -4915,6 +4957,14 @@
               }
             ],
             "description": "The organisation it belongs to; null: personal"
+          },
+          "owners": {
+            "description": "Owners of a personal project, earliest first, without empty names; [] for an organisation project",
+            "items": {
+              "$ref": "#/components/schemas/ProjectOwner"
+            },
+            "title": "Owners",
+            "type": "array"
           },
           "role": {
             "anyOf": [

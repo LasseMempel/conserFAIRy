@@ -260,6 +260,7 @@ export type {
   ProjectDetailOut,
   ProjectOrganisation,
   ProjectOut,
+  ProjectOwner,
   ProjectRdfData,
   ProjectRdfResponses,
   ProjectUpdate,

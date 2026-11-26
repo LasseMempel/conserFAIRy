@@ -35,6 +35,7 @@
       "heading": "Wer Ihren Namen sieht",
       "blocks": [
         { "type": "paragraph", "text": "Ihr Name und Ihre ORCID iD stehen in der Mitgliederliste jedes Projekts, in dem Sie Mitglied sind. Alle, die das Projekt öffnen können, sehen diese Liste." },
+        { "type": "paragraph", "text": "Gehört Ihnen ein persönliches Projekt, steht Ihr Name überall dort neben seinem Titel, wo Datenmodelle ausgewählt werden, mit dem ORCID-Symbol als Link zu Ihrem ORCID-Eintrag. Bei einem öffentlichen Projekt sehen das alle, auch ohne Anmeldung. Projekte einer Organisation nennen stattdessen die Organisation." },
         { "type": "paragraph", "text": "Projekte, Begriffe, Formulare, Datensätze und Kommentare, die Sie anlegen, nennen Sie als Urheberin oder Urheber. Wird Ihr Konto gelöscht, bleiben die Inhalte erhalten und nennen Sie nicht mehr." }
       ]
     },

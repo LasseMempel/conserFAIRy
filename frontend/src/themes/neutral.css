@@ -22,6 +22,8 @@
   --border: #e5e5e5;
   --input: #e5e5e5;
   --ring: #737373;
+  --orcid: #a6ce39; /* the ORCID iD icon (ORCID brand colours, both modes) */
+  --orcid-foreground: #ffffff;
 
   --sidebar: #fafafa;
   --sidebar-foreground: #0a0a0a;

@@ -33,12 +33,15 @@ function useOtherModels(project: ReusingProject): { models: BasedOnModel[]; load
     : []
   const others = listed.filter((p) => !imports.some((i) => i.project === p.slug))
   const versions = useQueries({ queries: others.map((p) => listReleasesOptions({ path: { slug: p.slug } })) })
-  const organisation = (slug: string) => listed.find((p) => p.slug === slug)?.organisation?.name ?? null
+  const listing = (slug: string) => listed.find((p) => p.slug === slug)
+  const organisation = (slug: string) => listing(slug)?.organisation?.name ?? null
+  const owners = (slug: string) => listing(slug)?.owners ?? []
   const builtOn = imports.map(({ project: slug, version, title }) => ({
     key: `${slug}@${version}`,
     release: { project: slug, version },
     title,
     organisation: organisation(slug),
+    owners: owners(slug),
     builtOn: true,
   }))
   const more = others.flatMap((p, index) => {
@@ -46,7 +49,14 @@ function useOtherModels(project: ReusingProject): { models: BasedOnModel[]; load
     if (!version) return []
     const release = { project: p.slug, version }
     return [
-      { key: `${p.slug}@${version}`, release, title: p.title, organisation: organisation(p.slug), builtOn: false },
+      {
+        key: `${p.slug}@${version}`,
+        release,
+        title: p.title,
+        organisation: organisation(p.slug),
+        owners: p.owners ?? [],
+        builtOn: false,
+      },
     ]
   })
   return { models: [...builtOn, ...more], loading: ontologies.isLoading || versions.some((v) => v.isLoading) }
@@ -72,7 +82,7 @@ export function useBasedOnModels(
   const models: LoadedModel[] = []
   if (own.data) {
     const hide = (id: string) => own.data!.nodes.get(id)?.status === "deprecated" || Boolean(builtOn?.sourceOf(id))
-    const model = { key: "own", release: null, title: project.title, organisation: null, builtOn: false }
+    const model = { key: "own", release: null, title: project.title, organisation: null, owners: [], builtOn: false }
     models.push({ model, tree: withoutNodes(own.data, hide), entries: new Map() })
   }
   others.models.forEach((model, index) => {

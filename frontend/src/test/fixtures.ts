@@ -18,6 +18,7 @@ export function projectFixture(patch: Partial<ProjectDetailOut> = {}): ProjectDe
     uri: null,
     effective_namespace: "https://example.org/kur/",
     effective_uri: "https://example.org/kur",
+    owners: [],
     role: "owner",
     created_at: "2026-11-10T10:00:00Z",
     updated_at: "2026-11-10T10:00:00Z",

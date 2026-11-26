@@ -1,4 +1,4 @@
-import type { ReleaseClassOut, ReleaseRef, TreeNode } from "@/api/app/types.gen"
+import type { ProjectOwner, ReleaseClassOut, ReleaseRef, TreeNode } from "@/api/app/types.gen"
 import type { ElementKind } from "@/hooks/use-reuse"
 import { pickLang, type LangMap } from "@/lib/lang"
 import { buildTree, labelOf, type Tree } from "@/lib/tree"
@@ -7,12 +7,13 @@ import { buildTree, labelOf, type Tree } from "@/lib/tree"
 export const BASED_ON_KINDS: Record<string, ElementKind> = { subClassOf: "class", subPropertyOf: "property" }
 
 /** A data model "Based on" picks from (WP-159 D1): this one (`release` null, its live entries) or a published version of a
- * readable one; `builtOn` when this data model already builds on that version. */
+ * readable one; `builtOn` when this data model already builds on that version. `owners`: of a personal one (WP-211). */
 export type BasedOnModel = {
   key: string
   release: ReleaseRef | null
   title: LangMap
   organisation: LangMap | null
+  owners: ProjectOwner[]
   builtOn: boolean
 }
 

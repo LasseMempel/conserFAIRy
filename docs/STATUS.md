@@ -7,7 +7,9 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
 - Operation ids = view names; ORCID the only login (iD + name only). Private projects answer 404 to non-members; writes need
   session + CSRF.
 - Projects: namespace/URI editable until the first release, never so that kept own URIs turn foreign; a last owner cannot
-  leave; header writes send `revision`. `origin` is provenance: only `frozen` changes behaviour (read-only).
+  leave; header writes send `revision`. `origin` is provenance: only `frozen` changes behaviour (read-only). `ProjectOut.owners`
+  (personal projects only, `ProjectService.owners`, prefetched in the list) is shown with ORCID links only where data models are
+  picked (Based on, release picker).
 - Resources: hierarchies acyclic; edits send `updated_at` (409); the type is fixed except
   datatype ↔ object property while in no release. `inverseOf` stored once, a pair follows on edit (`PropertyRules`).
   `LinkInheritance` moves own `{ref}` links of active entries to an internal `replaced_by` (ADR-0031).

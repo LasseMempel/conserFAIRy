@@ -38,6 +38,7 @@ COMPUTED = {
     "version_iri",
     "imports",
     "organisation",
+    "owners",
 }
 
 
@@ -54,6 +55,7 @@ def project_out(
         "effective_uri": uris.project_uri(project),
         "organisation": project.organisation
         and {"segment": project.organisation.segment, "name": project.organisation.name},
+        "owners": ProjectService.owners(project),
     }
 
 

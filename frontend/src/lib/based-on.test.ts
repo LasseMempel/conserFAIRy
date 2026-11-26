@@ -13,6 +13,7 @@ const model = (key: string): BasedOnModel => ({
   release: { project: key, version: "1" },
   title: { en: key.toUpperCase() },
   organisation: null,
+  owners: [],
   builtOn: false,
 })
 const loaded = (key: string, entries: ReleaseClassOut[]): LoadedModel => ({

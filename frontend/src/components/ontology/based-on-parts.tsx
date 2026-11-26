@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { ProjectOwners } from "@/components/projects/project-owners"
 import { useModelName, type BasedOnDialogState } from "@/hooks/use-based-on-dialog"
 import type { BasedOnModel } from "@/lib/based-on"
 import { pickLang } from "@/lib/lang"
@@ -26,6 +27,7 @@ export function ModelSelect({ state, id }: { state: BasedOnDialogState; id: stri
   const { t } = useTranslation()
   const name = useModelName()
   const models = state.models.map((m) => m.model)
+  const current = state.current?.model
   return (
     <div className="grid gap-1">
       <Label htmlFor={id}>{t("basedOn.model")}</Label>
@@ -50,6 +52,7 @@ export function ModelSelect({ state, id }: { state: BasedOnDialogState; id: stri
           })}
         </SelectContent>
       </Select>
+      {current && !current.organisation && <ProjectOwners owners={current.owners} links />}
     </div>
   )
 }

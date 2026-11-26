@@ -1,6 +1,6 @@
 # WP-211: Owner of a project in the project data, shown wherever data models are listed
 
-Status: ready   <!-- ready set by the human 2026-11-26 ("If everything is decided set ready") -->
+Status: review   <!-- ready set by the human 2026-11-26 ("If everything is decided set ready") -->
 
 Tier: cheap+review   ·   Depends on: WP-159 (done)   ·   Size: S (one commit series)
 <!-- +review: changes `ProjectOut` (every project endpoint, `core/api/projects.py`). -->
@@ -62,5 +62,14 @@ That only owners are named (no editors or viewers), only on projects the caller 
 None.
 
 ## Result
+- `ProjectOut.owners: list[ProjectOwner{name, orcid}]`, filled by `ProjectService.owners` in `project_out`; `ProjectService.list`
+  prefetches owner memberships (`to_attr="owner_memberships"`), so owners add no query per project. Names are `User.display_name`
+  only (no username fallback), blank ones left out.
+- UI: options inside a select cannot hold links, so the option text names the owners (muted in the release picker, after "·" in
+  the Based on model select, like the organisation), and the ORCID icon links appear in the owner line under the chosen model.
+- New parts: `components/values/orcid-link.tsx`, `components/projects/project-owners.tsx`, `hooks/use-owner-summary.ts`.
+- Privacy text lives in `src/themes/nfdi4objects/privacy.{de,en}.json` (the neutral theme has none), not in `privacy-text.tsx`.
+- Not changed (pre-existing): `ProjectPermissions` still reads the caller's own membership once per listed project for signed-in
+  callers; the owners query count test uses an anonymous caller.
 
 ## Review

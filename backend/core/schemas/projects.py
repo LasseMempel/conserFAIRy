@@ -129,6 +129,11 @@ class ProjectOrganisation(Schema):
     name: dict[str, str]
 
 
+class ProjectOwner(Schema):
+    name: str
+    orcid: str | None = Field(description="ORCID iD without URL prefix; null when the person has none")
+
+
 class ProjectOut(Schema):
     slug: str
     kind: str
@@ -144,6 +149,10 @@ class ProjectOut(Schema):
     effective_namespace: str
     effective_uri: str
     organisation: ProjectOrganisation | None = Field(None, description="The organisation it belongs to; null: personal")
+    owners: list[ProjectOwner] = Field(
+        default_factory=list,
+        description="Owners of a personal project, earliest first, without empty names; [] for an organisation project",
+    )
     role: Role | None = None
     member: bool = Field(
         False, description="The caller is a member (own projects); site-admin rights and public access do not count"

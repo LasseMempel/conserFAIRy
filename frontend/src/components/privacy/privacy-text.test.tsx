@@ -30,6 +30,14 @@ describe("PrivacyPage (WP-108)", () => {
     expect(screen.getByText(/höchstens 14 Tagen/)).toBeInTheDocument()
   })
 
+  it("says that owners of public projects are shown to everyone with a link to their ORCID record (WP-211)", async () => {
+    renderWithProviders(<PrivacyPage current={INSTANCE} />)
+    expect(screen.getByText(/your name appears next to its title wherever data models are chosen/)).toBeInTheDocument()
+    expect(screen.getByText(/For a public project everyone can see this/)).toBeInTheDocument()
+    await act(() => changeLanguage("de"))
+    expect(screen.getByText(/mit dem ORCID-Symbol als Link zu Ihrem ORCID-Eintrag/)).toBeInTheDocument()
+  })
+
   it("marks the parts the data protection officer still fills in", () => {
     const { container } = renderWithProviders(<PrivacyPage current={INSTANCE} />)
     const placeholders = container.querySelectorAll("[data-placeholder]")

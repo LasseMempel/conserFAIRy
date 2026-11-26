@@ -23,6 +23,8 @@
   --border: #b3aea9;
   --input: #b3aea9;
   --ring: #0084ff; /* Azurit-Blau: Fokuspfeil */
+  --orcid: #a6ce39; /* the ORCID iD icon (ORCID brand colours, both modes) */
+  --orcid-foreground: #ffffff;
 
   --sidebar: #cfc5ba;
   --sidebar-foreground: #13294b;

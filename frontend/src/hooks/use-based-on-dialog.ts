@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useBasedOnModels, useBasedOnPick } from "@/hooks/use-based-on"
+import { useOwnerSummary } from "@/hooks/use-owner-summary"
 import type { BuiltOn, ElementKind, ReusingProject } from "@/hooks/use-reuse"
 import { outsideParents, searchModels, type BasedOnHit, type BasedOnModel, type LoadedModel } from "@/lib/based-on"
 import { pickLang } from "@/lib/lang"
@@ -90,13 +91,15 @@ export function useBasedOnDialog({ project, kind, builtOn, tree, self, chosen, o
 
 export type BasedOnDialogState = ReturnType<typeof useBasedOnDialog>
 
-/** A model as the dialog names it: title and version, and the organisation it belongs to, so two copies of one model differ. */
+/** A model as the dialog names it: title and version, and the organisation or the owners it belongs to (WP-211), so two copies
+ * of one model differ. */
 export function useModelName(): (model: BasedOnModel) => string {
   const { t, i18n } = useTranslation()
+  const ownerSummary = useOwnerSummary()
   return (model) => {
     const title = pickLang(model.title, i18n.language)?.text ?? model.release?.project ?? ""
     const name = model.release ? t("basedOn.modelName", { title, version: model.release.version }) : title
-    const organisation = pickLang(model.organisation, i18n.language)?.text
-    return organisation ? `${name} · ${organisation}` : name
+    const belongsTo = pickLang(model.organisation, i18n.language)?.text ?? ownerSummary(model.owners)
+    return belongsTo ? `${name} · ${belongsTo}` : name
   }
 }

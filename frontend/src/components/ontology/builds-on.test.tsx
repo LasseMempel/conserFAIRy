@@ -209,6 +209,50 @@ describe("adding another data model to build on", () => {
   })
 })
 
+describe("whom the data models to build on belong to (WP-211)", () => {
+  const ANNA = { name: "Anna M.", orcid: "0000-0002-1825-0097" }
+  const people = [
+    ANNA,
+    { name: "Ben K.", orcid: null },
+    { name: "Cleo P.", orcid: null },
+    { name: "Dan R.", orcid: null },
+  ]
+
+  it("names the owners of two models titled alike, the organisation of an organisation's model", async () => {
+    vi.mocked(listProjects).mockResolvedValue({
+      data: [
+        projectFixture({ slug: "copy-a", kind: "ontology", title: { en: "CRM copy" }, owners: people }),
+        projectFixture({
+          slug: "copy-b",
+          kind: "ontology",
+          title: { en: "CRM copy" },
+          owners: [{ name: "Eva S.", orcid: null }],
+        }),
+        projectFixture({
+          slug: "org",
+          kind: "ontology",
+          title: { en: "CRM copy" },
+          organisation: { segment: "w", name: { en: "Workshop" } },
+        }),
+      ],
+    } as never)
+    vi.mocked(listReleases).mockResolvedValue({ data: [{ version: "1", created_at: "", created_by: null }] } as never)
+    render()
+    fireEvent.click(screen.getByRole("button", { name: "Add another data model" }))
+    const dialog = await screen.findByRole("dialog", { name: "Build on another data model" })
+    const orcid = await within(dialog).findByRole("link", { name: "ORCID record of Anna M." })
+    expect(orcid).toHaveAttribute("href", "https://orcid.org/0000-0002-1825-0097")
+    expect(orcid).toHaveAttribute("title", "https://orcid.org/0000-0002-1825-0097")
+    fireEvent.pointerDown(within(dialog).getByRole("combobox", { name: "Data model" }), {
+      button: 0,
+      ctrlKey: false,
+      pointerType: "mouse",
+    })
+    const options = (await screen.findAllByRole("option")).map((o) => o.textContent)
+    expect(options).toEqual(["CRM copyAnna M., Ben K. +2", "CRM copyEva S.", "CRM copyWorkshop"])
+  })
+})
+
 describe("removing a taken class", () => {
   it("offers only removal for a copy; when own entries still use it, it names them", async () => {
     store.set(E22, cls(E22, "E22 Human-Made Object"))

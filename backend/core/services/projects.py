@@ -1,7 +1,7 @@
 """Project and membership use cases (WP-010). Authorization via ProjectPermissions only."""
 
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 
 from core.models import Membership, Organisation, Project, Resource
 from core.permissions import ProjectPermissions
@@ -17,6 +17,7 @@ Role = Membership.Role
 URI_FIELDS = ("namespace", "uri")
 # Minted local ids are notations; kept original URIs start with a scheme (identifiers.is_absolute_uri).
 KEPT_URI = Q(local_id__startswith="http://") | Q(local_id__startswith="https://") | Q(local_id__startswith="urn:")
+OWNER_MEMBERSHIPS = Membership.objects.filter(role=Role.OWNER).select_related("user").order_by("created_at", "pk")
 
 
 class ProjectService:
@@ -38,8 +39,24 @@ class ProjectService:
         if not allowed:
             raise Forbidden("You do not have permission for this action.", code="project.forbidden")
 
+    @staticmethod
+    def owners(project: Project) -> list[dict]:
+        """Who a personal project belongs to (WP-211): its owners, earliest first, without empty names; none for an
+        organisation project, which is named by its organisation. Uses the list's prefetch when there is one."""
+        if project.organisation_id:
+            return []
+        memberships = getattr(project, "owner_memberships", None)
+        if memberships is None:
+            memberships = OWNER_MEMBERSHIPS.filter(project=project)
+        return [
+            {"name": m.user.display_name.strip(), "orcid": m.user.orcid or None}
+            for m in memberships
+            if m.user.display_name.strip()
+        ]
+
     def list(self, kind: str | None = None):
         projects = ProjectPermissions.visible_projects(self.user).select_related("organisation")
+        projects = projects.prefetch_related(Prefetch("memberships", OWNER_MEMBERSHIPS, to_attr="owner_memberships"))
         return projects.filter(kind=kind) if kind else projects
 
     @staticmethod
