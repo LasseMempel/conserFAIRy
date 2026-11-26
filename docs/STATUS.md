@@ -1,7 +1,6 @@
 # STATUS (2026-11-26)
 
-Present tense, one page: **rules an agent would not find by searching**. History goes to `CHANGELOG.md`.
-Per package: replace your area's line; add one only for a new area. Over 1000 words the batch end compacts once (AGENTS.md).
+Present tense, one page: **rules an agent would not find by searching** (history: `CHANGELOG.md`; upkeep: AGENTS.md).
 
 ## Backend (`backend/`)
 - Operation ids = view names; ORCID the only login (iD + name only). Private projects answer 404 to non-members; writes need
@@ -14,11 +13,11 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
 - Platform URIs (ADR-0025 B1): frozen/continued imports refuse kept platform URIs. Own = inside the effective namespace
   (`UriBuilder.owns`; writes, OWL export and browser share it, ADR-0032), all else foreign and read-only; no copy
   inside the own namespace (Q179). A local id is a full address iff it starts with a `scheme:` (`identifiers.ABSOLUTE`,
-  `KEPT_URI`, browser `isAbsoluteId`; cases in `frontend/src/test/fixtures/local-ids.json`); namespaces stay http(s) (Q182).
+  browser `isAbsoluteId`; cases: `frontend/src/test/fixtures/local-ids.json`); namespaces stay http(s) (Q182).
   `LinkBuilder.resolve_uri`: same project → connected readable projects → single public match; another project's URI resolves
   only within its latest release, except records of a readable documentation project. Only own referrers block a delete.
-- Releases: immutable; freeze published resources. `ReleaseChain` walks the snapshots' `imports` (cycles end;
-  unreadable releases skipped); `.live` starts from the current project.
+- Releases: immutable; freeze published resources. `ReleaseChain` walks snapshot `imports` (cycles end, unreadable
+  skipped; `.live` from the current project). Vocabulary sources show other projects only released concepts.
 - Imports: strict per Q27 (ADR-0029 § 1 fallbacks). Frozen new editions: diff by local id, removed → deprecated. `continued`
   vocabularies and data models choose `addresses`: `conserfairy` mints notations for entries inside the file's namespace before
   storing (`AddressMove`), old URIs become matches;
@@ -27,31 +26,29 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
   `list` (stored only in the child's back reference) | `reference`. A term field without own bindings uses its class form's
   `vocabulary_defaults` (not in SHACL, Q120). A `sh:node` to a root shape is a relation (`cfy:nesting`), never walked into.
 - Records: one `Resource` per thing of any class form of the **pinned release**; structure errors block, the rest warns
-  (ADR-0017); issues and SHACL results share two levels, `violation` | `warning`. Deprecated records are read-only and hidden from lists and search; writes and re-pin lock the `Project` row
-  (ADR-0024); every write rewrites its `ResourceLink` rows. Names only via `RecordNames` (never stored). `/api/records/search` and
+  (ADR-0017); issues and SHACL results share `violation` | `warning`. Deprecated records are read-only, hidden from lists and search; writes and re-pin lock the `Project` row
+  (ADR-0024) and rewrite their `ResourceLink` rows. Names only via `RecordNames` (never stored). `/api/records/search` and
   connections start from `visible_projects`. `sameAs`/`seeAlso` are top-level keys outside the fields (`LINK_KEYS`). Validator and
-  RDF writer read values only through `record_values.py`, so both agree on empty and ill-typed values.
-- Vocabulary sources: other projects see only released concepts.
+  RDF writer read values only through `record_values.py`.
 - Organisations (ADR-0026): created only by `manage.py create_organisation`; segments and project slugs are reserved against each
-  other. Permissions never read `source`. Platform URI lookups go by (segment, slug). Organisation roles grant nothing in projects;
+  other. Permissions never read `source`. Organisation roles grant nothing in projects;
   only losing the last member owner makes the admins owners (`FallbackOwners`); lock project → organisation.
 - Settings: `URL_PREFIX` → script name, static URL, cookie paths. Caches are read only after the permission check.
-- Exports: every RDF writer sits on `exporters/output.py`; entries come from live rows or a snapshot (`ProjectContent`), so a
-  release export is its snapshot. Downloads `/rdf`, `/releases/{v}/rdf`: kind → download (`project_rdf.DOWNLOADS`) →
+- Exports: own JSON data format for every kind (Q168); every RDF writer sits on `exporters/output.py`; entries come from live rows or a
+  release snapshot (`ProjectContent`). Downloads `/rdf`, `/releases/{v}/rdf`: kind → download (`project_rdf.DOWNLOADS`) →
   its `FORMATS` (else 422). One entry: `resources/item/rdf?id=` and `records/{id}/rdf` (also per
   release), never cached, shown only in `TechnicalDetails`. OWL: `owl:imports` only of readable built-on releases (`BuiltOn`, in the cache key).
 - Resolver (WP-038): `id/<path>` (plain Django view; nginx forwards `/id/`) reads URIs only through
   `UriBuilder.split` and answers 303 (`Vary: Accept`) to `FRONTEND_BASE_URL` + the app page or the latest release's RDF (a version
-  IRI: its release); unknown, private, unreleased and foreign-namespace URIs the same plain 404. Targets are built from DB rows only.
-- Data format (Q168): own JSON for every kind.
+  IRI: its release); unknown, private, unreleased and foreign URIs the same plain 404; targets only from DB rows.
 
 ## Frontend (`frontend/`)
 - Path prefix (`URL_PREFIX`) and theme (`VITE_THEME`, one build per theme) at build time; absolute paths outside the router via
   `lib/paths.ts`. `fetch(` outside `src/api/` fails tests; the committed `openapi/app.json` is checked by `make api-check`.
   ESLint rejects raw HTML and hardcoded UI text.
-- Ontology editor: properties are written by value type (`lib/value-types.ts`), never by OWL type; term classes are recognised
-  inside the project only. `nodeHeight` (`lib/graph-layout.ts`) and `class-node.tsx` change together (dagre gets real sizes).
-  Graph node `kind`s: token (`--graph-*`, contrast-tested) plus icon or dashed border. `components/graph/` imports no domain code;
+- Ontology editor: properties are written by value type (`lib/value-types.ts`); term classes are recognised
+  inside the project only. `nodeHeight` (`lib/graph-layout.ts`) and `class-node.tsx` change together.
+  Graph node `kind`s: token (`--graph-*`) plus icon or dashed border. `components/graph/` imports no domain code;
   focus is local state, the selection `?item=`. Entry actions: one list (`useEntryActions`). Parents are set only through "Based on"
   (`BasedOnField`): this model, built-on releases, then other readable models; a pick from another model
   adds it (`POST /imports`, after a confirmation), so the value is always `{ref}`.
