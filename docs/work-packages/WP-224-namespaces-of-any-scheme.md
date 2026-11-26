@@ -1,0 +1,63 @@
+# WP-224: Namespaces of any scheme (`tag:`, `urn:` …)
+
+Status: draft
+
+Tier: strong+review   ·   Depends on: WP-221, WP-219   ·   Size: S (one commit series)
+<!-- +review: changes the namespace input of the project and import endpoints and importers/base.py (AGENTS.md § Security-sensitive areas). -->
+
+## Goal
+A file whose own addresses use another scheme (`tag:example.org,2026:`, `urn:example:voc:`) can be continued as the project's
+own work in its namespace, keeping its addresses (Q182, human 2026-11-26). "Start a new work" with conserFAIRy addresses stays
+the default path; this only adds the choice to keep such addresses. New entries in such a project get addresses under that
+namespace, which no browser opens (accepted: the person chose to keep them).
+
+## Read first
+`docs/archive/decided-questions.md` Q182; `docs/adr/0002-uri-policy.md` § Decision; `backend/core/schemas/projects.py`
+(`ProjectUri`, `Namespace`, `_check_namespace`); `backend/core/services/identifiers.py` (`SCHEME`, `UriBuilder.namespace_uri`,
+`project_uri`); `backend/core/services/importers/base.py` (namespace check); `backend/core/services/uri_overlaps.py`
+(`_derived`, `_same_namespace`); `backend/core/services/exporters/output.py` (prefix binding).
+
+## Seams
+- `Namespace` / `ProjectUri` are read by project create/update and the ontology and vocabulary imports: `core/tests_projects.py`,
+  `core/tests_ontology_import.py`, `core/tests_vocabulary_import.py`, `core/tests_platform_uris.py`.
+- `UriBuilder.project_uri` / `namespace_uri` (every exporter header, the resolver only for platform URIs): `core/tests_identifiers.py`,
+  `core/tests_ontology_export.py`.
+- Overlap check at import (`uri_overlaps.py`): `core/tests_uri_overlaps.py`.
+- Browser: namespace fields show the server's error (`create-project-fields.tsx`, `mode-questions.tsx`); addresses of other
+  schemes are shown as text, not links (`safeHttpUrl`), unchanged.
+
+## Tasks
+1. Namespace rule: any `scheme:` (the `SCHEME` of WP-221) instead of http(s) only, still refusing platform look-alikes and the
+   IRI-excluded characters (`is_valid_iri`, ADR-0018). End rule: `/` or `#` as today; for schemes other than http(s) also `:`.
+   Codes and messages (de + en) updated.
+2. Project address: a namespace ending with `:` has no derived project URI (`tag:example.org,2026` is not a valid `tag:`);
+   such a project needs the file's ontology/scheme URI or a typed one. Decide in the package where the person is asked (import
+   keeps the file's; plain create asks for it), or refuse with a clear code.
+3. Overlap check: an exact match of a `tag:`/`urn:` namespace is found; a test.
+4. Export: Turtle and RDF/XML with a namespace ending in `:` parse back to the same graph (prefix binding in `output.py`); a test.
+5. Import: namespace detection may find none for such files; the existing hint covers it (`import.namespace_hint`); a test that a
+   typed `tag:` namespace is accepted for "continue my own work" with "keep the file's addresses" (WP-219).
+6. pytest: a `tag:` ontology continued in its namespace: its elements are own and editable, a new entry gets
+   `tag:example.org,2026:<notation>`, release and OWL export keep both; the same for a `urn:` vocabulary.
+7. `docs/STATUS.md` (Platform URIs line: drop "namespaces stay http(s)"), `CHANGELOG.md`; the glossary only if a new word is needed.
+
+## Acceptance criteria
+- Continuing a `tag:` file in `tag:example.org,2026:` keeps every address; the elements are own on server and browser.
+- `javascript:` and other non-addresses stay refused where ADR-0018 asks (namespace input, `{uri}` values stay `HttpUri`).
+
+## Tests required
+As in Tasks 3–6.
+
+## Out of scope
+Resolving such addresses (`/id/` serves conserFAIRy addresses only); validating that a scheme is registered (IANA); links for
+non-http addresses in the browser.
+
+## Decisions
+- Task 2 (project address of a `:` namespace): to decide at Prepare.
+
+## Human steps
+None.
+
+## Result
+
+## Review
