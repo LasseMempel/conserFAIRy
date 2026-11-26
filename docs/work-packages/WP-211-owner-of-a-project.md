@@ -1,0 +1,63 @@
+# WP-211: Owner of a project in the project data, shown wherever data models are listed
+
+Status: draft
+
+Tier: cheap+review   ·   Depends on: WP-159 (done)   ·   Size: S (one commit series)
+<!-- +review: changes `ProjectOut` (every project endpoint, `core/api/projects.py`). -->
+
+## Goal
+Two personal copies of one data model with the same title and version can be told apart: `ProjectOut` names the owner, and the
+"Based on" model list and the release picker show it next to the title (Q163).
+
+## Read first
+`docs/archive/decided-questions.md` row Q163; `backend/core/api/projects.py` (`project_out`, `list_projects`);
+`backend/core/schemas/projects.py` (`ProjectOut`, `ProjectOrganisation`); `backend/users/models.py` (`User.display_name`);
+`frontend/src/hooks/use-based-on.ts`; `frontend/src/components/projects/release-picker.tsx`.
+
+## Seams
+- Every endpoint answering `ProjectOut` or a subclass (list, detail, create, update, write responses): the field is computed in
+  `project_out` only; `core/tests_projects.py`.
+- The project list loads the owners in one query (prefetch), not one per project; a test asserts the query count does not grow
+  with the number of projects.
+- Generated client and `openapi/app.json` (`make api-check`); frontend fixtures (`projectFixture`) get the new field.
+- Permissions sweep (`core/tests_permissions_sweep.py`) stays green; who may read a project is unchanged.
+
+## Tasks
+1. `ProjectOut.owner: str | None` (D1, D2): the display name of the earliest owner of a personal project; `null` for an
+   organisation project (the organisation is named already) and when the name is empty (never the ORCID iD, ADR-0023).
+2. `project_out` fills it; `list_projects` prefetches owner memberships with their users.
+3. Frontend: "Based on" model list (`use-based-on.ts` and its renderer) and the release picker show the owner in muted text after the
+   title where there is no organisation (D3); i18n de + en for any new wording.
+4. Tests (Tests required); `docs/STATUS.md` (Projects line), `CHANGELOG.md`; `make api-check`.
+
+## Acceptance criteria
+- Two personal data models titled alike by different owners show different names in "Based on" and in the release picker.
+- An organisation's model shows the organisation, no person.
+- Anonymous readers of a public personal project see the owner's display name (D2).
+
+## Tests required
+pytest: owner for a personal project (earliest of two owners), `null` for an organisation project and for an empty display name;
+list query count independent of the number of projects; the field on the public list for an anonymous caller (allowed) and a
+private project still 404 for a non-member (denied). vitest: "Based on" and the release picker show the owner of two same-titled
+models.
+
+## Out of scope
+The projects overview page and project header (D3). Member lists. Changing who may see members (organisation page rule stays).
+
+## Review focus
+That no other member's name leaks (only one owner, only on projects the caller may read); no N+1 on the list.
+
+## Decisions
+- D1 **Which person when a project has several owners.** (a) the earliest owner (one name, stable); (b) all owners (long lines,
+  shows every owner to every reader). **Recommendation: (a)**.
+- D2 **Who sees the name.** Everyone who may read the project, also anonymous readers of public ones (needed: other people's models
+  are exactly the ones to tell apart). **Recommendation: yes**; organisation projects show no person.
+- D3 **Where it appears.** (a) only where data models are picked: "Based on" model list and release picker (roadmap row);
+  (b) also the projects overview cards. **Recommendation: (a)**; (b) can follow as a backlog row if needed.
+
+## Human steps
+None.
+
+## Result
+
+## Review
