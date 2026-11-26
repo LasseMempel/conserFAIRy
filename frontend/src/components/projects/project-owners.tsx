@@ -21,7 +21,7 @@ export function ProjectOwners({
   return (
     <span className={cn("text-sm text-muted-foreground", className)} data-owners>
       {named.map((owner, index) => (
-        <span key={`${owner.orcid ?? ""} ${owner.name}`}>
+        <span key={`${index} ${owner.name}`}>
           {index > 0 && ", "}
           {owner.name}
           {links && owner.orcid && <OrcidLink orcid={owner.orcid} name={owner.name} />}
