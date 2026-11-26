@@ -84,7 +84,7 @@ class TestNamespace:
         "fields",
         [
             {"namespace": "https://own.org/voc"},  # no trailing / or #
-            {"namespace": "ftp://own.org/voc/"},
+            {"namespace": "javascript:alert(1)//"},  # any scheme (Q182), but none that runs content
             {"namespace": "https://www.w3id.org/conserfairy/other/"},  # another project's platform namespace
             {"uri": "https://www.w3id.org/conserfairy/other"},
         ],
