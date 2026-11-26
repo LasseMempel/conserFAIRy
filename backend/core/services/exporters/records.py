@@ -144,8 +144,9 @@ class RecordRdfWriter:
             if not isinstance(value, dict):
                 return None
             own = value.get("@value") if f and not node.section else None
-            target = self._value(f, own, at) if not is_empty(own) else None
-            subject = target if isinstance(target, URIRef) else BNode()
+            target = self._value(f, own, at, node) if not is_empty(own) else None
+            free = isinstance(target, BNode) and f["value_kind"] == "concept"  # free text names the node (ADR-0021)
+            subject = target if isinstance(target, URIRef) or free else BNode()
             if isinstance(target, Literal):
                 self.graph.add((subject, RDF.value, target))
             self._type(subject, node.step.get("class") or (f or {}).get("target_class"))

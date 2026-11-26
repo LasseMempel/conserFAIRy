@@ -120,7 +120,13 @@ class RecordExportService:
         """The profile's shapes for record validation: only the root shape keeps `sh:targetClass`. Section shapes are reached through
         `sh:node` from their parent; their target classes would also validate *referenced* things (an `Objekt` a record points to)
         as if they were inline parts of this record, although their data lives elsewhere."""
-        shapes = Graph().parse(data=ShaclProfileWriter(ProfileSource.of_release(release)).write(), format="turtle")
+        return RecordExportService.for_records(
+            Graph().parse(data=ShaclProfileWriter(ProfileSource.of_release(release)).write(), format="turtle")
+        )
+
+    @staticmethod
+    def for_records(shapes: Graph) -> Graph:
+        """A profile's shapes file (`cfy:rootShape`s) prepared for record validation, as `shapes` explains."""
         roots = set(shapes.objects(None, CFY.rootShape))
         for shape, cls in list(shapes.subject_objects(SH.targetClass)):
             if shape not in roots:

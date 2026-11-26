@@ -1,6 +1,6 @@
 """WP-213: two levels (violation, warning), the same in the stored issues and in the SHACL report; the level follows what is
 wrong (ADR-0010, ADR-0017, Q56). Split shapes (cardinality vs value), their import, Q167 (own value of a field with inner steps),
-Q169 (nested results), Q170 (number options)."""
+Q169 (nested results), Q170 (number options), Q172 b (URI and term fields with inner steps)."""
 
 import pytest
 from pyshacl import validate
@@ -114,6 +114,54 @@ def test_a_number_with_its_unit(world, ontology):
     assert reports(doc, users["owner"], {"size": {"unit": "cm"}})[:2] == (["warning"], ["warning"])
 
 
+def place(obligation: str, kind: str = "uri", widget: str = "text", **kw) -> list[dict]:
+    """A URI or term field with inner steps (Q172 b): its address is the node itself, a note hangs off it."""
+    return [
+        field([step(EX + "site")], kind, widget, "Site", 10, obligation, **kw),
+        field([step(EX + "site"), step(EX + "note")], "text", "text", "Note", 20, datatype=TEXT),
+    ]
+
+
+ADDRESS_ROWS = [
+    ("optional, no address", "optional", {"site": {"note": "x"}}, []),
+    ("mandatory, no address", "mandatory", {"site": {"note": "x"}}, ["violation"]),
+    ("recommended, no address", "recommended", {"site": {"note": "x"}}, ["warning"]),
+    ("optional, not an address", "optional", {"site": {"@value": "not a uri", "note": "x"}}, ["violation"]),
+    ("mandatory, an address", "mandatory", {"site": {"@value": "https://example.org/a", "note": "x"}}, []),
+]
+
+
+@pytest.mark.parametrize("obligation,data,levels", [r[1:] for r in ADDRESS_ROWS], ids=[r[0] for r in ADDRESS_ROWS])
+def test_a_uri_field_with_inner_steps_reports_like_the_validator(world, ontology, obligation, data, levels):
+    users, _ = world
+    issues, results, conforms = reports(documentation(users, ontology, place(obligation)), users["owner"], data)
+    assert (sorted(set(issues)), results, conforms) == (levels, levels, "violation" not in levels)
+
+
+def test_a_term_field_with_inner_steps_has_no_plain_iri_rule(world, ontology):
+    g = shapes_of(world, ontology, place("mandatory", "concept", "picker", **PICKER))
+    named, values = on_path(g, EX + "site")
+    assert len(named) == 1 and not any((v, SH.nodeKind, SH.IRI) in g for v in named + values)
+    own = [p for v in values for p in g.objects(v, SH.property) if g.value(p, SH.nodeKind) == SH.IRI]
+    assert [(g.value(p, SH.path), g.value(p, SH.severity)) for p in own] == [(RDF.value, SH.Violation)]
+
+
+TERM_ROWS = [
+    ("mandatory, free text", "mandatory", {"site": {"@value": {"text": "Rust"}, "note": "x"}}, ["warning"]),
+    ("optional, free text", "optional", {"site": {"@value": {"text": "Rust"}, "note": "x"}}, ["warning"]),
+    ("mandatory, no term", "mandatory", {"site": {"note": "x"}}, ["violation"]),
+]
+
+
+@pytest.mark.parametrize("obligation,data,levels", [r[1:] for r in TERM_ROWS], ids=[r[0] for r in TERM_ROWS])
+def test_free_text_in_a_term_field_with_inner_steps_is_a_hint(world, ontology, obligation, data, levels):
+    """The record writer keeps the free text as the field's node (`rdfs:label`), so the report tells it from no value."""
+    users, _ = world
+    doc = documentation(users, ontology, place(obligation, "concept", "picker", **PICKER))
+    issues, results, _ = reports(doc, users["owner"], data)
+    assert (sorted(set(issues)), results) == (levels, levels)
+
+
 @pytest.mark.parametrize("datatype,option,value", [(XSD + "integer", "1.0", 1.0), (XSD + "decimal", "1.50", 1.5)])
 def test_number_options_agree_with_stored_values(world, ontology, datatype, option, value):
     """Q170: options are written in the record values' canonical form, so a stored 1.0 matches the option "1.0" → "1"."""
@@ -214,6 +262,19 @@ def test_round_trip_keeps_every_constraint(world, ontology):
         field([step(EX + "by", EX + "Org")], "concept", "picker", "O", 50, target_class=EX + "Org", **PICKER),
         field([step(EX + "g")], "number", "select", "G", 60, datatype=XSD + "integer", options=[{"value": "1"}]),
         field([step(EX + "term")], "concept", "picker", "T", 70, "recommended", target_class=EX + "Term", **PICKER),
+        field([step(EX + "at", EX + "Site")], "uri", "text", "At", 80, "mandatory"),
+        field([step(EX + "at", EX + "Site"), step(EX + "note")], "text", "text", "At note", 90, datatype=TEXT),
+        field(
+            [step(EX + "at", EX + "Room")],
+            "concept",
+            "picker",
+            "Room",
+            100,
+            "recommended",
+            target_class=EX + "Room",
+            **PICKER,
+        ),
+        field([step(EX + "at", EX + "Room"), step(EX + "note")], "text", "text", "Room note", 110, datatype=TEXT),
     ]
     doc = documentation(users, ontology, fields)
     profile = ProfileService.get(doc.pinned_profile_release.project)

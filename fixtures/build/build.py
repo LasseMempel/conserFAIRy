@@ -205,7 +205,10 @@ OPTION_EN = {
 }
 INPUT = {}
 for c in csv.DictReader(
-    open(os.path.join(os.path.dirname(os.path.abspath(SRC)), "conceptsData.csv"), encoding="utf-8")
+    open(
+        os.path.join(os.path.dirname(os.path.abspath(SRC)), "conceptsData.csv"),
+        encoding="utf-8",
+    )
 ):
     if c["type"].strip():
         INPUT[c["notation"]] = json.loads(c["type"])
@@ -253,8 +256,20 @@ for pfx, ns in (
     o.bind(pfx, ns)
 ONT = URIRef(str(KUR).rstrip("/"))
 o.add((ONT, RDF.type, OWL.Ontology))
-o.add((ONT, DCTERMS.title, Literal("Konservierungs- und Restaurierungsontologie (kur) – Entwurf", lang="de")))
-o.add((ONT, DCTERMS.title, Literal("Conservation and Restoration Ontology (kur) – draft", lang="en")))
+o.add(
+    (
+        ONT,
+        DCTERMS.title,
+        Literal("Konservierungs- und Restaurierungsontologie (kur) – Entwurf", lang="de"),
+    )
+)
+o.add(
+    (
+        ONT,
+        DCTERMS.title,
+        Literal("Conservation and Restoration Ontology (kur) – draft", lang="en"),
+    )
+)
 o.add(
     (
         ONT,
@@ -296,7 +311,10 @@ for name, r in cdef.items():
 RELATIONS = {
     r["kur_property"]: r
     for r in csv.DictReader(
-        open(os.path.join(os.path.dirname(os.path.abspath(SRC)), "kur-relations.csv"), encoding="utf-8")
+        open(
+            os.path.join(os.path.dirname(os.path.abspath(SRC)), "kur-relations.csv"),
+            encoding="utf-8",
+        )
     )
 }
 FIELD_PROPS = {r["kur_property"] for r in rows if r["kur_property"]}
@@ -532,7 +550,12 @@ def add_field(trie, r):
         for alt in r["pfad_im_knoten"].split("||"):
             add_field(
                 trie,
-                dict(r, pfad_im_knoten=alt, stufe=ALTERNATIVE.get(obligation(r), obligation(r)), wiederholbar="ja"),
+                dict(
+                    r,
+                    pfad_im_knoten=alt,
+                    stufe=ALTERNATIVE.get(obligation(r), obligation(r)),
+                    wiederholbar="ja",
+                ),
             )
         return
     hops = parse_hops(r["pfad_im_knoten"])
@@ -601,19 +624,20 @@ def annotate(ps, r):
 
 
 def describe_leaf(v, ps, h):
-    """Wertart am Feldende: Literal-Datentyp, URI, Begriff (Bindung), Text-oder-URI, Verweis."""
+    """Wertart am Feldende: Literal-Datentyp, URI, Begriff (Bindung), Text-oder-URI, Verweis. Gibt die Wertregeln und ihre
+    Schwere zurueck; sie stehen in einem eigenen Value-Shape (WP-213, `value_shapes`), der Verweis bleibt am Feld-Shape."""
     r = h.row
     binding = BINDINGS.get(r["notation"])
     kind = INPUT.get(r["notation"], {}).get("type")
+    rules = []
     if h.cls == "L" and kind == "checkbox":  # Ja / Nein / keine Angabe
-        s.add((v, SH.datatype, XSD.boolean))
+        rules.append((SH.datatype, XSD.boolean))
         s.add((ps, DASH.editor, DASH.BooleanSelectEditor))
     elif h.cls == "L":
-        s.add((v, SH.datatype, DATATYPES.get(h.kind, XSD.string)))
+        rules.append((SH.datatype, DATATYPES.get(h.kind, XSD.string)))
         if h.kind == "Datum":
             s.add((ps, DASH.editor, DASH.DatePickerEditor))
     elif binding:
-        s.add((v, SH.nodeKind, SH.IRI))
         b = bnode()
         s.add((ps, CFY.binding, b))
         s.add((b, CFY.scheme, URIRef(binding["scheme"])))
@@ -622,6 +646,7 @@ def describe_leaf(v, ps, h):
         s.add((b, CFY.select, CFY.leaf if binding["select"] == "leaf" else CFY.any))
         s.add((b, CFY.allowManual, Literal(binding["allow_manual"] == "true")))
         s.add((ps, DASH.editor, DASH.AutoCompleteEditor))
+        return [(SH.nodeKind, SH.IRI)], SH.Warning  # Freitext, anderes Vokabular: ein Hinweis (ADR-0021)
     elif h.kind in ("Verweis", "Relation"):
         s.add((v, SH["class"], cls_iri(h.cls)))  # Verweis auf einen eigenen Datensatz
         if (
@@ -630,7 +655,7 @@ def describe_leaf(v, ps, h):
             s.add((v, SH.node, SHP[h.cls[4:] + "Shape"]))
             s.add((ps, CFY.nesting, CFY.reference))
     elif h.kind == "IRI":
-        s.add((v, SH.nodeKind, SH.IRI))
+        rules.append((SH.nodeKind, SH.IRI))
         units = UNITS.get(r["feld_klasse"][4:]) if h.prop == "P91" else None
         if kind == "radio":  # Optionen im Profil definiert, Labels de + en
             units = []
@@ -642,10 +667,91 @@ def describe_leaf(v, ps, h):
         if units:
             lst = bnode()
             Collection(s, lst, list(units))
-            s.add((v, SH["in"], lst))
+            rules.append((SH["in"], lst))
             s.add((ps, DASH.editor, DASH.EnumSelectEditor))
     else:  # Entitaet: IRI oder Name (Export CRM-artig als Knoten P1 -> E41 -> P190)
-        s.add((v, SH.nodeKind, SH.BlankNodeOrIRI))
+        rules.append((SH.nodeKind, SH.BlankNodeOrIRI))
+    return rules, SH.Violation
+
+
+def value_shape(parent, h, qualified, rules, severity, own):
+    """`[ sh:path P ; sh:severity S ; Regeln ]` neben dem Feld-Shape, wie ShaclProfileWriter._value_shape (WP-213). Ein
+    qualifizierter Schritt zaehlt nur die Werte seiner Klasse, die die Regeln brechen; `own`: der eigene Wert in `rdf:value`."""
+    vs = bnode()
+    s.add((parent, SH.property, vs))
+    s.add((vs, SH.path, path_node(h)))
+    s.add((vs, SH.severity, severity))
+    target = vs
+    if qualified:
+        q, target = bnode(), bnode()
+        s.add((vs, SH.qualifiedValueShape, q))
+        s.add((vs, SH.qualifiedMaxCount, Literal(0)))
+        s.add((q, SH["class"], cls_iri(h.cls)))
+        s.add((q, SH["not"], target))
+    if own:
+        inner, target = target, bnode()
+        s.add((inner, SH.property, target))
+        s.add((target, SH.path, RDF.value))
+        if not qualified:
+            s.add((target, SH.severity, severity))
+    for predicate, obj in rules:
+        s.add((target, predicate, obj))
+
+
+def value_shapes(parent, h, qualified, rules, severity):
+    """Wertregeln getrennt von Anzahl und Pflicht (WP-213, docs/import-formats.md "Value shape"). Ein Feld mit Teilen
+    (h.kids) haelt seinen eigenen Wert in `rdf:value` (Q167); bei URI und Begriff ist die Adresse der Knoten selbst (Q172 b):
+    ein Literal in `rdf:value` ist keine Adresse (Violation), Freitext ein Hinweis, ein leerer Knoten ohne Wert fehlt (Pflicht)."""
+    requirement = obligation(h.row) if obligation(h.row) in REQUIRING else None
+    iri, literal = (
+        (SH.nodeKind, SH.IRI) in rules,
+        any(p == SH.datatype for p, _ in rules),
+    )
+    if not h.kids or not (iri or literal):
+        if rules:
+            value_shape(parent, h, qualified, rules, severity, False)
+        return
+    if literal:
+        value_shape(parent, h, qualified, rules, severity, True)
+        if requirement:
+            value_shape(
+                parent,
+                h,
+                qualified,
+                [(SH.minCount, Literal(1))],
+                SEVERITY[requirement],
+                True,
+            )
+        return
+    others = [rule for rule in rules if rule != (SH.nodeKind, SH.IRI)]
+    if others:
+        value_shape(parent, h, qualified, others, severity, False)
+    value_shape(parent, h, qualified, [(SH.nodeKind, SH.IRI)], SH.Violation, True)
+    term = severity == SH.Warning  # ein Begriffsfeld: Freitext steht als rdfs:label am leeren Knoten (ADR-0021)
+    if requirement:
+        empty = [(RDF.value, SH.maxCount)] + ([(RDFS.label, SH.maxCount)] if term else [])
+        blank_shape(parent, h, qualified, SEVERITY[requirement], empty)
+    if term:
+        blank_shape(parent, h, qualified, SH.Warning, [(RDFS.label, SH.minCount)])
+
+
+def blank_shape(parent, h, qualified, severity, counts):
+    """Kein Wert von P (der Schrittklasse) darf ein leerer Knoten mit diesen Anzahlen sein (Q172 b, wie
+    ShaclProfileWriter._blank_shape): `sh:maxCount 0` = ohne, `sh:minCount 1` = mit dieser Property."""
+    vs, q = bnode(), bnode()
+    s.add((parent, SH.property, vs))
+    s.add((vs, SH.path, path_node(h)))
+    s.add((vs, SH.severity, severity))
+    s.add((vs, SH.qualifiedValueShape, q))
+    s.add((vs, SH.qualifiedMaxCount, Literal(0)))
+    if qualified:
+        s.add((q, SH["class"], cls_iri(h.cls)))
+    s.add((q, SH.nodeKind, SH.BlankNode))
+    for path, count in counts:
+        inner = bnode()
+        s.add((q, SH.property, inner))
+        s.add((inner, SH.path, path))
+        s.add((inner, count, Literal(0 if count == SH.maxCount else 1)))
 
 
 def emit(parent, trie):
@@ -679,19 +785,31 @@ def emit(parent, trie):
                 s.add((v, SH["class"], KUR[target]))
                 s.add((v, SH.node, SHP[target + "Shape"]))
                 if target in ROOTS:
-                    s.add((ps, CFY.nesting, CFY.list if h.node["mode"] == "list" else CFY.reference))
+                    s.add(
+                        (
+                            ps,
+                            CFY.nesting,
+                            CFY.list if h.node["mode"] == "list" else CFY.reference,
+                        )
+                    )
             elif h.kids:  # Zwischenschritt (z. B. E52 Time-Span): Klasse + innerer Shape
                 s.add((v, SH["class"], cls_iri(h.cls)))
                 inner = bnode()
                 s.add((v, SH.node, inner))
                 emit(inner, h.kids)
-                if h.row is not None:
+                if h.row is not None and h.kind not in (
+                    "Verweis",
+                    "Relation",
+                ):  # ein Feld mit Teilen (Q167, Q172 b)
+                    annotate(ps, h.row)
+                    value_shapes(parent, h, qualified, *describe_leaf(v, ps, h))
+                elif h.row is not None:
                     annotate(ps, h.row)
             else:
                 if qualified and h.cls != "L":
                     s.add((v, SH["class"], cls_iri(h.cls)))
                 annotate(ps, h.row)
-                describe_leaf(v, ps, h)
+                value_shapes(parent, h, qualified, *describe_leaf(v, ps, h))
 
 
 # Knoten-Shapes

@@ -21,7 +21,7 @@ Per package: replace your area's line; add one only for a new area. Over 1000 wo
   `vocabulary_defaults` (not in SHACL, Q120). A `sh:node` to a root shape is a relation (`cfy:nesting`), never walked into.
 - Records: one `Resource` per thing of any class form of the **pinned release**; structure errors block, the rest warns
   (ADR-0017); issues and SHACL results share two levels, `violation` | `warning` (WP-213: counts and value rules in separate
-  shapes, `docs/import-formats.md`). Deprecated records are read-only and hidden from lists and search; writes and re-pin lock the `Project` row
+  shapes, `docs/import-formats.md`; the KuR seed file uses the same layout, tested with pyshacl, WP-218). Deprecated records are read-only and hidden from lists and search; writes and re-pin lock the `Project` row
   (ADR-0024); every write rewrites its `ResourceLink` rows. Names only via `RecordNames` (never stored). `/api/records/search` and
   connections start from `visible_projects`. `sameAs`/`seeAlso` are top-level keys outside the fields (`LINK_KEYS`). Validator and
   RDF writer read values only through `record_values.py`, so both agree on empty and ill-typed values.

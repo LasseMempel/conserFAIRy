@@ -3,12 +3,17 @@
 from collections import Counter
 
 import pytest
+from django.conf import settings
 from django.core.management import call_command
+from pyshacl import validate
+from rdflib import Graph
+from rdflib.namespace import SH
 
 from core.models import Organisation, Project, Resource
 from core.services.identifiers import UriBuilder
 from core.services.profile_tree import local_name
-from core.services.record_export import RecordExportService
+from core.services.record_export import SEVERITY, RecordExportService
+from core.services.records import RecordService
 
 pytestmark = pytest.mark.django_db
 
@@ -51,6 +56,34 @@ def test_seed_demo_is_idempotent_and_the_example_is_valid():
     brooch = RecordExportService.shacl(service.record(records[BROOCH].local_id))
     assert brooch.conforms and brooch.results == []
     assert RecordExportService.shacl(service.record(records[NECKLACE].local_id)).results
+
+
+def leaves(report: Graph) -> list:
+    """The results that say what is wrong: a section's (`sh:node`) result carries the outer shape's severity and lists its
+    inner results as `sh:detail`; those count (Q172 a: sections as nested `sh:property` later)."""
+    return [r for r in report.subjects(SH.resultSeverity, None) if (r, SH.detail, None) not in report]
+
+
+def test_an_outside_validator_on_the_seed_shapes_agrees_with_the_app():
+    """WP-218 (Q171): pyshacl on `kur-shapes.ttl` itself gives every example record the levels of the app's check."""
+    call_command("seed_demo")
+    example = Project.objects.get(slug="kur-example")
+    (intervention, *_) = of_class("Eingriff")  # free text in a mandatory term field: a hint, not a violation (ADR-0021)
+    RecordService(example).update(
+        intervention.local_id, {**intervention.data, "technik": [{"text": "Rust"}]}, intervention.updated_at
+    )
+    seed = Graph().parse(settings.FIXTURES_DIR / "seeds" / "kur-shapes.ttl")
+    service = RecordExportService(example)
+    levels = set()
+    for record in example_records():
+        writer = service.record(record.local_id)
+        app = {r["severity"] for r in RecordExportService.shacl(writer).results}
+        shapes = RecordExportService.targeted(RecordExportService.for_records(Graph() + seed), writer)
+        _, report, _ = validate(writer.graph, shacl_graph=shapes, inference="none", allow_warnings=True)
+        outside = {SEVERITY[report.value(r, SH.resultSeverity)] for r in leaves(report)}
+        assert outside == app, record.data.get("hatKennzeichnungsnummer", record.local_id)
+        levels |= app
+    assert levels == {"warning"}  # the short record's hints; nothing is wrong in the example
 
 
 def test_the_example_lives_in_the_invented_demo_organisation(settings):

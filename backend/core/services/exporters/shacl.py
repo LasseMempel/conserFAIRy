@@ -192,14 +192,16 @@ class ShaclProfileWriter:
     def _value_shapes(self, parent, node: TreeNode) -> None:
         """Value constraints in their own property shape on the same path (WP-213): a wrong kind of value or one outside the
         form's rules is a Violation whatever the obligation, a term field's are a Warning (free text, another vocabulary,
-        ADR-0021). A field with inner steps holds its own literal value in `rdf:value` (Q167), required by its obligation."""
+        ADR-0021). A field with inner steps holds its own literal value in `rdf:value` (Q167), required by its obligation; a URI
+        or term field with inner steps is its own address (Q172 b), see `_address_shapes`."""
         f, kind = node.field, node.field["value_kind"]
         own = bool(node.children) and kind in LITERAL_KINDS
         constraints = []
         if kind in LITERAL_KINDS and f.get("datatype"):
             constraints.append((SH.datatype, URIRef(f["datatype"])))
         elif kind in ("uri", "concept"):
-            constraints.append((SH.nodeKind, SH.IRI))
+            if not node.children:
+                constraints.append((SH.nodeKind, SH.IRI))
             if f.get("target_class") and not node.step.get("class"):  # the term class of a term field (WP-158)
                 constraints.append((SH["class"], URIRef(f["target_class"])))
         elif kind == "text_or_uri":
@@ -209,6 +211,8 @@ class ShaclProfileWriter:
         self._value_shape(parent, node, constraints, SH.Warning if kind == "concept" else SH.Violation, own)
         if own and node.requirement:
             self._value_shape(parent, node, [(SH.minCount, Literal(1))], SEVERITY[node.requirement], own)
+        if node.children and kind in ("uri", "concept"):
+            self._address_shapes(parent, node)
 
     def _value_shape(self, parent, node: TreeNode, constraints: list, severity, own: bool) -> None:
         """`[ sh:path P ; sh:severity S ; constraints ]`. A qualified step counts the values of its class that break them
@@ -234,6 +238,36 @@ class ShaclProfileWriter:
                 g.add((target, SH.severity, severity))  # results of a nested sh:property keep its own severity
         for predicate, obj in constraints:
             g.add((target, predicate, obj))
+
+    def _address_shapes(self, parent, node: TreeNode) -> None:
+        """The record writer makes a URI or term field with inner steps the node of its address; else a blank node that holds
+        a value that is no address in `rdf:value`, a term field's free text as `rdfs:label`, or nothing when there is no
+        value. So, as the validator: no address in `rdf:value` is a Violation, free text a Warning, no value by obligation."""
+        self._value_shape(parent, node, [(SH.nodeKind, SH.IRI)], SH.Violation, True)
+        term = node.field["value_kind"] == "concept"
+        if node.requirement:
+            empty = [(RDF.value, SH.maxCount)] + ([(RDFS.label, SH.maxCount)] if term else [])
+            self._blank_shape(parent, node, SEVERITY[node.requirement], empty)
+        if term:
+            self._blank_shape(parent, node, SH.Warning, [(RDFS.label, SH.minCount)])
+
+    def _blank_shape(self, parent, node: TreeNode, severity, counts: list) -> None:
+        """No value of P (of the step class) may be a blank node with these counts (`sh:maxCount 0`: without, `sh:minCount 1`:
+        with that property): `sh:qualifiedValueShape [ sh:nodeKind sh:BlankNode ; … ] ; sh:qualifiedMaxCount 0`."""
+        g, vs, blank = self.graph, BNode(), BNode()
+        g.add((parent, SH.property, vs))
+        g.add((vs, SH.path, self._path(node)))
+        g.add((vs, SH.severity, severity))
+        g.add((vs, SH.qualifiedValueShape, blank))
+        g.add((vs, SH.qualifiedMaxCount, Literal(0)))
+        if node.qualified:
+            g.add((blank, SH["class"], URIRef(node.step["class"])))
+        g.add((blank, SH.nodeKind, SH.BlankNode))
+        for path, count in counts:
+            inner = BNode()
+            g.add((blank, SH.property, inner))
+            g.add((inner, SH.path, path))
+            g.add((inner, count, Literal(0 if count == SH.maxCount else 1)))
 
     def _options(self, f: dict) -> BNode:
         """`sh:in` (WP-069): IRI options with `rdfs:label` in the shapes graph, literal options typed like the field."""

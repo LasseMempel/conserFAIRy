@@ -1,6 +1,6 @@
 # WP-218: KuR seed SHACL in the WP-213 layout; URI and term fields with parts
 
-Status: ready   <!-- ready set by the human 2026-11-26 ("mark them as ready") -->
+Status: review   <!-- ready set by the human 2026-11-26 ("mark them as ready") -->
 
 Tier: strong+review   ·   Depends on: WP-213   ·   Size: S (one commit series)
 <!-- +review: `core/services/importers/` is read back by the seed import test; the exporter change sits next to it. -->
@@ -56,5 +56,22 @@ No constraint of the old seed file is lost (diff the constraints per field befor
 None.
 
 ## Result
+- `build.py`: `describe_leaf` returns the value rules; `value_shapes`/`value_shape`/`blank_shape` write them beside the field's shape
+  as `ShaclProfileWriter` does (Violation, term fields Warning; qualified steps via `sh:not` in `sh:qualifiedValueShape`). Counts and
+  severity by obligation stay on the field's shape. `kur-shapes.ttl` regenerated (byte-reproducible). Per-field constraint diff before
+  and after (154 field keys): no constraint lost or added, only severities moved (e.g. `xsd:string` on recommended fields Warning →
+  Violation, the three mandatory term fields' `sh:nodeKind sh:IRI` Violation → Warning). Snapshot test unchanged and green.
+- `ShaclProfileWriter._address_shapes` (Q172 b): URI/term field with parts: `rdf:value` must be an IRI (Violation); blank node
+  without value = missing by obligation; term field free text (blank node with `rdfs:label`) = Warning. Same in `build.py` (no seed
+  field has parts, so the seed output is unchanged by it).
+- Found while testing: the record writer dropped the free text of a term field with parts (a dangling labelled node, the field's
+  node empty), so the new missing check called it missing (Violation for mandatory, the validator says warning). The writer now
+  makes the free-text node the field's node (`exporters/records.py`, one line).
+- `RecordExportService.for_records` split out of `shapes` (same transform), used by the seed test.
+- Tests: `tests_severity.py` (URI field with parts: optional / mandatory / recommended / non-address / address; term field with
+  parts: free text, no term; no plain IRI rule; round trip with qualified URI and term fields with parts); `tests_demo.py` (pyshacl on
+  `kur-shapes.ttl` = app levels on every example record, plus one intervention with free text; fails on the old seed). Section
+  results are read through their `sh:detail` there (Q172 a, later).
+- New Q174 (choices on a URI field with parts). `exporters/shacl.py` is at 300 lines: the next addition needs a split first.
 
 ## Review

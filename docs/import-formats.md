@@ -87,8 +87,13 @@ in a node shape, containing all constraints for that step.
   fields Warning); the field's shape keeps name, obligation and counts (severity by obligation). A qualified step's value shape is
   `sh:qualifiedValueShape [ sh:class C ; sh:not [ … ] ] ; sh:qualifiedMaxCount 0`. A field with inner steps holds its own literal
   value in `rdf:value`: its value shape has `sh:property [ sh:path rdf:value ; … ]` (and `sh:minCount 1` there when it is mandatory
-  or recommended). On import every value shape is read into the field with the same step, whatever the order; one without such
-  a field is reported. Constraints on the field's shape itself (hand-written files) are read as before.
+  or recommended). A URI or term field with inner steps is the node of its address (Q172 b, WP-218): its value shape has
+  `sh:property [ sh:path rdf:value ; sh:nodeKind sh:IRI ]` (a value that is no address, Violation) and no plain `sh:nodeKind`;
+  a missing value (mandatory or recommended) is `sh:qualifiedValueShape [ sh:nodeKind sh:BlankNode ; sh:property [ sh:path rdf:value ;
+  sh:maxCount 0 ] ] ; sh:qualifiedMaxCount 0` with the obligation's severity (a term field also needs no `rdfs:label`, and its free
+  text, a blank node with `rdfs:label`, is a Warning the same way). On import every value shape is read into the field with the same
+  step, whatever the order; one without such a field is reported. Constraints on the field's shape itself (hand-written files) are
+  read as before.
 
 | Item | Required | Meaning |
 |---|---|---|
