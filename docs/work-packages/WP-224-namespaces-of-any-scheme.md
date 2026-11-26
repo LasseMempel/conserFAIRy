@@ -74,7 +74,8 @@ None.
 - Tests: `core/tests_scheme_namespaces.py` (new: rule, project address, a continued `tag:` ontology and `urn:` vocabulary through
   edit, mint, release and export, round trip, overlap, the missing-namespace hint); cases in `tests_error_codes_services.py`;
   vitest in `create-project-dialog.test.tsx`. Rewritten: the expected `project.namespace_end` text in `tests_error_codes.py`
-  (message changed); the stale comment in `tests_absolute_ids.py`. Nothing deleted.
+  (message changed); in `tests_schemes.py` the refused `ftp://` namespace became `javascript:` (any scheme is allowed now, found
+  by the batch-end `make test`); the stale comment in `tests_absolute_ids.py`. Nothing deleted.
 - Cleanup in the changed function: a doubled `@transaction.atomic` on `ProjectService.update` removed.
 
 ## Review
