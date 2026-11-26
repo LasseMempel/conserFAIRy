@@ -19,6 +19,8 @@ export type ImportRequest = {
   mode: ImportMode
   namespace?: string
   addresses?: ImportAddresses
+  /** Vocabularies moved to conserFAIRy addresses: keep the file's codes or use the new notations as codes too (WP-225). */
+  codes?: ImportAddresses
   dryRun: boolean
 }
 
@@ -39,7 +41,10 @@ async function send(request: ImportRequest): Promise<ImportOut> {
   if (request.mode === "reused") throw new Error(`mode reused is not offered for ${request.kind}`)
   if (request.kind === "vocabulary") {
     return (
-      await importVocabulary({ body: { ...common, mode: request.mode, namespace, addresses }, throwOnError: true })
+      await importVocabulary({
+        body: { ...common, mode: request.mode, namespace, addresses, codes: request.codes },
+        throwOnError: true,
+      })
     ).data
   }
   return (await importProfile({ body: { ...common, mode: request.mode }, throwOnError: true })).data

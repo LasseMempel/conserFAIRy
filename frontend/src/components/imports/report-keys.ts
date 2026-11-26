@@ -69,6 +69,11 @@ export const REPORT_KEYS = [
   "addresses",
   "old",
   "notation",
+  "codes",
+  "kept",
+  "repeated",
+  "unusual",
+  "file_code",
 ] as const
 
 export type ReportKey = (typeof REPORT_KEYS)[number]
@@ -83,10 +88,16 @@ export const TOTAL_SUFFIX = "_total"
 /** How many items of a list are shown before "… and N more". */
 export const LIST_LIMIT = 10
 
-/** One moved entry of a report's `addresses` (WP-219): its old URI and the notation it got. */
-export type Move = { old: string; notation: string }
+/** One moved entry of a report's `addresses` (WP-219): its old URI, the notation it got and the file's code it kept (WP-225). */
+export type Move = { old: string; notation: string; file_code?: string }
 
 /** The report's `addresses`; absent in reports of imports that kept their addresses (and in older reports). */
 export function movesOf(report: Record<string, unknown>): Move[] {
   return Array.isArray(report.addresses) ? (report.addresses as Move[]) : []
+}
+
+/** How many of the file's codes were not kept because they repeat, and how many have unusual characters (WP-225). */
+export function codeCountsOf(report: Record<string, unknown>): { repeated: number; unusual: number } {
+  const codes = (report.codes ?? {}) as { repeated_total?: number; unusual_total?: number }
+  return { repeated: codes.repeated_total ?? 0, unusual: codes.unusual_total ?? 0 }
 }

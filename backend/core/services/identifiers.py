@@ -39,23 +39,29 @@ class NotationGenerator:
     def _candidate(self) -> str:
         return "".join(self.rng.choice(ALPHABET) for _ in range(LENGTH))
 
+    @staticmethod
+    def taken(project: Project, notation: str) -> bool:
+        """A local id or a stored code of `project`: minting never repeats either (codes are unique per project, Q184)."""
+        return Resource.objects.filter(Q(local_id=notation) | Q(data__notation=notation), project=project).exists()
+
     def generate(self, project: Project, reserved: set[str] = frozenset()) -> str:
         """A notation unused in `project` (and not in `reserved`, e.g. the rest of an import batch)."""
         for _ in range(self.MAX_ATTEMPTS):
             candidate = self._candidate()
-            if candidate in reserved:
-                continue
-            if not Resource.objects.filter(project=project, local_id=candidate).exists():
+            if candidate not in reserved and not self.taken(project, candidate):
                 return candidate
         raise Conflict(
             f"Could not find a free notation after {self.MAX_ATTEMPTS} attempts.", code="resource.notation_exhausted"
         )
 
-    def batch(self, count: int) -> list[str]:
-        """`count` distinct notations for a project that has no resources yet (an import before it is stored, WP-219)."""
+    def batch(self, count: int, reserved: set[str] = frozenset()) -> list[str]:
+        """`count` distinct notations for a project that has no resources yet (an import before it is stored, WP-219), none of
+        them in `reserved` (the codes the file gives its entries, Q184)."""
         found: dict[str, None] = {}
         while len(found) < count:
-            found[self._candidate()] = None
+            candidate = self._candidate()
+            if candidate not in reserved:
+                found[candidate] = None
         return list(found)
 
     def claim(self, project: Project, notation: str | None) -> str:
@@ -64,7 +70,7 @@ class NotationGenerator:
         if not notation:
             return self.generate(project)
         self.validate(notation)
-        if Resource.objects.filter(project=project, local_id=notation).exists():
+        if self.taken(project, notation):
             raise Conflict(
                 f"A resource {notation!r} already exists in this project.",
                 code="resource.exists",

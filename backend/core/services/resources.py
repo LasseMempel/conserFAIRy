@@ -13,6 +13,7 @@ from core.schemas.owl import DATATYPE_PROPERTY, OBJECT_PROPERTY
 from core.schemas.refs import Ref
 from core.schemas.registry import expand, registry
 from core.services.errors import Conflict, ErrorItem, Invalid
+from core.services.file_codes import FileCodes
 from core.services.graph import GraphService
 from core.services.hierarchy_cycles import HierarchyCycles
 from core.services.identifiers import NotationGenerator, is_absolute_uri
@@ -29,6 +30,8 @@ CHANGEABLE_TYPES = frozenset({DATATYPE_PROPERTY, OBJECT_PROPERTY})
 
 
 class ResourceService(ResourceGuards):
+    codes: dict | None = None  # the report part `codes` of the last `clean_batch` (Q184)
+
     def _write_links(self, resource: Resource, data: dict, batch: dict[str, Resource] | None = None) -> None:
         links, errors = LinkBuilder(self.project, self._local_resolver(batch), self.user).build(resource, data)
         if errors:
@@ -120,8 +123,7 @@ class ResourceService(ResourceGuards):
         old_type, before = resource.type, resource.data
         resource.type = self._new_type(resource, type_iri)
         clean = PropertyRules.clean(resource.type, self.validate(resource.type, data), old_type)
-        if not is_absolute_uri(local_id) and clean.pop("notation", local_id) != local_id:
-            raise Conflict("The notation is fixed once the resource exists.", code="resource.notation_fixed")
+        FileCodes.keep(resource, clean)
         self._write_links(resource, clean)
         resource.data = clean
         resource.save(update_fields=["type", "data", "updated_at"])
@@ -183,7 +185,8 @@ class ResourceService(ResourceGuards):
         self, items: list[tuple[str, str, dict]], deprecations: dict[str, dict | None] | None = None, fresh: bool = True
     ) -> tuple[list[tuple[str, str, dict]], dict[str, dict | None]]:
         """Validate a batch of (type, local_id, data) as importers hand it over: data, replacement refs (ADR-0018), notations,
-        unique ids (`fresh`: also not yet in the project) and hierarchy cycles within the batch. Raises Invalid with all errors."""
+        unique ids (`fresh`: also not yet in the project) and hierarchy cycles within the batch. Raises Invalid with all errors.
+        The file's codes are kept where unique (`FileCodes`, report in `self.codes`)."""
         deprecations = dict(deprecations or {})
         names = {local_id: _label(data, local_id) for _, local_id, data in items}
         cleaned, errors = [], []
@@ -200,10 +203,10 @@ class ResourceService(ResourceGuards):
             except ValidationError as exc:
                 name = names.get(local_id, local_name(local_id))
                 errors += [item.about(f"{local_id}: replaced_by", name) for item in ErrorItem.from_validation(exc)]
-        for _, lid, data in cleaned:
+        self.codes = FileCodes(self.project).clean(cleaned)
+        for _, lid, _ in cleaned:
             if is_absolute_uri(lid):  # kept original URI (frozen/continued imports)
                 continue
-            data.pop("notation", None)
             try:
                 NotationGenerator.validate(lid, allow_legacy=True)
             except Invalid as exc:

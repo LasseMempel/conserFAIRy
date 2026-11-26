@@ -31,6 +31,7 @@ INSIDE_NAMESPACE = (
 )
 ADDRESSES_MODE = "Only own work that is continued can choose its addresses (file or conserFAIRy)."
 ADDRESSES_MISSING = "Choose whether the entries keep the file's addresses or get conserFAIRy addresses."
+CODES_MODE = "Only entries that get conserFAIRy addresses can drop the file's codes."
 
 
 def element_items(uris: list[str]) -> list[ErrorItem]:
@@ -53,6 +54,7 @@ class ProjectImportService:
     def __init__(self, user=None):
         self.user = user
         self.moves = False  # set by `choose_addresses`: own entries get conserFAIRy addresses
+        self.file_codes = True  # set by `choose_addresses`: moved entries keep the file's codes (Q183)
 
     # --- hooks -------------------------------------------------------------------
     def map(self, graph: Graph, mode: str) -> MappedImport:
@@ -77,11 +79,13 @@ class ProjectImportService:
         license: str | None = None,
         organisation: str | None = None,
         addresses: str | None = None,
+        codes: str | None = None,
     ) -> tuple[Project | None, dict]:
         """license: used when the file states none (seeds whose licence is known from elsewhere, WP-120); organisation: the
         segment the new project belongs to (members only, `ProjectService.create`); addresses: `file` | `conserfairy`, required
-        with mode `continued` where `match_fields` exist, refused otherwise (WP-219)."""
-        self.choose_addresses(mode, addresses)
+        with mode `continued` where `match_fields` exist, refused otherwise (WP-219); codes: `file` (default) | `conserfairy`,
+        only with `addresses=conserfairy` (WP-225)."""
+        self.choose_addresses(mode, addresses, codes)
         result = self.map(RdfReader().read(content, filename), mode)
         result.report["mode"] = mode
         if license and "license" not in result.header:
@@ -93,7 +97,7 @@ class ProjectImportService:
             )
         namespace = self._namespace(result, mode, namespace)
         if self.moves:  # the file's namespace says which entries are own; the project lives at conserFAIRy addresses
-            AddressMove(self.match_fields).apply(result, namespace)
+            AddressMove(self.match_fields, self.file_codes).apply(result, namespace)
             namespace = None
         self.refuse_platform_uris(result, mode)
         self.prepare(result)
@@ -103,7 +107,7 @@ class ProjectImportService:
         try:
             with transaction.atomic():
                 project = ProjectService(self.user).create({**data, "organisation": organisation})
-                ResourceService(project, self.user).bulk_create(result.items, result.deprecations)
+                self._store(project, result)
                 self.after_create(project, result)
                 if mode != Project.Origin.REUSED:  # reused work is a draft of a new work (ADR-0020)
                     ReleaseService(self.user).create_base(project, result.version, result.version_iri)
@@ -113,13 +117,29 @@ class ProjectImportService:
             return None, {**result.report, "warnings": warnings}
         return project, {**result.report, "warnings": warnings}
 
-    def choose_addresses(self, mode: str, addresses: str | None) -> None:
+    def _store(self, project: Project, result: MappedImport) -> None:
+        """The entries; the report gets the file's codes (`FileCodes`) when the file gives any, and each moved entry its `file_code`."""
+        resources = ResourceService(project, self.user)
+        resources.bulk_create(result.items, result.deprecations)
+        if not resources.codes:
+            return
+        result.report["codes"] = resources.codes
+        stored = dict(project.resources.filter(data__has_key="notation").values_list("local_id", "data__notation"))
+        for move in result.report.get("addresses", []):
+            if move["notation"] in stored:
+                move["file_code"] = stored[move["notation"]]
+        Project.objects.filter(pk=project.pk).update(import_report=result.report)
+
+    def choose_addresses(self, mode: str, addresses: str | None, codes: str | None = None) -> None:
         movable = bool(self.match_fields) and mode == Project.Origin.CONTINUED
         if addresses is not None and not movable:
             raise Invalid(ADDRESSES_MODE, field="addresses", code="import.addresses_mode")
         if addresses is None and movable:
             raise Invalid(ADDRESSES_MISSING, field="addresses", code="import.addresses_missing")
         self.moves = addresses == "conserfairy"
+        if codes is not None and not self.moves:
+            raise Invalid(CODES_MODE, field="codes", code="import.codes_mode")
+        self.file_codes = codes != "conserfairy"
 
     def kept_uris(self, result: MappedImport, mode: str) -> list[str]:
         """URIs the new project would define: scheme/ontology/profile URI and version IRI (not after a move to conserFAIRy

@@ -93,6 +93,7 @@
       "namespace_hint": "Geben Sie das Präfix für neue Einträge an (es endet auf „/“ oder „#“).",
       "namespace_invalid": "Dieses Adress-Präfix ist nicht verwendbar.",
       "addresses_mode": "Nur eigene Arbeit, die Sie fortführen, kann ihre Webadressen wählen.",
+      "codes_mode": "Nur Einträge, die conserFAIRy-Adressen bekommen, können conserFAIRy-Codes verwenden.",
       "addresses_missing": "Wählen Sie, ob die Einträge die Webadressen der Datei behalten oder conserFAIRy-Adressen bekommen.",
       "ontology_first": "Importieren Sie zuerst das Datenmodell dieses Formulars.",
       "ontology_not_available": "Das Datenmodell, auf dem dieses Formular aufbaut, ist nicht in conserFAIRy oder für Sie nicht sichtbar.",
@@ -408,6 +409,18 @@
       "old": "Alte Adresse",
       "new": "Neue Adresse",
       "continue": "Weiter"
+    },
+    "codes": {
+      "question": "Welche Codes sollen die Einträge zeigen?",
+      "file": "Die Codes der Datei behalten (empfohlen)",
+      "fileHint": "Jeder Eintrag behält den Code aus der Datei, etwa „a-1“. Codes lassen sich später nicht mehr ändern.",
+      "conserfairy": "Auch conserFAIRy-Codes verwenden",
+      "conserfairyHint": "Jeder Eintrag zeigt stattdessen seinen neuen conserFAIRy-Code. Für Dateien, deren Codes Ihnen nichts sagen.",
+      "repeated_one": "{{count}} Code kommt in der Datei mehrfach vor; diese Einträge zeigen stattdessen ihren conserFAIRy-Code.",
+      "repeated_other": "{{count}} Codes kommen in der Datei mehrfach vor; diese Einträge zeigen stattdessen ihren conserFAIRy-Code.",
+      "recommend": "Wenn die Codes der Datei wenig aussagen, wählen Sie „Auch conserFAIRy-Codes verwenden“.",
+      "unusual_one": "{{count}} Code enthält ungewöhnliche Zeichen, etwa Leerzeichen.",
+      "unusual_other": "{{count}} Codes enthalten ungewöhnliche Zeichen, etwa Leerzeichen."
     }
   },
   "importReport": {
@@ -481,7 +494,12 @@
       "shortened_texts": "Gekürzte Texte",
       "addresses": "Neue Adressen",
       "old": "Alte Adresse",
-      "notation": "Neuer Code"
+      "notation": "Neuer Code",
+      "codes": "Codes aus der Datei",
+      "kept": "Behalten",
+      "repeated": "Mehrfach (nicht behalten)",
+      "unusual": "Ungewöhnliche Zeichen",
+      "file_code": "Code aus der Datei"
     }
   },
   "project": {

@@ -44,6 +44,7 @@ def _run(service: ProjectImportService, payload, file: UploadedFile):
         payload.dry_run,
         organisation=payload.organisation,
         addresses=getattr(payload, "addresses", None),
+        codes=getattr(payload, "codes", None),
     )
     if project is None:
         return Status(200, {"project": None, "report": report})

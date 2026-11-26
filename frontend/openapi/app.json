@@ -132,6 +132,22 @@
                     "description": "continued only (required there): keep the file's addresses, or give own entries conserFAIRy addresses with the old address kept as a match (WP-219)",
                     "title": "Addresses"
                   },
+                  "codes": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "file",
+                          "conserfairy"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "addresses=conserfairy only (default `file`): moved entries keep the file's codes (skos:notation) as their code, or show their conserFAIRy notation (WP-225)",
+                    "title": "Codes"
+                  },
                   "file": {
                     "format": "binary",
                     "title": "File",
@@ -4302,6 +4318,22 @@
             ],
             "description": "continued only (required there): keep the file's addresses, or give own entries conserFAIRy addresses with the old address kept as a match (WP-219)",
             "title": "Addresses"
+          },
+          "codes": {
+            "anyOf": [
+              {
+                "enum": [
+                  "file",
+                  "conserfairy"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "addresses=conserfairy only (default `file`): moved entries keep the file's codes (skos:notation) as their code, or show their conserFAIRy notation (WP-225)",
+            "title": "Codes"
           }
         },
         "required": [

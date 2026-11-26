@@ -26,6 +26,14 @@ def addresses_field():
     )
 
 
+def codes_field():
+    return Field(
+        None,
+        description="addresses=conserfairy only (default `file`): moved entries keep the file's codes (skos:notation) as their "
+        "code, or show their conserFAIRy notation (WP-225)",
+    )
+
+
 class VocabularyImportIn(_ImportIn):
     mode: Literal["frozen", "continued"] = Field(
         description="frozen: read-only as is; continued: own work, keep URIs, keep editing"
@@ -34,6 +42,7 @@ class VocabularyImportIn(_ImportIn):
         None, description="continued: the file's namespace (default: detected); new concepts go there unless moved"
     )
     addresses: Addresses | None = addresses_field()
+    codes: Addresses | None = codes_field()
 
 
 class OntologyImportIn(_ImportIn):

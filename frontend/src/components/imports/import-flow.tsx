@@ -10,8 +10,9 @@ import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
 import { ImportReport, ImportSummary } from "@/components/imports/import-report"
 import { BelongsToField } from "@/components/projects/belongs-to-field"
-import { addressesOf, INITIAL_ANSWERS, modeOf, namespaceOf, type ModeAnswers } from "@/components/imports/import-mode"
-import { ImportedWithAddresses, MovedNote } from "@/components/imports/new-addresses"
+import { addressesOf, asksCodes, codesOf, INITIAL_ANSWERS, modeOf, namespaceOf } from "@/components/imports/import-mode"
+import type { ModeAnswers } from "@/components/imports/import-mode"
+import { CodesNote, ImportedWithAddresses, MovedNote } from "@/components/imports/new-addresses"
 import { movesOf } from "@/components/imports/report-keys"
 import { ModeQuestions } from "@/components/imports/mode-questions"
 import { useImport, type ImportKind } from "@/hooks/use-import"
@@ -92,12 +93,13 @@ function VisibilityField({ value, onChange }: { value: Visibility; onChange: (va
 }
 
 /** The plain summary of a check; the full report is in the technical details. */
-function CheckResult({ checked }: { checked: ImportOut }) {
+function CheckResult({ checked, recommendCodes }: { checked: ImportOut; recommendCodes: boolean }) {
   const { t } = useTranslation()
   return (
     <section className="grid gap-2" aria-label={t("imports.reportTitle")}>
       <ImportSummary report={checked.report} />
       <MovedNote report={checked.report} />
+      <CodesNote report={checked.report} recommend={recommendCodes} />
       <TechnicalDetails label={t("imports.fullReport")}>
         <ImportReport report={checked.report} />
       </TechnicalDetails>
@@ -134,6 +136,7 @@ function ImportForm({ kind, onImported }: { kind: ImportKind; onImported: (resul
     mode: modeOf(kind, answers),
     namespace: namespaceOf(kind, answers),
     addresses: addressesOf(kind, answers),
+    codes: codesOf(kind, answers),
     dryRun,
   })
   const detected =
@@ -210,7 +213,7 @@ function ImportForm({ kind, onImported }: { kind: ImportKind; onImported: (resul
         )}
       />
       {problem && needsAlert(problem) && <ProblemAlert problem={problem} />}
-      {checked && <CheckResult checked={checked} />}
+      {checked && <CheckResult checked={checked} recommendCodes={asksCodes(kind, answers) && answers.fileCodes} />}
       <div className="flex justify-end gap-2">
         {mutation.isPending && <Spinner />}
         {checked ? (

@@ -93,6 +93,7 @@
       "namespace_hint": "Enter the prefix for new entries (it ends with “/” or “#”).",
       "namespace_invalid": "This web address prefix cannot be used.",
       "addresses_mode": "Only your own work that you continue can choose its web addresses.",
+      "codes_mode": "Only entries that get conserFAIRy addresses can use conserFAIRy codes.",
       "addresses_missing": "Choose whether the entries keep the file’s web addresses or get conserFAIRy addresses.",
       "ontology_first": "Import the data model of this form first.",
       "ontology_not_available": "The data model this form is built on is not in conserFAIRy or not visible to you.",
@@ -408,6 +409,18 @@
       "old": "Old address",
       "new": "New address",
       "continue": "Continue"
+    },
+    "codes": {
+      "question": "Which codes should the entries show?",
+      "file": "Keep the file's codes (recommended)",
+      "fileHint": "Each entry keeps the code the file gave it, such as “a-1”. Codes cannot be changed later.",
+      "conserfairy": "Use conserFAIRy codes too",
+      "conserfairyHint": "Each entry shows its new conserFAIRy code instead. For files whose codes mean nothing to you.",
+      "repeated_one": "{{count}} code appears more than once in the file; those entries show their conserFAIRy code instead.",
+      "repeated_other": "{{count}} codes appear more than once in the file; those entries show their conserFAIRy code instead.",
+      "recommend": "If the file's codes mean little, choose “Use conserFAIRy codes too”.",
+      "unusual_one": "{{count}} code contains unusual characters, such as spaces.",
+      "unusual_other": "{{count}} codes contain unusual characters, such as spaces."
     }
   },
   "importReport": {
@@ -481,7 +494,12 @@
       "shortened_texts": "Shortened texts",
       "addresses": "New addresses",
       "old": "Old address",
-      "notation": "New code"
+      "notation": "New code",
+      "codes": "Codes from the file",
+      "kept": "Kept",
+      "repeated": "Repeated (not kept)",
+      "unusual": "Unusual characters",
+      "file_code": "Code from the file"
     }
   },
   "project": {

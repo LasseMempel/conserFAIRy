@@ -198,6 +198,12 @@ export type VocabularyImportIn = {
    * continued only (required there): keep the file's addresses, or give own entries conserFAIRy addresses with the old address kept as a match (WP-219)
    */
   addresses?: "file" | "conserfairy" | null
+  /**
+   * Codes
+   *
+   * addresses=conserfairy only (default `file`): moved entries keep the file's codes (skos:notation) as their code, or show their conserFAIRy notation (WP-225)
+   */
+  codes?: "file" | "conserfairy" | null
 }
 
 /**
@@ -2366,6 +2372,12 @@ export type ImportVocabularyData = {
      * continued only (required there): keep the file's addresses, or give own entries conserFAIRy addresses with the old address kept as a match (WP-219)
      */
     addresses?: "file" | "conserfairy" | null
+    /**
+     * Codes
+     *
+     * addresses=conserfairy only (default `file`): moved entries keep the file's codes (skos:notation) as their code, or show their conserFAIRy notation (WP-225)
+     */
+    codes?: "file" | "conserfairy" | null
     /**
      * File
      */

@@ -35,3 +35,23 @@ export function AddressesQuestion({
     </div>
   )
 }
+
+/** "Which codes?" under conserFAIRy addresses (WP-225, Q183): the file's codes (default) or the new notations as codes too. */
+export function CodesQuestion({ fileCodes, onChange }: { fileCodes: boolean; onChange: (fileCodes: boolean) => void }) {
+  const { t } = useTranslation()
+  return (
+    <ChoiceGroup
+      legend={t("imports.codes.question")}
+      value={fileCodes ? "file" : "conserfairy"}
+      onChange={(v) => onChange(v === "file")}
+      choices={[
+        { value: "file", label: t("imports.codes.file"), description: t("imports.codes.fileHint") },
+        {
+          value: "conserfairy",
+          label: t("imports.codes.conserfairy"),
+          description: t("imports.codes.conserfairyHint"),
+        },
+      ]}
+    />
+  )
+}

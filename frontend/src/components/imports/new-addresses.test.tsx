@@ -13,7 +13,19 @@ describe("NewAddresses", () => {
     expect(container).toBeEmptyDOMElement()
   })
 
-  it("downloads old → new as CSV built in the browser", async () => {
+  it.each([
+    [REPORT, "old_address,new_address\r\nhttps://example.org/v/a,https://c.example/v/b2c3d4\r\n"],
+    [
+      {
+        addresses: [
+          { ...REPORT.addresses[0], file_code: "a-1" },
+          { old: "https://example.org/v/b", notation: "c3d4e5" },
+        ],
+      },
+      "old_address,new_address,file_code\r\nhttps://example.org/v/a,https://c.example/v/b2c3d4,a-1\r\n" +
+        "https://example.org/v/b,https://c.example/v/c3d4e5,\r\n",
+    ],
+  ])("downloads old → new as CSV built in the browser, with the kept file codes (WP-225)", async (report, csv) => {
     const blobs: Blob[] = []
     URL.createObjectURL = vi.fn((blob: Blob) => {
       blobs.push(blob)
@@ -21,12 +33,10 @@ describe("NewAddresses", () => {
     })
     URL.revokeObjectURL = vi.fn()
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {})
-    render(<NewAddresses report={REPORT} namespace="https://c.example/v/" slug="v" />)
+    render(<NewAddresses report={report} namespace="https://c.example/v/" slug="v" />)
     fireEvent.click(screen.getByRole("button", { name: "Download old and new addresses (CSV)" }))
     expect(click).toHaveBeenCalledOnce()
     expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe("v-addresses.csv")
-    expect(await blobs[0].text()).toBe(
-      "old_address,new_address\r\nhttps://example.org/v/a,https://c.example/v/b2c3d4\r\n"
-    )
+    expect(await blobs[0].text()).toBe(csv)
   })
 })

@@ -243,3 +243,20 @@ def test_anonymous_on_public_is_allowed_cached_and_throttled(world, settings):
     assert (
         client_for("viewer", users).get("/api/projects/public-vocab/rdf").status_code == 200
     )  # signed in: not throttled
+
+
+@pytest.mark.parametrize(("codes", "expected"), [("file", "a-1"), ("conserfairy", None)])
+def test_a_moved_entry_exports_its_kept_code_and_its_minted_address(world, codes, expected):
+    """WP-225 (Q183): the address uses the minted notation, `skos:notation` the file's code unless conserFAIRy codes were chosen."""
+    content = f"""@prefix skos: <http://www.w3.org/2004/02/skos/core#> . @prefix dcterms: <http://purl.org/dc/terms/> .
+    <{OWN[:-1]}> a skos:ConceptScheme ; dcterms:title "O"@en ; dcterms:license <https://creativecommons.org/licenses/by/4.0/> .
+    <{OWN}a> a skos:Concept ; skos:prefLabel "A"@en ; skos:notation "a-1" ."""
+    project, _ = VocabularyImportService(world[0]["other"]).run(
+        content.encode(), "o.ttl", "moved", "continued", addresses="conserfairy", codes=codes
+    )
+    entry = project.resources.get()
+    g = graph(project)
+    subject = next(g.subjects(SKOS.exactMatch, URIRef(OWN + "a")))
+    assert str(subject).endswith("/moved/" + entry.local_id)
+    assert set(g.objects(subject, SKOS.notation)) == {Literal(expected or entry.local_id)}
+    assert rows(VocabularyExport(ProjectContent.live(project)).csv())[0]["notation"] == (expected or entry.local_id)

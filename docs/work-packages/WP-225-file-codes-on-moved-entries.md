@@ -1,6 +1,6 @@
 # WP-225: Keep the file's codes when entries move to conserFAIRy addresses
 
-Status: ready   <!-- set by the human 2026-11-26 ("Set all ready if fully prepared") -->
+Status: review   <!-- ready set by the human 2026-11-26 ("Set all ready if fully prepared") -->
 
 Tier: strong+review   ·   Depends on: WP-219, WP-222   ·   Size: M (one commit series; estimate ~300 production + ~350 test lines)
 <!-- +review: changes the import endpoints, `core/services/importers/` and resource writes (AGENTS.md § Security-sensitive areas). -->
@@ -69,3 +69,11 @@ from file codes (option (b) of Q183, not chosen).
 None.
 
 ## Result
+- `core/services/file_codes.py` (`FileCodes.clean` in `clean_batch`, `FileCodes.keep` in `update`); `ResourceService.codes` holds
+  the report part of the last `clean_batch`. The repeated rule also counts codes of project entries outside the batch (an
+  edition's removed entries keep theirs).
+- `NotationGenerator.taken` (local id or stored code); `batch(count, reserved)` gets the file's codes from `AddressMove`.
+- The report names a moved entry's code `file_code` (not `code`: that report key already means a warning's kind), the same
+  name as the CSV column. `codes` exists on vocabulary imports only (data models have no codes).
+- Tests: `core/tests_file_codes.py` (new), a moved-entry case in `core/tests_vocabulary_export.py`; vitest in
+  `import-flow.test.tsx`, `new-addresses.test.tsx`. No test deleted or rewritten.

@@ -21,7 +21,9 @@ Present tense, one page: **rules an agent would not find by searching** (history
 - Imports: strict per Q27 (ADR-0029 § 1 fallbacks). Frozen new editions: diff by local id, removed → deprecated. `continued`
   vocabularies and data models choose `addresses`: `conserfairy` mints notations for entries inside the file's namespace before
   storing (`AddressMove`), old URIs become matches;
-  the dialog shows old → new only after the real import (a dry run mints other notations).
+  the dialog shows old → new only after the real import (a dry run mints other notations). A file's codes stay as stored codes
+  (`data.notation`, also on moved entries unless `codes=conserfairy`), unique per project and fixed (`FileCodes`); minting
+  skips them.
 - Profiles: `class_forms` (one per class, named by it, ADR-0031 § 3) + `default_class`; `PUT` needs `revision`. Nesting `inline` |
   `list` (stored only in the child's back reference) | `reference`. A term field without own bindings uses its class form's
   `vocabulary_defaults` (not in SHACL, Q120). A `sh:node` to a root shape is a relation (`cfy:nesting`), never walked into.

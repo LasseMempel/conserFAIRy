@@ -4,8 +4,8 @@ import { ChoiceGroup } from "@/components/choice-group"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import type { ImportKind } from "@/hooks/use-import"
-import { AddressesQuestion } from "@/components/imports/addresses-question"
-import { asksAddresses, modeOf, withAnswers, type ModeAnswers } from "@/components/imports/import-mode"
+import { AddressesQuestion, CodesQuestion } from "@/components/imports/addresses-question"
+import { asksAddresses, asksCodes, modeOf, withAnswers, type ModeAnswers } from "@/components/imports/import-mode"
 
 function NamespaceInput({
   value,
@@ -88,6 +88,9 @@ export function ModeQuestions({
           example={answers.namespace.trim() || detected}
           onChange={(fileAddresses) => set({ fileAddresses })}
         />
+      )}
+      {asksCodes(kind, answers) && (
+        <CodesQuestion fileCodes={answers.fileCodes} onChange={(fileCodes) => set({ fileCodes })} />
       )}
       {advanced(
         <>

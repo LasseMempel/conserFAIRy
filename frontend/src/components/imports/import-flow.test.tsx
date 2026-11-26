@@ -348,4 +348,55 @@ describe("ImportFlow", () => {
       expect(onImported).toHaveBeenCalledWith(expect.objectContaining({ project }))
     })
   })
+
+  describe("codes of entries moved to conserFAIRy addresses (WP-225)", () => {
+    const QUESTION = "Which codes should the entries show?"
+    const KEEP = /^Keep the file's codes \(recommended\)/
+    const OWN = /^Use conserFAIRy codes too/
+    const editable = () => fireEvent.click(screen.getByRole("radio", { name: /^Yes, keep working on it here/ }))
+
+    it("asks vocabularies under conserFAIRy addresses only, keep preselected; reset with the addresses answer", () => {
+      setup("vocabulary")
+      expect(screen.queryByText(QUESTION)).toBeNull()
+      editable()
+      expect(screen.getByRole("radio", { name: KEEP })).toBeChecked()
+      fireEvent.click(screen.getByRole("radio", { name: OWN }))
+      fireEvent.click(screen.getByRole("radio", { name: /^Keep the file's addresses/ }))
+      expect(screen.queryByText(QUESTION)).toBeNull()
+      fireEvent.click(screen.getByRole("radio", { name: /^Give everything conserFAIRy addresses/ }))
+      expect(screen.getByRole("radio", { name: KEEP })).toBeChecked()
+      cleanup()
+      setup("ontology")
+      editable()
+      expect(screen.queryByText(QUESTION)).toBeNull()
+    })
+
+    it("sends the answer only with conserFAIRy addresses", async () => {
+      vi.mocked(importVocabulary).mockReset()
+      vi.mocked(importVocabulary).mockResolvedValue({ data: { project: null, report: { concepts: 2 } } } as never)
+      setup("vocabulary")
+      editable()
+      fireEvent.click(screen.getByRole("radio", { name: OWN }))
+      fireEvent.click(screen.getByRole("button", { name: "Check file" }))
+      await waitFor(() => expect(importVocabulary).toHaveBeenCalledTimes(1))
+      expect(vocabularyBody()).toMatchObject({ addresses: "conserfairy", codes: "conserfairy" })
+      fireEvent.click(screen.getByRole("radio", { name: /^Keep the file's addresses/ }))
+      fireEvent.click(screen.getByRole("button", { name: "Check file" }))
+      await waitFor(() => expect(importVocabulary).toHaveBeenCalledTimes(2))
+      expect(vocabularyBody(1).codes).toBeUndefined()
+    })
+
+    it("names repeated and unusual codes in one plain line and recommends conserFAIRy codes", async () => {
+      const codes = { kept: 3, repeated: ["x"], repeated_total: 2, unusual: ["Ä 1"], unusual_total: 1 }
+      vi.mocked(importVocabulary).mockResolvedValue({
+        data: { project: null, report: { concepts: 5, codes } },
+      } as never)
+      setup("vocabulary")
+      editable()
+      fireEvent.click(screen.getByRole("button", { name: "Check file" }))
+      const line = await screen.findByText(/2 codes appear more than once in the file/)
+      expect(line).toHaveTextContent("choose “Use conserFAIRy codes too”.")
+      expect(line).toHaveTextContent("1 code contains unusual characters, such as spaces.")
+    })
+  })
 })

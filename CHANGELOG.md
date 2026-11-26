@@ -5,6 +5,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-225: Keep the file's codes when entries move to conserFAIRy addresses (Q183, Q184, 2026-11-26)
+- An imported entry keeps the code the file gave it (`skos:notation`) as its stored code, also when it moves to a conserFAIRy
+  address (the address uses the minted notation). New `FileCodes` (`core/services/file_codes.py`), used by `clean_batch`: a
+  code equal to its own local id is dropped (derived); a code shared by entries of the file, equal to another entry's local id
+  or to a code already in the project is stored on none of them (Q184).
+- Minting avoids stored codes (`NotationGenerator.taken`, `claim`, `generate`; `batch` skips the file's codes). An edit can
+  no longer change, add or drop a code (`resource.notation_fixed`), on kept addresses too.
+- Vocabulary import field `codes: file | conserfairy` (only with `addresses=conserfairy`, else `import.codes_mode`); report
+  `codes` (`kept`, `repeated`, `unusual` with `_total`) for every import that stores file codes; moved entries name their
+  `file_code`.
+- Import dialog: "Keep the file's codes (recommended)" / "Use conserFAIRy codes too" under conserFAIRy addresses (vocabularies),
+  reset with the addresses answer; the check names repeated and unusual codes in one line; the "New addresses" CSV gets a
+  `file_code` column when codes were kept.
+
 ### WP-222: The addresses question in the import dialog (Q177, 2026-11-26)
 - "Continue my own work" (vocabularies, data models) asks "Which web addresses should the entries have?": conserFAIRy
   addresses (default) or the file's (for addresses published elsewhere, fixed); the file's prefix only in the technical details.
