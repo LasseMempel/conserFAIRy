@@ -253,6 +253,8 @@ FIELD = {"path": [{"property": "https://e.org/p"}], "label": {"en": "P"}, "value
         (TypeAdapter(Slug), "a", "project.slug_invalid"),
         (TypeAdapter(Slug), "admin", "project.slug_reserved"),
         (TypeAdapter(Namespace), "https://own.org/v", "project.namespace_end"),
+        (TypeAdapter(Namespace), "https://own.org/v:", "project.namespace_end"),
+        (TypeAdapter(Namespace), "javascript:alert(1)//", "text.address"),
         (
             TypeAdapter(ClassForm),
             {"class": C, "fields": [], "groups": [{"id": "a"}, {"id": "a"}]},

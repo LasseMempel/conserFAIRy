@@ -20,7 +20,7 @@ SHARED = json.loads(
 )
 CASES = SHARED["cases"]
 TAG_NS = "tag:example.org,2026:"
-# Project namespaces are http(s) (`schemas.projects.Namespace`; Q182), so a kept `tag:` element is always foreign.
+# An http(s) namespace: a kept `tag:` element is foreign there (own `tag:` namespaces: `tests_scheme_namespaces.py`, Q182).
 OWN_NS = "https://example.org/t/"
 PREFIXES = """@prefix owl: <http://www.w3.org/2002/07/owl#> . @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .

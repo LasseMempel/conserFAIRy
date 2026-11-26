@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-224: Namespaces of any scheme (Q182, 2026-11-26)
+- A file whose own addresses are `tag:` or `urn:` can be continued in its namespace and keeps every address; its entries are own
+  and editable, new entries get addresses under that namespace (no browser opens them; accepted).
+- Namespace rule (`Address`, `_check_namespace`): any scheme except ones that run or embed content (`javascript:`, `data:` …);
+  ends with `/` or `#`, outside http(s) also `:`. A namespace ending with `:` needs the project's own address
+  (`project.uri_required`): an import keeps the file's, the create dialog asks for it under "Advanced".
+- Tests for the overlap check and the Turtle/RDF/XML round trip of such namespaces; texts de + en.
+
 ### WP-225: Keep the file's codes when entries move to conserFAIRy addresses (Q183, Q184, 2026-11-26)
 - An imported entry keeps the code the file gave it (`skos:notation`) as its stored code, also when it moves to a conserFAIRy
   address (the address uses the minted notation). New `FileCodes` (`core/services/file_codes.py`), used by `clean_batch`: a

@@ -230,7 +230,8 @@ class UriBuilder:
 
     @staticmethod
     def namespace_uri(namespace: str) -> str:
-        """A namespace without its trailing `/` or `#`: the scheme/ontology URI unless one is kept."""
+        """A namespace without its trailing `/` or `#`: the scheme/ontology URI unless one is kept (a namespace ending with `:`
+        always keeps one, `ProjectService._require_uri`)."""
         return namespace[:-1] if namespace.endswith(("/", "#")) else namespace
 
     def is_platform(self, project: Project) -> bool:

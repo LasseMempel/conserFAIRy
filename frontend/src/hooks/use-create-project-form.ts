@@ -8,7 +8,7 @@ import { EMPTY_DRAFT, hasTitle, projectBody, withTitle, type Lang, type ProjectD
 import { isValidSlug } from "@/lib/slug"
 import { overlapsOf } from "@/lib/uri-overlaps"
 
-const FIELDS_AT_INPUTS = ["slug", "title", "namespace", "license"]
+const FIELDS_AT_INPUTS = ["slug", "title", "namespace", "uri", "license"]
 
 /** The dialog's draft in the interface language: `set` merges a patch, `onTitle` lets the short name follow the title. */
 function useProjectDraft() {

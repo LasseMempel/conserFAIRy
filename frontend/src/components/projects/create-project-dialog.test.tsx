@@ -159,6 +159,42 @@ describe("CreateProjectDialog", () => {
     expect(await screen.findByText("slug 'admin' is reserved")).toBeInTheDocument()
   })
 
+  it("a prefix ending with “:” asks for the project's web address and sends it (WP-224)", async () => {
+    vi.mocked(createProject).mockResolvedValue({ data: projectFixture({ slug: "tagged" }) } as never)
+    open()
+    fill("x", "tagged")
+    fireEvent.click(screen.getByRole("button", { name: "Advanced" }))
+    const submit = screen.getByRole("button", { name: "Create and start documenting" })
+    expect(screen.queryByLabelText("Web address of the project")).toBeNull()
+    fireEvent.change(screen.getByLabelText("Web address prefix (optional)"), {
+      target: { value: "tag:example.org,2026:" },
+    })
+    expect(submit).toBeDisabled()
+    fireEvent.change(screen.getByLabelText("Web address of the project"), {
+      target: { value: "tag:example.org,2026:docs" },
+    })
+    fireEvent.click(submit)
+    await waitFor(() => expect(createProject).toHaveBeenCalled())
+    expect(vi.mocked(createProject).mock.calls[0][0].body).toMatchObject({
+      namespace: "tag:example.org,2026:",
+      uri: "tag:example.org,2026:docs",
+    })
+  })
+
+  it("forgets a typed project address once the prefix no longer ends with “:”", async () => {
+    vi.mocked(createProject).mockResolvedValue({ data: projectFixture({ slug: "tagged" }) } as never)
+    open()
+    fill("x", "tagged")
+    fireEvent.click(screen.getByRole("button", { name: "Advanced" }))
+    const prefix = screen.getByLabelText("Web address prefix (optional)")
+    fireEvent.change(prefix, { target: { value: "urn:example:" } })
+    fireEvent.change(screen.getByLabelText("Web address of the project"), { target: { value: "urn:example:p" } })
+    fireEvent.change(prefix, { target: { value: "urn:example/" } })
+    fireEvent.click(screen.getByRole("button", { name: "Create and start documenting" }))
+    await waitFor(() => expect(createProject).toHaveBeenCalled())
+    expect(vi.mocked(createProject).mock.calls[0][0].body).toMatchObject({ namespace: "urn:example/", uri: undefined })
+  })
+
   it("shows a taken slug (409 with field) at the short name, not as an alert", async () => {
     vi.mocked(createProject).mockRejectedValue({ detail: "Slug 'taken' is already taken.", field: "slug" })
     open()

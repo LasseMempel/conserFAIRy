@@ -78,7 +78,7 @@ export function CreateProjectDialog({ organisation }: { organisation?: string } 
             draft={draft}
             open={form.advancedOpen}
             onOpenChange={form.setAdvanced}
-            errors={{ slug: form.slugError, namespace: problem?.fields.namespace }}
+            errors={{ slug: form.slugError, namespace: problem?.fields.namespace, uri: problem?.fields.uri }}
             onChange={set}
           />
           {problem && needsAlert(problem) && <ProblemAlert problem={problem} />}

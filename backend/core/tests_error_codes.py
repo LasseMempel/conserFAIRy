@@ -349,7 +349,7 @@ class TestImporterCodes:
         )
         assert (error.code, error.field) == ("import.namespace_invalid", "namespace") and [
             (i.code, i.text) for i in error.items
-        ] == [("project.namespace_end", "a namespace must end with '/' or '#'")]
+        ] == [("project.namespace_end", "a namespace must end with '/' or '#' (other schemes than http(s) also ':')")]
 
 
 def test_every_code_has_a_text_in_both_languages():

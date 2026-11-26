@@ -63,6 +63,15 @@ class ProjectService:
         return {**data, **{f: None for f in URI_FIELDS if f in data and not data[f]}}
 
     @staticmethod
+    def _require_uri(namespace: str | None, uri: str | None) -> None:
+        """A namespace ending with `:` derives no project address (`tag:example.org,2026` is no `tag:` address), so the project
+        keeps the file's or a typed one (WP-224 D1)."""
+        if namespace and namespace.endswith(":") and not uri:
+            raise Invalid(
+                "A namespace ending with ':' needs the project's own address.", field="uri", code="project.uri_required"
+            )
+
+    @staticmethod
     def _check_uri_change(project: Project, changes: dict) -> None:
         """Q24: namespace and uri change only until the first release; the namespace also not once minted URIs exist, nor
         when it would move a kept URI between own and foreign (WP-206 D3, Q179, ADR-0032 § 2)."""
@@ -122,6 +131,7 @@ class ProjectService:
         (WP-206 D2), since building on others no longer depends on it (ADR-0032 § 3).
         `organisation`: the segment of the organisation the project belongs to, fixed from now on."""
         data = self._clear_empty_uris(data)
+        self._require_uri(data.get("namespace"), data.get("uri"))
         data["organisation"] = self._organisation(data.pop("organisation", None))
         builds_on = data.pop("builds_on", None) or []
         if builds_on and data.get("kind") != Project.Kind.ONTOLOGY:
@@ -151,7 +161,6 @@ class ProjectService:
         return project
 
     @transaction.atomic
-    @transaction.atomic
     def update(self, slug: str, changes: dict) -> Project:
         """Takes the project row first (ADR-0024 A4): the URI checks see every take, mint and release committed before."""
         project, perms = self.get(slug)
@@ -159,6 +168,7 @@ class ProjectService:
         project = Project.objects.select_for_update().get(pk=project.pk)
         changes = self._clear_empty_uris(changes)
         self._check_uri_change(project, changes)
+        self._require_uri(changes.get("namespace", project.namespace), changes.get("uri", project.uri))
         if "slug" in changes:
             raise Invalid(
                 "The short name is fixed when the project is created.", field="slug", code="project.slug_fixed"

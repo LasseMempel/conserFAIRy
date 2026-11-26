@@ -15,6 +15,8 @@ export type ProjectDraft = {
   /** Segment of one of the caller's organisations; "" = personal (WP-185). */
   organisation: string
   namespace: string
+  /** The project's web address; asked only when the prefix ends with ":" (no address follows from it, WP-224 D1). */
+  uri: string
   form: FormVersion | null
   base: FormBase | null
   license: string
@@ -30,11 +32,17 @@ export const EMPTY_DRAFT: ProjectDraft = {
   visibility: "private",
   organisation: "",
   namespace: "",
+  uri: "",
   form: null,
   base: null,
   license: COMMON_LICENSES[0],
   start: "empty",
   buildsOn: null,
+}
+
+/** A prefix ending with ":" (`tag:example.org,2026:`) gives no project address, so the person types one (WP-224). */
+export function needsProjectUri(draft: ProjectDraft): boolean {
+  return draft.namespace.trim().endsWith(":")
 }
 
 /** The create request of a draft: trimmed titles, and only the fields of its kind. */
@@ -54,6 +62,7 @@ export function projectBody(draft: ProjectDraft) {
     visibility: draft.visibility,
     organisation: draft.organisation || undefined,
     namespace: draft.namespace.trim() || undefined,
+    uri: needsProjectUri(draft) ? draft.uri.trim() || undefined : undefined,
     form,
     base: profile && draft.base ? draft.base : undefined,
     license: profile ? draft.license : undefined,
@@ -72,7 +81,7 @@ export function hasTitle(draft: ProjectDraft): boolean {
 }
 
 /** Whether the draft can be sent: a valid short name and a title; a form needs its data model and license, building on a data
- * model needs the version to build on. */
+ * model needs the version to build on, a prefix ending with ":" the project's web address. */
 export function isReady(draft: ProjectDraft): boolean {
   const profile = draft.kind === "profile"
   const building = draft.kind === "ontology" && draft.start === "build"
@@ -80,6 +89,7 @@ export function isReady(draft: ProjectDraft): boolean {
     isValidSlug(draft.slug) &&
     hasTitle(draft) &&
     (!profile || (Boolean(draft.base) && isLicense(draft.license))) &&
-    (!building || Boolean(draft.buildsOn))
+    (!building || Boolean(draft.buildsOn)) &&
+    (!needsProjectUri(draft) || Boolean(draft.uri.trim()))
   )
 }

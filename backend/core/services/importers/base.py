@@ -188,7 +188,12 @@ class ProjectImportService:
         if namespace is None and mode == Project.Origin.CONTINUED:
             raise Invalid(
                 "No namespace found.",
-                [ErrorItem("Give the namespace for new elements (ends with '/' or '#').", "import.namespace_hint")],
+                [
+                    ErrorItem(
+                        "Give the namespace for new elements (ends with '/' or '#', other schemes than http(s) also ':').",
+                        "import.namespace_hint",
+                    )
+                ],
                 field="namespace",
                 code="import.namespace_missing",
             )

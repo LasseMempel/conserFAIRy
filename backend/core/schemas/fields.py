@@ -77,7 +77,23 @@ def is_iri(value: str) -> bool:
     return len(value) <= 2000 and bool(_IRI.fullmatch(value))
 
 
+# Schemes that run or embed content instead of naming a thing (ADR-0018): never an address.
+NOT_ADDRESSES = frozenset({"about", "blob", "data", "file", "javascript", "vbscript"})
+
+
+def _check_address(value: str) -> str:
+    """An address of any scheme (Q182): http(s) as `HttpUri`, others (`tag:`, `urn:` …) as an IRI with something after the
+    scheme, never one of `NOT_ADDRESSES`."""
+    scheme, _, rest = value.partition(":")
+    if scheme.lower() in ("http", "https"):
+        return _check_http_uri(value)
+    if not rest or not is_iri(value) or scheme.lower() in NOT_ADDRESSES:
+        raise CodedValueError("text.address", "not an address: '{value}'", {"value": value[:200]})
+    return value
+
+
 HttpUri = Annotated[str, StringConstraints(max_length=2000), AfterValidator(_check_http_uri)]
+Address = Annotated[str, StringConstraints(max_length=2000), AfterValidator(_check_address)]
 LangListMap = Annotated[dict[str, list[SafeText]], AfterValidator(_check_lang_list_map)]
 LocalId = Annotated[str, StringConstraints(min_length=1, max_length=2000, pattern=r"^\S+$")]
 Orcid = Annotated[str, Field(pattern=ORCID_PATTERN)]

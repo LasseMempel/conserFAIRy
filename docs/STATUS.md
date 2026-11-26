@@ -13,7 +13,8 @@ Present tense, one page: **rules an agent would not find by searching** (history
 - Platform URIs (ADR-0025 B1): frozen/continued imports refuse kept platform URIs. Own = inside the effective namespace
   (`UriBuilder.owns`; writes, OWL export and browser share it, ADR-0032), all else foreign and read-only; no copy
   inside the own namespace (Q179). A local id is a full address iff it starts with a `scheme:` (`identifiers.ABSOLUTE`,
-  browser `isAbsoluteId`; cases: `frontend/src/test/fixtures/local-ids.json`); namespaces stay http(s) (Q182).
+  browser `isAbsoluteId`; cases: `frontend/src/test/fixtures/local-ids.json`). Namespaces take any scheme
+  (`schemas.fields.Address`, Q182); one ending with `:` derives no project URI, so the project stores one (`_require_uri`).
   `LinkBuilder.resolve_uri`: same project → connected readable projects → single public match; another project's URI resolves
   only within its latest release, except records of a readable documentation project. Only own referrers block a delete.
 - Releases: immutable; freeze published resources. `ReleaseChain` walks snapshot `imports` (cycles end, unreadable

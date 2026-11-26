@@ -1,6 +1,6 @@
 # WP-224: Namespaces of any scheme (`tag:`, `urn:` …)
 
-Status: ready   <!-- set by the human 2026-11-26 ("Set all ready if fully prepared") -->
+Status: review   <!-- ready set by the human 2026-11-26 ("Set all ready if fully prepared") -->
 
 Tier: strong+review   ·   Depends on: WP-221, WP-219   ·   Size: S (one commit series)
 <!-- +review: changes the namespace input of the project and import endpoints and importers/base.py (AGENTS.md § Security-sensitive areas). -->
@@ -59,5 +59,22 @@ non-http addresses in the browser.
 None.
 
 ## Result
+- Namespace and project address take any scheme: `Address` (`core/schemas/fields.py`): http(s) as `HttpUri`, other schemes as an
+  IRI (`is_iri`, ADR-0018) with something after the scheme; `NOT_ADDRESSES` (`about`, `blob`, `data`, `file`, `javascript`,
+  `vbscript`) are refused (`text.address`). `ProjectUri` now builds on `Address`, so a typed `tag:` project address is accepted;
+  `{uri}` values stay `HttpUri`. End rule in `_check_namespace`: `/` or `#`, outside http(s) also `:`.
+- `ProjectService._require_uri` (create, update, and imports through `create`): a namespace ending with `:` needs a stored
+  project address, else `project.uri_required` (field `uri`). A `continued` import keeps the file's IRI; a `reused` import into
+  an own namespace ending with `:` is refused with the same code (it gets no file address by design and the import dialog has
+  no address field) — the person picks a `/` or `#` namespace or conserFAIRy addresses.
+- Browser: the create dialog shows "Web address of the project" under "Advanced" only while the prefix ends with `:`
+  (`needsProjectUri`, `lib/new-project.ts`); required then, sent as `uri`, server errors at the field.
+- No change was needed in `output.py` or `uri_overlaps.py`: rdflib binds `tag:` prefixes itself and Turtle and RDF/XML parse
+  back to the same graph; the overlap check already matches stored namespaces exactly. Both are now tested.
+- Tests: `core/tests_scheme_namespaces.py` (new: rule, project address, a continued `tag:` ontology and `urn:` vocabulary through
+  edit, mint, release and export, round trip, overlap, the missing-namespace hint); cases in `tests_error_codes_services.py`;
+  vitest in `create-project-dialog.test.tsx`. Rewritten: the expected `project.namespace_end` text in `tests_error_codes.py`
+  (message changed); the stale comment in `tests_absolute_ids.py`. Nothing deleted.
+- Cleanup in the changed function: a doubled `@transaction.atomic` on `ProjectService.update` removed.
 
 ## Review

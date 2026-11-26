@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useReleaseChoice } from "@/hooks/use-release-choice"
-import type { Lang, ProjectDraft } from "@/lib/new-project"
+import { needsProjectUri, type Lang, type ProjectDraft } from "@/lib/new-project"
 
 /** A labelled text input with its error or hint below. */
 function TextField({
@@ -142,7 +142,8 @@ export function KindFields({
   )
 }
 
-/** Short name and web address prefix, under "Advanced" (ADR-0023); editing the short name stops it following the title. */
+/** Short name and web address prefix, under "Advanced" (ADR-0023); editing the short name stops it following the title. A prefix
+ * ending with ":" also asks for the project's web address (WP-224). */
 export function AddressFields({
   draft,
   open,
@@ -153,7 +154,7 @@ export function AddressFields({
   draft: ProjectDraft
   open: boolean
   onOpenChange: (open: boolean) => void
-  errors: { slug?: string; namespace?: string }
+  errors: { slug?: string; namespace?: string; uri?: string }
   onChange: (patch: Partial<ProjectDraft>) => void
 }) {
   const { t } = useTranslation()
@@ -175,6 +176,16 @@ export function AddressFields({
         hint={t("projects.ownNamespaceHint")}
         onChange={(namespace) => onChange({ namespace })}
       />
+      {needsProjectUri(draft) && (
+        <TextField
+          id="create-uri"
+          label={t("projects.projectUri")}
+          value={draft.uri}
+          error={errors.uri}
+          hint={t("projects.projectUriHint")}
+          onChange={(uri) => onChange({ uri })}
+        />
+      )}
     </Advanced>
   )
 }

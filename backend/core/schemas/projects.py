@@ -9,7 +9,7 @@ from pydantic.json_schema import SkipJsonSchema
 from ninja import Schema
 
 from core.schemas.errors import CodedValueError
-from core.schemas.fields import HttpUri, LangMap, LangTag, LongLangMap, Orcid
+from core.schemas.fields import Address, HttpUri, LangMap, LangTag, LongLangMap, Orcid
 from core.schemas.owl import OntologyHeader
 from core.schemas.releases import Version
 from core.schemas.skos import ConceptScheme
@@ -66,13 +66,17 @@ def _not_platform_uri(value: str) -> str:
 
 
 def _check_namespace(value: str) -> str:
-    if not value.endswith(("/", "#")):
-        raise CodedValueError("project.namespace_end", "a namespace must end with '/' or '#'")
+    """Ends with `/` or `#`; a namespace of another scheme than http(s) may also end with `:` (`tag:example.org,2026:`, Q182)."""
+    ends = ("/", "#") if value.lower().startswith(("http:", "https:")) else ("/", "#", ":")
+    if not value.endswith(ends):
+        raise CodedValueError(
+            "project.namespace_end", "a namespace must end with '/' or '#' (other schemes than http(s) also ':')"
+        )
     return value
 
 
-# Own or original URIs (ADR-0020). "" clears the stored value (back to the derived conserFAIRy URI).
-ProjectUri = Annotated[HttpUri, AfterValidator(_not_platform_uri)]
+# Own or original URIs (ADR-0020), of any scheme (Q182). "" clears the stored value (back to the derived conserFAIRy URI).
+ProjectUri = Annotated[Address, AfterValidator(_not_platform_uri)]
 Namespace = Annotated[ProjectUri, AfterValidator(_check_namespace)]
 
 
