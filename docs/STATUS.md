@@ -57,7 +57,9 @@ Present tense, one page: **rules an agent would not find by searching** (history
   and graphs. Records page: table or graph (view kind `records`, table first); the graph asks the whole project first (too large: the
   server's start, 2 steps), then one server neighbourhood per focus and depth (1 · 2 · 3 · All, `ALL_STEPS` = server `MAX_DEPTH`,
   selector shared with the class graph), nodes keyed `slug:local_id`, around another project's entry only this project's records;
-  leaves never show addresses, codes or names.
+  leaves never show addresses, codes or names. Side panel (`GraphFrame` slot `panel`, WP-235): open state per browser and graph
+  (view kind `panel`), closes the app sidebar via `setOpen(…, false)` (no cookie); records graph groups = pinned class forms
+  (count query, records only when opened or hidden), filters local and applied by `filterGraph` before layout.
 - Organisation page: identifiers only as `ExternalLink` (text = host); members for admins only. Built-on URIs: snapshot
   namespace, else the server's `effective_namespace`, never built from the slug.
 - Form designer: all class forms go through `FormsDraft`, saved in one `PUT`; built-on models' fields in one closed "More properties".

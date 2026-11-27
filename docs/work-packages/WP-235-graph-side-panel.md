@@ -1,6 +1,6 @@
 # WP-235: Graph side panel: search and list of everything, records graph first
 
-Status: ready
+Status: done
 
 Tier: strong   ·   Depends on: WP-234   ·   Size: M (one commit series)
 
@@ -68,3 +68,27 @@ Server changes; stored filters; the data model graph (WP-236).
 None.
 
 ## Result
+`components/graph/graph-panel.tsx` (`GraphPanel`, no domain code): search slot, groups collapsed with their count, a group's items
+loaded on opening (`onOpen`), 20 then "Show N more", the selected item marked, an eye toggle per hideable group, a slot for
+switches; `w-64`, below `md` it lies over the canvas. `GraphFrame` got the optional `panel` slot (`{view, render(search)}`): a
+"List" button in the toolbar, the search moves into the panel while it is open, the canvas remounts on open/close (fits again);
+without the slot nothing changes. `hooks/use-graph-panel.ts`: `usePanelOpen` (view kind `panel` in `view-preference.ts`, keyed by
+the graph's view kind, closed first, D1) and `useSidebarHold` (D2: closes an open desktop app sidebar and reopens it when the
+panel closes or the graph leaves the page; uses a new `remember` flag of the shadcn `setOpen`, so no `sidebar_state` cookie is
+written, and a new `useOptionalSidebar`, so graphs outside the app layout still render). Records graph: `useRecordPanel` groups =
+class forms of the pinned form (`classForms`, labels via `classLabel`); `useRecordsByClass` (`use-records.ts`) asks one list per
+class: `limit=1` for the count until the group is opened or hidden, then its records (up to 500, the server's page limit);
+`filterGraph` (`lib/entry-graph.ts`) takes out the records of hidden classes and, with the switch "Show vocabulary terms and
+outside links" off, term and address nodes, with their lines, before layout; the focus never disappears (D3 (a), D4 (a)).
+Deviation: the task named `useRecords(type)`; it lists one page with fixed size, so a new `useRecordsByClass` (one query per class
+via `useQueries`) does it instead; counts of unopened groups need that one small query per class (the list API has no counts per
+class). A class with more than 500 records hides only its first 500 (no such project yet).
+Q185 not applied: the filter works in the browser after the server's cap, so "or hide classes" in the too-large and cut notes
+would promise more than happens; Q185 is reopened for the human with options.
+Tests: `components/graph/graph-panel.test.tsx` (6: groups, counts, show more, pick, eye toggle, closed first and remembered,
+search in the panel, app sidebar closed and restored, a closed one stays closed, header toggle works, restored when the graph
+leaves, cookie not written), `components/records/record-graph.test.tsx` (+4: groups and counts from the form, search in the panel,
+no technical text; pick focuses; hide a class and its lines and show it again; hide terms and web addresses),
+`lib/entry-graph.test.ts` (+3: `filterGraph`). Targeted vitest (graph, records, ontology, record-form, lib, hooks, i18n, nav,
+layouts, pages: 504 passed), typecheck, lint, format, `check_rules.py`. No test deleted or rewritten, no new dependency, no API
+change, no seed change.

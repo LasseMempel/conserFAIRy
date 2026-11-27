@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-235: Graph side panel, records graph first (2026-11-27)
+- The documentation graph has a "List" button: a narrow panel with the search on top and the records grouped by the classes of
+  the form ("Sites (3)", "Institutions (2)"); a click selects the record in the graph. The panel is closed at first and its
+  state is remembered in the browser; while it is open the app sidebar steps aside and comes back afterwards (not saved).
+- Per class an eye hides its records and their lines; a switch hides vocabulary terms and web addresses. The selected record
+  always stays. Filters are not remembered.
+
 ### WP-234: Documentation graph: any number of steps and the whole project (2026-11-27)
 - The documentation graph shows 1, 2, 3 steps or "All" around the selected record (the data model graph shares the selector),
   and "Whole project" shows every record and what it links to, also records that are not linked to each other.
