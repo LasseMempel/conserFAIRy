@@ -1016,7 +1016,8 @@ export const releaseEntryRdf = <ThrowOnError extends boolean = false>(
 /**
  * Entry Graph
  *
- * The entries linked to and from one entry of a readable project, by one rule for every kind (WP-042).
+ * The entries linked to and from one entry of a readable project, by one rule for every kind (WP-042); without `id` every
+ * active entry of the project and what it links to, unless that is more than the cap (`too_large`, WP-234).
  */
 export const entryGraph = <ThrowOnError extends boolean = false>(
   options: Options<EntryGraphData, ThrowOnError>

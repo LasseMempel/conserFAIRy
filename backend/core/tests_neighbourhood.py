@@ -1,4 +1,5 @@
-"""WP-042: the neighbourhood of any entry — rings over every `ResourceLink` row in both directions, outer nodes, cap, visibility."""
+"""WP-042, WP-234: the neighbourhood of any entry or a whole project — rings over every `ResourceLink` row in both directions,
+outer nodes, cap, visibility."""
 
 import pytest
 from django.db import connection
@@ -7,7 +8,7 @@ from django.test.utils import CaptureQueriesContext
 from core.models import Membership, Project, Release, Resource, ResourceLink
 from core.permissions import ProjectPermissions
 from core.schemas.skos import BROADER
-from core.services.graph import GraphService
+from core.services.graph import MAX_DEPTH, GraphService
 from core.services.identifiers import UriBuilder
 from core.services.importers.ontology import OntologyImportService
 from core.services.neighbourhood import NeighbourhoodService
@@ -86,8 +87,9 @@ def museum(voc):
     return users, {"d": d, "p": p}, {"vase": vase, "jar": jar, "lid": lid, "old": old, "bowl": bowl}
 
 
-def graph(users, actor: str, slug: str, local_id: str, depth: int = 1):
-    return client_for(actor, users).get(f"/api/projects/{slug}/graph", {"id": local_id, "depth": depth})
+def graph(users, actor: str, slug: str, local_id: str | None, depth: int = 1):
+    query = {"depth": depth} | ({"id": local_id} if local_id else {})
+    return client_for(actor, users).get(f"/api/projects/{slug}/graph", query)
 
 
 def nodes(body: dict) -> dict:
@@ -153,12 +155,13 @@ class TestRings:
         assert (made["lid"].local_id, made["jar"].local_id, SEE_ALSO, False) in lines(body)
         # the bowl and the term are outer: the bowl's own link to the term is not drawn
         assert (UriBuilder().resource_uri(made["bowl"]), TERM, MATERIAL, False) not in lines(body)
-        assert graph(users, "owner", "d", made["vase"].local_id, depth=3).status_code == 422
+        assert graph(users, "owner", "d", made["vase"].local_id, depth=MAX_DEPTH + 1).status_code == 422
+        assert graph(users, "owner", "d", made["vase"].local_id, depth=0).status_code == 422
 
     def test_the_cap_keeps_the_nearest_own_entries_first(self, museum):
         users, _, made = museum
         visible = ProjectPermissions.visible_projects(users["owner"])
-        found = GraphService.neighbourhood(made["vase"], visible, depth=2, cap=2)
+        found = GraphService.neighbourhood([made["vase"]], visible, depth=2, cap=2)
         assert list(found.nodes) == [made["vase"].local_id, made["jar"].local_id]
         assert found.truncated is True
         assert set(found.lines) == {(made["jar"].local_id, made["vase"].local_id, SEE_ALSO)}
@@ -169,9 +172,9 @@ class TestRings:
         prop = EX + "partOf"
         ResourceLink.objects.create(source=lid, target=vase, property=prop, inverse=True)
         visible = ProjectPermissions.visible_projects(users["owner"])
-        assert GraphService.neighbourhood(vase, visible).lines[(vase.local_id, lid.local_id, prop)] is True
+        assert GraphService.neighbourhood([vase], visible).lines[(vase.local_id, lid.local_id, prop)] is True
         ResourceLink.objects.create(source=vase, target=lid, property=prop, inverse=False)  # its forward partner
-        found = GraphService.neighbourhood(vase, visible).lines
+        found = GraphService.neighbourhood([vase], visible).lines
         assert [key for key in found if key[2] == prop] == [(vase.local_id, lid.local_id, prop)]
         assert found[(vase.local_id, lid.local_id, prop)] is False
 
@@ -295,3 +298,94 @@ class TestEndpoint:
         response = graph(users, "owner", "d", made["old"].local_id)
         assert response.status_code == 404 and response.json()["code"] == "resource.not_found"
         assert Resource.objects.get(pk=made["old"].pk).status == Resource.Status.DEPRECATED
+
+
+def chain(projects, users, made) -> tuple[Resource, Resource]:
+    """A knob linked to the lid and a box linked to the knob: from the vase 3 and 4 steps away (vase ← jar ← lid ← knob ← box)."""
+    service = records(projects["d"], users["owner"])
+    knob = service.create({"label": "Knob", "seeAlso": [{"ref": made["lid"].local_id}]})
+    return knob, service.create({"label": "Box", "seeAlso": [{"ref": knob.local_id}]})
+
+
+class TestSteps:
+    def test_three_steps_and_all_reach_entries_three_and_more_links_away(self, museum):
+        users, projects, made = museum
+        knob, box = chain(projects, users, made)
+        three = nodes(graph(users, "anonymous", "d", made["vase"].local_id, depth=3).json())
+        assert knob.local_id in three and box.local_id not in three
+        every = graph(users, "anonymous", "d", made["vase"].local_id, depth=MAX_DEPTH).json()
+        assert box.local_id in nodes(every) and every["truncated"] is False and every["too_large"] is False
+
+    def test_all_stops_at_the_cap(self, museum):
+        users, projects, made = museum
+        chain(projects, users, made)
+        visible = ProjectPermissions.visible_projects(users["other"])
+        found = GraphService.neighbourhood([made["vase"]], visible, depth=MAX_DEPTH, cap=4)
+        assert len(found.nodes) == 4 and found.truncated is True
+
+
+class TestWholeProject:
+    def test_every_active_record_also_unlinked_ones_and_what_they_link_to(self, museum):
+        users, projects, made = museum
+        bell = records(projects["d"], users["owner"]).create({"label": "Bell"})  # linked to nothing
+        response = graph(users, "anonymous", "d", None)
+        assert response.status_code == 200
+        body = response.json()
+        found = nodes(body)
+        assert body["start"] is None and body["truncated"] is False and body["too_large"] is False
+        assert {made[key].local_id for key in ("vase", "jar", "lid")} | {bell.local_id, TERM, WEB} == set(found)
+        assert (made["lid"].local_id, made["jar"].local_id, SEE_ALSO, False) in lines(body)
+        assert found[TERM]["name"] is None  # the term's project is private: an address (leak test, whole project)
+
+    def test_unreadable_projects_leak_nothing(self, museum):
+        users, _, made = museum
+        bowl = UriBuilder().resource_uri(made["bowl"])
+        assert bowl in nodes(
+            graph(users, "owner", "d", None).json()
+        )  # where-used from the private project, for its owner
+        other = graph(users, "other", "d", None).json()
+        assert bowl not in nodes(other) and all(bowl not in (line["source"], line["target"]) for line in other["lines"])
+        assert len(other["nodes"]) == 5 and other["truncated"] is False and other["too_large"] is False
+
+    @pytest.mark.parametrize("cap", [2, 3])  # more entries than the cap; entries fit, their links do not
+    def test_above_the_cap_too_large_with_the_most_connected_record(self, museum, monkeypatch, cap):
+        users, _, made = museum
+        monkeypatch.setattr("core.services.neighbourhood.NEIGHBOURHOOD_CAP", cap)
+        body = graph(users, "anonymous", "d", None).json()
+        assert body["too_large"] is True and body["truncated"] is True and body["lines"] == []
+        assert body["start"] == made["vase"].local_id and [node["id"] for node in body["nodes"]] == [
+            made["vase"].local_id
+        ]
+        assert body["nodes"][0]["name"] == "Vase"
+
+    def test_the_most_connected_record_counts_no_unreadable_links(self, museum):
+        users, projects, made = museum
+        private = records(projects["p"], users["owner"])
+        lid = UriBuilder().resource_uri(made["lid"])
+        for i in range(4):
+            private.create({"label": f"Cup {i}", "sameAs": [{"uri": lid}]})
+        assert ResourceLink.objects.filter(target=made["lid"]).count() == 4  # resolved to the lid
+        assert NeighbourhoodService(users["owner"]).most_connected(projects["d"]) == made["lid"]
+        assert NeighbourhoodService(users["other"]).most_connected(projects["d"]) == made["vase"]
+
+    @pytest.mark.parametrize(
+        "actor,slug,status",
+        [("anonymous", "d", 200), ("owner", "p", 200), ("anonymous", "p", 404), ("other", "p", 404)],
+    )
+    def test_readable_projects_only(self, museum, actor, slug, status):
+        users, _, _ = museum
+        assert graph(users, actor, slug, None).status_code == status
+
+    def test_query_count_does_not_grow_with_the_entries(self, museum):
+        users, projects, made = museum
+        service = records(projects["d"], users["owner"])
+
+        def count() -> int:
+            with CaptureQueriesContext(connection) as queries:
+                NeighbourhoodService(users["owner"]).of(projects["d"])
+            return len(queries)
+
+        before = count()
+        for i in range(5):
+            service.create({"label": f"Cup {i}", "seeAlso": [{"ref": made["vase"].local_id}]})
+        assert count() == before

@@ -1,4 +1,4 @@
-"""The neighbourhood of one entry (WP-042): its linked entries and addresses, as nodes and lines."""
+"""The neighbourhood of one entry (WP-042) or a whole project (WP-234): its linked entries and addresses, as nodes and lines."""
 
 from typing import Literal
 
@@ -27,7 +27,13 @@ class GraphLine(Schema):
 
 
 class GraphOut(Schema):
-    start: str = Field(description="Node id of the entry the graph is drawn around")
-    nodes: list[GraphNode] = Field(description="Nearest first, at most 150")
+    start: str | None = Field(
+        description="Node id of the entry the graph is drawn around; none for a whole project; with `too_large` the entry to "
+        "start on instead (the most connected one)"
+    )
+    nodes: list[GraphNode] = Field(description="Nearest first, at most 500")
     lines: list[GraphLine]
     truncated: bool = Field(description="More nodes were found than the cap allows")
+    too_large: bool = Field(
+        description="A whole project above the cap: not drawn (no cut picture), `nodes` holds only the `start` to begin with"
+    )

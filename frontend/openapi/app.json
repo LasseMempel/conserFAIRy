@@ -2582,29 +2582,36 @@
             "in": "query",
             "name": "id",
             "schema": {
-              "description": "Local id of the entry (record notation, term, class, property)",
-              "maxLength": 2000,
-              "minLength": 1,
-              "pattern": "^\\S+$",
-              "title": "Id",
-              "type": "string"
+              "anyOf": [
+                {
+                  "maxLength": 2000,
+                  "minLength": 1,
+                  "pattern": "^\\S+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Local id of the entry (record notation, term, class, property); none: the whole project",
+              "title": "Id"
             },
-            "required": true,
-            "description": "Local id of the entry (record notation, term, class, property)"
+            "required": false,
+            "description": "Local id of the entry (record notation, term, class, property); none: the whole project"
           },
           {
             "in": "query",
             "name": "depth",
             "schema": {
               "default": 1,
-              "description": "Rings around the entry",
-              "maximum": 2,
+              "description": "Rings around the entry (the walk ends when nothing new appears)",
+              "maximum": 50,
               "minimum": 1,
               "title": "Depth",
               "type": "integer"
             },
             "required": false,
-            "description": "Rings around the entry"
+            "description": "Rings around the entry (the walk ends when nothing new appears)"
           }
         ],
         "responses": {
@@ -2619,7 +2626,7 @@
             }
           }
         },
-        "description": "The entries linked to and from one entry of a readable project, by one rule for every kind (WP-042).",
+        "description": "The entries linked to and from one entry of a readable project, by one rule for every kind (WP-042); without `id` every\nactive entry of the project and what it links to, unless that is more than the cap (`too_large`, WP-234).",
         "tags": [
           "graph"
         ]
@@ -7321,12 +7328,19 @@
       "GraphOut": {
         "properties": {
           "start": {
-            "description": "Node id of the entry the graph is drawn around",
-            "title": "Start",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Node id of the entry the graph is drawn around; none for a whole project; with `too_large` the entry to start on instead (the most connected one)",
+            "title": "Start"
           },
           "nodes": {
-            "description": "Nearest first, at most 150",
+            "description": "Nearest first, at most 500",
             "items": {
               "$ref": "#/components/schemas/GraphNode"
             },
@@ -7344,13 +7358,19 @@
             "description": "More nodes were found than the cap allows",
             "title": "Truncated",
             "type": "boolean"
+          },
+          "too_large": {
+            "description": "A whole project above the cap: not drawn (no cut picture), `nodes` holds only the `start` to begin with",
+            "title": "Too Large",
+            "type": "boolean"
           }
         },
         "required": [
           "start",
           "nodes",
           "lines",
-          "truncated"
+          "truncated",
+          "too_large"
         ],
         "title": "GraphOut",
         "type": "object"

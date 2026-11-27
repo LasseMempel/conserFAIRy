@@ -124,7 +124,7 @@ beforeEach(() => {
     async ({ path }) => ({ data: path.record_id === "VASE22" ? VASE : LID }) as never
   )
   vi.mocked(entryGraph).mockImplementation(
-    async ({ path, query }) => ({ data: GRAPHS[`${path.slug}:${query.id}`] }) as never
+    async ({ path, query }) => ({ data: GRAPHS[`${path.slug}:${query?.id}`] }) as never
   )
   vi.mocked(getResource).mockResolvedValue({
     data: {
@@ -145,7 +145,7 @@ const showGraph = async () => {
   await userEvent.click(await screen.findByRole("button", { name: "Graph" }))
   return canvas()
 }
-const graphCalls = () => vi.mocked(entryGraph).mock.calls.map(([options]) => `${options.path.slug}:${options.query.id}`)
+const graphCalls = () => vi.mocked(entryGraph).mock.calls.map(([options]) => `${options.path.slug}:${options.query?.id}`)
 const menuItem = async (label: string, item: string) => {
   await userEvent.click(within(await canvas()).getByRole("button", { name: `Actions for ${label}`, hidden: true }))
   await userEvent.click(await screen.findByRole("menuitem", { name: item }))

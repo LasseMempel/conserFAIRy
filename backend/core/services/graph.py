@@ -8,7 +8,7 @@ from core.schemas.owl import INVERSE_OF
 from core.services.graph_rings import Neighbourhood, Rings
 
 MAX_DEPTH = 50
-NEIGHBOURHOOD_CAP = 150
+NEIGHBOURHOOD_CAP = 500
 
 # Rows (resource id or NULL, target URI): external targets (NULL id) end their branch.
 _ANCESTORS_SQL = """
@@ -128,13 +128,17 @@ class GraphService:
 
     @staticmethod
     def neighbourhood(
-        start: Resource, visible: QuerySet, depth: int = 1, cap: int = NEIGHBOURHOOD_CAP
+        starts: list[Resource], visible: QuerySet, depth: int = 1, cap: int = NEIGHBOURHOOD_CAP
     ) -> Neighbourhood:
-        """The entries around `start` over every `ResourceLink` row in both directions, ring by ring up to `depth`, at most `cap`
-        nodes (WP-042). Only active entries of the start's project are expanded; entries of other projects and addresses are
-        outer nodes; incoming rows count only from active entries of `visible` projects, so nothing unreadable is named or counted."""
-        rings = Rings(start, visible, cap)
-        frontier = [start]
+        """The entries around `starts` (one entry, or every active entry of a project, WP-234; all of one project, at most `cap`)
+        over every `ResourceLink` row in both directions, ring by ring up to `depth` (the walk ends earlier when a ring adds no
+        entry to expand), at most `cap` nodes (WP-042). Only active entries of the starts' project are expanded; entries of other
+        projects and addresses are outer nodes; incoming rows count only from active entries of `visible` projects, so nothing
+        unreadable is named or counted."""
+        if not starts:
+            return Neighbourhood(nodes={})
+        rings = Rings(starts, visible, cap)
+        frontier = list(starts)
         for _ in range(depth):
             if not frontier or rings.found.truncated:
                 break

@@ -1874,13 +1874,13 @@ export type GraphOut = {
   /**
    * Start
    *
-   * Node id of the entry the graph is drawn around
+   * Node id of the entry the graph is drawn around; none for a whole project; with `too_large` the entry to start on instead (the most connected one)
    */
-  start: string
+  start: string | null
   /**
    * Nodes
    *
-   * Nearest first, at most 150
+   * Nearest first, at most 500
    */
   nodes: Array<GraphNode>
   /**
@@ -1893,6 +1893,12 @@ export type GraphOut = {
    * More nodes were found than the cap allows
    */
   truncated: boolean
+  /**
+   * Too Large
+   *
+   * A whole project above the cap: not drawn (no cut picture), `nodes` holds only the `start` to begin with
+   */
+  too_large: boolean
 }
 
 /**
@@ -3751,17 +3757,17 @@ export type EntryGraphData = {
      */
     slug: string
   }
-  query: {
+  query?: {
     /**
      * Id
      *
-     * Local id of the entry (record notation, term, class, property)
+     * Local id of the entry (record notation, term, class, property); none: the whole project
      */
-    id: string
+    id?: string | null
     /**
      * Depth
      *
-     * Rings around the entry
+     * Rings around the entry (the walk ends when nothing new appears)
      */
     depth?: number
   }

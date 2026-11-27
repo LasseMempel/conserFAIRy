@@ -1,22 +1,21 @@
-"""The neighbourhood of one entry (WP-042): one rule for records, terms, classes and properties. Nodes are entries, lines every
-stored link (`ResourceLink`) in both directions (`GraphService.neighbourhood`); entries of other projects and web addresses are
-outer nodes. Authorization of the project is done by the caller (core/api); everything outside it comes from `visible_projects`.
+"""The neighbourhood of one entry (WP-042), or of a whole project (WP-234): one rule for records, terms, classes and properties.
+Nodes are entries, lines every stored link (`ResourceLink`) in both directions (`GraphService.neighbourhood`); entries of other
+projects and web addresses are outer nodes. Authorization of the project is done by the caller (core/api); everything outside it
+comes from `visible_projects`.
 """
 
 from functools import reduce
 from operator import or_
 
-from django.db.models import Q
+from django.db.models import Count, Q
 
 from core.models import Project, Resource
 from core.permissions import ProjectPermissions
 from core.services.entry_connections import EntryNames, PropertyNames
 from core.services.errors import NotFound
-from core.services.graph import GraphService
+from core.services.graph import MAX_DEPTH, NEIGHBOURHOOD_CAP, GraphService
 from core.services.graph_rings import Neighbourhood
 from core.services.identifiers import UriBuilder
-
-MAX_DEPTH = 2
 
 
 class NeighbourhoodService:
@@ -38,14 +37,48 @@ class NeighbourhoodService:
             raise NotFound("Resource not found.", code="resource.not_found")
         return found
 
-    def of(self, project: Project, local_id: str, depth: int = 1) -> dict:
+    def of(self, project: Project, local_id: str | None = None, depth: int = 1) -> dict:
+        """Around the entry `local_id`, `depth` rings; without one the whole project (WP-234 D2): every active entry and what it
+        links to, or, when that is more than the cap, "too large" with its most connected entry as the start (D5, D6)."""
+        if local_id is None:
+            return self.whole(project)
         start = self.start(project, local_id)
-        found = GraphService.neighbourhood(start, self.visible, min(depth, MAX_DEPTH))
+        return self._answer(
+            project, start.local_id, GraphService.neighbourhood([start], self.visible, min(depth, MAX_DEPTH))
+        )
+
+    def whole(self, project: Project) -> dict:
+        """Never a cut picture of a whole project: there is no middle to keep, a cut would drop arbitrary entries (D5)."""
+        entries = list(
+            Resource.objects.filter(project=project, status=Resource.Status.ACTIVE)
+            .select_related("project__organisation")
+            .order_by("local_id")[: NEIGHBOURHOOD_CAP + 1]
+        )
+        if len(entries) <= NEIGHBOURHOOD_CAP:
+            found = GraphService.neighbourhood(entries, self.visible, MAX_DEPTH, NEIGHBOURHOOD_CAP)
+            if not found.truncated:
+                return self._answer(project, None, found)
+        start = self.most_connected(project)
+        return self._answer(project, start.local_id, Neighbourhood(nodes={start.local_id: start}), too_large=True)
+
+    def most_connected(self, project: Project) -> Resource:
+        """The active entry with the most stored links in both directions (D6), incoming ones only from active entries of
+        readable projects (nothing unreadable is counted); ties: the last changed. One query."""
+        incoming = Q(links_in__source__project__in=self.visible, links_in__source__status=Resource.Status.ACTIVE)
+        return (
+            Resource.objects.filter(project=project, status=Resource.Status.ACTIVE)
+            .annotate(links=Count("links_out", distinct=True) + Count("links_in", filter=incoming, distinct=True))
+            .select_related("project__organisation")
+            .order_by("-links", "-updated_at", "pk")
+            .first()
+        )
+
+    def _answer(self, project: Project, start: str | None, found: Neighbourhood, too_large: bool = False) -> dict:
         labels = self.properties.labels({prop for _, _, prop in found.lines})
         named = self.entries_at([key for key, entry in found.nodes.items() if entry is None], project)
         self._key_own_by_local_id(found, named, project)
         return {
-            "start": start.local_id,
+            "start": start,
             "nodes": [self._node(key, entry, project) for key, entry in found.nodes.items()],
             "lines": [
                 {
@@ -58,7 +91,8 @@ class NeighbourhoodService:
                 }
                 for (source, target, prop), inverse in found.lines.items()
             ],
-            "truncated": found.truncated,
+            "truncated": found.truncated or too_large,
+            "too_large": too_large,
         }
 
     def entries_at(self, uris: list[str], project: Project) -> dict[str, Resource]:

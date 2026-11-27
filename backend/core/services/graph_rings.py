@@ -21,12 +21,13 @@ class Neighbourhood:
 class Rings:
     """The ring walk of `GraphService.neighbourhood`: per ring one query for the rows, one for new entries, one for readability."""
 
-    def __init__(self, start: Resource, visible: QuerySet, cap: int):
-        self.project_id, self.visible, self.cap = start.project_id, visible, cap
+    def __init__(self, starts: list[Resource], visible: QuerySet, cap: int):
+        """`starts`: ring 0, active entries of one project (one entry, or a whole project), at most `cap`."""
+        self.project_id, self.visible, self.cap = starts[0].project_id, visible, cap
         self.uris = UriBuilder()
-        self.found = Neighbourhood(nodes={start.local_id: start})
-        self.keys: dict[int, str | None] = {start.pk: start.local_id}  # resource → node id, None: left out (deprecated)
-        self.entries: dict[str, Resource] = {start.local_id: start}  # node id → readable entry
+        self.found = Neighbourhood(nodes={start.local_id: start for start in starts})
+        self.keys: dict[int, str | None] = {start.pk: start.local_id for start in starts}  # None: left out (deprecated)
+        self.entries: dict[str, Resource] = {start.local_id: start for start in starts}  # node id → readable entry
         self.aliases: dict[str, str] = {}  # URI of an own entry → its node id (unresolved rows naming it)
 
     def key(self, resource: Resource) -> str:
