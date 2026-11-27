@@ -12,7 +12,7 @@ from core.models import Project, Resource
 from core.permissions import ProjectPermissions
 from core.services.entry_connections import EntryNames, PropertyNames
 from core.services.errors import NotFound
-from core.services.graph import GraphService
+from core.services.graph import GraphService, Neighbourhood
 from core.services.identifiers import UriBuilder
 
 MAX_DEPTH = 2
@@ -42,7 +42,7 @@ class NeighbourhoodService:
         found = GraphService.neighbourhood(start, self.visible, min(depth, MAX_DEPTH))
         labels = self.properties.labels({prop for _, _, prop in found.lines})
         named = self.entries_at([key for key, entry in found.nodes.items() if entry is None], project)
-        found.nodes.update(named)
+        self._key_own_by_local_id(found, named, project)
         return {
             "start": start.local_id,
             "nodes": [self._node(key, entry, project) for key, entry in found.nodes.items()],
@@ -86,6 +86,19 @@ class NeighbourhoodService:
             if uri in wanted and len(own or entries) == 1:
                 named[uri] = (own or entries)[0]
         return named
+
+    @staticmethod
+    def _key_own_by_local_id(found: Neighbourhood, named: dict[str, Resource], project: Project) -> None:
+        """Names the addresses `entries_at` found; one naming an own entry (a term value is never resolved, WP-155 D8) becomes
+        that entry's node by its local id, merged with it when present; a forward line wins over its inverse partner."""
+        keys = {uri: entry.local_id for uri, entry in named.items() if entry.project_id == project.pk}
+        found.nodes = {keys.get(key, key): named.get(key, entry) for key, entry in found.nodes.items()}
+        lines: dict[tuple[str, str, str], bool] = {}
+        for (source, target, prop), inverse in found.lines.items():
+            line = (keys.get(source, source), keys.get(target, target), prop)
+            if line[0] != line[1]:
+                lines[line] = lines.get(line, True) and inverse
+        found.lines = lines
 
     def _node(self, key: str, entry: Resource | None, project: Project) -> dict:
         if entry is None:

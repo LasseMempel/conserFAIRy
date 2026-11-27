@@ -207,6 +207,23 @@ class TestRings:
         node = nodes(graph(users, "anonymous", "d", cup.local_id).json())[uri]
         assert (node["name"], node["kind"], node["slug"], node["local_id"]) == ("Rost", "term", "thes", "RSTXXX")
 
+    def test_an_own_entry_named_by_its_address_is_its_own_node(self, museum):
+        """Review fix: a term value holding the address of an own record (typed, ADR-0021) is never resolved (WP-155 D8); the
+        screen opens nodes that are not `outside` by their id, so the node is keyed by the local id, once, without a loop."""
+        users, projects, made = museum
+        vase = made["vase"]
+        uri = UriBuilder().resource_uri(vase)
+        cup = records(projects["d"], users["owner"]).create(
+            {"label": "Cup", "material": [{"uri": uri}], "seeAlso": [{"ref": vase.local_id}]}
+        )
+        body = graph(users, "anonymous", "d", cup.local_id).json()
+        assert uri not in nodes(body) and nodes(body)[vase.local_id]["outside"] is False
+        assert [node["id"] for node in body["nodes"]].count(vase.local_id) == 1
+        assert {
+            (cup.local_id, vase.local_id, MATERIAL, False),
+            (cup.local_id, vase.local_id, SEE_ALSO, False),
+        } <= lines(body)
+
     def test_query_count_per_ring_does_not_grow_with_the_entries(self, museum):
         users, projects, made = museum
         service = records(projects["d"], users["owner"])
