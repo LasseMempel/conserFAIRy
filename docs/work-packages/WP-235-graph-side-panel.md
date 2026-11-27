@@ -1,6 +1,6 @@
 # WP-235: Graph side panel: search and list of everything, records graph first
 
-Status: draft
+Status: ready
 
 Tier: strong   ·   Depends on: WP-234   ·   Size: M (one commit series)
 

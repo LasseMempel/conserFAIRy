@@ -1,6 +1,6 @@
 # WP-234: Documentation graph: any number of steps and the whole project
 
-Status: draft
+Status: ready
 
 Tier: strong+review   ·   Depends on: WP-042, WP-231   ·   Size: M (one commit series)
 
@@ -78,7 +78,7 @@ every depth (no unbounded response); `depth`/`id` validation.
   "Most central" is taken as the most connected record (most `ResourceLink` rows, both directions, one aggregate ORM query in
   `NeighbourhoodService`), returned with the "too large" answer as the start; true centrality measures are out (cost per request).
   (a) most connected record; (b) last changed record (WP-231 D1). Recommendation (a): about 20 lines and one query, and the start
-  shows the most of the project. *Proposed 2026-11-27, awaiting the human.*
+  shows the most of the project. **Decided 2026-11-27 (human): (a).**
 
 ## Human steps
 None.

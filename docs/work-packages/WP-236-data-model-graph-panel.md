@@ -1,6 +1,6 @@
 # WP-236: Data model graph: the side panel with every class
 
-Status: draft
+Status: ready
 
 Tier: cheap   ·   Depends on: WP-235   ·   Size: S (one commit series)
 
