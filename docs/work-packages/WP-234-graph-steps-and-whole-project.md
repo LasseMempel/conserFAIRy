@@ -46,7 +46,7 @@ the whole project at once (every record and what it links to) instead of one nei
 - `record-graph.test.tsx`: steps selector, "All", whole project, refetch after save; class graph tests stay green.
 
 ## Out of scope
-Sidebar, class filters, hiding terms (WP-235). Layout engine changes. Data model graph features beyond the shared selector.
+Sidebar, class filters, hiding terms (WP-235, WP-236). Layout engine changes. Data model graph features beyond the shared selector.
 
 ## Review focus
 Whole-project mode must not expand entries of other projects nor count unreadable incoming rows; cap enforced server-side for
