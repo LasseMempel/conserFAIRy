@@ -54,16 +54,23 @@ every depth (no unbounded response); `depth`/`id` validation.
 
 ## Decisions
 - D1 **Steps selector.** (a) buttons 1 · 2 · 3 · All, with "All" walking until nothing new appears; (b) a number field 1–50 plus
-  "All"; (c) a slider. Recommendation (a): one click, and beyond 3 steps "All" is nearly always the same picture.
+  "All"; (c) a slider. Recommendation (a): one click, and beyond 3 steps "All" is nearly always the same picture. **Decided 2026-11-27 (human): (a).**
 - D2 **Whole project.** (a) an own button "Whole project" next to the steps: no record in the middle, every record and its links;
-  (b) only "All" around the selected record: records not connected to it (another site) never appear together. Recommendation (a).
-- D3 **Node cap.** Today 150 nodes. (a) 500 for every mode: dagre still lays it out in well under a second, the picture gets dense;
-  (b) keep 150, rely on filters; (c) no cap: one huge project can freeze the browser. Recommendation (a).
+  (b) only "All" around the selected record: records not connected to it (another site) never appear together. Recommendation (a). **Decided 2026-11-27 (human): (a).**
+- D3 **Node cap.** Today 150 nodes. What is cut stays as today: rings nearest the selected record first, the ring that crosses the
+  cap is cut (no extra computation; whole project: see D5). Measured layout time (dagre, as used now, Node on the dev machine,
+  2026-11-27): 150 nodes 0.2 s, 500 nodes 1.2 s, 1000 nodes 4.8 s, 2000 nodes 20 s; the page is frozen meanwhile; drawing itself is
+  not the limit. (a) 500: about a second; (b) 1000 with the layout moved off the page (a Web Worker): the page stays usable but the
+  picture still takes ~5 s, about +100 lines; (c) keep 150. Recommendation (a): beyond a few hundred nodes the labels are unreadable
+  at full view anyway, so the filters (WP-235) help more than a higher cap.
 - D4 **Data model graph.** The selector is shared: (a) the class graph gets 1 · 2 · 3 · All too (it already has "show all");
-  (b) keep 1 · 2 there (a second selector variant). Recommendation (a).
-- D5 **How the graph starts.** (a) whole project when it fits under the cap, else the last changed record with 2 steps; (b) always
-  the last changed record (today, WP-231 D1) with 2 steps; (c) always the whole project. Recommendation (a): small projects show
-  everything at once, large ones stay readable. This changes WP-231 D1.
+  (b) keep 1 · 2 there (a second selector variant). Recommendation (a). **Decided 2026-11-27 (human): (a).**
+- D5 **How the graph starts, and whole project above the cap.** In whole-project mode there is no middle, so a cut would drop
+  arbitrary records. (a) the graph asks for the whole project first; if it fits under the cap it is shown, else the server says so
+  and the graph shows the last changed record with 2 steps and a note "too large to show at once: pick a record or hide classes";
+  "Whole project" then stays available but shows the same note instead of a cut picture; (b) always start on the last changed
+  record with 2 steps (WP-231 D1), "Whole project" only on request, cut by last change; (c) always whole project, cut by last
+  change. Recommendation (a): small projects show everything, large ones never show a misleading half. Changes WP-231 D1.
 
 ## Human steps
 None.
