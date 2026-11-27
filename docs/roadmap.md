@@ -16,17 +16,18 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 ## Order of the next batches (human, 2026-11-12; 2026-11-17; 2026-11-18; 2026-11-20; 2026-11-22; 2026-11-24; 2026-11-26)
 The only place the order is written. Every Prepare starts here with the first line; when every package of a batch is done, its line goes
 (at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). The next seam audit (`docs/audit/`) follows
-line 3, Test cleanup (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11
+line 4, Test cleanup (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11
 audit rows wait for it. Lines "RDF everywhere", "Data format decision", "KuR seed and SHACL layout follow-up" and "Own and foreign by namespace",
 "Move to conserFAIRy addresses", "Namespaces of any scheme" and "Data model and documentation graphs" left the queue after their batch review (2026-11-26, 2026-11-27).
-1. Forms without relation modes (ADR-0028 amended 2026-11-26): 172, 227, 228, 229, 230 (split into server and UI batches at Prepare if too big).
-2. Form follow-ups: 181, 177, 171.
-3. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
-4. Comments: 050, 052.
-5. FrankenVoc on conserFAIRy vocabularies: 065, 207 (if there is time before the meeting).
-6. Documentation CSV (ADR-0030): 041, 138, 164, 165.
-7. Then the special-case audit 187, 183, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
-8. Usability: 174, 175, 173, then 176.
+1. Documentation graph navigation (human 2026-11-27, before the forms batch): 234, 235.
+2. Forms without relation modes (ADR-0028 amended 2026-11-26): 172, 227, 228, 229, 230 (split into server and UI batches at Prepare if too big).
+3. Form follow-ups: 181, 177, 171.
+4. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
+5. Comments: 050, 052.
+6. FrankenVoc on conserFAIRy vocabularies: 065, 207 (if there is time before the meeting).
+7. Documentation CSV (ADR-0030): 041, 138, 164, 165.
+8. Then the special-case audit 187, 183, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
+9. Usability: 174, 175, 173, then 176.
 
 ## Editing (human, 2026-11-12)
 Vocabularies, ontologies and forms become editable. Paths: vocabularies in the detail view, tree (hierarchy) and table;
@@ -43,6 +44,8 @@ and get their own actions where ontologies need them; the graph becomes a pleasa
 |---|---|---|---|
 | 232 | Bad Dürkheim example from the NFDI4Objects knowledge graph: two vocabularies, data model, form, documentation project, `make badduerkheim`, `adopt_projects` (impromptu, human 2026-11-27; done) | strong+review | – |
 | 233 | `make dev` stops the backend on Ctrl-C and on a closed terminal (own process group for the Django autoreloader; impromptu, human 2026-11-27; done) | cheap | – |
+| 234 | Documentation graph: steps 1 · 2 · 3 · All around the selected record, "whole project" (all records and their links), larger node cap (human 2026-11-27) | strong+review | 042, 231 |
+| 235 | Documentation graph: record list grouped by class beside the graph (select any record), hide a class, hide vocabulary terms (human 2026-11-27) | strong | 234 |
 | 226 | Data model views: table or graph one at a time with the view switch, full width, one selection (replaces the side-by-side of 129; human 2026-11-26) | cheap | – |
 | 210 | Class detail panel: read-only "Inherited properties" (label, source model) from the working copy and the models it builds on; needs an endpoint (split from 129, human 2026-11-24) | strong+review | 129 |
 | 130 | Chain after a data model release: form designer and documentation project offer the newer version in one guided step (check, use, publish the form, use it in the documentation) instead of four separate places | cheap | 088 |
