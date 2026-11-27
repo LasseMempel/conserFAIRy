@@ -56,12 +56,12 @@ Server changes; stored filters; the data model graph (WP-236).
   Recommendation (a): the graph keeps its space until the person asks for the list. **Decided 2026-11-27 (human): (a), the panel holds the search.**
 - D2 **App sidebar.** (a) closes automatically while the panel is open and comes back when it closes (not saved, so a reload or
   another page shows it as before); (b) untouched, the person closes it with the header button; (c) closes and stays closed
-  (saved): surprising on every other page. Recommendation (a).
+  (saved): surprising on every other page. Recommendation (a). **Decided 2026-11-27 (human): (a).**
 - D3 **Vocabulary terms in the picture.** Terms (a material, an object type) are nodes like records; a shared term is what links two
   records, so hiding them hides connections. Hidden terms do not move anywhere else (no extra leaves: leaves never show links, WP-231
   D3; the record page lists them). (a) always shown, one switch hides them; (b) hidden at first; (c) hidden at first only with "All"
   and "Whole project" (a rule per mode). Recommendation (a): no second rule, and in the big views the shared terms are the
-  interesting part. (Earlier recommendation (c) withdrawn 2026-11-27.)
+  interesting part. (Earlier recommendation (c) withdrawn 2026-11-27.) **Decided 2026-11-27 (human): (a).**
 - D4 **Remember filters.** (a) not remembered (like the focus); (b) remembered per project in the browser. Recommendation (a). **Decided 2026-11-27 (human): (a).**
 
 ## Human steps

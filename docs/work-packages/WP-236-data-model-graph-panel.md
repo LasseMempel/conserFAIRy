@@ -36,7 +36,7 @@ Properties page; new filters (the existing ones stay where they are).
 ## Decisions
 - D1 **Hiding in the data model panel.** (a) none, the existing filters above the graph stay the only way: no second place for the
   same thing; (b) eye toggles per group as in the documentation graph, replacing the existing filters (a bigger change).
-  Recommendation (a).
+  Recommendation (a). **Decided 2026-11-27 (human): (a).**
 
 ## Human steps
 None.

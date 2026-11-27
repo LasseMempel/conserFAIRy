@@ -29,7 +29,8 @@ the whole project at once (every record and what it links to) instead of one nei
    no behaviour change).
 2. `GraphService.neighbourhood(starts, visible, depth, cap)`: several start entries (the whole project = all its active records as
    ring 0); the ring walk already stops when no new entries appear, so "All" = `GraphService.MAX_DEPTH`.
-3. `NeighbourhoodService.of`: `depth` up to `MAX_DEPTH` (50); `id` optional → whole project (D2). Cap per D3.
+3. `NeighbourhoodService.of`: `depth` up to `MAX_DEPTH` (50); `id` optional → whole project (D2); cap 500 (D3); a whole project over
+   the cap answers "too large" with the start record of D6 instead of a cut picture (D5).
 4. API `GET projects/{slug}/graph?id=&depth=`: `depth` 1–50, `id` optional; update `openapi/app.json` (`make api-check`).
 5. Frontend: `Depth` becomes a number; `FocusBar` shows the steps selector per D1 and "All"; `useEntryGraphFocus` gets the
    "whole project" state (no focus, trail empty) and the start choice of D5; i18n de + en.
@@ -62,7 +63,7 @@ every depth (no unbounded response); `depth`/`id` validation.
   2026-11-27): 150 nodes 0.2 s, 500 nodes 1.2 s, 1000 nodes 4.8 s, 2000 nodes 20 s; the page is frozen meanwhile; drawing itself is
   not the limit. (a) 500: about a second; (b) 1000 with the layout moved off the page (a Web Worker): the page stays usable but the
   picture still takes ~5 s, about +100 lines; (c) keep 150. Recommendation (a): beyond a few hundred nodes the labels are unreadable
-  at full view anyway, so the filters (WP-235) help more than a higher cap.
+  at full view anyway, so the filters (WP-235) help more than a higher cap. **Decided 2026-11-27 (human): (a) 500.**
 - D4 **Data model graph.** The selector is shared: (a) the class graph gets 1 · 2 · 3 · All too (it already has "show all");
   (b) keep 1 · 2 there (a second selector variant). Recommendation (a). **Decided 2026-11-27 (human): (a).**
 - D5 **How the graph starts, and whole project above the cap.** In whole-project mode there is no middle, so a cut would drop
@@ -70,7 +71,14 @@ every depth (no unbounded response); `depth`/`id` validation.
   and the graph shows the last changed record with 2 steps and a note "too large to show at once: pick a record or hide classes";
   "Whole project" then stays available but shows the same note instead of a cut picture; (b) always start on the last changed
   record with 2 steps (WP-231 D1), "Whole project" only on request, cut by last change; (c) always whole project, cut by last
-  change. Recommendation (a): small projects show everything, large ones never show a misleading half. Changes WP-231 D1.
+  change. Recommendation (a): small projects show everything, large ones never show a misleading half. Changes WP-231 D1. **Decided 2026-11-27 (human): (a), with D6 for the start.**
+- D6 **Which record the large-project start picks; growing the picture.** The human asked for lazy loading outward from the most
+  central entry, kept simple. Growing outward is the steps selector: one more step is one more request for the next ring (one query
+  per ring, each depth cached); no incremental layout (dagre lays out the whole picture again, the canvas remounts as today).
+  "Most central" is taken as the most connected record (most `ResourceLink` rows, both directions, one aggregate ORM query in
+  `NeighbourhoodService`), returned with the "too large" answer as the start; true centrality measures are out (cost per request).
+  (a) most connected record; (b) last changed record (WP-231 D1). Recommendation (a): about 20 lines and one query, and the start
+  shows the most of the project. *Proposed 2026-11-27, awaiting the human.*
 
 ## Human steps
 None.
