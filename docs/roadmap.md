@@ -42,6 +42,7 @@ and get their own actions where ontologies need them; the graph becomes a pleasa
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
+| 232 | Bad Dürkheim example from the NFDI4Objects knowledge graph: two vocabularies, data model, form, documentation project, `make badduerkheim`, `adopt_projects` (impromptu, human 2026-11-27; done) | strong+review | – |
 | 226 | Data model views: table or graph one at a time with the view switch, full width, one selection (replaces the side-by-side of 129; human 2026-11-26) | cheap | – |
 | 210 | Class detail panel: read-only "Inherited properties" (label, source model) from the working copy and the models it builds on; needs an endpoint (split from 129, human 2026-11-24) | strong+review | 129 |
 | 130 | Chain after a data model release: form designer and documentation project offer the newer version in one guided step (check, use, publish the form, use it in the documentation) instead of four separate places | cheap | 088 |

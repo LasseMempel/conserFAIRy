@@ -1,0 +1,365 @@
+@prefix cfy: <https://www.w3id.org/conserfairy/ns/profile#> .
+@prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix dash: <http://datashapes.org/dash#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix keo: <https://example.org/kulturerbe/ontology/> .
+@prefix keoshape: <https://example.org/kulturerbe/shapes/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/kulturerbe/shapes> a cfy:Profile ;
+    dcterms:title "Fundstellen-Formular (Beispiel)"@de, "Site form (example)"@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    owl:versionInfo "0.1" ;
+    cfy:ontology <https://example.org/kulturerbe/ontology> ;
+    cfy:rootShape keoshape:FundstelleShape, keoshape:InstitutionShape ;
+    cfy:defaultShape keoshape:FundstelleShape .
+
+<https://creativecommons.org/licenses/by/4.0/> rdfs:label "CC BY 4.0"@de, "CC BY 4.0"@en .
+<https://creativecommons.org/publicdomain/zero/1.0/> rdfs:label "CC0 1.0"@de, "CC0 1.0"@en .
+
+keoshape:GroupIdent a sh:PropertyGroup ; rdfs:label "Identifikation"@de, "identification"@en ; sh:order 10 .
+keoshape:GroupDatierung a sh:PropertyGroup ; rdfs:label "Beschreibung und Datierung"@de, "description and dating"@en ; sh:order 20 .
+keoshape:GroupLage a sh:PropertyGroup ; rdfs:label "Lage"@de, "location"@en ; sh:order 30 .
+keoshape:GroupVerwaltung a sh:PropertyGroup ; rdfs:label "Verwaltung und Daten"@de, "administration and data"@en ; sh:order 40 .
+
+keoshape:FundstelleShape a sh:NodeShape ;
+    sh:name "Fundstelle"@de, "site"@en ;
+    sh:targetClass keo:Fundstelle ;
+    sh:property [ sh:path crm:P1_is_identified_by ;
+            sh:class crm:E41_Appellation ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:node [ sh:property [ sh:path crm:P190_has_symbolic_content ;
+            sh:name "Bezeichnung"@de, "name"@en ;
+            sh:order 10 ;
+            cfy:obligation cfy:mandatory ;
+            sh:description "Name der Fundstelle oder des Denkmals, z. B. „Heidenmauer“."@de ;
+            sh:group keoshape:GroupIdent ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:severity sh:Violation ],
+                [ sh:path crm:P190_has_symbolic_content ;
+            sh:datatype xsd:string ;
+            sh:severity sh:Violation ] ] ],
+        [ sh:path keo:fundstellentyp ;
+            sh:name "Fundstellentyp"@de, "site type"@en ;
+            sh:order 20 ;
+            cfy:obligation cfy:recommended ;
+            sh:description "Art der Fundstelle aus dem Vokabular „Fundstellentypen“."@de ;
+            sh:group keoshape:GroupIdent ;
+            sh:minCount 1 ;
+            sh:severity sh:Warning ;
+            dash:editor dash:AutoCompleteEditor ;
+            cfy:binding [ cfy:scheme <https://example.org/kulturerbe/vocab/fundstellentyp> ; cfy:select cfy:any ; cfy:allowManual true ] ],
+        [ sh:path keo:fundstellentyp ;
+            sh:nodeKind sh:IRI ;
+            sh:severity sh:Warning ],
+        [ sh:path keo:interneId ;
+            sh:name "interne ID"@de, "internal ID"@en ;
+            sh:order 30 ;
+            cfy:obligation cfy:optional ;
+            sh:description "Kennung im datenhaltenden System."@de ;
+            sh:group keoshape:GroupIdent ;
+            sh:maxCount 1 ],
+        [ sh:path keo:interneId ;
+            sh:datatype xsd:string ;
+            sh:severity sh:Violation ],
+        [ sh:path crm:P3_has_note ;
+            sh:name "Beschreibung"@de, "description"@en ;
+            sh:order 40 ;
+            cfy:obligation cfy:recommended ;
+            sh:group keoshape:GroupDatierung ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:severity sh:Warning ;
+            dash:editor dash:TextAreaEditor ],
+        [ sh:path crm:P3_has_note ;
+            sh:datatype xsd:string ;
+            sh:severity sh:Violation ],
+        [ sh:path keo:epoche ;
+            sh:name "Epoche"@de, "period"@en ;
+            sh:order 50 ;
+            cfy:obligation cfy:recommended ;
+            sh:description "Epoche(n) aus dem Vokabular „Epochen“."@de ;
+            sh:group keoshape:GroupDatierung ;
+            sh:minCount 1 ;
+            sh:severity sh:Warning ;
+            dash:editor dash:AutoCompleteEditor ;
+            cfy:binding [ cfy:scheme <https://example.org/kulturerbe/vocab/epoche> ; cfy:select cfy:any ; cfy:allowManual true ] ],
+        [ sh:path keo:epoche ;
+            sh:nodeKind sh:IRI ;
+            sh:severity sh:Warning ],
+        [ sh:path crm:P4_has_time-span ;
+            sh:class crm:E52_Time-Span ;
+            sh:maxCount 1 ;
+            sh:node [ sh:property [ sh:path crm:P82a_begin_of_the_begin ;
+            sh:name "Datierung von (Jahr)"@de, "dated from (year)"@en ;
+            sh:order 60 ;
+            cfy:obligation cfy:optional ;
+            sh:description "Frühestes Jahr; vor Christus negativ, z. B. -0530."@de ;
+            sh:group keoshape:GroupDatierung ;
+            sh:maxCount 1 ],
+                [ sh:path crm:P82a_begin_of_the_begin ;
+            sh:datatype xsd:gYear ;
+            sh:severity sh:Violation ],
+                [ sh:path crm:P82b_end_of_the_end ;
+            sh:name "Datierung bis (Jahr)"@de, "dated to (year)"@en ;
+            sh:order 70 ;
+            cfy:obligation cfy:optional ;
+            sh:description "Spätestes Jahr, z. B. -0380."@de ;
+            sh:group keoshape:GroupDatierung ;
+            sh:maxCount 1 ],
+                [ sh:path crm:P82b_end_of_the_end ;
+            sh:datatype xsd:gYear ;
+            sh:severity sh:Violation ] ] ],
+        [ sh:path keo:datierungAbgeleitet ;
+            sh:name "Datierung abgeleitet"@de, "dating derived"@en ;
+            sh:order 80 ;
+            cfy:obligation cfy:optional ;
+            sh:description "Ob die Jahreszahlen aus den Epochen abgeleitet sind."@de ;
+            sh:group keoshape:GroupDatierung ;
+            sh:maxCount 1 ;
+            dash:editor dash:BooleanSelectEditor ],
+        [ sh:path keo:datierungAbgeleitet ;
+            sh:datatype xsd:boolean ;
+            sh:severity sh:Violation ],
+        [ sh:path keo:weitereDatierungsinformationen ;
+            sh:name "weitere Datierungsinformationen"@de, "further dating information"@en ;
+            sh:order 90 ;
+            cfy:obligation cfy:optional ;
+            sh:group keoshape:GroupDatierung ;
+            sh:maxCount 1 ;
+            dash:editor dash:TextAreaEditor ],
+        [ sh:path keo:weitereDatierungsinformationen ;
+            sh:datatype xsd:string ;
+            sh:severity sh:Violation ],
+        [ sh:path keo:literatur ;
+            sh:name "Literatur"@de, "literature"@en ;
+            sh:order 100 ;
+            cfy:obligation cfy:optional ;
+            sh:group keoshape:GroupDatierung ;
+            sh:maxCount 1 ;
+            dash:editor dash:TextAreaEditor ],
+        [ sh:path keo:literatur ;
+            sh:datatype xsd:string ;
+            sh:severity sh:Violation ],
+        [ sh:path keo:geonames ;
+            sh:name "Ort (GeoNames)"@de, "place (GeoNames)"@en ;
+            sh:order 110 ;
+            cfy:obligation cfy:recommended ;
+            sh:description "Adresse des Orts bei GeoNames."@de ;
+            sh:group keoshape:GroupLage ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:severity sh:Warning ],
+        [ sh:path keo:geonames ;
+            sh:nodeKind sh:IRI ;
+            sh:severity sh:Violation ],
+        [ sh:path keo:gemeindeschluessel ;
+            sh:name "Amtlicher Gemeindeschlüssel"@de, "municipality key (AGS)"@en ;
+            sh:order 120 ;
+            cfy:obligation cfy:optional ;
+            sh:group keoshape:GroupLage ;
+            sh:maxCount 1 ],
+        [ sh:path keo:gemeindeschluessel ;
+            sh:datatype xsd:string ;
+            sh:severity sh:Violation ],
+        [ sh:path keo:wkt ;
+            sh:name "Geometrie (WKT)"@de, "geometry (WKT)"@en ;
+            sh:order 130 ;
+            cfy:obligation cfy:optional ;
+            sh:description "Umriss als Well-known text, z. B. POLYGON ((…))."@de ;
+            sh:group keoshape:GroupLage ;
+            sh:maxCount 1 ;
+            dash:editor dash:TextAreaEditor ],
+        [ sh:path keo:wkt ;
+            sh:datatype xsd:string ;
+            sh:severity sh:Violation ],
+        [ sh:path keo:koordinatenbezugssystem ;
+            sh:name "Koordinatenbezugssystem"@de, "coordinate reference system"@en ;
+            sh:order 140 ;
+            cfy:obligation cfy:optional ;
+            sh:description "z. B. EPSG:25832"@de ;
+            sh:group keoshape:GroupLage ;
+            sh:maxCount 1 ],
+        [ sh:path keo:koordinatenbezugssystem ;
+            sh:datatype xsd:string ;
+            sh:severity sh:Violation ],
+        [ sh:path keo:lagegenauigkeit ;
+            sh:name "Lagegenauigkeit"@de, "location accuracy"@en ;
+            sh:order 150 ;
+            cfy:obligation cfy:optional ;
+            sh:group keoshape:GroupLage ;
+            sh:maxCount 1 ],
+        [ sh:path keo:lagegenauigkeit ;
+            sh:datatype xsd:string ;
+            sh:in ( "exakt" "ungefähr" "unbekannt" ) ;
+            sh:severity sh:Violation ],
+        [ sh:path keo:obertaegigSichtbar ;
+            sh:name "obertägig sichtbar"@de, "visible above ground"@en ;
+            sh:order 160 ;
+            cfy:obligation cfy:optional ;
+            sh:group keoshape:GroupLage ;
+            sh:maxCount 1 ;
+            dash:editor dash:BooleanSelectEditor ],
+        [ sh:path keo:obertaegigSichtbar ;
+            sh:datatype xsd:boolean ;
+            sh:severity sh:Violation ],
+        [ sh:path keo:befundfrei ;
+            sh:name "befundfrei"@de, "free of features"@en ;
+            sh:order 170 ;
+            cfy:obligation cfy:optional ;
+            sh:group keoshape:GroupLage ;
+            sh:maxCount 1 ;
+            dash:editor dash:BooleanSelectEditor ],
+        [ sh:path keo:befundfrei ;
+            sh:datatype xsd:boolean ;
+            sh:severity sh:Violation ],
+        [ sh:path keo:transloziert ;
+            sh:name "transloziert"@de, "relocated"@en ;
+            sh:order 180 ;
+            cfy:obligation cfy:optional ;
+            sh:group keoshape:GroupLage ;
+            sh:maxCount 1 ;
+            dash:editor dash:BooleanSelectEditor ],
+        [ sh:path keo:transloziert ;
+            sh:datatype xsd:boolean ;
+            sh:severity sh:Violation ],
+        [ sh:path keo:fachbehoerde ;
+            sh:name "Fachbehörde"@de, "responsible authority"@en ;
+            sh:order 200 ;
+            cfy:obligation cfy:recommended ;
+            sh:group keoshape:GroupVerwaltung ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:severity sh:Warning ;
+            sh:class keo:Institution ;
+            sh:node keoshape:InstitutionShape ;
+            cfy:nesting cfy:reference ],
+        [ sh:path keo:genehmigungsbehoerde ;
+            sh:name "Genehmigungsbehörde"@de, "permitting authority"@en ;
+            sh:order 210 ;
+            cfy:obligation cfy:optional ;
+            sh:group keoshape:GroupVerwaltung ;
+            sh:maxCount 1 ;
+            sh:class keo:Institution ;
+            sh:node keoshape:InstitutionShape ;
+            cfy:nesting cfy:reference ],
+        [ sh:path keo:datenhaltendeInstitution ;
+            sh:name "datenhaltende Institution"@de, "data-holding institution"@en ;
+            sh:order 220 ;
+            cfy:obligation cfy:optional ;
+            sh:group keoshape:GroupVerwaltung ;
+            sh:maxCount 1 ;
+            sh:class keo:Institution ;
+            sh:node keoshape:InstitutionShape ;
+            cfy:nesting cfy:reference ],
+        [ sh:path keo:urheber ;
+            sh:name "Urheber"@de, "creator"@en ;
+            sh:order 230 ;
+            cfy:obligation cfy:optional ;
+            sh:group keoshape:GroupVerwaltung ;
+            sh:maxCount 1 ;
+            sh:class keo:Institution ;
+            sh:node keoshape:InstitutionShape ;
+            cfy:nesting cfy:reference ],
+        [ sh:path keo:datenhaltendesSystem ;
+            sh:name "datenhaltendes System"@de, "data-holding system"@en ;
+            sh:order 240 ;
+            cfy:obligation cfy:optional ;
+            sh:group keoshape:GroupVerwaltung ;
+            sh:maxCount 1 ],
+        [ sh:path keo:datenhaltendesSystem ;
+            sh:datatype xsd:string ;
+            sh:severity sh:Violation ],
+        [ sh:path keo:datenerhebungsqualitaet ;
+            sh:name "Datenerhebungsqualität"@de, "data collection quality"@en ;
+            sh:order 250 ;
+            cfy:obligation cfy:optional ;
+            sh:group keoshape:GroupVerwaltung ;
+            sh:maxCount 1 ],
+        [ sh:path keo:datenerhebungsqualitaet ;
+            sh:datatype xsd:string ;
+            sh:severity sh:Violation ],
+        [ sh:path keo:datenerstellung ;
+            sh:name "Datenerstellung"@de, "data created"@en ;
+            sh:order 260 ;
+            cfy:obligation cfy:optional ;
+            sh:group keoshape:GroupVerwaltung ;
+            sh:maxCount 1 ;
+            dash:editor dash:DatePickerEditor ],
+        [ sh:path keo:datenerstellung ;
+            sh:datatype xsd:date ;
+            sh:severity sh:Violation ],
+        [ sh:path keo:letzteAenderung ;
+            sh:name "letzte Änderung"@de, "last changed"@en ;
+            sh:order 270 ;
+            cfy:obligation cfy:optional ;
+            sh:group keoshape:GroupVerwaltung ;
+            sh:maxCount 1 ;
+            dash:editor dash:DatePickerEditor ],
+        [ sh:path keo:letzteAenderung ;
+            sh:datatype xsd:date ;
+            sh:severity sh:Violation ],
+        [ sh:path keo:lizenz ;
+            sh:name "Lizenz"@de, "licence"@en ;
+            sh:order 280 ;
+            cfy:obligation cfy:recommended ;
+            sh:group keoshape:GroupVerwaltung ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:severity sh:Warning ],
+        [ sh:path keo:lizenz ;
+            sh:nodeKind sh:IRI ;
+            sh:in ( <https://creativecommons.org/licenses/by/4.0/> <https://creativecommons.org/publicdomain/zero/1.0/> ) ;
+            sh:severity sh:Violation ],
+        [ sh:path keo:vorschaubild ;
+            sh:name "Vorschaubild"@de, "preview image"@en ;
+            sh:order 290 ;
+            cfy:obligation cfy:optional ;
+            sh:description "Adresse eines Bildes."@de ;
+            sh:group keoshape:GroupVerwaltung ;
+            sh:maxCount 1 ],
+        [ sh:path keo:vorschaubild ;
+            sh:nodeKind sh:IRI ;
+            sh:severity sh:Violation ],
+        [ sh:path keo:weitereVerknuepfung ;
+            sh:name "weitere Verknüpfung"@de, "further link"@en ;
+            sh:order 300 ;
+            cfy:obligation cfy:optional ;
+            sh:description "z. B. Wikidata, museum-digital."@de ;
+            sh:group keoshape:GroupVerwaltung ],
+        [ sh:path keo:weitereVerknuepfung ;
+            sh:nodeKind sh:IRI ;
+            sh:severity sh:Violation ] .
+
+keoshape:InstitutionShape a sh:NodeShape ;
+    sh:name "Institution"@de, "institution"@en ;
+    sh:targetClass keo:Institution ;
+    sh:property [ sh:path crm:P1_is_identified_by ;
+            sh:class crm:E41_Appellation ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:node [ sh:property [ sh:path crm:P190_has_symbolic_content ;
+            sh:name "Name"@de, "name"@en ;
+            sh:order 10 ;
+            cfy:obligation cfy:mandatory ;
+            sh:description "Name der Institution."@de ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:severity sh:Violation ],
+                [ sh:path crm:P190_has_symbolic_content ;
+            sh:datatype xsd:string ;
+            sh:severity sh:Violation ] ] ],
+        [ sh:path keo:ror ;
+            sh:name "ROR"@de, "ROR"@en ;
+            sh:order 20 ;
+            cfy:obligation cfy:optional ;
+            sh:description "Adresse bei ror.org, z. B. https://ror.org/…"@de ;
+            sh:maxCount 1 ],
+        [ sh:path keo:ror ;
+            sh:nodeKind sh:IRI ;
+            sh:severity sh:Violation ] .

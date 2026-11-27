@@ -1,0 +1,49 @@
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+@prefix ft: <https://example.org/kulturerbe/vocab/fundstellentyp/> .
+
+<https://example.org/kulturerbe/vocab/fundstellentyp> a skos:ConceptScheme ;
+    dcterms:title "Fundstellentypen (Beispiel)"@de, "Site types (example)"@en ;
+    dcterms:description "Kleines Beispielvokabular für Typen archäologischer Fundstellen und Bodendenkmäler, abgeleitet aus dem NFDI4Objects-Anwendungsfall Bad Dürkheim."@de,
+        "Small example vocabulary of archaeological site and monument types, derived from the NFDI4Objects use case Bad Dürkheim."@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    vann:preferredNamespaceUri "https://example.org/kulturerbe/vocab/fundstellentyp/" .
+
+ft:siedlung a skos:Concept ; skos:inScheme <https://example.org/kulturerbe/vocab/fundstellentyp> ;
+    skos:notation "siedlung" ;
+    skos:prefLabel "Siedlung"@de, "settlement"@en ;
+    skos:definition "Ort, an dem Menschen dauerhaft gewohnt haben."@de .
+
+ft:hoehensiedlung a skos:Concept ; skos:inScheme <https://example.org/kulturerbe/vocab/fundstellentyp> ;
+    skos:notation "hoehensiedlung" ; skos:broader ft:siedlung ;
+    skos:prefLabel "Höhensiedlung"@de, "hilltop settlement"@en ;
+    skos:altLabel "befestigte Höhensiedlung"@de ;
+    skos:definition "Siedlung in erhöhter, oft natürlich geschützter Lage."@de .
+
+ft:ringwall a skos:Concept ; skos:inScheme <https://example.org/kulturerbe/vocab/fundstellentyp> ;
+    skos:notation "ringwall" ;
+    skos:prefLabel "Ringwall"@de, "ring fort"@en ;
+    skos:altLabel "Wallanlage"@de ;
+    skos:definition "Befestigung aus einem ringförmig umlaufenden Wall aus Erde, Holz oder Stein."@de ;
+    skos:related ft:hoehensiedlung .
+
+ft:sakralbau a skos:Concept ; skos:inScheme <https://example.org/kulturerbe/vocab/fundstellentyp> ;
+    skos:notation "sakralbau" ;
+    skos:prefLabel "Sakralbau"@de, "religious building"@en .
+
+ft:kloster a skos:Concept ; skos:inScheme <https://example.org/kulturerbe/vocab/fundstellentyp> ;
+    skos:notation "kloster" ; skos:broader ft:sakralbau ;
+    skos:prefLabel "Kloster"@de, "monastery"@en .
+
+ft:klosterruine a skos:Concept ; skos:inScheme <https://example.org/kulturerbe/vocab/fundstellentyp> ;
+    skos:notation "klosterruine" ; skos:broader ft:kloster ;
+    skos:prefLabel "Klosterruine"@de, "monastery ruin"@en .
+
+ft:burg a skos:Concept ; skos:inScheme <https://example.org/kulturerbe/vocab/fundstellentyp> ;
+    skos:notation "burg" ;
+    skos:prefLabel "Burg"@de, "castle"@en .
+
+ft:graeberfeld a skos:Concept ; skos:inScheme <https://example.org/kulturerbe/vocab/fundstellentyp> ;
+    skos:notation "graeberfeld" ;
+    skos:prefLabel "Gräberfeld"@de, "cemetery"@en .

@@ -66,6 +66,6 @@ Present tense, one page: **rules an agent would not find by searching** (history
   `/admin/` only from the LEIZA VPN (Q3).
 - Rule checks: `scripts/check_rules.py` runs first in `make test`; exceptions in `scripts/check_rules_allow.json` only shrink.
   `core/tests_permissions_sweep.py` sends a minimal valid request to every path operation.
-- Seeds: `make demo` seeds without an owner. KuR ontology and profile are byte-reproducible (Q109; relations from
+- Seeds: `make demo` seeds without an owner; `make badduerkheim ORCID=…`: second example, editable, owned, in `gdke`. KuR ontology and profile are byte-reproducible (Q109; relations from
   `fixtures/build/kur-relations.csv`); `fixtures/examples/` follows the app (`{"ref": "#key"}` for generated addresses).
 - Audits (`make test-audit`): one strict xfail / `it.fails` per open finding (a fix removes it).

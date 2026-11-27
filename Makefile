@@ -13,10 +13,11 @@
 #   make api       # export the OpenAPI spec and regenerate the TypeScript client
 #   make e2e       # browser end-to-end tests (Playwright) on their own database and servers (8001/5174)
 #   make demo      # load the seeds and the example project (dev database; STACK=1 for the Docker stack)
+#   make badduerkheim # load the Bad Dürkheim example (fixtures/examples/kulturerbe/; ORCID=<iD> as owner and gdke admin; STACK=1)
 #   make test-audit # opt-in test suite audit data (WP-190): coverage per test, code only tests reach, slowest tests
 # ---------------------------------------------------------------------------
 
-.PHONY: setup test test-audit tested format dev backend frontend clean hooks ensure-db db up down logs backup restore db-reset api api-check e2e demo
+.PHONY: setup test test-audit tested format dev backend frontend clean hooks ensure-db db up down logs backup restore db-reset api api-check e2e demo badduerkheim
 
 COMPOSE_DEV = docker compose -f docker-compose.yml -f docker-compose.dev.yml
 
@@ -75,6 +76,36 @@ else
 	@$(MAKE) --no-print-directory ensure-db
 	@cd backend && uv run python manage.py seed_demo
 	@echo "==> Demo data loaded. Start the app with 'make dev', open http://127.0.0.1:5173 and follow docs/demo.md."
+endif
+
+# Bad Dürkheim example (fixtures/examples/README.md, row kulturerbe/): two vocabularies, data model and form (continued, i.e.
+# editable, keeping the file's addresses) and the documentation project, all in the organisation gdke (GDKE Rheinland-Pfalz).
+# ORCID=<iD> (logged in once) makes that person admin of gdke and owner of the five projects; without it they have no owner and
+# gdke must exist already. Idempotent: existing projects are left alone, so after editing the files run
+# `make db-reset demo badduerkheim ORCID=…`. CIDOC CRM first: the data model builds on it.
+KEO_PROJECTS = fundstellentypen epochen kulturerbe-modell kulturerbe-formular kulturerbe-badduerkheim
+KEO_SEEDS = seed_cidoc && \
+	$(if $(ORCID),$(KEO_RUN) create_organisation --segment gdke --name-de "Generaldirektion Kulturelles Erbe Rheinland-Pfalz" \
+	  --name-en "Directorate General for Cultural Heritage Rhineland-Palatinate" --identifier https://ror.org/03mpa3n40 \
+	  --admin $(ORCID) && ,)\
+	$(KEO_RUN) seed_vocabulary $(KEO)/fundstellentypen.ttl --slug fundstellentypen --mode continued --addresses file && \
+	$(KEO_RUN) seed_vocabulary $(KEO)/epochen.ttl --slug epochen --mode continued --addresses file && \
+	$(KEO_RUN) seed_ontology $(KEO)/kulturerbe-ontologie.ttl --slug kulturerbe-modell --mode continued --addresses file && \
+	$(KEO_RUN) seed_profile $(KEO)/kulturerbe-formular.ttl --slug kulturerbe-formular --mode continued && \
+	$(KEO_RUN) seed_example --file $(KEO)/kulturerbe-badduerkheim.json \
+	$(if $(ORCID),&& $(KEO_RUN) adopt_projects $(KEO_PROJECTS) --owner $(ORCID) --organisation gdke,)
+badduerkheim:
+ifeq ($(STACK),1)
+	@$(eval KEO_RUN = docker compose exec -T backend python manage.py)
+	@$(eval KEO = /fixtures/examples/kulturerbe)
+	@$(KEO_RUN) $(KEO_SEEDS)
+	@echo "==> Bad Dürkheim example loaded. Open http://localhost:8080/p/kulturerbe-badduerkheim/records."
+else
+	@$(MAKE) --no-print-directory ensure-db
+	@$(eval KEO_RUN = uv run python manage.py)
+	@$(eval KEO = ../fixtures/examples/kulturerbe)
+	@cd backend && $(KEO_RUN) $(KEO_SEEDS)
+	@echo "==> Bad Dürkheim example loaded. Start the app with 'make dev' and open http://127.0.0.1:5173/p/kulturerbe-badduerkheim/records."
 endif
 
 dev: ensure-db

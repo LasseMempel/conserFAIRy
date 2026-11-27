@@ -1,0 +1,52 @@
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+@prefix ep: <https://example.org/kulturerbe/vocab/epoche/> .
+
+<https://example.org/kulturerbe/vocab/epoche> a skos:ConceptScheme ;
+    dcterms:title "Epochen (Beispiel)"@de, "Periods (example)"@en ;
+    dcterms:description "Kleines Beispielvokabular archäologischer Epochen für Südwestdeutschland, abgeleitet aus dem NFDI4Objects-Anwendungsfall Bad Dürkheim (dort: GDKE-Datierungsthesaurus)."@de,
+        "Small example vocabulary of archaeological periods for south-west Germany, derived from the NFDI4Objects use case Bad Dürkheim (there: the GDKE dating thesaurus)."@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    vann:preferredNamespaceUri "https://example.org/kulturerbe/vocab/epoche/" .
+
+ep:eisenzeit a skos:Concept ; skos:inScheme <https://example.org/kulturerbe/vocab/epoche> ;
+    skos:notation "eisenzeit" ;
+    skos:prefLabel "Eisenzeit"@de, "Iron Age"@en ;
+    skos:scopeNote "In Mitteleuropa etwa 800 v. Chr. bis Christi Geburt."@de .
+
+ep:hallstattzeit a skos:Concept ; skos:inScheme <https://example.org/kulturerbe/vocab/epoche> ;
+    skos:notation "hallstattzeit" ; skos:broader ep:eisenzeit ;
+    skos:prefLabel "Hallstattzeit"@de, "Hallstatt period"@en ;
+    skos:altLabel "Ha"@de .
+
+ep:ha-d3 a skos:Concept ; skos:inScheme <https://example.org/kulturerbe/vocab/epoche> ;
+    skos:notation "ha-d3" ; skos:broader ep:hallstattzeit ;
+    skos:prefLabel "Hallstatt D3"@de, "Hallstatt D3"@en ;
+    skos:altLabel "Ha D3"@de .
+
+ep:latenezeit a skos:Concept ; skos:inScheme <https://example.org/kulturerbe/vocab/epoche> ;
+    skos:notation "latenezeit" ; skos:broader ep:eisenzeit ;
+    skos:prefLabel "Latènezeit"@de, "La Tène period"@en ;
+    skos:altLabel "LT"@de .
+
+ep:lt-a a skos:Concept ; skos:inScheme <https://example.org/kulturerbe/vocab/epoche> ;
+    skos:notation "lt-a" ; skos:broader ep:latenezeit ;
+    skos:prefLabel "Latène A"@de, "La Tène A"@en ;
+    skos:altLabel "LT A"@de .
+
+ep:mittelalter a skos:Concept ; skos:inScheme <https://example.org/kulturerbe/vocab/epoche> ;
+    skos:notation "mittelalter" ;
+    skos:prefLabel "Mittelalter"@de, "Middle Ages"@en .
+
+ep:fruehmittelalter a skos:Concept ; skos:inScheme <https://example.org/kulturerbe/vocab/epoche> ;
+    skos:notation "fruehmittelalter" ; skos:broader ep:mittelalter ;
+    skos:prefLabel "Frühmittelalter"@de, "Early Middle Ages"@en .
+
+ep:hochmittelalter a skos:Concept ; skos:inScheme <https://example.org/kulturerbe/vocab/epoche> ;
+    skos:notation "hochmittelalter" ; skos:broader ep:mittelalter ;
+    skos:prefLabel "Hochmittelalter"@de, "High Middle Ages"@en .
+
+ep:spaetmittelalter a skos:Concept ; skos:inScheme <https://example.org/kulturerbe/vocab/epoche> ;
+    skos:notation "spaetmittelalter" ; skos:broader ep:mittelalter ;
+    skos:prefLabel "Spätmittelalter"@de, "Late Middle Ages"@en .

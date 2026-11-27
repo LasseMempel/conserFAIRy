@@ -1,0 +1,197 @@
+@prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix keo: <https://example.org/kulturerbe/ontology/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/kulturerbe/ontology> a owl:Ontology ;
+    dcterms:title "Kulturerbeobjekte – Fundstellen (Beispiel)"@de, "Heritage objects – sites (example)"@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    rdfs:comment "Dünne CIDOC-CRM-Anwendungsontologie für archäologische Fundstellen und Bodendenkmäler, abgeleitet aus dem Kulturerbeobjekte-Knowledge-Graph des NFDI4Objects-Anwendungsfalls Bad Dürkheim (https://github.com/nfdi4objects/n4o_use_case_badduerkheim). Die flachen keo:-Felder der Quelle werden hier zu Spezialisierungen von CRM-Properties."@de ;
+    owl:imports crm: ;
+    owl:versionInfo "0.1" .
+
+
+keo:Fundstelle a owl:Class ;
+    rdfs:label "Fundstelle"@de, "site"@en ;
+    rdfs:subClassOf crm:E27_Site ;
+    skos:definition "Archäologische Fundstelle oder Bodendenkmal mit Lage, Datierung und Verwaltungsangaben."@de .
+
+keo:Institution a owl:Class ;
+    rdfs:label "Institution"@de, "institution"@en ;
+    rdfs:subClassOf crm:E74_Group ;
+    skos:definition "Behörde, Einrichtung oder Organisation, die für eine Fundstelle zuständig ist oder ihre Daten hält."@de .
+
+keo:Fundstellentyp a owl:Class ;
+    rdfs:label "Fundstellentyp"@de, "site type"@en ;
+    rdfs:subClassOf crm:E55_Type ;
+    skos:definition "Begriff aus dem Vokabular der Fundstellentypen."@de .
+
+keo:Epoche a owl:Class ;
+    rdfs:label "Epoche"@de, "period"@en ;
+    rdfs:subClassOf crm:E55_Type ;
+    skos:definition "Begriff aus dem Vokabular der Epochen."@de .
+
+keo:fundstellentyp a owl:ObjectProperty ;
+    rdfs:label "Fundstellentyp"@de, "site type"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range keo:Fundstellentyp ;
+    rdfs:subPropertyOf crm:P2_has_type ;
+    skos:definition "Art der Fundstelle (Quelle: keo:typ)."@de .
+
+keo:epoche a owl:ObjectProperty ;
+    rdfs:label "Epoche"@de, "period"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range keo:Epoche ;
+    rdfs:subPropertyOf crm:P2_has_type ;
+    skos:definition "Epoche(n), in die die Fundstelle datiert wird (Quelle: keo:epoche)."@de .
+
+keo:fachbehoerde a owl:ObjectProperty ;
+    rdfs:label "Fachbehörde"@de, "responsible authority"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range keo:Institution ;
+    skos:definition "Zuständige Denkmalfachbehörde."@de .
+
+keo:datenhaltendeInstitution a owl:ObjectProperty ;
+    rdfs:label "datenhaltende Institution"@de, "data-holding institution"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range keo:Institution ;
+    skos:definition "Institution, die die Daten zur Fundstelle hält."@de .
+
+keo:urheber a owl:ObjectProperty ;
+    rdfs:label "Urheber"@de, "creator"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range keo:Institution ;
+    skos:definition "Urheber des Datensatzes."@de .
+
+keo:genehmigungsbehoerde a owl:ObjectProperty ;
+    rdfs:label "Genehmigungsbehörde"@de, "permitting authority"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range keo:Institution ;
+    skos:definition "Behörde, die Genehmigungen für Eingriffe erteilt."@de .
+
+keo:geonames a owl:ObjectProperty ;
+    rdfs:label "Lage (GeoNames)"@de, "location (GeoNames)"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range crm:E53_Place ;
+    rdfs:subPropertyOf crm:P53_has_former_or_current_location ;
+    skos:definition "Ort der Fundstelle als GeoNames-Adresse."@de .
+
+keo:vorschaubild a owl:ObjectProperty ;
+    rdfs:label "Vorschaubild"@de, "preview image"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range crm:E36_Visual_Item ;
+    rdfs:subPropertyOf crm:P138i_has_representation ;
+    skos:definition "Adresse eines Vorschaubilds."@de .
+
+keo:weitereVerknuepfung a owl:ObjectProperty ;
+    rdfs:label "weitere Verknüpfung"@de, "further link"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range crm:E1_CRM_Entity ;
+    rdfs:subPropertyOf crm:P67i_is_referred_to_by ;
+    skos:definition "Weitere Datensätze zur Fundstelle, z. B. bei Wikidata oder museum-digital."@de .
+
+keo:lizenz a owl:ObjectProperty ;
+    rdfs:label "Lizenz"@de, "licence"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range crm:E30_Right ;
+    rdfs:subPropertyOf crm:P104_is_subject_to ;
+    skos:definition "Lizenz der Daten."@de .
+
+keo:ror a owl:ObjectProperty ;
+    rdfs:label "ROR"@de, "ROR"@en ;
+    rdfs:domain keo:Institution ;
+    rdfs:range crm:E42_Identifier ;
+    skos:definition "Research Organization Registry ID der Institution."@de .
+
+keo:wkt a owl:DatatypeProperty ;
+    rdfs:label "Geometrie (WKT)"@de, "geometry (WKT)"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range xsd:string ;
+    skos:definition "Umriss der Fundstelle als Well-known text."@de .
+
+keo:koordinatenbezugssystem a owl:DatatypeProperty ;
+    rdfs:label "Koordinatenbezugssystem"@de, "coordinate reference system"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range xsd:string ;
+    skos:definition "EPSG-Code des Koordinatenbezugssystems, z. B. EPSG:25832."@de .
+
+keo:lagegenauigkeit a owl:DatatypeProperty ;
+    rdfs:label "Lagegenauigkeit"@de, "location accuracy"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range xsd:string ;
+    skos:definition "Wie genau die Geometrie die Lage wiedergibt."@de .
+
+keo:gemeindeschluessel a owl:DatatypeProperty ;
+    rdfs:label "Amtlicher Gemeindeschlüssel"@de, "municipality key (AGS)"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range xsd:string ;
+    skos:definition "Achtstelliger amtlicher Gemeindeschlüssel."@de .
+
+keo:befundfrei a owl:DatatypeProperty ;
+    rdfs:label "befundfrei"@de, "free of features"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range xsd:boolean ;
+    skos:definition "Ob die Fläche nachweislich ohne archäologische Befunde ist."@de .
+
+keo:obertaegigSichtbar a owl:DatatypeProperty ;
+    rdfs:label "obertägig sichtbar"@de, "visible above ground"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range xsd:boolean ;
+    skos:definition "Ob die Fundstelle über der Erde sichtbar ist."@de .
+
+keo:transloziert a owl:DatatypeProperty ;
+    rdfs:label "transloziert"@de, "relocated"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range xsd:boolean ;
+    skos:definition "Ob das Denkmal an einen anderen Ort versetzt wurde."@de .
+
+keo:datierungAbgeleitet a owl:DatatypeProperty ;
+    rdfs:label "Datierung abgeleitet"@de, "dating derived"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range xsd:boolean ;
+    skos:definition "Ob die Jahreszahlen aus den Epochen abgeleitet sind."@de .
+
+keo:weitereDatierungsinformationen a owl:DatatypeProperty ;
+    rdfs:label "weitere Datierungsinformationen"@de, "further dating information"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range xsd:string ;
+    skos:definition "Erläuterungen zur Datierung."@de .
+
+keo:literatur a owl:DatatypeProperty ;
+    rdfs:label "Literatur"@de, "literature"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range xsd:string ;
+    skos:definition "Literatur zur Fundstelle."@de .
+
+keo:interneId a owl:DatatypeProperty ;
+    rdfs:label "interne ID"@de, "internal ID"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range xsd:string ;
+    skos:definition "Kennung im datenhaltenden System."@de .
+
+keo:datenhaltendesSystem a owl:DatatypeProperty ;
+    rdfs:label "datenhaltendes System"@de, "data-holding system"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range xsd:string ;
+    skos:definition "System, in dem die Daten gepflegt werden."@de .
+
+keo:datenerhebungsqualitaet a owl:DatatypeProperty ;
+    rdfs:label "Datenerhebungsqualität"@de, "data collection quality"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range xsd:string ;
+    skos:definition "Wie die Daten erhoben wurden, z. B. Vermessung, LIDAR."@de .
+
+keo:datenerstellung a owl:DatatypeProperty ;
+    rdfs:label "Datenerstellung"@de, "data created"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range xsd:date ;
+    skos:definition "Datum der Ersterfassung."@de .
+
+keo:letzteAenderung a owl:DatatypeProperty ;
+    rdfs:label "letzte Änderung"@de, "last changed"@en ;
+    rdfs:domain keo:Fundstelle ;
+    rdfs:range xsd:date ;
+    skos:definition "Datum der letzten Änderung im Quellsystem."@de .

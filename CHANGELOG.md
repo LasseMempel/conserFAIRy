@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-232: Bad Dürkheim example (2026-11-27)
+- Second example in `fixtures/examples/kulturerbe/`, from the NFDI4Objects use case Bad Dürkheim (real public data, GDKE
+  Rheinland-Pfalz, CC BY 4.0): vocabularies "Fundstellentypen" (8 concepts) and "Epochen" (9), a thin CIDOC CRM data model
+  (site, institution, 26 properties), a site form (29 fields, site type and period picked from the two vocabularies, authorities
+  picked as institution records) and the documentation project with three sites.
+- `make badduerkheim [ORCID=<iD>] [STACK=1]` loads it: vocabularies, data model and form editable (`continued`, the file's
+  addresses), all in the organisation `gdke`; with `ORCID` that person is admin of `gdke` and owner of the five projects.
+- New `manage.py adopt_projects <slugs> --owner <ORCID> [--organisation <segment>]`: makes a person owner of seeded projects and
+  moves them into an organisation they administer; refused for a project with entries whose addresses would move.
+
 ### WP-231: Graph view of a documentation project (2026-11-27)
 - The records page switches between "Table" and "Graph" (table first, remembered per project). The graph starts on the most
   recently changed record and shows what it links to and what links to it: records, terms and web addresses; outer ones are
