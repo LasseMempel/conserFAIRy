@@ -1320,7 +1320,13 @@
     "zoomOut": "Verkleinern",
     "fitView": "Alles zeigen",
     "open": "Details zeigen",
-    "focusHere": "Hierauf fokussieren"
+    "focusHere": "Hierauf fokussieren",
+    "list": "Liste",
+    "panel": "Liste zum Graphen",
+    "group": "{{label}} ({{count}})",
+    "hideGroup": "{{label}} im Graphen ausblenden",
+    "showMore_one": "{{count}} weiteren zeigen",
+    "showMore_other": "{{count}} weitere zeigen"
   },
   "colorMode": {
     "label": "Farbmodus",
@@ -1569,6 +1575,7 @@
     "address": "Webadresse",
     "truncated": "Nur die nächsten {{count}} werden gezeigt, weiter entfernte fehlen. Wählen Sie weniger Schritte oder verschieben Sie den Fokus, um mehr zu sehen.",
     "tooLarge": "Dieses Projekt ist zu groß, um es auf einmal zu zeigen (mehr als {{count}}). Wählen Sie einen Datensatz, um seine Umgebung zu sehen.",
-    "wholeProject": "Ganzes Projekt"
+    "wholeProject": "Ganzes Projekt",
+    "showTerms": "Vokabularbegriffe und Verweise nach außen zeigen"
   }
 }

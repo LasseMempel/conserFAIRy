@@ -1,13 +1,16 @@
 /** Per-project view choice in browser storage (ADR-0012: a browser preference is enough), one key per view kind. Storage may be unavailable.
  * `model`: the classes and properties pages of a data model, one choice for both (WP-226 D1, graph first: D2).
  * `records`: the records page of a documentation project (WP-231, table first: D2).
- * `deprecated`, `foreign`: whether the ontology views show entries no longer in use and classes of built-on data models (WP-128). */
+ * `deprecated`, `foreign`: whether the ontology views show entries no longer in use and classes of built-on data models (WP-128).
+ * `panel`: whether a graph's side panel is open (WP-235 D1, closed first); one choice per browser and graph, so its key names the
+ * graph's view kind (`records`, `model`) where the others name the project. */
 const VIEWS = {
   concepts: ["table", "tree"],
   model: ["graph", "table"],
   records: ["table", "graph"],
   deprecated: ["hide", "show"],
   foreign: ["hide", "show"],
+  panel: ["closed", "open"],
 } as const
 
 export type ViewKind = keyof typeof VIEWS

@@ -1320,7 +1320,13 @@
     "zoomOut": "Zoom out",
     "fitView": "Show everything",
     "open": "Show details",
-    "focusHere": "Focus here"
+    "focusHere": "Focus here",
+    "list": "List",
+    "panel": "List of the graph",
+    "group": "{{label}} ({{count}})",
+    "hideGroup": "Hide {{label}} in the graph",
+    "showMore_one": "Show {{count}} more",
+    "showMore_other": "Show {{count}} more"
   },
   "colorMode": {
     "label": "Color mode",
@@ -1569,6 +1575,7 @@
     "address": "Web address",
     "truncated": "Only the nearest {{count}} are shown; farther ones are left out. Choose fewer steps or move the focus to see more.",
     "tooLarge": "This project is too large to show at once (more than {{count}}). Pick a record to see what is around it.",
-    "wholeProject": "Whole project"
+    "wholeProject": "Whole project",
+    "showTerms": "Show vocabulary terms and outside links"
   }
 }
