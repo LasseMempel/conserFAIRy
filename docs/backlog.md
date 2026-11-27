@@ -4,6 +4,14 @@ Ideas without a roadmap row (moved from `docs/roadmap.md` 2026-11-13). Not read 
 step that turns an idea into roadmap rows; then move the idea's text into the package and its questions back to `docs/open-questions.md`.
 
 ## Ideas
+**Classes page toolbar like the Records page** (WP-237 out of scope, 2026-11-27): the data model's classes page still has "Builds on",
+the filters, "Download all" and "New class" above the graph, so its window-high graph reaches below the fold. Same pattern as WP-237:
+switch and actions into `TabActions`, filters into the graph overlay or the side panel.
+
+**App sidebar state after a reload** (seen in WP-235, 2026-11-27): the `sidebar_state` cookie is written but never read; `AppLayout`
+always starts with the sidebar open, so a closed sidebar opens again after a reload. Read the cookie as the initial state, or stop
+writing it.
+
 **Vocabulary graph** (WP-192 draft, dropped from the queue 2026-11-26, human: "vocabularies might really not need it"): terms as
 nodes on the shared graph component, a third view next to table and tree. Once WP-042 draws any resource graph by one rule
 (lines = every property whose value is a resource: broader, related, matches), it is a switch for vocabularies, started on the
