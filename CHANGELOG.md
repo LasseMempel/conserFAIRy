@@ -5,6 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-233: `make dev` stops the backend with it (2026-11-27)
+- Ctrl-C in `make dev`, or closing its terminal, now also stops the Django dev server (before, its autoreloader child kept
+  port 8000, and the next `make dev` failed with "That port is already in use"). `dev.sh` runs the backend in its own
+  process group and stops the whole group.
+
 ### WP-232: Bad Dürkheim example (2026-11-27)
 - Second example in `fixtures/examples/kulturerbe/`, from the NFDI4Objects use case Bad Dürkheim (real public data, GDKE
   Rheinland-Pfalz, CC BY 4.0): vocabularies "Fundstellentypen" (8 concepts) and "Epochen" (9), a thin CIDOC CRM data model
