@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-234: Documentation graph: any number of steps and the whole project (2026-11-27)
+- The documentation graph shows 1, 2, 3 steps or "All" around the selected record (the data model graph shares the selector),
+  and "Whole project" shows every record and what it links to, also records that are not linked to each other.
+- The graph opens with the whole project; a project too large to show at once (more than 500) starts on its most connected
+  record with 2 steps and says so, and "Whole project" shows that note instead of a cut picture.
+- `GET /api/projects/{slug}/graph`: `depth` 1–50, `id` optional (whole project), cap 500, new field `too_large`.
+
 ### WP-233: `make dev` stops the backend with it (2026-11-27)
 - Ctrl-C in `make dev`, or closing its terminal, now also stops the Django dev server (before, its autoreloader child kept
   port 8000, and the next `make dev` failed with "That port is already in use"). `dev.sh` runs the backend in its own

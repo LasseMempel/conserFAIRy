@@ -29,9 +29,10 @@ Present tense, one page: **rules an agent would not find by searching** (history
   (ADR-0017). Deprecated records are read-only, hidden from lists and search; writes and re-pin lock the `Project` row (ADR-0024)
   and rewrite their `ResourceLink` rows. Names only via `RecordNames` (never stored). Search and connections start from
   `visible_projects`. `sameAs`/`seeAlso` are top-level keys outside the fields. Values are read only through `record_values.py`.
-- Graph (WP-042): `GET projects/{slug}/graph?id=&depth=` is one rule for every kind: every `ResourceLink` row, both directions,
-  own active entries expanded, everything else an outer node; incoming rows only from `visible_projects`; an unreadable target is a
-  nameless address; an unresolved address is named by its single readable entry.
+- Graph (WP-042, WP-234): `GET projects/{slug}/graph?id=&depth=1–50` is one rule for every kind: every `ResourceLink` row, both
+  directions, own active entries expanded, everything else an outer node; incoming rows only from `visible_projects`; an unreadable
+  target is a nameless address; an unresolved address is named by its single readable entry. Cap 500 nodes; without `id` the whole
+  project (all active entries as ring 0), never cut: above the cap `too_large` with its most connected entry as `start`.
 - Organisations (ADR-0026): created only by `manage.py create_organisation`; segments and project slugs are reserved against each
   other. Permissions never read `source`; organisation roles grant nothing in projects; lock project → organisation.
 - Settings: `URL_PREFIX` → script name, static URL, cookie paths. Caches are read only after the permission check.
@@ -53,8 +54,10 @@ Present tense, one page: **rules an agent would not find by searching** (history
 - Record pages: "+ add" = `records/new?class=<IRI>&link=<back>&to=<address>`, applied only where `back` is a reference of that
   class form. *Pick existing*: own hit `{ref}`, others `{uri, label}` (label never refreshed, Q125), typed address `{uri}` after
   `safeHttpUrl`. `sameAs`/`seeAlso` are rendered by `RecordForm`, never as class form fields; a save refetches all connections
-  and graphs. Records page: table or graph (view kind `records`, table first); one server neighbourhood per focus, nodes keyed
-  `slug:local_id`, around another project's entry only this project's records; leaves never show addresses, codes or names.
+  and graphs. Records page: table or graph (view kind `records`, table first); the graph asks the whole project first (too large: the
+  server's start, 2 steps), then one server neighbourhood per focus and depth (1 · 2 · 3 · All, `ALL_STEPS` = server `MAX_DEPTH`,
+  selector shared with the class graph), nodes keyed `slug:local_id`, around another project's entry only this project's records;
+  leaves never show addresses, codes or names.
 - Organisation page: identifiers only as `ExternalLink` (text = host); members for admins only. Built-on URIs: snapshot
   namespace, else the server's `effective_namespace`, never built from the slug.
 - Form designer: all class forms go through `FormsDraft`, saved in one `PUT`; built-on models' fields in one closed "More properties".

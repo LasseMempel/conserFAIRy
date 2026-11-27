@@ -1,6 +1,6 @@
 # WP-234: Documentation graph: any number of steps and the whole project
 
-Status: ready
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-042, WP-231   ·   Size: M (one commit series)
 
@@ -84,5 +84,28 @@ every depth (no unbounded response); `depth`/`id` validation.
 None.
 
 ## Result
+Server: `_Rings` → `Rings` + `Neighbourhood` in `core/services/graph_rings.py` (own commit, no behaviour change; it has no raw SQL,
+the CTEs stay in `graph.py`). `GraphService.neighbourhood(starts, visible, depth, cap)`: ring 0 is one entry or many of one
+project; cap `NEIGHBOURHOOD_CAP` 500. `NeighbourhoodService.of(project, local_id=None, depth)`: depth up to `MAX_DEPTH` 50;
+without an id `whole(project)` takes every active entry as ring 0 (at most cap + 1 loaded) and walks to `MAX_DEPTH`; more entries
+than the cap, or a walk that hits the cap, answers `too_large: true` (`truncated` true, no lines) with `start` = the most connected
+active entry (`most_connected`: one aggregate query, outgoing rows + incoming rows from active entries of readable projects only,
+ties by last change) and that entry as the only node. API: `id` optional (`LocalId | None`), `depth` 1–50; `GraphOut.start` is
+null for a whole project, new field `too_large`. Whole-project mode is served for any readable project (same rule, same cap);
+the screen asks for it only for the documentation project itself.
+Screen: `Depth` is a number, `ALL_STEPS` 50; `FocusBar` shows 1 · 2 · 3 · All (also on the class graph, D4) and takes a
+`showAllLabel` ("Whole project" on the records graph). `useEntryGraphFocus(home, unnamed)` has modes start / whole / fallback /
+focus: it asks the whole project first; `too_large` at the start → the server's start record with 2 steps and the note (D5, D6);
+"Whole project" chosen in a too-large project shows only the note. RecordGraph lost its `start` prop (RecordList no longer
+computes it: D5 changes WP-231 D1). Without a focus the canvas places nodes in walk order on circles filling from the middle
+(`placeGraph(graph, null, …)`), no leaves. Notes (Task 6): cut → "Only the nearest 500 are shown; farther ones are left out. Choose
+fewer steps or move the focus"; too large → "… too large to show at once (more than 500). Pick a record …". The class filter
+("hide classes") is not in the notes yet: it does not exist before WP-235 (Q185).
+Tests: `core/tests_neighbourhood.py` (29: + steps 3 and All, All at the cap, whole project with an unlinked record, leak test,
+too large for both cap cases, most connected counts no unreadable links, 404/200, query count); `record-graph.test.tsx` (12),
+`graph-view.test.tsx` (+ 3 steps and All), `entry-graph.test.ts` (+ placement without focus). Rewritten: `test_depth_two_expands_own_entries_only`
+asserted depth 3 → 422 (replaced behaviour: now depth 51 and 0 → 422); the WP-231 start test (start on the most recently changed
+record, replaced by D5/D6: now the too-large start with 2 steps); other record-graph tests expect the whole-project call first.
+No seed change, no new dependency.
 
 ## Review
