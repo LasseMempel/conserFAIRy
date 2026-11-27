@@ -5,6 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-236: Data model graph side panel (2026-11-27)
+- The classes graph of a data model has the same "List" button and side panel: the search on top, below it the classes of this
+  data model and, per data model it builds on, "CIDOC CRM (n)". A click focuses the class and selects it. Hiding stays with the
+  filters above the graph.
+
 ### WP-235: Graph side panel, records graph first (2026-11-27)
 - The documentation graph has a "List" button: a narrow panel with the search on top and the records grouped by the classes of
   the form ("Sites (3)", "Institutions (2)"); a click selects the record in the graph. The panel is closed at first and its

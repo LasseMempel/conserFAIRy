@@ -1,6 +1,6 @@
 # WP-236: Data model graph: the side panel with every class
 
-Status: ready
+Status: done
 
 Tier: cheap   ·   Depends on: WP-235   ·   Size: S (one commit series)
 
@@ -42,3 +42,8 @@ Properties page; new filters (the existing ones stay where they are).
 None.
 
 ## Result
+`GraphView` got an optional `panel` (`{view, groups}`, rendered as `GraphPanel` through the `GraphFrame` slot; a pick = the search's jump:
+focus + select). `hooks/use-class-panel.ts` (`useClassPanel`): own and term classes in "This data model", built-on classes grouped by
+`builtOn.sourceOf` (the only built-on model when unknown), classes outside the project left out, empty groups dropped. No hiding (D1 a).
+Tests: `graph-view.test.tsx` (+1), `class-graph.test.tsx` (+2: groups with counts, pick selects `?item=`; no technical text).
+Targeted vitest (graph, ontology, records, i18n), typecheck, lint, format, `check_rules.py` pass. No test deleted, no dependency, no API or seed change.

@@ -1257,6 +1257,7 @@
       },
       "moreValues": "+{{count}} more",
       "truncated": "Only {{count}} classes are shown. Search for a class to see what is around it.",
+      "thisModel": "This data model",
       "empty": "No classes yet.",
       "connectFrom": "Connect “{{label}}” with another class: drag from here, or click here and then on the other class",
       "connected": "“{{label}}” is now a kind of “{{parent}}”.",

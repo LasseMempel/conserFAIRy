@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import { GraphFrame } from "@/components/graph/graph-frame"
+import { GraphPanel, type PanelGroup } from "@/components/graph/graph-panel"
 import { GraphSearch } from "@/components/graph/graph-search"
 import { useGraphFocus } from "@/hooks/use-graph-focus"
 import type { FocusEdge, FocusGraph, FocusNode, ShownGraph } from "@/lib/graph-focus"
@@ -17,6 +18,8 @@ type Props<N extends FocusNode, E extends FocusEdge> = {
   onSelect: (id: string) => void
   /** The nodes the search finds and may select. */
   searchable: (node: N) => boolean
+  /** A side panel listing the nodes in `groups` (WP-236); `view` names the graph for its remembered open state. */
+  panel?: { view: string; groups: PanelGroup[] }
   /** Shown while the cap leaves nodes out. */
   truncated: ReactNode
   /** Draws the shown part (`components/graph/graph-canvas.tsx`); remounted on every focus and depth change. `focus` moves the focus
@@ -30,7 +33,7 @@ type Props<N extends FocusNode, E extends FocusEdge> = {
  * graph is in memory; a graph fetched per focus uses `GraphFrame` directly (WP-231).
  */
 export function GraphView<N extends FocusNode, E extends FocusEdge>(props: Props<N, E>) {
-  const { graph, follows, cap, selected, request = null, onSelect, searchable, truncated, children } = props
+  const { graph, follows, cap, selected, request = null, onSelect, searchable, truncated, panel, children } = props
   const focus = useGraphFocus(graph, follows, cap, selected, request)
   const jump = (id: string) => {
     focus.focus(id)
@@ -41,6 +44,12 @@ export function GraphView<N extends FocusNode, E extends FocusEdge>(props: Props
       focus={focus}
       search={<GraphSearch nodes={graph.nodes.filter(searchable)} onPick={jump} />}
       truncated={focus.shown.truncated ? truncated : null}
+      panel={
+        panel && {
+          view: panel.view,
+          render: (search) => <GraphPanel search={search} groups={panel.groups} selected={selected} onPick={jump} />,
+        }
+      }
       canvasKey={focus.key}
     >
       {children(focus.shown, focus.focus)}

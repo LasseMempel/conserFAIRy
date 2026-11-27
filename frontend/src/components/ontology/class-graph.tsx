@@ -14,6 +14,7 @@ import { MoveFeedback } from "@/components/resources/move-feedback"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Spinner } from "@/components/ui/spinner"
 import { useClassGraph } from "@/hooks/use-class-graph"
+import { useClassPanel } from "@/hooks/use-class-panel"
 import { useClassGraphMenus } from "@/hooks/use-class-graph-menus"
 import { refOf, useGraphEdit, type Connection } from "@/hooks/use-graph-edit"
 import type { FocusRequest } from "@/hooks/use-ontology-view"
@@ -64,6 +65,7 @@ export function ClassGraph(props: ClassGraphProps) {
   const menus = useClassGraphMenus({ project, tree, edit, blocked, onSelect, onCreate, onRelation })
   const builtOn = useBuiltOn(project)
   const { graph, relations, general, error, tooltip } = useClassGraph(project.slug, tree, lang, options, builtOn)
+  const groups = useClassPanel(graph?.nodes, builtOn)
   const own = relations.flatMap((r) =>
     r.local_id && edit.canRelate(r.local_id)
       ? [{ id: r.local_id, label: pickLang(r.data.label as LangMap | undefined, lang)?.text ?? r.local_id }]
@@ -108,6 +110,7 @@ export function ClassGraph(props: ClassGraphProps) {
           request={focus}
           onSelect={onSelect}
           searchable={openable}
+          panel={{ view: "model", groups }}
           truncated={t("ontology.graph.truncated", { count: NODE_CAP })}
         >
           {(shown, focusOn) => (

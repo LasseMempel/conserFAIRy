@@ -244,3 +244,36 @@ describe("what the class views leave out (WP-128)", () => {
     ).toBeNull()
   })
 })
+
+describe("ClassBrowser graph side panel (WP-236)", () => {
+  const reusing = {
+    ...projectFixture({ slug: "onto", origin: "reused" }),
+    imports: [{ project: "crm", version: "7.1.3", title: { en: "CIDOC CRM" } }],
+  }
+
+  it("lists own classes and the built-on model with its count; picking one focuses and selects it", async () => {
+    classes = [
+      { local_id: "http://crm/E53", label: "Place", parent: null, status: "active" },
+      { local_id: "thing", label: "Thing", parent: null, status: "active" },
+      { local_id: "event", label: "Event", parent: "thing", status: "active" },
+    ]
+    const { router } = renderWithProviders(<ClassBrowser project={reusing} />)
+    await graph()
+    await userEvent.click(screen.getByRole("button", { name: "List" }))
+    const panel = screen.getByRole("complementary", { name: "List of the graph" })
+    expect(within(panel).getByRole("button", { name: "This data model (2)" })).toBeInTheDocument()
+    expect(within(panel).getByRole("button", { name: "CIDOC CRM (1)" })).toBeInTheDocument()
+    await userEvent.click(within(panel).getByRole("button", { name: "This data model (2)" }))
+    await userEvent.click(within(panel).getByRole("button", { name: "Event" }))
+    expect(router.state.location.search).toBe("?item=event")
+    expect(within(panel).getByRole("button", { name: "Event" })).toHaveAttribute("aria-current", "true")
+  })
+
+  it("shows no technical text in the panel", async () => {
+    renderWithProviders(<ClassBrowser project={project} />)
+    await graph()
+    await userEvent.click(screen.getByRole("button", { name: "List" }))
+    const panel = screen.getByRole("complementary", { name: "List of the graph" })
+    expect(panel.textContent).not.toMatch(/https?:|owl:|rdf|IRI|URI/i)
+  })
+})

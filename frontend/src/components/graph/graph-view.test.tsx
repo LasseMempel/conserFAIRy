@@ -125,3 +125,31 @@ describe("GraphView (WP-178)", () => {
     expect(shown()).toEqual(["anna", "ben"])
   })
 })
+
+describe("GraphView side panel (WP-236)", () => {
+  it("lists the groups it is given; a pick focuses the node and selects it", async () => {
+    const onSelect = vi.fn()
+    renderWithProviders(
+      <GraphView
+        graph={graph}
+        follows={all}
+        cap={150}
+        selected={null}
+        onSelect={onSelect}
+        searchable={searchable}
+        truncated="too many"
+        panel={{
+          view: "test",
+          groups: [{ id: "g", label: "People", count: 2, items: [graph.nodes[1], graph.nodes[3]] }],
+        }}
+      >
+        {shownList}
+      </GraphView>
+    )
+    await userEvent.click(screen.getByRole("button", { name: "List" }))
+    await userEvent.click(screen.getByRole("button", { name: "People (2)" }))
+    await userEvent.click(screen.getByRole("button", { name: "Dora" }))
+    expect(onSelect).toHaveBeenCalledWith("dora")
+    expect(shown()).toEqual(["cleo", "dora"])
+  })
+})

@@ -59,7 +59,8 @@ Present tense, one page: **rules an agent would not find by searching** (history
   selector shared with the class graph), nodes keyed `slug:local_id`, around another project's entry only this project's records;
   leaves never show addresses, codes or names. Side panel (`GraphFrame` slot `panel`, WP-235): open state per browser and graph
   (view kind `panel`), closes the app sidebar via `setOpen(…, false)` (no cookie); records graph groups = pinned class forms
-  (count query, records only when opened or hidden), filters local and applied by `filterGraph` before layout.
+  (count query, records only when opened or hidden), filters local and applied by `filterGraph` before layout. The class graph passes `GraphView` a `panel` (`useClassPanel`: own
+  classes, then one group per built-on model); it only lists and selects, hiding stays with the filters above the graph (WP-236).
 - Organisation page: identifiers only as `ExternalLink` (text = host); members for admins only. Built-on URIs: snapshot
   namespace, else the server's `effective_namespace`, never built from the slug.
 - Form designer: all class forms go through `FormsDraft`, saved in one `PUT`; built-on models' fields in one closed "More properties".
