@@ -1,6 +1,6 @@
 # WP-042: The neighbourhood of any entry (graph endpoint)
 
-Status: review   <!-- ready set by the human 2026-11-26 ("yes") -->
+Status: done   <!-- ready set by the human 2026-11-26 ("yes"); review pass 2026-11-27 -->
 
 Tier: strong+review   ·   Depends on: WP-024   ·   Size: M (one commit series; estimate ~250 production + ~300 test lines)
 <!-- +review: a new endpoint (AGENTS.md § Security-sensitive areas). -->
@@ -90,3 +90,24 @@ link inheritance, sources, ontology import, resources service), ruff, `make api-
 lint, format pass. No test deleted or rewritten, no seed change, no new dependency.
 
 ## Review
+2026-11-27, Claude Opus 5.5 (fresh session), diff `180cb44` (the `reviewed` tag still pointed before the previous batch review).
+
+1. **Scope, acceptance, docs (checks 1, 2, 10):** all tasks done, nothing outside the package; each criterion has a test in
+   `core/tests_neighbourhood.py`; `make tested` covered the batch-end code; STATUS line and CHANGELOG entry present.
+2. **Permissions, no leak (checks 4, 5, review focus):** `ProjectService.get` gives 404 to non-members; incoming rows only from active
+   entries of `visible_projects` (`graph.py` `_Rings.rows`), outgoing rows only from the readable start project, so nodes, lines and
+   `truncated` are derived from readable data only; an unreadable target is its stored address without name, slug or status.
+   `id` is validated as `LocalId`, `depth` 1–2. No raw SQL, no string-built output.
+3. **Query count:** constant per ring (test `test_query_count_per_ring_does_not_grow_with_the_entries`).
+4. **Seams (check 11):** looked at `ConnectionsService` (`entry_connections.py`, its tests green unchanged), `LinkBuilder.resolve_uri`
+   (`links.py`) and `record_links.py` (which rows stay unresolved), and the reader `frontend/src/lib/entry-graph.ts` /
+   `hooks/use-neighbourhood.ts` (WP-231). No write path, so no lock question.
+5. **Finding (fixed):** an own entry reached only by its address (a term value typed with the address of an own record, ADR-0021;
+   term values are never resolved, WP-155 D8) was named by `entries_at` but kept the address as its node id with `outside: false`.
+   The screen opens such nodes by `id` as local id, so the link was broken, and the entry could appear twice.
+   Fix: `NeighbourhoodService._key_own_by_local_id` (`core/services/neighbourhood.py`) keys it by its local id, merges it with an
+   existing node, drops a resulting self-line, a forward line still wins. Test `test_an_own_entry_named_by_its_address_is_its_own_node`
+   fails on the old code.
+6. **Special cases (check 13), checks 3, 6, 7, 9, 12:** none / not touched.
+
+Verdict: **pass**.
