@@ -315,3 +315,111 @@ describe("Records page graph: steps and the whole project (WP-234)", () => {
     await waitFor(() => expect(graphCalls()).toEqual(["doc:", "doc:"]))
   })
 })
+
+const SITE = "https://example.org/onto/Site"
+const INSTITUTION = "https://example.org/onto/Institution"
+const FORMS = {
+  ...PINNED,
+  class_forms: [
+    { uri: SITE, label: { en: "Sites" } },
+    { uri: INSTITUTION, label: { en: "Institutions" } },
+  ],
+}
+const sitesProject = () =>
+  projectFixture({ slug: "doc", kind: "documentation", role: "editor", pinned_profile: FORMS as never })
+const typed = (type: string, id: string, label: string) => ({ ...record(id, label, {}, "2026-11-20T10:00:00Z"), type })
+const BY_CLASS: Record<string, RecordOut[]> = {
+  [SITE]: [typed(SITE, "SITEAA", "Castle"), typed(SITE, "SITEBB", "Quarry"), typed(SITE, "SITECC", "Villa")],
+  [INSTITUTION]: [typed(INSTITUTION, "INSTDD", "Museum"), typed(INSTITUTION, "INSTEE", "Archive")],
+}
+/** Two sites and an institution linked, a site and an institution sharing a term, a site with a web address. */
+const MIXED = {
+  start: null,
+  truncated: false,
+  too_large: false,
+  nodes: [
+    node("SITEAA", "Castle", "record"),
+    node("SITEBB", "Quarry", "record"),
+    node("SITECC", "Villa", "record"),
+    node("INSTDD", "Museum", "record"),
+    node("INSTEE", "Archive", "record"),
+    node(GLASS, "Glass", "term", { slug: "voc", local_id: "GLASSS" }),
+    node(WEB, null, "address", { slug: null, local_id: null }),
+  ],
+  lines: [
+    line("SITEAA", "INSTDD", null, "kept by"),
+    line("SITEBB", GLASS, null, "material"),
+    line("INSTEE", GLASS, null, "collects"),
+    line("SITECC", WEB, "seeAlso"),
+  ],
+} as GraphOut
+
+describe("Records page graph: side panel (WP-235)", () => {
+  beforeEach(() => {
+    vi.mocked(getProject).mockResolvedValue({ data: sitesProject(), response: { status: 200 } } as never)
+    vi.mocked(listRecords).mockImplementation(async ({ query }) => {
+      const all = query?.type ? BY_CLASS[query.type] : [VASE, LID]
+      return { data: { count: all.length, items: all.slice(0, query?.limit ?? 50) } } as never
+    })
+    vi.mocked(entryGraph).mockImplementation(async ({ query }) => {
+      if (!query?.id) return { data: MIXED } as never
+      const focus = MIXED.nodes.find((n) => n.id === query.id)!
+      return { data: { start: query.id, truncated: false, nodes: [focus], lines: [] } } as never
+    })
+  })
+
+  const openPanel = async () => {
+    renderWithProviders(<RecordList project={sitesProject()} />)
+    await userEvent.click(await screen.findByRole("button", { name: "Graph" }))
+    await canvas()
+    await userEvent.click(screen.getByRole("button", { name: "List" }))
+    return screen.getByRole("complementary", { name: "List of the graph" })
+  }
+
+  it("lists the classes of the form with their counts; the search sits in the panel; no technical text", async () => {
+    const panel = await openPanel()
+    expect(await within(panel).findByRole("button", { name: "Sites (3)" })).toBeInTheDocument()
+    expect(await within(panel).findByRole("button", { name: "Institutions (2)" })).toBeInTheDocument()
+    expect(within(panel).getByRole("combobox", { name: "Find in the graph" })).toBeInTheDocument()
+    const types = vi.mocked(listRecords).mock.calls.flatMap(([options]) => options.query?.type ?? [])
+    expect(new Set(types)).toEqual(new Set([SITE, INSTITUTION]))
+    expect(document.body).not.toHaveTextContent(TECHNICAL)
+  })
+
+  it("opening a class lists its records; a pick focuses that record in the graph", async () => {
+    const panel = await openPanel()
+    await userEvent.click(await within(panel).findByRole("button", { name: "Sites (3)" }))
+    await userEvent.click(await within(panel).findByRole("button", { name: "Quarry" }))
+    await waitFor(() => expect(graphCalls()).toContain("doc:SITEBB"))
+    expect(within(panel).getByRole("button", { name: "Quarry" })).toHaveAttribute("aria-current", "true")
+    expect(screen.getByRole("navigation", { name: "Earlier focuses" })).toHaveTextContent("Quarry")
+  })
+
+  it("hides a class's records and their lines; showing it again brings them back", async () => {
+    const panel = await openPanel()
+    const region = await canvas()
+    expect(within(region).getByText("kept by")).toBeInTheDocument()
+    const eye = await within(panel).findByRole("button", { name: "Hide Institutions in the graph" })
+    await userEvent.click(eye)
+    await waitFor(async () =>
+      expect(within(await canvas()).queryByRole("button", { name: "Museum", hidden: true })).toBeNull()
+    )
+    const hidden = await canvas()
+    expect(within(hidden).queryByRole("button", { name: "Archive", hidden: true })).toBeNull()
+    expect(within(hidden).queryByText("kept by")).toBeNull()
+    expect(within(hidden).getByRole("button", { name: "Castle", hidden: true })).toBeInTheDocument()
+    await userEvent.click(eye)
+    expect(await within(await canvas()).findByRole("button", { name: "Museum", hidden: true })).toBeInTheDocument()
+  })
+
+  it("hides vocabulary terms and web addresses with one switch", async () => {
+    await openPanel()
+    expect(within(await canvas()).getByRole("button", { name: "Glass", hidden: true })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("checkbox", { name: "Show vocabulary terms and outside links" }))
+    const region = await canvas()
+    expect(within(region).queryByRole("button", { name: "Glass", hidden: true })).toBeNull()
+    expect(within(region).queryByText("Web address")).toBeNull()
+    expect(within(region).queryByText("material")).toBeNull()
+    expect(within(region).getByRole("button", { name: "Quarry", hidden: true })).toBeInTheDocument()
+  })
+})

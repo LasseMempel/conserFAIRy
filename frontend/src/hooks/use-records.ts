@@ -1,5 +1,12 @@
 import { useMemo, useState } from "react"
-import { useMutation, useQueries, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
+import {
+  keepPreviousData,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query"
 import { createRecord, deleteRecord, deprecateRecord, pinProfile, updateRecord } from "@/api/app/sdk.gen"
 import {
   getProjectQueryKey,
@@ -45,6 +52,26 @@ function invalidateRecords(queryClient: QueryClient, slug: string) {
 export function useRecords(slug: string, issues: IssueFilter | undefined, offset: number, replaced = false) {
   const status = replaced ? "all" : undefined
   return useQuery(listRecordsOptions({ path: { slug }, query: { issues, status, limit: PAGE_SIZE, offset } }))
+}
+
+/** At most this many records of one class per list (the server's page limit, as the graph cap). */
+const CLASS_LIST_LIMIT = 500
+
+/**
+ * The records of each class in `classes` (the graph panel's groups, WP-235): one query per class, only its count (one record)
+ * until it is in `loaded`, then its records (up to the page limit); `records` none while they are not loaded.
+ */
+export function useRecordsByClass(slug: string, classes: string[], loaded: ReadonlySet<string>) {
+  const results = useQueries({
+    queries: classes.map((type) => ({
+      ...listRecordsOptions({ path: { slug }, query: { type, limit: loaded.has(type) ? CLASS_LIST_LIMIT : 1 } }),
+      placeholderData: keepPreviousData,
+    })),
+  })
+  return results.map((result, i) => ({
+    count: result.data?.count,
+    records: loaded.has(classes[i]) && !result.isPlaceholderData ? result.data?.items : undefined,
+  }))
 }
 
 /** The minimum length of a search text (WP-139 task 5). */

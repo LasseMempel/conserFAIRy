@@ -71,6 +71,20 @@ export function toEntryGraph(out: GraphOut, queried: string, home: string, unnam
   return { nodes: [...ids.values()], edges, truncated: out.truncated }
 }
 
+/** What the panel hides (WP-235): nodes by id (the records of hidden classes), and terms with web addresses unless `terms`. */
+export type GraphFilter = { hidden: ReadonlySet<string>; terms: boolean }
+
+/** The graph without the hidden nodes and their lines, before layout; `keep` (the selected node) never disappears. */
+export function filterGraph(graph: EntryGraph, filter: GraphFilter, keep: string | null): EntryGraph {
+  const outer = (node: EntryNode) => node.kind === "term" || node.kind === "address"
+  const nodes = graph.nodes.filter(
+    (node) => node.id === keep || !(filter.hidden.has(node.id) || (!filter.terms && outer(node)))
+  )
+  if (nodes.length === graph.nodes.length) return graph
+  const ids = new Set(nodes.map((node) => node.id))
+  return { ...graph, nodes, edges: graph.edges.filter((line) => ids.has(line.source) && ids.has(line.target)) }
+}
+
 /** The rings around `focus` (0: the focus, 1: its neighbours …) over the lines in both directions; unreached nodes are left out. */
 export function ringsOf(graph: EntryGraph, focus: string): Map<string, number> {
   const rings = new Map([[focus, 0]])

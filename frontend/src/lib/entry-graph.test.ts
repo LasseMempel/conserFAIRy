@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest"
 import type { GraphOut, PropertyOut } from "@/api/app/types.gen"
 import type { RootUi } from "@/components/record-form/schema"
-import { capLeaves, entryLeaves, pageOf, placeGraph, recordLeaves, ringsOf, toEntryGraph } from "@/lib/entry-graph"
+import {
+  capLeaves,
+  entryLeaves,
+  filterGraph,
+  pageOf,
+  placeGraph,
+  recordLeaves,
+  ringsOf,
+  toEntryGraph,
+} from "@/lib/entry-graph"
 
 const node = (id: string, kind: string, outer?: { slug: string | null; local_id: string | null }) => ({
   id,
@@ -170,5 +179,44 @@ describe("pageOf", () => {
       "/p/voc/concepts?item=https%3A%2F%2Fv%2Fa%20b"
     )
     expect(pageOf({ ...base, kind: "address", slug: null, localId: null })).toBeNull()
+  })
+})
+
+describe("filterGraph (WP-235)", () => {
+  const graph = toEntryGraph(
+    out(
+      "vase",
+      [
+        node("vase", "record"),
+        node("lid", "record"),
+        node("https://v/glass", "term", { slug: "voc", local_id: "glass" }),
+        node("https://web/x", "address", { slug: null, local_id: null }),
+      ],
+      [line("vase", "lid"), line("vase", "https://v/glass"), line("lid", "https://web/x")]
+    ),
+    "doc",
+    "doc",
+    "Web address"
+  )
+  const ids = (g: typeof graph) => [g.nodes.map((n) => n.id), g.edges.map((e) => `${e.source}>${e.target}`)]
+
+  it("leaves the graph as it is when nothing is hidden", () => {
+    expect(filterGraph(graph, { hidden: new Set(), terms: true }, null)).toBe(graph)
+  })
+
+  it("takes out hidden nodes with their lines, and terms with web addresses unless shown", () => {
+    expect(ids(filterGraph(graph, { hidden: new Set(["doc:lid"]), terms: true }, null))).toEqual([
+      ["doc:vase", "voc:glass", "https://web/x"],
+      ["doc:vase>voc:glass"],
+    ])
+    expect(ids(filterGraph(graph, { hidden: new Set(), terms: false }, null))).toEqual([
+      ["doc:vase", "doc:lid"],
+      ["doc:vase>doc:lid"],
+    ])
+  })
+
+  it("never takes out the selected node", () => {
+    const kept = filterGraph(graph, { hidden: new Set(["doc:vase"]), terms: false }, "doc:vase")
+    expect(kept.nodes.map((n) => n.id)).toEqual(["doc:vase", "doc:lid"])
   })
 })
