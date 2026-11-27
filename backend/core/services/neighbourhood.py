@@ -12,7 +12,8 @@ from core.models import Project, Resource
 from core.permissions import ProjectPermissions
 from core.services.entry_connections import EntryNames, PropertyNames
 from core.services.errors import NotFound
-from core.services.graph import GraphService, Neighbourhood
+from core.services.graph import GraphService
+from core.services.graph_rings import Neighbourhood
 from core.services.identifiers import UriBuilder
 
 MAX_DEPTH = 2
