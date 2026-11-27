@@ -1,6 +1,6 @@
 # WP-237: Records page: toolbar on the tab row, graph fills the window
 
-Status: ready
+Status: done
 
 Tier: cheap   ·   Depends on: WP-235   ·   Size: S (one commit series)
 
@@ -51,3 +51,10 @@ The data model's classes page (filters and "Builds on" above the graph; its own 
 None.
 
 ## Result
+`ProjectNav` has a slot right of the tabs (`actionsRef`), handed to the tab pages as `tabActions` in the outlet context;
+`components/project/tab-actions.tsx` (`TabActions`) portals into it (inline without the layout). `RecordList` puts the switch,
+"Download all" and the new-record menu there in both views (D1). `GraphFrame` lays focus bar, search and "List" over the canvas
+top (D2) and gives canvas and panel `h-[max(24rem,calc(100dvh-14rem))]` (D3; `GraphCanvas` is `h-full`, the panel lost its
+max height). Tests: `records.test.tsx` +1 (real `ProjectLayout`: actions on the tab row in table and graph view, filters not).
+Targeted vitest (records, graph, ontology, project, layouts, pages: 248), typecheck, lint, format, `check_rules.py` pass.
+No test deleted or rewritten, no dependency, no API or seed change.

@@ -39,7 +39,7 @@ export function GraphPanel({ search, groups, selected, onPick, children }: Props
   return (
     <aside
       aria-label={t("graph.panel")}
-      className="absolute inset-y-0 left-0 z-10 grid w-64 shrink-0 content-start gap-2 overflow-y-auto rounded-md border bg-background p-2 shadow-md md:static md:max-h-[32rem] md:shadow-none"
+      className="absolute inset-y-0 left-0 z-10 grid w-64 shrink-0 content-start gap-2 overflow-y-auto rounded-md border bg-background p-2 shadow-md md:static md:shadow-none"
     >
       {search}
       {children}

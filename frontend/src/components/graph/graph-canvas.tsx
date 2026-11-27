@@ -44,7 +44,7 @@ export function GraphCanvas<N extends Node>({ label, nodes, onNodeMenu, ...flow 
     if (id && onNodeMenu) onNodeMenu(id, at)
   })
   return (
-    <div className="h-[32rem] overflow-hidden rounded-md border" role="region" aria-label={label} {...press}>
+    <div className="h-full overflow-hidden rounded-md border" role="region" aria-label={label} {...press}>
       <ReactFlow
         nodes={nodes.map((node) => (moved[node.id] ? { ...node, position: moved[node.id] } : node))}
         onNodesChange={onNodesChange}

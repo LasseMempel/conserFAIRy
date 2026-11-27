@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-237: Records page toolbar on the tab row, larger graph (2026-11-27)
+- On a documentation project's Records tab, Table/Graph, "Download all" and the new-record button sit on the tab row, right of
+  Records · Overview · Versions · Members, in both views; the table's filters stay above the table.
+- The graph's trail, steps, search and "List" lie over the top of the canvas, and the graph (records and classes) fills the window
+  height instead of a fixed 32rem.
+
 ### WP-236: Data model graph side panel (2026-11-27)
 - The classes graph of a data model has the same "List" button and side panel: the search on top, below it the classes of this
   data model and, per data model it builds on, "CIDOC CRM (n)". A click focuses the class and selects it. Hiding stays with the

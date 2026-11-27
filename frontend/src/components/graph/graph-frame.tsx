@@ -21,8 +21,12 @@ type Props = {
   children: ReactNode
 }
 
-/** What every graph view shares (WP-178, WP-231): the focus bar, the search, the note on left-out nodes and the canvas below; with
- * a `panel`, the "List" button and the side panel next to the canvas (WP-235), which closes the app sidebar while open (D2). */
+/** The height of a graph with its side panel: the window minus the page head, at least 24rem (WP-237 D3). */
+const GRAPH_HEIGHT = "h-[max(24rem,calc(100dvh-14rem))]"
+
+/** What every graph view shares (WP-178, WP-231): the note on left-out nodes above the canvas, the focus bar, the search and, with
+ * a `panel`, the "List" button over its top (WP-237 D2); the side panel next to the canvas (WP-235) closes the app sidebar while
+ * open (D2). */
 export function GraphFrame({ focus, search, truncated, canvasKey, panel, children }: Props) {
   const { t } = useTranslation()
   const [open, setOpen] = usePanelOpen(panel?.view ?? "")
@@ -31,31 +35,33 @@ export function GraphFrame({ focus, search, truncated, canvasKey, panel, childre
   const canvas = <Fragment key={`${canvasKey}:${shown}`}>{children}</Fragment>
   return (
     <div className="grid gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <FocusBar focus={focus} />
-        <div className="ml-auto flex items-center gap-2">
-          {!shown && search}
-          {panel && (
-            <Button type="button" variant="outline" size="sm" aria-pressed={shown} onClick={() => setOpen(!shown)}>
-              <ListIcon />
-              {t("graph.list")}
-            </Button>
-          )}
-        </div>
-      </div>
       {truncated !== null && (
         <p className="text-sm text-muted-foreground" role="status">
           {truncated}
         </p>
       )}
-      {panel ? (
-        <div className="relative flex gap-2">
-          {shown && panel.render(search)}
-          <div className="grid min-w-0 flex-1 gap-2">{canvas}</div>
+      <div className={`relative flex gap-2 ${GRAPH_HEIGHT}`}>
+        {shown && panel.render(search)}
+        <div className="relative min-w-0 flex-1">
+          {canvas}
+          <div className="pointer-events-none absolute inset-x-2 top-2 z-10 flex flex-wrap items-start gap-2">
+            {focus.current && (
+              <div className="pointer-events-auto rounded-md border bg-background/90 px-2 py-1">
+                <FocusBar focus={focus} />
+              </div>
+            )}
+            <div className="pointer-events-auto ml-auto flex items-center gap-2">
+              {!shown && search}
+              {panel && (
+                <Button type="button" variant="outline" size="sm" aria-pressed={shown} onClick={() => setOpen(!shown)}>
+                  <ListIcon />
+                  {t("graph.list")}
+                </Button>
+              )}
+            </div>
+          </div>
         </div>
-      ) : (
-        canvas
-      )}
+      </div>
     </div>
   )
 }

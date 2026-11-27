@@ -50,9 +50,9 @@ One page: **rules an agent would not find by searching** (history: `CHANGELOG.md
   and graphs. Records page: table or graph (view kind `records`, table first); the graph asks the whole project first (too
   large: the server's start, 2 steps), then one neighbourhood per focus and depth (`ALL_STEPS` = server `MAX_DEPTH`), nodes keyed
   `slug:local_id`, around another project's entry only this project's records; leaves never show addresses, codes or names.
-- Graph side panel (`GraphFrame` slot `panel`): open state per browser and graph (view kind `panel`); closes the app sidebar via
-  `setOpen(…, false)` (no cookie). Records: groups = pinned class forms, local filters via `filterGraph` before layout. Classes
-  (`useClassPanel`): list and select only; hiding stays with the filters above the graph.
+- Graphs: toolbar over the canvas, height from the window (`GraphFrame`). Side panel (slot `panel`): open state per browser and
+  graph, closes the app sidebar via `setOpen(…, false)` (no cookie); records: groups = pinned class forms,
+  filters via `filterGraph` before layout; classes (`useClassPanel`) only list. Tab switch and actions: `TabActions`.
 - Organisation page: identifiers only as `ExternalLink` (text = host); members for admins only. Built-on URIs: snapshot
   namespace, else the server's `effective_namespace`, never built from the slug.
 - Form designer: all class forms via `FormsDraft`, one `PUT`; built-on models' fields in one closed "More properties".

@@ -6,6 +6,7 @@ import { DownloadMenu } from "@/components/download-menu"
 import { CompletenessCheck } from "@/components/records/completeness-check"
 import { NewRecordMenu } from "@/components/records/new-record-menu"
 import { PinDialog } from "@/components/records/pin-profile"
+import { TabActions } from "@/components/project/tab-actions"
 import { RecordFilters, type Filter } from "@/components/records/record-filters"
 import { RecordTable } from "@/components/records/record-table"
 import { ViewSwitch } from "@/components/resources/view-switch"
@@ -43,7 +44,8 @@ type TableProps = {
 /** The records of a documentation project as a table with their kind and hints (replaced ones on request, WP-163), or as a graph
  * (WP-231, table first: D2, remembered per project) that starts with the whole project, or its most connected record when that is
  * too large (WP-234 D5, D6).
- * One main action ("New <default class>") once a form version is chosen, the other class forms in a menu (WP-135). */
+ * One main action ("New <default class>") once a form version is chosen, the other class forms in a menu (WP-135); the switch and
+ * the actions sit on the tab row (WP-237 D1). */
 export function RecordList({ project }: { project: ProjectDetailOut }) {
   const { t } = useTranslation()
   const [view, setView] = useView("records", project.slug)
@@ -54,32 +56,27 @@ export function RecordList({ project }: { project: ProjectDetailOut }) {
   const items = records.data?.items ?? []
   return (
     <div className="grid gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <TabActions>
         <ViewSwitch kind="records" value={view} onChange={setView} />
-        {view === "table" && (
-          <RecordFilters
-            filter={filter}
-            onFilter={(next) => {
-              setFilter(next)
-              setOffset(0)
-            }}
-            replaced={replaced}
-            onReplaced={(next) => {
-              setReplaced(next)
-              setOffset(0)
-            }}
-          />
+        {items.length > 0 && (
+          <DownloadMenu label={t("exports.downloadAll")} downloads={projectDownloads(project.kind, project.slug, t)} />
         )}
-        <div className="flex flex-wrap items-center gap-2">
-          {items.length > 0 && (
-            <DownloadMenu
-              label={t("exports.downloadAll")}
-              downloads={projectDownloads(project.kind, project.slug, t)}
-            />
-          )}
-          {canEdit(project) && project.pinned_profile && <NewRecordMenu project={project} />}
-        </div>
-      </div>
+        {canEdit(project) && project.pinned_profile && <NewRecordMenu project={project} />}
+      </TabActions>
+      {view === "table" && (
+        <RecordFilters
+          filter={filter}
+          onFilter={(next) => {
+            setFilter(next)
+            setOffset(0)
+          }}
+          replaced={replaced}
+          onReplaced={(next) => {
+            setReplaced(next)
+            setOffset(0)
+          }}
+        />
+      )}
       {!project.pinned_profile && (
         <div className="flex flex-wrap items-center gap-3 rounded-md border p-3 text-sm">
           <span>{t("records.noPin")}</span>

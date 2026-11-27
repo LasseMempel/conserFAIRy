@@ -1,8 +1,10 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
+import { Route, Routes } from "react-router-dom"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
   createRecord,
+  getProject,
   getRecord,
   listProjects,
   listRecords,
@@ -20,6 +22,7 @@ import { ReleaseList } from "@/components/project/release-list"
 import { PinnedProfile } from "@/components/records/pin-profile"
 import { RecordEditor } from "@/components/records/record-editor"
 import { RecordList } from "@/components/records/record-list"
+import { ProjectLayout } from "@/layouts/ProjectLayout"
 import fixture from "@/test/fixtures/record-schemas.json"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
@@ -105,6 +108,30 @@ describe("RecordList", () => {
     expect(await screen.findByText(/No records yet\. Start with the “New …” button/)).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "New Document" })).toHaveAttribute("href", "/p/doc/records/new")
     expect(screen.queryByRole("button", { name: "Download all" })).toBeNull()
+  })
+
+  it("puts the switch and the actions on the tab row in both views, the filters stay above the table (WP-237)", async () => {
+    vi.mocked(getProject).mockResolvedValue({ data: doc() } as never)
+    vi.mocked(listRecords).mockResolvedValue({ data: { count: 1, items: [record()] } } as never)
+    renderWithProviders(
+      <Routes>
+        <Route path="/p/:slug" element={<ProjectLayout />}>
+          <Route path="records" element={<RecordList project={doc()} />} />
+        </Route>
+      </Routes>,
+      { route: "/p/doc/records" }
+    )
+    const row = (await screen.findByRole("navigation", { name: "Project sections" })).parentElement!
+    const onRow = async () => {
+      expect(await within(row).findByRole("button", { name: "Download all" })).toBeInTheDocument()
+      expect(within(row).getByRole("link", { name: "New Document" })).toBeInTheDocument()
+    }
+    await onRow()
+    expect(within(row).queryByRole("combobox", { name: "Show" })).toBeNull()
+    expect(screen.getByRole("combobox", { name: "Show" })).toBeInTheDocument()
+    await userEvent.click(within(row).getByRole("button", { name: "Graph" }))
+    await onRow()
+    expect(within(row).getByRole("button", { name: "Graph" })).toHaveAttribute("aria-pressed", "true")
   })
 })
 
