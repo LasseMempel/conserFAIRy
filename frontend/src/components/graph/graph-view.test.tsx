@@ -58,6 +58,16 @@ describe("GraphView (WP-178)", () => {
     expect(screen.getByRole("button", { name: "2 steps" })).toHaveAttribute("aria-pressed", "true")
   })
 
+  it("shares the steps selector of the documentation graph: 3 steps and All (WP-234 D4)", async () => {
+    renderView("anna")
+    await userEvent.click(screen.getByRole("button", { name: "3 steps" }))
+    expect(shown()).toEqual(["anna", "ben", "cleo", "dora"])
+    await userEvent.click(screen.getByRole("button", { name: "1 step" }))
+    expect(shown()).toEqual(["anna", "ben"])
+    await userEvent.click(screen.getByRole("button", { name: "All" }))
+    expect(shown()).toEqual(["anna", "ben", "cleo", "dora"])
+  })
+
   it("shows everything without a selection, and no focus controls", () => {
     renderView(null)
     expect(shown()).toEqual(["anna", "ben", "cleo", "dora", "eve", "hidden"])

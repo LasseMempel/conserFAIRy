@@ -28,6 +28,9 @@ export type EntryGraph = { nodes: EntryNode[]; edges: EntryLine[]; truncated: bo
 /** What a focus fetches: the entry's own project and its local id there. */
 export type Target = { slug: string; localId: string; label: string }
 
+/** At most this many nodes in one answer (the server's `NEIGHBOURHOOD_CAP`, WP-234 D3). */
+export const GRAPH_CAP = 500
+
 export const entryKey = (slug: string, localId: string) => `${slug}:${localId}`
 
 function nodeOf(node: ApiNode, queried: string, home: string, unnamed: string): EntryNode {
@@ -101,8 +104,45 @@ function circle(count: number, radius: number): { x: number; y: number }[] {
   })
 }
 
-/** Places on the canvas: the focus in the middle, its leaves close around it, every further ring on a wider circle. */
-export function placeGraph(graph: EntryGraph, focus: string, leaves: number) {
+/** The nodes in the order a walk over the lines meets them, one connected part after the other, so linked nodes come together. */
+function walkOrder(graph: EntryGraph): string[] {
+  const next = new Map<string, string[]>()
+  for (const { source, target } of graph.edges) {
+    next.set(source, [...(next.get(source) ?? []), target])
+    next.set(target, [...(next.get(target) ?? []), source])
+  }
+  const order: string[] = []
+  const seen = new Set<string>()
+  for (const { id } of graph.nodes) {
+    if (seen.has(id)) continue
+    seen.add(id)
+    for (let i = order.push(id) - 1; i < order.length; i++) {
+      for (const other of (next.get(order[i]) ?? []).filter((n) => !seen.has(n))) {
+        seen.add(other)
+        order.push(other)
+      }
+    }
+  }
+  return order
+}
+
+/** Without a focus (a whole project, WP-234): the nodes in walk order on circles around the middle, each as full as fits. */
+function packed(graph: EntryGraph): Map<string, { x: number; y: number }> {
+  const order = walkOrder(graph)
+  const places = new Map<string, { x: number; y: number }>()
+  for (let ring = 0, at = 0; at < order.length; ring++) {
+    const room = ring === 0 ? 1 : Math.floor((2 * Math.PI * ring * RING_GAP) / (NODE_WIDTH + 60))
+    const ids = order.slice(at, at + room)
+    circle(ids.length, ring * RING_GAP).forEach((point, i) => places.set(ids[i], point))
+    at += room
+  }
+  return places
+}
+
+/** Places on the canvas: the focus in the middle, its leaves close around it, every further ring on a wider circle; without a focus
+ * every node on circles that fill from the middle. */
+export function placeGraph(graph: EntryGraph, focus: string | null, leaves: number) {
+  if (focus === null) return { places: packed(graph), leaves: [] }
   const rings = ringsOf(graph, focus)
   const byRing = new Map<number, string[]>()
   for (const node of graph.nodes) {

@@ -41,7 +41,8 @@ type TableProps = {
 }
 
 /** The records of a documentation project as a table with their kind and hints (replaced ones on request, WP-163), or as a graph
- * (WP-231, table first: D2, remembered per project) that starts on the most recently changed record (D1; the list is ordered by it).
+ * (WP-231, table first: D2, remembered per project) that starts with the whole project, or its most connected record when that is
+ * too large (WP-234 D5, D6).
  * One main action ("New <default class>") once a form version is chosen, the other class forms in a menu (WP-135). */
 export function RecordList({ project }: { project: ProjectDetailOut }) {
   const { t } = useTranslation()
@@ -51,8 +52,6 @@ export function RecordList({ project }: { project: ProjectDetailOut }) {
   const [replaced, setReplaced] = useState(false)
   const records = useRecords(project.slug, filter === "all" ? undefined : (filter as IssueFilter), offset, replaced)
   const items = records.data?.items ?? []
-  const first = items.find((record) => record.status === "active")
-  const start = first ? { slug: project.slug, localId: first.id, label: recordTitle(first, t) } : null
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -101,7 +100,7 @@ export function RecordList({ project }: { project: ProjectDetailOut }) {
       )}
       {items.length > 0 && view === "graph" && (
         <Suspense fallback={<Spinner aria-label={t("common.loading")} />}>
-          <RecordGraph project={project} start={start} />
+          <RecordGraph project={project} />
         </Suspense>
       )}
     </div>

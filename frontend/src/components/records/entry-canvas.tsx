@@ -29,7 +29,8 @@ function centre(width: number, height: number): NodeHandle[] {
 
 type Props = {
   graph: EntryGraph
-  focus: string
+  /** The node in the middle; null for a whole project (no leaves). */
+  focus: string | null
   leaves: Leaf[]
   onFocus: (id: string) => void
   actionsFor: (id: string) => MenuAction[]
@@ -47,10 +48,11 @@ function useLineName(): (line: EntryLine) => string | undefined {
   }
 }
 
-/** The documentation graph on the canvas (WP-231): the focus in the middle with its plain values as leaves, its neighbours around it;
- * read-only (no connecting by drag). */
-export function EntryCanvas({ graph, focus, leaves, onFocus, actionsFor }: Props) {
+/** The documentation graph on the canvas (WP-231): the focus in the middle with its plain values as leaves, its neighbours around it,
+ * or a whole project without a middle (WP-234); read-only (no connecting by drag). */
+export function EntryCanvas({ graph, focus, leaves: all, onFocus, actionsFor }: Props) {
   const { t } = useTranslation()
+  const leaves = focus === null ? [] : all
   const lineName = useLineName()
   const placed = useMemo(() => placeGraph(graph, focus, leaves.length), [graph, focus, leaves.length])
   const entries: EntryFlowNode[] = graph.nodes.map((node) => {
@@ -81,7 +83,7 @@ export function EntryCanvas({ graph, focus, leaves, onFocus, actionsFor }: Props
     })),
     ...leaves.map((_, i) => ({
       id: `leaf:${i}`,
-      source: focus,
+      source: focus ?? "",
       target: `leaf:${i}`,
       className: "opacity-40",
       ...STILL,

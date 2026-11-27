@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react"
 import { focusOn, showAll, type FocusEdge, type FocusGraph, type FocusNode } from "@/lib/graph-focus"
 
-export type Depth = 1 | 2
+/** How many steps around the focus are shown; `ALL_STEPS` walks until nothing new appears (the server's `MAX_DEPTH`, WP-234 D1). */
+export type Depth = number
+export const ALL_STEPS = 50
 
 /** The trail after focusing `id`: back to it when it is an earlier focus, else one step further. */
 function focused(trail: string[], id: string): string[] {

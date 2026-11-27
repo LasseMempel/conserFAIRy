@@ -8,12 +8,13 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
-import type { Depth } from "@/hooks/use-graph-focus"
+import { ALL_STEPS, type Depth } from "@/hooks/use-graph-focus"
 import type { FocusNode } from "@/lib/graph-focus"
 
-const DEPTHS: Depth[] = [1, 2]
+const DEPTHS: Depth[] = [1, 2, 3, ALL_STEPS]
 
-/** What the focus bar reads and moves (`useGraphFocus`, or a graph fetched per focus); `showAll` only where the whole graph is known. */
+/** What the focus bar reads and moves (`useGraphFocus`, or a graph fetched per focus); `showAll` only where the whole graph can be
+ * shown, `showAllLabel` its button text (default "Show the whole graph"). */
 export type FocusControls = {
   current: string | null
   trail: FocusNode[]
@@ -21,6 +22,7 @@ export type FocusControls = {
   setDepth: (depth: Depth) => void
   focus: (id: string) => void
   showAll?: () => void
+  showAllLabel?: string
 }
 
 /** While a node is focused: the earlier focuses (each leads back), how many steps around it are shown, and "show all". */
@@ -58,13 +60,13 @@ export function FocusBar({ focus }: { focus: FocusControls }) {
             aria-pressed={focus.depth === depth}
             onClick={() => focus.setDepth(depth)}
           >
-            {t("graph.steps", { count: depth })}
+            {depth === ALL_STEPS ? t("graph.allSteps") : t("graph.steps", { count: depth })}
           </Button>
         ))}
       </div>
       {focus.showAll && (
         <Button type="button" size="xs" variant="outline" onClick={focus.showAll}>
-          {t("graph.showAll")}
+          {focus.showAllLabel ?? t("graph.showAll")}
         </Button>
       )}
     </div>

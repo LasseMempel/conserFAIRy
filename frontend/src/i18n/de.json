@@ -1313,6 +1313,7 @@
     "depth": "Wie weit um den Fokus",
     "steps_one": "{{count}} Schritt",
     "steps_other": "{{count}} Schritte",
+    "allSteps": "Alle",
     "showAll": "Ganzen Graphen zeigen",
     "controls": "Zoom",
     "zoomIn": "Vergrößern",
@@ -1566,6 +1567,8 @@
     "more_one": "{{count}} weiterer Wert: Seite öffnen",
     "more_other": "{{count}} weitere Werte: Seite öffnen",
     "address": "Webadresse",
-    "truncated": "Nur die nächsten 150 werden gezeigt. Verschieben Sie den Fokus, um mehr zu sehen."
+    "truncated": "Nur die nächsten {{count}} werden gezeigt, weiter entfernte fehlen. Wählen Sie weniger Schritte oder verschieben Sie den Fokus, um mehr zu sehen.",
+    "tooLarge": "Dieses Projekt ist zu groß, um es auf einmal zu zeigen (mehr als {{count}}). Wählen Sie einen Datensatz, um seine Umgebung zu sehen.",
+    "wholeProject": "Ganzes Projekt"
   }
 }

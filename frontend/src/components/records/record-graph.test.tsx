@@ -12,6 +12,7 @@ import {
 } from "@/api/app/sdk.gen"
 import type { GraphOut, RecordOut } from "@/api/app/types.gen"
 import { RecordList } from "@/components/records/record-list"
+import { invalidateGraphs } from "@/hooks/use-neighbourhood"
 import fixture from "@/test/fixtures/record-schemas.json"
 import { projectFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
@@ -51,6 +52,14 @@ const line = (source: string, target: string, name: string | null, label: string
 /** The vase links to the lid, a term, a web address and a record elsewhere; the term is used by the vase, a bowl and a record of
  * another project. */
 const GRAPHS: Record<string, GraphOut> = {
+  // The whole project is asked first; this one is too large, so the graph starts on the record the server picks (WP-234 D5, D6).
+  "doc:": {
+    start: "VASE22",
+    truncated: true,
+    too_large: true,
+    nodes: [node("VASE22", "Vase", "record")],
+    lines: [],
+  } as GraphOut,
   "doc:VASE22": {
     start: "VASE22",
     truncated: false,
@@ -124,7 +133,7 @@ beforeEach(() => {
     async ({ path }) => ({ data: path.record_id === "VASE22" ? VASE : LID }) as never
   )
   vi.mocked(entryGraph).mockImplementation(
-    async ({ path, query }) => ({ data: GRAPHS[`${path.slug}:${query?.id}`] }) as never
+    async ({ path, query }) => ({ data: GRAPHS[`${path.slug}:${query?.id ?? ""}`] }) as never
   )
   vi.mocked(getResource).mockResolvedValue({
     data: {
@@ -145,7 +154,9 @@ const showGraph = async () => {
   await userEvent.click(await screen.findByRole("button", { name: "Graph" }))
   return canvas()
 }
-const graphCalls = () => vi.mocked(entryGraph).mock.calls.map(([options]) => `${options.path.slug}:${options.query?.id}`)
+const graphCalls = () =>
+  vi.mocked(entryGraph).mock.calls.map(([options]) => `${options.path.slug}:${options.query?.id ?? ""}`)
+const depths = () => vi.mocked(entryGraph).mock.calls.map(([options]) => options.query?.depth)
 const menuItem = async (label: string, item: string) => {
   await userEvent.click(within(await canvas()).getByRole("button", { name: `Actions for ${label}`, hidden: true }))
   await userEvent.click(await screen.findByRole("menuitem", { name: item }))
@@ -165,9 +176,12 @@ describe("Records page graph (WP-231)", () => {
     expect(screen.getByRole("button", { name: "Graph" })).toHaveAttribute("aria-pressed", "true")
   })
 
-  it("starts on the most recently changed record with what it links to; no web address, code or CRM name (D1, ADR-0023)", async () => {
+  it("a project too large to show at once starts on its most connected record with 2 steps and a note (WP-234 D5, D6)", async () => {
     const region = await showGraph()
-    expect(graphCalls()).toEqual(["doc:VASE22"])
+    expect(graphCalls()).toEqual(["doc:", "doc:VASE22"])
+    expect(depths()).toEqual([undefined, 2])
+    expect(screen.getByRole("button", { name: "2 steps" })).toHaveAttribute("aria-pressed", "true")
+    expect(screen.getByRole("status")).toHaveTextContent("too large to show at once (more than 500). Pick a record")
     expect(await within(region).findByRole("button", { name: "Lid", hidden: true })).toBeInTheDocument()
     expect(within(region).getByRole("button", { name: "Glass", hidden: true })).toBeInTheDocument()
     expect(within(region).getByText("Loan copy")).toBeInTheDocument()
@@ -192,7 +206,7 @@ describe("Records page graph (WP-231)", () => {
   it("moves the focus on a click and fetches that neighbourhood; the trail leads back", async () => {
     const region = await showGraph()
     await userEvent.click(await within(region).findByRole("button", { name: "Lid", hidden: true }))
-    await waitFor(() => expect(graphCalls()).toEqual(["doc:VASE22", "doc:LDZZ22"]))
+    await waitFor(() => expect(graphCalls()).toEqual(["doc:", "doc:VASE22", "doc:LDZZ22"]))
     await waitFor(async () => expect(await canvas()).toHaveTextContent("Note: Cracked"))
     expect(await canvas()).not.toHaveTextContent("Blue glaze")
     const trail = screen.getByRole("navigation", { name: "Earlier focuses" })
@@ -228,5 +242,76 @@ describe("Records page graph (WP-231)", () => {
     await menuItem("Glass", "Open")
     expect(router.state.location.pathname).toBe("/p/voc/concepts")
     expect(router.state.location.search).toBe("?item=GLASSS")
+  })
+})
+
+/** A project that fits under the cap: the vase and the lid linked, a bell linked to nothing. */
+const WHOLE = {
+  start: null,
+  truncated: false,
+  too_large: false,
+  nodes: [node("VASE22", "Vase", "record"), node("LDZZ22", "Lid", "record"), node("BELL22", "Bell", "record")],
+  lines: [line("VASE22", "LDZZ22", null, "has part")],
+} as GraphOut
+
+describe("Records page graph: steps and the whole project (WP-234)", () => {
+  it("shows a whole project that fits, unlinked records too, without a focus; a record focuses, Whole project goes back", async () => {
+    vi.mocked(entryGraph).mockImplementation(
+      async ({ path, query }) => ({ data: query?.id ? GRAPHS[`${path.slug}:${query.id}`] : WHOLE }) as never
+    )
+    const region = await showGraph()
+    expect(await within(region).findByRole("button", { name: "Bell", hidden: true })).toBeInTheDocument()
+    expect(within(region).getByRole("button", { name: "Vase", hidden: true })).toBeInTheDocument()
+    expect(screen.queryByRole("navigation", { name: "Earlier focuses" })).toBeNull()
+    expect(screen.queryByRole("status")).toBeNull()
+    expect(document.body).not.toHaveTextContent(TECHNICAL)
+    await userEvent.click(within(region).getByRole("button", { name: "Lid", hidden: true }))
+    await waitFor(() => expect(graphCalls()).toEqual(["doc:", "doc:LDZZ22"]))
+    expect(screen.getByRole("navigation", { name: "Earlier focuses" })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Whole project" }))
+    expect(await within(await canvas()).findByRole("button", { name: "Bell", hidden: true })).toBeInTheDocument()
+    expect(screen.queryByRole("navigation", { name: "Earlier focuses" })).toBeNull()
+  })
+
+  it("chooses 1, 2, 3 steps or All around the focus; each is its own request", async () => {
+    await showGraph()
+    const steps = screen.getByRole("group", { name: "How far around the focus" })
+    expect(
+      within(steps)
+        .getAllByRole("button")
+        .map((button) => button.textContent)
+    ).toEqual(["1 step", "2 steps", "3 steps", "All"])
+    await userEvent.click(within(steps).getByRole("button", { name: "3 steps" }))
+    await userEvent.click(within(steps).getByRole("button", { name: "All" }))
+    await waitFor(() => expect(depths()).toEqual([undefined, 2, 3, 50]))
+    expect(within(steps).getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true")
+  })
+
+  it("Whole project of a project too large to show at once shows the note instead of a cut picture (D5)", async () => {
+    await showGraph()
+    await userEvent.click(screen.getByRole("button", { name: "Whole project" }))
+    await waitFor(() => expect(screen.queryByRole("region", { name: "Graph of the records" })).toBeNull())
+    expect(screen.getByRole("status")).toHaveTextContent("too large to show at once")
+  })
+
+  it("a cut neighbourhood says what was left out and how to see more", async () => {
+    vi.mocked(entryGraph).mockImplementation(async ({ path, query }) => {
+      const graph = GRAPHS[`${path.slug}:${query?.id ?? ""}`]
+      return { data: query?.id === "LDZZ22" ? { ...graph, truncated: true } : graph } as never
+    })
+    const region = await showGraph()
+    await userEvent.click(await within(region).findByRole("button", { name: "Lid", hidden: true }))
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Only the nearest 500 are shown"))
+    expect(screen.getByRole("status")).toHaveTextContent("Choose fewer steps")
+  })
+
+  it("refetches the shown graph after a record was saved", async () => {
+    vi.mocked(entryGraph).mockResolvedValue({ data: WHOLE } as never)
+    const { queryClient } = renderWithProviders(<RecordList project={doc()} />)
+    await userEvent.click(await screen.findByRole("button", { name: "Graph" }))
+    await canvas()
+    expect(graphCalls()).toEqual(["doc:"])
+    await invalidateGraphs(queryClient) // what a record save runs (invalidateRecords)
+    await waitFor(() => expect(graphCalls()).toEqual(["doc:", "doc:"]))
   })
 })

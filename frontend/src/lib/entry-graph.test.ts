@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { GraphOut, PropertyOut } from "@/api/app/types.gen"
 import type { RootUi } from "@/components/record-form/schema"
-import { capLeaves, entryLeaves, pageOf, recordLeaves, ringsOf, toEntryGraph } from "@/lib/entry-graph"
+import { capLeaves, entryLeaves, pageOf, placeGraph, recordLeaves, ringsOf, toEntryGraph } from "@/lib/entry-graph"
 
 const node = (id: string, kind: string, outer?: { slug: string | null; local_id: string | null }) => ({
   id,
@@ -74,6 +74,31 @@ describe("toEntryGraph (WP-231)", () => {
       ["doc:b", 1],
       ["doc:c", 2],
     ])
+  })
+})
+
+describe("placeGraph without a focus (WP-234)", () => {
+  it("places every node of a whole project once, linked ones next to each other, with no leaves", () => {
+    const ids = Array.from({ length: 30 }, (_, i) => `n${i}`)
+    const graph = {
+      nodes: ids.map((id) => ({
+        id,
+        label: id,
+        kind: "record" as const,
+        place: "here" as const,
+        slug: "d",
+        localId: id,
+        uri: null,
+      })),
+      edges: [{ id: "e", source: "n0", target: "n29", name: null, label: null }],
+      truncated: false,
+    }
+    const { places, leaves } = placeGraph(graph, null, 0)
+    expect(leaves).toEqual([])
+    expect(places.size).toBe(30)
+    expect(new Set([...places.values()].map(({ x, y }) => `${Math.round(x)}:${Math.round(y)}`)).size).toBe(30)
+    expect(Math.hypot(places.get("n0")!.x, places.get("n0")!.y)).toBe(0)
+    expect(Math.hypot(places.get("n29")!.x, places.get("n29")!.y)).toBe(300) // the linked node in the first ring
   })
 })
 

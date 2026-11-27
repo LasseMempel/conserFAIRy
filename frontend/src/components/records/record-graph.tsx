@@ -12,7 +12,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { useGraphLeaves } from "@/hooks/use-graph-leaves"
 import { targetOf, useEntryGraphFocus } from "@/hooks/use-neighbourhood"
 import { toProblem } from "@/lib/api-errors"
-import { pageOf, type EntryNode, type Target } from "@/lib/entry-graph"
+import { GRAPH_CAP, pageOf, type EntryNode } from "@/lib/entry-graph"
 
 /** "Open" and "Focus here" of a node (Task 1): a readable entry opens its page, an address shows in the technical details. */
 function useNodeActions(focus: (id: string) => void, showAddress: (uri: string | null) => void) {
@@ -31,15 +31,24 @@ function useNodeActions(focus: (id: string) => void, showAddress: (uri: string |
   }
 }
 
+/** The note above the graph: a whole project too large to show at once (D5), else what the cap left out and how to see more. */
+function useGraphNote(view: { tooLarge: boolean; graph?: { truncated: boolean } }): string | null {
+  const { t } = useTranslation()
+  if (view.tooLarge) return t("recordGraph.tooLarge", { count: GRAPH_CAP })
+  return view.graph?.truncated ? t("recordGraph.truncated", { count: GRAPH_CAP }) : null
+}
+
 /**
- * The records of a documentation project as a graph (WP-231): one record or term in the middle with what it links to and what links
- * to it (WP-042), its plain values as leaves (D3, at most 12, the rest with its page); a click moves the focus there and fetches
- * that neighbourhood, so a term shows the records of this project that use it. Starts on `start` (D1); read-only.
+ * The records of a documentation project as a graph (WP-231): the whole project when it fits under the cap (WP-234 D5), else one
+ * record or term in the middle with what it links to and what links to it (WP-042), any number of steps (D1), its plain values as
+ * leaves (D3, at most 12, the rest with its page); a click moves the focus there and fetches that neighbourhood, so a term shows the
+ * records of this project that use it. Read-only.
  */
-export function RecordGraph({ project, start }: { project: ProjectDetailOut; start: Target | null }) {
+export function RecordGraph({ project }: { project: ProjectDetailOut }) {
   const { t } = useTranslation()
   const [address, setAddress] = useState<string | null>(null)
-  const view = useEntryGraphFocus(project.slug, start, t("recordGraph.unnamed"))
+  const view = useEntryGraphFocus(project.slug, t("recordGraph.unnamed"))
+  const note = useGraphNote(view)
   const focused = view.graph?.nodes.find((node) => node.id === view.controls.current)
   const { leaves, more } = useGraphLeaves(focused)
   const actions = useNodeActions(view.controls.focus, setAddress)
@@ -47,14 +56,14 @@ export function RecordGraph({ project, start }: { project: ProjectDetailOut; sta
   return (
     <div className="grid gap-2">
       <GraphFrame
-        focus={view.controls}
+        focus={{ ...view.controls, showAllLabel: t("recordGraph.wholeProject") }}
         search={<RecordSearch slug={project.slug} onPick={view.go} />}
-        truncated={view.graph?.truncated ? t("recordGraph.truncated") : null}
+        truncated={note}
         canvasKey={view.key}
       >
         {view.query.isLoading && <Spinner aria-label={t("common.loading")} />}
         {view.query.error && <ProblemAlert problem={toProblem(view.query.error)} />}
-        {view.graph && view.controls.current && (
+        {view.graph && (
           <EntryCanvas
             graph={view.graph}
             focus={view.controls.current}

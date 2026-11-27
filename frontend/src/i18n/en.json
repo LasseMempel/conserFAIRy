@@ -1313,6 +1313,7 @@
     "depth": "How far around the focus",
     "steps_one": "{{count}} step",
     "steps_other": "{{count}} steps",
+    "allSteps": "All",
     "showAll": "Show the whole graph",
     "controls": "Zoom",
     "zoomIn": "Zoom in",
@@ -1566,6 +1567,8 @@
     "more_one": "{{count}} more value: open the page",
     "more_other": "{{count}} more values: open the page",
     "address": "Web address",
-    "truncated": "Only the nearest 150 are shown. Move the focus to see more."
+    "truncated": "Only the nearest {{count}} are shown; farther ones are left out. Choose fewer steps or move the focus to see more.",
+    "tooLarge": "This project is too large to show at once (more than {{count}}). Pick a record to see what is around it.",
+    "wholeProject": "Whole project"
   }
 }
