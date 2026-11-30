@@ -1,3 +1,3 @@
 date,package,size,tier,side,model,tokens,tool_calls,minutes,fix_rounds,held,own_decisions,batch_test_first_pass,review_findings,notes
-2026-11-30,WP-172,M,strong+review,backend+frontend+seeds,claude-opus-5-5,275999,189,27.3,1,0,1,yes,,"D4 sh:order taken without asking (confirmed by human)"
-2026-11-30,WP-227,M,strong+review,backend+frontend+seeds,claude-opus-5-5,325554,161,26.5,1,0,5,yes,,"~1000 lines, above M; decisions taken without asking"
+2026-11-30,WP-172,M,strong+review,backend+frontend+seeds,claude-opus-5-5,275999,189,27.3,1,0,1,yes,0,D4 sh:order taken without asking (confirmed by human)
+2026-11-30,WP-227,M,strong+review,backend+frontend+seeds,claude-opus-5-5,325554,161,26.5,1,0,5,yes,"4 (1 fixed, 3 open: Q187, Q188)","~1000 lines, above M; decisions taken without asking"

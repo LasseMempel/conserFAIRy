@@ -1,6 +1,6 @@
 # WP-172: A form has no start page
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-156   ·   Size: M (one commit series)
 
@@ -87,3 +87,16 @@ Done as specified, plus D4. `profile/schema` route tests removed (`tests_profile
 created records without a class now name it (`DOC` = the `GOOD` profile's page in `core/testing/records.py`, `OBJ` for `things`).
 
 ## Review
+2026-11-30, batch review (Claude Opus 5.5, fresh session) of `reviewed..HEAD`.
+- Scope, acceptance criteria, tests: all tasks done; D1–D4 as decided. `make tested` confirms the batch-end run covers this code.
+- Review focus: `ProfileStartIn.class_` keeps `HttpUri` (length and URI checks) and now forbids extra keys (`default_class` is
+  422, `tests_profile_start.py`); `rg default_class` outside migrations, archive and tests asserting its absence is empty.
+- Permissions: changed endpoints (`POST`/`PUT profile`, record create, `records/schema`) keep their allowed/denied tests; the
+  dropped `GET profile/schema` answers 404 (test kept as `TestApi`).
+- Seams looked at: `ReleaseService` snapshot, `PinnedProfile` (`find`, `form`, `choices`), `class_form()` callers, SHACL writer
+  and reader (`sh:order`, `HANDLED_HEADER` keeps `cfy:defaultShape` so older files import without a note), `seed_example`,
+  `report-keys.ts`, `use-designer-copy.ts`, `record-editor.tsx` (`records/new` without `class` shows the chooser,
+  an unknown class the existing "no page" message), `newRecordPath` callers (all name a class; typecheck).
+- UI text: "New record" / "Neuer Datensatz" and the chooser follow the glossary; one primary button stays.
+- Findings: none.
+Verdict: **pass**.

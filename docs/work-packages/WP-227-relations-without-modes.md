@@ -1,6 +1,6 @@
 # WP-227: Relations without modes
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-172   ·   Size: M (one commit series; upper end, see Out of scope)
 
@@ -102,3 +102,27 @@ relations read back from a page on every change (not only when the relation is a
 hand-written lines with tests, above the ~800 of an M package; not split, since the frontend part was needed for typecheck.
 
 ## Review
+2026-11-30, batch review (Claude Opus 5.5, fresh session) of `reviewed..HEAD`.
+- Scope, acceptance criteria, tests: tasks 1–6 done; D1–D3 as decided. `make tested` confirms the batch-end run covers this code.
+  Tests rewritten for the removed `nesting` (mode picker, `setMode`, `ui:nesting`, report keys `list`/`reference`) test replaced
+  behaviour; the Result does not name them one by one (minor, accepted).
+- Review focus: no reader keeps a stored `nesting` (`rg nesting` finds only the import note and tests asserting its absence).
+  The kind comes from one function, `profile_tree.relation()`, via `ProfileTree(fields, pages)` in schema builder, validator
+  (`FormView`), link rows, names, identifier suggestions (`records.py` `_collect`), RDF writer and SHACL writer/reader;
+  `relationOf` in `profile-draft.ts` is its frontend twin. `tests_audit.py` matrix updated (check 12). Structure errors
+  cannot be bypassed: SHACL import (`ProfileImportService.after_create`) and derive both go through `ProfileService.create` →
+  `ProfileContent`.
+- Seams looked at: `ProfileTree` callers (all pass the pages of their profile or snapshot), `RecordFit`/`ProfileFit`,
+  `records/schema` ETag (release pk covers the pages), `ShaclFields._value_kind`/`_relation`/`_section`, `ShaclProfileMapper._check_lists`
+  and `_report`, `FormsDraft.addForm`/`adoptParts`/`withBackReferences`, `profile-designer.tsx` (every change passes
+  `withBackReferences`; the save still carries the base revision, ADR-0024), `node-field.tsx`, `linked-lists.ts`.
+- Findings:
+  1. `fixtures/examples/README.md:8` still described the example with "linked lists" and "picked". **Fixed** (docs only, no test).
+  2. D2's "removing a page is refused while relations point to it" is not built (no remove-page action exists; a `PUT profile`
+     with fewer pages turns those relations into empty parts). **Open → Q187** (with WP-229/230).
+  3. `backend/core/schemas/profiles.py:250` refuses every multi-step link stored in the target records, stricter than D1's wording.
+     **Open → Q188 (7)**, recommendation accept.
+  4. Implementer choices (1)–(6) not yet confirmed by the human: verdicts in **Q188**, all recommended to keep; (2) with a
+     follow-up for WP-230 (say why the forward field cannot be removed).
+- Special cases (check 13): none added; the three kinds replace three modes.
+Verdict: **pass** (finding 1 fixed; 2–4 open in Q187, Q188).

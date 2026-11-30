@@ -16,19 +16,18 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 ## Order of the next batches (human, 2026-11-12; 2026-11-17; 2026-11-18; 2026-11-20; 2026-11-22; 2026-11-24; 2026-11-26)
 The only place the order is written. Every Prepare starts here with the first line; when every package of a batch is done, its line goes
 (at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). The next seam audit (`docs/audit/`) follows
-line 5, Test cleanup (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11
+line 4, Test cleanup (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11
 audit rows wait for it. Lines "RDF everywhere", "Data format decision", "KuR seed and SHACL layout follow-up" and "Own and foreign by namespace",
-"Move to conserFAIRy addresses", "Namespaces of any scheme", "Data model and documentation graphs" and "Graph navigation" left the queue after their batch review (2026-11-26, 2026-11-27, 2026-11-30).
-1. Forms without relation modes, rules (ADR-0028 amended 2026-11-26; split human 2026-11-30): 172, 227.
-2. Forms without relation modes, screens: 228, 238, 229, 230.
-3. KuR data model on plain CIDOC CRM: 239 (human 2026-11-30; after the rules batch, so the generator has no modes).
-4. Form follow-ups: 181, 177, 171.
-5. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
-6. Comments: 050, 052.
-7. FrankenVoc on conserFAIRy vocabularies: 065, 207 (if there is time before the meeting).
-8. Documentation CSV (ADR-0030): 041, 138, 164, 165.
-9. Then the special-case audit 187, 183, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
-10. Usability: 174, 175, 173, then 176.
+"Move to conserFAIRy addresses", "Namespaces of any scheme", "Data model and documentation graphs", "Graph navigation" and "Forms without relation modes, rules" left the queue after their batch review (2026-11-26, 2026-11-27, 2026-11-30).
+1. Forms without relation modes, screens: 228, 238, 229, 230.
+2. KuR data model on plain CIDOC CRM: 239 (human 2026-11-30; after the rules batch, so the generator has no modes).
+3. Form follow-ups: 181, 177, 171.
+4. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
+5. Comments: 050, 052.
+6. FrankenVoc on conserFAIRy vocabularies: 065, 207 (if there is time before the meeting).
+7. Documentation CSV (ADR-0030): 041, 138, 164, 165.
+8. Then the special-case audit 187, 183, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
+9. Usability: 174, 175, 173, then 176.
 
 ## Editing (human, 2026-11-12)
 Vocabularies, ontologies and forms become editable. Paths: vocabularies in the detail view, tree (hierarchy) and table;
