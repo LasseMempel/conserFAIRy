@@ -1,6 +1,6 @@
 # WP-234: Documentation graph: any number of steps and the whole project
 
-Status: review
+Status: done
 
 Tier: strong+review   ·   Depends on: WP-042, WP-231   ·   Size: M (one commit series)
 
@@ -109,3 +109,23 @@ record, replaced by D5/D6: now the too-large start with 2 steps); other record-g
 No seed change, no new dependency.
 
 ## Review
+2026-11-30, Claude Opus 5.5 (fresh session), diff `reviewed..HEAD` (WP-234 commits aa9c123, e133ab0, 9a59263, dd37ef8).
+1. Scope: Tasks 1–6 done; the move commit has no behaviour change; no new dependency, no seed change.
+2. Acceptance: steps 3 and All, All at the cap, whole project with an unlinked record, leak test, too large (both cap cases),
+   404/200, query count per ring and for the whole project — all in `core/tests_neighbourhood.py`; `make tested` covers HEAD.
+3–7. No new entity or field; the endpoint stays behind `ProjectService.get` (404 for unreadable projects, both modes);
+   `depth` 1–50 and `id` (`LocalId | None`) validated by the API; no raw SQL added (CTEs stay in `graph.py`); settings untouched.
+8. Size limits pass (`check_rules.py` in the batch-end run); rewritten tests named in § Result with a reason that holds
+   (replaced behaviour: WP-231 D1 start, depth 3 → 422).
+9. New strings de + en follow the glossary (record / Datensatz); no addresses in the notes; no new primary button.
+10. STATUS, CHANGELOG, Q185 present.
+11. Seams looked at: `GraphService.neighbourhood` (only reader `NeighbourhoodService`), `Rings` (`graph_rings.py`), `MAX_DEPTH`
+   (also `ResourceQuery` ancestors, `tests_resource_query.py`: unchanged value), `invalidateGraphs` (matches the whole-project
+   key by `_id`), `FocusBar`/`ALL_STEPS` on the class graph (`use-graph-focus.ts`, client-side cut at its own cap). Read-only
+   endpoint, no write path. Review focus: whole-project mode expands only the project's own active entries (`Rings.project_id`);
+   incoming rows and `most_connected` count only active entries of `visible` projects; the cap holds per ring at every depth, and
+   a whole project over the cap returns one node (no unbounded answer).
+12–13. Not touched / no new per-kind rule.
+Observation, no action: `most_connected` counts `links_out` and `links_in` over two joins (distinct counts, correct); the join
+grows with out × in rows per entry, only on projects above the cap. Acceptable at today's sizes.
+Verdict: **pass**.
