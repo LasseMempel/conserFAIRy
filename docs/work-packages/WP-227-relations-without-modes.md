@@ -1,6 +1,6 @@
 # WP-227: Relations without modes
 
-Status: ready   <!-- set on the human's instruction 2026-11-30 ("set the batch ready if everything is decided") -->
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-172   ·   Size: M (one commit series; upper end, see Out of scope)
 
@@ -93,5 +93,12 @@ structure errors cannot be bypassed through import or derive.
 None.
 
 ## Result
+Implemented as specified (D1–D3). `ProfileTree(fields, pages)` derives `part` / `here` / `there` (`TreeNode.relation`); every reader
+(schema builder, validator, link rows, names, identifier suggestions, RDF and SHACL writers, import report) uses it. `ProfileContent`
+checks `profile.path_through_page`, `profile.inverse_link_in_part` and the back reference; an entity field without `target_class` is
+`profile.entity_target` (the old `profile.entity_nesting` without the nesting half). The designer completes missing forward fields of
+relations read back from a page on every change (not only when the relation is added). Test fixtures: the `GOOD` SHACL profile and
+`documentation()` got an (empty) page for objects, so their "Objects" relation still links records. Size: about 1000 changed
+hand-written lines with tests, above the ~800 of an M package; not split, since the frontend part was needed for typecheck.
 
 ## Review

@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-227: Relations without modes (2026-11-30)
+- A field's `nesting` is gone (ADR-0028 § 3 as amended): an entity field to a class with a page links records, stored in this record (last step forward) or read back from the target records (inverse; their page holds the forward field), else it is a part. `ProfileTree(fields, pages)` derives it (`TreeNode.relation`: `part` | `here` | `there`); `ProfileSchemaBuilder`, `RecordValidator`, `FormView` and the RDF writer take the pages of their profile or snapshot.
+- Profile checks: a `PUT` with `nesting` is 422 (extra field); `profile.path_through_page` (a path continues behind a page), `profile.inverse_link_in_part` (an inverse link to a page after a part), `profile.list_back_reference_missing` (kept); `profile.entity_nesting` → `profile.entity_target`; `profile.nesting_not_entity` and `profile.list_target_missing` are gone.
+- Record schemas: `ui:nesting` → `ui:relation` (`part` | `records`, `SCHEMA_VERSION` 9). SHACL: the writer drops `cfy:nesting`; the reader ignores it with a note and maps a `sh:node` to a root shape as a relation; the import report counts `relations.stored_here` / `stored_there`.
+- Designer: the mode picker is gone; field settings say what a relation is and offer "open the page" or "give it its own page" (D2: the fields inside move to the new page, each once); a relation read back from a page gets the forward field there on every change. Technical details show the derived relation.
+- Seeds (D3): `build.py` writes no `cfy:nesting` (KuR shapes regenerated, no other change); the measure stores its interventions (`hatEingriff`) and the sampling its sample (`entnommeneProbe`), the other side reads them back; `kur-example.json` and `kulturerbe-formular.ttl` follow. Dev databases need a reseed (stored profiles with `nesting` no longer validate).
+
 ### WP-172: A form has no start page (2026-11-30)
 - `Profile.default_class` is gone (migration 0013), with `ProfileContent.default_class`, the `profile.default_class_unknown` check, `ProfileOut`/`ProfileUpdate.default_class` (a `PUT` with it is 422, extra field) and the release snapshot key. Pages keep the order they were added (D2); `class_form()` and `PinnedProfile.form()` need the class.
 - `POST profile` takes `class` (the first page) instead of `default_class`; an unknown class is `profile.class_unknown`. `POST …/records` and `GET …/records/schema` without `class` answer 422 `record.class_unknown`. `GET profile/schema` is dropped (D3).

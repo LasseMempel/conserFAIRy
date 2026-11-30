@@ -19,8 +19,9 @@ One page: **rules an agent would not find by searching** (history: `CHANGELOG.md
 - Imports: strict per Q27 (ADR-0029 § 1). Frozen new editions diff by local id, removed → deprecated. `continued` imports with
   `addresses=conserfairy` mint notations for entries inside the file's namespace, old URIs become matches. File codes stay as
   `data.notation` (unless `codes=conserfairy`), unique per project, fixed.
-- Profiles: `class_forms` (one per class, page order = order added; no start page: callers name the class); `PUT` needs `revision`. Nesting `inline` | `list` (stored only in
-  the child's back reference) | `reference`. A term field without own bindings uses its class form's `vocabulary_defaults`
+- Profiles: `class_forms` (one per class, page order = order added; no start page: callers name the class); `PUT` needs `revision`. No stored mode (WP-227): an entity field to a
+  class with a page links records, stored here (last step forward) or read back from the target, which holds the forward field
+  (inverse); else a part. `ProfileTree(fields, pages)` derives it; a path ends at a page. A term field without own bindings uses its class form's `vocabulary_defaults`
   (Q120). A `sh:node` to a root shape is a relation, never walked into.
 - Records: one `Resource` per thing of any class form of the **pinned release**; structure errors block, the rest warns
   (ADR-0017). Deprecated records are read-only and hidden; writes and re-pin lock the `Project` row (ADR-0024) and rewrite
