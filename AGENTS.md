@@ -57,7 +57,7 @@ If nothing is delegable, **stop** and say which packages need to be written or a
 received "next" is the **coordinator**: it does not implement or review itself and does not read diffs; it keeps only the reports.
 1. Per delegable package, in dependency order and **one at a time** (one working tree, commits on `master`): start a fresh subagent
    (Agent tool, general-purpose) with the briefing "Implement `docs/work-packages/WP-xxx.md` by AGENTS.md § Batch cycle 3; read only its
-   Read first; end with the report below". Model by tier: `cheap` → `sonnet`, `strong` → the coordinator's own model. After it
+   Read first; end with the report below". Every subagent runs on the coordinator's model (tiered models: Q186). After it
    returns, check `make next` and `git log` (status set, commits there), then start the next one.
 2. **Hold, don't guess:** a subagent that needs the human (a blocking spec question, a decision a package does not cover, two failed
    fix rounds, a change to an accepted ADR, a security doubt) stops without committing half work and reports the question. The

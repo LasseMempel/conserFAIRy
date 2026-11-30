@@ -78,8 +78,23 @@ classes and properties into it (reused elements keep their canonical URIs, ADR-0
   questions in natural language over a project, answered through safe query builders, never by running generated SPARQL (ADR-0018; Q72).
 - **Reconciliation API**: the W3C Entity Reconciliation API for public vocabularies, so OpenRefine and other tools can link to our
   concepts; also usable by our own CSV import (Q73).
+- **Visual overhaul after a survey of similar tools** (human 2026-11-30, after some functional batches): walk through Protégé,
+  X3ML/xTree, WissKI, Omeka S, ResearchSpace and SkoHub pages, note per tool the user-facing functions and screen patterns that fit
+  our journeys (vocabulary, data model, form, documentation, publishing), and decide which ideas to reuse; then one coordinated
+  overhaul batch (theme, layout, navigation) instead of piecemeal changes. Goes with WP-174 (journeys) and WP-175 (wording).
 - Not planned (human, 2026-11-11): 3D models, RTI and multispectral imaging, analysis data (XRF spectra), environmental sensor time
   series; data volumes beyond what the app can handle.
+
+## Workflow ideas (how agents work on this repo, not app features)
+- **Tiered agents across tools**: Q186.
+- **Lighter Prepare and Approve** (human 2026-11-30): Prepare drafted by a subagent (package files, size check, split), the
+  coordinator only presents the decision list; the list is also written to one file (`docs/decisions-pending.md`) where the human can
+  answer inline; Approve (writing answers into packages, open questions, ADRs, `Status: ready` where the human said so) by a subagent
+  that reads that file. The next batch can be prepared while the current one is implemented when it does not touch the same packages.
+- **Agent coordination dashboard** (human 2026-11-30, homelab, all projects): one page, remotely reachable, showing per project the
+  running batch, each package's status, and every blocker waiting for the human; the human answers there, the answer lands in the
+  repo (the decisions file above, a commit), and the waiting agent picks it up and continues when no question is left. Builds on
+  the decisions file and the report format of AGENTS.md § Running a batch with subagents.
 
 ## Open questions of backlog ideas
 
