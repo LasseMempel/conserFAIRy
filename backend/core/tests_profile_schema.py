@@ -18,7 +18,7 @@ from core.services.profiles import ProfileService
 from core.services.record_forms import effective_fields
 from core.services.record_validation import RecordValidator
 from core.services.releases import ReleaseService
-from core.testing.profiles import GOOD, content, import_profile, reimport, validated_form
+from core.testing.profiles import GOOD, content, first_form, import_profile, reimport, validated_form
 from core.testing import client_for
 from core.testing.records import BACK_KEY, INT, LIST_KEY, OBJECT
 
@@ -293,10 +293,11 @@ def kur(db):
 
 
 def test_kur_schemas_and_empty_record(kur):
-    builder = ProfileSchemaBuilder(kur.default_form["fields"], kur.default_form["groups"])
+    objekt = first_form(kur)
+    builder = ProfileSchemaBuilder(objekt["fields"], objekt["groups"])
     for schema in (builder.structure(), builder.conformance()):
         Draft202012Validator.check_schema(schema)
-    issues = RecordValidator(kur.default_form["fields"]).check({})
+    issues = RecordValidator(objekt["fields"]).check({})
     expected = builder.conformance()["required"]
     assert sorted(i["path"].lstrip("/") for i in issues) == sorted(expected)
     requirement = {node.key: node.requirement for node in builder.tree.root.ordered()}
@@ -321,12 +322,12 @@ def test_round_trip_small_fixture(ontology):
 def test_round_trip_keeps_the_term_class_of_term_fields(ontology):  # WP-158 D1
     project, _ = import_profile(None, GOOD, mode="continued")
     profile = Profile.objects.get(project=project)
-    form = profile.default_form
+    form = first_form(profile)
     term = field([CRM + "P45_consists_of"], "concept", label={"en": "Material"}, target_class=EX + "Material", order=90)
     term["bindings"] = [{"scheme": "https://example.org/voc/scheme"}]
-    profile = ProfileService().update(project, [{**form, "fields": form["fields"] + [term]}], profile.default_class)
+    profile = ProfileService().update(project, [{**form, "fields": form["fields"] + [term]}])
     assert reimport(profile) == content(profile)
-    stored = next(f for f in profile.default_form["fields"] if f["path"][0]["property"] == CRM + "P45_consists_of")
+    stored = next(f for f in first_form(profile)["fields"] if f["path"][0]["property"] == CRM + "P45_consists_of")
     assert stored["target_class"] == EX + "Material" and "class" not in stored["path"][0]
 
 
@@ -361,7 +362,6 @@ class TestApi:
         Membership.objects.create(project=private, user=users["viewer"], role="viewer")
         client = client_for(actor, users)
         for url in (
-            f"/api/projects/{slug}/profile/schema?kind=conformance",
             f"/api/projects/{slug}/rdf",
             f"/api/projects/{slug}/rdf?format=jsonld",
         ):
@@ -371,14 +371,9 @@ class TestApi:
         users, _ = world
         import_profile(users["owner"], slug="pub", mode="continued", visibility="public")
         client = client_for("anonymous", users)
-        response = client.get("/api/projects/pub/profile/schema", {"kind": "ui"})
-        assert response.status_code == 200 and "ui:order" in response.json()
         assert (
-            client.get(
-                "/api/projects/pub/profile/schema", {"kind": "ui"}, HTTP_IF_NONE_MATCH=response["ETag"]
-            ).status_code
-            == 304
-        )
+            client.get("/api/projects/pub/profile/schema").status_code == 404
+        )  # gone, WP-172 D3: records/schema?class=
         shapes = client.get("/api/projects/pub/rdf")
         assert shapes["Content-Type"].startswith("text/turtle") and b"cfy:Profile" in shapes.content
         assert shapes["Content-Disposition"] == 'attachment; filename="pub.shacl.ttl"'
@@ -398,5 +393,4 @@ class TestApi:
         assert set(released.subjects(RDF.type, CFY.Profile)) == {URIRef(UriBuilder().project_uri(project))}
         assert client.get("/api/projects/pub/releases/2/rdf").status_code == 404
         assert client.get("/api/projects/pub/releases/1/rdf?format=xml").status_code == 422
-        assert client.get("/api/projects/pub/profile/schema", {"kind": "other"}).status_code == 422
         assert Project.objects.get(slug="pub").kind == "profile"

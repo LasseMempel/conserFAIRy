@@ -3,7 +3,7 @@
 import json
 
 import pytest
-from rdflib import Graph, URIRef
+from rdflib import Graph
 from rdflib.namespace import SH
 
 from core.models import Profile, Project, Release
@@ -31,15 +31,11 @@ def typed(form: dict, *more: dict) -> dict:
 
 
 def three_forms(users, ontology) -> Profile:
-    """Object (default) with interventions as a linked list and an owner picked from the person records."""
+    """Pages person, intervention, object (in this order): the object lists interventions and picks an owner from the persons."""
     owner = users["owner"]
     project = ProjectService(owner).create({"slug": "three", "kind": "profile", "title": {"en": "three"}})
     forms = [typed(PERSON), typed(INTERVENTION), typed(OBJECT, {**OWNER, "target_class": PERSON_CLASS})]
-    return ProfileService(owner).create(project, Release.objects.filter(project=ontology).last(), forms, OBJ)
-
-
-def by_class(data: dict) -> dict:
-    return {**data, "class_forms": sorted(data["class_forms"], key=lambda form: form["class"])}
+    return ProfileService(owner).create(project, Release.objects.filter(project=ontology).last(), forms)
 
 
 def shapes(profile: Profile) -> Graph:
@@ -53,10 +49,12 @@ def codes(body: str) -> list[str]:
 
 
 # --- export ------------------------------------------------------------------------------------------------------
-def test_export_names_the_default_and_the_relation_modes(world, ontology):
+def test_export_writes_the_page_order_and_the_relation_modes(world, ontology):
     graph = shapes(three_forms(world[0], ontology))
     profile = next(graph.subjects(CFY.rootShape, None))
-    assert graph.value(graph.value(profile, CFY.defaultShape), SH.targetClass) == URIRef(OBJ)
+    assert (profile, CFY.defaultShape, None) not in graph  # no page comes first (WP-172)
+    pages = sorted(graph.objects(profile, CFY.rootShape), key=lambda root: int(graph.value(root, SH.order)))
+    assert [str(graph.value(root, SH.targetClass)) for root in pages] == [PERSON_CLASS, INT, OBJ]
     paths = {ps: graph.value(ps, SH.path) for ps in graph.subjects(CFY.nesting, None)}
     modes = {
         (str(graph.value(path, SH.inversePath) or path), str(graph.value(ps, CFY.nesting)))
@@ -72,9 +70,9 @@ def test_export_names_the_default_and_the_relation_modes(world, ontology):
 
 
 # --- round trip --------------------------------------------------------------------------------------------------
-def test_round_trip_keeps_three_class_forms_and_their_modes(world, ontology):
+def test_round_trip_keeps_three_class_forms_their_order_and_their_modes(world, ontology):
     profile = three_forms(world[0], ontology)
-    assert by_class(reimport(profile)) == by_class(content(profile))
+    assert reimport(profile) == content(profile)
 
 
 def test_round_trip_keeps_qualified_intermediate_steps(world, ontology):
@@ -88,7 +86,7 @@ def test_round_trip_keeps_qualified_intermediate_steps(world, ontology):
         field([step(part, EX + "B"), step(EX + "title")], "text", "text", "B title", 20, datatype=XSD + "string"),
     ]
     release = Release.objects.filter(project=ontology).last()
-    profile = ProfileService(owner).create(project, release, [{"class": EX + "Doc", "fields": fields}], EX + "Doc")
+    profile = ProfileService(owner).create(project, release, [{"class": EX + "Doc", "fields": fields}])
     assert reimport(profile) == content(profile)
 
 
@@ -99,19 +97,17 @@ def test_import_dry_run_equals_real_import(world, ontology):
     project, report = service.run(body, "p.ttl", "copy", "reused")
     assert json.dumps(checked, sort_keys=True) == json.dumps(report, sort_keys=True)
     assert report["class_forms"] == 3 and report["relations"] == {"list": 1, "reference": 2}
-    assert report["default_class"] == OBJ
+    assert "default_class" not in report
     stored = Profile.objects.get(project=project)
-    assert stored.default_class == OBJ and {form["class"] for form in stored.class_forms} == {OBJ, INT, PERSON_CLASS}
+    assert [form["class"] for form in stored.class_forms] == [PERSON_CLASS, INT, OBJ]
 
 
 # --- refusals ----------------------------------------------------------------------------------------------------
 SHAPE = 's:{name} a sh:NodeShape ; sh:targetClass ex:{cls} ; sh:property [ sh:path ex:name ; sh:name "N"@en ; sh:datatype xsd:string ] .\n'
 
 
-def two_roots(first: str, second: str, default: bool = True, extra: str = "") -> str:
-    header = HEADER.replace(
-        "cfy:rootShape s:DocShape .", "cfy:rootShape s:A, s:B" + (" ; cfy:defaultShape s:A ." if default else " .")
-    )
+def two_roots(first: str, second: str, extra: str = "") -> str:
+    header = HEADER.replace("cfy:rootShape s:DocShape .", "cfy:rootShape s:A, s:B .")
     return header + SHAPE.format(name="A", cls=first) + SHAPE.format(name="B", cls=second) + extra
 
 
@@ -119,8 +115,17 @@ def test_two_root_shapes_of_one_class_are_refused(db):
     assert "shacl.class_twice" in codes(two_roots("Doc", "Doc"))
 
 
-def test_several_root_shapes_need_a_default(db):
-    assert "shacl.default_missing" in codes(two_roots("Doc", "Part", default=False))
+def test_page_order_from_sh_order_and_an_old_default_shape_is_ignored(db):
+    """WP-172: root shapes in `sh:order`, ties by shape IRI; `cfy:defaultShape` of older files is read without a note."""
+    body = two_roots("Doc", "Part", "s:B sh:order 0 .\ns:A sh:order 1 .\n").replace(
+        "cfy:rootShape s:A, s:B .", "cfy:rootShape s:A, s:B ; cfy:defaultShape s:A ."
+    )
+    result = ShaclProfileMapper(Graph().parse(data=PREFIXES + body, format="turtle")).map()
+    assert [form["class"] for form in result.extra["class_forms"]] == [EX + "Part", EX + "Doc"]
+    unordered = ShaclProfileMapper(Graph().parse(data=PREFIXES + two_roots("Part", "Doc"), format="turtle")).map()
+    assert [form["class"] for form in unordered.extra["class_forms"]] == [EX + "Part", EX + "Doc"]  # s:A, s:B
+    assert result.report["notes"] == unordered.report["notes"] and result.report["unsupported"] == []
+    assert "default_class" not in result.extra
 
 
 def test_a_linked_list_without_back_reference_is_refused(db):
@@ -137,14 +142,14 @@ def test_a_root_shape_link_without_mode_is_pick_existing(db):
     doc = next(form for form in result.extra["class_forms"] if form["class"] == EX + "Doc")
     relation = next(f for f in doc["fields"] if f.get("value_kind") == "entity")
     assert (relation["nesting"], relation["target_class"]) == ("reference", EX + "Part")
-    assert len(doc["fields"]) == 2 and result.extra["default_class"] == EX + "Doc"
+    assert len(doc["fields"]) == 2
 
 
-def test_a_single_root_file_needs_no_default(db):
+def test_a_single_root_file(db):
     result = ShaclProfileMapper(
         Graph().parse(data=ttl(HEADER + SHAPE.format(name="DocShape", cls="Doc")).decode(), format="turtle")
     ).map()
-    assert result.extra["default_class"] == EX + "Doc" and result.report["class_forms"] == 1
+    assert [form["class"] for form in result.extra["class_forms"]] == [EX + "Doc"] and result.report["class_forms"] == 1
 
 
 # --- record report -----------------------------------------------------------------------------------------------

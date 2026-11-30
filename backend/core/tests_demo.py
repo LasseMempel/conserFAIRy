@@ -26,11 +26,10 @@ def example_records():
 
 
 def records_by_label() -> dict[str, Resource]:
-    """The object records (default page, WP-182) by their identification number."""
-    default = Project.objects.get(slug="kur-form").profile.default_class
+    """The object records (the hub, WP-182) by their identification number."""
     return {
         r.data["hatKennzeichnungsnummer"]["P190_has_symbolic_content"]: r
-        for r in example_records().filter(type=default)
+        for r in example_records().filter(type=KUR + "Objekt")
     }
 
 
@@ -120,12 +119,13 @@ def nestings(form: dict) -> set[tuple[str, str]]:
 
 
 def test_the_kur_form_turns_around_the_object_and_the_example_has_records_on_each_page():
-    """WP-161, WP-182: the KuR form is a set of class forms with relation modes; the object is the default page and lists
-    the documentations and activities; the example has records on every page."""
+    """WP-161, WP-182: the KuR form is a set of class forms with relation modes; the object is the hub and lists
+    the documentations and activities; the example has records on every page. No page is a start page (WP-172): the object
+    is the first in page order."""
     call_command("seed_demo")
     profile = Project.objects.get(slug="kur-form").profile
     forms = {local_name(form["class"]): form for form in profile.class_forms}
-    assert forms["Objekt"]["class"] == profile.default_class
+    assert profile.class_forms[0] is forms["Objekt"]
     lists = {
         "Dokumentation",
         "Zustandserfassung",

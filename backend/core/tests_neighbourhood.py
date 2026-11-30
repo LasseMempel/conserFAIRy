@@ -71,18 +71,18 @@ def museum(voc):
     prof = ProjectService(owner).create(
         {"slug": "forms", "kind": "profile", "title": {"en": "forms"}, "visibility": "public"}
     )
-    ProfileService(owner).create(prof, Release.objects.filter(project=onto).last(), [OBJECT_FORM], OBJ)
+    ProfileService(owner).create(prof, Release.objects.filter(project=onto).last(), [OBJECT_FORM])
     ReleaseService(owner).create(prof, "1")
     d, p = documentation(owner, "d", "public"), documentation(owner, "p", "private")
     Membership.objects.create(project=d, user=users["editor"], role="editor")
     service = records(d, owner)
-    vase = service.create({"label": "Vase", "material": [{"uri": TERM}], "sameAs": [{"uri": WEB}]})
-    jar = service.create({"label": "Jar", "seeAlso": [{"ref": vase.local_id}]})
-    lid = service.create({"label": "Lid", "seeAlso": [{"ref": jar.local_id}]})
-    old = service.create({"label": "Old", "seeAlso": [{"ref": vase.local_id}]})
+    vase = service.create({"label": "Vase", "material": [{"uri": TERM}], "sameAs": [{"uri": WEB}]}, OBJ)
+    jar = service.create({"label": "Jar", "seeAlso": [{"ref": vase.local_id}]}, OBJ)
+    lid = service.create({"label": "Lid", "seeAlso": [{"ref": jar.local_id}]}, OBJ)
+    old = service.create({"label": "Old", "seeAlso": [{"ref": vase.local_id}]}, OBJ)
     service.deprecate(old.local_id, None, old.updated_at)
     bowl = records(p, owner).create(
-        {"label": "Bowl", "material": [{"uri": TERM}], "sameAs": [{"uri": UriBuilder().resource_uri(vase)}]}
+        {"label": "Bowl", "material": [{"uri": TERM}], "sameAs": [{"uri": UriBuilder().resource_uri(vase)}]}, OBJ
     )
     return users, {"d": d, "p": p}, {"vase": vase, "jar": jar, "lid": lid, "old": old, "bowl": bowl}
 
@@ -203,7 +203,7 @@ class TestRings:
     def test_a_term_value_with_a_conserfairy_address_is_named(self, vocab, museum):
         users, projects, _ = museum
         uri = UriBuilder().resource_uri(Resource.objects.get(project__slug="thes", local_id="RSTXXX"))
-        cup = records(projects["d"], users["owner"]).create({"label": "Cup", "material": [{"uri": uri}]})
+        cup = records(projects["d"], users["owner"]).create({"label": "Cup", "material": [{"uri": uri}]}, OBJ)
         assert (
             ResourceLink.objects.get(source=cup, property=MATERIAL).target is None
         )  # stored as an address (WP-155 D8)
@@ -217,7 +217,7 @@ class TestRings:
         vase = made["vase"]
         uri = UriBuilder().resource_uri(vase)
         cup = records(projects["d"], users["owner"]).create(
-            {"label": "Cup", "material": [{"uri": uri}], "seeAlso": [{"ref": vase.local_id}]}
+            {"label": "Cup", "material": [{"uri": uri}], "seeAlso": [{"ref": vase.local_id}]}, OBJ
         )
         body = graph(users, "anonymous", "d", cup.local_id).json()
         assert uri not in nodes(body) and nodes(body)[vase.local_id]["outside"] is False
@@ -238,7 +238,7 @@ class TestRings:
 
         before = count()
         for i in range(5):
-            service.create({"label": f"Cup {i}", "seeAlso": [{"ref": made["vase"].local_id}]})
+            service.create({"label": f"Cup {i}", "seeAlso": [{"ref": made["vase"].local_id}]}, OBJ)
         assert count() == before
 
 
@@ -303,8 +303,8 @@ class TestEndpoint:
 def chain(projects, users, made) -> tuple[Resource, Resource]:
     """A knob linked to the lid and a box linked to the knob: from the vase 3 and 4 steps away (vase ← jar ← lid ← knob ← box)."""
     service = records(projects["d"], users["owner"])
-    knob = service.create({"label": "Knob", "seeAlso": [{"ref": made["lid"].local_id}]})
-    return knob, service.create({"label": "Box", "seeAlso": [{"ref": knob.local_id}]})
+    knob = service.create({"label": "Knob", "seeAlso": [{"ref": made["lid"].local_id}]}, OBJ)
+    return knob, service.create({"label": "Box", "seeAlso": [{"ref": knob.local_id}]}, OBJ)
 
 
 class TestSteps:
@@ -327,7 +327,7 @@ class TestSteps:
 class TestWholeProject:
     def test_every_active_record_also_unlinked_ones_and_what_they_link_to(self, museum):
         users, projects, made = museum
-        bell = records(projects["d"], users["owner"]).create({"label": "Bell"})  # linked to nothing
+        bell = records(projects["d"], users["owner"]).create({"label": "Bell"}, OBJ)  # linked to nothing
         response = graph(users, "anonymous", "d", None)
         assert response.status_code == 200
         body = response.json()
@@ -363,7 +363,7 @@ class TestWholeProject:
         private = records(projects["p"], users["owner"])
         lid = UriBuilder().resource_uri(made["lid"])
         for i in range(4):
-            private.create({"label": f"Cup {i}", "sameAs": [{"uri": lid}]})
+            private.create({"label": f"Cup {i}", "sameAs": [{"uri": lid}]}, OBJ)
         assert ResourceLink.objects.filter(target=made["lid"]).count() == 4  # resolved to the lid
         assert NeighbourhoodService(users["owner"]).most_connected(projects["d"]) == made["lid"]
         assert NeighbourhoodService(users["other"]).most_connected(projects["d"]) == made["vase"]
@@ -387,5 +387,5 @@ class TestWholeProject:
 
         before = count()
         for i in range(5):
-            service.create({"label": f"Cup {i}", "seeAlso": [{"ref": made["vase"].local_id}]})
+            service.create({"label": f"Cup {i}", "seeAlso": [{"ref": made["vase"].local_id}]}, OBJ)
         assert count() == before

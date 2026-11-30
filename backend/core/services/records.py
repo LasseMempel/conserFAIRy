@@ -151,7 +151,7 @@ class RecordService:
 
     @transaction.atomic
     def create(self, data: dict, class_iri: str | None = None, notation: str | None = None) -> Resource:
-        """A record of `class_iri` (default: the default class) at `notation`, else a generated one; a taken one answers 409."""
+        """A record of `class_iri` (none or unknown: 422 `record.class_unknown`) at `notation`, else a generated one; a taken one answers 409."""
         self._lock()
         profile = self.profile()
         record = self._insert(profile, profile.form(class_iri), data, notation)

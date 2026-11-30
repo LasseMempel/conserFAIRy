@@ -72,7 +72,7 @@ def forms(world):
         {"slug": "forms", "kind": "profile", "title": {"en": "forms"}, "visibility": "public"}
     )
     ProfileService(owner).create(
-        prof, Release.objects.filter(project=onto).last(), [OBJECT_FORM, VASE_FORM, EVENT_FORM], OBJ
+        prof, Release.objects.filter(project=onto).last(), [OBJECT_FORM, VASE_FORM, EVENT_FORM]
     )
     ReleaseService(owner).create(prof, "1")
     return users

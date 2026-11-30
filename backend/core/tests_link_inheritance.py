@@ -15,7 +15,7 @@ from core.services.records import RecordService
 from core.services.releases import ReleaseService
 from core.services.resources import ResourceService
 from core.testing import call, client_for
-from core.testing.records import BACK_KEY, INT, LIST_KEY, WRITERS
+from core.testing.records import BACK_KEY, INT, LIST_KEY, OBJ, WRITERS
 
 URL = "/api/projects/things/records"
 
@@ -138,7 +138,7 @@ class TestRecords:
     def test_interventions_follow_the_replacement_and_other_projects_keep_their_link(self, things):
         users, doc = things
         service = records(things)
-        old, new = service.create({"identifier": "O"}), service.create({"identifier": "O2"})
+        old, new = service.create({"identifier": "O"}, OBJ), service.create({"identifier": "O2"}, OBJ)
         intervention = service.create({"name": "Cleaning", BACK_KEY: {"ref": old.local_id}}, INT)
         museum = ProjectService(users["owner"]).create(
             {"slug": "museum", "kind": "documentation", "title": {"en": "m"}}
@@ -165,7 +165,7 @@ class TestRecords:
 
     def test_a_deprecated_record_is_read_only(self, things):
         service = records(things)
-        record = service.create({"identifier": "O"})
+        record = service.create({"identifier": "O"}, OBJ)
         deprecated = service.deprecate(record.local_id, None, record.updated_at)
         with pytest.raises(Conflict) as exc:
             service.deprecate(record.local_id, None, deprecated.updated_at)
@@ -173,7 +173,7 @@ class TestRecords:
 
     def test_a_deprecated_child_leaves_its_parents_list(self, things):
         service = records(things)
-        obj = service.create({"identifier": "O"})
+        obj = service.create({"identifier": "O"}, OBJ)
         intervention = service.create({"name": "Cleaning", BACK_KEY: {"ref": obj.local_id}}, INT)
         assert not warned(obj)
         service.deprecate(intervention.local_id, None, intervention.updated_at)
@@ -181,7 +181,7 @@ class TestRecords:
 
     def test_a_stale_deprecate_is_refused(self, things):
         service = records(things)
-        record = service.create({"identifier": "O"})
+        record = service.create({"identifier": "O"}, OBJ)
         read_at = record.updated_at
         service.update(record.local_id, {"identifier": "O1"}, read_at)
         with pytest.raises(Conflict) as exc:
@@ -191,7 +191,7 @@ class TestRecords:
     @pytest.mark.parametrize("actor,expected", WRITERS)
     def test_permissions(self, things, actor, expected):
         users, _ = things
-        old, new = records(things).create({"identifier": "O"}), records(things).create({"identifier": "O2"})
+        old, new = records(things).create({"identifier": "O"}, OBJ), records(things).create({"identifier": "O2"}, OBJ)
         body = {"replaced_by": {"ref": new.local_id}, "updated_at": old.updated_at.isoformat()}
         response = call(client_for(actor, users), "post", f"{URL}/{old.local_id}/deprecate", body)
         assert response.status_code == (expected or 200)
@@ -202,7 +202,7 @@ class TestRecords:
 
     def test_the_resources_route_stays_closed_for_records(self, things):
         users, _ = things
-        record = records(things).create({"identifier": "O"})
+        record = records(things).create({"identifier": "O"}, OBJ)
         url = f"/api/projects/things/resources/item/deprecate?local_id={record.local_id}"
         response = call(client_for("editor", users), "post", url, {"updated_at": record.updated_at.isoformat()})
         assert response.status_code == 404 and response.json()["code"] == "resource.records_only"

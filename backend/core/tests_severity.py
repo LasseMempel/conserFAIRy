@@ -13,8 +13,8 @@ from core.services.importers.shacl import ShaclProfileMapper
 from core.services.profiles import ProfileService
 from core.services.record_export import RecordExportService
 from core.services.records import RecordService
-from core.testing.profiles import HEADER, PREFIXES, reimport, validated_form
-from core.testing.records import EX, XSD, documentation, field, step
+from core.testing.profiles import HEADER, PREFIXES, first_form, reimport, validated_form
+from core.testing.records import DOC, EX, XSD, documentation, field, step
 
 PICKER = {
     "bindings": [{"scheme": "https://example.org/voc/scheme", "roots": [], "select": "any", "allow_manual": True}]
@@ -30,7 +30,7 @@ def _offline(no_network):
 
 def reports(doc: Project, user, data: dict) -> tuple[list[str], list[str], bool]:
     """(levels of the stored issues, levels of the SHACL report, the report's `conforms`) for one new record."""
-    record = RecordService(doc, user).create(data)
+    record = RecordService(doc, user).create(data, DOC)
     report = RecordExportService.shacl(RecordExportService(doc).record(record.local_id))
     return sorted(i["level"] for i in record.issues), sorted({r["severity"] for r in report.results}), report.conforms
 
@@ -179,7 +179,7 @@ def test_only_free_text_passes_pyshacl_for_violations(world, ontology):
         field([step(EX + "name")], "text", "text", "N", 20, "mandatory")
     ]
     doc = documentation(users, ontology, fields)
-    record = RecordService(doc, users["owner"]).create({"v": {"text": "Rust"}, "name": "n"})
+    record = RecordService(doc, users["owner"]).create({"v": {"text": "Rust"}, "name": "n"}, DOC)
     assert [i["level"] for i in record.issues] == ["warning"]
     writer = RecordExportService(doc).record(record.local_id)
     shapes = RecordExportService.targeted(RecordExportService.shapes(writer.profile_release), writer)
@@ -278,11 +278,8 @@ def test_round_trip_keeps_every_constraint(world, ontology):
     ]
     doc = documentation(users, ontology, fields)
     profile = ProfileService.get(doc.pinned_profile_release.project)
-    assert (
-        reimport(profile)["class_forms"]
-        == ProfileService.validate(profile.class_forms, profile.default_class)["class_forms"]
-    )
-    assert validated_form(fields)["fields"] == profile.default_form["fields"]
+    assert reimport(profile)["class_forms"] == ProfileService.validate(profile.class_forms)["class_forms"]
+    assert validated_form(fields)["fields"] == first_form(profile)["fields"]
 
 
 VALUE_FIRST = (

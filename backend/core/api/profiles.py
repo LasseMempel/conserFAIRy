@@ -1,8 +1,6 @@
 """Profile endpoints under /api/projects/{slug}/profile (WP-016). Logic lives in core.services.profiles."""
 
-from typing import Literal
-
-from django.http import HttpRequest, JsonResponse
+from django.http import HttpRequest
 from ninja import Query, Router, Status
 from ninja.security import SessionAuth
 
@@ -20,9 +18,7 @@ from core.schemas.profile_api import (
     PropertyCandidateOut,
 )
 from core.schemas.projects import ProjectOut
-from core.services.profile_schema import ProfileSchemaBuilder
 from core.services.profiles import ProfileService
-from core.services.record_forms import effective_fields
 from core.services.projects import ProjectService
 
 session = SessionAuth()
@@ -50,25 +46,6 @@ def profile_properties(
     return ProfileService(request.user).property_candidates(project, class_, inherited, reverse)
 
 
-def _etag(request: HttpRequest, slug: str, part: str):
-    """The profile, readable for the user, and its ETag (the project revision changes with every profile write, ADR-0015)."""
-    project, _ = ProjectService(request.user).get(slug)
-    profile = ProfileService.get(project)
-    etag = ProfileService.etag(project, part)
-    return profile, etag, request.headers.get("If-None-Match") == etag
-
-
-@router.get("/{slug}/profile/schema", response={200: dict, 304: None}, auth=None)
-def profile_schema(request: HttpRequest, slug: str, kind: Literal["structure", "conformance", "ui"] = "structure"):
-    """JSON Schema 2020-12 (structure: blocks writes; conformance: adds the warnings) or the UI schema of the form (ADR-0017)."""
-    profile, etag, fresh = _etag(request, slug, kind)
-    if fresh:
-        return Status(304, None)
-    form = profile.default_form  # one form per class form: WP-148
-    schema = getattr(ProfileSchemaBuilder(effective_fields(form), form["groups"]), kind)()
-    return JsonResponse(schema, headers={"ETag": etag})
-
-
 @router.post("/{slug}/profile", response={201: ProfileOut}, auth=session)
 def start_profile(request: HttpRequest, slug: str, payload: ProfileStartIn):
     """Editors start the empty form of a profile project that has none (WP-112); the data model release must be readable for
@@ -76,7 +53,7 @@ def start_profile(request: HttpRequest, slug: str, payload: ProfileStartIn):
     projects = ProjectService(request.user)
     project, perms = projects.get(slug)
     projects.require(perms.can_edit())
-    profile = ProfileService(request.user).start(project, payload.ontology, payload.version, payload.default_class)
+    profile = ProfileService(request.user).start(project, payload.ontology, payload.version, payload.class_)
     return Status(201, ProfileService.describe(profile))
 
 
@@ -86,9 +63,7 @@ def update_profile(request: HttpRequest, slug: str, payload: ProfileUpdate):
     projects = ProjectService(request.user)
     project, perms = projects.get(slug)
     projects.require(perms.can_edit())
-    return ProfileService.describe(
-        ProfileService(request.user).update(project, payload.class_forms, payload.default_class, payload.revision)
-    )
+    return ProfileService.describe(ProfileService(request.user).update(project, payload.class_forms, payload.revision))
 
 
 @router.put("/{slug}/profile/ontology", response=OntologyMoveOut, auth=session)

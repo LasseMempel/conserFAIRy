@@ -222,21 +222,18 @@ class ClassForm(BaseModel):
 
 
 class ProfileContent(BaseModel):
-    """class_forms + default_class as stored on `Profile` (ADR-0028 § 3): one class form per class (named by
-    it, ADR-0031 § 3), `default_class` one of the classes."""
+    """class_forms as stored on `Profile` (ADR-0028 § 3): one class form per class (named by it, ADR-0031 § 3), in page order
+    (the order they were added, WP-172 D2); no page comes first."""
 
     model_config = ConfigDict(extra="forbid")
 
     class_forms: list[ClassForm] = Field(min_length=1, max_length=MAX_CLASS_FORMS)
-    default_class: HttpUri | None = None
 
     @model_validator(mode="after")
     def consistent(self):
         classes = [form.class_ for form in self.class_forms]
         if len(set(classes)) != len(classes):
             raise CodedValueError("profile.class_twice", "one class form per class")
-        if self.default_class not in classes:
-            raise CodedValueError("profile.default_class_unknown", "the default class must have a class form")
         self._linked_lists()
         return self
 
@@ -268,16 +265,14 @@ class ProfileContent(BaseModel):
         return data
 
 
-def class_form(content: dict, class_uri: str | None = None) -> dict:
-    """The class form of `class_uri` (default: `default_class`) in profile content or a release snapshot (`class_forms`,
-    `default_class`)."""
-    wanted = class_uri or content.get("default_class")
-    return next(form for form in content["class_forms"] if form["class"] == wanted)
+def class_form(content: dict, class_uri: str) -> dict:
+    """The class form of `class_uri` in profile content or a release snapshot (`class_forms`)."""
+    return next(form for form in content["class_forms"] if form["class"] == class_uri)
 
 
 def one_form(cls: str, fields: list, groups: list | None = None, **extra) -> dict:
     """Profile content with a single class form (tests, imports of one node shape)."""
-    return {"class_forms": [{"class": cls, "fields": fields, "groups": groups or [], **extra}], "default_class": cls}
+    return {"class_forms": [{"class": cls, "fields": fields, "groups": groups or [], **extra}]}
 
 
 class ProfileHeader(OntologyHeader):

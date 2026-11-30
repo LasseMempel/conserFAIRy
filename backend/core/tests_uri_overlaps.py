@@ -334,7 +334,7 @@ class TestBindingSource:
 
     def _save(self, users, profile) -> dict:
         concept = field([step(EX + "type")], "concept", "picker", "Type", bindings=[{"scheme": SCHEME}])
-        return set_fields(users["owner"], profile, [concept]).default_form["fields"][0]["bindings"][0]
+        return set_fields(users["owner"], profile, [concept]).class_forms[0]["fields"][0]["bindings"][0]
 
     def test_ambiguous_scheme_stores_the_chosen_source(self, world, ontology):
         users, _ = world

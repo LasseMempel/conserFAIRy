@@ -37,6 +37,7 @@
    }
   },
   {
+   "class": "https://example.org/kulturerbe/ontology/Fundstelle",
    "data": {
     "P1_is_identified_by": {
      "P190_has_symbolic_content": "Heidenmauer"
@@ -115,6 +116,7 @@
    }
   },
   {
+   "class": "https://example.org/kulturerbe/ontology/Fundstelle",
    "data": {
     "P1_is_identified_by": {
      "P190_has_symbolic_content": "Klosterruine Limburg an der Haardt"
@@ -193,6 +195,7 @@
    }
   },
   {
+   "class": "https://example.org/kulturerbe/ontology/Fundstelle",
    "data": {
     "P1_is_identified_by": {
      "P190_has_symbolic_content": "Klosterruine Limburg an der Haardt"

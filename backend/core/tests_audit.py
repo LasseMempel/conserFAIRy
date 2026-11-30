@@ -22,7 +22,7 @@ from core.schemas.profiles import one_form
 from core.testing.profiles import set_fields
 from core.testing.records import EX, XSD, step
 from core.testing.profiles import REUSED
-from core.testing.records import BACK_KEY, INT, LIST_KEY, OBJ, documentation, field
+from core.testing.records import BACK_KEY, DOC, INT, LIST_KEY, OBJ, documentation, field
 
 
 def audit(number: int):
@@ -34,7 +34,7 @@ def _offline(no_network):
     """Parsers, exports and pyshacl never fetch (ADR-0018)."""
 
 
-def reports(doc: Project, user, data: dict, class_iri: str | None = None):
+def reports(doc: Project, user, data: dict, class_iri: str = DOC):
     """(stored issues of RecordValidator, results of the SHACL report, the RDF writer) for one new record."""
     record = RecordService(doc, user).create(data, class_iri)
     writer = RecordExportService(doc).record(record.local_id)
@@ -160,7 +160,7 @@ def test_free_text_in_an_optional_concept_field_only_warns(world, ontology):
 def test_reference_to_another_record_conforms_in_both_reports(things):
     """WP-148 (check 12): a *pick existing* `{ref}` is the record's URI, typed with its class; no issue and no SHACL result."""
     users, doc = things
-    obj = RecordService(doc, users["owner"]).create({"identifier": "A"})
+    obj = RecordService(doc, users["owner"]).create({"identifier": "A"}, OBJ)
     issues, results, writer = reports(doc, users["owner"], {"name": "Cleaning", BACK_KEY: {"ref": obj.local_id}}, INT)
     assert issues == [] and results == []
     assert (writer.record_uri(obj.local_id), RDF.type, URIRef(OBJ)) in writer.graph
@@ -186,7 +186,7 @@ def test_mandatory_linked_list_is_missing_in_both_reports(things):
     """WP-155 (check 12): a mandatory linked list without children is a stored warning on the parent and, since WP-142 writes
     the list's property shape (Q116), a SHACL result too."""
     users, doc = things
-    issues, results, _ = reports(doc, users["owner"], {"identifier": "A"})
+    issues, results, _ = reports(doc, users["owner"], {"identifier": "A"}, OBJ)
     assert [(i["path"], i["code"]) for i in issues] == [("/" + LIST_KEY.replace("/", "~1"), "field.missing")]
     assert [r["pointer"] for r in results] == ["/" + LIST_KEY]
 
@@ -203,7 +203,7 @@ def test_record_write_racing_a_re_pin_is_checked_against_the_new_release(world, 
     ReleaseService(users["owner"]).create(profile, "2")
     ProfileService(users["owner"]).pin(doc, "p1", "2")
     with pytest.raises(ServiceError):
-        in_flight.create({"name": "x"})
+        in_flight.create({"name": "x"}, DOC)
 
 
 def test_re_pin_to_a_release_without_the_record_class_is_refused(world, ontology):
@@ -212,7 +212,7 @@ def test_re_pin_to_a_release_without_the_record_class_is_refused(world, ontology
     users, _ = world
     name = [field([step(EX + "name")], "text", "text", "Name")]
     doc = documentation(users, ontology, name)
-    record = RecordService(doc, users["owner"]).create({"name": "x"})
+    record = RecordService(doc, users["owner"]).create({"name": "x"}, DOC)
     other = ProjectService(users["owner"]).create({"slug": "p2", "kind": "profile", "title": {"en": "p2"}})
     ProfileService(users["owner"]).create(
         other, Release.objects.filter(project=ontology).last(), **one_form(EX + "Part", name)

@@ -12,7 +12,7 @@ from core.services.projects import ProjectService
 from core.services.records import RecordService
 from core.services.releases import ReleaseService
 from core.testing import call, client_for
-from core.testing.records import BACK_KEY, EX, INT, READERS, WRITERS, documentation, field, step
+from core.testing.records import BACK_KEY, DOC, EX, INT, OBJ, READERS, WRITERS, documentation, field, step
 from core.schemas.profiles import one_form
 from core.testing.profiles import set_fields
 from core.testing.locks import second_waits
@@ -48,7 +48,7 @@ class TestLocks:
         users, doc = pinned
         service = stale(doc, users["editor"])
         blocked, result = second_waits(
-            lambda: ProfileService(users["owner"]).pin(doc, "p1", "2"), lambda: service.create({"name": "x"})
+            lambda: ProfileService(users["owner"]).pin(doc, "p1", "2"), lambda: service.create({"name": "x"}, DOC)
         )
         assert blocked
         assert isinstance(result, Invalid), result
@@ -57,14 +57,14 @@ class TestLocks:
         users, doc = pinned
         service = stale(doc, users["editor"])
         blocked, result = second_waits(
-            lambda: ProfileService(users["owner"]).pin(doc, "p1", "2"), lambda: service.create({"other": "y"})
+            lambda: ProfileService(users["owner"]).pin(doc, "p1", "2"), lambda: service.create({"other": "y"}, DOC)
         )
         assert blocked and result.data == {"other": "y"}
 
     def test_pin_waits_for_a_record_write_and_sees_it(self, pinned):
         users, doc = pinned
         blocked, result = second_waits(
-            lambda: RecordService(doc, users["editor"]).create({"name": "x"}),
+            lambda: RecordService(doc, users["editor"]).create({"name": "x"}, DOC),
             lambda: ProfileService(users["owner"]).pin(Project.objects.get(pk=doc.pk), "p1", "2"),
         )
         assert blocked
@@ -73,7 +73,7 @@ class TestLocks:
 
     def test_update_and_delete_wait_for_the_project_lock(self, pinned):
         users, doc = pinned
-        record = RecordService(doc, users["editor"]).create({"name": "x"})
+        record = RecordService(doc, users["editor"]).create({"name": "x"}, DOC)
         lock = lambda: Project.objects.select_for_update().get(pk=doc.pk)  # noqa: E731
         blocked, result = second_waits(
             lock, lambda: stale(doc, users["editor"]).update(record.local_id, {"name": "y"}, record.updated_at)
@@ -86,7 +86,7 @@ class TestLocks:
     def test_child_waits_for_a_parent_write_and_then_clears_its_warning(self, things):
         """WP-155 D7: the parent's linked-list issues are recomputed in the child's transaction, after the project lock."""
         users, doc = things
-        obj = RecordService(doc, users["editor"]).create({"identifier": "A"})
+        obj = RecordService(doc, users["editor"]).create({"identifier": "A"}, OBJ)
         assert obj.issues
         blocked, result = second_waits(
             lambda: RecordService(doc, users["editor"]).update(obj.local_id, {"name": "Vase"}, obj.updated_at),
@@ -101,7 +101,7 @@ class TestRePin:
     def test_re_pin_updates_the_issues_in_one_statement(self, world, ontology):
         users, _ = world
         doc = documentation(users, ontology, NAME)
-        record = RecordService(doc, users["owner"]).create({"name": "x"})
+        record = RecordService(doc, users["owner"]).create({"name": "x"}, DOC)
         assert record.issues == []
         other = ProjectService(users["owner"]).create({"slug": "p2", "kind": "profile", "title": {"en": "p2"}})
         mandatory = [
@@ -128,7 +128,7 @@ class TestResourcesApiOnDocumentation:
     @pytest.fixture
     def record(self, setup):
         users, doc = setup
-        return RecordService(doc, users["editor"]).create({})
+        return RecordService(doc, users["editor"]).create({}, DOC)
 
     @pytest.mark.parametrize("actor,expected", WRITERS)
     def test_writes(self, setup, record, actor, expected):

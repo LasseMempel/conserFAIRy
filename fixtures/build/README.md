@@ -18,7 +18,8 @@ python3 build.py kur-mapping.csv ../seeds/kur-ontologie.ttl ../seeds/kur-shapes.
   `kur:hatArbeitsaufwand` have no CRM superproperty on purpose (human, 2026-11-17).
 - Pages (class forms, ADR-0028 § 3, WP-161): `mode` on node rows is `part` (a section inside its parent), `list` (own records,
   listed under the parent page; the child's back reference is generated) or `pick` (own records, picked); the node without parent and
-  mode is the default page: the object (`kur:Objekt`, the hub, WP-182; until WP-172). The ontology is event-based (event → object, as
+  mode is the hub, the object (`kur:Objekt`, WP-182). No page is a start page (WP-172); `sh:order` on the root shapes gives the page
+order: the hub first, then the pages in table order. The ontology is event-based (event → object, as
   CRM: production, receipt, assessments, interventions, samplings …), the form object-centred: the object's lists and sections walk
   the step backwards. A class may be a linked list under several parents: one node row per parent, each with its own property
   (`kur:Untersuchung` under the object and under the sample). Each page is a `cfy:rootShape` named by its class (ADR-0031 § 3); records get notations (ADR-0031), the

@@ -14,7 +14,10 @@ class RecordIn(Schema):
         None, max_length=100, description="The record's notation (ADR-0031 § 1); empty: a generated one"
     )
     class_: str | None = Field(
-        None, alias="class", max_length=2000, description="Class IRI of the class form (default: the default class)"
+        None,
+        alias="class",
+        max_length=2000,
+        description="Class IRI of the class form (required; missing or unknown: 422 `record.class_unknown`)",
     )
 
 

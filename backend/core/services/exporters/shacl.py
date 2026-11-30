@@ -1,6 +1,6 @@
 """Profile → SHACL profile file (WP-017, ADR-0010, ADR-0019) in the format of docs/import-formats.md § SHACL profile.
 
-One root node shape per class form (`cfy:rootShape`, named by its class; `cfy:defaultShape` for the default).
+One root node shape per class form (`cfy:rootShape`, named by its class; `sh:order` its place in the page order, WP-172).
 A relation to a class with its own class form points `sh:node` to that root shape and names its mode (`cfy:nesting`); linked lists
 are property shapes of the parent too (WP-142). Inverse of `ShaclProfileMapper`: importing the written file yields the same class
 forms (round trip).
@@ -35,24 +35,19 @@ class ProfileSource:
     """What the writer needs: the live profile, or the snapshot of one of its releases (record validation, WP-025)."""
 
     project: Project
-    class_forms: list[dict]
-    default_class: str | None
+    class_forms: list[dict]  # in page order
     ontology_project: Project
     version: str | None  # None: the latest release of the project (live profile)
 
     @classmethod
     def of(cls, profile: Profile) -> "ProfileSource":
-        return cls(profile.project, profile.class_forms, profile.default_class, profile.ontology_release.project, None)
+        return cls(profile.project, profile.class_forms, profile.ontology_release.project, None)
 
     @classmethod
     def of_release(cls, release: Release) -> "ProfileSource":
         content = release.snapshot["profile"]
         ontology = Project.objects.get(slug=content["ontology"]["project"])
-        return cls(release.project, content["class_forms"], content["default_class"], ontology, release.version)
-
-    def ordered_forms(self) -> list[dict]:
-        """The default class form first (stable shape names across exports)."""
-        return sorted(self.class_forms, key=lambda form: form["class"] != self.default_class)
+        return cls(release.project, content["class_forms"], ontology, release.version)
 
 
 class ShaclProfileWriter:
@@ -70,14 +65,14 @@ class ShaclProfileWriter:
 
     def write(self, fmt: str = "ttl") -> str:
         self._header()
-        forms = self.profile.ordered_forms()
+        forms = self.profile.class_forms
         self.roots = {
             form["class"]: self._shape_iri(form["class"]) for form in forms
-        }  # named first: relations point here
-        self.graph.add((self.iri, CFY.defaultShape, self.roots[forms[0]["class"]]))
-        for form in forms:
+        }  # named first, in page order (stable shape names across exports): relations point here
+        for order, form in enumerate(forms):
             root, tree = self.roots[form["class"]], ProfileTree(form["fields"])
             self.graph.add((self.iri, CFY.rootShape, root))
+            self.graph.add((root, SH.order, Literal(order)))
             self._groups(form["groups"])
             self._node_shape(root, form["class"], None, tree.root)
             self._properties(root, tree.list_root)

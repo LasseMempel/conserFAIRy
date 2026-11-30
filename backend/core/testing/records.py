@@ -5,7 +5,7 @@ from core.services.profiles import ProfileService
 from core.services.projects import ProjectService
 from core.services.releases import ReleaseService
 from core.schemas.profiles import one_form
-from core.testing.profiles import CRM, EX, XSD, set_fields
+from core.testing.profiles import CRM, EX, XSD, first_form, set_fields
 
 
 def step(p, cls=None, inv=False):
@@ -178,6 +178,7 @@ groups = [
 
 
 OBJ = "https://example.org/onto/Obj"
+DOC = EX + "Doc"  # the page of the `GOOD` profile (conftest `setup`) and of `documentation()`
 NAME, PART, OBJECTS = "name", "P70_documents@Part", "P70_documents@Obj"
 READERS = [("anonymous", 404), ("other", 404), ("viewer", 200), ("owner", 200)]
 WRITERS = [("anonymous", 401), ("other", 404), ("viewer", 403), ("contributor", 403), ("editor", None), ("owner", None)]
@@ -186,7 +187,7 @@ WRITERS = [("anonymous", 401), ("other", 404), ("viewer", 403), ("contributor", 
 def release_without_name(users) -> None:
     """Release 2 of `prof` without the `Name` field: records holding a name no longer fit its structure."""
     prof = Project.objects.get(slug="prof")
-    form = ProfileService.get(prof).default_form
+    form = first_form(ProfileService.get(prof))
     fields = [f for f in form["fields"] if f["path"][-1]["property"] != "https://example.org/onto/name"]
     set_fields(users["owner"], prof, fields, form["groups"])
     ReleaseService(users["owner"]).create(prof, "2")
@@ -198,13 +199,12 @@ def field(path, kind, widget, label, order=10, obligation="optional", **kw) -> d
     }
 
 
-def documentation(users, ontology_project, fields, slug="p1", root=EX + "Doc") -> Project:
+def documentation(users, ontology_project, fields, slug="p1", root=DOC) -> Project:
     """A profile project with `fields` (release 1) and a documentation project pinned to it; `owner` owns both."""
     owner = users["owner"]
     profile = ProjectService(owner).create({"slug": slug, "kind": "profile", "title": {"en": slug}})
-    content = one_form(root, fields)
     ProfileService(owner).create(
-        profile, Release.objects.filter(project=ontology_project).last(), content["class_forms"], root
+        profile, Release.objects.filter(project=ontology_project).last(), **one_form(root, fields)
     )
     ReleaseService(owner).create(profile, "1")
     doc = ProjectService(owner).create({"slug": f"{slug}-doc", "kind": "documentation", "title": {"en": "d"}})
@@ -250,9 +250,7 @@ def things_project(users, ontology_project) -> Project:
     """Profile `forms` (release 1: Object + Intervention) and the private documentation project `things` with every role."""
     owner = users["owner"]
     prof = ProjectService(owner).create({"slug": "forms", "kind": "profile", "title": {"en": "forms"}})
-    ProfileService(owner).create(
-        prof, Release.objects.filter(project=ontology_project).last(), [OBJECT, INTERVENTION], OBJ
-    )
+    ProfileService(owner).create(prof, Release.objects.filter(project=ontology_project).last(), [OBJECT, INTERVENTION])
     ReleaseService(owner).create(prof, "1")
     doc = ProjectService(owner).create({"slug": "things", "kind": "documentation", "title": {"en": "things"}})
     for role in ("viewer", "contributor", "editor"):

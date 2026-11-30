@@ -13,7 +13,7 @@ from core.services.records import RecordService
 from core.services.releases import ReleaseService
 from core.services.resources import ResourceService
 from core.testing import client_for
-from core.testing.records import NAME
+from core.testing.records import DOC, NAME
 from core.testing.vocabularies import NS
 
 VOC = NS + "private-vocab/"
@@ -169,7 +169,7 @@ def test_anonymous_reads_a_public_entry(world, settings):
 def test_a_record_live_and_as_released(setup, fmt):
     users, doc = setup
     records = RecordService(doc, users["editor"])
-    record = records.create({NAME: "released"})
+    record = records.create({NAME: "released"}, DOC)
     ReleaseService(users["owner"]).create(doc, "1")
     records.update(record.local_id, {NAME: "changed later"}, record.updated_at)
     client = client_for("viewer", users)
@@ -184,7 +184,7 @@ def test_a_record_live_and_as_released(setup, fmt):
 def test_a_record_missing_from_the_release_is_404(setup):
     users, doc = setup
     ReleaseService(users["owner"]).create(doc, "1")
-    record = RecordService(doc, users["editor"]).create({NAME: "later"})
+    record = RecordService(doc, users["editor"]).create({NAME: "later"}, DOC)
     response = client_for("viewer", users).get(f"/api/projects/doc/releases/1/records/{record.local_id}/rdf")
     assert response.status_code == 404
 
@@ -192,7 +192,7 @@ def test_a_record_missing_from_the_release_is_404(setup):
 @pytest.mark.parametrize("actor,expected", READERS)
 def test_record_permissions(setup, actor, expected):
     users, doc = setup
-    record = RecordService(doc, users["editor"]).create({NAME: "x"})
+    record = RecordService(doc, users["editor"]).create({NAME: "x"}, DOC)
     ReleaseService(users["owner"]).create(doc, "1")
     client = client_for(actor, users)
     for url in (

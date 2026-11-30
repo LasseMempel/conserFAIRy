@@ -19,7 +19,7 @@ from core.services.records import RecordService
 from core.services.releases import ReleaseService
 from core.services.sources.service import VocabularySourceService
 from core.testing import ORCID
-from core.testing.records import NAME, release_without_name
+from core.testing.records import DOC, NAME, release_without_name
 
 SERVICES = Path(__file__).resolve().parent / "services"
 ERRORS = {"ServiceError", "NotFound", "Forbidden", "Conflict", "Invalid", "TooLarge", "TooManyRequests"}
@@ -164,9 +164,9 @@ def unpinned():
         (lambda u, doc: RecordService(doc, u["editor"]).get("nope"), "record.not_found"),
         (lambda u, doc: RecordService(doc, u["editor"]).update("nope", {}, doc.updated_at), "record.not_found"),
         (lambda u, doc: RecordService(Project.objects.get(slug="prof"), u["owner"]), "record.not_documentation"),
-        (lambda u, doc: RecordService(unpinned(), u["owner"]).create({}), "record.no_pin"),
-        (lambda u, doc: RecordService(doc, u["editor"]).create({NAME: 42}), "record.structure"),
-        (lambda u, doc: RecordService(doc, u["editor"]).create({NAME: "bad\x00"}), "record.invalid"),
+        (lambda u, doc: RecordService(unpinned(), u["owner"]).create({}, DOC), "record.no_pin"),
+        (lambda u, doc: RecordService(doc, u["editor"]).create({NAME: 42}, DOC), "record.structure"),
+        (lambda u, doc: RecordService(doc, u["editor"]).create({NAME: "bad\x00"}, DOC), "record.invalid"),
         (lambda u, doc: ProfileService.get(doc), "profile.not_profile"),
         (lambda u, doc: ProfileService.validate(**one_form(C, [], [{"id": "a"}, {"id": "a"}])), "profile.invalid"),
         (
@@ -195,7 +195,7 @@ def test_profile_and_record_codes(setup, case, code):
 def test_stale_and_frozen_keep_their_bodies(setup):
     users, doc = setup
     records = RecordService(doc, users["editor"])
-    record = records.create({})
+    record = records.create({}, DOC)
     loaded = record.updated_at
     records.update(record.local_id, {NAME: "first"}, loaded)
     stale = code_of(lambda: records.update(record.local_id, {NAME: "second"}, loaded))
@@ -212,7 +212,7 @@ def test_stale_and_frozen_keep_their_bodies(setup):
 
 def test_records_that_do_not_fit_are_named(setup):
     users, doc = setup
-    RecordService(doc, users["editor"]).create({NAME: "Keeps a name"})
+    RecordService(doc, users["editor"]).create({NAME: "Keeps a name"}, DOC)
     release_without_name(users)
     error = code_of(lambda: ProfileService(users["owner"]).pin(doc, "prof", "2"))
     assert error.code == "record.not_fitting" and "report" in error.body()
@@ -221,13 +221,13 @@ def test_records_that_do_not_fit_are_named(setup):
 
 def test_control_characters_in_a_record_keep_their_code(setup):
     users, doc = setup
-    item = code_of(lambda: RecordService(doc, users["editor"]).create({NAME: "bad\x00"})).items[0]
+    item = code_of(lambda: RecordService(doc, users["editor"]).create({NAME: "bad\x00"}, DOC)).items[0]
     assert (item.code, item.params["field"]) == ("text.control_characters", f"/{NAME}")
 
 
 def test_released_records_and_ontology_versions(setup):
     users, doc = setup
-    record = RecordService(doc, users["editor"]).create({})
+    record = RecordService(doc, users["editor"]).create({}, DOC)
     ReleaseService(users["owner"]).create(doc, "1")
     doc.refresh_from_db()
     assert code_of(lambda: RecordService(doc, users["editor"]).delete(record.local_id)).code == "record.released"
@@ -289,13 +289,8 @@ FIELD = {"path": [{"property": "https://e.org/p"}], "label": {"en": "P"}, "value
         ),
         (
             TypeAdapter(ProfileContent),
-            {"class_forms": [{"class": C}, {"class": C}], "default_class": C},
+            {"class_forms": [{"class": C}, {"class": C}]},
             "profile.class_twice",
-        ),
-        (
-            TypeAdapter(ProfileContent),
-            {"class_forms": [{"class": C}], "default_class": C + "2"},
-            "profile.default_class_unknown",
         ),
     ],
 )

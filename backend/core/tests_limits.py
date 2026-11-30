@@ -19,7 +19,7 @@ from core.services.importers.rdf import RdfReader
 from core.services.records import RecordService
 from core.testing import client_for
 from core.testing.vocabularies import GOOD, ttl, vocabulary
-from core.testing.records import NAME
+from core.testing.records import DOC, NAME
 
 MB = 1024 * 1024
 REPO = Path(__file__).resolve().parents[2]
@@ -98,7 +98,7 @@ def test_anonymous_imports_are_denied_before_any_throttle(world, low_rates):
 def public_doc(setup):
     users, doc = setup
     Project.objects.filter(pk=doc.pk).update(visibility="public")
-    RecordService(doc, users["editor"]).create({NAME: "first"})
+    RecordService(doc, users["editor"]).create({NAME: "first"}, DOC)
     return users, doc
 
 
@@ -191,7 +191,7 @@ def test_report_is_cached_until_a_record_changes(public_doc, validations):
         anonymous.get("/api/projects/doc/shacl?format=ttl").status_code == 200 and len(validations) == 2
     )  # own key per format
     doc.refresh_from_db()
-    RecordService(doc, users["editor"]).create({NAME: "second"})
+    RecordService(doc, users["editor"]).create({NAME: "second"}, DOC)
     after = anonymous.get("/api/projects/doc/shacl").json()
     assert len(validations) == 3 and len(after["results"]) > len(first["results"])
 

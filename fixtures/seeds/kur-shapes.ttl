@@ -16,7 +16,6 @@
     dcterms:title "KuR-Standardprofil"@de,
         "KuR standard profile"@en ;
     owl:versionInfo "0.4" ;
-    cfy:defaultShape kurshape:ObjektShape ;
     cfy:ontology <https://www.w3id.org/conservation/terms/ontology> ;
     cfy:rootShape kurshape:DokumentationShape,
         kurshape:EingriffShape,
@@ -862,6 +861,7 @@ Idealerweise sollte auch die Belastbarkeit dieser Angaben mit erfasst werden, in
 kurshape:DokumentationShape a sh:NodeShape ;
     sh:name "Dokumentation"@de,
         "documentation record"@en ;
+    sh:order 10 ;
     sh:property [ sh:class crm:E42_Identifier ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
@@ -967,6 +967,7 @@ Gängige wissenschaftliche Zitationsweisen sind einzuhalten. Im Idealfall enthä
 kurshape:EingriffShape a sh:NodeShape ;
     sh:name "Eingriff"@de,
         "treatment"@en ;
+    sh:order 6 ;
     sh:property [ sh:class kur:Erhaltungsmassnahme ;
             sh:maxCount 1 ;
             sh:name "Erhaltungsmaßnahme"@de,
@@ -1018,6 +1019,7 @@ kurshape:EingriffShape a sh:NodeShape ;
 kurshape:GefaehrdungsbewertungShape a sh:NodeShape ;
     sh:name "Gefährdungsbewertung"@de,
         "risk assessment"@en ;
+    sh:order 3 ;
     sh:property [ sh:class crm:E52_Time-Span ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
@@ -1094,6 +1096,7 @@ Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit ei
 kurshape:MonitoringShape a sh:NodeShape ;
     sh:name "Monitoring"@de,
         "monitoring"@en ;
+    sh:order 7 ;
     sh:property [ sh:class crm:E52_Time-Span ;
             sh:maxCount 1 ;
             sh:node [ sh:property [ dash:editor dash:DatePickerEditor ;
@@ -1225,6 +1228,7 @@ Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit ei
 kurshape:UntersuchungsgeraetShape a sh:NodeShape ;
     sh:name "Untersuchungsgerät"@de,
         "examination instrument"@en ;
+    sh:order 2 ;
     sh:property [ sh:class crm:E41_Appellation ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
@@ -1268,6 +1272,7 @@ kurshape:UntersuchungsgeraetShape a sh:NodeShape ;
 kurshape:ErhaltungskonzeptShape a sh:NodeShape ;
     sh:name "Erhaltungskonzept"@de,
         "conservation concept"@en ;
+    sh:order 4 ;
     sh:property [ sh:description "Hintergrundinformationen, aus welchem Grund das Objekt konservatorisch-restauratorisch behandelt werden soll. I.d.R. beziehen sich diese Angaben darauf, was im Anschluss mit dem Objekt geschehen soll oder zuvor bereits geschehen ist. Beispiel: Ausstellungsvorbereitung, Rückkehr aus Leihverkehr"@de ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
@@ -1306,6 +1311,7 @@ kurshape:ErhaltungskonzeptShape a sh:NodeShape ;
 kurshape:ErhaltungsmassnahmeShape a sh:NodeShape ;
     sh:name "Erhaltungsmaßnahme"@de,
         "intervention"@en ;
+    sh:order 5 ;
     sh:property [ sh:class crm:E42_Identifier ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
@@ -1427,6 +1433,7 @@ Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit ei
 kurshape:ProbeShape a sh:NodeShape ;
     sh:name "Probe"@de,
         "sample"@en ;
+    sh:order 11 ;
     sh:property [ sh:class crm:E42_Identifier ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
@@ -1479,6 +1486,7 @@ Der genaue Aufbau der Kennung kann individuell gestaltet werden. Im Idealfall wi
 kurshape:ProbennahmeShape a sh:NodeShape ;
     sh:name "Probennahme"@de,
         "sampling"@en ;
+    sh:order 8 ;
     sh:property [ sh:class crm:E52_Time-Span ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
@@ -1580,6 +1588,7 @@ Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit ei
 kurshape:UntersuchungShape a sh:NodeShape ;
     sh:name "Untersuchung"@de,
         "examination"@en ;
+    sh:order 1 ;
     sh:property [ sh:class crm:E42_Identifier ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
@@ -1741,6 +1750,7 @@ Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit ei
 kurshape:ZustandserfassungShape a sh:NodeShape ;
     sh:name "Zustandserfassung"@de,
         "condition assessment"@en ;
+    sh:order 9 ;
     sh:property [ sh:class crm:E42_Identifier ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
@@ -1899,6 +1909,7 @@ kurshape:GroupDA2D73 a sh:PropertyGroup ;
 kurshape:EinrichtungShape a sh:NodeShape ;
     sh:name "Einrichtung"@de,
         "organisation"@en ;
+    sh:order 13 ;
     sh:property [ sh:class crm:E41_Appellation ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
@@ -1922,14 +1933,10 @@ kurshape:GroupDBC278 a sh:PropertyGroup ;
         "current dimensions"@en ;
     sh:order 1060 .
 
-kurshape:GroupAC16G1 a sh:PropertyGroup ;
-    rdfs:label "Administrative Metadaten"@de,
-        "administrative metadata"@en ;
-    sh:order 10 .
-
 kurshape:ObjektShape a sh:NodeShape ;
     sh:name "Objektkennzeichnung"@de,
         "object identification"@en ;
+    sh:order 0 ;
     sh:property [ sh:class crm:E35_Title ;
             sh:minCount 1 ;
             sh:node [ sh:property [ sh:description "Benennung des konkreten Objektes. Kann sich aus einem offiziellen Titel oder aus Objekttyp und beschreibenden Attributen zusammensetzen. Beispiel: \"Mona-Lisa\", \"rotfiguriger Krater\""@de ;
@@ -2168,9 +2175,15 @@ An dieser Stelle sollten auch ergänzende Informationen zu anderen Metadaten ein
             sh:severity sh:Violation ] ;
     sh:targetClass kur:Objekt .
 
+kurshape:GroupAC16G1 a sh:PropertyGroup ;
+    rdfs:label "Administrative Metadaten"@de,
+        "administrative metadata"@en ;
+    sh:order 10 .
+
 kurshape:PersonShape a sh:NodeShape ;
     sh:name "Person"@de,
         "person"@en ;
+    sh:order 12 ;
     sh:property [ sh:class crm:E41_Appellation ;
             sh:maxCount 1 ;
             sh:minCount 1 ;

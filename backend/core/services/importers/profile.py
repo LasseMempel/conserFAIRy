@@ -78,4 +78,4 @@ class ProfileImportService(ProjectImportService):
 
     def after_create(self, project: Project, result: MappedImport) -> None:
         extra = result.extra
-        ProfileService(self.user).create(project, self.ontology_release, extra["class_forms"], extra["default_class"])
+        ProfileService(self.user).create(project, self.ontology_release, extra["class_forms"])

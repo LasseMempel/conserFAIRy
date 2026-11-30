@@ -10,7 +10,17 @@ from core.services.profile_schema import ProfileSchemaBuilder, scalar_schema
 from core.services.property_candidates import PropertyCandidates
 from core.services.releases import ReleaseService
 from core.testing import client_for
-from core.testing.profiles import CRM, DOMAIN_ONTOLOGY, EX, XSD, content, import_profile, reimport, set_fields
+from core.testing.profiles import (
+    CRM,
+    DOMAIN_ONTOLOGY,
+    EX,
+    XSD,
+    content,
+    first_form,
+    import_profile,
+    reimport,
+    set_fields,
+)
 
 OWN = ["Count", "Flag", "has part", "Name", "Page", "Year"]
 
@@ -153,7 +163,7 @@ PART_NOTE = {
 
 
 def save_added(users, prof, *added) -> Profile:
-    form = Profile.objects.get(project=prof).default_form
+    form = first_form(Profile.objects.get(project=prof))
     prof.refresh_from_db()
     return set_fields(users["editor"], prof, form["fields"] + list(added), form["groups"], prof.revision)
 
@@ -163,7 +173,7 @@ class TestAddedFields:
         users, prof = setup
         save_added(users, prof, COUNT, PART, PART_NOTE)
         profile = Profile.objects.get(project=prof)
-        assert {f["label"]["en"] for f in profile.default_form["fields"]} >= {"Count", "has part", "Part note"}
+        assert {f["label"]["en"] for f in first_form(profile)["fields"]} >= {"Count", "has part", "Part note"}
         ReleaseService(users["owner"]).create(prof, "0.2")
         fields = ReleaseService.get(prof, "0.2").snapshot["profile"]["class_forms"][0]["fields"]
         structure = ProfileSchemaBuilder(fields).structure()
@@ -180,7 +190,7 @@ class TestAddedFields:
             "order": 230,
         }
         save_added(users, prof, other)
-        keys = ProfileSchemaBuilder(Profile.objects.get(project=prof).default_form["fields"]).structure()["properties"]
+        keys = ProfileSchemaBuilder(first_form(Profile.objects.get(project=prof))["fields"]).structure()["properties"]
         assert {"P70_documents@Part", "P70_documents@Obj", "P70_documents@Thing"} <= set(keys)
 
 

@@ -62,7 +62,6 @@ class ReleaseService:
             ontology = profile.ontology_release
             snapshot["profile"] = {
                 "class_forms": profile.class_forms,
-                "default_class": profile.default_class,
                 "ontology": {"project": ontology.project.slug, "version": ontology.version},
             }
         pinned = project.pinned_profile_release

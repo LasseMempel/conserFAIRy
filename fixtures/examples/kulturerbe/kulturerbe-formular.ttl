@@ -14,8 +14,7 @@
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     owl:versionInfo "0.1" ;
     cfy:ontology <https://example.org/kulturerbe/ontology> ;
-    cfy:rootShape keoshape:FundstelleShape, keoshape:InstitutionShape ;
-    cfy:defaultShape keoshape:FundstelleShape .
+    cfy:rootShape keoshape:FundstelleShape, keoshape:InstitutionShape .
 
 <https://creativecommons.org/licenses/by/4.0/> rdfs:label "CC BY 4.0"@de, "CC BY 4.0"@en .
 <https://creativecommons.org/publicdomain/zero/1.0/> rdfs:label "CC0 1.0"@de, "CC0 1.0"@en .

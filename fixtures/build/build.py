@@ -512,17 +512,18 @@ for r in NODES:
         sys.exit(f"{r['notation']}: unbekannter mode {r['mode']!r}")
     if r is not node_rows[r["kur_klasse"][4:]] and r["mode"] != "list":
         sys.exit(f"{r['notation']}: nur eine verknuepfte Liste darf mehrere Elternseiten haben")
-# Seiten (Klassenformulare): list/pick und die Standardseite ohne Elternklasse
-ROOTS = [n for n, r in node_rows.items() if r["mode"] in ("list", "pick") or not r["eltern_klasse"]]
-DEFAULT = [n for n in ROOTS if not node_rows[n]["mode"]]
-if len(DEFAULT) != 1:
-    sys.exit(f"genau eine Standardseite (Knoten ohne Elternklasse und ohne mode) erwartet, gefunden: {DEFAULT}")
+# Seiten (Klassenformulare): list/pick und Knoten ohne Elternklasse. Keine Seite ist Startseite (WP-172); sh:order gibt die
+# Reihenfolge der Seiten: der Hub (Knoten ohne Elternklasse und ohne mode, das Objekt) vorn, dann in Tabellenreihenfolge
+ROOTS = sorted(
+    (n for n, r in node_rows.items() if r["mode"] in ("list", "pick") or not r["eltern_klasse"]),
+    key=lambda n: bool(node_rows[n]["mode"] or node_rows[n]["eltern_klasse"]),
+)
 for r in NODES:
     if r["mode"] == "list" and r["eltern_klasse"][4:] not in ROOTS:
         sys.exit(f"{r['notation']}: eine verknuepfte Liste haengt nur an einer Seite")
-s.add((PROFILE, CFY.defaultShape, SHP[DEFAULT[0] + "Shape"]))
-for n in ROOTS:
+for place, n in enumerate(ROOTS):
     s.add((PROFILE, CFY.rootShape, SHP[n + "Shape"]))
+    s.add((SHP[n + "Shape"], SH.order, Literal(place)))
 children = defaultdict(list)  # Elternklasse -> [Knotenzeile]
 fields = defaultdict(list)  # Knotenklasse -> [Feldzeile]
 for r in rows:

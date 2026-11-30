@@ -1,6 +1,7 @@
 """SHACL profile file → profile header, one class form and an import report (WP-016, docs/import-formats.md § SHACL profile).
 
-One class form per `cfy:rootShape` (`cfy:defaultShape` names the default, WP-142); a `sh:node` to a root shape is a relation with
+One class form per `cfy:rootShape`, in page order (`sh:order` of the root shapes, then shape IRI; WP-172: no page comes first,
+`cfy:defaultShape` of older files is ignored); a `sh:node` to a root shape is a relation with
 its mode (`cfy:nesting`, absent: pick existing), never walked into. Named node shapes reached through `sh:node` are inline sections (safety cap, cycle guard: ADR-0022);
 property shapes without `sh:name` are intermediate steps, or value shapes of the field on the same path (WP-213: read as if their
 constraints were on the field's shape, whatever the order); qualified steps use `sh:qualifiedValueShape`. Strict on structure (Q27); constructs
@@ -47,24 +48,24 @@ class ShaclProfileMapper(RdfMapper):
         if not isinstance(ontology, URIRef):
             self.fail("shacl.ontology_missing", f"{profile}: cfy:ontology (the owl:Ontology IRI) is required", profile)
         self.roots = self._roots(profile)
-        default = self._default(profile)
         groups = self._groups()
-        forms = [self._form(root, cls) for root, cls in self.roots.items()] if default is not None else []
+        forms = [self._form(root, cls) for root, cls in self.roots.items()]
         self._check_lists(forms)
         version = self.version(profile, required=self.release)
         if self.errors:
             raise self.rejected()
-        forms.sort(key=lambda form: form["class"] != str(default))
         self._assign_groups(forms, groups)
-        report = self._report(profile, ontology, default, forms, groups)
-        extra = {"ontology": str(ontology), "class_forms": forms, "default_class": str(default)}
+        report = self._report(profile, ontology, forms, groups)
+        extra = {"ontology": str(ontology), "class_forms": forms}
         return MappedImport(str(profile), header, [], {}, version, None, report, extra=extra)
 
     # --- class forms ---------------------------------------------------------------
     def _roots(self, profile) -> dict:
-        """Root shape → its target class, by shape IRI; one root shape per class (`shacl.class_twice`)."""
+        """Root shape → its target class, in page order (`sh:order`, then shape IRI); one root shape per class
+        (`shacl.class_twice`)."""
         roots, seen = {}, {}
-        for root in sorted(self.graph.objects(profile, CFY.rootShape), key=str):
+        named = self.graph.objects(profile, CFY.rootShape)
+        for root in sorted(named, key=lambda shape: (self._int(shape, SH.order, 0), str(shape))):
             cls = self.graph.value(root, SH.targetClass) if isinstance(root, URIRef) else None
             if not isinstance(cls, URIRef):
                 self.fail(
@@ -83,21 +84,6 @@ class ShaclProfileMapper(RdfMapper):
         if not roots and not self.errors:
             self.fail("shacl.root_missing", f"{profile}: a cfy:rootShape is required", profile)
         return roots
-
-    def _default(self, profile):
-        """The class of `cfy:defaultShape` (absent with one root shape: that one); None when it is missing or no root shape."""
-        named = self.graph.value(profile, CFY.defaultShape)
-        if named is None and len(self.roots) == 1:
-            return next(iter(self.roots.values()))
-        if named in self.roots:
-            return self.roots[named]
-        if self.roots:
-            self.fail(
-                "shacl.default_missing",
-                f"{profile}: cfy:defaultShape must name one of the cfy:rootShape shapes",
-                profile,
-            )
-        return None
 
     def _form(self, root, cls) -> dict:
         """One class form: the walk of its root shape. `MAX_VISITS` is the budget of the whole file, not of each root shape."""
@@ -120,7 +106,7 @@ class ShaclProfileMapper(RdfMapper):
 
     @staticmethod
     def _assign_groups(forms: list[dict], groups: list[dict]) -> None:
-        """Groups are file-wide in SHACL: each class form gets the groups its fields use, the default one also the unused ones."""
+        """Groups are file-wide in SHACL: each class form gets the groups its fields use, the first page also the unused ones."""
         used = {form["class"]: {f.get("group") for f in form["fields"]} for form in forms}
         anywhere = set().union(*used.values()) if used else set()
         for i, form in enumerate(forms):
@@ -240,14 +226,13 @@ class ShaclProfileMapper(RdfMapper):
         steps = " / ".join(("^" if s.get("inverse") else "") + compact(s["property"]) for s in path)
         return steps or compact(str(self.current_shape if isinstance(shape, BNode) else shape))
 
-    def _report(self, profile, ontology, default, forms: list[dict], groups: list[dict]) -> dict:
+    def _report(self, profile, ontology, forms: list[dict], groups: list[dict]) -> dict:
         fields = [f for form in forms for f in form["fields"]]
         bindings = [b for f in fields for b in f.get("bindings", [])]
         relations = Counter(f["nesting"] for f in fields if f.get("nesting") in ("list", "reference"))
         return {
             "profile": str(profile),
             "ontology": str(ontology) if ontology else None,
-            "default_class": str(default) if default else None,
             "class_forms": len(forms),
             "relations": {"list": relations["list"], "reference": relations["reference"]},
             "fields": len(fields),

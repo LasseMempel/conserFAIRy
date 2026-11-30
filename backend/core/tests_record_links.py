@@ -12,6 +12,7 @@ from core.services.releases import ReleaseService
 from core.testing import client_for
 from core.testing.profiles import CRM, EX
 from core.testing.records import (
+    DOC,
     BACK_KEY,
     INT,
     INTERVENTION,
@@ -55,7 +56,7 @@ def warned(record: Resource) -> bool:
 
 class TestCollector:
     def test_nested_parts_inverse_steps_terms_and_unresolved(self, things):
-        obj = records(things).create({"identifier": "INV 12/3"})
+        obj = records(things).create({"identifier": "INV 12/3"}, OBJ)
         part, by = step(EX + "part", EX + "Part"), step(EX + "by", inv=True)
         form = FormView.of(
             {
@@ -93,7 +94,7 @@ class TestCollector:
 class TestRows:
     def test_create_update_and_term_rows(self, things, setup):
         service = records(things)
-        obj, other = service.create({"identifier": "INV 12/3"}), service.create({"identifier": "B"})
+        obj, other = service.create({"identifier": "INV 12/3"}, OBJ), service.create({"identifier": "B"}, OBJ)
         intervention = service.create({BACK_KEY: {"ref": obj.local_id}}, INT)
         assert rows(intervention) == [(P31, False, obj.local_id, "")]
         service.update(intervention.local_id, {BACK_KEY: {"ref": other.local_id}}, intervention.updated_at)
@@ -101,7 +102,7 @@ class TestRows:
         users, doc = setup
         term = {"uri": TERM, "label": {"en": "a"}}
         data = {PART: {"P2_has_type": [term]}, OBJECTS: [{"uri": "https://e.org/o"}]}
-        record = RecordService(doc, users["editor"]).create(data)
+        record = RecordService(doc, users["editor"]).create(data, DOC)
         assert rows(record) == [
             (CRM + "P2_has_type", False, None, TERM),
             (CRM + "P70_documents", False, None, "https://e.org/o"),
@@ -110,7 +111,7 @@ class TestRows:
     def test_re_pin_rewrites_the_rows(self, things):
         """Release 2 links object and intervention through another property with the same local name (same data keys)."""
         users, doc = things
-        obj = records(things).create({"identifier": "A"})
+        obj = records(things).create({"identifier": "A"}, OBJ)
         intervention = records(things).create({BACK_KEY: {"ref": obj.local_id}}, INT)
         other = EX + "P31_has_modified"
         moved = [
@@ -119,9 +120,7 @@ class TestRows:
         ]
         back = [{**f, "path": [step(other)]} if P31 in str(f) else f for f in INTERVENTION["fields"]]
         prof = Project.objects.get(slug="forms")
-        ProfileService(users["owner"]).update(
-            prof, [{**OBJECT, "fields": moved}, {**INTERVENTION, "fields": back}], OBJ
-        )
+        ProfileService(users["owner"]).update(prof, [{**OBJECT, "fields": moved}, {**INTERVENTION, "fields": back}])
         ReleaseService(users["owner"]).create(prof, "2")
         ProfileService(users["owner"]).pin(doc, "forms", "2")
         assert rows(intervention) == [(other, False, obj.local_id, "")]
@@ -131,7 +130,7 @@ class TestRows:
 class TestLinkedLists:
     def test_linked_in_creation_order_of_the_list_class_only(self, things):
         service = records(things)
-        obj = service.create({"identifier": "A"})
+        obj = service.create({"identifier": "A"}, OBJ)
         first = service.create({"name": "first", BACK_KEY: {"ref": obj.local_id}}, INT)
         second = service.create({"name": "second", BACK_KEY: {"ref": obj.local_id}}, INT)
         linked = service.describe(obj, service.names(), linked=True)["linked"]
@@ -145,7 +144,7 @@ class TestLinkedLists:
 
     def test_parent_warning_follows_child_create_move_and_delete(self, things):
         service = records(things)
-        a, b = service.create({"identifier": "A"}), service.create({"identifier": "B"})
+        a, b = service.create({"identifier": "A"}, OBJ), service.create({"identifier": "B"}, OBJ)
         assert warned(a) and warned(b)
         loaded = a.updated_at
         child = service.create({BACK_KEY: {"ref": a.local_id}}, INT)
@@ -160,7 +159,7 @@ class TestLinkedLists:
 class TestDelete:
     def test_own_linking_records_block(self, things):
         service = records(things)
-        obj = service.create({"identifier": "A"})
+        obj = service.create({"identifier": "A"}, OBJ)
         service.create({"name": "Cleaning", BACK_KEY: {"ref": obj.local_id}}, INT)
         with pytest.raises(Conflict) as exc:
             service.delete(obj.local_id)
@@ -168,9 +167,9 @@ class TestDelete:
         assert [(i.code, i.params) for i in exc.value.items] == [("record.linked_from", {"label": "Cleaning"})]
 
     def test_links_from_other_projects_are_detached_and_not_listed(self, things, setup):
-        obj = records(things).create({"identifier": "A"})
+        obj = records(things).create({"identifier": "A"}, OBJ)
         users, doc = setup
-        foreign = RecordService(doc, users["owner"]).create({})
+        foreign = RecordService(doc, users["owner"]).create({}, DOC)
         ResourceLink.objects.create(source=foreign, property=P31, target=obj, target_uri="https://e.org/things/AAAAAA")
         service = records(things)
         assert service.describe(obj, service.names(), linked=True)["linked"] == {LIST_KEY: []}
@@ -183,7 +182,7 @@ class TestDelete:
 class TestApi:
     @pytest.mark.parametrize("actor,expected", READERS)
     def test_get_shows_the_linked_list(self, things, actor, expected):
-        obj = records(things).create({"identifier": "INV 12/3"})
+        obj = records(things).create({"identifier": "INV 12/3"}, OBJ)
         intervention = records(things).create({"name": "Cleaning", BACK_KEY: {"ref": obj.local_id}}, INT)
         response = client_for(actor, things[0]).get(f"{URL}/{obj.local_id}")
         assert response.status_code == expected
@@ -195,7 +194,7 @@ class TestApi:
             assert client_for(actor, things[0]).get(URL).json()["items"][0]["linked"] is None
 
     def test_delete_refused_names_the_linking_record(self, things):
-        obj = records(things).create({"identifier": "A"})
+        obj = records(things).create({"identifier": "A"}, OBJ)
         records(things).create({"name": "Cleaning", BACK_KEY: {"ref": obj.local_id}}, INT)
         response = client_for("editor", things[0]).delete(f"{URL}/{obj.local_id}")
         assert response.status_code == 409 and response.json()["code"] == "record.referenced"

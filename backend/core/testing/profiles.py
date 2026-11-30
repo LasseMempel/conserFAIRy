@@ -68,26 +68,31 @@ def import_profile(user, body: str = GOOD, slug: str = "prof", mode: str = "froz
 def reimport(profile: Profile) -> dict:
     result = ShaclProfileMapper(Graph().parse(data=ShaclProfileWriter(profile).write(), format="turtle")).map()
     assert result.report["unsupported"] == [] and result.report["notes"] == {}
-    return ProfileService.validate(result.extra["class_forms"], result.extra["default_class"])
+    return ProfileService.validate(result.extra["class_forms"])
 
 
 def validated_form(fields: list, groups: list | None = None, cls: str = EX + "Doc") -> dict:
     """The canonical class form of `fields` (ProfileService.validate of a one-class-form profile)."""
-    return class_form(ProfileService.validate(**one_form(cls, fields, groups)))
+    return class_form(ProfileService.validate(**one_form(cls, fields, groups)), cls)
 
 
 def content(profile: Profile) -> dict:
-    return {"class_forms": profile.class_forms, "default_class": profile.default_class}
+    return {"class_forms": profile.class_forms}
+
+
+def first_form(profile: Profile) -> dict:
+    """The class form of the profile's first page (tests of one-page profiles)."""
+    return profile.class_forms[0]
 
 
 def set_fields(
     user, project: Project, fields: list, groups: list | None = None, revision: int | None = None
 ) -> Profile:
-    """Replace fields and groups of the default class form (ProfileService.update with the other class forms unchanged)."""
+    """Replace fields and groups of the first page (ProfileService.update with the other class forms unchanged)."""
     profile = ProfileService.get(project)
-    form = {**profile.default_form, "fields": fields, "groups": groups or []}
-    forms = [form if f["class"] == profile.default_class else f for f in profile.class_forms]
-    return ProfileService(user).update(project, forms, profile.default_class, revision)
+    first = first_form(profile)
+    forms = [{**f, "fields": fields, "groups": groups or []} if f is first else f for f in profile.class_forms]
+    return ProfileService(user).update(project, forms, revision)
 
 
 def platform_ontology(

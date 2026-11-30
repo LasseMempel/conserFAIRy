@@ -28,7 +28,10 @@ session = SessionAuth()
 router = Router(tags=["records"])
 search_router = Router(tags=["records"])
 CLASS = Query(
-    None, alias="class", max_length=2000, description="Class IRI of the class form (default: the default class)"
+    None,
+    alias="class",
+    max_length=2000,
+    description="Class IRI of the class form (required; missing or unknown: 422 `record.class_unknown`)",
 )
 NOTATION = Path(..., pattern=NOTATION_PATTERN, description="Notation of the record")
 

@@ -72,13 +72,13 @@ def linked(voc):
     prof = ProjectService(owner).create(
         {"slug": "forms", "kind": "profile", "title": {"en": "forms"}, "visibility": "public"}
     )
-    ProfileService(owner).create(prof, Release.objects.filter(project=onto).last(), [OBJECT_FORM], OBJ)
+    ProfileService(owner).create(prof, Release.objects.filter(project=onto).last(), [OBJECT_FORM])
     ReleaseService(owner).create(prof, "1")
     a, b = documentation(owner, "a"), documentation(owner, "b")
     for project in (a, b):
         Membership.objects.create(project=project, user=users["editor"], role="editor")
     Membership.objects.create(project=b, user=users["viewer"], role="viewer")
-    vase = records(b, owner).create({"label": "Vase", "identifier": "V1"}, notation="V2AAAA")
+    vase = records(b, owner).create({"label": "Vase", "identifier": "V1"}, OBJ, notation="V2AAAA")
     return users, a, b, vase
 
 
@@ -95,7 +95,7 @@ class TestSchema:
     def test_same_as_and_see_also_are_accepted_on_every_record(self, linked):
         users, a, _, vase = linked
         data = {"label": "Jar", "sameAs": [{"uri": vase_uri(vase), "label": {"en": "Vase"}}], "seeAlso": []}
-        assert records(a, users["owner"]).create(data).data["sameAs"][0]["uri"] == vase_uri(vase)
+        assert records(a, users["owner"]).create(data, OBJ).data["sameAs"][0]["uri"] == vase_uri(vase)
 
     @pytest.mark.parametrize(
         "links",
@@ -108,26 +108,26 @@ class TestSchema:
     def test_too_many_too_long_or_wrong_shape_is_refused(self, linked, links):
         users, a, _, _ = linked
         with pytest.raises(Invalid) as error:
-            records(a, users["owner"]).create({"seeAlso": links})
+            records(a, users["owner"]).create({"seeAlso": links}, OBJ)
         assert error.value.code == "record.structure"
 
     def test_a_link_to_the_record_itself_is_refused(self, linked):
         users, a, _, _ = linked
         service = records(a, users["owner"])
-        record = service.create({"identifier": "J1"})
+        record = service.create({"identifier": "J1"}, OBJ)
         own = UriBuilder().resource_uri(record)
         for link in ({"ref": record.local_id}, {"uri": own}):
             with pytest.raises(Invalid) as error:
                 service.update(record.local_id, {"identifier": "J1", "sameAs": [link]}, record.updated_at)
             assert error.value.code == "record.same_as_self"
         with pytest.raises(Invalid) as error:  # on create, the notation it will get
-            service.create({"identifier": "J2", "seeAlso": [{"ref": "J2AAAA"}]}, notation="J2AAAA")
+            service.create({"identifier": "J2", "seeAlso": [{"ref": "J2AAAA"}]}, OBJ, notation="J2AAAA")
         assert error.value.code == "record.same_as_self"
 
     def test_an_unknown_own_record_is_refused(self, linked):
         users, a, _, _ = linked
         with pytest.raises(Invalid) as error:
-            records(a, users["owner"]).create({"sameAs": [{"ref": "MXXXXX"}]})
+            records(a, users["owner"]).create({"sameAs": [{"ref": "MXXXXX"}]}, OBJ)
         assert error.value.code == "record.references"
 
 
@@ -135,13 +135,14 @@ class TestRowsAndExport:
     def test_rows_and_triples_without_the_targets_name(self, linked):
         users, a, b, vase = linked
         service = records(a, users["owner"])
-        other = service.create({"identifier": "J0"})
+        other = service.create({"identifier": "J0"}, OBJ)
         record = service.create(
             {
                 "identifier": "J1",
                 "sameAs": [{"uri": vase_uri(vase), "label": {"en": "A stored name"}}],
                 "seeAlso": [{"ref": other.local_id}],
-            }
+            },
+            OBJ,
         )
         found = {
             (link.property, link.target_id, link.target_uri) for link in ResourceLink.objects.filter(source=record)
@@ -165,10 +166,10 @@ class TestRowsAndExport:
         def target(record: Resource):
             return ResourceLink.objects.get(source=record, property=SAME_AS).target
 
-        assert target(stranger.create({"sameAs": [{"uri": vase_uri(vase)}]})) is None
+        assert target(stranger.create({"sameAs": [{"uri": vase_uri(vase)}]}, OBJ)) is None
         Project.objects.filter(pk=b.pk).update(visibility=Project.Visibility.PUBLIC)
         assert not ReleaseService.contains(b, vase.local_id)
-        assert target(stranger.create({"sameAs": [{"uri": vase_uri(vase)}]})) == vase
+        assert target(stranger.create({"sameAs": [{"uri": vase_uri(vase)}]}, OBJ)) == vase
 
 
 class TestConnections:
@@ -176,7 +177,7 @@ class TestConnections:
 
     def test_the_same_thing_for_a_member_of_both(self, linked):
         users, a, _, vase = linked
-        record = records(a, users["editor"]).create({"label": "Jar", "sameAs": [{"uri": vase_uri(vase)}]})
+        record = records(a, users["editor"]).create({"label": "Jar", "sameAs": [{"uri": vase_uri(vase)}]}, OBJ)
         status, body = connections(users, "editor", self.URL)
         assert status == 200
         [group] = body["groups"]
@@ -188,7 +189,7 @@ class TestConnections:
     @pytest.mark.parametrize("actor,status", [("anonymous", 404), ("other", 404), ("viewer", 200), ("owner", 200)])
     def test_permission_and_visibility(self, linked, actor, status):
         users, a, _, vase = linked
-        records(a, users["editor"]).create({"sameAs": [{"uri": vase_uri(vase)}]})
+        records(a, users["editor"]).create({"sameAs": [{"uri": vase_uri(vase)}]}, OBJ)
         code, body = connections(users, actor, self.URL)
         assert code == status
         if status == 200:  # the viewer reads B but not A: the group is missing, nothing counts it
@@ -197,8 +198,8 @@ class TestConnections:
     def test_groups_by_relation_newest_first_with_caps_and_totals(self, linked):
         users, a, b, vase = linked
         service = records(a, users["editor"])
-        made = [service.create({"label": f"J{i}", "sameAs": [{"uri": vase_uri(vase)}]}) for i in range(3)]
-        service.create({"label": "S", "seeAlso": [{"uri": vase_uri(vase)}]})
+        made = [service.create({"label": f"J{i}", "sameAs": [{"uri": vase_uri(vase)}]}, OBJ) for i in range(3)]
+        service.create({"label": "S", "seeAlso": [{"uri": vase_uri(vase)}]}, OBJ)
         visible = Project.objects.filter(slug__in=["a", "b"])
         groups = GraphService.incoming(vase, vase_uri(vase), visible, groups=1, per_group=2)
         assert [(g["property"], g["total"]) for g in groups] == [(SAME_AS, 3)]
@@ -208,7 +209,7 @@ class TestConnections:
     def test_a_term_used_in_two_projects(self, linked):
         users, a, b, _ = linked
         for project in (a, b):
-            records(project, users["editor"]).create({"label": project.slug, "material": [{"uri": TERM}]})
+            records(project, users["editor"]).create({"label": project.slug, "material": [{"uri": TERM}]}, OBJ)
         status, body = connections(users, "editor", f"/api/projects/voc/resources/item/connections?local_id={TERM}")
         assert status == 200
         [group] = body["groups"]
@@ -222,7 +223,7 @@ class TestConnections:
         """Review 2026-11-17: projects pinning the same profile release share one `RecordNames` (bounded work per request)."""
         users, a, b, _ = linked
         for project in (a, b):
-            records(project, users["editor"]).create({"label": project.slug, "material": [{"uri": TERM}]})
+            records(project, users["editor"]).create({"label": project.slug, "material": [{"uri": TERM}]}, OBJ)
         built = []
         real = entry_connections.RecordNames
         monkeypatch.setattr(entry_connections, "RecordNames", lambda profile: built.append(profile) or real(profile))

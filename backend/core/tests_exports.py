@@ -24,6 +24,7 @@ from core.testing import client_for
 from core.testing.profiles import validated_form
 from core.testing.records import (
     BACK_KEY,
+    DOC,
     EX,
     INT,
     INTERVENTION,
@@ -38,7 +39,6 @@ from core.testing.records import (
 )
 from core.testing.records import fields as FIXTURE_FIELDS, groups as FIXTURE_GROUPS
 
-DOC = EX + "Doc"
 P70, P94, P82 = CRM.P70_documents, CRM.P94_has_created, CRM["P82_at_some_time_within"]
 
 
@@ -212,7 +212,7 @@ def test_one_field_of_every_datatype_conforms_in_both_reports(world, ontology):
     users, _ = world
     doc = documentation(users, ontology, [dict(f, order=i) for i, (f, _) in enumerate(EVERY_DATATYPE)])
     data = {f["path"][0]["property"].rsplit("/", 1)[1]: value for f, value in EVERY_DATATYPE}
-    record = RecordService(doc, users["owner"]).create(data)
+    record = RecordService(doc, users["owner"]).create(data, DOC)
     writer = RecordExportService(doc).record(record.local_id)
     assert record.issues == [] and RecordExportService.shacl(writer).results == []
     typed = {o.datatype for o in writer.graph.objects() if isinstance(o, Literal)}
@@ -221,14 +221,14 @@ def test_one_field_of_every_datatype_conforms_in_both_reports(world, ontology):
 
 def test_shacl_report_maps_violations_to_fields(setup):
     users, doc = setup
-    empty = RecordService(doc, users["editor"]).create({})
+    empty = RecordService(doc, users["editor"]).create({}, DOC)
     report = RecordExportService.shacl(RecordExportService(doc).record(empty.local_id))
     assert not report.conforms
     assert {(r["record"], r["pointer"], r["severity"]) for r in report.results} == {
         (empty.local_id, f"/{NAME}", "violation"),
         (empty.local_id, f"/{PART}", "violation"),
     }
-    filled = RecordService(doc, users["editor"]).create({NAME: "x", PART: {"P3_has_note": ["n"]}})
+    filled = RecordService(doc, users["editor"]).create({NAME: "x", PART: {"P3_has_note": ["n"]}}, DOC)
     assert RecordExportService.shacl(RecordExportService(doc).record(filled.local_id)).conforms
 
 
@@ -303,7 +303,7 @@ def test_fully_filled_kur_record_conforms_and_empty_one_lists_mandatory_fields(w
         exported += list(writer.graph.objects(None, pests))
     assert exported == [Literal(False)]  # "Nein" is exported, not left out (WP-069)
     tree = ProfileTree(forms[0]["fields"])
-    empty = records.create({})
+    empty = records.create({}, forms[0]["class"])
     results = RecordExportService.shacl(RecordExportService(doc).record(empty.local_id)).results
     mandatory = {f"/{c.key}" for c in tree.root.ordered() + tree.list_root.ordered() if c.requirement == "mandatory"}
     assert {r["pointer"] for r in results if r["severity"] == "violation"} == mandatory
@@ -333,7 +333,7 @@ def pair(world, ontology):
     owner = users["owner"]
     prof = ProjectService(owner).create({"slug": "pair", "kind": "profile", "title": {"en": "pair"}})
     obj = {**OBJECT, "fields": OBJECT["fields"] + PAIR_SECTION}
-    ProfileService(owner).create(prof, Release.objects.filter(project=ontology).last(), [obj, INTERVENTION], OBJ)
+    ProfileService(owner).create(prof, Release.objects.filter(project=ontology).last(), [obj, INTERVENTION])
     ReleaseService(owner).create(prof, "1")
     doc = ProjectService(owner).create({"slug": "pair-doc", "kind": "documentation", "title": {"en": "d"}})
     ProfileService(owner).pin(doc, "pair", "1")
@@ -347,7 +347,7 @@ def test_list_and_section_on_one_property_are_qualified_and_a_full_record_confor
     qualified = {shapes.value(v, SH["class"]) for v in shapes.objects(None, SH.qualifiedValueShape)}
     assert qualified == {URIRef(COND), URIRef(INT)}
     records = RecordService(doc, owner)
-    thing = records.create({"name": "Vase", "^P31_has_modified@Cond": {"note": "dry"}})
+    thing = records.create({"name": "Vase", "^P31_has_modified@Cond": {"note": "dry"}}, OBJ)
     records.create({"name": "Cleaning", BACK_KEY: {"ref": thing.local_id}}, INT)
     report = RecordExportService.shacl(RecordExportService(doc).record(thing.local_id))
     assert report.conforms, report.results
@@ -367,7 +367,7 @@ def test_list_and_section_on_one_property_survive_a_shacl_round_trip(pair):
 def test_release_export_is_the_snapshot(setup):
     users, doc = setup
     records = RecordService(doc, users["editor"])
-    record = records.create({NAME: "released"})
+    record = records.create({NAME: "released"}, DOC)
     ReleaseService(users["owner"]).create(doc, "1")
     records.update(record.local_id, {NAME: "changed later"}, record.updated_at)
     released = RecordExportService(doc).release("1").graph
@@ -393,7 +393,7 @@ READERS = [("anonymous", 404), ("other", 404), ("viewer", 200), ("owner", 200)]
 @pytest.mark.parametrize("actor,expected", READERS)
 def test_api_permissions(setup, actor, expected):
     users, doc = setup
-    record = RecordService(doc, users["editor"]).create({NAME: "x"})
+    record = RecordService(doc, users["editor"]).create({NAME: "x"}, DOC)
     ReleaseService(users["owner"]).create(doc, "1")
     client = client_for(actor, users)
     for url in (
@@ -408,7 +408,7 @@ def test_api_permissions(setup, actor, expected):
 
 def test_api_downloads_and_report(setup):
     users, doc = setup
-    record = RecordService(doc, users["editor"]).create({})
+    record = RecordService(doc, users["editor"]).create({}, DOC)
     client = client_for("viewer", users)
     response = client.get(f"/api/projects/doc/records/{record.local_id}/rdf")
     assert response["Content-Type"].startswith("text/turtle")

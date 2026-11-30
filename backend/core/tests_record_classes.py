@@ -14,6 +14,7 @@ from core.services.releases import ReleaseService
 from core.testing import call, client_for
 from core.testing.profiles import EX
 from core.testing.records import (
+    DOC,
     BACK_KEY,
     INT,
     INTERVENTION,
@@ -43,7 +44,7 @@ def records(things, actor="editor") -> RecordService:
 
 def object_and_intervention(things):
     service = records(things)
-    obj = service.create({"identifier": "INV 12/3", "name": "Vase"})
+    obj = service.create({"identifier": "INV 12/3", "name": "Vase"}, OBJ)
     intervention = service.create({BACK_KEY: {"ref": obj.local_id}}, INT)
     return obj, intervention
 
@@ -53,7 +54,9 @@ class TestService:
         obj, intervention = object_and_intervention(things)
         assert STRICT.fullmatch(obj.local_id) and obj.type == OBJ
         assert STRICT.fullmatch(intervention.local_id) and intervention.type == INT
-        assert records(things).create({"identifier": "INV 12/3"}).local_id != obj.local_id  # identifiers mean nothing
+        assert (
+            records(things).create({"identifier": "INV 12/3"}, OBJ).local_id != obj.local_id
+        )  # identifiers mean nothing
 
     def test_unknown_class(self, things):
         with pytest.raises(Invalid) as exc:
@@ -71,8 +74,8 @@ class TestService:
     def test_a_linked_list_is_not_stored_in_the_parent(self, things):
         """D11: the list field has no key in the parent's data; its obligation warns until a record links to it (WP-155)."""
         with pytest.raises(Invalid):
-            records(things).create({LIST_KEY: [{"ref": "XXXXXX"}]})
-        issues = records(things).create({"identifier": "A"}).issues
+            records(things).create({LIST_KEY: [{"ref": "XXXXXX"}]}, OBJ)
+        issues = records(things).create({"identifier": "A"}, OBJ).issues
         assert [(i["path"], i["code"]) for i in issues] == [(f"/{LIST_KEY}", "field.missing")]
 
     def test_search_by_notation_or_name_and_type(self, things):
@@ -104,7 +107,7 @@ class TestRePin:
         obj, intervention = object_and_intervention(things)
         prof = Project.objects.get(slug="forms")
         only_object = {**OBJECT, "fields": OBJECT["fields"][:2]}
-        ProfileService(users["owner"]).update(prof, [only_object], OBJ)
+        ProfileService(users["owner"]).update(prof, [only_object])
         ReleaseService(users["owner"]).create(prof, "2")
         report = ProfileService(users["owner"]).pin(doc, "forms", "2", dry_run=True)[1]
         assert [e["id"] for e in report.not_fitting] == [intervention.local_id]
@@ -121,7 +124,7 @@ class TestRePin:
         prof = Project.objects.get(slug="forms")
         note = field([step(EX + "note")], "text", "text", "Note", 30, "mandatory")
         ProfileService(users["owner"]).update(
-            prof, [OBJECT, {**INTERVENTION, "fields": INTERVENTION["fields"] + [note]}], OBJ
+            prof, [OBJECT, {**INTERVENTION, "fields": INTERVENTION["fields"] + [note]}]
         )
         ReleaseService(users["owner"]).create(prof, "2")
         ProfileService(users["owner"]).pin(doc, "forms", "2")
@@ -134,17 +137,17 @@ class TestRePin:
 class TestProfileRules:
     def test_list_needs_the_target_class_form(self):
         with pytest.raises(Invalid) as exc:
-            ProfileService.validate([OBJECT], OBJ)
+            ProfileService.validate([OBJECT])
         assert exc.value.items[0].code == "profile.list_target_missing"
 
     def test_list_needs_the_back_reference(self):
         without = {**INTERVENTION, "fields": INTERVENTION["fields"][:1]}
         with pytest.raises(Invalid) as exc:
-            ProfileService.validate([OBJECT, without], OBJ)
+            ProfileService.validate([OBJECT, without])
         assert exc.value.items[0].code == "profile.list_back_reference_missing"
 
     def test_reference_without_target_class_form_is_allowed(self):
-        assert ProfileService.validate([INTERVENTION], INT)["default_class"] == INT
+        assert [f["class"] for f in ProfileService.validate([INTERVENTION])["class_forms"]] == [INT]
 
 
 class TestExport:
@@ -175,15 +178,17 @@ class TestApi:
         assert client.get(f"{URL}/{obj.local_id}").status_code == expected
         listed = client.get(f"{URL}?type={INT}&q={intervention.local_id}")
         assert listed.status_code == expected
-        default = client.get(f"{URL}/schema?kind=structure")
         schema = client.get(f"{URL}/schema", {"kind": "structure", "class": INT})
-        assert schema.status_code == default.status_code == expected
+        assert schema.status_code == expected
+        no_class = client.get(f"{URL}/schema?kind=structure")  # no start page (WP-172)
+        assert no_class.status_code == (422 if expected == 200 else expected)
         assert client.get(f"{URL}/{obj.local_id}/rdf").status_code == expected
         assert client.get(f"{URL}/{intervention.local_id}/shacl").status_code == expected
         if expected == 200:
             assert [item["id"] for item in listed.json()["items"]] == [intervention.local_id]
-            assert BACK_KEY in schema.json()["properties"] and LIST_KEY not in default.json()["properties"]
-            assert schema["ETag"] != default["ETag"]
+            obj_schema = client.get(f"{URL}/schema", {"kind": "structure", "class": OBJ})
+            assert BACK_KEY in schema.json()["properties"] and LIST_KEY not in obj_schema.json()["properties"]
+            assert schema["ETag"] != obj_schema["ETag"]
             assert client.get(f"{URL}/schema", {"class": INT}, HTTP_IF_NONE_MATCH=schema["ETag"]).status_code == 304
             disposition = client.get(f"{URL}/{obj.local_id}/rdf")["Content-Disposition"]
             assert disposition == f'attachment; filename="things-{obj.local_id}.ttl"'
@@ -193,7 +198,7 @@ class TestApi:
         client = client_for(actor, things[0])
         created = call(client, "post", URL, {"data": {"name": "x"}, "class": INT})
         assert created.status_code == (expected or 201)
-        obj = records(things).create({"identifier": "LONE"})  # nothing links to it, so it can be deleted
+        obj = records(things).create({"identifier": "LONE"}, OBJ)  # nothing links to it, so it can be deleted
         url = f"{URL}/{obj.local_id}"
         loaded = client_for("editor", things[0]).get(url).json()["updated_at"]
         assert call(client, "put", url, {"data": {"name": "y"}, "updated_at": loaded}).status_code == (expected or 200)
@@ -206,13 +211,13 @@ class TestApi:
         for bad in ("a/b/c", "object/K7P2QX", "..", "k7p2qx", "K7P2Q%20"):  # a notation only (ADR-0031 § 1)
             assert client.get(f"{URL}/{bad}").status_code in (404, 422)
         users, doc = setup  # `doc`, pinned to another profile: its records are not reachable through `things`
-        other = RecordService(doc, users["owner"]).create({})
+        other = RecordService(doc, users["owner"]).create({}, DOC)
         assert client.get(f"{URL}/{other.local_id}").status_code == 404
         assert client.get(f"/api/projects/doc/records/{other.local_id}").status_code == 200
 
 
-def test_project_detail_lists_the_class_forms_default_first(things):
-    """WP-135 D14: what "New …" offers; a class without a label in the data model is named by its local name (ADR-0031 § 3)."""
+def test_project_detail_lists_the_class_forms_in_page_order(things):
+    """WP-135 D14, WP-172 D2: what "New record" offers, in the order the pages were added; a class without a label in the data model is named by its local name (ADR-0031 § 3)."""
     body = client_for("viewer", things[0]).get("/api/projects/things").json()
     assert body["pinned_profile"]["class_forms"] == [
         {"uri": OBJ, "label": {"en": OBJ.rsplit("/", 1)[-1]}},

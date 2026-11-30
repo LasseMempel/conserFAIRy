@@ -1,5 +1,5 @@
 {
- "_comment": "Invented example data for the demo (WP-026). Every name, number and site is fictional. Loaded by `manage.py seed_example`: one entry per record, `class` = the class IRI of its page (absent: the default page, the object), `{\"ref\": \"#key\"}` = the notation of the earlier entry with that `key`.",
+ "_comment": "Invented example data for the demo (WP-026). Every name, number and site is fictional. Loaded by `manage.py seed_example`: one entry per record, `class` = the class IRI of its page, `{\"ref\": \"#key\"}` = the notation of the earlier entry with that `key`.",
  "project": {
   "slug": "kur-example",
   "organisation": "werkstatt",

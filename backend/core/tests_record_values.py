@@ -176,7 +176,7 @@ def test_api_refuses_the_new_profile_rules(owner_client, extra, code):
         owner_client,
         "put",
         "/api/projects/pub-prof/profile",
-        {"revision": body["revision"], "class_forms": forms, "default_class": body["default_class"]},
+        {"revision": body["revision"], "class_forms": forms},
     )
     assert response.status_code == 422 and code in json.dumps(response.json())
 
@@ -194,7 +194,7 @@ def test_api_stores_number_options_in_canonical_form(owner_client):
         "options": [{"value": "1.0"}],
     }
     forms = [{**form, "fields": form["fields"] + [grade]}]
-    payload = {"revision": body["revision"], "class_forms": forms, "default_class": body["default_class"]}
+    payload = {"revision": body["revision"], "class_forms": forms}
     assert call(owner_client, "put", "/api/projects/pub-prof/profile", payload).status_code == 200
     stored = owner_client.get("/api/projects/pub-prof/profile").json()["class_forms"][0]["fields"]
     assert next(f for f in stored if f["label"] == {"en": "Grade"})["options"] == [{"value": "1", "label": {}}]

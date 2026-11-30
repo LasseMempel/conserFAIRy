@@ -24,7 +24,7 @@ from core.services.resources import ResourceService
 from core.services.uri_overlaps import UriOverlapService
 from core.testing import ORCID, call, client_for
 from core.testing.locks import second_waits
-from core.testing.records import NAME
+from core.testing.records import DOC, NAME
 from core.testing.vocabularies import vocabulary
 
 ONTOLOGY_HEADER = """@prefix owl: <http://www.w3.org/2002/07/owl#> . @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -75,7 +75,7 @@ class TestUris:
         doc = create(users["owner"], "objects", "documentation")
         ProfileService(users["owner"]).pin(doc, "prof", "0.1")
         doc.refresh_from_db()
-        record = RecordService(doc, users["owner"]).create({NAME: "Vase"})
+        record = RecordService(doc, users["owner"]).create({NAME: "Vase"}, DOC)
         record_uri = UriBuilder().resource_uri(record)
         assert record_uri == f"{base()}leiza/objects/{record.local_id}"
         assert UriBuilder().parse(record_uri).segment == "leiza"

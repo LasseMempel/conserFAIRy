@@ -14,7 +14,7 @@ from core.services.profile_tree import local_name
 from core.services.profiles import ProfileService
 from core.testing import call, client_for
 from core.schemas.profiles import class_form, one_form
-from core.testing.profiles import CRM, EX, GOOD, HEADER, XSD, import_profile, set_fields, ttl
+from core.testing.profiles import CRM, EX, GOOD, HEADER, XSD, first_form, import_profile, set_fields, ttl
 
 
 CYCLIC_SH_IN = """s:DocShape sh:property [ sh:path ex:unit ; sh:name "Unit"@en ; sh:nodeKind sh:IRI ; sh:in _:l ] .
@@ -39,7 +39,7 @@ class TestMapping:
     def test_header_groups_and_plain_field(self):
         result = mapped(GOOD)
         assert result.header["title"] == {"en": "Test profile"} and result.version == "0.1"
-        assert result.extra["default_class"] == EX + "Doc" and result.extra["ontology"] == "https://example.org/onto"
+        assert result.extra["ontology"] == "https://example.org/onto" and "default_class" not in result.extra
         assert result.extra["class_forms"][0]["groups"] == [
             {"id": "https://example.org/shapes/Admin", "label": {"en": "Admin"}, "order": 1}
         ]
@@ -143,9 +143,9 @@ s:DocShape sh:property [ sh:path ex:stage ; sh:name "Stage"@en ; sh:datatype xsd
             "widget": "select",
             "options": ["http://qudt.org/vocab/unit/M"],
         }
-        assert class_form(ProfileService.validate(**one_form(EX + "Doc", [field])))["fields"][0]["options"] == [
-            {"value": "http://qudt.org/vocab/unit/M", "label": {}}
-        ]
+        assert class_form(ProfileService.validate(**one_form(EX + "Doc", [field])), EX + "Doc")["fields"][0][
+            "options"
+        ] == [{"value": "http://qudt.org/vocab/unit/M", "label": {}}]
 
     def test_iri_options_must_be_iris(self):
         field = {
@@ -292,13 +292,9 @@ class TestImport:
             "https://example.org/shapes",
             "https://creativecommons.org/licenses/by/4.0/",
         )
-        assert profile.ontology_release == ontology.releases.get() and profile.default_class == EX + "Doc"
+        assert profile.ontology_release == ontology.releases.get()
         snapshot = project.releases.get(version="0.1").snapshot["profile"]
-        assert (
-            snapshot["class_forms"] == profile.class_forms
-            and snapshot["default_class"] == EX + "Doc"
-            and snapshot["ontology"] == {"project": "onto", "version": "1.0"}
-        )
+        assert snapshot == {"class_forms": profile.class_forms, "ontology": {"project": "onto", "version": "1.0"}}
         assert report["ontology_project"] == "onto" and report["bindings_without_source"] == [
             "https://example.org/voc/scheme"
         ]
@@ -345,7 +341,7 @@ class TestProfileService:
     def test_update_rules(self, world, ontology):
         users, _ = world
         frozen, _ = import_profile(users["other"])
-        content = class_form(ProfileService.describe(Profile.objects.get(project=frozen)))
+        content = first_form(Profile.objects.get(project=frozen))
         with pytest.raises(Conflict, match="read-only"):
             set_fields(None, frozen, content["fields"], content["groups"])
         continued, _ = import_profile(users["other"], slug="prof-c", mode="continued")
@@ -353,7 +349,7 @@ class TestProfileService:
         revision = continued.revision
         set_fields(None, continued, content["fields"][:2], content["groups"])
         continued.refresh_from_db()
-        assert len(Profile.objects.get(project=continued).default_form["fields"]) == 2
+        assert len(first_form(Profile.objects.get(project=continued))["fields"]) == 2
         assert continued.revision == revision + 1
         with pytest.raises(Invalid, match="Invalid profile"):
             set_fields(None, continued, [content["fields"][0]] * 2)  # duplicate path, unknown group
@@ -420,7 +416,7 @@ class TestApi:
             client,
             "put",
             "/api/projects/pub-prof/profile",
-            {"revision": body["revision"], "class_forms": body["class_forms"], "default_class": body["default_class"]},
+            {"revision": body["revision"], "class_forms": body["class_forms"]},
         )
         assert response.status_code == expected
         if expected == 200:
@@ -432,11 +428,7 @@ class TestApi:
     def test_stale_revision_is_refused_with_the_current_profile(self, profiles):  # WP-022 E2
         editor = client_for("editor", profiles)
         body = editor.get("/api/projects/pub-prof/profile").json()
-        edit = {
-            "revision": body["revision"],
-            "class_forms": body["class_forms"],
-            "default_class": body["default_class"],
-        }
+        edit = {"revision": body["revision"], "class_forms": body["class_forms"]}
         assert call(editor, "put", "/api/projects/pub-prof/profile", edit).status_code == 200
         form = body["class_forms"][0]
         stale = call(
@@ -458,29 +450,27 @@ class TestApi:
             owner,
             "put",
             "/api/projects/pub-prof/profile",
-            {"revision": body["revision"], "class_forms": [{**form, "fields": fields}], "default_class": form["class"]},
+            {"revision": body["revision"], "class_forms": [{**form, "fields": fields}]},
         )
         assert response.status_code == 422 and "does not fit" in response.content.decode()
 
     @pytest.mark.parametrize(
         "change,code",
         [
-            (lambda forms, cls: (forms + [forms[0]], cls), "profile.class_twice"),
-            (lambda forms, cls: (forms, EX + "Unknown"), "profile.default_class_unknown"),
-            (lambda forms, cls: ([{**forms[0], "word": "doc"}], cls), "validation.extra_forbidden"),
+            (
+                lambda body: {**body, "class_forms": body["class_forms"] + body["class_forms"][:1]},
+                "profile.class_twice",
+            ),
+            (lambda body: {**body, "class_forms": [{**body["class_forms"][0], "word": "doc"}]}, "extra_forbidden"),
+            (lambda body: {**body, "default_class": body["class_forms"][0]["class"]}, "extra_forbidden"),  # WP-172
         ],
     )
     def test_class_form_rules(self, profiles, change, code):  # WP-134 task 1
         owner = client_for("owner", profiles)
         body = owner.get("/api/projects/pub-prof/profile").json()
-        assert "root_class" not in body and "fields" not in body
-        forms, cls = change(body["class_forms"], body["default_class"])
-        response = call(
-            owner,
-            "put",
-            "/api/projects/pub-prof/profile",
-            {"revision": body["revision"], "class_forms": forms, "default_class": cls},
-        )
+        assert "root_class" not in body and "fields" not in body and "default_class" not in body
+        edit = change({"revision": body["revision"], "class_forms": body["class_forms"]})
+        response = call(owner, "put", "/api/projects/pub-prof/profile", edit)
         assert response.status_code == 422 and code in json.dumps(response.json())
 
     @pytest.mark.parametrize(
@@ -544,7 +534,7 @@ def test_seed_profile_installs_the_kur_standard_profile(db):
     profile = Profile.objects.get(project=project)
     report = project.import_report
     assert (project.origin, project.visibility, project.releases.get().version) == ("frozen", "public", "0.4")
-    assert profile.default_class == "https://www.w3id.org/conservation/terms/ontology/Objekt"
+    assert profile.class_forms[0]["class"] == "https://www.w3id.org/conservation/terms/ontology/Objekt"  # page order
     assert report["unsupported"] == [] and report["bindings_without_source"] == [] and report["notes"] == {}
     fields = [f for form in profile.class_forms for f in form["fields"]]
     kinds = {}
@@ -553,7 +543,7 @@ def test_seed_profile_installs_the_kur_standard_profile(db):
     summary = {
         "fields": len(fields),
         "forms": {local_name(form["class"]): len(form["fields"]) for form in profile.class_forms},
-        "groups": [g["label"]["de"] for g in profile.default_form["groups"]],
+        "groups": [g["label"]["de"] for g in first_form(profile)["groups"]],
         "kinds": kinds,
         "sections": sum(1 for f in fields if f.get("nesting") == "inline"),
         "relations": {mode: sum(1 for f in fields if f.get("nesting") == mode) for mode in ("list", "reference")},

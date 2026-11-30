@@ -17,7 +17,7 @@ from core.services.releases import ReleaseService
 from core.services.resolver import Accept, Resolver
 from core.services.resources import ResourceService
 from core.testing import client_for
-from core.testing.records import NAME
+from core.testing.records import DOC, NAME
 from core.testing.vocabularies import NS
 
 REPO = Path(__file__).resolve().parents[2]
@@ -179,9 +179,9 @@ def test_classes_and_properties_have_their_pages(world, uris):
 
 def test_a_record_redirects_to_its_page_or_its_released_rdf(setup, uris):
     users, doc = setup
-    record = RecordService(doc, users["editor"]).create({NAME: "x"})
+    record = RecordService(doc, users["editor"]).create({NAME: "x"}, DOC)
     ReleaseService(users["owner"]).create(doc, "1")
-    later = RecordService(doc, users["editor"]).create({NAME: "later"})
+    later = RecordService(doc, users["editor"]).create({NAME: "later"}, DOC)
     viewer, notation = users["viewer"], record.local_id
     assert target(viewer, f"doc/{notation}") == f"{APP}/p/doc/records/{notation}"
     assert target(viewer, f"doc/{notation}", TTL) == f"{API}/doc/releases/1/records/{notation}/rdf?format=ttl"

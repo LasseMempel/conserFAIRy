@@ -3,7 +3,7 @@
 from typing import Literal
 
 from ninja import Schema
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from core.schemas.fields import HttpUri, LangMap
 from core.schemas.profiles import ValueKind
@@ -21,9 +21,8 @@ class ProfileOut(Schema):
     widgets: dict[str, list[str]] = Field(description="Widgets per value kind that the editor may offer")
     ontology: ReleaseRef
     class_forms: list[dict] = Field(
-        description="One form per class (ADR-0028 § 3): class, fields, groups, vocabulary_defaults"
+        description="One form per class (ADR-0028 § 3) in page order: class, fields, groups, vocabulary_defaults"
     )
-    default_class: str | None = Field(description='The class whose form "New record" starts with')
     derived_from: ReleaseRef | None = None
 
 
@@ -67,19 +66,24 @@ class PropertyCandidateOut(Schema):
 
 
 class ProfileStartIn(Schema):
-    """An empty form (WP-112): the data model release it builds on and the class it documents."""
+    """An empty form (WP-112): the data model release it builds on and the class its first page documents (WP-172)."""
+
+    model_config = ConfigDict(extra="forbid")
 
     ontology: str = Field(max_length=40, description="Slug of the ontology project")
     version: Version
-    default_class: HttpUri = Field(description="A class of that release; the first class form documents it")
+    class_: HttpUri = Field(
+        alias="class", description="A class of that release; the first page of the form documents it"
+    )
 
 
 class ProfileUpdate(Schema):
+    model_config = ConfigDict(extra="forbid")
+
     revision: int = Field(
         description="The revision the edit is based on; 409 with `current` when the profile changed since"
     )
-    class_forms: list[dict] = Field(max_length=200, description="Full replacement of the class forms")
-    default_class: str | None = Field(max_length=2000)
+    class_forms: list[dict] = Field(max_length=200, description="Full replacement of the class forms, in page order")
 
 
 class DeriveIn(Schema):

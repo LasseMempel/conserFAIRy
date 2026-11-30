@@ -38,11 +38,10 @@ class FormView:
 
 @dataclass
 class PinnedProfile:
-    """The profile content of a release (snapshot), as records are validated and rendered against it."""
+    """The profile content of a release (snapshot), as records are validated and rendered against it; `forms` in page order."""
 
     release: Release
     forms: dict[str, FormView]
-    default_class: str
 
     @classmethod
     def of(cls, release: Release) -> "PinnedProfile":
@@ -50,13 +49,13 @@ class PinnedProfile:
         if content is None:
             raise Conflict("This release has no profile.", code="release.no_profile")
         forms = {form["class"]: FormView.of(form) for form in content["class_forms"]}
-        return cls(release, forms, content.get("default_class") or next(iter(forms)))
+        return cls(release, forms)
 
     def find(self, class_iri: str | None) -> FormView | None:
-        return self.forms.get(class_iri or self.default_class)
+        return self.forms.get(class_iri)
 
-    def form(self, class_iri: str | None = None) -> FormView:
-        """The class form of `class_iri` (default: the default class); 422 if the form has none."""
+    def form(self, class_iri: str | None) -> FormView:
+        """The class form of `class_iri`; 422 if the form has none (no class: none either, WP-172)."""
         found = self.find(class_iri)
         if found is None:
             raise Invalid(
@@ -68,14 +67,10 @@ class PinnedProfile:
         return found
 
     def choices(self) -> list[dict]:
-        """The class forms a record can start with (WP-135 D14), default first; `label` is the class label in the data model
-        release the profile builds on, without a code (ADR-0023), else the class IRI's local name (ADR-0031 § 3)."""
+        """The class forms a record can start with (WP-135 D14), in page order (WP-172 D2); `label` is the class label in the data
+        model release the profile builds on, without a code (ADR-0023), else the class IRI's local name (ADR-0031 § 3)."""
         labels = self.class_labels
-        ordered = sorted(self.forms.values(), key=lambda form: form.class_uri != self.default_class)
-        return [
-            {"uri": form.class_uri, "label": labels.get(form.class_uri) or {"en": local_name(form.class_uri)}}
-            for form in ordered
-        ]
+        return [{"uri": uri, "label": labels.get(uri) or {"en": local_name(uri)}} for uri in self.forms]
 
     @cached_property
     def ontology_release(self) -> Release | None:
