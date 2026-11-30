@@ -1,6 +1,6 @@
 # WP-172: A form has no start page
 
-Status: ready   <!-- set on the human's instruction 2026-11-30 ("set the batch ready if everything is decided") -->
+Status: review
 
 Tier: strong+review   ·   Depends on: WP-156   ·   Size: M (one commit series)
 
@@ -74,9 +74,16 @@ The order of pages as a designer feature (drag to reorder); the designer tree (W
 - D3 **`GET profile/schema`** (Q157): only tests call it; the record form uses `records/schema?class=`. (a) drop it here;
   (b) keep it with a required `class`. Recommendation (a): no reader, less API to secure. **Decided 2026-11-30 (human): (a).**
 
+- D4 **Page order in the SHACL file** (taken while implementing, 2026-11-30; review): an RDF graph keeps no order, so without an
+  order term a re-import (and the KuR seed) would list the pages by shape IRI, i.e. alphabetically, against D2. The writer puts
+  `sh:order` (0, 1, …) on each root shape, the reader sorts root shapes by it, then by IRI (files without it: IRI order). Standard
+  SHACL term, no new `cfy:` term; the generator orders the KuR pages with the object (the hub) first, then in table order.
+
 ## Human steps
 None.
 
 ## Result
+Done as specified, plus D4. `profile/schema` route tests removed (`tests_profile_schema.py` `TestApi`: now asserts 404). Tests that
+created records without a class now name it (`DOC` = the `GOOD` profile's page in `core/testing/records.py`, `OBJ` for `things`).
 
 ## Review

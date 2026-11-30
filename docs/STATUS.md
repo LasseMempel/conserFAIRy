@@ -19,7 +19,7 @@ One page: **rules an agent would not find by searching** (history: `CHANGELOG.md
 - Imports: strict per Q27 (ADR-0029 § 1). Frozen new editions diff by local id, removed → deprecated. `continued` imports with
   `addresses=conserfairy` mint notations for entries inside the file's namespace, old URIs become matches. File codes stay as
   `data.notation` (unless `codes=conserfairy`), unique per project, fixed.
-- Profiles: `class_forms` (one per class) + `default_class`; `PUT` needs `revision`. Nesting `inline` | `list` (stored only in
+- Profiles: `class_forms` (one per class, page order = order added; no start page: callers name the class); `PUT` needs `revision`. Nesting `inline` | `list` (stored only in
   the child's back reference) | `reference`. A term field without own bindings uses its class form's `vocabulary_defaults`
   (Q120). A `sh:node` to a root shape is a relation, never walked into.
 - Records: one `Resource` per thing of any class form of the **pinned release**; structure errors block, the rest warns
@@ -45,7 +45,7 @@ One page: **rules an agent would not find by searching** (history: `CHANGELOG.md
   selection `?item=`. Classes and properties pages: graph or table (view kind `model`, one choice per data model, graph first).
   Parents are set only through "Based on": a pick from another model adds it (`POST /imports`), so the value is always `{ref}`.
 - Resource editor: context from `EditorProvider` (tests: `renderInEditor`); per-entry overrides are nested `FieldScope`s.
-- Record pages: "+ add" = `records/new?class=<IRI>&link=<back>&to=<address>`, only where `back` is a reference of that class
+- Record pages: no start page; `records/new` without `class` lists the pages. "+ add" = `records/new?class=<IRI>&link=<back>&to=<address>`, only where `back` is a reference of that class
   form. *Pick existing*: own `{ref}`, others `{uri, label}` (never refreshed, Q125), typed `{uri}` after `safeHttpUrl`. `sameAs`/`seeAlso` are rendered by `RecordForm`, never as class form fields; a save refetches all connections
   and graphs. Records page: table or graph (view kind `records`, table first); the graph asks the whole project first (too
   large: the server's start, 2 steps), then one neighbourhood per focus and depth (`ALL_STEPS` = server `MAX_DEPTH`), nodes keyed

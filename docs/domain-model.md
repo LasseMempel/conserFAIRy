@@ -77,7 +77,7 @@ and for records the class of their class form (for example `kur:Objekt`, `kur:Ei
 
 | Entity | Fields | Notes |
 |---|---|---|
-| `Profile` | project (one-to-one, kind `profile`), ontology_release (FK Release of an ontology project), class_forms (JSONB list, below; replaces root_class + fields *(0028)*), default_class (IRI, nullable: the class "New record" starts with), derived_from (FK Release of another profile project, nullable) | title, license, status and releases come from its project; a profile release snapshots `class_forms`. The KuR profile is imported from `fixtures/seeds/kur-shapes.ttl` (one class form per node shape) |
+| `Profile` | project (one-to-one, kind `profile`), ontology_release (FK Release of an ontology project), class_forms (JSONB list in page order, the order the pages were added, below; replaces root_class + fields *(0028)*; no page comes first, WP-172), derived_from (FK Release of another profile project, nullable) | title, license, status and releases come from its project; a profile release snapshots `class_forms`. The KuR profile is imported from `fixtures/seeds/kur-shapes.ttl` (one class form per node shape) |
 
 **Class form** *(0028 § 3, 0031 § 3)*: `class` (IRI, unique in the profile; names the class form), `fields` (field config, below; paths start at this class), `groups` (list of
 {id, label (lang map), order}: chapters), `vocabulary_defaults` (list of {term_class (IRI), bindings}: default bindings for fields whose value

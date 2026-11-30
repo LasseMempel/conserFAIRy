@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### WP-172: A form has no start page (2026-11-30)
+- `Profile.default_class` is gone (migration 0013), with `ProfileContent.default_class`, the `profile.default_class_unknown` check, `ProfileOut`/`ProfileUpdate.default_class` (a `PUT` with it is 422, extra field) and the release snapshot key. Pages keep the order they were added (D2); `class_form()` and `PinnedProfile.form()` need the class.
+- `POST profile` takes `class` (the first page) instead of `default_class`; an unknown class is `profile.class_unknown`. `POST …/records` and `GET …/records/schema` without `class` answer 422 `record.class_unknown`. `GET profile/schema` is dropped (D3).
+- SHACL: the writer writes no `cfy:defaultShape` but `sh:order` (page order) on each root shape; the reader orders root shapes by it (then IRI) and ignores `cfy:defaultShape` without a note.
+- Records page: one main button "New record" lists every page (one page: "New <page>" directly); `records/new` without a page lists them (D1). Designer: no "first" badge, opens on the first page.
+- Seeds: KuR shapes regenerated (no `cfy:defaultShape`, `sh:order` with the object first); Bad Dürkheim example: form without `cfy:defaultShape`, site records name their class.
+
 ### WP-237: Records page toolbar on the tab row, larger graph (2026-11-27)
 - On a documentation project's Records tab, Table/Graph, "Download all" and the new-record button sit on the tab row, right of
   Records · Overview · Versions · Members, in both views; the table's filters stay above the table.
