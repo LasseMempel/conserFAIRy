@@ -1,6 +1,6 @@
 # WP-227: Relations without modes
 
-Status: draft
+Status: ready   <!-- set on the human's instruction 2026-11-30 ("set the batch ready if everything is decided") -->
 
 Tier: strong+review   ·   Depends on: WP-172   ·   Size: M (one commit series; upper end, see Out of scope)
 

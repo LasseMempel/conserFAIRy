@@ -59,7 +59,7 @@ the back reference key changes (no other data of the target is taken from the re
   save. Recommendation (a): the screen never edits another record's data, and WP-181's question fits there; it adds an endpoint
   (tier `+review`). **Decided 2026-11-30 (human): (a).**
 - D2 **A record that already belongs elsewhere** (its back reference allows one and is set): (a) shown in the picker, greyed, with
-  "belongs to <name>" until WP-181 adds moving; (b) left out of the picker. Recommendation (a): the person sees why it is not offered. **Decided 2026-11-30 (human): (a), with an explanation on hover (tooltip, also reachable by keyboard): it can belong to one <parent> only, moving it comes later.**
+  "belongs to <name>" until WP-181 adds moving; (b) left out of the picker. Recommendation (a): the person sees why it is not offered. **Decided 2026-11-30 (human): (a), with an explanation on hover (tooltip, also reachable by keyboard), e.g. "Already linked to <name>. An intervention belongs to one object only." No hint at later features in UI text; WP-181 later adds moving after a question.**
 - D3 **Before the first save**: links stored in other records need this record's address. (a) the field shows "Save first to link
   records" and the buttons appear after saving; (b) the form saves on the first "+ link existing". Recommendation (a): no hidden save. **Decided 2026-11-30 (human): (a).**
 

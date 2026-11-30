@@ -1,6 +1,6 @@
 # WP-172: A form has no start page
 
-Status: draft
+Status: ready   <!-- set on the human's instruction 2026-11-30 ("set the batch ready if everything is decided") -->
 
 Tier: strong+review   ·   Depends on: WP-156   ·   Size: M (one commit series)
 

@@ -21,7 +21,7 @@ audit rows wait for it. Lines "RDF everywhere", "Data format decision", "KuR see
 "Move to conserFAIRy addresses", "Namespaces of any scheme", "Data model and documentation graphs" and "Graph navigation" left the queue after their batch review (2026-11-26, 2026-11-27, 2026-11-30).
 1. Forms without relation modes, rules (ADR-0028 amended 2026-11-26; split human 2026-11-30): 172, 227.
 2. Forms without relation modes, screens: 228, 238, 229, 230.
-3. Simpler KuR data model: 239 (human 2026-11-30; after the rules batch, so the generator has no modes).
+3. KuR data model on plain CIDOC CRM: 239 (human 2026-11-30; after the rules batch, so the generator has no modes).
 4. Form follow-ups: 181, 177, 171.
 5. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
 6. Comments: 050, 052.
@@ -87,7 +87,7 @@ are reseeded. Row sizes are estimates; Prepare splits by seam.
 | 180 | FrankenOnt: a reference model or another released ontology side by side with the own ontology; classes and properties dragged into it keep their canonical URIs (ADR-0020; builds on 053/054 and the browser of 159; TS4NFDI ontologies with 067) | strong | 159, 178 |
 | 203 | Linked lists over several steps: the object page shows the whole chain at once (object → samplings → samples → their examinations), not only its own lists (WP-182 D9; human 2026-11-24: other forms need nested linked lists too) | strong | 182 |
 | 181 | Linked lists: a record linked elsewhere moves only after a question when it may belong to one (Q136); the designer shows "belongs to one / several" on the line (the back-reference field's `repeatable`); "+ link existing" moved to 228 | strong | 228 |
-| 239 | Simpler KuR data model (seed change, Q109; human 2026-11-30): fewer classes in `kur-mapping.csv` where a class only carries a value or two (literals on the parent instead of an intermediary class: e.g. Eingang, Arbeitsaufwand, Datensatzerstellung/-änderung), and one more general class with a type term where several classes hold the same kind of information (the five measurement classes Masse/Durchmesser/Höhe/Tiefe/Breite, the two identifier classes, Schaden/PhysischerZustand, the two recommendation classes), classes without own fields dropped from the paths (Zustand, Messung); candidates and trade-off (CRM event pattern vs plain fields) decided at its Prepare; example data follows | strong | 227 |
+| 239 | KuR data model on plain CIDOC CRM (seed change, Q109; human 2026-11-30): CRM classes directly where the KuR class says the same, own KuR classes only for a different conservation view or a second role of one CRM class in the form; events stay CRM events with time spans (object biography, federation); dimensions, device and relation properties decided at its Prepare (WP-239 file) | strong | 227 |
 | 145 | BACKLOG: documentation importer from RDF into class forms (CSV: ADR-0030, rows 041, 138, 164, 165) | strong+review | 142 |
 
 ## Audit 2026-11 follow-ups
