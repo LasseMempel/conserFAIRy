@@ -2152,59 +2152,6 @@
         ]
       }
     },
-    "/api/projects/{slug}/profile/schema": {
-      "get": {
-        "operationId": "profile_schema",
-        "summary": "Profile Schema",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "slug",
-            "schema": {
-              "title": "Slug",
-              "type": "string"
-            },
-            "required": true
-          },
-          {
-            "in": "query",
-            "name": "kind",
-            "schema": {
-              "default": "structure",
-              "enum": [
-                "structure",
-                "conformance",
-                "ui"
-              ],
-              "title": "Kind",
-              "type": "string"
-            },
-            "required": false
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "title": "Response",
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "304": {
-            "description": "Not Modified"
-          }
-        },
-        "description": "JSON Schema 2020-12 (structure: blocks writes; conformance: adds the warnings) or the UI schema of the form (ADR-0017).",
-        "tags": [
-          "profiles"
-        ]
-      }
-    },
     "/api/projects/{slug}/profile/ontology": {
       "put": {
         "operationId": "move_profile_ontology",
@@ -3071,11 +3018,11 @@
                   "type": "null"
                 }
               ],
-              "description": "Class IRI of the class form (default: the default class)",
+              "description": "Class IRI of the class form (required; missing or unknown: 422 `record.class_unknown`)",
               "title": "Class"
             },
             "required": false,
-            "description": "Class IRI of the class form (default: the default class)"
+            "description": "Class IRI of the class form (required; missing or unknown: 422 `record.class_unknown`)"
           }
         ],
         "responses": {
@@ -6567,25 +6514,13 @@
             "$ref": "#/components/schemas/ReleaseRef"
           },
           "class_forms": {
-            "description": "One form per class (ADR-0028 § 3): class, fields, groups, vocabulary_defaults",
+            "description": "One form per class (ADR-0028 § 3) in page order: class, fields, groups, vocabulary_defaults",
             "items": {
               "additionalProperties": true,
               "type": "object"
             },
             "title": "Class Forms",
             "type": "array"
-          },
-          "default_class": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The class whose form \"New record\" starts with",
-            "title": "Default Class"
           },
           "derived_from": {
             "anyOf": [
@@ -6602,14 +6537,14 @@
           "revision",
           "widgets",
           "ontology",
-          "class_forms",
-          "default_class"
+          "class_forms"
         ],
         "title": "ProfileOut",
         "type": "object"
       },
       "ProfileStartIn": {
-        "description": "An empty form (WP-112): the data model release it builds on and the class it documents.",
+        "additionalProperties": false,
+        "description": "An empty form (WP-112): the data model release it builds on and the class its first page documents (WP-172).",
         "properties": {
           "ontology": {
             "description": "Slug of the ontology project",
@@ -6627,22 +6562,23 @@
             "title": "Version",
             "type": "string"
           },
-          "default_class": {
-            "description": "A class of that release; the first class form documents it",
+          "class": {
+            "description": "A class of that release; the first page of the form documents it",
             "maxLength": 2000,
-            "title": "Default Class",
+            "title": "Class",
             "type": "string"
           }
         },
         "required": [
           "ontology",
           "version",
-          "default_class"
+          "class"
         ],
         "title": "ProfileStartIn",
         "type": "object"
       },
       "ProfileUpdate": {
+        "additionalProperties": false,
         "properties": {
           "revision": {
             "description": "The revision the edit is based on; 409 with `current` when the profile changed since",
@@ -6650,7 +6586,7 @@
             "type": "integer"
           },
           "class_forms": {
-            "description": "Full replacement of the class forms",
+            "description": "Full replacement of the class forms, in page order",
             "items": {
               "additionalProperties": true,
               "type": "object"
@@ -6658,24 +6594,11 @@
             "maxItems": 200,
             "title": "Class Forms",
             "type": "array"
-          },
-          "default_class": {
-            "anyOf": [
-              {
-                "maxLength": 2000,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Default Class"
           }
         },
         "required": [
           "revision",
-          "class_forms",
-          "default_class"
+          "class_forms"
         ],
         "title": "ProfileUpdate",
         "type": "object"
@@ -7700,7 +7623,7 @@
                 "type": "null"
               }
             ],
-            "description": "Class IRI of the class form (default: the default class)",
+            "description": "Class IRI of the class form (required; missing or unknown: 422 `record.class_unknown`)",
             "title": "Class"
           }
         },

@@ -41,7 +41,7 @@ export function sessionFixture(isAuthenticated: boolean) {
 /** Profile content with one class form of `cls` (WP-134), as the API returns it. */
 export function oneForm(cls: string, form: { fields: ProfileField[]; groups: ProfileGroup[] }) {
   const classForm: ClassForm = { class: cls, vocabulary_defaults: [], ...form }
-  return { default_class: cls, class_forms: [classForm] }
+  return { class_forms: [classForm] }
 }
 
 /** The fields of the default class form in a profile save body. */

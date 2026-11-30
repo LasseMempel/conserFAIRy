@@ -49,7 +49,6 @@ const PROFILE: ProfileOut = {
   widgets: { text: ["text"], entity: ["details"] },
   ontology: { project: "kur", version: "1" },
   class_forms: [OBJECT],
-  default_class: OBJ,
 }
 const CLASSES = [
   { uri: OBJ, label: { en: "E22 Human-Made Object" }, definition: {} },
@@ -120,7 +119,19 @@ const openSettings = async (name: string) => {
 }
 
 describe("class forms in the designer", () => {
-  it("lists the class forms by plain name, default first, and adds one with its own fields ticked", async () => {
+  it("opens on the first page in stored order and marks none as first (WP-172 D2)", async () => {
+    const intervention: ClassForm = { class: INT, fields: [], groups: [], vocabulary_defaults: [] }
+    vi.mocked(getProfile).mockResolvedValue({ data: { ...PROFILE, class_forms: [intervention, OBJECT] } } as never)
+    renderWithProviders(<ProfileDesigner project={project} />)
+    await screen.findByRole("navigation", { name: "Pages of the form" })
+    expect(await within(parts()).findByRole("button", { name: "Modification", pressed: true })).toBeInTheDocument()
+    const tabs = within(parts())
+      .getAllByRole("button")
+      .filter((button) => button.hasAttribute("aria-pressed"))
+    expect(tabs.map((tab) => tab.textContent)).toEqual(["Modification", "Human-Made Object"])
+  })
+
+  it("lists the class forms by plain name in page order and adds one with its own fields ticked", async () => {
     const { container } = renderWithProviders(<ProfileDesigner project={project} />)
     await screen.findByRole("navigation", { name: "Pages of the form" })
     expect(await within(parts()).findByRole("button", { name: /Human-Made Object/, pressed: true })).toBeInTheDocument()
@@ -151,7 +162,7 @@ describe("class forms in the designer", () => {
         target_class: CRM + "E57_Material",
       }),
     ])
-    expect(vi.mocked(updateProfile).mock.calls[0][0].body).toMatchObject({ revision: 3, default_class: OBJ })
+    expect(vi.mocked(updateProfile).mock.calls[0][0].body).toEqual({ revision: 3, class_forms: forms })
   })
 
   it("a new form part may start without fields", async () => {

@@ -11,12 +11,12 @@ function copyOf(profile: ProfileOut): Copy {
 
 /**
  * The designer's copy of all class forms (WP-156) and what the save bar says about it: unsaved changes, saved, or replaced by a
- * newer revision. `active` is the class form on screen; it stays across a refetch and falls back to the default class form when the
- * newer copy no longer has it.
+ * newer revision. `active` is the class form on screen (at first the first page, WP-172); it stays across a refetch and falls back
+ * to the first page when the newer copy no longer has it.
  */
 export function useDesignerCopy(profile: ProfileOut) {
   const [copy, setCopy] = useState(() => copyOf(profile))
-  const [active, setActive] = useState(copy.forms.defaultClass)
+  const [active, setActive] = useState(copy.forms.firstClass)
   const [dirty, setDirty] = useState(false)
   const [saved, setSaved] = useState(false)
   const [refreshed, setRefreshed] = useState(false)
@@ -45,6 +45,6 @@ export function useDesignerCopy(profile: ProfileOut) {
     setCopy(copyOf(newer))
     setDirty(false)
   }
-  const shown = copy.forms.form(active) ? active : copy.forms.defaultClass
+  const shown = copy.forms.form(active) ? active : copy.forms.firstClass
   return { copy, active: shown, setActive, dirty, saved, refreshed, change, stored, reload }
 }

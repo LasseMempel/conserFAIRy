@@ -46,8 +46,8 @@ export function useReleaseClasses(slug: string, version: string) {
   })
 }
 
-/** What a new form builds on (WP-112): a data model release and the class of its first class form. */
-export type FormBase = { ontology: string; version: string; default_class: string }
+/** What a new form builds on (WP-112): a data model release and the class of its first page. */
+export type FormBase = { ontology: string; version: string; class: string }
 
 /** Starts the empty form of a profile project that has none (WP-112); the designer then shows it. */
 export function useStartProfile(slug: string) {
@@ -64,7 +64,7 @@ export function useStartProfile(slug: string) {
 export function useSaveProfile(slug: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (body: { revision: number; class_forms: ClassForm[]; default_class: string }) =>
+    mutationFn: async (body: { revision: number; class_forms: ClassForm[] }) =>
       (await updateProfile({ path: { slug }, body, throwOnError: true })).data,
     onSuccess: (profile) => {
       queryClient.setQueryData(getProfileQueryKey({ path: { slug } }), profile)

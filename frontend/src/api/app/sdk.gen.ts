@@ -100,8 +100,6 @@ import type {
   PinProfileResponses,
   ProfilePropertiesData,
   ProfilePropertiesResponses,
-  ProfileSchemaData,
-  ProfileSchemaResponses,
   ProjectRdfData,
   ProjectRdfResponses,
   RecordConnectionsData,
@@ -871,19 +869,6 @@ export const profileProperties = <ThrowOnError extends boolean = false>(
 ): RequestResult<ProfilePropertiesResponses, unknown, ThrowOnError> =>
   (options.client ?? client).get<ProfilePropertiesResponses, unknown, ThrowOnError>({
     url: "/api/projects/{slug}/profile/properties",
-    ...options,
-  })
-
-/**
- * Profile Schema
- *
- * JSON Schema 2020-12 (structure: blocks writes; conformance: adds the warnings) or the UI schema of the form (ADR-0017).
- */
-export const profileSchema = <ThrowOnError extends boolean = false>(
-  options: Options<ProfileSchemaData, ThrowOnError>
-): RequestResult<ProfileSchemaResponses, unknown, ThrowOnError> =>
-  (options.client ?? client).get<ProfileSchemaResponses, unknown, ThrowOnError>({
-    url: "/api/projects/{slug}/profile/schema",
     ...options,
   })
 

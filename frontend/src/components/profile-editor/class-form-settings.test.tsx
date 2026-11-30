@@ -51,7 +51,6 @@ const PROFILE: ProfileOut = {
   widgets: { text: ["text"], concept: ["picker"] },
   ontology: { project: "kur", version: "1" },
   class_forms: [FORM],
-  default_class: OBJ,
 }
 const IDENTIFIER = {
   uri: DCT + "identifier",

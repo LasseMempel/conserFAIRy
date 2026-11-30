@@ -56,7 +56,6 @@ import {
   type Options,
   pinProfile,
   profileProperties,
-  profileSchema,
   projectRdf,
   recordConnections,
   recordIdentifiers,
@@ -177,8 +176,6 @@ import type {
   PinProfileResponse,
   ProfilePropertiesData,
   ProfilePropertiesResponse,
-  ProfileSchemaData,
-  ProfileSchemaResponse,
   ProjectRdfData,
   RecordConnectionsData,
   RecordConnectionsResponse,
@@ -1158,27 +1155,6 @@ export const profilePropertiesOptions = (options: Options<ProfilePropertiesData>
       return data
     },
     queryKey: profilePropertiesQueryKey(options),
-  })
-
-export const profileSchemaQueryKey = (options: Options<ProfileSchemaData>) => createQueryKey("profileSchema", options)
-
-/**
- * Profile Schema
- *
- * JSON Schema 2020-12 (structure: blocks writes; conformance: adds the warnings) or the UI schema of the form (ADR-0017).
- */
-export const profileSchemaOptions = (options: Options<ProfileSchemaData>) =>
-  queryOptions<ProfileSchemaResponse, DefaultError, ProfileSchemaResponse, ReturnType<typeof profileSchemaQueryKey>>({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await profileSchema({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      })
-      return data
-    },
-    queryKey: profileSchemaQueryKey(options),
   })
 
 /**

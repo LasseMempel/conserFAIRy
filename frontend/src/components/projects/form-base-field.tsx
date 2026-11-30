@@ -38,8 +38,8 @@ export function FormBaseField({
         <ClassChooser
           ontology={ontology}
           version={version}
-          chosen={value?.ontology === ontology && value.version === version ? value.default_class : null}
-          onChoose={(cls) => onChange({ ontology, version, default_class: cls })}
+          chosen={value?.ontology === ontology && value.version === version ? value.class : null}
+          onChoose={(cls) => onChange({ ontology, version, class: cls })}
         />
       )}
     </div>

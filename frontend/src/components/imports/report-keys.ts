@@ -27,7 +27,6 @@ export const REPORT_KEYS = [
   "properties_without_domain",
   "properties_without_range",
   "profile",
-  "default_class",
   "fields",
   "sections",
   "class_forms",

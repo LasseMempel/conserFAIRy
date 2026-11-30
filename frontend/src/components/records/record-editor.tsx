@@ -9,6 +9,7 @@ import { TechnicalDetails } from "@/components/technical-details"
 import { RecordForm } from "@/components/record-form/record-form"
 import { LinkedLists } from "@/components/records/linked-lists"
 import { MergeDialog } from "@/components/records/merge-dialog"
+import { NewRecordChooser } from "@/components/records/new-record-menu"
 import { CompletenessCheck } from "@/components/records/completeness-check"
 import { RecordCodeInput } from "@/components/records/record-code-input"
 import { RecordMenu } from "@/components/records/record-menu"
@@ -176,7 +177,7 @@ function EditorBody({
 }
 
 /**
- * A new (no `recordId`; `cls`: the class IRI of its class form, none = the default) or existing record of a documentation project, with the
+ * A new (no `recordId`; `cls`: the class IRI of its class form, none: the list of pages, WP-172 D1) or existing record of a documentation project, with the
  * class form of its class in the pinned profile (WP-135). Remount it per record or class form (the page keys it).
  */
 export function RecordEditor({
@@ -190,7 +191,7 @@ export function RecordEditor({
 }) {
   const { t } = useTranslation()
   const record = useRecord(project.slug, recordId)
-  const form = recordId ? formOfType(project, record.data?.type) : formByClass(project, newClass)
+  const form = recordId ? formOfType(project, record.data?.type) : newClass ? formByClass(project, newClass) : undefined
   const cls = recordId ? record.data?.type : form?.uri
   const schemas = useRecordSchemas(project.slug, cls ? project.pinned_profile?.version : undefined, cls)
   const back = (
@@ -203,6 +204,13 @@ export function RecordEditor({
       <div className="grid gap-2">
         {back}
         <p className="text-sm text-muted-foreground">{t("records.noPin")}</p>
+      </div>
+    )
+  if (!recordId && newClass === null)
+    return (
+      <div className="grid gap-2">
+        {back}
+        <NewRecordChooser project={project} />
       </div>
     )
   if (!recordId && !form)

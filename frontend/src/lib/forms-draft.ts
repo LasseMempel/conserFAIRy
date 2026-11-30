@@ -24,20 +24,23 @@ function backPath(path: ProfileStep[]): ProfileStep[] {
 
 /**
  * The class forms of a profile while the designer edits them (WP-156): changed only through these methods, each returning a new
- * copy. Default class form first; a linked list keeps its back reference in the child class form (D3).
+ * copy. Pages in stored order (the order they were added, WP-172 D2), none comes first; a linked list keeps its back reference
+ * in the child class form (D3).
  */
 export class FormsDraft {
   readonly forms: ClassForm[]
-  readonly defaultClass: string
 
-  constructor(forms: ClassForm[], defaultClass: string) {
-    this.forms = [...forms].sort((a, b) => Number(b.class === defaultClass) - Number(a.class === defaultClass))
-    this.defaultClass = defaultClass
+  constructor(forms: ClassForm[]) {
+    this.forms = forms
   }
 
-  static of(profile: Pick<ProfileOut, "class_forms" | "default_class">): FormsDraft {
-    const forms = profile.class_forms as unknown as ClassForm[]
-    return new FormsDraft(forms, profile.default_class ?? forms[0].class)
+  static of(profile: Pick<ProfileOut, "class_forms">): FormsDraft {
+    return new FormsDraft(profile.class_forms as unknown as ClassForm[])
+  }
+
+  /** The class of the first page in page order (where the designer opens). */
+  get firstClass(): string {
+    return this.forms[0].class
   }
 
   form(cls: string): ClassForm | undefined {
@@ -51,17 +54,13 @@ export class FormsDraft {
 
   withDraft(cls: string, draft: ProfileDraft): FormsDraft {
     return new FormsDraft(
-      this.forms.map((form) => (form.class === cls ? { ...form, fields: draft.fields, groups: draft.groups } : form)),
-      this.defaultClass
+      this.forms.map((form) => (form.class === cls ? { ...form, fields: draft.fields, groups: draft.groups } : form))
     )
   }
 
   /** Changes the settings of class form `cls` (WP-158). */
   withSettings(cls: string, patch: FormSettings): FormsDraft {
-    return new FormsDraft(
-      this.forms.map((form) => (form.class === cls ? { ...form, ...patch } : form)),
-      this.defaultClass
-    )
+    return new FormsDraft(this.forms.map((form) => (form.class === cls ? { ...form, ...patch } : form)))
   }
 
   /** The term classes the term fields of class form `cls` use, in field order (one default vocabulary each, ADR-0029 § 4). */
@@ -73,7 +72,7 @@ export class FormsDraft {
   /** Adds a class form for `cls` (nothing if it has one; named by its class, ADR-0031 § 3), with the picked fields (WP-136). */
   addForm(cls: string, picks: FieldPick[] = []): FormsDraft {
     if (this.form(cls)) return this
-    const next = new FormsDraft([...this.forms, { class: cls, fields: [], groups: [] }], this.defaultClass)
+    const next = new FormsDraft([...this.forms, { class: cls, fields: [], groups: [] }])
     return next.addFields(cls, picks)
   }
 
@@ -136,7 +135,7 @@ export class FormsDraft {
   }
 
   /** Body of a profile save (with the base revision, ADR-0024). */
-  body(): { class_forms: ClassForm[]; default_class: string } {
-    return { class_forms: this.forms, default_class: this.defaultClass }
+  body(): { class_forms: ClassForm[] } {
+    return { class_forms: this.forms }
   }
 }

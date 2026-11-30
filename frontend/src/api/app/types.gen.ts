@@ -1368,24 +1368,18 @@ export type ProfileOut = {
   /**
    * Class Forms
    *
-   * One form per class (ADR-0028 § 3): class, fields, groups, vocabulary_defaults
+   * One form per class (ADR-0028 § 3) in page order: class, fields, groups, vocabulary_defaults
    */
   class_forms: Array<{
     [key: string]: unknown
   }>
-  /**
-   * Default Class
-   *
-   * The class whose form "New record" starts with
-   */
-  default_class: string | null
   derived_from?: ReleaseRef | null
 }
 
 /**
  * ProfileStartIn
  *
- * An empty form (WP-112): the data model release it builds on and the class it documents.
+ * An empty form (WP-112): the data model release it builds on and the class its first page documents (WP-172).
  */
 export type ProfileStartIn = {
   /**
@@ -1399,11 +1393,11 @@ export type ProfileStartIn = {
    */
   version: string
   /**
-   * Default Class
+   * Class
    *
-   * A class of that release; the first class form documents it
+   * A class of that release; the first page of the form documents it
    */
-  default_class: string
+  class: string
 }
 
 /**
@@ -1419,15 +1413,11 @@ export type ProfileUpdate = {
   /**
    * Class Forms
    *
-   * Full replacement of the class forms
+   * Full replacement of the class forms, in page order
    */
   class_forms: Array<{
     [key: string]: unknown
   }>
-  /**
-   * Default Class
-   */
-  default_class: string | null
 }
 
 /**
@@ -2102,7 +2092,7 @@ export type RecordIn = {
   /**
    * Class
    *
-   * Class IRI of the class form (default: the default class)
+   * Class IRI of the class form (required; missing or unknown: 422 `record.class_unknown`)
    */
   class?: string | null
 }
@@ -3536,36 +3526,6 @@ export type ProfilePropertiesResponses = {
 
 export type ProfilePropertiesResponse = ProfilePropertiesResponses[keyof ProfilePropertiesResponses]
 
-export type ProfileSchemaData = {
-  body?: never
-  path: {
-    /**
-     * Slug
-     */
-    slug: string
-  }
-  query?: {
-    /**
-     * Kind
-     */
-    kind?: "structure" | "conformance" | "ui"
-  }
-  url: "/api/projects/{slug}/profile/schema"
-}
-
-export type ProfileSchemaResponses = {
-  /**
-   * Response
-   *
-   * OK
-   */
-  200: {
-    [key: string]: unknown
-  }
-}
-
-export type ProfileSchemaResponse = ProfileSchemaResponses[keyof ProfileSchemaResponses]
-
 export type MoveProfileOntologyData = {
   body: OntologyMoveIn
   path: {
@@ -3996,7 +3956,7 @@ export type RecordSchemaData = {
     /**
      * Class
      *
-     * Class IRI of the class form (default: the default class)
+     * Class IRI of the class form (required; missing or unknown: 422 `record.class_unknown`)
      */
     class?: string | null
   }

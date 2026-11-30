@@ -48,7 +48,7 @@ describe("a form without a form yet (WP-112)", () => {
     await waitFor(() => expect(startProfile).toHaveBeenCalled())
     expect(vi.mocked(startProfile).mock.calls[0][0]).toMatchObject({
       path: { slug: "new-form" },
-      body: { ontology: "kur", version: "0.1", default_class: KUR + "Objekt" },
+      body: { ontology: "kur", version: "0.1", class: KUR + "Objekt" },
     })
     expect(await screen.findByRole("button", { name: /^Add field/ })).toBeInTheDocument()
     expect(screen.queryByRole("alert")).toBeNull()

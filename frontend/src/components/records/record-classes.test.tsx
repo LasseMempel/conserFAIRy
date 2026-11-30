@@ -95,11 +95,19 @@ describe("record pages", () => {
     expect(vi.mocked(createRecord).mock.calls[0][0]).toMatchObject({ body: { data: { name: "Cleaning" }, class: INT } })
   })
 
-  it("starts with the default class form at records/new (the router's catch-all never reads as an address)", async () => {
-    renderWithProviders(<App />, { route: "/p/x/records/new" })
-    expect(await screen.findByRole("heading", { name: "New Object" })).toBeInTheDocument()
+  it("lists the pages at records/new without a class instead of a form (WP-172 D1; the catch-all never reads as an address)", async () => {
+    const { container } = renderWithProviders(<App />, { route: "/p/x/records/new" })
+    const pages = await screen.findByRole("navigation", { name: "New record" })
+    const links = within(pages)
+      .getAllByRole("link")
+      .map((link) => [link.textContent, link.getAttribute("href")])
+    expect(links).toEqual([
+      ["New Object", `/p/x/records/new?class=${encodeURIComponent(OBJ)}`],
+      ["New Intervention", NEW_INT],
+    ])
     expect(getRecord).not.toHaveBeenCalled()
-    expect(schemaClasses()).toEqual(new Set([OBJ]))
+    expect(recordSchema).not.toHaveBeenCalled()
+    expect(container).not.toHaveTextContent(TECHNICAL)
   })
 
   it("names a class the form does not have instead of opening an empty form; the class is never shown", async () => {
@@ -118,29 +126,37 @@ describe("record pages", () => {
 })
 
 describe("records page", () => {
-  it("offers the default class form as main action, the others in a menu, and shows each record's kind", async () => {
+  it("offers one main button that lists every page, and shows each record's kind (WP-172 D1)", async () => {
     vi.mocked(listRecords).mockResolvedValue({
       data: { count: 2, items: [record(), record({ id: "LM2345", type: INT, label: "Cleaning" })] },
     } as never)
     const { container } = renderWithProviders(<RecordList project={project} />)
     const row = (await screen.findByRole("link", { name: "Cleaning" })).closest("tr")!
     expect(within(row).getByText("Intervention")).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "New Object" })).toHaveAttribute("href", "/p/x/records/new")
-    await userEvent.click(screen.getByRole("button", { name: "Other kinds" }))
+    expect(screen.queryByRole("link", { name: /^New / })).toBeNull()
+    await userEvent.click(screen.getByRole("button", { name: "New record" }))
     expect(screen.getByRole("menuitem", { name: "New Intervention" })).toHaveAttribute("href", NEW_INT)
     expect(container).not.toHaveTextContent(TECHNICAL)
   })
 
-  it("lists every class form except the default one in the menu, a class without label by its local name", async () => {
+  it("lists every page in page order in the menu, a class without label by its local name", async () => {
     const forms = [...PINNED.class_forms, { uri: OBJ + "Part", label: {} }]
     const many = { ...project, pinned_profile: { ...PINNED, class_forms: forms } }
     renderWithProviders(<RecordList project={many} />)
-    await userEvent.click(await screen.findByRole("button", { name: "Other kinds" }))
+    await userEvent.click(await screen.findByRole("button", { name: "New record" }))
     const items = screen.getAllByRole("menuitem").map((item) => [item.textContent, item.getAttribute("href")])
     expect(items).toEqual([
+      ["New Object", `/p/x/records/new?class=${encodeURIComponent(OBJ)}`],
       ["New Intervention", NEW_INT],
       ["New ObjPart", `/p/x/records/new?class=${encodeURIComponent(OBJ + "Part")}`],
     ])
+  })
+
+  it("opens the form of the only page directly when the form has one page", async () => {
+    const one = { ...project, pinned_profile: { ...PINNED, class_forms: [PINNED.class_forms[1]] } }
+    renderWithProviders(<RecordList project={one} />)
+    expect(await screen.findByRole("link", { name: "New Intervention" })).toHaveAttribute("href", NEW_INT)
+    expect(screen.queryByRole("button", { name: "New record" })).toBeNull()
   })
 })
 

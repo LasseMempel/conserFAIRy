@@ -106,7 +106,10 @@ describe("RecordList", () => {
     vi.mocked(listRecords).mockResolvedValue({ data: { count: 0, items: [] } } as never)
     renderWithProviders(<RecordList project={doc()} />)
     expect(await screen.findByText(/No records yet\. Start with the “New …” button/)).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "New Document" })).toHaveAttribute("href", "/p/doc/records/new")
+    expect(screen.getByRole("link", { name: "New Document" })).toHaveAttribute(
+      "href",
+      `/p/doc/records/new?class=${encodeURIComponent(DOC)}`
+    )
     expect(screen.queryByRole("button", { name: "Download all" })).toBeNull()
   })
 
@@ -159,7 +162,7 @@ describe("RecordEditor", () => {
 
   it("saves a new empty record (warnings only)", async () => {
     vi.mocked(createRecord).mockResolvedValue({ data: record({ data: {}, label: null }) } as never)
-    renderWithProviders(<RecordEditor project={doc()} />)
+    renderWithProviders(<RecordEditor project={doc()} cls={DOC} />)
     fireEvent.click(await screen.findByRole("button", { name: "Save" }))
     await waitFor(() => expect(createRecord).toHaveBeenCalled())
     expect(vi.mocked(createRecord).mock.calls[0][0]).toMatchObject({

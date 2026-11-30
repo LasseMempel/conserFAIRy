@@ -29,6 +29,7 @@ const PINNED = {
   title: { en: "KuR profile" },
   class_forms: [{ uri: DOC, label: { en: "Document" } }],
 }
+const NEW = `/p/doc/records/new?class=${encodeURIComponent(DOC)}`
 const doc = () => projectFixture({ slug: "doc", kind: "documentation", role: "editor", pinned_profile: PINNED })
 const T1 = "2026-11-10T10:00:00.000Z"
 
@@ -87,7 +88,7 @@ describe("record notations (WP-186)", () => {
 
   it("a new record opens at its notation once saved", async () => {
     vi.mocked(createRecord).mockResolvedValue({ data: record({ id: NEXT, data: { name: "B" } }) } as never)
-    const { router } = open("/p/doc/records/new")
+    const { router } = open(NEW)
     await rename("B")
     await waitFor(() => expect(router.state.location.pathname).toBe(`/p/doc/records/${NEXT}`))
     expect(router.state.historyAction).toBe("REPLACE")
@@ -127,7 +128,7 @@ describe("the code of a new record (WP-188, ADR-0031 § 1)", () => {
   const openDetails = async () => fireEvent.click(await screen.findByRole("button", { name: "Technical details" }))
 
   it("is under the closed technical details; the default view has no technical text", async () => {
-    const { container } = open("/p/doc/records/new")
+    const { container } = open(NEW)
     await screen.findByLabelText("Name")
     expect(screen.queryByRole("textbox", { name: "Code" })).toBeNull()
     expect(container).not.toHaveTextContent(/https?:|\bURI\b|notation|SHACL/)
@@ -135,7 +136,7 @@ describe("the code of a new record (WP-188, ADR-0031 § 1)", () => {
 
   it("a typed code is sent and the record opens at it", async () => {
     vi.mocked(createRecord).mockResolvedValue({ data: record({ id: NEXT }) } as never)
-    const { router } = open("/p/doc/records/new")
+    const { router } = open(NEW)
     await openDetails()
     fireEvent.change(code(), { target: { value: ` ${NEXT} ` } })
     await rename("B")
@@ -146,7 +147,7 @@ describe("the code of a new record (WP-188, ADR-0031 § 1)", () => {
 
   it("an empty code asks for a generated one", async () => {
     vi.mocked(createRecord).mockResolvedValue({ data: record({ id: NEXT }) } as never)
-    open("/p/doc/records/new")
+    open(NEW)
     await rename("B")
     await waitFor(() => expect(createRecord).toHaveBeenCalled())
     expect(vi.mocked(createRecord).mock.calls[0][0].body).toMatchObject({ notation: null })
@@ -158,7 +159,7 @@ describe("the code of a new record (WP-188, ADR-0031 § 1)", () => {
       code: "resource.exists",
       params: { id: NEXT },
     })
-    const { router } = open("/p/doc/records/new")
+    const { router } = open(NEW)
     await openDetails()
     fireEvent.change(code(), { target: { value: NEXT } })
     await rename("B")
@@ -181,7 +182,7 @@ describe("the code of a new record (WP-188, ADR-0031 § 1)", () => {
         },
       ],
     })
-    open("/p/doc/records/new")
+    open(NEW)
     await openDetails()
     fireEvent.change(code(), { target: { value: "x" } })
     await rename("B")
