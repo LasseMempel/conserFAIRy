@@ -19,7 +19,7 @@ The only place the order is written. Every Prepare starts here with the first li
 line 3, Test cleanup (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11
 audit rows wait for it. Lines "RDF everywhere", "Data format decision", "KuR seed and SHACL layout follow-up" and "Own and foreign by namespace",
 "Move to conserFAIRy addresses", "Namespaces of any scheme", "Data model and documentation graphs" and "Graph navigation" left the queue after their batch review (2026-11-26, 2026-11-27, 2026-11-30).
-1. Forms without relation modes (ADR-0028 amended 2026-11-26): 172, 227, 228, 229, 230 (split into server and UI batches at Prepare if too big).
+1. Forms without relation modes (ADR-0028 amended 2026-11-26): 172, 227, 228, 238, 229, 230 (split into server and UI batches at Prepare if too big).
 2. Form follow-ups: 181, 177, 171.
 3. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
 4. Comments: 050, 052.
@@ -63,7 +63,8 @@ tutorial last (it describes the result). Questions: Q130–Q133.
 |---|---|---|---|
 | 171 | Record form: a *part of* section without fields says so instead of showing an empty, uneditable block (hint for form editors, nothing for others) | cheap | 156 |
 | 227 | Relations without modes (ADR-0028 § 3, 2026-11-26): `nesting` leaves profile, API, generated schemas and validator; a field to a class with its own page is a relation to records stored where its property starts, else a part; SHACL exchange without `cfy:nesting` (§ 10); KuR form generator and example follow (seed change, Q109) | strong+review | 172 |
-| 228 | Record form and page by the new rule: every relation to records offers "+ add" and "+ link existing" (same project, from 181), one or several from the count; a record opened shows the records linked to it nested and unfolding, a record linked from several shown under each, a repeat on the path as a link (ADR-0028 § 4) | strong | 227 |
+| 228 | Record form and page by the new rule: every relation to records offers "+ add" and "+ link existing" (same project, from 181), one or several from the count; writing the other record through a small endpoint (WP-228 D1); the record page part is 238 | strong+review | 227 |
+| 238 | Record page shows linked records nested: a record opened shows the records linked to it, unfolding further, a record linked from several shown under each, a repeat on the path as a link (ADR-0028 § 4; split from 228 at the Prepare 2026-11-30) | strong | 228 |
 | 229 | Form designer tree (ADR-0028 § 14): root = any page (bundling class first), a relation line down to each target page, one class in several places marked "also used under …", a repeat on the path folded as a link, parts inside their page; selecting a page opens its panel (settings, fields, a settings button on every field card, a warning on a part without fields: from 170); "+ Field" on the page's toolbar; replaces the page tabs | strong | 227 |
 | 230 | Relation lines with their own settings: a click on a line opens how many (one, several, at least one; numbers only in technical details), obligation, direction and inverse name, label, help, chapter, remove; a "+" handle on a page adds a relation (property and class; the only way a new class enters) | strong | 229 |
 | 172 | Drop the start page of a form: `default_class` leaves profile, API, SHACL exchange and generated schemas; "new record" without a word asks which page; KuR profile generator and example follow (seed change, Q109) | strong+review | 156 |
