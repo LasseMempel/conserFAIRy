@@ -74,7 +74,7 @@ The order of pages as a designer feature (drag to reorder); the designer tree (W
 - D3 **`GET profile/schema`** (Q157): only tests call it; the record form uses `records/schema?class=`. (a) drop it here;
   (b) keep it with a required `class`. Recommendation (a): no reader, less API to secure. **Decided 2026-11-30 (human): (a).**
 
-- D4 **Page order in the SHACL file** (taken while implementing, 2026-11-30; review): an RDF graph keeps no order, so without an
+- D4 **Page order in the SHACL file** (taken while implementing, confirmed by the human 2026-11-30): an RDF graph keeps no order, so without an
   order term a re-import (and the KuR seed) would list the pages by shape IRI, i.e. alphabetically, against D2. The writer puts
   `sh:order` (0, 1, …) on each root shape, the reader sorts root shapes by it, then by IRI (files without it: IRI order). Standard
   SHACL term, no new `cfy:` term; the generator orders the KuR pages with the object (the hub) first, then in table order.

@@ -58,7 +58,7 @@ received "next" is the **coordinator**: it does not implement or review itself a
 1. Per delegable package, in dependency order and **one at a time** (one working tree, commits on `master`): start a fresh subagent
    (Agent tool, general-purpose) with the briefing "Implement `docs/work-packages/WP-xxx.md` by AGENTS.md § Batch cycle 3; read only its
    Read first; end with the report below". Every subagent runs on the coordinator's model (tiered models: Q186). After it
-   returns, check `make next` and `git log` (status set, commits there), then start the next one.
+   returns, check `make next` and `git log` (status set, commits there), then append its row to `docs/metrics/agent-runs.csv` (tokens, tool calls, minutes from the completion notice; fix rounds, holds, own decisions from the report; the batch-end and review subagents fill the last two columns), then start the next one.
 2. **Hold, don't guess:** a subagent that needs the human (a blocking spec question, a decision a package does not cover, two failed
    fix rounds, a change to an accepted ADR, a security doubt) stops without committing half work and reports the question. The
    coordinator asks the human (with the subagent's recommendation) and passes the answer to the **same** subagent (SendMessage), so
