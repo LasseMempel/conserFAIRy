@@ -1,6 +1,6 @@
 # WP-230: Relation lines with their own settings
 
-Status: draft
+Status: ready   <!-- set on the human's instruction 2026-11-30 -->
 
 Tier: strong   ·   Depends on: WP-229   ·   Size: M (one commit series)
 

@@ -1,6 +1,6 @@
 # WP-229: Form designer as a tree of pages
 
-Status: draft
+Status: ready   <!-- set on the human's instruction 2026-11-30 -->
 
 Tier: strong   ·   Depends on: WP-227   ·   Size: M (one commit series)
 
@@ -51,7 +51,7 @@ Clicking lines and their settings, the "+" handle (WP-230); record form preview 
   mark; (b) a copy of the node under each parent, edits shown in all copies. Recommendation (b) matches ADR § 14 ("one class may appear
   in several places … marked 'also used under …'") and keeps the picture a tree; (a) is fewer nodes but crossing lines. **Decided 2026-11-30 (human): (b).**
 
-Note on D1 (Prepare, 2026-11-30, to confirm): a relation to records is usually a field pair (the forward field on one page, the
+Note on D1 (Prepare, 2026-11-30; **confirmed by the human 2026-11-30**): a relation to records is usually a field pair (the forward field on one page, the
 read-back field on the other, WP-227), and the profile does not record which end was added first, so "the page no other page links
 to" does not exist: every page of a pair is linked from the other. Proposed reading of (a): the root is the page with the most
 lines (a pair counts once; ties: page order), preselected, with the choice above the canvas; the tree is walked from the root,

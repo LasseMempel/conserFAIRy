@@ -1,6 +1,6 @@
 # WP-228: Every relation to records offers "+ add" and "+ link existing"
 
-Status: draft
+Status: ready   <!-- set on the human's instruction 2026-11-30 -->
 
 Tier: strong+review   ·   Depends on: WP-227   ·   Size: M (one commit series)
 

@@ -1,6 +1,6 @@
 # WP-238: Record page shows linked records nested
 
-Status: draft
+Status: ready   <!-- set on the human's instruction 2026-11-30 -->
 
 Tier: strong   ·   Depends on: WP-228   ·   Size: M (one commit series)
 
