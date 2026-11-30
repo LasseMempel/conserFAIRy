@@ -1,4 +1,5 @@
-"""WP-142: a SHACL profile file with several class forms and their relation modes (ADR-0028 § 3, § 10; Q116)."""
+"""WP-142: a SHACL profile file with several class forms and the relations between them (ADR-0028 § 3, § 10; Q116; WP-227:
+where a link is stored follows from the path's direction, no `cfy:nesting`)."""
 
 import json
 
@@ -20,7 +21,7 @@ from core.testing.records import INT, INTERVENTION, LIST_KEY, OBJ, OBJECT, P31, 
 from core.services.importers.profile import ProfileImportService
 
 PERSON_CLASS = EX + "Person"
-OWNER = field([step(CRM + "P51_has_former_or_current_owner")], "entity", "details", "Owner", 40, nesting="reference")
+OWNER = field([step(CRM + "P51_has_former_or_current_owner")], "entity", "details", "Owner", 40)
 PERSON = {"class": PERSON_CLASS, "fields": [field([step(EX + "name")], "text", "text", "Name")]}
 
 
@@ -49,28 +50,28 @@ def codes(body: str) -> list[str]:
 
 
 # --- export ------------------------------------------------------------------------------------------------------
-def test_export_writes_the_page_order_and_the_relation_modes(world, ontology):
+def test_export_writes_the_page_order_and_relations_without_modes(world, ontology):
     graph = shapes(three_forms(world[0], ontology))
     profile = next(graph.subjects(CFY.rootShape, None))
     assert (profile, CFY.defaultShape, None) not in graph  # no page comes first (WP-172)
     pages = sorted(graph.objects(profile, CFY.rootShape), key=lambda root: int(graph.value(root, SH.order)))
     assert [str(graph.value(root, SH.targetClass)) for root in pages] == [PERSON_CLASS, INT, OBJ]
-    paths = {ps: graph.value(ps, SH.path) for ps in graph.subjects(CFY.nesting, None)}
-    modes = {
-        (str(graph.value(path, SH.inversePath) or path), str(graph.value(ps, CFY.nesting)))
-        for ps, path in paths.items()
-    }
-    assert modes == {
-        (P31, str(CFY["list"])),  # the parent's linked list (inverse path) …
-        (P31, str(CFY["reference"])),  # … and the child's back reference
-        (CRM + "P51_has_former_or_current_owner", str(CFY["reference"])),
-    }
+    assert (None, CFY.nesting, None) not in graph
     roots = set(graph.objects(profile, CFY.rootShape))
-    assert {graph.value(ps, SH.node) for ps in graph.subjects(CFY.nesting, None)} <= roots
+    relations = {
+        (str(graph.value(path, SH.inversePath) or path), graph.value(path, SH.inversePath) is not None)
+        for ps, path in graph.subject_objects(SH.path)
+        if graph.value(ps, SH.node) in roots
+    }
+    assert relations == {
+        (P31, True),  # the object reads its interventions back (stored there) …
+        (P31, False),  # … from the intervention's forward field (stored here)
+        (CRM + "P51_has_former_or_current_owner", False),
+    }
 
 
 # --- round trip --------------------------------------------------------------------------------------------------
-def test_round_trip_keeps_three_class_forms_their_order_and_their_modes(world, ontology):
+def test_round_trip_keeps_three_class_forms_their_order_and_their_relations(world, ontology):
     profile = three_forms(world[0], ontology)
     assert reimport(profile) == content(profile)
 
@@ -96,7 +97,7 @@ def test_import_dry_run_equals_real_import(world, ontology):
     _, checked = service.run(body, "p.ttl", "copy", "reused", dry_run=True)
     project, report = service.run(body, "p.ttl", "copy", "reused")
     assert json.dumps(checked, sort_keys=True) == json.dumps(report, sort_keys=True)
-    assert report["class_forms"] == 3 and report["relations"] == {"list": 1, "reference": 2}
+    assert report["class_forms"] == 3 and report["relations"] == {"stored_here": 2, "stored_there": 1}
     assert "default_class" not in report
     stored = Profile.objects.get(project=project)
     assert [form["class"] for form in stored.class_forms] == [PERSON_CLASS, INT, OBJ]
@@ -129,20 +130,37 @@ def test_page_order_from_sh_order_and_an_old_default_shape_is_ignored(db):
 
 
 def test_a_linked_list_without_back_reference_is_refused(db):
-    linked = 's:A sh:property [ sh:path [ sh:inversePath crm:P31_has_modified ] ; sh:name "L"@en ; sh:class ex:Part ; sh:node s:B ; cfy:nesting cfy:list ] .'
+    linked = 's:A sh:property [ sh:path [ sh:inversePath crm:P31_has_modified ] ; sh:name "L"@en ; sh:class ex:Part ; sh:node s:B ] .'
     assert codes(two_roots("Doc", "Part", extra=linked)) == ["shacl.list_without_back"]
 
 
-def test_a_root_shape_link_without_mode_is_pick_existing(db):
-    """D2: `sh:node` to another root shape without `cfy:nesting` picks an existing record; the walk never enters it."""
-    linked = 's:A sh:property [ sh:path crm:P70_documents ; sh:name "P"@en ; sh:class ex:Part ; sh:node s:B ] .'
+def test_a_root_shape_link_is_a_relation_and_an_old_mode_is_ignored_with_a_note(db):
+    """`sh:node` to another root shape links records, the walk never enters it; a `cfy:nesting` of an older file is ignored
+    (a forward path stores the link here whatever it says)."""
+    linked = 's:A sh:property [ sh:path crm:P70_documents ; sh:name "P"@en ; sh:class ex:Part ; sh:node s:B ; cfy:nesting cfy:list ] .'
     result = ShaclProfileMapper(
         Graph().parse(data=PREFIXES + two_roots("Doc", "Part", extra=linked), format="turtle")
     ).map()
     doc = next(form for form in result.extra["class_forms"] if form["class"] == EX + "Doc")
     relation = next(f for f in doc["fields"] if f.get("value_kind") == "entity")
-    assert (relation["nesting"], relation["target_class"]) == ("reference", EX + "Part")
-    assert len(doc["fields"]) == 2
+    assert ("nesting" not in relation, relation["target_class"], relation["path"]) == (
+        True,
+        EX + "Part",
+        [{"property": CRM + "P70_documents"}],
+    )
+    assert len(doc["fields"]) == 2 and result.report["relations"] == {"stored_here": 1, "stored_there": 0}
+    assert result.report["notes"]["cfy:nesting ignored: the path's direction says where a link is stored"] == 1
+
+
+def test_a_path_through_a_page_is_refused_on_import(world, ontology):
+    """A step to a page ends the field: an import cannot store fields of another page as parts (WP-227 D1)."""
+    through = (
+        "s:A sh:property [ sh:path crm:P70_documents ; sh:class ex:Part ; sh:node [ sh:property [ sh:path ex:name ; "
+        'sh:name "Name of the part"@en ; sh:datatype xsd:string ] ] ] .'
+    )
+    with pytest.raises(Invalid) as exc:
+        ProfileImportService(world[0]["owner"]).run(ttl(two_roots("Doc", "Part", through)), "p.ttl", "x", "reused")
+    assert [item.code for item in exc.value.items] == ["profile.path_through_page"]
 
 
 def test_a_single_root_file(db):

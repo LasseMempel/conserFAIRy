@@ -42,7 +42,8 @@ class RecordRdfWriter:
 
     def __post_init__(self):
         content = self.profile_release.snapshot["profile"]
-        self.trees = {form["class"]: ProfileTree(form["fields"]) for form in content["class_forms"]}
+        pages = {form["class"] for form in content["class_forms"]}
+        self.trees = {form["class"]: ProfileTree(form["fields"], pages) for form in content["class_forms"]}
         self.namespace = UriBuilder().project_namespace(self.project)
         self.ranges = self._ranges(content["ontology"])
         self.output = RdfOutput("crm", "dcterms", "owl", "rdfs", "xsd", record=self.namespace)

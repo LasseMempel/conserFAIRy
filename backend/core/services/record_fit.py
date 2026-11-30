@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from core.models import Resource
 from core.services.errors import Invalid
 from core.services.profile_tree import ProfileTree, TreeNode
-from core.services.record_validation import RecordValidator
+from core.services.record_forms import FormView
 
 MAX_LISTED = 100
 
@@ -63,13 +63,14 @@ class FitReport:
 
 
 class RecordFit:
-    """Checks records against `fields` of a new release; `old_fields` (the current pin, may be None) give labels and new fields."""
+    """Checks records against class form `form` of a new release; `old` (the current pin, may be None) gives labels and new
+    fields."""
 
-    def __init__(self, fields: list[dict], groups: list[dict], old_fields: list[dict] | None, user=None):
-        self.validator = RecordValidator(fields, groups, user)
+    def __init__(self, form: FormView, old: FormView | None, user=None):
+        self.validator = form.validator(user)
         self.new_keys = _keys(self.validator.builder.tree)
-        self.old_keys = _keys(ProfileTree(old_fields)) if old_fields is not None else {}
-        self.first_pin = old_fields is None
+        self.old_keys = _keys(old.tree) if old is not None else {}
+        self.first_pin = old is None
 
     def unknown(self, value, at: tuple[str, ...] = ()) -> list[tuple[str, ...]]:
         """Key paths in the data that the new release has no step for (`@…` keys are values of the step itself)."""
@@ -150,7 +151,7 @@ class ProfileFit:
                     self._no_form(report, record, label(record))
                 continue
             old = self.old.forms.get(cls) if self.old else None
-            fit = RecordFit(form.fields, form.groups, old.fields if old else None, self.user)
+            fit = RecordFit(form, old, self.user)
             part, found = fit.check(group, label)
             issues.update({record.pk: item for record, item in zip(group, found, strict=True)})
             report.not_fitting_total += part.not_fitting_total

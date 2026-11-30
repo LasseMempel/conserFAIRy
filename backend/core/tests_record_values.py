@@ -48,7 +48,8 @@ def test_empty_values():
             {"path": [{"property": EX + "title"}], "value_kind": "text"},
             {"path": [{"property": EX + "title"}, {"property": EX + "lang"}], "value_kind": "text"},
             {"path": [{"property": EX + "span"}, {"property": EX + "at"}], "value_kind": "date"},
-        ]
+        ],
+        set(),
     )
     title, span = tree.root.ordered()
     for value in (None, "", [], ["", None], {}):

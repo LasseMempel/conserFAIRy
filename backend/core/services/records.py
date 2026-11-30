@@ -18,7 +18,7 @@ from core.services.errors import Conflict, ErrorItem, NotFound
 from core.services.graph import GraphService
 from core.services.identifiers import NotationGenerator
 from core.services.link_inheritance import LinkInheritance
-from core.services.profile_tree import TreeNode
+from core.services.profile_tree import HERE, TreeNode
 from core.services.record_links import RecordLinks
 from core.services.record_forms import FormView, PinnedProfile, check_text
 from core.services.record_names import RecordNames
@@ -261,11 +261,6 @@ class RecordService:
                 if not isinstance(entry, dict):
                     continue
                 f = child.field
-                if (
-                    f
-                    and f.get("nesting") == "reference"
-                    and f.get("target_class") == class_iri
-                    and "identifier" in entry
-                ):
+                if child.relation == HERE and f.get("target_class") == class_iri and "identifier" in entry:
                     used.add(str(entry["identifier"]))
                 self._collect(child, entry, class_iri, used)

@@ -23,7 +23,8 @@ order: the hub first, then the pages in table order. The ontology is event-based
   CRM: production, receipt, assessments, interventions, samplings …), the form object-centred: the object's lists and sections walk
   the step backwards. A class may be a linked list under several parents: one node row per parent, each with its own property
   (`kur:Untersuchung` under the object and under the sample). Each page is a `cfy:rootShape` named by its class (ADR-0031 § 3); records get notations (ADR-0031), the
-  `kennung` column is not read (kept for the CSV identity question, Q139). A `Verweis` field to a page's class becomes a relation (*pick existing*).
+  `kennung` column is not read (kept for the CSV identity question, Q139). A `Verweis` field to a page's class becomes a relation to records.
+  Where a link is stored follows from the path's direction (WP-227): forward in this record, inverse in the linked records (no `cfy:nesting`).
 - Two runs give byte-identical files (blank nodes are named in creation order, Q114): after a regeneration `git diff` shows only
   what the mapping changed.
 - `scheme.ttl`: the original KuR metadata scheme (SKOS); its `ocmp:JYGNTK` gives the obligation level per notation

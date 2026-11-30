@@ -270,12 +270,7 @@ FIELD = {"path": [{"property": "https://e.org/p"}], "label": {"en": "P"}, "value
         (
             TypeAdapter(ClassForm),
             {"class": C, "fields": [{**FIELD, "value_kind": "entity", "widget": "details"}]},
-            "profile.entity_nesting",
-        ),
-        (
-            TypeAdapter(ClassForm),
-            {"class": C, "fields": [{**FIELD, "nesting": "inline"}]},
-            "profile.nesting_not_entity",
+            "profile.entity_target",
         ),
         (
             TypeAdapter(ClassForm),

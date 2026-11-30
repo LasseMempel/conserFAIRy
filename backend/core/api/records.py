@@ -89,7 +89,7 @@ def record_schema(
     etag = f'"{slug}-{profile.release.pk}-{digest}-{kind}-v{SCHEMA_VERSION}"'
     if request.headers.get("If-None-Match") == etag:
         return Status(304, None)
-    schema = getattr(ProfileSchemaBuilder(form.fields, form.groups), kind)()
+    schema = getattr(ProfileSchemaBuilder(form.fields, form.pages, form.groups), kind)()
     response = JsonResponse(schema)
     response["ETag"] = etag
     return response

@@ -9,7 +9,7 @@ from core.schemas.errors import CodedValueError
 from core.schemas.fields import HttpUri, LangMap, LongLangMap, SafeText
 from core.schemas.owl import OntologyHeader
 from core.schemas.registry import expand, registry
-from core.services.profile_tree import has_back_reference
+from core.services.profile_tree import HERE, THERE, has_back_reference, relation, step_id
 from core.services.record_values import XSD, XSD_BOOLEAN, number_option
 
 Obligation = Literal["mandatory", "conditional", "recommended", "optional"]
@@ -115,7 +115,6 @@ class ProfileField(BaseModel):
     datatype: HttpUri | None = Field(None, description="XSD datatype of text/number/date fields")
     widget: Widget
     options: list[ProfileOption] = Field(default_factory=list, max_length=500)
-    nesting: Literal["inline", "list", "reference"] | None = None
     target_class: HttpUri | None = None
     order: int = 0
     group: str | None = Field(None, max_length=2000)
@@ -149,10 +148,8 @@ class ProfileField(BaseModel):
             self.datatype = DEFAULT_DATATYPE[self.value_kind]
         if self.repeat_at is not None and self.repeat_at >= len(self.path):
             raise CodedValueError("profile.repeat_at", "repeat_at must point to a step of the path")
-        if self.value_kind == "entity" and (self.nesting is None or self.target_class is None):
-            raise CodedValueError("profile.entity_nesting", "entity fields need nesting and target_class")
-        if self.value_kind != "entity" and self.nesting is not None:
-            raise CodedValueError("profile.nesting_not_entity", "only entity fields have a nesting")
+        if self.value_kind == "entity" and self.target_class is None:
+            raise CodedValueError("profile.entity_target", "entity fields need a target_class")
         if self.bindings and self.value_kind != "concept":
             raise CodedValueError("profile.bindings_not_concept", "only concept fields have bindings")
         if self.options and self.value_kind in ("entity", "text_or_uri"):
@@ -234,28 +231,34 @@ class ProfileContent(BaseModel):
         classes = [form.class_ for form in self.class_forms]
         if len(set(classes)) != len(classes):
             raise CodedValueError("profile.class_twice", "one class form per class")
-        self._linked_lists()
+        for form in self.class_forms:
+            self._relations(form, set(classes))
         return self
 
-    def _linked_lists(self) -> None:
-        """D3, D10: a `list` field needs a class form of its target holding the back reference (the reversed path, as a
-        `reference` to the parent class); a `reference` field may target any class."""
-        forms = {form.class_: form for form in self.class_forms}
-        for form in self.class_forms:
-            for f in (f for f in form.fields if f.nesting == "list"):
-                child = forms.get(f.target_class)
-                params = {"class": f.target_class}
-                if child is None:
-                    raise CodedValueError(
-                        "profile.list_target_missing", "no class form for linked list {class}", params
-                    )
-                children = [c.model_dump(mode="json", by_alias=True) for c in child.fields]
-                if not has_back_reference(f.model_dump(mode="json", by_alias=True), form.class_, children):
-                    raise CodedValueError(
-                        "profile.list_back_reference_missing",
-                        "{class} has no back reference for its linked list",
-                        params,
-                    )
+    def _relations(self, form: ClassForm, pages: set) -> None:
+        """D1 of WP-227: a step to a page ends the path (its fields belong to that page); an inverse step to a page only as the
+        last step of a path without parts before it, and its target page holds the forward field (the back reference)."""
+        fields = [f.model_dump(mode="json", by_alias=True) for f in form.fields]
+        links = {tuple(map(step_id, f["path"])) for f in fields if relation(f, pages) in (HERE, THERE)}
+        for f in fields:
+            path, params = f["path"], {"class": form.class_}
+            ids = tuple(map(step_id, path))
+            if any(s.get("class") in pages for s in path[:-1]) or any(ids[:i] in links for i in range(1, len(path))):
+                raise CodedValueError("profile.path_through_page", "a field path continues behind a page", params)
+            if relation(f, pages) != THERE:
+                continue
+            if len(path) > 1:
+                raise CodedValueError(
+                    "profile.inverse_link_in_part", "a link stored in the other record must start at the page", params
+                )
+            target = next(t for t in self.class_forms if t.class_ == f["target_class"])
+            children = [c.model_dump(mode="json", by_alias=True) for c in target.fields]
+            if not has_back_reference(f, form.class_, children):
+                raise CodedValueError(
+                    "profile.list_back_reference_missing",
+                    "{class} has no field that links back for this relation",
+                    {"class": f["target_class"]},
+                )
 
     def dump(self) -> dict:
         """Canonical form: fields of each class form by order, then path (stable across SHACL round trips)."""

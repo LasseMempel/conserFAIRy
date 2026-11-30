@@ -1,8 +1,8 @@
 """Profile → SHACL profile file (WP-017, ADR-0010, ADR-0019) in the format of docs/import-formats.md § SHACL profile.
 
 One root node shape per class form (`cfy:rootShape`, named by its class; `sh:order` its place in the page order, WP-172).
-A relation to a class with its own class form points `sh:node` to that root shape and names its mode (`cfy:nesting`); linked lists
-are property shapes of the parent too (WP-142). Inverse of `ShaclProfileMapper`: importing the written file yields the same class
+A relation to a class with its own class form points `sh:node` to that root shape; where the link is stored follows from the
+path's direction (WP-227, no `cfy:nesting`). Links stored in the target records are property shapes of the parent too (WP-142). Inverse of `ShaclProfileMapper`: importing the written file yields the same class
 forms (round trip).
 """
 
@@ -70,7 +70,7 @@ class ShaclProfileWriter:
             form["class"]: self._shape_iri(form["class"]) for form in forms
         }  # named first, in page order (stable shape names across exports): relations point here
         for order, form in enumerate(forms):
-            root, tree = self.roots[form["class"]], ProfileTree(form["fields"])
+            root, tree = self.roots[form["class"]], ProfileTree(form["fields"], self.roots)
             self.graph.add((self.iri, CFY.rootShape, root))
             self.graph.add((root, SH.order, Literal(order)))
             self._groups(form["groups"])
@@ -286,10 +286,9 @@ class ShaclProfileWriter:
         g, f = self.graph, node.field
         if not node.step.get("class"):
             g.add((value, SH["class"], URIRef(f["target_class"])))
-        if f["nesting"] == "inline":
+        if node.section:
             shape = self._shape_iri(f["target_class"])
             g.add((value, SH.node, shape))
             self._node_shape(shape, f["target_class"], f, node)
-        elif f["target_class"] in self.roots:  # a relation between class forms: never walked into
+        else:  # a relation between class forms: never walked into
             g.add((value, SH.node, self.roots[f["target_class"]]))
-            g.add((ps, CFY.nesting, CFY[f["nesting"]]))

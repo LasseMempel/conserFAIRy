@@ -1,8 +1,8 @@
 """SHACL profile file → profile header, one class form and an import report (WP-016, docs/import-formats.md § SHACL profile).
 
 One class form per `cfy:rootShape`, in page order (`sh:order` of the root shapes, then shape IRI; WP-172: no page comes first,
-`cfy:defaultShape` of older files is ignored); a `sh:node` to a root shape is a relation with
-its mode (`cfy:nesting`, absent: pick existing), never walked into. Named node shapes reached through `sh:node` are inline sections (safety cap, cycle guard: ADR-0022);
+`cfy:defaultShape` of older files is ignored); a `sh:node` to a root shape is a relation to records, never walked into, stored
+where its path's direction says (WP-227; `cfy:nesting` of older files is ignored with a note). Named node shapes reached through `sh:node` are inline sections (safety cap, cycle guard: ADR-0022);
 property shapes without `sh:name` are intermediate steps, or value shapes of the field on the same path (WP-213: read as if their
 constraints were on the field's shape, whatever the order); qualified steps use `sh:qualifiedValueShape`. Strict on structure (Q27); constructs
 outside the subset are reported with their location and skipped.
@@ -18,7 +18,7 @@ from core.schemas.registry import compact
 from core.services.errors import ErrorItem, Invalid
 from core.services.importers.mapping import MAX_LISTED, MappedImport, RdfMapper
 from core.services.importers.shacl_fields import CFY, ShaclFields
-from core.services.profile_tree import has_back_reference
+from core.services.profile_tree import HERE, PART, THERE, has_back_reference, relation
 
 # Work budget of the walk: shared sections are copied per use, so a small file could otherwise expand exponentially.
 MAX_VISITS = 5 * MAX_FIELDS
@@ -92,10 +92,11 @@ class ShaclProfileMapper(RdfMapper):
         return {"class": str(cls), "fields": self.fields}
 
     def _check_lists(self, forms: list[dict]) -> None:
-        """A linked list needs its child's back reference (WP-148 D3), else the file is refused (`shacl.list_without_back`)."""
+        """A link stored in the target records needs their forward field (WP-148 D3), else the file is refused
+        (`shacl.list_without_back`)."""
         children = {form["class"]: form["fields"] for form in forms}
         for form in forms:
-            for f in (f for f in form["fields"] if f.get("nesting") == "list"):
+            for f in (f for f in form["fields"] if relation(f, children) == THERE):
                 if not has_back_reference(f, form["class"], children.get(f["target_class"], [])):
                     self.fail(
                         "shacl.list_without_back",
@@ -229,14 +230,15 @@ class ShaclProfileMapper(RdfMapper):
     def _report(self, profile, ontology, forms: list[dict], groups: list[dict]) -> dict:
         fields = [f for form in forms for f in form["fields"]]
         bindings = [b for f in fields for b in f.get("bindings", [])]
-        relations = Counter(f["nesting"] for f in fields if f.get("nesting") in ("list", "reference"))
+        pages = {form["class"] for form in forms}
+        relations = Counter(relation(f, pages) for f in fields)
         return {
             "profile": str(profile),
             "ontology": str(ontology) if ontology else None,
             "class_forms": len(forms),
-            "relations": {"list": relations["list"], "reference": relations["reference"]},
+            "relations": {"stored_here": relations[HERE], "stored_there": relations[THERE]},
             "fields": len(fields),
-            "sections": sum(1 for f in fields if f.get("nesting") == "inline"),
+            "sections": relations[PART],
             "groups": len(groups),
             "bindings": len(bindings),
             "version": str(self.graph.value(profile, OWL.versionInfo) or "1"),

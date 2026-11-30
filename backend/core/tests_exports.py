@@ -14,7 +14,8 @@ from core.schemas.profiles import one_form, option_values
 from core.services.exporters.records import CRM, RecordRdfWriter, _literal
 from core.services.exporters.shacl import ShaclProfileWriter
 from core.services.importers.shacl import ShaclProfileMapper
-from core.services.profile_tree import ProfileTree, TreeNode
+from core.services.profile_tree import HERE, THERE, ProfileTree, TreeNode, relation
+from core.services.profile_tree import PART as PART_KIND
 from core.services.profiles import ProfileService
 from core.services.projects import ProjectService
 from core.services.record_export import RecordExportService
@@ -23,6 +24,7 @@ from core.services.releases import ReleaseService
 from core.testing import client_for
 from core.testing.profiles import validated_form
 from core.testing.records import (
+    OBJ_PAGE,
     BACK_KEY,
     DOC,
     EX,
@@ -56,7 +58,7 @@ def fixture_writer(db) -> RecordRdfWriter:
         version="x",
         snapshot={
             "profile": {
-                **one_form(EX + "Doc", content["fields"], content["groups"]),
+                "class_forms": one_form(EX + "Doc", content["fields"], content["groups"])["class_forms"] + [OBJ_PAGE],
                 "ontology": {"project": "none", "version": "1"},
             }
         },
@@ -278,19 +280,22 @@ def test_fully_filled_kur_record_conforms_and_empty_one_lists_mandatory_fields(w
     doc.refresh_from_db()
     records = RecordService(doc, users["owner"])
     forms = doc.pinned_profile_release.snapshot["profile"]["class_forms"]
-    # one full record per page (WP-161); each linked-list child then points back to its parent, so the lists are filled
-    full = {form["class"]: records.create(fill(ProfileTree(form["fields"]).root), form["class"]) for form in forms}
-    for form in forms:
-        for f in (f for f in form["fields"] if f.get("nesting") == "list"):
+    # one full record per page (WP-161); each record a link stored there reads then links back, so the lists are filled
+    pages = {form["class"] for form in forms}
+    trees = {form["class"]: ProfileTree(form["fields"], pages) for form in forms}
+    full = {cls: records.create(fill(tree.root), cls) for cls, tree in trees.items()}
+    for cls, tree in trees.items():
+        for f in tree.lists.values():
             child = Resource.objects.get(pk=full[f["target_class"]].pk)
             back = next(
-                c.key
-                for c in ProfileTree(next(g for g in forms if g["class"] == f["target_class"])["fields"]).root.ordered()
-                if c.field and c.field.get("nesting") == "reference" and c.field.get("target_class") == form["class"]
+                c
+                for c in trees[f["target_class"]].root.ordered()
+                if c.relation == HERE
+                and c.field["target_class"] == cls
+                and c.step["property"] == f["path"][0]["property"]
             )
-            records.update(
-                child.local_id, {**child.data, back: {"ref": full[form["class"]].local_id}}, child.updated_at
-            )
+            ref = {"ref": full[cls].local_id}
+            records.update(child.local_id, {**child.data, back.key: [ref] if back.repeat else ref}, child.updated_at)
     pests = URIRef("https://www.w3id.org/conservation/terms/ontology/biologischerBefall")
     exported = []
     for form in forms:
@@ -302,7 +307,7 @@ def test_fully_filled_kur_record_conforms_and_empty_one_lists_mandatory_fields(w
         assert validate(external, shacl_graph=shapes, inference="none", allow_warnings=True)[0], form["class"]
         exported += list(writer.graph.objects(None, pests))
     assert exported == [Literal(False)]  # "Nein" is exported, not left out (WP-069)
-    tree = ProfileTree(forms[0]["fields"])
+    tree = trees[forms[0]["class"]]
     empty = records.create({}, forms[0]["class"])
     results = RecordExportService.shacl(RecordExportService(doc).record(empty.local_id)).results
     mandatory = {f"/{c.key}" for c in tree.root.ordered() + tree.list_root.ordered() if c.requirement == "mandatory"}
@@ -320,7 +325,6 @@ PAIR_SECTION = [
         "Condition",
         40,
         "mandatory",
-        nesting="inline",
         target_class=COND,
     ),
     field([step(P31, COND, inv=True), step(EX + "note")], "text", "text", "Note", 50, "mandatory"),
@@ -359,8 +363,9 @@ def test_list_and_section_on_one_property_survive_a_shacl_round_trip(pair):
     result = ShaclProfileMapper(shapes).map()  # text fields without datatype give a note, so not `reimport`
     assert result.report["unsupported"] == []
     forms = {f["class"]: f for f in result.extra["class_forms"]}
-    nestings = sorted(f.get("nesting", "") for f in forms[OBJ]["fields"] if f["path"][0]["property"] == P31)
-    assert nestings == ["", "inline", "list"]
+    pages = set(forms)
+    kinds = sorted(relation(f, pages) or "" for f in forms[OBJ]["fields"] if f["path"][0]["property"] == P31)
+    assert kinds == ["", PART_KIND, THERE]
 
 
 # --- releases and API ------------------------------------------------------------------------------------

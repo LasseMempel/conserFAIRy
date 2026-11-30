@@ -786,7 +786,7 @@
    "ui:obligation": "mandatory",
    "ui:group": "g2",
    "ui:targetClass": "https://example.org/onto/Part",
-   "ui:nesting": "inline",
+   "ui:relation": "part",
    "items": {
     "ui:order": [
      "partNote"
@@ -811,7 +811,7 @@
    "ui:obligation": "optional",
    "ui:group": "g2",
    "ui:targetClass": "https://example.org/onto/Obj",
-   "ui:nesting": "reference"
+   "ui:relation": "records"
   },
   "a": {
    "ui:title": {
@@ -822,7 +822,7 @@
    "ui:obligation": "optional",
    "ui:group": "g2",
    "ui:targetClass": "https://example.org/onto/A",
-   "ui:nesting": "inline",
+   "ui:relation": "part",
    "ui:order": [
     "b"
    ],
@@ -835,7 +835,7 @@
     "ui:obligation": "optional",
     "ui:group": "g2",
     "ui:targetClass": "https://example.org/onto/B",
-    "ui:nesting": "inline",
+    "ui:relation": "part",
     "ui:order": [
      "c"
     ],
@@ -848,7 +848,7 @@
      "ui:obligation": "optional",
      "ui:group": "g2",
      "ui:targetClass": "https://example.org/onto/C",
-     "ui:nesting": "inline",
+     "ui:relation": "part",
      "ui:order": [
       "d"
      ],
@@ -861,7 +861,7 @@
       "ui:obligation": "optional",
       "ui:group": "g2",
       "ui:targetClass": "https://example.org/onto/D",
-      "ui:nesting": "inline",
+      "ui:relation": "part",
       "ui:order": [
        "deep"
       ],
@@ -1687,7 +1687,7 @@
      "ui:widget": "details",
      "ui:obligation": "optional",
      "ui:targetClass": "https://example.org/onto/Obj",
-     "ui:nesting": "reference"
+     "ui:relation": "records"
     }
    }
   }

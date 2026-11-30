@@ -14,10 +14,12 @@ Die CSV ist die Quelle. Aenderungen am Mapping (Pfade, Pflicht, Wiederholbarkeit
 und erzeugt beide Dateien neu.
 
 Seiten (Klassenformulare, ADR-0028 § 3, docs/import-formats.md § SHACL profile): Spalte `mode` der Knotenzeilen:
-  part = Teil des Elternknotens (Abschnitt, inline) | list = verknuepfte Liste (eigene Datensaetze, Rueckverweis wird erzeugt)
-  | pick = vorhandenen Datensatz auswaehlen | leer ohne Elternklasse = Standardseite (Objekt).
-  Jede Seite wird ein cfy:rootShape, benannt nach ihrer Klasse. Die Spalte `kennung` wird nicht gelesen (ADR-0031 § 3, Q139).
-  Ein Verweis-Feld auf die Klasse einer Seite wird eine Beziehung (sh:node auf deren Shape, cfy:nesting cfy:reference).
+  part = Teil des Elternknotens (Abschnitt, inline) | list = eigene Seite, deren Datensaetze unter der Elternseite stehen
+  (das Feld der Gegenrichtung wird erzeugt) | pick = eigene Seite, Datensaetze werden ausgewaehlt | leer ohne Elternklasse =
+  Standardseite (Objekt). Jede Seite wird ein cfy:rootShape, benannt nach ihrer Klasse. Die Spalte `kennung` wird nicht gelesen
+  (ADR-0031 § 3, Q139). Ein Verweis-Feld auf die Klasse einer Seite wird eine Beziehung (sh:node auf deren Shape). Wo die
+  Verknuepfung gespeichert wird, folgt aus der Richtung des Pfads (WP-227): vorwaerts in diesem Datensatz, invers (^) im
+  verknuepften Datensatz, der das Feld der Gegenrichtung hat.
   Eine Klasse darf unter mehreren Elternseiten eine verknuepfte Liste sein: eine Knotenzeile je Elternseite, jede mit eigenem
   Property (eigener Rueckverweis); Definition und Labels der Klasse kommen aus ihrer ersten Knotenzeile.
 
@@ -654,7 +656,6 @@ def describe_leaf(v, ps, h):
             h.cls.startswith("kur:") and h.cls[4:] in ROOTS
         ):  # Beziehung zu einer Seite: vorhandenen Datensatz auswaehlen
             s.add((v, SH.node, SHP[h.cls[4:] + "Shape"]))
-            s.add((ps, CFY.nesting, CFY.reference))
     elif h.kind == "IRI":
         rules.append((SH.nodeKind, SH.IRI))
         units = UNITS.get(r["feld_klasse"][4:]) if h.prop == "P91" else None
@@ -785,14 +786,6 @@ def emit(parent, trie):
                 target = h.node["kur_klasse"][4:]
                 s.add((v, SH["class"], KUR[target]))
                 s.add((v, SH.node, SHP[target + "Shape"]))
-                if target in ROOTS:
-                    s.add(
-                        (
-                            ps,
-                            CFY.nesting,
-                            CFY.list if h.node["mode"] == "list" else CFY.reference,
-                        )
-                    )
             elif h.kids:  # Zwischenschritt (z. B. E52 Time-Span): Klasse + innerer Shape
                 s.add((v, SH["class"], cls_iri(h.cls)))
                 inner = bnode()

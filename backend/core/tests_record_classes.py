@@ -135,19 +135,15 @@ class TestRePin:
 
 
 class TestProfileRules:
-    def test_list_needs_the_target_class_form(self):
-        with pytest.raises(Invalid) as exc:
-            ProfileService.validate([OBJECT])
-        assert exc.value.items[0].code == "profile.list_target_missing"
-
     def test_list_needs_the_back_reference(self):
         without = {**INTERVENTION, "fields": INTERVENTION["fields"][:1]}
         with pytest.raises(Invalid) as exc:
             ProfileService.validate([OBJECT, without])
         assert exc.value.items[0].code == "profile.list_back_reference_missing"
 
-    def test_reference_without_target_class_form_is_allowed(self):
+    def test_a_relation_to_a_class_without_a_page_is_a_part(self):  # WP-227 D1: nothing to check against
         assert [f["class"] for f in ProfileService.validate([INTERVENTION])["class_forms"]] == [INT]
+        assert [f["class"] for f in ProfileService.validate([OBJECT])["class_forms"]] == [OBJ]
 
 
 class TestExport:

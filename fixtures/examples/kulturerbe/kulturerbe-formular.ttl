@@ -236,8 +236,7 @@ keoshape:FundstelleShape a sh:NodeShape ;
             sh:minCount 1 ;
             sh:severity sh:Warning ;
             sh:class keo:Institution ;
-            sh:node keoshape:InstitutionShape ;
-            cfy:nesting cfy:reference ],
+            sh:node keoshape:InstitutionShape ],
         [ sh:path keo:genehmigungsbehoerde ;
             sh:name "Genehmigungsbehörde"@de, "permitting authority"@en ;
             sh:order 210 ;
@@ -245,8 +244,7 @@ keoshape:FundstelleShape a sh:NodeShape ;
             sh:group keoshape:GroupVerwaltung ;
             sh:maxCount 1 ;
             sh:class keo:Institution ;
-            sh:node keoshape:InstitutionShape ;
-            cfy:nesting cfy:reference ],
+            sh:node keoshape:InstitutionShape ],
         [ sh:path keo:datenhaltendeInstitution ;
             sh:name "datenhaltende Institution"@de, "data-holding institution"@en ;
             sh:order 220 ;
@@ -254,8 +252,7 @@ keoshape:FundstelleShape a sh:NodeShape ;
             sh:group keoshape:GroupVerwaltung ;
             sh:maxCount 1 ;
             sh:class keo:Institution ;
-            sh:node keoshape:InstitutionShape ;
-            cfy:nesting cfy:reference ],
+            sh:node keoshape:InstitutionShape ],
         [ sh:path keo:urheber ;
             sh:name "Urheber"@de, "creator"@en ;
             sh:order 230 ;
@@ -263,8 +260,7 @@ keoshape:FundstelleShape a sh:NodeShape ;
             sh:group keoshape:GroupVerwaltung ;
             sh:maxCount 1 ;
             sh:class keo:Institution ;
-            sh:node keoshape:InstitutionShape ;
-            cfy:nesting cfy:reference ],
+            sh:node keoshape:InstitutionShape ],
         [ sh:path keo:datenhaltendesSystem ;
             sh:name "datenhaltendes System"@de, "data-holding system"@en ;
             sh:order 240 ;

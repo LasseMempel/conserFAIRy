@@ -26,6 +26,7 @@ EX = "https://example.org/onto/"
 FIELD_NOTE = {"path": [{"property": EX + "name"}], "label": {"en": "Note"}, "value_kind": "text", "widget": "text"}
 CRM = "http://www.cidoc-crm.org/cidoc-crm/"
 XSD = "http://www.w3.org/2001/XMLSchema#"
+PAGES = {EX + "Doc", EX + "Obj"}  # objects have a page: `P70_documents@Obj` links records (WP-227)
 
 
 def field(path, kind, **extra):
@@ -64,7 +65,6 @@ FIELDS = validated_form(
             [{"property": CRM + "P70_documents", "class": EX + "Part"}],
             "entity",
             label={"en": "Part"},
-            nesting="inline",
             target_class=EX + "Part",
             repeat_at=0,
             order=5,
@@ -80,7 +80,6 @@ FIELDS = validated_form(
             [{"property": CRM + "P70_documents", "class": EX + "Obj"}],
             "entity",
             label={"en": "Object"},
-            nesting="reference",
             target_class=EX + "Obj",
             order=7,
         ),
@@ -111,7 +110,7 @@ def _offline(no_network):
 # --- builder ------------------------------------------------------------------------------------------
 class TestBuilder:
     def test_structure_per_field_kind(self):
-        schema = ProfileSchemaBuilder(FIELDS).structure()
+        schema = ProfileSchemaBuilder(FIELDS, PAGES).structure()
         Draft202012Validator.check_schema(schema)
         props = schema["properties"]
         assert props["title"] == {"type": "string", "maxLength": 10_000}
@@ -131,28 +130,26 @@ class TestBuilder:
         step = {"property": CRM + "P108_has_produced", "inverse": True, "class": EX + "Production"}
         fields = validated_form(
             [
-                field(
-                    [step], "entity", label={"en": "was produced by"}, nesting="inline", target_class=EX + "Production"
-                ),
+                field([step], "entity", label={"en": "was produced by"}, target_class=EX + "Production"),
                 field([step, CRM + "P3_has_note"], "text", label={"en": "Note"}),
             ]
         )["fields"]
         assert fields[0]["path"] == [step] and fields[0]["label"] == {"en": "was produced by"}
-        builder = ProfileSchemaBuilder(fields)
+        builder = ProfileSchemaBuilder(fields, PAGES)
         part = builder.structure()["properties"]["^P108_has_produced"]
         assert part["properties"] == {"P3_has_note": {"type": "string", "maxLength": 10_000}}
         assert builder.ui()["^P108_has_produced"]["ui:title"] == {"en": "was produced by"}
-        assert RecordValidator(fields).check({"^P108_has_produced": {"P3_has_note": "made in 1900"}}) == []
+        assert RecordValidator(fields, PAGES).check({"^P108_has_produced": {"P3_has_note": "made in 1900"}}) == []
 
     def test_conformance_adds_required_and_min_items(self):
-        schema = ProfileSchemaBuilder(FIELDS).conformance()
+        schema = ProfileSchemaBuilder(FIELDS, PAGES).conformance()
         Draft202012Validator.check_schema(schema)
         assert schema["required"] == ["title", "P43_has_dimension"]
         assert schema["properties"]["P43_has_dimension"]["minItems"] == 1
         assert schema["properties"]["P70_documents@Part"]["items"]["required"] == ["P3_has_note"]
 
     def test_ui_schema(self):
-        ui = ProfileSchemaBuilder(FIELDS).ui()
+        ui = ProfileSchemaBuilder(FIELDS, PAGES).ui()
         assert ui["ui:order"][:3] == ["title", "P4_has_time-span", "P2_has_type"]
         assert ui["title"] == {"ui:title": {"en": "Title"}, "ui:widget": "text", "ui:obligation": "mandatory"}
         assert (
@@ -160,6 +157,11 @@ class TestBuilder:
             and ui["P4_has_time-span"]["P82_at_some_time_within"]["ui:widget"] == "date"
         )
         assert ui["P70_documents@Part"]["items"]["P3_has_note"]["ui:title"] == {"en": "Note"}
+        # WP-227: the pages decide; no stored mode
+        assert (ui["P70_documents@Part"]["ui:relation"], ui["P70_documents@Obj"]["ui:relation"]) == ("part", "records")
+        assert "ui:nesting" not in json.dumps(ui) and "ui:relation" not in ui["title"]
+        alone = ProfileSchemaBuilder(FIELDS, {EX + "Doc"}).ui()  # without a page of objects they are parts too
+        assert alone["P70_documents@Obj"]["ui:relation"] == "part"
         assert ui["P2_has_type"]["ui:bindings"][0]["scheme"] == "https://example.org/voc"
         assert ui["ui:lists"] == []
 
@@ -175,7 +177,7 @@ class TestBuilder:
             ]
         )
         form["vocabulary_defaults"] = [{"term_class": material, "bindings": default}]
-        ui = ProfileSchemaBuilder(effective_fields(form)).ui()
+        ui = ProfileSchemaBuilder(effective_fields(form), PAGES).ui()
         assert [b["scheme"] for b in ui["P45_consists_of"]["ui:bindings"]] == ["https://example.org/materials"]
         assert [b["scheme"] for b in ui["P46_is_composed_of"]["ui:bindings"]] == ["https://example.org/own"]
         assert "ui:bindings" not in ui["P2_has_type"]  # another term class is unaffected
@@ -186,7 +188,7 @@ class TestBuilder:
             validated_form([field([CRM + "P2_has_type"], "concept", target_class=target)])
 
     def test_ui_schema_lists_linked_lists(self):  # WP-156: the record page shows them, "+ add" presets `back`
-        ui = ProfileSchemaBuilder(OBJECT["fields"]).ui()
+        ui = ProfileSchemaBuilder(OBJECT["fields"], {OBJECT["class"], INT}).ui()
         assert LIST_KEY not in ui["ui:order"]
         assert ui["ui:lists"] == [
             {
@@ -203,13 +205,13 @@ class TestBuilder:
 @pytest.mark.django_db
 class TestValidator:
     def test_empty_record_warns_per_missing_top_level_field(self):
-        assert codes(RecordValidator(FIELDS).check({})) == [
+        assert codes(RecordValidator(FIELDS, PAGES).check({})) == [
             ("/title", "violation", "field.missing"),
             ("/P43_has_dimension", "warning", "field.recommended"),
         ]
 
     def test_wrong_value_shapes_block(self):
-        validator = RecordValidator(FIELDS)
+        validator = RecordValidator(FIELDS, PAGES)
         for record in (
             {"P2_has_type": 5},
             {"unknown": "x"},
@@ -221,9 +223,9 @@ class TestValidator:
 
     def test_concept_variants_only_warn(self):
         record = {"title": "t", "P43_has_dimension": [1.5], "P2_has_type": {"text": "Korrosion", "lang": "de"}}
-        assert codes(RecordValidator(FIELDS).check(record)) == [("/P2_has_type", "warning", "concept.free_text")]
+        assert codes(RecordValidator(FIELDS, PAGES).check(record)) == [("/P2_has_type", "warning", "concept.free_text")]
         record["P2_has_type"] = {"uri": "https://example.org/voc/x", "unverified": True}
-        assert codes(RecordValidator(FIELDS).check(record)) == [  # no source for the scheme: cannot be verified
+        assert codes(RecordValidator(FIELDS, PAGES).check(record)) == [  # no source for the scheme: cannot be verified
             ("/P2_has_type", "warning", "concept.unverified"),
             ("/P2_has_type", "warning", "binding.outside"),
         ]
@@ -236,7 +238,7 @@ class TestValidator:
             "P70_documents@Part": [{}, {"P3_has_note": "ok"}],
             "P91_has_unit": "http://qudt.org/vocab/unit/KM",
         }
-        assert codes(RecordValidator(FIELDS).check(record)) == [
+        assert codes(RecordValidator(FIELDS, PAGES).check(record)) == [
             ("/P4_has_time-span/P82_at_some_time_within", "violation", "value.format"),
             ("/P70_documents@Part/0/P3_has_note", "violation", "field.missing"),
             ("/P91_has_unit", "violation", "value.option"),
@@ -248,7 +250,7 @@ class TestValidator:
         fields = validated_form(
             [field([EX + "grade"], "number", label={"en": "Grade"}, options=[{"value": "1.0"}, {"value": "2"}])], []
         )
-        validator = RecordValidator(fields["fields"])
+        validator = RecordValidator(fields["fields"], PAGES)
         assert codes(validator.check({"grade": 1})) == [] and codes(validator.check({"grade": 2})) == []
         assert codes(validator.check({"grade": 3})) == [("/grade", "violation", "value.option")]
 
@@ -261,7 +263,7 @@ class TestValidator:
             "P70_documents@Obj": {"uri": iri},
             "P67_refers_to": iri,
         }
-        assert "value.format" not in [c for _, _, c in codes(RecordValidator(FIELDS).check(record))]
+        assert "value.format" not in [c for _, _, c in codes(RecordValidator(FIELDS, PAGES).check(record))]
 
     @pytest.mark.parametrize("iri", IRIS["invalid"])
     @pytest.mark.parametrize(
@@ -275,13 +277,13 @@ class TestValidator:
     )
     def test_bad_concept_and_reference_iris_block(self, iri, record):
         with pytest.raises(Invalid, match="structure") as exc:
-            RecordValidator(FIELDS).check(record(iri))
+            RecordValidator(FIELDS, PAGES).check(record(iri))
         assert exc.value.errors[0].startswith(("/P2_has_type", "/P70_documents@Obj"))
 
     @pytest.mark.parametrize("iri", [i for i in IRIS["invalid"] if i])  # "" is an empty field, not a bad value
     def test_bad_uri_field_only_warns(self, iri):
         record = {"title": "t", "P43_has_dimension": [1], "P67_refers_to": iri}
-        assert codes(RecordValidator(FIELDS).check(record)) == [("/P67_refers_to", "violation", "value.format")]
+        assert codes(RecordValidator(FIELDS, PAGES).check(record)) == [("/P67_refers_to", "violation", "value.format")]
 
 
 # --- KuR, SHACL export, round trip --------------------------------------------------------------------
@@ -294,10 +296,11 @@ def kur(db):
 
 def test_kur_schemas_and_empty_record(kur):
     objekt = first_form(kur)
-    builder = ProfileSchemaBuilder(objekt["fields"], objekt["groups"])
+    pages = {form["class"] for form in kur.class_forms}
+    builder = ProfileSchemaBuilder(objekt["fields"], pages, objekt["groups"])
     for schema in (builder.structure(), builder.conformance()):
         Draft202012Validator.check_schema(schema)
-    issues = RecordValidator(objekt["fields"]).check({})
+    issues = RecordValidator(objekt["fields"], pages).check({})
     expected = builder.conformance()["required"]
     assert sorted(i["path"].lstrip("/") for i in issues) == sorted(expected)
     requirement = {node.key: node.requirement for node in builder.tree.root.ordered()}

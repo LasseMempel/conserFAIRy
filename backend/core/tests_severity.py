@@ -72,7 +72,7 @@ def test_each_row_gives_the_same_level_in_both_reports(world, ontology, fields, 
 
 def section_fields(obligation: str) -> list[dict]:
     return [
-        field(SECTION, "entity", "details", "Part", 10, obligation, nesting="inline", target_class=EX + "Part"),
+        field(SECTION, "entity", "details", "Part", 10, obligation, target_class=EX + "Part"),
         field([*SECTION, step(EX + "note")], "text", "text", "Note", 20, "mandatory", datatype=TEXT),
         field([*SECTION, step(EX + "extra")], "text", "text", "Extra", 30, datatype=TEXT),
     ]

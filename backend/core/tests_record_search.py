@@ -50,7 +50,7 @@ EVENT_FORM = {
             [step(P1, CRM + "E42_Identifier"), step(P190)], "text", "text", "Number", 20
         ),  # identifies, does not name
         field([step(P1, CRM + "E41_Appellation"), step(P190)], "text", "text", "Title", 30),
-        field([step(EX + "of")], "entity", "details", "Object", 40, nesting="reference", target_class=OBJ),
+        field([step(EX + "of")], "entity", "details", "Object", 40, target_class=OBJ),
     ],
     "groups": [],
 }

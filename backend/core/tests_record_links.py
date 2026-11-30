@@ -2,9 +2,10 @@
 
 import pytest
 
-from core.models import Project, Resource, ResourceLink
+from core.models import Project, Release, Resource, ResourceLink
 from core.services.errors import Conflict, Invalid
 from core.services.profiles import ProfileService
+from core.services.projects import ProjectService
 from core.services.record_forms import FormView
 from core.services.record_links import RecordLinks
 from core.services.records import RecordService
@@ -62,15 +63,14 @@ class TestCollector:
             {
                 "class": EX + "Doc",
                 "fields": [
-                    field(
-                        [part], "entity", "details", "Part", 10, repeat_at=0, nesting="inline", target_class=EX + "Part"
-                    ),
-                    field([part, step(P31)], "entity", "details", "Object", 20, nesting="reference", target_class=OBJ),
-                    field([by], "entity", "details", "By", 30, nesting="reference", target_class=EX + "Actor"),
+                    field([part], "entity", "details", "Part", 10, repeat_at=0, target_class=EX + "Part"),
+                    field([part, step(P31)], "entity", "details", "Object", 20, target_class=OBJ),
+                    field([by], "concept", "picker", "By", 30),  # a term reached backwards: a row with `inverse`
                     field([step(EX + "type")], "concept", "picker", "Type", 40),
                 ],
                 "groups": [],
-            }
+            },
+            frozenset({EX + "Doc", OBJ}),
         )
         data = {
             "part": [{"P31_has_modified": {"ref": obj.local_id}}, {"P31_has_modified": {"identifier": "X1"}}],
@@ -141,6 +141,38 @@ class TestLinkedLists:
             ]
         }
         assert service.describe(obj, service.names())["linked"] is None
+
+    def test_a_forward_relation_is_stored_in_the_parent_and_read_back_from_the_child(self, world, ontology):
+        """WP-227 D1, D3: the direction decides; a measure stores its steps, a step reads its measure back."""
+        owner, has, measure, part = world[0]["owner"], EX + "hasStep", EX + "Measure", EX + "Step"
+        name = field([step(EX + "name")], "text", "text", "Name", 10)
+        forms = [
+            {
+                "class": measure,
+                "fields": [name, field([step(has)], "entity", "details", "Steps", 20, repeat_at=0, target_class=part)],
+            },
+            {
+                "class": part,
+                "fields": [
+                    name,
+                    field([step(has, inv=True)], "entity", "details", "Measure", 20, target_class=measure),
+                ],
+            },
+        ]
+        prof = ProjectService(owner).create({"slug": "steps", "kind": "profile", "title": {"en": "steps"}})
+        ProfileService(owner).create(prof, Release.objects.filter(project=ontology).last(), forms)
+        ReleaseService(owner).create(prof, "1")
+        doc = ProjectService(owner).create({"slug": "steps-doc", "kind": "documentation", "title": {"en": "d"}})
+        ProfileService(owner).pin(doc, "steps", "1")
+        doc.refresh_from_db()
+        service = RecordService(doc, owner)
+        one = service.create({"name": "one"}, part)
+        whole = service.create({"name": "M", "hasStep": [{"ref": one.local_id}]}, measure)
+        assert (rows(whole), rows(one)) == ([(has, False, one.local_id, "")], [])
+        linked = service.describe(one, service.names(), linked=True)["linked"]
+        assert linked == {"^hasStep": [{"id": whole.local_id, "type": measure, "label": "M"}]}
+        with pytest.raises(Invalid):  # read back, never stored in the step
+            service.create({"name": "two", "^hasStep": {"ref": whole.local_id}}, part)
 
     def test_parent_warning_follows_child_create_move_and_delete(self, things):
         service = records(things)

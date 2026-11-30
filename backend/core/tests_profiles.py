@@ -10,7 +10,7 @@ from core.models import Membership, Profile, Project
 from core.services.errors import Conflict, Invalid, NotFound
 from core.services.importers.profile import ProfileImportService
 from core.services.importers.shacl import ShaclProfileMapper
-from core.services.profile_tree import local_name
+from core.services.profile_tree import HERE, PART, THERE, local_name, relation
 from core.services.profiles import ProfileService
 from core.testing import call, client_for
 from core.schemas.profiles import class_form, one_form
@@ -23,6 +23,11 @@ _:l <http://www.w3.org/1999/02/22-rdf-syntax-ns#first> <http://e/1> ; <http://ww
 
 def mapped(body: str):
     return ShaclProfileMapper(Graph().parse(data=ttl(body), format="turtle")).map()
+
+
+def relations(result) -> dict:  # label → relation of each entity field, from the import's pages (WP-227 D1)
+    pages = {form["class"] for form in result.extra["class_forms"]}
+    return {label: relation(f, pages) for label, f in by_label(result).items() if f["value_kind"] == "entity"}
 
 
 def by_label(result) -> dict:
@@ -72,13 +77,9 @@ class TestMapping:
         fields = by_label(result)
         part, objects = fields["Part"], fields["Objects"]
         assert part["path"] == [{"property": CRM + "P70_documents", "class": EX + "Part"}]
-        assert (part["value_kind"], part["nesting"], part["target_class"], part["obligation"]) == (
-            "entity",
-            "inline",
-            EX + "Part",
-            "mandatory",
-        )
-        assert "repeat_at" not in part and objects["repeat_at"] == 0 and objects["nesting"] == "reference"
+        assert (part["value_kind"], part["target_class"], part["obligation"]) == ("entity", EX + "Part", "mandatory")
+        assert "nesting" not in part and (relations(result)["Part"], relations(result)["Objects"]) == (PART, HERE)
+        assert "repeat_at" not in part and objects["repeat_at"] == 0
         labels = [f["label"]["en"] for f in result.extra["class_forms"][0]["fields"]]
         assert labels.index("Part") < labels.index("Type")  # a section precedes its parts
         assert fields["Type"]["path"][0] == part["path"][0]
@@ -194,13 +195,13 @@ s:DocShape sh:property [ sh:path ex:stage ; sh:name "Stage"@en ; sh:datatype xsd
             "location": "https://example.org/shapes/DocShape",
         } in unsupported
 
-    def test_cycles_become_references(self):
+    def test_cycles_become_parts_without_fields(self):
         body = (
             GOOD
             + 's:PartShape sh:property [ sh:path ex:back ; sh:name "Back"@en ; sh:class ex:Part ; sh:node s:PartShape ] .'
         )
         result = mapped(body)
-        assert by_label(result)["Back"]["nesting"] == "reference"
+        assert relations(result)["Back"] == PART
         assert any("cycle" in u["construct"] for u in result.report["unsupported"])
 
     def test_a_link_back_to_the_root_shape_is_a_relation(self):  # WP-142: no cycle, the walk never enters a root shape
@@ -209,7 +210,7 @@ s:DocShape sh:property [ sh:path ex:stage ; sh:name "Stage"@en ; sh:datatype xsd
             + 's:PartShape sh:property [ sh:path ex:back ; sh:name "Back"@en ; sh:class ex:Doc ; sh:node s:DocShape ] .'
         )
         result = mapped(body)
-        assert (by_label(result)["Back"]["nesting"], result.report["unsupported"]) == ("reference", [])
+        assert (relations(result)["Back"], result.report["unsupported"]) == (HERE, [])
 
     def test_depth_cap(self):
         chain = "".join(
@@ -218,8 +219,9 @@ s:DocShape sh:property [ sh:path ex:stage ; sh:name "Stage"@en ; sh:datatype xsd
             for i in range(12)
         )
         body = HEADER.replace("s:DocShape", "s:L0Shape") + chain
-        fields = by_label(mapped(body))
-        assert fields["L10"]["nesting"] == "inline" and fields["L11"]["nesting"] == "reference"
+        result = mapped(body)
+        assert (relations(result)["L10"], relations(result)["L11"]) == (PART, PART)
+        assert "L12" not in by_label(result)  # the eleventh section is not walked into
 
     def test_blank_node_cycle_is_rejected(self):
         """Inner shapes are blank nodes, which the section guard does not see; the path cap ends the walk (no RecursionError)."""
@@ -383,6 +385,19 @@ class TestProfileService:
 
 
 # --- API -----------------------------------------------------------------------------------------------
+OBJECTS_STEP, PART_STEP = [
+    {"property": CRM + "P70_documents", "class": EX + c} for c in ("Obj", "Part")
+]  # GOOD: Obj page
+NAME_STEP, BACK_STEP = {"property": EX + "name"}, {"property": EX + "of", "inverse": True}
+
+
+def with_field(body: dict, path: list, kind: str, **extra) -> dict:
+    """`body` with one more field on its first page (`entity` fields link objects)."""
+    form, widget = body["class_forms"][0], {"entity": {"widget": "details", "target_class": EX + "Obj"}}
+    new = {"path": path, "value_kind": kind, "order": 99, **widget.get(kind, {"widget": "text"}), **extra}
+    return {**body, "class_forms": [{**form, "fields": form["fields"] + [new]}, *body["class_forms"][1:]]}
+
+
 class TestApi:
     @pytest.fixture
     def profiles(self, world, ontology):
@@ -463,9 +478,13 @@ class TestApi:
             ),
             (lambda body: {**body, "class_forms": [{**body["class_forms"][0], "word": "doc"}]}, "extra_forbidden"),
             (lambda body: {**body, "default_class": body["class_forms"][0]["class"]}, "extra_forbidden"),  # WP-172
+            (lambda body: with_field(body, [OBJECTS_STEP], "entity", nesting="reference"), "extra_forbidden"),  # WP-227
+            (lambda body: with_field(body, [OBJECTS_STEP, NAME_STEP], "text"), "profile.path_through_page"),
+            (lambda body: with_field(body, [PART_STEP, BACK_STEP], "entity"), "profile.inverse_link_in_part"),
+            (lambda body: with_field(body, [BACK_STEP], "entity"), "profile.list_back_reference_missing"),
         ],
     )
-    def test_class_form_rules(self, profiles, change, code):  # WP-134 task 1
+    def test_class_form_rules(self, profiles, change, code):  # WP-134 task 1, WP-227 D1
         owner = client_for("owner", profiles)
         body = owner.get("/api/projects/pub-prof/profile").json()
         assert "root_class" not in body and "fields" not in body and "default_class" not in body
@@ -537,6 +556,7 @@ def test_seed_profile_installs_the_kur_standard_profile(db):
     assert profile.class_forms[0]["class"] == "https://www.w3id.org/conservation/terms/ontology/Objekt"  # page order
     assert report["unsupported"] == [] and report["bindings_without_source"] == [] and report["notes"] == {}
     fields = [f for form in profile.class_forms for f in form["fields"]]
+    pages = {form["class"] for form in profile.class_forms}
     kinds = {}
     for field in fields:
         kinds[field["value_kind"]] = kinds.get(field["value_kind"], 0) + 1
@@ -545,8 +565,8 @@ def test_seed_profile_installs_the_kur_standard_profile(db):
         "forms": {local_name(form["class"]): len(form["fields"]) for form in profile.class_forms},
         "groups": [g["label"]["de"] for g in first_form(profile)["groups"]],
         "kinds": kinds,
-        "sections": sum(1 for f in fields if f.get("nesting") == "inline"),
-        "relations": {mode: sum(1 for f in fields if f.get("nesting") == mode) for mode in ("list", "reference")},
+        "sections": sum(1 for f in fields if relation(f, pages) == PART),
+        "relations": {f"stored_{k}": sum(1 for f in fields if relation(f, pages) == k) for k in (HERE, THERE)},
         "obligations": {
             level: sum(1 for f in fields if f["obligation"] == level)
             for level in ("mandatory", "conditional", "recommended", "optional")
@@ -569,7 +589,7 @@ SNAPSHOT = """{"fields": 155,
   "Untersuchungsgeraet": 3, "Zustandserfassung": 34},
  "groups": ["Präventive Konservierung", "Objektbeschreibung"],
  "kinds": {"entity": 58, "text": 50, "text_or_uri": 17, "date": 11, "uri": 9, "concept": 4, "number": 6}, "sections": 20,
- "relations": {"list": 11, "reference": 27},
+ "relations": {"stored_here": 27, "stored_there": 11},
  "obligations": {"mandatory": 53, "conditional": 27, "recommended": 35, "optional": 40},
  "bound": ["Eingriff", "Schadensphänomen", "Verwendetes Material (Eingriff)", "bisherige Umgebungsbedingungen"],
  "yes_no": ["Klimawerte", "Lichtexposition", "Schadstoffe", "biologischer Befall"],

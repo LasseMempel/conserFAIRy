@@ -16,7 +16,7 @@ from django.db.models.lookups import IContains
 
 from core.models import Resource
 from core.services.naming_properties import NamingProperties
-from core.services.profile_tree import TreeNode, local_name
+from core.services.profile_tree import HERE, TreeNode, local_name
 from core.services.property_candidates import PropertyCandidates
 from core.services.record_forms import FormView, PinnedProfile, first_keys, is_text
 
@@ -52,7 +52,7 @@ def _is_term(node: TreeNode) -> bool:
 
 
 def _is_parent(node: TreeNode) -> bool:
-    return node.field["value_kind"] == "entity" and node.field.get("nesting") == "reference"
+    return node.relation == HERE
 
 
 @dataclass

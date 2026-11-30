@@ -86,7 +86,6 @@ fields = [
         "mandatory",
         "g2",
         repeat_at=0,
-        nesting="inline",
         target_class=EX + "Part",
     ),
     f(
@@ -106,7 +105,6 @@ fields = [
         120,
         "optional",
         "g2",
-        nesting="reference",
         target_class=EX + "Obj",
     ),
     f(
@@ -117,7 +115,6 @@ fields = [
         130,
         "optional",
         "g2",
-        nesting="inline",
         target_class=EX + "A",
     ),
     f(
@@ -128,7 +125,6 @@ fields = [
         140,
         "optional",
         "g2",
-        nesting="inline",
         target_class=EX + "B",
     ),
     f(
@@ -139,7 +135,6 @@ fields = [
         150,
         "optional",
         "g2",
-        nesting="inline",
         target_class=EX + "C",
     ),
     f(
@@ -150,7 +145,6 @@ fields = [
         160,
         "optional",
         "g2",
-        nesting="inline",
         target_class=EX + "D",
     ),
     f(
@@ -179,6 +173,8 @@ groups = [
 
 OBJ = "https://example.org/onto/Obj"
 DOC = EX + "Doc"  # the page of the `GOOD` profile (conftest `setup`) and of `documentation()`
+PAGES = frozenset({DOC, OBJ})  # `fields` link to objects, which have a page of their own (WP-227)
+OBJ_PAGE = {"class": OBJ, "fields": [], "groups": []}
 NAME, PART, OBJECTS = "name", "P70_documents@Part", "P70_documents@Obj"
 READERS = [("anonymous", 404), ("other", 404), ("viewer", 200), ("owner", 200)]
 WRITERS = [("anonymous", 401), ("other", 404), ("viewer", 403), ("contributor", 403), ("editor", None), ("owner", None)]
@@ -200,12 +196,12 @@ def field(path, kind, widget, label, order=10, obligation="optional", **kw) -> d
 
 
 def documentation(users, ontology_project, fields, slug="p1", root=DOC) -> Project:
-    """A profile project with `fields` (release 1) and a documentation project pinned to it; `owner` owns both."""
+    """A profile project with `fields` on the page of `root` and an empty page of objects (release 1), and a documentation project
+    pinned to it; `owner` owns both."""
     owner = users["owner"]
     profile = ProjectService(owner).create({"slug": slug, "kind": "profile", "title": {"en": slug}})
-    ProfileService(owner).create(
-        profile, Release.objects.filter(project=ontology_project).last(), **one_form(root, fields)
-    )
+    forms = one_form(root, fields)["class_forms"] + ([OBJ_PAGE] if root != OBJ else [])
+    ProfileService(owner).create(profile, Release.objects.filter(project=ontology_project).last(), forms)
     ReleaseService(owner).create(profile, "1")
     doc = ProjectService(owner).create({"slug": f"{slug}-doc", "kind": "documentation", "title": {"en": "d"}})
     ProfileService(owner).pin(doc, slug, "1")
@@ -230,7 +226,6 @@ OBJECT = {
             30,
             "mandatory",
             repeat_at=0,
-            nesting="list",
             target_class=INT,
         ),
     ],
@@ -240,7 +235,7 @@ INTERVENTION = {
     "class": INT,
     "fields": [
         field([step(EX + "name")], "text", "text", "Name", 10, "mandatory"),
-        field([step(P31)], "entity", "details", "Object", 20, nesting="reference", target_class=OBJ),
+        field([step(P31)], "entity", "details", "Object", 20, target_class=OBJ),
     ],
     "groups": [],
 }

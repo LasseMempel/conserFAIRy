@@ -26,8 +26,9 @@ def issue(path: str, level: str, code: str) -> dict:
 
 
 class RecordValidator:
-    def __init__(self, fields: list[dict], groups: list[dict] | None = None, user=None):
-        self.builder = ProfileSchemaBuilder(fields, groups)
+    def __init__(self, fields: list[dict], pages, groups: list[dict] | None = None, user=None):
+        """`pages`: the classes with a class form in the profile the fields belong to (they decide parts and links)."""
+        self.builder = ProfileSchemaBuilder(fields, pages, groups)
         self.structure = Draft202012Validator(self.builder.structure())
         self.bindings = BindingChecker(user)
 

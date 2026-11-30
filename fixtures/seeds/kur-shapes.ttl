@@ -172,7 +172,6 @@ Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit ei
             sh:order 30 ;
             sh:path kur:zustaendigePerson ;
             sh:severity sh:Warning ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:recommended ] ;
     sh:targetClass kur:Datensatzaenderung .
 
@@ -212,7 +211,6 @@ Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit ei
             sh:order 60 ;
             sh:path kur:zustaendigePerson ;
             sh:severity sh:Violation ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:mandatory ] ;
     sh:targetClass kur:Datensatzerstellung .
 
@@ -471,7 +469,6 @@ kurshape:LagerungsphaseShape a sh:NodeShape ;
             sh:node kurshape:ZustandserfassungShape ;
             sh:order 1270 ;
             sh:path kur:endetVorZustandserfassung ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:optional ],
         [ dash:editor dash:AutoCompleteEditor ;
             sh:description "Aufzeichnung der Bedingungen, unter denen das Objekt bis zum Zeitpunkt der Zustandserfassung gehalten wurde. Insbesondere sofern Auswirkungen der Umgebung auf das Objekt erkannt werden, sollten diese in der Zustandsbeschreibung gemeinsam mit der vermuteten Ursache festgehalten werden."@de ;
@@ -894,7 +891,6 @@ Dieses Element ist vor allem bei der Publikation bzw. dem externen Austausch des
             sh:order 100 ;
             sh:path kur:datenhaltendeEinrichtung ;
             sh:severity sh:Violation ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:mandatory ],
         [ sh:class kur:Objekt ;
             sh:maxCount 1 ;
@@ -903,7 +899,6 @@ Dieses Element ist vor allem bei der Publikation bzw. dem externen Austausch des
             sh:node kurshape:ObjektShape ;
             sh:order 1200 ;
             sh:path kur:dokumentiertesObjekt ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:optional ],
         [ sh:class kur:Datensatzerstellung ;
             sh:maxCount 1 ;
@@ -975,7 +970,6 @@ kurshape:EingriffShape a sh:NodeShape ;
             sh:node kurshape:ErhaltungsmassnahmeShape ;
             sh:order 500 ;
             sh:path [ sh:inversePath kur:hatEingriff ] ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:optional ],
         [ sh:class kur:Materialeinsatz ;
             sh:description "Benennung des bzw. der Materialien, die für die jeweilige konservatorische und/oder restauratorische Maßnahme verwendet wurden."@de ;
@@ -1046,7 +1040,6 @@ Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfas
             sh:node kurshape:ObjektShape ;
             sh:order 410 ;
             sh:path kur:bewertetesObjekt ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:optional ],
         [ sh:description "Kategorisierung der konkreten Gefährdungsart, z. B. chemisch, physikalisch oder biologisch"@de ;
             sh:name "Art der Gefährdung"@de,
@@ -1089,7 +1082,6 @@ Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit ei
             sh:order 450 ;
             sh:path kur:zustaendigePerson ;
             sh:severity sh:Violation ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:mandatory ] ;
     sh:targetClass kur:Gefaehrdungsbewertung .
 
@@ -1208,7 +1200,6 @@ Die Erfassung könnte hier hin Form von "Ja/Nein" Abfragen oder Checkboxen erfol
             sh:node kurshape:ObjektShape ;
             sh:order 640 ;
             sh:path kur:ueberwachtesObjekt ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:optional ],
         [ sh:class kur:Person ;
             sh:description """Angaben zur Person (Name, ggfs. Funktion), die das Monitoring durchgeführt hat.
@@ -1221,7 +1212,6 @@ Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit ei
             sh:node kurshape:PersonShape ;
             sh:order 650 ;
             sh:path kur:zustaendigePerson ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:conditional ] ;
     sh:targetClass kur:Monitoring .
 
@@ -1292,7 +1282,6 @@ kurshape:ErhaltungskonzeptShape a sh:NodeShape ;
             sh:node kurshape:ObjektShape ;
             sh:order 470 ;
             sh:path kur:geplantesObjekt ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:optional ],
         [ sh:description "Beschreibung der angestrebten Ergebnisse, die mit der durchgeführten Maßnahme erreicht werden sollen. Beispiel: Sicherung der Malschichten, Volle Rekonstruktion der ursprünglichen Form"@de ;
             sh:maxCount 1 ;
@@ -1371,7 +1360,6 @@ Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfas
             sh:node kurshape:ObjektShape ;
             sh:order 490 ;
             sh:path kur:behandeltesObjekt ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:optional ],
         [ sh:class kur:Einrichtung ;
             sh:description """Benennung der Einrichtung, in der die jeweilige Maßnahme durchgeführt wurde. Der Begriff "Einrichtung" wurde dabei als generischer Überbegriff verwendet, um individuelle Bezeichnungen wie "Werkstatt", "Atelier", "Labor", etc. unter einem Begriff zu vereinen. Institutionen können den jeweils in ihrem Arbeitsalltag verwendeten Begriff auf diesen Überbegriff mappen, ohne ihre eigene hausinterne Terminologie verändern zu müssen.
@@ -1383,7 +1371,6 @@ Idealerweise sollte der Institutsname, die spezifische Abteilung sowie ein persi
             sh:node kurshape:EinrichtungShape ;
             sh:order 610 ;
             sh:path kur:durchfuehrendeEinrichtung ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:conditional ],
         [ sh:class kur:Arbeitsaufwand ;
             sh:description """Summe der tatsächlich am Objekt geleisteten Arbeitsstunden währen der Maßnahme, ohne passive Zeiten wie Trocknungsphasen oder parallele Wartezeiten.
@@ -1405,7 +1392,6 @@ In Angabe des Zeitaufwandes soll nach Möglichkeit in Stunden erfolgen"""@de ;
             sh:order 500 ;
             sh:path kur:hatEingriff ;
             sh:severity sh:Violation ;
-            cfy:nesting cfy:list ;
             cfy:obligation cfy:mandatory ],
         [ sh:class kur:Erhaltungskonzept ;
             sh:maxCount 1 ;
@@ -1414,7 +1400,6 @@ In Angabe des Zeitaufwandes soll nach Möglichkeit in Stunden erfolgen"""@de ;
             sh:node kurshape:ErhaltungskonzeptShape ;
             sh:order 1250 ;
             sh:path kur:umgesetztesKonzept ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:optional ],
         [ sh:class kur:Person ;
             sh:description """Benennung der Person, die die jeweilige Maßnahme durchgeführt hat bzw. für diese verantwortlich ist.
@@ -1426,7 +1411,6 @@ Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit ei
             sh:node kurshape:PersonShape ;
             sh:order 570 ;
             sh:path kur:zustaendigePerson ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:conditional ] ;
     sh:targetClass kur:Erhaltungsmassnahme .
 
@@ -1459,7 +1443,6 @@ Der genaue Aufbau der Kennung kann individuell gestaltet werden. Im Idealfall wi
             sh:node kurshape:ProbennahmeShape ;
             sh:order 1230 ;
             sh:path [ sh:inversePath kur:entnommeneProbe ] ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:optional ],
         [ sh:description "Kurze Definition der wichtigsten Eigenschaften und Beschaffenheit der Probe. Möglichkeit, weitere Hintergrundinformationen zur Probe bzw. dem Befund, aus dem die Probe entstammt, zu erfassen. Beispiel: \"Erdreste mit roten Verfärbungen\" , \"Textilfasern von rechter Skelettrippe\""@de ;
             sh:maxCount 1 ;
@@ -1479,7 +1462,6 @@ Der genaue Aufbau der Kennung kann individuell gestaltet werden. Im Idealfall wi
             sh:node kurshape:UntersuchungShape ;
             sh:order 1240 ;
             sh:path [ sh:inversePath kur:untersuchteProbe ] ;
-            cfy:nesting cfy:list ;
             cfy:obligation cfy:optional ] ;
     sh:targetClass kur:Probe .
 
@@ -1525,7 +1507,6 @@ Das Datum sollte nach Möglichkeit gemäß ISO 8601 in der Form YYYY-MM-DD erfas
             sh:node kurshape:ObjektShape ;
             sh:order 820 ;
             sh:path kur:beprobtesObjekt ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:optional ],
         [ sh:class kur:Einrichtung ;
             sh:description """Benennung der Einrichtung, die die Probenentnahme durchgeführt hat.
@@ -1537,7 +1518,6 @@ Idealerweise sollte, vor allem bei extern beauftragten Einrichtungen, der Instit
             sh:node kurshape:EinrichtungShape ;
             sh:order 890 ;
             sh:path kur:durchfuehrendeEinrichtung ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:conditional ],
         [ sh:class kur:Probe ;
             sh:maxCount 1 ;
@@ -1548,7 +1528,6 @@ Idealerweise sollte, vor allem bei extern beauftragten Einrichtungen, der Instit
             sh:order 1230 ;
             sh:path kur:entnommeneProbe ;
             sh:severity sh:Violation ;
-            cfy:nesting cfy:list ;
             cfy:obligation cfy:mandatory ],
         [ sh:description "Hintergrundinformationen, warum die Probe entnommen wurde. Angabe zur Fragestellung, die mit der Probennahme bearbeitet werden soll, oder der geplanten Untersuchungsart. Beispiel: Materialbestimmung, Altersdatierung"@de ;
             sh:maxCount 1 ;
@@ -1581,7 +1560,6 @@ Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit ei
             sh:node kurshape:PersonShape ;
             sh:order 840 ;
             sh:path kur:zustaendigePerson ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:conditional ] ;
     sh:targetClass kur:Probennahme .
 
@@ -1648,7 +1626,6 @@ Idealerweise sollte, vor allem bei extern beauftragten Einrichtungen, der Instit
             sh:node kurshape:EinrichtungShape ;
             sh:order 240 ;
             sh:path kur:durchfuehrendeEinrichtung ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:conditional ],
         [ sh:class kur:Probe ;
             sh:maxCount 1 ;
@@ -1657,7 +1634,6 @@ Idealerweise sollte, vor allem bei extern beauftragten Einrichtungen, der Instit
             sh:node kurshape:ProbeShape ;
             sh:order 1240 ;
             sh:path kur:untersuchteProbe ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:optional ],
         [ sh:class kur:Objekt ;
             sh:maxCount 1 ;
@@ -1666,7 +1642,6 @@ Idealerweise sollte, vor allem bei extern beauftragten Einrichtungen, der Instit
             sh:node kurshape:ObjektShape ;
             sh:order 110 ;
             sh:path kur:untersuchtesObjekt ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:optional ],
         [ sh:description "Hintergrundinformationen, warum diese Untersuchung durchgeführt wurde. Angabe der Fragestellung, die mit der Untersuchung bearbeitet werden soll."@de ;
             sh:maxCount 1 ;
@@ -1720,7 +1695,6 @@ Idealerweise sollte, vor allem bei extern beauftragten Einrichtungen, der Instit
             sh:order 180 ;
             sh:path kur:verwendetesGeraet ;
             sh:severity sh:Warning ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:recommended ],
         [ sh:description "Angaben zum Material, welches für die Untersuchung des Objektes verwendet wurde. Diese Angabe ist besonders dann wichtig, wenn die Materialien Spuren bzw. Rückstände auf dem Objekt hinterlassen haben könnten."@de ;
             sh:minCount 1 ;
@@ -1743,7 +1717,6 @@ Der Name sollten im Format "Vorname Nachname" sowie idealfall zusätzlich mit ei
             sh:node kurshape:PersonShape ;
             sh:order 250 ;
             sh:path kur:zustaendigePerson ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:conditional ] ;
     sh:targetClass kur:Untersuchung .
 
@@ -1818,7 +1791,6 @@ Der Verweis kann je nach Medium unterschiedlich ausfallen. Als URI/URL zu einem 
             sh:node kurshape:ObjektShape ;
             sh:order 970 ;
             sh:path kur:erfasstesObjekt ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:optional ],
         [ sh:description "Angaben, vor welchem Hintergrund die Zustandserfassung durchgeführt wurde. Zum Beispiel im Zuge der Neu-Aufnahme eines Objektes in die Sammlung, in Vor- oder Nachbereitung einer konservatorisch-restauratorischen Maßnahme, vor oder nach einer Leihnahme, etc."@de ;
             sh:maxCount 1 ;
@@ -1888,7 +1860,6 @@ Im Regelfall sollten Vor- und Nachname sowie ein maschinenlesbarer Identifier (z
             sh:order 1180 ;
             sh:path kur:zustaendigePerson ;
             sh:severity sh:Violation ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:mandatory ] ;
     sh:targetClass kur:Zustandserfassung .
 
@@ -1962,7 +1933,6 @@ Im Regelfall sollten Vor- und Nachname sowie ein maschinenlesbarer Identifier (z
             sh:node kurshape:PersonShape ;
             sh:order 320 ;
             sh:path kur:ansprechperson ;
-            cfy:nesting cfy:reference ;
             cfy:obligation cfy:optional ],
         [ sh:class kur:Erhaltungsmassnahme ;
             sh:description "Oberbegriff für die Angaben, die zur Durchführung einer konkreten Maßnahme erfasst werden."@de ;
@@ -1971,7 +1941,6 @@ Im Regelfall sollten Vor- und Nachname sowie ein maschinenlesbarer Identifier (z
             sh:node kurshape:ErhaltungsmassnahmeShape ;
             sh:order 490 ;
             sh:path [ sh:inversePath kur:behandeltesObjekt ] ;
-            cfy:nesting cfy:list ;
             cfy:obligation cfy:conditional ],
         [ sh:class kur:Probennahme ;
             sh:description "Containerbegriff für Informationen, die die systematische Entnahme von Materialproben aus einem Objekt für Analyse- und Untersuchungszwecke dokumentieren."@de ;
@@ -1980,7 +1949,6 @@ Im Regelfall sollten Vor- und Nachname sowie ein maschinenlesbarer Identifier (z
             sh:node kurshape:ProbennahmeShape ;
             sh:order 820 ;
             sh:path [ sh:inversePath kur:beprobtesObjekt ] ;
-            cfy:nesting cfy:list ;
             cfy:obligation cfy:conditional ],
         [ sh:description "Sammeloberbegriff für Angaben bezüglich erforderlicher Umgebungsparameter und physikalischer Rahmenbedingungen, die für die optimale Erhaltung des Objektes notwendig sind."@de ;
             sh:group kurshape:GroupC93638 ;
@@ -2013,7 +1981,6 @@ Im Regelfall sollten Vor- und Nachname sowie ein maschinenlesbarer Identifier (z
             sh:node kurshape:GefaehrdungsbewertungShape ;
             sh:order 410 ;
             sh:path [ sh:inversePath kur:bewertetesObjekt ] ;
-            cfy:nesting cfy:list ;
             cfy:obligation cfy:conditional ],
         [ sh:class kur:Dokumentation ;
             sh:name "Dokumentation"@de,
@@ -2021,7 +1988,6 @@ Im Regelfall sollten Vor- und Nachname sowie ein maschinenlesbarer Identifier (z
             sh:node kurshape:DokumentationShape ;
             sh:order 1200 ;
             sh:path [ sh:inversePath kur:dokumentiertesObjekt ] ;
-            cfy:nesting cfy:list ;
             cfy:obligation cfy:optional ],
         [ sh:class kur:Zustandserfassung ;
             sh:description "Containerbegriff für Informationen, die die systematische Erfassung des Zustands eines Objektes zu einem definierten Zeitpunkt dokumentieren."@de ;
@@ -2032,7 +1998,6 @@ Im Regelfall sollten Vor- und Nachname sowie ein maschinenlesbarer Identifier (z
             sh:order 970 ;
             sh:path [ sh:inversePath kur:erfasstesObjekt ] ;
             sh:severity sh:Violation ;
-            cfy:nesting cfy:list ;
             cfy:obligation cfy:mandatory ],
         [ sh:class kur:Eingang ;
             sh:maxCount 1 ;
@@ -2061,7 +2026,6 @@ Im Regelfall sollten Vor- und Nachname sowie ein maschinenlesbarer Identifier (z
             sh:order 470 ;
             sh:path [ sh:inversePath kur:geplantesObjekt ] ;
             sh:severity sh:Violation ;
-            cfy:nesting cfy:list ;
             cfy:obligation cfy:mandatory ],
         [ sh:class kur:Kennzeichnungsnummer ;
             sh:description "Nummer, die das Objekt eindeutig identifiziert. Dies sollte im Idealfall eine Inventarnummer sein. Da in der Realität nicht alle Objekte eine Inventarnummer haben, sind auch andere Arten von Nummern möglich, die das Objekt eindeutig referenzierbar machen. Beispiel: \"O.3649\", \"2025-05-21\""@de ;
@@ -2149,7 +2113,6 @@ Bei diesem Feld muss zwischen der internen Erfassung des genauen Standorts und d
             sh:order 640 ;
             sh:path [ sh:inversePath kur:ueberwachtesObjekt ] ;
             sh:severity sh:Warning ;
-            cfy:nesting cfy:list ;
             cfy:obligation cfy:recommended ],
         [ sh:class kur:Untersuchung ;
             sh:description "Containerbegriff für Informationen im Kontext der systematischen Begutachtung und Analyse eines Objekte zur Ermittlung von Materialzusammensetzungen, Objektaufbau, Herstellungstechnik, Erhaltungszuständen und/oder weitere Fragestellungen"@de ;
@@ -2158,7 +2121,6 @@ Bei diesem Feld muss zwischen der internen Erfassung des genauen Standorts und d
             sh:node kurshape:UntersuchungShape ;
             sh:order 110 ;
             sh:path [ sh:inversePath kur:untersuchtesObjekt ] ;
-            cfy:nesting cfy:list ;
             cfy:obligation cfy:conditional ],
         [ sh:description """Möglichkeit weitere charakteristische Eigenschaften des Objektes zu beschreiben, die sich nicht eindeutig zum Objekttyp oder einer der anderen definierten Beschreibungselemente zuordnen lassen. Beispiel: Farbe, Form, Besonderheit beim Aussehen
 

@@ -11,7 +11,7 @@ from rdflib.namespace import SH
 
 from core.models import Organisation, Project, Resource
 from core.services.identifiers import UriBuilder
-from core.services.profile_tree import local_name
+from core.services.profile_tree import HERE, PART, THERE, local_name, relation
 from core.services.record_export import SEVERITY, RecordExportService
 from core.services.records import RecordService
 
@@ -114,18 +114,24 @@ def test_seed_example_without_its_organisation_does_nothing(settings):
     assert not Project.objects.filter(slug="kur-example").exists()
 
 
-def nestings(form: dict) -> set[tuple[str, str]]:
-    return {(local_name(f["target_class"]), f["nesting"]) for f in form["fields"] if f.get("nesting")}
+def relations(form: dict, pages: set) -> set[tuple[str, str]]:
+    """(target, relation) of the entity fields of `form` (WP-227 D1)."""
+    return {(local_name(f["target_class"]), relation(f, pages)) for f in form["fields"] if f["value_kind"] == "entity"}
 
 
 def test_the_kur_form_turns_around_the_object_and_the_example_has_records_on_each_page():
-    """WP-161, WP-182: the KuR form is a set of class forms with relation modes; the object is the hub and lists
+    """WP-161, WP-182: the KuR form is a set of class forms linked by relations; the object is the hub and lists
     the documentations and activities; the example has records on every page. No page is a start page (WP-172): the object
     is the first in page order."""
     call_command("seed_demo")
     profile = Project.objects.get(slug="kur-form").profile
     forms = {local_name(form["class"]): form for form in profile.class_forms}
     assert profile.class_forms[0] is forms["Objekt"]
+    pages = {form["class"] for form in profile.class_forms}
+
+    def nestings(name: str) -> set[tuple[str, str]]:
+        return relations(forms[name], pages)
+
     lists = {
         "Dokumentation",
         "Zustandserfassung",
@@ -136,16 +142,17 @@ def test_the_kur_form_turns_around_the_object_and_the_example_has_records_on_eac
         "Gefaehrdungsbewertung",
         "Erhaltungskonzept",
     }
-    assert {(name, "list") for name in lists} <= nestings(forms["Objekt"])
+    assert {(name, THERE) for name in lists} <= nestings("Objekt")
     sections = {"KonservatorischeBedingungen", "Umgangsempfehlungen", "Lagerungsphase", "Herstellung", "Eingang"}
-    assert {(name, "inline") for name in sections} <= nestings(forms["Objekt"])
-    assert ("Eingriff", "list") in nestings(forms["Erhaltungsmassnahme"])
-    assert ("Erhaltungskonzept", "reference") in nestings(forms["Erhaltungsmassnahme"])
-    assert ("Probe", "list") in nestings(forms["Probennahme"])
-    assert ("Untersuchung", "list") in nestings(forms["Probe"])  # D9: a sample lists its examinations
+    assert {(name, PART) for name in sections} <= nestings("Objekt")
+    # D3: the measure stores its interventions and the sampling its sample (the properties run that way)
+    assert {("Eingriff", HERE), ("Erhaltungskonzept", HERE)} <= nestings("Erhaltungsmassnahme")
+    assert ("Erhaltungsmassnahme", THERE) in nestings("Eingriff")
+    assert ("Probe", HERE) in nestings("Probennahme")
+    assert ("Untersuchung", THERE) in nestings("Probe")  # D9: a sample lists its examinations
     # the documentation keeps the record metadata; of the pages it links only the object (besides persons, institutions)
-    relations = {t for t, mode in nestings(forms["Dokumentation"]) if mode in ("reference", "list")}
-    assert relations - {"Person", "Einrichtung"} == {"Objekt"}
+    linked = {t for t, kind in nestings("Dokumentation") if kind in (HERE, THERE)}
+    assert linked - {"Person", "Einrichtung"} == {"Objekt"}
     pages = Counter(local_name(r.type) for r in example_records())
     assert set(pages) == set(forms)  # a record on each page
     assert (pages["Objekt"], pages["Dokumentation"], pages["Erhaltungsmassnahme"], pages["Eingriff"]) == (2, 2, 1, 3)
@@ -173,7 +180,8 @@ def test_the_example_links_its_records_through_the_object():
     assert concepts[intervention.data["umgesetztesKonzept"]["ref"]].data["geplantesObjekt"]["ref"] == brooch.local_id
     (sampling,) = of_class("Probennahme")
     (sample,) = of_class("Probe")
-    assert sample.data["^entnommeneProbe"]["ref"] == sampling.local_id
+    assert sampling.data["entnommeneProbe"]["ref"] == sample.local_id
+    assert {link["ref"] for link in intervention.data["hatEingriff"]} == {r.local_id for r in of_class("Eingriff")}
     examinations = of_class("Untersuchung")
     assert [e for e in examinations if e.data.get("untersuchteProbe", {}).get("ref") == sample.local_id]
     assert sum(1 for e in examinations if e.data.get("untersuchtesObjekt", {}).get("ref") == brooch.local_id) == 2

@@ -45,6 +45,8 @@ s:DocShape a sh:NodeShape ; sh:targetClass ex:Doc ;
                   sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ; sh:name "Part"@en ; cfy:obligation cfy:mandatory ; sh:order 40 ] ;
     sh:property [ sh:path crm:P70_documents ; sh:qualifiedValueShape [ sh:class ex:Obj ] ; sh:qualifiedMinCount 0 ;
                   sh:name "Objects"@en ; cfy:obligation cfy:optional ; sh:order 50 ] .
+<https://example.org/shapes> cfy:rootShape s:ObjShape .
+s:ObjShape a sh:NodeShape ; sh:targetClass ex:Obj ; sh:order 1 .
 s:PartShape a sh:NodeShape ; sh:targetClass ex:Part ;
     sh:property [ sh:path crm:P2_has_type ; sh:name "Type"@en ; sh:nodeKind sh:IRI ; cfy:obligation cfy:optional ; sh:order 60 ;
                   dash:editor dash:AutoCompleteEditor ;

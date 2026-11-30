@@ -147,7 +147,6 @@ PART = {
     "path": [{"property": EX + "hasPart", "class": EX + "Part"}],
     "label": {"en": "has part"},
     "value_kind": "entity",
-    "nesting": "inline",
     "target_class": EX + "Part",
     "widget": "details",
     "order": 210,
@@ -176,7 +175,7 @@ class TestAddedFields:
         assert {f["label"]["en"] for f in first_form(profile)["fields"]} >= {"Count", "has part", "Part note"}
         ReleaseService(users["owner"]).create(prof, "0.2")
         fields = ReleaseService.get(prof, "0.2").snapshot["profile"]["class_forms"][0]["fields"]
-        structure = ProfileSchemaBuilder(fields).structure()
+        structure = ProfileSchemaBuilder(fields, {EX + "Doc"}).structure()
         assert "count" in structure["properties"] and "partNote" in structure["properties"]["hasPart"]["properties"]
         assert reimport(profile) == content(profile)
 
@@ -190,7 +189,9 @@ class TestAddedFields:
             "order": 230,
         }
         save_added(users, prof, other)
-        keys = ProfileSchemaBuilder(first_form(Profile.objects.get(project=prof))["fields"]).structure()["properties"]
+        keys = ProfileSchemaBuilder(first_form(Profile.objects.get(project=prof))["fields"], {EX + "Doc"}).structure()[
+            "properties"
+        ]
         assert {"P70_documents@Part", "P70_documents@Obj", "P70_documents@Thing"} <= set(keys)
 
 

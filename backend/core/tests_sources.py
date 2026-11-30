@@ -214,7 +214,7 @@ class TestBindingChecker:
             "fields": [concept("damage"), concept("material", bindings=[self.binding(srcs["public"], p, ["MATERL"])])],
             "vocabulary_defaults": [{"term_class": term, "bindings": [self.binding(srcs["public"], p, ["SCHADN"])]}],
         }
-        validator = RecordValidator(effective_fields(form))
+        validator = RecordValidator(effective_fields(form), set())
         iron = {"uri": uri(p, "ESENXX")}
         issues = validator.check({"damage": iron, "material": iron})
         assert [(i["path"], i["code"]) for i in issues] == [("/damage", "binding.outside")]

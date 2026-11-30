@@ -31,7 +31,6 @@ EDITORS = {
     DASH.DetailsEditor: "details",
     DASH.BooleanSelectEditor: "checkbox",
 }
-NESTINGS = {None: "reference", CFY["reference"]: "reference", CFY["list"]: "list"}
 OBLIGATIONS = {
     CFY.mandatory: "mandatory",
     CFY.conditional: "conditional",
@@ -120,7 +119,10 @@ class ShaclFields:
             self.mapper.fields.remove(field)
             return
         if (
-            (field.get("nesting") in ("reference", "list") or field["value_kind"] == "concept")
+            (
+                field.get("target_class") in {str(c) for c in self.mapper.roots.values()}
+                or field["value_kind"] == "concept"
+            )
             and value == ps
             and "class" in path[-1]
             and path[-1]["class"] == field.get("target_class")
@@ -165,7 +167,7 @@ class ShaclFields:
                 **({"options": literals} if literals else {}),
             }
         if node in self.mapper.roots:  # a relation to another class form (or its own)
-            return self._relation(ps, cls if isinstance(cls, URIRef) else self.mapper.roots[node])
+            return self._relation(ps, self.mapper.roots[node])
         if isinstance(node, URIRef) and isinstance(cls, URIRef):  # a section: named node shape, inline
             return self._section(ps, node, cls, path, depth, stack)
         options = [o for o in options if o.pop("iri")]
@@ -181,30 +183,28 @@ class ShaclFields:
             return {"value_kind": "text_or_uri"}
         if kind == SH.IRI or options:  # a class here only qualifies the step
             return {"value_kind": "uri", **({"options": options} if options else {})}
-        if isinstance(cls, URIRef) and node is None:
-            return {"value_kind": "entity", "nesting": "reference", "target_class": str(cls)}
-        if isinstance(cls, URIRef):  # class + blank inner shape: a structured part
-            return {"value_kind": "entity", "nesting": "inline", "target_class": str(cls)}
+        if isinstance(cls, URIRef):  # a relation if the class has a page, else a part (blank inner shape: its fields)
+            return {"value_kind": "entity", "target_class": str(cls)}
         self.mapper.notes["no value kind given; text assumed"] += 1
         return {"value_kind": "text"}
 
     def _relation(self, ps, cls) -> dict:
-        """`cfy:nesting cfy:list` → linked list, `cfy:reference` or absent → pick existing (WP-142 D2)."""
-        mode = self.mapper.graph.value(ps, CFY.nesting)
-        if mode not in NESTINGS:
-            self.mapper.notes["unknown cfy:nesting; pick existing assumed"] += 1
-        return {"value_kind": "entity", "nesting": NESTINGS.get(mode, "reference"), "target_class": str(cls)}
+        """A relation to records of `cls` (WP-227): where the link is stored follows from the path's direction, so a
+        `cfy:nesting` of older files is ignored."""
+        if (ps, CFY.nesting, None) in self.mapper.graph:
+            self.mapper.notes["cfy:nesting ignored: the path's direction says where a link is stored"] += 1
+        return {"value_kind": "entity", "target_class": str(cls)}
 
     def _section(self, ps, node, cls, path, depth: int, stack: set) -> dict:
         if node in stack or depth + 1 > MAX_SECTION_DEPTH:
             reason = "cycle" if node in stack else f"deeper than {MAX_SECTION_DEPTH} sections"
-            self.mapper._unsupported(ps, f"section {compact(str(node))}: {reason}; imported as a reference", path)
-            return {"value_kind": "entity", "nesting": "reference", "target_class": str(cls)}
+            self.mapper._unsupported(ps, f"section {compact(str(node))}: {reason}; imported without its fields", path)
+            return {"value_kind": "entity", "target_class": str(cls)}
         outer = self.mapper.current_shape
         # the section's own steps never repeat for its parts; their repeat_at indexes the full path
         self.mapper._walk(node, path, [1] * len(path), depth + 1, stack | {node})
         self.mapper.current_shape = outer
-        return {"value_kind": "entity", "nesting": "inline", "target_class": str(cls)}
+        return {"value_kind": "entity", "target_class": str(cls)}
 
     def _binding(self, node) -> dict | None:
         scheme = self.mapper.graph.value(node, CFY.scheme)

@@ -22,18 +22,19 @@ class FormView:
 
     class_uri: str
     fields: list[dict]
+    pages: frozenset[str]  # the classes with a class form in the snapshot: they decide parts and links (WP-227)
     groups: list[dict] = field(default_factory=list)
 
     @classmethod
-    def of(cls, form: dict) -> "FormView":
-        return cls(form["class"], effective_fields(form), form["groups"])
+    def of(cls, form: dict, pages: frozenset[str]) -> "FormView":
+        return cls(form["class"], effective_fields(form), pages, form["groups"])
 
     @cached_property
     def tree(self) -> ProfileTree:
-        return ProfileTree(self.fields)
+        return ProfileTree(self.fields, self.pages)
 
     def validator(self, user=None) -> RecordValidator:
-        return RecordValidator(self.fields, self.groups, user)
+        return RecordValidator(self.fields, self.pages, self.groups, user)
 
 
 @dataclass
@@ -48,7 +49,8 @@ class PinnedProfile:
         content = release.snapshot.get("profile")
         if content is None:
             raise Conflict("This release has no profile.", code="release.no_profile")
-        forms = {form["class"]: FormView.of(form) for form in content["class_forms"]}
+        pages = frozenset(form["class"] for form in content["class_forms"])
+        forms = {form["class"]: FormView.of(form, pages) for form in content["class_forms"]}
         return cls(release, forms)
 
     def find(self, class_iri: str | None) -> FormView | None:

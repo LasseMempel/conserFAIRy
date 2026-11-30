@@ -5,8 +5,8 @@
   accepted, Q32). Concept and reference IRIs must match `IRI_PATTERN` (Q45).
 - conformance: the structure schema plus `required`/`minItems` for steps owned by mandatory or recommended fields.
 - ui: rjsf-style (`ui:order`, `ui:title`, `ui:widget`, `items`), as in the WP-019 spike, plus profile details (`ui:obligation`, `ui:group`,
-  `ui:bindings`, `ui:options`, `ui:targetClass`, `ui:nesting`); intermediate steps without an own field have `ui:step: true`.
-  `ui:lists`: the linked lists (`list` fields, no key in the data) in field order: `key` as in `RecordOut.linked`, title,
+  `ui:bindings`, `ui:options`, `ui:targetClass`, `ui:relation`: `part` | `records`, WP-227); intermediate steps without an own
+  field have `ui:step: true`. `ui:lists`: the links stored in the target records (no key in the data) in field order: `key` as in `RecordOut.linked`, title,
   obligation, target class and `back`, the record key path of the back reference in the child (WP-156).
 - `sameAs`/`seeAlso` (`LINK_KEYS`, ADR-0028 § 11–12): top-level keys of every record, outside the class form's fields (no
   obligation, no SHACL shape, no UI entry): lists of up to `LINKS_MAX` `{ref}` | `{uri, label}` (WP-140).
@@ -14,12 +14,12 @@
 
 from core.schemas.fields import IRI_PATTERN
 from core.schemas.profiles import field_options
-from core.services.profile_tree import ProfileTree, TreeNode, local_name
+from core.services.profile_tree import PART, ProfileTree, TreeNode, local_name
 from core.services.record_values import XSD
 
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
 # Part of the schema ETags: bump when the generated schemas change, so cached client copies are refetched.
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 IRI = {
     "type": "string",
     "format": "uri",
@@ -106,8 +106,8 @@ def scalar_schema(f: dict) -> dict:
 
 
 class ProfileSchemaBuilder:
-    def __init__(self, fields: list[dict], groups: list[dict] | None = None):
-        self.tree = ProfileTree(fields)
+    def __init__(self, fields: list[dict], pages, groups: list[dict] | None = None):
+        self.tree = ProfileTree(fields, pages)
         self.groups = groups or []
 
     def structure(self) -> dict:
@@ -182,7 +182,7 @@ class ProfileSchemaBuilder:
                     "ui:options": field_options(f),
                     "ui:bindings": f.get("bindings"),
                     "ui:targetClass": f.get("target_class"),
-                    "ui:nesting": f.get("nesting"),
+                    "ui:relation": node.relation and ("part" if node.relation == PART else "records"),
                 }.items()
                 if value
             }
