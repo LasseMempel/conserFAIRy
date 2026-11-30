@@ -35,7 +35,7 @@ Work runs in batches the human starts. One batch = a handful of packages that fi
    Per package: the **targeted tests** pass → `Status: review` if the tier contains `review`, otherwise `done`; update `docs/STATUS.md`
    (replace the line of the area you changed, add one only for a new area; never trim other lines for length, a warning is fine);
    prepend a `CHANGELOG.md` entry; then continue with the next ready package of the batch.
-   Start every package with a fresh context (new session or `/clear`): the package file and its "Read first" are the whole briefing.
+   Start every package with a fresh context (a fresh subagent, § Running a batch with subagents, or a new session / `/clear`): the package file and its "Read first" are the whole briefing.
    Targeted tests = the test files of the modules you changed and of their direct readers (§ Seams of the package), plus the cheap
    static checks of each side you touched: `ruff check . && ruff format --check .` (backend), `npm run typecheck && npm run lint
    && npm run format:check` (frontend); after an API change also `make api-check`. Not the full suites. Run `make format` before
@@ -51,6 +51,27 @@ Work runs in batches the human starts. One batch = a handful of packages that fi
    Before a deployment, and after every third batch, the human starts a seam audit (pattern: `docs/audit/`); it includes a test pass
    on the areas of those batches (method: WP-190).
 If nothing is delegable, **stop** and say which packages need to be written or approved (that is step 1).
+
+## Running a batch with subagents (human, 2026-11-30)
+"next" in a cleared session runs steps 3 and 4 of the whole batch without the human clearing between packages. The session that
+received "next" is the **coordinator**: it does not implement or review itself and does not read diffs; it keeps only the reports.
+1. Per delegable package, in dependency order and **one at a time** (one working tree, commits on `master`): start a fresh subagent
+   (Agent tool, general-purpose) with the briefing "Implement `docs/work-packages/WP-xxx.md` by AGENTS.md § Batch cycle 3; read only its
+   Read first; end with the report below". Model by tier: `cheap` → `sonnet`, `strong` → the coordinator's own model. After it
+   returns, check `make next` and `git log` (status set, commits there), then start the next one.
+2. **Hold, don't guess:** a subagent that needs the human (a blocking spec question, a decision a package does not cover, two failed
+   fix rounds, a change to an accepted ADR, a security doubt) stops without committing half work and reports the question. The
+   coordinator asks the human (with the subagent's recommendation) and passes the answer to the **same** subagent (SendMessage), so
+   its context is kept. Packages that depend on the held one wait; nothing else is skipped silently.
+3. Batch end (compact STATUS, `make test` once, fix rounds) is one more subagent.
+4. **Review:** when every package is `review` or `done` and `make test` passed, one fresh subagent runs `docs/review-checklist.md`
+   over the `review`-tier packages (never the subagent that implemented them), including fixes, roadmap line and `reviewed` tag.
+5. Push, pull and every other upstream action stay with the human (§ Workflow).
+
+**Subagent report** (at most ~15 lines, nothing that is already in the package file or CHANGELOG): decisions taken on its own and
+why; deviations from the tasks; unforeseen problems; deleted or rewritten tests with the reason; new open questions (IDs); seed
+changes; new dependencies; things noticed outside scope. **Final report** of the coordinator to the human: per package one line
+(status, commits), then only those items, merged, plus the review verdict and what is ready to push.
 
 ## Commands
 - `make setup` / `make test` / `make dev` / `make next` (root). Backend: `backend/scripts/test.sh` (pytest + ruff).
