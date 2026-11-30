@@ -16,17 +16,19 @@ or `done` (`make next`). Rows without a file are outlines. `ready` is set by the
 ## Order of the next batches (human, 2026-11-12; 2026-11-17; 2026-11-18; 2026-11-20; 2026-11-22; 2026-11-24; 2026-11-26)
 The only place the order is written. Every Prepare starts here with the first line; when every package of a batch is done, its line goes
 (at batch end, AGENTS.md § Batch cycle 4; `make next` fails while a finished line stays). The next seam audit (`docs/audit/`) follows
-line 3, Test cleanup (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11
+line 5, Test cleanup (human 2026-11-24: "another audit at some point"; the 2026-11-22 run was the test suite audit WP-190); the 2026-11
 audit rows wait for it. Lines "RDF everywhere", "Data format decision", "KuR seed and SHACL layout follow-up" and "Own and foreign by namespace",
 "Move to conserFAIRy addresses", "Namespaces of any scheme", "Data model and documentation graphs" and "Graph navigation" left the queue after their batch review (2026-11-26, 2026-11-27, 2026-11-30).
-1. Forms without relation modes (ADR-0028 amended 2026-11-26): 172, 227, 228, 238, 229, 230 (split into server and UI batches at Prepare if too big).
-2. Form follow-ups: 181, 177, 171.
-3. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
-4. Comments: 050, 052.
-5. FrankenVoc on conserFAIRy vocabularies: 065, 207 (if there is time before the meeting).
-6. Documentation CSV (ADR-0030): 041, 138, 164, 165.
-7. Then the special-case audit 187, 183, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
-8. Usability: 174, 175, 173, then 176.
+1. Forms without relation modes, rules (ADR-0028 amended 2026-11-26; split human 2026-11-30): 172, 227.
+2. Forms without relation modes, screens: 228, 238, 229, 230.
+3. Simpler KuR data model: 239 (human 2026-11-30; after the rules batch, so the generator has no modes).
+4. Form follow-ups: 181, 177, 171.
+5. Test cleanup (WP-190 report; human 2026-11-24): 197, 195, 196, 199, 200; 198 and 201 once Q157 and Q158 are decided.
+6. Comments: 050, 052.
+7. FrankenVoc on conserFAIRy vocabularies: 065, 207 (if there is time before the meeting).
+8. Documentation CSV (ADR-0030): 041, 138, 164, 165.
+9. Then the special-case audit 187, 183, FrankenOnt 180, adapters (060, 067, 061), 130, 131, 110, 143, the 2026-11 audit rows, Phase 3.
+10. Usability: 174, 175, 173, then 176.
 
 ## Editing (human, 2026-11-12)
 Vocabularies, ontologies and forms become editable. Paths: vocabularies in the detail view, tree (hierarchy) and table;
@@ -41,13 +43,6 @@ and get their own actions where ontologies need them; the graph becomes a pleasa
 
 | WP | Title | Tier | Depends |
 |---|---|---|---|
-| 232 | Bad Dürkheim example from the NFDI4Objects knowledge graph: two vocabularies, data model, form, documentation project, `make badduerkheim`, `adopt_projects` (impromptu, human 2026-11-27; done) | strong+review | – |
-| 233 | `make dev` stops the backend on Ctrl-C and on a closed terminal (own process group for the Django autoreloader; impromptu, human 2026-11-27; done) | cheap | – |
-| 234 | Documentation graph: steps 1 · 2 · 3 · All around the selected record, "whole project" (all records and their links), larger node cap (human 2026-11-27) | strong+review | 042, 231 |
-| 235 | Graph side panel (shared): search and everything selectable grouped, opened from the graph toolbar, closes the app sidebar while open; on the documentation graph with hide a class and hide vocabulary terms (human 2026-11-27) | strong | 234 |
-| 236 | Data model graph: the side panel of 235 with every class grouped by model (human 2026-11-27) | cheap | 235 |
-| 237 | Records page: Table/Graph and actions on the tab row, graph toolbar over the canvas, canvas fills the window (impromptu, human 2026-11-27) | cheap | 235 |
-| 226 | Data model views: table or graph one at a time with the view switch, full width, one selection (replaces the side-by-side of 129; human 2026-11-26) | cheap | – |
 | 210 | Class detail panel: read-only "Inherited properties" (label, source model) from the working copy and the models it builds on; needs an endpoint (split from 129, human 2026-11-24) | strong+review | 129 |
 | 130 | Chain after a data model release: form designer and documentation project offer the newer version in one guided step (check, use, publish the form, use it in the documentation) instead of four separate places | cheap | 088 |
 | 131 | Year, date and time, multilingual text end to end: value types in "What is entered here?", record form inputs (year, date-time, one text per language), JSON Schema, validator, RDF writer (`xsd:gYear`, `xsd:dateTime`, `rdf:langString`); a text field may hold a language map (domain model change; Q102, split from 124) | strong | 124 |
@@ -92,6 +87,7 @@ are reseeded. Row sizes are estimates; Prepare splits by seam.
 | 180 | FrankenOnt: a reference model or another released ontology side by side with the own ontology; classes and properties dragged into it keep their canonical URIs (ADR-0020; builds on 053/054 and the browser of 159; TS4NFDI ontologies with 067) | strong | 159, 178 |
 | 203 | Linked lists over several steps: the object page shows the whole chain at once (object → samplings → samples → their examinations), not only its own lists (WP-182 D9; human 2026-11-24: other forms need nested linked lists too) | strong | 182 |
 | 181 | Linked lists: a record linked elsewhere moves only after a question when it may belong to one (Q136); the designer shows "belongs to one / several" on the line (the back-reference field's `repeatable`); "+ link existing" moved to 228 | strong | 228 |
+| 239 | Simpler KuR data model (seed change, Q109; human 2026-11-30): fewer classes in `kur-mapping.csv` where a class only carries a value or two (literals on the parent instead of an intermediary class: e.g. Eingang, Arbeitsaufwand, Datensatzerstellung/-änderung), and one more general class with a type term where several classes hold the same kind of information (the five measurement classes Masse/Durchmesser/Höhe/Tiefe/Breite, the two identifier classes, Schaden/PhysischerZustand, the two recommendation classes), classes without own fields dropped from the paths (Zustand, Messung); candidates and trade-off (CRM event pattern vs plain fields) decided at its Prepare; example data follows | strong | 227 |
 | 145 | BACKLOG: documentation importer from RDF into class forms (CSV: ADR-0030, rows 041, 138, 164, 165) | strong+review | 142 |
 
 ## Audit 2026-11 follow-ups
@@ -145,8 +141,6 @@ The app at `https://tools.leiza.de/conserfairy/` behind the LEIZA Apache, images
 | 121 | Class tree shows `subClassOf` parents outside the project (external superclasses as read-only nodes, droppable; label: resolved from readable/imported projects, else readable local name with an "outside" badge, else generic "external class"; address only in `TechnicalDetails`; no web fetch; human 2026-11-13); moves then act on all visible parents (Q94) | strong | 033 |
 | 034 | Sunburst view | cheap | 021 |
 | 039 | Vocabulary import in mode `reused` (re-mint notations, new scheme URI, `exactMatch`; conserFAIRy or own namespace) | strong+review | 014, 030 |
-| 042 | Graph of a documentation project on one rule for any resource: nodes = resources, lines = every property whose value is a resource (relations, matches, same-as, links to other projects as outer nodes), plain values as leaves of the selected node only; where-used of terms and records (human 2026-11-26); split 2026-11-26: this row is the endpoint | strong+review | 024 |
-| 231 | Graph view of a documentation project: records page switches table / graph, focus moves per click (where-used), leaves of the selected node (split from 042) | strong | 042, 226 |
 | 043 | Staged table import: invalid rows with cell errors, re-mint all | strong | 030, 032 |
 | 044 | Structural (guide) concepts: stored flag, import option for `[label]` concepts, shown in the tree, never pickable (Q31) | strong | 018, 021 |
 

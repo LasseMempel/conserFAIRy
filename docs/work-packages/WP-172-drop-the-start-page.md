@@ -67,12 +67,12 @@ The order of pages as a designer feature (drag to reorder); the designer tree (W
 - D1 **"New record" without a start page.** Today the page shows one main button "New <first page>" and an "Other kinds" menu.
   (a) one main button "New record ▾" that opens the list of all pages (with one page: "New <that page>" directly); `records/new`
   without a page shows the same list as a small page; (b) keep a main button for the first page in the form's order (the start page
-  by another name). Recommendation (a): no page is preferred, one primary button stays (ADR-0023).
+  by another name). Recommendation (a): no page is preferred, one primary button stays (ADR-0023). **Decided 2026-11-30 (human): (a).**
 - D2 **Order of the pages** in that list, the designer and the SHACL file: (a) the order in which pages were added (stored order);
-  (b) alphabetical by name. Recommendation (a): KuR lists Dokumentation first because it was added first; alphabetical can come with
-  drag-to-reorder later.
+  (b) alphabetical by name. Recommendation (a): KuR keeps the generator's order (Objekt, the hub, first); alphabetical can come with
+  drag-to-reorder later. **Decided 2026-11-30 (human): (a).**
 - D3 **`GET profile/schema`** (Q157): only tests call it; the record form uses `records/schema?class=`. (a) drop it here;
-  (b) keep it with a required `class`. Recommendation (a): no reader, less API to secure.
+  (b) keep it with a required `class`. Recommendation (a): no reader, less API to secure. **Decided 2026-11-30 (human): (a).**
 
 ## Human steps
 None.

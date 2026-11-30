@@ -40,7 +40,7 @@ Editing inside the tree; the graph view (WP-231).
 
 ## Decisions
 - D1 **How much is open at first.** (a) the direct linked records listed by name, each unfolding on click; (b) the first two levels
-  open; (c) everything open up to a cap. Recommendation (a): one request per click, the page stays short for large documentations.
+  open; (c) everything open up to a cap. Recommendation (a): one request per click, the page stays short for large documentations. **Decided 2026-11-30 (human): (a).**
 
 ## Human steps
 None.

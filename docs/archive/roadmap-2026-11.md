@@ -209,3 +209,16 @@ Finished rows of the MVP follow-ups, audit, production and URI sections (moved 2
 | 222 | The addresses question in the import dialog, report with old → new and CSV download | strong | 219 |
 | 224 | Namespaces of any scheme: keep `tag:`/`urn:` addresses when continuing a file (Q182, human 2026-11-26) | strong+review | 221, 219 |
 | 225 | Keep the file's codes when entries move to conserFAIRy addresses; option to use conserFAIRy codes too (Q183 (d), human 2026-11-26) | strong+review | 219, 222 |
+
+## Data model and documentation graphs; Graph navigation (done 2026-11-27, 2026-11-30)
+| WP | Title | Tier | Depends |
+|---|---|---|---|
+| 042 | Graph of a documentation project on one rule for any resource: nodes = resources, lines = every property whose value is a resource (relations, matches, same-as, links to other projects as outer nodes), plain values as leaves of the selected node only; where-used of terms and records (human 2026-11-26); split 2026-11-26: this row is the endpoint | strong+review | 024 |
+| 226 | Data model views: table or graph one at a time with the view switch, full width, one selection (replaces the side-by-side of 129; human 2026-11-26) | cheap | – |
+| 231 | Graph view of a documentation project: records page switches table / graph, focus moves per click (where-used), leaves of the selected node (split from 042) | strong | 042, 226 |
+| 232 | Bad Dürkheim example from the NFDI4Objects knowledge graph: two vocabularies, data model, form, documentation project, `make badduerkheim`, `adopt_projects` (impromptu, human 2026-11-27; done) | strong+review | – |
+| 233 | `make dev` stops the backend on Ctrl-C and on a closed terminal (own process group for the Django autoreloader; impromptu, human 2026-11-27; done) | cheap | – |
+| 234 | Documentation graph: steps 1 · 2 · 3 · All around the selected record, "whole project" (all records and their links), larger node cap (human 2026-11-27) | strong+review | 042, 231 |
+| 235 | Graph side panel (shared): search and everything selectable grouped, opened from the graph toolbar, closes the app sidebar while open; on the documentation graph with hide a class and hide vocabulary terms (human 2026-11-27) | strong | 234 |
+| 236 | Data model graph: the side panel of 235 with every class grouped by model (human 2026-11-27) | cheap | 235 |
+| 237 | Records page: Table/Graph and actions on the tab row, graph toolbar over the canvas, canvas fills the window (impromptu, human 2026-11-27) | cheap | 235 |

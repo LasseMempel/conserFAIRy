@@ -45,7 +45,7 @@ chapter, remove; a "+" handle on a page adds a relation (property and target cla
 ## Decisions
 - D1 **"How many" in words.** Q135 asked for "one, several, at least one". The form already has importance (required,
   recommended, …), so "at least one" would say the same as "required". (a) how many: *one* / *several*; importance stays its own
-  choice; (b) three choices *one* / *several* / *at least one* that also set importance. Recommendation (a): one meaning per control.
+  choice; (b) three choices *one* / *several* / *at least one* that also set importance. Recommendation (a): one meaning per control. **Decided 2026-11-30 (human): (a).**
 
 ## Human steps
 None.

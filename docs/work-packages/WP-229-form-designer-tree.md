@@ -45,12 +45,18 @@ path folded as a link; parts stay inside their page. Selecting a page opens its 
 Clicking lines and their settings, the "+" handle (WP-230); record form preview (Q135: none for now).
 
 ## Decisions
-- D1 **Which page is the root.** With the start page gone (WP-172): (a) the page no other page links to (the bundling class: KuR's
-  Dokumentation); with several such pages a choice above the canvas, first in page order preselected; pages no relation reaches hang
-  under a "Not linked" group; (b) always a choice, nothing preselected. Recommendation (a): KuR opens on Dokumentation without a click.
+- D1 **Which page is the root.** With the start page gone (WP-172): (a) the page no other page links to (the bundling class); with several such pages a choice above the canvas, first in page order preselected; pages no relation reaches hang
+  under a "Not linked" group; (b) always a choice, nothing preselected. Recommendation (a): the KuR form opens without a click. **Decided 2026-11-30 (human): (a); see the note below on what "links to" means with field pairs.**
 - D2 **A page in several places**: (a) one node with lines from every parent (a graph, not a strict tree) plus the "also used under"
   mark; (b) a copy of the node under each parent, edits shown in all copies. Recommendation (b) matches ADR § 14 ("one class may appear
-  in several places … marked 'also used under …'") and keeps the picture a tree; (a) is fewer nodes but crossing lines.
+  in several places … marked 'also used under …'") and keeps the picture a tree; (a) is fewer nodes but crossing lines. **Decided 2026-11-30 (human): (b).**
+
+Note on D1 (Prepare, 2026-11-30, to confirm): a relation to records is usually a field pair (the forward field on one page, the
+read-back field on the other, WP-227), and the profile does not record which end was added first, so "the page no other page links
+to" does not exist: every page of a pair is linked from the other. Proposed reading of (a): the root is the page with the most
+lines (a pair counts once; ties: page order), preselected, with the choice above the canvas; the tree is walked from the root,
+nearest first. In KuR that is **Objekt**, the hub (WP-182; Dokumentation is a linked list under it), not Dokumentation as the batch
+list said.
 
 ## Human steps
 None.

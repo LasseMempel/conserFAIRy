@@ -78,16 +78,16 @@ structure errors cannot be bypassed through import or derive.
 ## Decisions
 - D1 **The rule above** (from ADR-0028 § 3 as amended): confirm "an inverse step to a page = the link is stored in the target,
   which needs the forward field" and the two structure errors. Alternative: an inverse relation without a forward field on the
-  target stores a hidden key there (the target page would not show it). Recommendation: the rule above, as linked lists work today.
+  target stores a hidden key there (the target page would not show it). Recommendation: the rule above, as linked lists work today. **Decided 2026-11-30 (human): the rule above.**
 - D2 **Adding a page for a class that is already a part somewhere** (e.g. "Time-span" filled inside an event, then given its own
   page). (a) those parts become relations to records; their inner fields move to the new page (the same field once); (b) the
   designer refuses until the parts are removed; (c) the parts become relations and their inner fields are dropped. Recommendation
-  (a): nothing the author set up is lost; removing a page the other way round is refused while relations point to it.
+  (a): nothing the author set up is lost; removing a page the other way round is refused while relations point to it. **Decided 2026-11-30 (human): (a).**
 - D3 **Two KuR relations change sides** (seed change): Erhaltungsmaßnahme `hatEingriff` Eingriff and Probennahme
   `entnommeneProbe` Probe are linked lists today, so the intervention (the sample) stores which measure (sampling) it belongs to,
   although the property runs from measure to intervention. By the rule the measure (sampling) stores its interventions (samples);
   the intervention's "belongs to measure" field becomes read-back. The example data follows. Recommendation: accept; the alternative
-  is to turn the two properties round in the KuR ontology (`kur-relations.csv`), which changes the data model, not just the form.
+  is to turn the two properties round in the KuR ontology (`kur-relations.csv`), which changes the data model, not just the form. **Decided 2026-11-30 (human): accept.**
 
 ## Human steps
 None.
