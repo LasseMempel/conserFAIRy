@@ -29,7 +29,7 @@ type NodeProps = { path: Path; schema: Schema; ui: Ui; depth: number }
 const VALUE_KEY = "@value"
 
 function isSection(ui: Ui): boolean {
-  return ui["ui:nesting"] === "inline"
+  return ui["ui:relation"] === "part"
 }
 
 /** The children of an object node under the obligation filter; hidden ones behind "show N more fields". */
@@ -190,7 +190,7 @@ function pick(ui: Ui): Ui {
     "ui:options": options,
     "ui:bindings": bindings,
     "ui:targetClass": targetClass,
-    "ui:nesting": nesting,
+    "ui:relation": relation,
   } = ui
   return Object.fromEntries(
     Object.entries({
@@ -198,14 +198,14 @@ function pick(ui: Ui): Ui {
       "ui:options": options,
       "ui:bindings": bindings,
       "ui:targetClass": targetClass,
-      "ui:nesting": nesting,
+      "ui:relation": relation,
     }).filter(([, v]) => v !== undefined)
   ) as Ui
 }
 
 function ItemNode({ path, schema, ui, depth, id }: NodeProps & { id: string }) {
   if (schema.type === "object") {
-    const inner = { ...ui, "ui:nesting": undefined }
+    const inner = { ...ui, "ui:relation": undefined }
     return isSection(ui) && depth + 1 > MAX_INLINE_DEPTH ? (
       <ObjectNode path={path} schema={schema} ui={ui} depth={depth} />
     ) : (

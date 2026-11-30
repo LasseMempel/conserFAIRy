@@ -1,11 +1,14 @@
 import type { ProfileOut } from "@/api/app/types.gen"
 import type { ClassForm } from "@/lib/class-forms"
 import type { LangMap } from "@/lib/lang"
-import { fieldKey, type FieldPick, ProfileDraft, type ProfileField, type ProfileStep } from "@/lib/profile-draft"
-
-/** How a relation between class forms is filled (ADR-0028 § 3): part of, linked list, pick existing. */
-export type Mode = NonNullable<ProfileField["nesting"]>
-export const MODES: Mode[] = ["inline", "list", "reference"]
+import {
+  fieldKey,
+  type FieldPick,
+  ProfileDraft,
+  type ProfileField,
+  type ProfileStep,
+  relationOf,
+} from "@/lib/profile-draft"
 
 /** A class label without a leading code such as `E22 ` (backend `without_code`, ADR-0023). */
 export function withoutCode(label: string): string {
@@ -24,8 +27,8 @@ function backPath(path: ProfileStep[]): ProfileStep[] {
 
 /**
  * The class forms of a profile while the designer edits them (WP-156): changed only through these methods, each returning a new
- * copy. Pages in stored order (the order they were added, WP-172 D2), none comes first; a linked list keeps its back reference
- * in the child class form (D3).
+ * copy. Pages in stored order (the order they were added, WP-172 D2), none comes first; whether a relation is a part or links
+ * records follows from the pages (WP-227), a link read back from its target needs the forward field there (D3 of WP-148).
  */
 export class FormsDraft {
   readonly forms: ClassForm[]
@@ -49,7 +52,7 @@ export class FormsDraft {
 
   draftOf(cls: string): ProfileDraft {
     const form = this.form(cls)
-    return new ProfileDraft(form?.fields ?? [], form?.groups ?? [])
+    return new ProfileDraft(form?.fields ?? [], form?.groups ?? [], this.pages)
   }
 
   withDraft(cls: string, draft: ProfileDraft): FormsDraft {
@@ -69,11 +72,14 @@ export class FormsDraft {
     return [...new Set(fields.flatMap((f) => (f.value_kind === "concept" && f.target_class ? [f.target_class] : [])))]
   }
 
-  /** Adds a class form for `cls` (nothing if it has one; named by its class, ADR-0031 § 3), with the picked fields (WP-136). */
+  /**
+   * Adds a class form for `cls` (nothing if it has one; named by its class, ADR-0031 § 3), with the picked fields (WP-136). Where
+   * `cls` was a part, it becomes a relation to its records and the fields inside move to the new page, each once (WP-227 D2).
+   */
   addForm(cls: string, picks: FieldPick[] = []): FormsDraft {
     if (this.form(cls)) return this
     const next = new FormsDraft([...this.forms, { class: cls, fields: [], groups: [] }])
-    return next.addFields(cls, picks)
+    return next.adoptParts(cls).addFields(cls, picks)
   }
 
   /** Adds the picked fields at the top level of class form `cls`, in order. */
@@ -82,56 +88,77 @@ export class FormsDraft {
     return this.withDraft(cls, this.draftOf(cls).addFields(null, picks))
   }
 
-  /** Whether `field` of `cls` may become a linked list: a top-level relation (the back reference is one step). */
-  static canList(field: ProfileField): boolean {
-    return field.value_kind === "entity" && field.path.length === 1
+  /** The classes with a page: they make a relation link records instead of a part (WP-227 D1). */
+  get pages(): ReadonlySet<string> {
+    return new Set(this.forms.map((form) => form.class))
   }
 
   /**
-   * Sets the mode of relation `key` of class form `cls`. A linked list adds the class form of its target if missing and the back
-   * reference to `cls` there (`backLabel`); leaving a linked list removes that back reference again.
+   * Every relation whose path runs backwards to a page reads its records back from the target page, which needs the forward field
+   * (D3 of WP-148): adds the missing ones, labelled with the class they link to (`label`).
    */
-  setMode(cls: string, key: string, mode: Mode, backLabel: LangMap): FormsDraft {
-    const field = this.draftOf(cls).find(key)
-    if (!field || field.value_kind !== "entity" || field.nesting === mode) return this
-    if (mode === "list" && !FormsDraft.canList(field)) return this
-    const patch: Partial<ProfileField> = { nesting: mode }
-    if (mode === "list" && field.repeat_at == null) patch.repeat_at = field.path.length - 1
-    let next = this.withDraft(cls, this.draftOf(cls).update(key, patch))
-    if (field.nesting === "list") next = next.withoutBackReference(cls, field)
-    if (mode === "list") next = next.addForm(field.target_class!).withBackReference(cls, field, backLabel)
-    return next
+  withBackReferences(label: (cls: string) => LangMap): FormsDraft {
+    const pages = this.pages
+    const links = this.forms.flatMap((form) =>
+      form.fields.filter((f) => f.path.length === 1 && relationOf(f, pages) === "there").map((f) => ({ form, f }))
+    )
+    return links.reduce<FormsDraft>(
+      (next, { form, f }) => next.withBackReference(form.class, f, label(form.class)),
+      this
+    )
   }
 
   private withBackReference(cls: string, list: ProfileField, label: LangMap): FormsDraft {
     const child = list.target_class!
     const draft = this.draftOf(child)
     const path = backPath(list.path)
-    const back = {
-      value_kind: "entity" as const,
-      widget: "details" as const,
-      nesting: "reference" as const,
-      target_class: cls,
-    }
-    const existing = draft.find(fieldKey({ path }))
-    if (existing) return this.withDraft(child, draft.update(fieldKey(existing), back))
+    if (draft.find(fieldKey({ path }))) return this
     const field: ProfileField = {
       path,
       label,
       obligation: "optional",
+      value_kind: "entity",
+      widget: "details",
+      target_class: cls,
       order: Math.max(0, ...draft.fields.map((f) => f.order)) + 10,
       group: null,
-      ...back,
     }
-    return this.withDraft(child, new ProfileDraft([...draft.fields, field], draft.groups))
+    return this.withDraft(child, new ProfileDraft([...draft.fields, field], draft.groups, this.pages))
   }
 
-  private withoutBackReference(cls: string, list: ProfileField): FormsDraft {
-    const child = list.target_class!
-    const draft = this.draftOf(child)
-    const back = draft.find(fieldKey({ path: backPath(list.path) }))
-    if (!back || back.nesting !== "reference" || back.target_class !== cls) return this
-    return this.withDraft(child, draft.remove(fieldKey(back)))
+  /** D2: every path through a part of class `cls` ends there now; what follows moves to the page of `cls`. */
+  private adoptParts(cls: string): FormsDraft {
+    const through = this.forms.flatMap((form) =>
+      form.fields.flatMap((f) => {
+        const at = f.path.findIndex((s, i) => i < f.path.length - 1 && s.class === cls)
+        return at >= 0 ? [{ owner: form.class, f, at }] : []
+      })
+    )
+    return through.reduce<FormsDraft>((next, { owner, f, at }) => next.moveInto(owner, f, at, cls), this)
+  }
+
+  private moveInto(owner: string, field: ProfileField, at: number, cls: string): FormsDraft {
+    const relation = field.path.slice(0, at + 1)
+    const owned = this.draftOf(owner)
+    const kept = owned.fields.filter((f) => fieldKey(f) !== fieldKey(field))
+    if (!owned.find(fieldKey({ path: relation })))
+      kept.push({
+        path: relation,
+        obligation: "optional",
+        value_kind: "entity",
+        widget: "details",
+        target_class: cls,
+        order: field.order,
+      })
+    const page = this.draftOf(cls)
+    const rest = field.path.slice(at + 1)
+    const repeat = field.repeat_at != null && field.repeat_at > at ? field.repeat_at - at - 1 : null
+    const moved: ProfileField = { ...field, path: rest, repeat_at: repeat, group: null }
+    const added = page.find(fieldKey(moved)) ? page.fields : [...page.fields, moved]
+    return this.withDraft(owner, new ProfileDraft(kept, owned.groups)).withDraft(
+      cls,
+      new ProfileDraft(added, page.groups)
+    )
   }
 
   /** Body of a profile save (with the base revision, ADR-0024). */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { PropertyCandidateOut } from "@/api/app/types.gen"
-import { fieldKey, fittingWidgets, ProfileDraft, type ProfileField } from "@/lib/profile-draft"
+import { fieldKey, fittingWidgets, ProfileDraft, type ProfileField, relationOf } from "@/lib/profile-draft"
 
 const P = (name: string, cls?: string) => ({ property: `https://ex.org/${name}`, ...(cls ? { class: cls } : {}) })
 const field = (path: ReturnType<typeof P>[], order: number, extra: Partial<ProfileField> = {}): ProfileField => ({
@@ -15,7 +15,7 @@ const field = (path: ReturnType<typeof P>[], order: number, extra: Partial<Profi
 
 const PART = field([P("documents", "https://ex.org/Part")], 30, {
   value_kind: "entity",
-  nesting: "inline",
+  target_class: "https://ex.org/Part",
   widget: "details",
   group: "g1",
 })
@@ -36,6 +36,22 @@ const draft = new ProfileDraft(
 const labels = (fields: ProfileField[]) => fields.map((f) => f.label!.en)
 
 describe("ProfileDraft", () => {
+  it("derives the relation of an entity field from the pages (WP-227 D1)", () => {
+    const back: ProfileField = {
+      ...field([P("about")], 70, { value_kind: "entity", target_class: "https://ex.org/Plan" }),
+      path: [{ property: "https://ex.org/about", inverse: true }],
+    }
+    const pages = new Set(["https://ex.org/Plan", "https://ex.org/Part"])
+    expect([relationOf(PART, new Set()), relationOf(PART, pages), relationOf(back, pages)]).toEqual([
+      "part",
+      "here",
+      "there",
+    ])
+    expect(relationOf(draft.fields[0], pages)).toBeNull()
+    const linked = new ProfileDraft(draft.fields, draft.groups, pages) // a class with a page is no section: no fields inside
+    expect(linked.parentOf(draft.fields[3])).toBeNull()
+  })
+
   it("nests fields in their section and groups the top level", () => {
     expect(labels(draft.childrenOf(PART))).toEqual(["partNote", "size"])
     expect(draft.topLevelByGroup().map((g) => [g.group?.id, labels(g.fields)])).toEqual([
@@ -135,7 +151,6 @@ describe("ProfileDraft.addField (WP-094)", () => {
     const piece = withSection.fields.at(-1)!
     expect(piece).toMatchObject({
       value_kind: "entity",
-      nesting: "inline",
       target_class: "https://ex.org/Piece",
       widget: "details",
       path: [P("documents", "https://ex.org/Part"), P("hasPiece", "https://ex.org/Piece")],

@@ -44,7 +44,6 @@ const PROFILE: ProfileOut = {
         label: { de: "Eingriff", en: "Intervention" },
         obligation: "mandatory",
         value_kind: "entity",
-        nesting: "inline",
         target_class: KUR + "Eingriff",
         widget: "details",
         order: 20,

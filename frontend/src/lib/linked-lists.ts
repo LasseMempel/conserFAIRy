@@ -25,7 +25,7 @@ function build(schema: Schema, ui: Ui, keys: string[], value: JsonObject): JsonO
   const itemUi = (many ? nodeUi.items : undefined) ?? nodeUi
   const inner = rest.length
     ? build(item, itemUi, rest, value)
-    : nodeUi["ui:nesting"] === "reference" && refKind(item) === "reference"
+    : nodeUi["ui:relation"] === "records" && refKind(item) === "reference"
       ? value
       : undefined
   if (inner === undefined) return undefined

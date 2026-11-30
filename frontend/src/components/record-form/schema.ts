@@ -38,7 +38,8 @@ export type Ui = {
     allow_manual?: boolean
   }[]
   "ui:targetClass"?: string
-  "ui:nesting"?: "inline" | "reference"
+  /** An entity field: a part filled inside this record, or a link to records of a class with its own page (WP-227). */
+  "ui:relation"?: "part" | "records"
   "ui:step"?: boolean
   items?: Ui
   [key: string]: unknown
@@ -127,7 +128,7 @@ export function langText(map: LangMap | undefined, lang: string): string {
   return map[lang] ?? map.en ?? map.de ?? Object.values(map)[0] ?? ""
 }
 
-/** Schema and UI node at `path` (for the drill-down view); an array item keeps the title and nesting of its list. */
+/** Schema and UI node at `path` (for the drill-down view); an array item keeps the title and relation of its list. */
 export function nodeAt(schema: Schema, ui: Ui, path: Path): { schema: Schema; ui: Ui } {
   let node = { schema, ui }
   for (const part of path) {
@@ -135,7 +136,7 @@ export function nodeAt(schema: Schema, ui: Ui, path: Path): { schema: Schema; ui
       typeof part === "number"
         ? {
             schema: node.schema.items ?? {},
-            ui: { ...(node.ui.items ?? {}), "ui:title": node.ui["ui:title"], "ui:nesting": node.ui["ui:nesting"] },
+            ui: { ...(node.ui.items ?? {}), "ui:title": node.ui["ui:title"], "ui:relation": node.ui["ui:relation"] },
           }
         : { schema: node.schema.properties?.[part] ?? {}, ui: childUi(node.ui, part) }
   }

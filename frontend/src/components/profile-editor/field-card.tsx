@@ -30,7 +30,7 @@ export function FieldCards({ fields }: { fields: ProfileField[] }) {
 function FieldCard({ field }: { field: ProfileField }) {
   const { t, i18n } = useTranslation()
   const { draft, editable, selected, select, change, labelOf, sources } = useDesigner()
-  const section = isSection(field)
+  const section = isSection(field, draft.pages)
   const inside = section ? draft.childrenOf(field) : []
   const [open, setOpen] = useState(() => editable && section && !inside.length) // a new section opens at its "Add field"
   const key = fieldKey(field)

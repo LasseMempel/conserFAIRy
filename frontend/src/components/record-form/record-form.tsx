@@ -149,7 +149,7 @@ function FocusView({ structure, ui, path, onBack }: { structure: Schema; ui: Roo
   const { t, i18n } = useTranslation()
   const trail = path
     .map((_, i) => nodeAt(structure, ui, path.slice(0, i + 1)).ui)
-    .filter((node) => node["ui:nesting"] === "inline")
+    .filter((node) => node["ui:relation"] === "part")
   const node = nodeAt(structure, ui, path)
   return (
     <div className="grid gap-4">

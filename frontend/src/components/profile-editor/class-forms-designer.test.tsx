@@ -12,7 +12,7 @@ import { renderWithProviders } from "@/test/render"
 vi.mock("@/api/app/sdk.gen")
 vi.mock("@/hooks/use-session", () => ({ useSession: vi.fn() }))
 
-/** WP-156: the designer lists, adds and switches class forms and sets a relation's mode; a linked list writes its back reference. */
+/** WP-156, WP-227: the designer lists, adds and switches class forms; a relation is a part or links records as the pages say. */
 const EX = "https://example.org/onto/"
 const CRM = "http://www.cidoc-crm.org/cidoc-crm/"
 const OBJ = EX + "Obj"
@@ -37,10 +37,17 @@ const OBJECT: ClassForm = {
       label: { en: "Interventions" },
       obligation: "optional",
       value_kind: "entity",
-      nesting: "inline",
       target_class: INT,
       widget: "details",
       order: 20,
+    },
+    {
+      path: [{ property: P31, inverse: true, class: INT }, { property: EX + "note" }],
+      label: { en: "Note" },
+      obligation: "optional",
+      value_kind: "text",
+      widget: "text",
+      order: 30,
     },
   ],
 }
@@ -109,10 +116,6 @@ const savedBody = async () => {
   return vi.mocked(updateProfile).mock.calls[0][0].body
 }
 const pickDialog = () => screen.findByRole("dialog", { name: "Fields of “Modification”" })
-const skipPicking = async () => {
-  fireEvent.keyDown(await pickDialog(), { key: "Escape" })
-  await waitFor(() => expect(screen.queryByRole("dialog", { name: "Fields of “Modification”" })).toBeNull())
-}
 const openSettings = async (name: string) => {
   fireEvent.click(await screen.findByRole("button", { name: `Edit field: ${name}` }))
   return screen.findByRole("dialog", { name: "Field settings" })
@@ -155,12 +158,14 @@ describe("class forms in the designer", () => {
     expect(forms.map((f) => f.class)).toEqual([OBJ, INT])
     expect(forms[1]).not.toHaveProperty("word")
     expect(forms[1].fields).toEqual([
+      expect.objectContaining({ path: [{ property: EX + "note" }] }), // was inside the part (D2)
       expect.objectContaining({ path: [{ property: EX + "date" }], value_kind: "date", datatype: XSD + "date" }),
       expect.objectContaining({
         path: [{ property: CRM + "P45_consists_of" }],
         value_kind: "concept",
         target_class: CRM + "E57_Material",
       }),
+      expect.objectContaining({ path: [{ property: P31 }], target_class: OBJ }), // the object's list reads it back
     ])
     expect(vi.mocked(updateProfile).mock.calls[0][0].body).toEqual({ revision: 3, class_forms: forms })
   })
@@ -178,58 +183,51 @@ describe("class forms in the designer", () => {
     const pick = await pickDialog()
     fireEvent.click(await within(pick).findByRole("checkbox", { name: "Date" }))
     fireEvent.click(within(pick).getByRole("button", { name: "Add 0 fields" }))
-    expect(formsOf(await savedBody())[1]).toMatchObject({ class: INT, fields: [] })
+    const [object, page] = formsOf(await savedBody())
+    expect(page).toMatchObject({
+      class: INT,
+      fields: [{ path: [{ property: EX + "note" }] }, { path: [{ property: P31 }] }],
+    })
+    expect(object.fields).toHaveLength(2)
   })
 
-  it("“linked list” adds the target's form part with a field pointing back, saved together", async () => {
+  it("a part has no mode to choose; giving it a page moves its fields there and adds the field pointing back (D2)", async () => {
     renderWithProviders(<ProfileDesigner project={project} />)
     const panel = await openSettings("Interventions")
-    fireEvent.click(within(panel).getByRole("radio", { name: /^Linked list/ }))
-    const pick = await pickDialog() // the target's new form part asks for its fields
-    fireEvent.click(await within(pick).findByRole("button", { name: "Add 1 field" }))
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Fields of “Modification”" })).toBeNull())
-    expect(within(panel).getByText(/gets a field that points back here/)).toBeInTheDocument()
+    expect(within(panel).queryByRole("radio", { name: /Linked list|Pick existing|Part of this record/ })).toBeNull()
+    expect(panel).toHaveTextContent("“Modification” is part of this record")
+    fireEvent.click(within(panel).getByRole("button", { name: "Give “Modification” its own page" }))
+    fireEvent.click(await within(await pickDialog()).findByRole("button", { name: "Add 1 field" }))
+    expect(await within(panel).findByRole("button", { name: "Open the page “Modification”" })).toBeInTheDocument()
+    expect(panel).toHaveTextContent("The link is stored in those records")
     expect(panel).not.toHaveTextContent(TECHNICAL)
     fireEvent.keyDown(panel, { key: "Escape" })
     const [object, child] = formsOf(await savedBody())
-    expect(object.fields[1]).toMatchObject({ nesting: "list", repeat_at: 0 })
+    expect(object.fields).toEqual([OBJECT.fields[0], OBJECT.fields[1]])
     expect(child).toMatchObject({ class: INT })
     expect(child.fields).toEqual([
+      expect.objectContaining({ path: [{ property: EX + "note" }], label: { en: "Note" }, group: null }),
+      expect.objectContaining({ path: [{ property: EX + "date" }] }),
       expect.objectContaining({
         path: [{ property: P31 }],
         label: { en: "Human-Made Object" },
         value_kind: "entity",
-        nesting: "reference",
         target_class: OBJ,
       }),
-      expect.objectContaining({ path: [{ property: EX + "date" }] }),
     ])
+    expect(JSON.stringify(child)).not.toContain("nesting")
   })
 
-  it("leaving the linked list removes the field pointing back; “pick existing” offers to add the form part", async () => {
+  it("a relation to a page links records stored in this record and opens that page", async () => {
+    const link = { ...OBJECT.fields[1], path: [{ property: P31, class: INT }], label: { en: "Treatment" } }
+    const object = { ...OBJECT, fields: [OBJECT.fields[0], link] }
+    const intervention: ClassForm = { class: INT, fields: [], groups: [], vocabulary_defaults: [] }
+    vi.mocked(getProfile).mockResolvedValue({ data: { ...PROFILE, class_forms: [object, intervention] } } as never)
     renderWithProviders(<ProfileDesigner project={project} />)
-    const panel = await openSettings("Interventions")
-    fireEvent.click(within(panel).getByRole("radio", { name: /^Linked list/ }))
-    await skipPicking()
-    fireEvent.click(within(panel).getByRole("radio", { name: /^Pick existing/ }))
-    expect(within(panel).getByRole("button", { name: "Open the page “Modification”" })).toBeInTheDocument()
-    fireEvent.keyDown(panel, { key: "Escape" })
-    const [object, child] = formsOf(await savedBody())
-    expect(object.fields[1].nesting).toBe("reference")
-    expect(child.fields).toEqual([])
-  })
-
-  it("“pick existing” adds the target's form part with the picked fields", async () => {
-    renderWithProviders(<ProfileDesigner project={project} />)
-    const panel = await openSettings("Interventions")
-    fireEvent.click(within(panel).getByRole("radio", { name: /^Pick existing/ }))
-    expect(screen.queryByRole("dialog", { name: "Fields of “Modification”" })).toBeNull()
-    fireEvent.click(within(panel).getByRole("button", { name: "Add a page for “Modification”" }))
-    fireEvent.click(await within(await pickDialog()).findByRole("button", { name: "Add 1 field" }))
-    expect(await within(panel).findByRole("button", { name: "Open the page “Modification”" })).toBeInTheDocument()
-    fireEvent.keyDown(panel, { key: "Escape" })
-    const [, child] = formsOf(await savedBody())
-    expect(child.fields).toEqual([expect.objectContaining({ path: [{ property: EX + "date" }] })])
+    const panel = await openSettings("Treatment")
+    expect(panel).toHaveTextContent("The link is stored in this record")
+    fireEvent.click(within(panel).getByRole("button", { name: "Open the page “Modification”" }))
+    expect(await within(parts()).findByRole("button", { name: "Modification", pressed: true })).toBeInTheDocument()
   })
 
   it("a refetch while editing keeps the open class form", async () => {
@@ -259,8 +257,8 @@ describe("class forms in the designer", () => {
     })
     renderWithProviders(<ProfileDesigner project={project} />)
     const panel = await openSettings("Interventions")
-    fireEvent.click(within(panel).getByRole("radio", { name: /^Linked list/ }))
-    await skipPicking()
+    fireEvent.click(within(panel).getByRole("button", { name: "Give “Modification” its own page" }))
+    fireEvent.click(await within(await pickDialog()).findByRole("button", { name: "Add 1 field" }))
     fireEvent.keyDown(panel, { key: "Escape" })
     await savedBody()
     expect(await screen.findByText(/needs a field on the linked records' page that points back/)).toBeInTheDocument()

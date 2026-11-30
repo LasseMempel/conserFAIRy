@@ -28,6 +28,7 @@ import { useUnsavedChangesGuard } from "@/hooks/use-unsaved-changes-guard"
 import { errorCode, toProblem } from "@/lib/api-errors"
 import { projectDownloads } from "@/lib/export-urls"
 import { pickLang } from "@/lib/lang"
+import type { FormsDraft } from "@/lib/forms-draft"
 import type { ProfileGroup } from "@/lib/profile-draft"
 import { canEdit } from "@/lib/roles"
 
@@ -88,6 +89,7 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
   const frozen = project.origin === "frozen"
   const editable = canEdit(project) && !frozen
   const guard = useUnsavedChangesGuard(editable && dirty)
+  const update = (next: FormsDraft) => change(next.withBackReferences(names.labelOf))
   const state: DesignerState = {
     slug: project.slug,
     ontology: profile.ontology,
@@ -99,8 +101,8 @@ function Designer({ project, profile }: { project: ProjectDetailOut; profile: Pr
     sources: sources.data ?? [],
     selected,
     select: setSelected,
-    change: (next) => change(forms.withDraft(active, next)),
-    changeForms: change,
+    change: (next) => update(forms.withDraft(active, next)),
+    changeForms: (next) => update(next),
     show: (cls) => {
       setSelected(null)
       setActive(cls)

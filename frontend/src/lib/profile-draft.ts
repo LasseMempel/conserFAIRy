@@ -17,7 +17,6 @@ export type ProfileField = {
   datatype?: string
   widget: Widget
   options?: ProfileOption[]
-  nesting?: "inline" | "list" | "reference"
   target_class?: string
   order: number
   group?: string | null
@@ -50,9 +49,22 @@ function isPrefix(outer: ProfileStep[], inner: ProfileStep[]): boolean {
   return outer.length < inner.length && fieldKey({ path: inner.slice(0, outer.length) }) === fieldKey({ path: outer })
 }
 
-export function isSection(field: ProfileField): boolean {
-  return field.value_kind === "entity" && field.nesting === "inline"
+/**
+ * What an entity field is (WP-227 D1), from the pages (the classes with a class form): a part filled inside the record when its
+ * target has no page, else a link stored here (last step forward) or in the target records (last step inverse); null otherwise.
+ */
+export type Relation = "part" | "here" | "there"
+export function relationOf(field: ProfileField, pages: ReadonlySet<string>): Relation | null {
+  if (field.value_kind !== "entity") return null
+  if (!field.target_class || !pages.has(field.target_class)) return "part"
+  return field.path[field.path.length - 1].inverse ? "there" : "here"
 }
+
+export function isSection(field: ProfileField, pages: ReadonlySet<string>): boolean {
+  return relationOf(field, pages) === "part"
+}
+
+const NO_PAGES: ReadonlySet<string> = new Set()
 
 /** Widgets the editor may offer for a field: the backend table filtered by the same rules as `widget_problem`. */
 export function fittingWidgets(field: ProfileField, widgets: Record<string, string[]>): Widget[] {
@@ -63,22 +75,25 @@ export function fittingWidgets(field: ProfileField, widgets: Record<string, stri
 
 /**
  * The working copy of a profile in the form designer (WP-022): fields and groups, changed only through these methods, each
- * returning a new draft. Sections are inline entity fields; a field belongs to the section with the longest path prefix.
+ * returning a new draft. Sections are entity fields whose class has no page (`pages`); a field belongs to the section with the
+ * longest path prefix.
  */
 export class ProfileDraft {
   readonly fields: ProfileField[]
   readonly groups: ProfileGroup[]
+  readonly pages: ReadonlySet<string>
 
-  constructor(fields: ProfileField[], groups: ProfileGroup[]) {
+  constructor(fields: ProfileField[], groups: ProfileGroup[], pages: ReadonlySet<string> = NO_PAGES) {
     this.fields = fields
     this.groups = groups
+    this.pages = pages
   }
 
   parentOf(field: ProfileField): ProfileField | null {
     let best: ProfileField | null = null
     for (const candidate of this.fields) {
       if (
-        isSection(candidate) &&
+        isSection(candidate, this.pages) &&
         isPrefix(candidate.path, field.path) &&
         (!best || candidate.path.length > best.path.length)
       )
@@ -198,11 +213,11 @@ export class ProfileDraft {
       widget: DEFAULT_WIDGET[kind],
       order: Math.max(0, ...this.fields.map((f) => f.order)) + 10,
       ...(choice === "value" && property.datatype ? { datatype: property.datatype } : {}),
-      ...(choice === "section" ? { nesting: "inline" as const, target_class: range! } : {}),
+      ...(choice === "section" ? { target_class: range! } : {}),
       ...(choice === "term" ? { bindings: [], ...(termClass ? { target_class: termClass } : {}) } : {}),
       ...(section ? {} : { group }),
     }
-    return new ProfileDraft([...this.fields, field], this.groups)
+    return new ProfileDraft([...this.fields, field], this.groups, this.pages)
   }
 
   /** Adds the picked fields in order (WP-136); picks whose path exists already are skipped. */
@@ -220,7 +235,8 @@ export class ProfileDraft {
   update(key: string, patch: Partial<ProfileField>): ProfileDraft {
     return new ProfileDraft(
       this.fields.map((f) => (fieldKey(f) === key ? { ...f, ...patch } : f)),
-      this.groups
+      this.groups,
+      this.pages
     )
   }
 
@@ -230,7 +246,8 @@ export class ProfileDraft {
     if (!field) return this
     return new ProfileDraft(
       this.fields.filter((f) => fieldKey(f) !== key && !isPrefix(field.path, f.path)),
-      this.groups
+      this.groups,
+      this.pages
     )
   }
 
@@ -252,7 +269,8 @@ export class ProfileDraft {
     const next = new Map(reordered.map((f, i) => [fieldKey(f), unique[i]]))
     return new ProfileDraft(
       this.fields.map((f) => (next.has(fieldKey(f)) ? { ...f, order: next.get(fieldKey(f))! } : f)),
-      this.groups
+      this.groups,
+      this.pages
     )
   }
 
@@ -263,7 +281,8 @@ export class ProfileDraft {
   setGroups(groups: ProfileGroup[]): ProfileDraft {
     return new ProfileDraft(
       this.fields,
-      groups.map((g, i) => ({ ...g, order: i + 1 }))
+      groups.map((g, i) => ({ ...g, order: i + 1 })),
+      this.pages
     )
   }
 }

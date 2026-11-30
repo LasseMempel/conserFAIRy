@@ -1,11 +1,13 @@
 import { useTranslation } from "react-i18next"
 import { TechnicalDetails } from "@/components/technical-details"
-import type { ProfileField } from "@/lib/profile-draft"
+import { useDesigner } from "@/components/profile-editor/designer-context"
+import { type ProfileField, relationOf } from "@/lib/profile-draft"
 import { shortUri } from "@/lib/urls"
 
 /** The semantic side of a field (path, classes, kinds), closed by default: for people who work with the ontology (WP-022). */
 export function FieldTechnicalDetails({ field }: { field: ProfileField }) {
   const { t } = useTranslation()
+  const { draft } = useDesigner()
   return (
     <TechnicalDetails
       rows={[
@@ -30,7 +32,7 @@ export function FieldTechnicalDetails({ field }: { field: ProfileField }) {
           title: field.target_class ?? undefined,
           mono: true,
         },
-        { label: t("designer.nesting"), value: field.nesting, mono: true },
+        { label: t("designer.relationKind"), value: relationOf(field, draft.pages), mono: true },
       ]}
     />
   )

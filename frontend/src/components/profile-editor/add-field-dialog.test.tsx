@@ -4,6 +4,7 @@ import { getProfile, listSources, profileProperties, updateProfile } from "@/api
 import type { ProfileOut, PropertyCandidateOut } from "@/api/app/types.gen"
 import { ProfileDesigner } from "@/components/profile-editor/profile-designer"
 import { useSession } from "@/hooks/use-session"
+import type { ClassForm } from "@/lib/class-forms"
 import { oneForm, projectFixture, savedFields as fieldsOf, sessionFixture } from "@/test/fixtures"
 import { renderWithProviders } from "@/test/render"
 
@@ -231,7 +232,6 @@ describe("AddFieldDialog", () => {
       {
         path: section,
         value_kind: "entity",
-        nesting: "inline",
         target_class: CRM + "E21_Person",
         widget: "details",
         group: GROUP,
@@ -311,7 +311,6 @@ describe("AddFieldDialog", () => {
     expect(saved).toMatchObject({
       path: [{ property: CRM + "P108_has_produced", inverse: true, class: CRM + "E12_Production" }],
       label: { en: "was produced by" },
-      nesting: "inline",
       target_class: CRM + "E12_Production",
     })
     const reloaded = { ...structuredClone(PROFILE), ...oneForm(KUR + "Objekt", { groups: [], fields: [saved!] }) }
@@ -321,6 +320,32 @@ describe("AddFieldDialog", () => {
     const again = await openDialog()
     fireEvent.click(await within(again).findByRole("button", { name: "Reverse relations" }))
     expect(within(again).getByRole("button", { name: /^was produced by\s*Already used here/ })).toBeInTheDocument()
+  })
+
+  it("a reverse relation to a class with a page reads its records back and adds the forward field there (WP-227)", async () => {
+    const production = { class: CRM + "E12_Production", fields: [], groups: [], vocabulary_defaults: [] }
+    const withPage = { ...structuredClone(PROFILE), class_forms: [...PROFILE.class_forms, production] }
+    vi.mocked(getProfile).mockResolvedValue({ data: withPage } as never)
+    renderWithProviders(<ProfileDesigner project={editor()} />)
+    const dialog = await openDialog()
+    await within(dialog).findByText("Contact")
+    fireEvent.click(within(dialog).getByRole("button", { name: "Reverse relations" }))
+    fireEvent.click(within(dialog).getByRole("button", { name: /^was produced by/ }))
+    fireEvent.click(within(dialog).getByRole("button", { name: "Add" }))
+    fireEvent.click(screen.getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(updateProfile).toHaveBeenCalled())
+    const [object, page] = vi.mocked(updateProfile).mock.calls[0][0].body.class_forms as ClassForm[]
+    expect(object.fields.at(-1)).toMatchObject({
+      path: [{ property: CRM + "P108_has_produced", inverse: true, class: CRM + "E12_Production" }],
+      target_class: CRM + "E12_Production",
+    })
+    expect(page.fields).toEqual([
+      expect.objectContaining({
+        path: [{ property: CRM + "P108_has_produced" }],
+        value_kind: "entity",
+        target_class: KUR + "Objekt",
+      }),
+    ])
   })
 
   it("is not offered to readers", async () => {
