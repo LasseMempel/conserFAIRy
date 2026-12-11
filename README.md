@@ -2,75 +2,66 @@
 
 [![ci](https://github.com/LasseMempel/conserFAIRy/actions/workflows/ci.yml/badge.svg)](https://github.com/LasseMempel/conserFAIRy/actions/workflows/ci.yml)
 
-Academic web application for FAIR data management with ORCID-based
-authentication.
+Web app for building SKOS vocabularies and ontologies and for documenting conservation work with forms generated from SHACL
+shapes. Everything is published as linked open data (FAIR).
 
-- **Frontend**: React 19 + TypeScript + Vite + shadcn/ui (`frontend/`)
-- **Backend**: Django 6 + django-allauth (headless ORCID login) + Django Ninja
-  (`backend/`)
+**Status: research prototype.** It is under active development and not yet in production use. Data formats and APIs may change
+without migration.
 
-## Install and demo
+## What works
+- **Sign-in** with ORCID only. Organisations, projects (private or public) and roles (owner, editor, viewer).
+- **Vocabularies (SKOS)**: concept hierarchies, notations, matches to other vocabularies.
+- **Data models (OWL)**: classes and properties, shown as a graph or a table; can build on other models (e.g. CIDOC CRM).
+- **Forms (SHACL)**: a form designer that writes class forms; a documentation project pins one form version.
+- **Records**: entry forms generated from that form, with term pickers, links between records, a completeness check and a graph view.
+- **Releases**: immutable versions with stable URIs; a resolver with content negotiation at `/id/…`.
+- **Import / export**: Turtle, JSON-LD, RDF/XML, CSV; SKOS, OWL and SHACL imports with an import report.
+- **Seeds**: CIDOC CRM and its extensions, the LEIZA conservation thesaurus, the KuR data model and form, plus an invented example.
 
-- **`docs/install.md`**: dev setup, Docker stack, ORCID sign-in, site admins, this installation's theme and recommended form;
-  [§ Production](docs/install.md#production-httpstoolsleizadeconserfairy) for the server (released images, Apache, updates, backups).
-- **`docs/demo.md`**: a 25-minute demo script; `make demo` loads the seeds and an invented, fully filled example documentation.
+Stack: Django 6 + django-ninja + django-allauth (`backend/`), React 19 + TypeScript + Vite + shadcn/ui (`frontend/`), PostgreSQL.
 
-## Quick start
+## Setup
+You need Linux or macOS, `make`, Docker with Compose, [`uv`](https://docs.astral.sh/uv/), Node.js 22, and an ORCID **sandbox**
+API client ([sandbox.orcid.org](https://sandbox.orcid.org) → Developer tools). Its redirect URI is
+`<app URL>/accounts/orcid/login/callback/`.
 
-From the repository root, use the `Makefile` to orchestrate both subprojects
-(requires `make`, standard on Linux/macOS):
-
-Requirements: `uv`, `npm`, Docker (PostgreSQL runs in Docker Compose; `make db` starts only the database).
-
-```bash
-make setup     # start PostgreSQL, install backend + frontend dependencies, git hooks
-make dev       # start backend + frontend dev servers together
-make test      # run the full backend + frontend test suites
-make demo      # load the seeds and the example project (STACK=1: into the Docker stack)
-make clean     # remove generated artifacts
+**Dev** (app on http://127.0.0.1:5173):
+```sh
+cp .env.example .env && cp backend/.env.example backend/.env   # put ORCID_CLIENT_ID/SECRET in backend/.env
+make setup    # PostgreSQL in Docker, backend + frontend deps, git hooks
+make demo     # seeds + example project
+make dev
 ```
 
-### Full stack with Docker
-
-```bash
-cp .env.example .env
-docker compose up --build      # or: make up / make down / make logs
+**Docker stack** (app on http://localhost:8080):
+```sh
+cp .env.example .env    # ORCID keys, POSTGRES_PASSWORD
+make setup              # also generates SECRET_KEY
+make up && make demo STACK=1
 ```
 
-The app runs on http://localhost:8080 (nginx serves the SPA and proxies `/api`, `/_allauth`, `/accounts`,
-`/admin`, `/static` to Django). `make backup` writes a `pg_dump` to `backups/`; `make restore FILE=…` loads it.
-With `ENVIRONMENT=production` the stack expects a TLS-terminating reverse proxy in front (Secure cookies, HSTS, SSL redirect).
+After you have signed in once, make yourself a site admin:
+`cd backend && uv run python manage.py make_site_admin <ORCID iD>`, or the same command through `docker compose exec backend` for
+the stack.
 
-The same operations are available as per-subproject scripts:
+Details: [`docs/install.md`](docs/install.md) covers path prefixes, themes, backups and production behind a TLS proxy (images are
+built on a version tag; none has been released yet). [`docs/demo.md`](docs/demo.md) is a 25-minute demo script.
 
-| Action  | Backend                    | Frontend                    |
-| ------- | -------------------------- | --------------------------- |
-| Setup   | `backend/scripts/setup.sh` | `frontend/scripts/setup.sh` |
-| Test    | `backend/scripts/test.sh`  | `frontend/scripts/test.sh`  |
-| Dev     | `backend/scripts/dev.sh`   | `frontend/scripts/dev.sh`   |
+## Tests
+```sh
+make test    # rule checks, backend (pytest + ruff), frontend (typecheck, lint, vitest, build)
+make e2e     # Playwright flows on a throw-away database
+```
+Known issue: four of the five e2e flows are out of date after the KuR form was restructured (November 2026). The app works; the
+tests look for fields on the wrong form page.
 
-Or start both servers directly with `./dev.sh`.
+## Docs
+- `docs/STATUS.md`: current state, one page.
+- `docs/domain-model.md`: entities and fields.
+- `docs/adr/`: architecture decisions.
+- `docs/roadmap.md` and `docs/work-packages/`: planning.
+- `CHANGELOG.md`: history.
+- `AGENTS.md`: the development process (agent-driven).
 
-## Testing
-
-- **Backend**: unit tests + a mocked ORCID end-to-end flow (see
-  `backend/core/tests_e2e_orcid.py`), always against PostgreSQL (local Compose db, or
-  `DATABASE_URL` if set). Run via `backend/scripts/test.sh`.
-- **Frontend**: typecheck, ESLint, unit tests (vitest + React Testing Library)
-  and a production build. Run via `frontend/scripts/test.sh`.
-- **Browser (e2e)**: `make e2e` runs five Playwright flows on a throw-away database (setup wizard, documenting with the KuR form,
-  adapting the form, a thesaurus term with completeness check and download, a read-only viewer).
-- **CI**: GitHub Actions runs `make setup && make test` and, in a second job, `make e2e` on every push and pull request.
-
-Both test scripts clean up the artifacts they produce, so the working tree
-stays clean after a run.
-
-## Documentation
-
-Specifications live in `docs/`: the data model (`docs/domain-model.md`), accepted decisions
-(`docs/adr/`, index in `docs/adr/README.md`), the roadmap and work packages (`docs/roadmap.md`,
-`docs/work-packages/`; `make next` shows what can be started), import formats and the current state
-(`docs/STATUS.md`). Agents start from `AGENTS.md`.
-
-See `CHANGELOG.md` for a full record of changes, and `backend/README.md` /
-`frontend/README.md` for per-project details.
+## License
+MIT (`LICENSE`). The seed files keep their own licences (CIDOC CRM family: CC BY 4.0), see `docs/install.md` § 4.

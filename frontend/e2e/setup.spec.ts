@@ -41,9 +41,9 @@ async function importSeeds(page: Page, slugs: { vocabulary: string; ontology: st
   await page.goto("/setup")
   await importStep(page, "conservationthesaurus.ttl", slugs.vocabulary, /Ready to import: 1024 terms/)
   await page.getByRole("button", { name: "Next" }).click()
-  await importStep(page, "kur-ontologie.ttl", slugs.ontology, /Ready to import: 32 classes and 41 properties/)
+  await importStep(page, "kur-ontologie.ttl", slugs.ontology, /Ready to import: 34 classes and 90 properties/)
   await page.getByRole("button", { name: "Next" }).click()
-  await importStep(page, "kur-shapes.ttl", slugs.profile, /Ready to import: 160 fields in 20 sections/)
+  await importStep(page, "kur-shapes.ttl", slugs.profile, /Ready to import: 155 fields in 20 sections/)
 }
 
 /** A documentation project created in one step with its form version (WP-071 B5); it opens on its records. */
@@ -65,7 +65,7 @@ async function createDocumentation(page: Page, slug: string, title: string, form
     await page.getByRole("combobox", { name: "Version" }).click()
     await page.getByRole("option", { name: form.version }).click()
   } else {
-    await expect(page.getByRole("combobox", { name: "Version" })).toHaveText("0.3")
+    await expect(page.getByRole("combobox", { name: "Version" })).toHaveText("0.4")
   }
   await page.getByRole("button", { name: "Create and start documenting" }).click()
   await expect(page).toHaveURL(new RegExp(`/p/${slug}/records$`))
@@ -120,7 +120,7 @@ test("adapt the form in the form designer and document with it (WP-022)", async 
   await page.goto(`/p/${slugs.profile}`)
   await page.getByRole("button", { name: "Make my own copy" }).click()
   await page.getByRole("combobox", { name: "Version to copy" }).click()
-  await page.getByRole("option", { name: "0.3" }).click()
+  await page.getByRole("option", { name: "0.4" }).click()
   await page.getByLabel("Short name", { exact: true }).fill(slugs.copy)
   await page.getByLabel("Title (English)").fill(copyTitle)
   await page.getByRole("button", { name: "Make copy" }).click()
