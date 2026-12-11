@@ -47,10 +47,10 @@ async function importSeeds(page: Page, slugs: { vocabulary: string; ontology: st
 }
 
 /** A documentation project created in one step with its form version (WP-071 B5); it opens on its records. */
-/** "New record" → the object page (WP-172 D1: the KuR form has several pages and none comes first). */
-async function newObject(page: Page) {
+/** "New record" → one page of the KuR form (WP-172 D1: several pages, none comes first). */
+async function newRecord(page: Page, kind: "documentation record" | "object identification") {
   await page.getByRole("button", { name: "New record" }).click()
-  await page.getByRole("menuitem", { name: "New object identification" }).click()
+  await page.getByRole("menuitem", { name: `New ${kind}` }).click()
 }
 
 async function createDocumentation(page: Page, slug: string, title: string, form?: { title: string; version: string }) {
@@ -93,7 +93,7 @@ test("document a record with the KuR form", async ({ page }) => {
   await importSeeds(page, slugs)
   await createDocumentation(page, slugs.documentation, "E2E documentation")
 
-  await newObject(page)
+  await newRecord(page, "documentation record")
   await page.getByRole("button", { name: "Save" }).click()
   const badge = page.getByText(/^\d+ needs? attention$/)
   await expect(badge).toBeVisible()
@@ -126,6 +126,7 @@ test("adapt the form in the form designer and document with it (WP-022)", async 
   await page.getByRole("button", { name: "Make copy" }).click()
   await expect(page).toHaveURL(new RegExp(`/p/${slugs.copy}/form$`))
 
+  await page.getByRole("button", { name: "documentation record", exact: true }).click() // the chapter with "language"
   await page.getByRole("button", { name: "Edit field: language" }).click()
   const panel = page.getByRole("dialog", { name: "Field settings" })
   await panel.getByRole("radio", { name: /^Required\s*Must be filled in\./ }).click()
@@ -143,8 +144,8 @@ test("adapt the form in the form designer and document with it (WP-022)", async 
     title: copyTitle,
     version: "0.4",
   })
-  await newObject(page)
-  const language = page.locator("[data-pointer='/P72_has_language']")
+  await newRecord(page, "documentation record")
+  const language = page.locator("[data-pointer]").filter({ has: page.getByText("language", { exact: true }) })
   await expect(language.getByText("Required", { exact: true })).toBeVisible()
 })
 
@@ -157,19 +158,18 @@ test("record with a term from the thesaurus, completeness check and linked-data 
   }
   await importSeeds(page, slugs)
   await createDocumentation(page, slugs.documentation, "E2E terms")
-  await newObject(page)
-  await page.getByLabel("record identifier", { exact: true }).fill(`TERM-${RUN}`)
+  await newRecord(page, "object identification")
+  await page.getByLabel("identification number", { exact: true }).fill(`TERM-${RUN}`)
   await page.getByRole("checkbox", { name: "Recommended" }).check()
-  const storage = page.getByRole("group", { name: /^previous environmental conditions/ })
-  await storage.getByRole("button", { name: "Add" }).click() // a storage period …
+  const storage = page.getByRole("group", { name: /^previous environmental conditions/ }).first()
+  await storage.getByRole("button", { name: "Add" }).first().click() // a storage period …
   await storage.getByRole("button", { name: "Add" }).first().click() // … and its first term
-  await storage.getByRole("textbox", { name: "object reference" }).fill(`TERM-${RUN}`)
   await storage.getByRole("button", { name: "Choose a term…" }).click()
   await page.getByPlaceholder("Search labels…").fill("excavated")
   await page.getByRole("option", { name: /freshly excavated find/ }).click()
   await expect(storage.getByText("freshly excavated find")).toBeVisible()
   await page.getByRole("button", { name: "Save" }).click()
-  await expect(page.getByRole("heading", { name: `TERM-${RUN}` })).toBeVisible()
+  await expect(page.getByText("Saved.")).toBeVisible() // an object record is named by a generated code
 
   await page.getByRole("button", { name: "Check this record" }).click()
   const check = page.getByRole("region", { name: "Completeness check" })
@@ -193,7 +193,7 @@ test("a viewer reads a documentation project but cannot change it", async ({ pag
   const viewer = sessionCookie(VIEWER_ORCID, "E2E Viewer")
   await importSeeds(page, slugs)
   await createDocumentation(page, slugs.documentation, "E2E shared documentation")
-  await newObject(page)
+  await newRecord(page, "documentation record")
   await page.getByLabel("record identifier", { exact: true }).fill(`VIEW-${RUN}`)
   await page.getByRole("button", { name: "Save" }).click()
   await expect(page.getByRole("heading", { name: `VIEW-${RUN}` })).toBeVisible()

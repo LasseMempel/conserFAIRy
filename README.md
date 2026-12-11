@@ -50,10 +50,8 @@ built on a version tag; none has been released yet). [`docs/demo.md`](docs/demo.
 ## Tests
 ```sh
 make test    # rule checks, backend (pytest + ruff), frontend (typecheck, lint, vitest, build)
-make e2e     # Playwright flows on a throw-away database
+make e2e     # five Playwright flows on a throw-away database
 ```
-Known issue: four of the five e2e flows are out of date after the KuR form was restructured (November 2026). The app works; the
-tests look for fields on the wrong form page.
 
 ## Docs
 - `docs/STATUS.md`: current state, one page.

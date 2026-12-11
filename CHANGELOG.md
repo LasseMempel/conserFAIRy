@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Publishing: README and e2e flows (2026-12-11)
+- README rewritten for the public repository: what works, short setup, tests, docs, licence.
+- e2e (`frontend/e2e/setup.spec.ts`) follows the KuR form since WP-172/WP-227: import counts (34 classes, 90 properties; 155 fields), form version 0.4, `newRecord(page, kind)` picks the page; record identifier and language on the documentation record page, the stored term on the object page. All five flows pass again.
+
 ### WP-227: Relations without modes (2026-11-30)
 - A field's `nesting` is gone (ADR-0028 § 3 as amended): an entity field to a class with a page links records, stored in this record (last step forward) or read back from the target records (inverse; their page holds the forward field), else it is a part. `ProfileTree(fields, pages)` derives it (`TreeNode.relation`: `part` | `here` | `there`); `ProfileSchemaBuilder`, `RecordValidator`, `FormView` and the RDF writer take the pages of their profile or snapshot.
 - Profile checks: a `PUT` with `nesting` is 422 (extra field); `profile.path_through_page` (a path continues behind a page), `profile.inverse_link_in_part` (an inverse link to a page after a part), `profile.list_back_reference_missing` (kept); `profile.entity_nesting` → `profile.entity_target`; `profile.nesting_not_entity` and `profile.list_target_missing` are gone.
